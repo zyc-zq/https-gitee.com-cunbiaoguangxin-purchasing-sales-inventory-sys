@@ -1,11 +1,10 @@
 package com.zeroone.star.project.j1.homepage;
 
 import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalQuery;
-import com.zeroone.star.project.dto.j1.homepage.OmyTotalDailySumDto;
+import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
 import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
 import com.zeroone.star.project.vo.JsonVO;
 
-import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -24,7 +23,7 @@ public interface HomepageApis {
      * @return 每天付款单金额 的 列表
      * Fantasy-hv
      */
-    JsonVO<List<OmyTotalDailySumDto>> queryOmyTotalDailySum(OmyDailyTotalQuery query);
+    JsonVO<List<OmyDailyTotalDto>> queryOmyTotalDailySum(OmyDailyTotalQuery query);
 
     /**
      * 首页-数据概览-库存数据 查询接口
