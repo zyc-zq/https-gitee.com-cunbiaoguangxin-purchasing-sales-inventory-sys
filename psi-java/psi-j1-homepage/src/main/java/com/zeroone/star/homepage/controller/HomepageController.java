@@ -1,5 +1,7 @@
 package com.zeroone.star.homepage.controller;
 
+import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
+import com.zeroone.star.project.dto.j1.homepage.SreCountsDTO;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
 import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
@@ -33,6 +35,7 @@ public class HomepageController implements HomepageApis {
         return null;
     }
 
+
     /**
      * 数据统计
      * @author heavydrink
@@ -54,6 +57,20 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "获取常用功能")
     @Override
     public JsonVO<List<CommonMenuDTO>> queryCommonMenus() {
+        return null;
+    }
+
+    @GetMapping("/query-show-omy")
+    @ApiOperation(value = "收款单")
+    @Override
+    public JsonVO<List<ImyCountsDTO>> queryimyCounts() {
+        return null;
+    }
+
+    @GetMapping("/query-show-Imy")
+    @Override
+    @ApiOperation(value = "销售退货单")
+    public JsonVO<List<ImyCountsDTO>> querySreCounts(){
         return null;
     }
 }
