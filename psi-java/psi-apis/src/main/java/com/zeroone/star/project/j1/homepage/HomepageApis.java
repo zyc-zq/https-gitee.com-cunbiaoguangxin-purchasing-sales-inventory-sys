@@ -1,5 +1,6 @@
 package com.zeroone.star.project.j1.homepage;
 
+import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
 import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
@@ -31,4 +32,20 @@ public interface HomepageApis {
      * @return 各仓库库存信息的列表
      */
     JsonVO<List<WareHouseRoomDataDto>> queryWareHouseRoomData();
+
+    /**
+     * 首页-数据概览-收款单
+     * 查询每天已审核的收款金额
+     * @author MRME39
+     * @return 每天收款单金额 的 列表
+     */
+    JsonVO<List<ImyCountsDTO>> queryimyCounts();
+
+    /**
+     * 首页-数据概览-销售退货单
+     * 查询每天已审核的销售退货金额
+     * @author MRME39
+     * @return 每天销售退货单 的 列表
+     */
+    JsonVO<List<ImyCountsDTO>> querySreCounts();
 }
