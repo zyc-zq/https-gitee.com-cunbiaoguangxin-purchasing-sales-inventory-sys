@@ -1,8 +1,11 @@
 package com.zeroone.star.project.j1.sysconfig;
 
 
+import com.zeroone.star.project.dto.j1.sysconfig.DictAddDTO;
+
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictNamesDTO;
+import com.zeroone.star.project.dto.j1.sysconfig.DictUpdateDTO;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
@@ -19,7 +22,7 @@ import com.zeroone.star.project.vo.JsonVO;
  * <p>
  * 描述：字典管理
  * </p>
- * @author fish
+ * @author fish、zhao0527
  * @version 1.0.0
  */
 public interface DictionaryManagerApis {
@@ -39,6 +42,26 @@ public interface DictionaryManagerApis {
     public JsonVO<DictDTO> queryList(DictQuery condition);
 
     /**
+     * 增加字典
+     * @param dict 增加字典对象
+     * @return 添加结果
+     */
+   JsonVO<String> addDict(DictAddDTO dict);
+
+    /**
+     * 修改字典
+     * @param dict 修改字典对象
+     * @return 修改结果
+     */
+    JsonVO<String> updateDict(DictUpdateDTO dict);
+
+    /**
+     * 删除字典
+     * @param id 删除字典的id
+     * @return 删除结果
+     */
+    JsonVO<String> deleteDict(String id);
+    /*
      * 新增字典类型
      * 创建一个新的字典类型，用于管理系统中的字典分类
      * @param dictTypeDTO 字典类型数据

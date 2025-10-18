@@ -1,8 +1,11 @@
 package com.zeroone.star.sysconfig.controller;
 
 
+import com.zeroone.star.project.dto.j1.sysconfig.DictAddDTO;
+
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictNamesDTO;
+import com.zeroone.star.project.dto.j1.sysconfig.DictUpdateDTO;
 import com.zeroone.star.project.j1.sysconfig.DictionaryManagerApis;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -43,6 +46,7 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     }
 
 
+
     /**
      * 新增字典类型
      * 创建一个新的字典类型，用于管理系统中的字典分类
@@ -78,6 +82,27 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @ApiOperation(value = "删除字典类型", notes = "根据ID删除字典类型，如果存在关联字典项删除失败")
     @Override
     public JsonVO<String> deleteDictType(DictTypeDeleteDTO deleteDTO) {
+        return null;
+    }
+
+    @GetMapping("/dict-add")
+    @ApiOperation(value = "增加字典")
+    @Override
+    public JsonVO<String> addDict(DictAddDTO dict) {
+        return null;
+    }
+
+    @GetMapping("/dict-update")
+    @ApiOperation(value = "修改字典")
+    @Override
+    public JsonVO<String> updateDict(DictUpdateDTO dict) {
+        return null;
+    }
+
+    @GetMapping("/dict-delete")
+    @ApiOperation(value = "删除字典")
+    @Override
+    public JsonVO<String> deleteDict(String id) {
         return null;
     }
 }
