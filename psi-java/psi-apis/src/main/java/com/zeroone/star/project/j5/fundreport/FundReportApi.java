@@ -1,0 +1,9 @@
+package com.zeroone.star.project.j5.fundreport;
+
+/**
+ * 资金报表api接口
+ * @author yu
+ * @date 2025/10/18
+ */
+public interface FundReportApi {
+}

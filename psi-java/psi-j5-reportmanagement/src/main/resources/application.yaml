@@ -1,0 +1,5 @@
+server:
+  port: ${sp.reportmanagement}
+spring:
+  application:
+    name: ${sn.reportmanagement}
