@@ -1,5 +1,7 @@
 package com.zeroone.star.homepage.controller;
 
+import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
+import com.zeroone.star.project.dto.j1.homepage.SreCountsDTO;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
 import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
@@ -31,24 +33,17 @@ public class HomepageController implements HomepageApis {
         return null;
     }
 
-    @GetMapping("/data-overview-omy")
-    @Override
-    @ApiImplicitParam("日期范围")
-    public JsonVO<List<ImyCountsDTO>> queryImyCounts () {
-        return null;
-    }
-
     @GetMapping("/query-show-omy")
-    @Override
     @ApiOperation(value = "获取数据概览板块的收款单统计表各项数据")
-    public JsonVO<List<ImyCountsDTO>> queryImyCounts () {
+    @Override
+    public JsonVO<List<ImyCountsDTO>> queryimyCounts() {
         return null;
     }
 
     @GetMapping("/query-show-Imy")
     @Override
     @ApiOperation(value = "获取数据概览板块的销售退货单统计表各项数据")
-    public JsonVO<List<SreCountsDTO>> querySreCounts () {
+    public JsonVO<List<ImyCountsDTO>> querySreCounts(){
         return null;
     }
 }
