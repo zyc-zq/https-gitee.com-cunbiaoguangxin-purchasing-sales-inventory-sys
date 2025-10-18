@@ -15,11 +15,11 @@ public class SreCountsDTO {
     /**
      * 统计展示的日期
      */
-    @ApiModelProperty(value = "日期")
+    @ApiModelProperty(value = "日期",example = "2025-10-18")
     LocalDate days;
     /**
      每日所有销售退货的总金额
      */
-    @ApiModelProperty(value = "每日所有销售退货的总金额")
+    @ApiModelProperty(value = "每日所有销售退货的总金额",example = "1919810.00000")
     BigDecimal count;
 }

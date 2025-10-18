@@ -30,4 +30,25 @@ public class HomepageController implements HomepageApis {
     public JsonVO<List<WareHouseRoomDataDto>> queryWareHouseRoomData() {
         return null;
     }
+
+    @GetMapping("/data-overview-omy")
+    @Override
+    @ApiImplicitParam("日期范围")
+    public JsonVO<List<ImyCountsDTO>> queryImyCounts () {
+        return null;
+    }
+
+    @GetMapping("/query-show-omy")
+    @Override
+    @ApiOperation(value = "获取数据概览板块的收款单统计表各项数据")
+    public JsonVO<List<ImyCountsDTO>> queryImyCounts () {
+        return null;
+    }
+
+    @GetMapping("/query-show-Imy")
+    @Override
+    @ApiOperation(value = "获取数据概览板块的销售退货单统计表各项数据")
+    public JsonVO<List<SreCountsDTO>> querySreCounts () {
+        return null;
+    }
 }
