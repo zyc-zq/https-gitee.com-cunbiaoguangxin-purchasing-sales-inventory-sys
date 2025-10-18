@@ -7,7 +7,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-@ApiModel("首页-数据概览-库存数据的统计信息项")
+@ApiModel(description = "首页-数据概览-库存数据的统计信息项")
 public class WareHouseRoomDataDto {
     /**
     仓库名
