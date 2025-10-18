@@ -1,7 +1,9 @@
 package com.zeroone.star.sysconfig.controller;
 
+import com.zeroone.star.project.dto.j1.sysconfig.DictAddDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictNamesDTO;
+import com.zeroone.star.project.dto.j1.sysconfig.DictUpdateDTO;
 import com.zeroone.star.project.j1.sysconfig.DictionaryManagerApis;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -35,6 +37,27 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @ApiOperation(value = "获取字典列表")
     @Override
     public JsonVO<DictDTO> queryList(@Validated @RequestBody DictQuery condition) {
+        return null;
+    }
+
+    @GetMapping("/dict-add")
+    @ApiOperation(value = "增加字典")
+    @Override
+    public JsonVO<String> addDict(DictAddDTO dict) {
+        return null;
+    }
+
+    @GetMapping("/dict-update")
+    @ApiOperation(value = "修改字典")
+    @Override
+    public JsonVO<String> updateDict(DictUpdateDTO dict) {
+        return null;
+    }
+
+    @GetMapping("/dict-delete")
+    @ApiOperation(value = "删除字典")
+    @Override
+    public JsonVO<String> deleteDict(String id) {
         return null;
     }
 }
