@@ -16,5 +16,37 @@
         <maven.compiler.target>8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
+    <dependencies>
 
+    <!-- spring mvc -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+
+    <!-- common -->
+    <dependency>
+        <groupId>com.zeroone.star</groupId>
+        <artifactId>psi-common</artifactId>
+    </dependency>
+    <!-- apis -->
+    <dependency>
+        <groupId>com.zeroone.star</groupId>
+        <artifactId>psi-apis</artifactId>
+    </dependency>
+
+        <dependency>
+            <groupId>com.zeroone.star</groupId>
+            <artifactId>psi-domain</artifactId>
+        </dependency>
+</dependencies>
+<build>
+<plugins>
+    <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+    </plugin>
+</plugins>
+</build>
 </project>
