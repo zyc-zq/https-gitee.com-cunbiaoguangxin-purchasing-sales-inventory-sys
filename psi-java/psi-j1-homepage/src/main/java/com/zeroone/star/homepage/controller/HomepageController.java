@@ -18,15 +18,15 @@ import java.util.List;
 public class HomepageController implements HomepageApis {
     @GetMapping("/data-overview-omy")
     @Override
-    @ApiOperation(value = "获取数据概览板块的付款单统计表各项数据",notes = "需要传入统计日期范围的起始和结束日期")
-    @ApiImplicitParam("日期范围")
-    public JsonVO<List<OmyDailyTotalDto>> queryOmyTotalDailySum (@RequestBody OmyDailyTotalQuery query) {
+    @ApiOperation(value = "获取数据概览板块的付款单统计表各项数据",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期")
+    @ApiImplicitParam(value = "日期范围",required = true)
+    public JsonVO<List<OmyDailyTotalDto>> queryOmyTotalDailySum (@RequestBody  OmyDailyTotalQuery query) {
         return null;
     }
 
     @GetMapping("/data-overview-room")
     @Override
-    @ApiOperation(value = "获取各仓库库存数量")
+    @ApiOperation(value = "获取各仓库库存数量",produces = "application/json")
     public JsonVO<List<WareHouseRoomDataDto>> queryWareHouseRoomData() {
         return null;
     }

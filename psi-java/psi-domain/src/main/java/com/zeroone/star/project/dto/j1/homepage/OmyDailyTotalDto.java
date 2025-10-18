@@ -10,7 +10,7 @@ import java.time.LocalDate;
 
 @Data
 @AllArgsConstructor
-@ApiModel("首页-数据概览-付款单统计模型")
+@ApiModel(description = "首页-数据概览-付款单统计模型")
 public class OmyDailyTotalDto {
     /**
      * 统计的日期
