@@ -6,12 +6,12 @@ import lombok.Data;
 /**
  * 类名：AddAllotDTO
  * 包名：com.zeroone.star.project.dto.j7.money.transfer
- * 描述：新增转账单传递参数封装类
+ * 描述：新增转账单
  * 作者：hh
  * 创建日期：2025/10/18
  * 版本号：V1.0
  */
 @Data
-@ApiModel("新增转账单")
+@ApiModel("新增转账单数据对象")
 public class AddAllotDTO {
 }
