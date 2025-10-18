@@ -5,6 +5,8 @@ import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
 import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
 import com.zeroone.star.project.j1.homepage.HomepageApis;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
+import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
@@ -14,7 +16,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/homepage")
-@Api("首页")
+@Api(tags="首页面板")
 public class HomepageController implements HomepageApis {
     @GetMapping("/data-overview-omy")
     @Override
@@ -28,6 +30,30 @@ public class HomepageController implements HomepageApis {
     @Override
     @ApiOperation(value = "获取各仓库库存数量")
     public JsonVO<List<WareHouseRoomDataDto>> queryWareHouseRoomData() {
+        return null;
+    }
+
+    /**
+     * 数据统计
+     * @author heavydrink
+     * @return 响应的数据
+     */
+    @GetMapping("/query-data-statistics")
+    @ApiOperation(value = "获取数据统计")
+    @Override
+    public JsonVO<DataStatisticsDTO> queryDataStatistics() {
+        return null;
+    }
+
+    /**
+     * 常用功能
+     * @author heavydrink
+     * @return 响应的数据
+     */
+    @GetMapping("/query-common-menus")
+    @ApiOperation(value = "获取常用功能")
+    @Override
+    public JsonVO<List<CommonMenuDTO>> queryCommonMenus() {
         return null;
     }
 }

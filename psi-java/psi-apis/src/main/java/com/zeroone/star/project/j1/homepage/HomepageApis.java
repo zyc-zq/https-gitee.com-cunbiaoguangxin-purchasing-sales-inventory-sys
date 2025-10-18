@@ -4,6 +4,8 @@ import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
 import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
+import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
 
 import java.util.List;
 
@@ -31,4 +33,18 @@ public interface HomepageApis {
      * @return 各仓库库存信息的列表
      */
     JsonVO<List<WareHouseRoomDataDto>> queryWareHouseRoomData();
+
+    /**
+     * 数据统计
+     * @author heavydrink
+     * @return 封装好的数据
+     */
+    JsonVO<DataStatisticsDTO> queryDataStatistics();
+
+    /**
+     * 常用功能
+     * @author heavydrink
+     * @return 封装好的数据
+     */
+    JsonVO<List<CommonMenuDTO>> queryCommonMenus();
 }
