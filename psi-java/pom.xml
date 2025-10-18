@@ -37,6 +37,9 @@
         <module>psi-gateway</module>
         <module>psi-login</module>
         <module>psi-doc</module>
+        <module>psi-j7-supportinfo</module>
+        <module>psi-j7-moneytransfer</module>
+
     </modules>
     <properties>
         <!-- 项目版本号 -->
