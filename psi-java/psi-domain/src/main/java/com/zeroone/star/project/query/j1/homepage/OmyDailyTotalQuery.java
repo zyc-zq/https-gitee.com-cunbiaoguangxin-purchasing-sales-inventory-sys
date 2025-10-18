@@ -1,12 +1,10 @@
-package com.zeroone.star.project.dto.j1.homepage;
+package com.zeroone.star.project.query.j1.homepage;
 
-import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiParam;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
 

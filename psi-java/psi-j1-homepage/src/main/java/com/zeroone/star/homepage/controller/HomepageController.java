@@ -1,6 +1,6 @@
 package com.zeroone.star.homepage.controller;
 
-import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalQuery;
+import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
 import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
 import com.zeroone.star.project.j1.homepage.HomepageApis;
