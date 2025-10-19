@@ -1,5 +1,7 @@
 package com.zeroone.star.project.j3.purchase;
 
+import com.zeroone.star.project.vo.JsonVO;
+
 /**
  * @Author: 小夏
  * @CreateTime: 2025-10-18
@@ -7,4 +9,10 @@ package com.zeroone.star.project.j3.purchase;
  * @Version: 1.0
  */
 public interface PurchaseReturnFormApis {
+    public JsonVO deletePurchaseReturnForm();
+
+    public JsonVO updatePurchaseReyurnForm();
+
+    public JsonVO checkOut();
+
 }
