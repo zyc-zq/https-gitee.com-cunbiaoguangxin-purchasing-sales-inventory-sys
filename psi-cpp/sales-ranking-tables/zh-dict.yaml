@@ -1,10 +1,19 @@
-
-#sales_ranking_table:
-	#field:
-		#name: 商品名称
-		#number: 商品编号
-		#startTime: 起始时间
-		# endTime: 截至时间
-	#tag:
-		#t1: "获取销售排行表"
-	#summary: "分页查询销售排行表"
+sales_ranking_table:
+  tag:
+   t1: 获取销售排行表
+  summary: 分页查询销售排行表
+  field:
+   name: 商品名称
+   number: 商品编号
+   auxiliary: 辅助属性
+   spec: 规格型号
+   unit: 单位
+   quantity: 数量
+   discount: 折扣额
+   tax: 税额
+   total: 价税合计
+   cost: 成本
+   totalCost: 总成本
+   profit: 毛利润
+   startTime: 起始时间
+   endTime: 截至时间

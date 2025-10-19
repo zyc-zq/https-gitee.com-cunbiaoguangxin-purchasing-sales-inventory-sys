@@ -24,9 +24,6 @@ public:
 		API_HANDLER_RESP_VO(execSalesRankingTableQuery(query));
 	};
 
-
-
-
 private:
 	//执行报表中销售排行查询
 	SalesRankingTableJsonVO::Wrapper execSalesRankingTableQuery(const SalesRankingTableQuery::Wrapper&query);

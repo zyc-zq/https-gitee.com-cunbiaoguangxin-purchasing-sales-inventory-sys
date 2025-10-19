@@ -168,3 +168,4 @@ add_subdirectory("psi-c6-report-manager")
 
 add_subdirectory("sales-ranking-tables")
 add_subdirectory("sample")
+add_subdirectory("test01")
