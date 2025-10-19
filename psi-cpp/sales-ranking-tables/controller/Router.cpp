@@ -20,6 +20,8 @@
 #include "Router.h"
 #include "ApiHelper.h"
 
+#include "sales_ranking_table/SalesRankingTableController.h"
+
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
 // 简化绑定控制器宏定义
@@ -39,6 +41,10 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 
 void Router::initRouter()
 {
+
+	//绑定获取销售排行表的路由
+	ROUTER_SIMPLE_BIND(SalesRankingTableController);
+	
 	//#TIP :系统扩展路由定义，写在这个后面
 	
 }

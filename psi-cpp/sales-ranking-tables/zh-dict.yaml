@@ -1,0 +1,10 @@
+
+#sales_ranking_table:
+	#field:
+		#name: 商品名称
+		#number: 商品编号
+		#startTime: 起始时间
+		# endTime: 截至时间
+	#tag:
+		#t1: "获取销售排行表"
+	#summary: "分页查询销售排行表"

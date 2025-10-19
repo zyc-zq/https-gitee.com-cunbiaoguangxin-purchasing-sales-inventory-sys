@@ -1,10 +1,10 @@
 ﻿# 模块骨架
 
 ## 简介
-模块骨架代码。
+负责报表中销售排行表模块。
 
 ## 目录结构说明
-> `sales-ranking-table`
+> `sales-ranking-tables`
 >
 > > `conf` -- Windows平台需要的配置文件
 > >

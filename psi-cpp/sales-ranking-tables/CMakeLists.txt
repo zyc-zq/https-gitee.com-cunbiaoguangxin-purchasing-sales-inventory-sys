@@ -1,10 +1,10 @@
-﻿# CMakeList.txt: sales-ranking-table 的 CMake 项目，在此处包括源代码并定义
+﻿# CMakeList.txt: sales-ranking-tables 的 CMake 项目，在此处包括源代码并定义
 # 项目特定的逻辑。
 #
 cmake_minimum_required (VERSION 3.8)
 
 # 设置文件名称
-set (appName sales-ranking-table)
+set (appName sales-ranking-tables)
 
 # 包含库目录
 include_directories ("./")

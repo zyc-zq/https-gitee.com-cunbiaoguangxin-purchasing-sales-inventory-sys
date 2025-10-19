@@ -21,6 +21,7 @@ public:
 	}
 	ENDPOINT("GET", "/test", querySample, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(testQuery, TestQuery, queryParams);
+		auto pa = testQuery->test_param;
 		auto jvo = TestVO::createShared();
 		auto dto = TestDTO::createShared();
 		dto->result = "success";
