@@ -21,20 +21,42 @@
 #define _USERCONTROLLER_H_
 
 #include "ApiHelper.h"
+#include "domain/query/user/UserQuery.h"
 #include "domain/vo/BaseJsonVO.h"
+#include "domain/vo/user/UserVO.h"
+using namespace oatpp;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
+#define API_TAG ZH_WORDS_GETTER ("user.tag")
+
 class UserController : public oatpp::web::server::api::ApiController
 {
-    // ����������������
+    // 定义控制器访问入口
     API_ACCESS_DECLARE(UserController);
+
 public:
+	// 定义查询所有用户信息接口描述
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("user.query-all.summary"), queryAllUser, UserQuery, UserPageJsonVO::Wrapper, API_TAG);
 
+	// 定义查询所有用户信息接口端点
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/user", queryAllUser, UserQuery, executeQueryAll(query));
 
-private: // ����ӿ�ִ�к���
+	// 定义获取用户详细信息接口描述
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.query-one.summary"), queryOneUser, UserDetailJsonVO::Wrapper, API_TAG,
+		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("user.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
+	);
+	// 定义获取用户详细信息接口端点
+	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/user/detail", queryOneUser, QUERY(String, id), executeQueryOne(id));
 
-};
+private: // 定义接口执行函数
+
+    UserListPageJsonVO::Wrapper executeQueryAll(const UserQuery::Wrapper & query);
+
+    UserDetailJsonVO::Wrapper executeQueryOne(const String& id);
+}; 
+
+#undef API_TAG
 
 #include OATPP_CODEGEN_END(ApiController)
 

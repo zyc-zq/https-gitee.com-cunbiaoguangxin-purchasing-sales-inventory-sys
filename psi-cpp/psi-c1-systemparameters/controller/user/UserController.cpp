@@ -18,3 +18,14 @@
 */
 #include "stdafx.h"
 #include "UserController.h"
+
+UserListPageJsonVO::Wrapper UserController::executeQueryAll(const UserQuery::Wrapper& query)
+{
+	return {};
+}
+
+UserDetailJsonVO::Wrapper UserController::executeQueryOne(const String& id)
+{
+	return {};
+}
+
