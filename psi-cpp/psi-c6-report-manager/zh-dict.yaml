@@ -1,0 +1,27 @@
+sales_detail_repory:
+  get:
+    summary: 查询导出
+  tags:
+    t1: 查询导出
+    t2: xlsx导出
+  field:
+    id: 编号
+    bill_type: 单据类型
+    frame: 所属组织
+    customer: 客户
+    time: 单据时间
+    number: 单据编号
+    goods: 商品名称
+    attr: 辅助属性
+    warehouse: 仓库
+    unit: 单位(个)
+    price: 单价
+    nums: 数量
+    dsc: 折扣额
+    total: 金额
+    tat: 税额
+    tpt: 价额统计
+    data: 备注信息
+    start_date: 开始日期
+    end_date: 结束日期
+  
