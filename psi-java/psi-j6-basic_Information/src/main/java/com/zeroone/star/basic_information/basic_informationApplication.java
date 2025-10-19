@@ -16,7 +16,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class basic_informationApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(DocApplication.class, args);
+        SpringApplication.run(basic_informationApplication.class, args);
     }
 
 }
