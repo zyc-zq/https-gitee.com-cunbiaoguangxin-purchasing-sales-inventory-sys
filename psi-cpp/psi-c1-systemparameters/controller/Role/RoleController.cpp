@@ -18,3 +18,8 @@
 */
 #include "stdafx.h"
 #include "RoleController.h"
+
+RoleListPageJsonVO::Wrapper RoleController::executeQueryALL(const RoleQuery::Wrapper& query)
+{
+	return {};
+}

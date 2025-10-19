@@ -22,20 +22,24 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
+#include"domain/query/Role/RoleQuery.h"
+#include"domain/vo/Role/RoleVO.h"
+
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
+#define API_TAG ZH_WORDS_GETTER("role.tag")
 
 class RoleController : public oatpp::web::server::api::ApiController
 {
     // 定义控制器访问入口
     API_ACCESS_DECLARE(RoleController);
 public:
-
-
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.query-all.summary"), queryAllRole, RoleQuery, RoleListPageJsonVO::Wrapper, API_TAG);
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/roles", queryAllRole, RoleQuery, executeQueryALL(query));
 private: // 定义接口执行函数
-
+	RoleListPageJsonVO::Wrapper executeQueryALL(const RoleQuery::Wrapper& query);
 };
-
+#undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)
 
 #endif // !_ROLECONTROLLER_H_
