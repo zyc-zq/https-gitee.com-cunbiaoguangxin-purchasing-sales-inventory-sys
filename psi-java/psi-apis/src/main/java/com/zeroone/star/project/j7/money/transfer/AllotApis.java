@@ -1,5 +1,11 @@
 package com.zeroone.star.project.j7.money.transfer;
 
+import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
 /**
  * 类名：AllotApis
  * 包名：com.zeroone.star.project.j7.money.transfer
@@ -10,6 +16,8 @@ package com.zeroone.star.project.j7.money.transfer;
  */
 
 public interface AllotApis {
+    public JsonVO<Object> importAllot(MultipartFile file);
 
+    public ResponseEntity<byte[]> exportAllot(List<Integer> ids);
 }
 
