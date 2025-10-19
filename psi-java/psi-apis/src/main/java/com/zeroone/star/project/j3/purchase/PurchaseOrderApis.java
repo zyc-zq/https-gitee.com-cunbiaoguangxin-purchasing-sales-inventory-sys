@@ -1,4 +1,11 @@
 package com.zeroone.star.project.j3.purchase;
+
+import com.zeroone.star.project.vo.JsonVO;
+import j3.purchase.BorAddDTO;
+import j3.purchase.BorUpdateDTO;
+
+import java.util.List;
+
 /**
  * @Author: 小夏
  * @CreateTime: 2025-10-18
@@ -6,4 +13,27 @@ package com.zeroone.star.project.j3.purchase;
  * @Version: 1.0
  */
 public interface PurchaseOrderApis {
+
+    /**
+     * 新增采购订单
+     * @param borAddDTO 采购订单数据
+     * @return 新增结果
+     */
+    JsonVO<String> addPurchaseOrder(BorAddDTO borAddDTO);
+
+
+    /**
+     * 修改采购订单
+     * @param borUpdateDTO 采购订单数据
+     * @return 修改结果
+     */
+    JsonVO<String> updatePurchaseOrder(BorUpdateDTO borUpdateDTO);
+
+    /**
+     * 删除采购订单
+     * @param ids 采购订单id
+     * @return 删除结果
+     */
+    JsonVO<String> deletePurchaseOrder(List<String> ids);
+
 }
