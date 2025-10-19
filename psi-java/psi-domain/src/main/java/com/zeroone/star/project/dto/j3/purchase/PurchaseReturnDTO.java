@@ -5,7 +5,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 /**
  * @Author: 景旭
@@ -15,7 +14,7 @@ import java.time.LocalDateTime;
  */
 @ApiModel("更新退货订单-参数列表")
 @Data
-public class PurchaseReturnDto {
+public class PurchaseReturnDTO {
     //    @ApiModelProperty(value = "所属组织")
 //    private String frame;
 //    @ApiModelProperty(value = "供应商")
