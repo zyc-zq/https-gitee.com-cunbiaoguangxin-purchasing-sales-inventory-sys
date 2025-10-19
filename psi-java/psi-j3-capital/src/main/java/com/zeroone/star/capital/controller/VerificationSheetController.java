@@ -5,6 +5,8 @@ import com.zeroone.star.project.dto.j3.capital.BillInfoDTO;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,12 +23,16 @@ import java.util.List;
 @Api(tags = "资金管理-核销单")
 public class VerificationSheetController implements VerificationSheetApis {
 
-
+    @GetMapping("/export-billInfo")
+    @ApiOperation("批量导出核销单简单报表")
     @Override
     public JsonVO<String> exportBillInfo(List<BillInfoDTO> billInfoDTOList) {
         return null;
     }
 
+
+    @GetMapping("/export-bill")
+    @ApiOperation("批量导出核销单详细报表")
     @Override
     public JsonVO<String> exportBill(List<BillDTO> billDTOList) {
         return null;
