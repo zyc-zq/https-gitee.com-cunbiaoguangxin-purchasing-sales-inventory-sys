@@ -37,6 +37,8 @@
         <module>psi-gateway</module>
         <module>psi-login</module>
         <module>psi-doc</module>
+        <module>psi-j3-purchase</module>
+        <module>psi-j3-capital</module>
     </modules>
     <properties>
         <!-- 项目版本号 -->
