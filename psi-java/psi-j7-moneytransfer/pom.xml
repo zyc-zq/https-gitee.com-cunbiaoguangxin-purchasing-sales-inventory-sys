@@ -22,7 +22,6 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
-
         <!-- 系统内置模块 -->
         <!-- common -->
         <dependency>
@@ -39,13 +38,5 @@
             <groupId>com.zeroone.star</groupId>
             <artifactId>psi-domain</artifactId>
         </dependency>
-    </dependencies>
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-        </plugins>
-    </build>
+   </dependencies>
 </project>

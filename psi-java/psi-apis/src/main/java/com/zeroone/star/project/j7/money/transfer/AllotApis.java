@@ -1,5 +1,12 @@
 package com.zeroone.star.project.j7.money.transfer;
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotDetailDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
+import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
+import com.zeroone.star.project.vo.JsonVO;
+
 /**
  * 类名：AllotApis
  * 包名：com.zeroone.star.project.j7.money.transfer
@@ -10,6 +17,11 @@ package com.zeroone.star.project.j7.money.transfer;
  */
 
 public interface AllotApis {
+    JsonVO<PageDTO<AllotListDTO>> allotList(AllotQuery query);
+
+    JsonVO<String>add(AddAllotDTO allotDTO);
+
+    JsonVO<AllotDetailDTO> detail(String id);
 
 }
 
