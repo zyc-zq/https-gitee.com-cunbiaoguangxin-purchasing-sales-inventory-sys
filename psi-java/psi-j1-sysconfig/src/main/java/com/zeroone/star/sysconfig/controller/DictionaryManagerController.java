@@ -8,6 +8,8 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictNamesDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictUpdateDTO;
 import com.zeroone.star.project.j1.sysconfig.DictionaryManagerApis;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
+import com.zeroone.star.project.query.j1.sysconfig.DictTypeNameQuery;
+import com.zeroone.star.project.query.j1.sysconfig.DictTypeQury;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 
@@ -85,6 +87,8 @@ public class DictionaryManagerController implements DictionaryManagerApis {
         return null;
     }
 
+
+
     @GetMapping("/dict-add")
     @ApiOperation(value = "增加字典")
     @Override
@@ -103,6 +107,20 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @ApiOperation(value = "删除字典")
     @Override
     public JsonVO<String> deleteDict(String id) {
+        return null;
+    }
+
+    @GetMapping("/dict-getNames-type")
+    @Override
+    @ApiOperation(value = "获取字典类型名称列表")
+    public JsonVO<List<DictTypeNameQuery>> getDictTypeNameList() {
+        return null;
+    }
+
+    @GetMapping("//dict-queryList-type")
+    @ApiOperation(value = "获取字典类型列表")
+    @Override
+    public JsonVO<List<DictTypeQury>> getDictTypeList() {
         return null;
     }
 }

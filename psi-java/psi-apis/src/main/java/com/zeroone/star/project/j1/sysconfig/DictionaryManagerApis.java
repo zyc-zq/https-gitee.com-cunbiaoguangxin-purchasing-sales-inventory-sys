@@ -7,6 +7,8 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictNamesDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictUpdateDTO;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
+import com.zeroone.star.project.query.j1.sysconfig.DictTypeNameQuery;
+import com.zeroone.star.project.query.j1.sysconfig.DictTypeQury;
 import com.zeroone.star.project.vo.JsonVO;
 
 import java.util.List;
@@ -87,5 +89,19 @@ public interface DictionaryManagerApis {
      * @author Allure1
      */
     JsonVO<String> deleteDictType(DictTypeDeleteDTO deleteDTO);
+
+    /**
+     * 获取字典类型名称类型
+     * @return 查询结果
+     * @author ZGjie20
+     */
+    public JsonVO<List<DictTypeNameQuery>> getDictTypeNameList();
+
+    /**
+     * 获取字典类型列表
+     * @return 查询结果
+      * @author ZGjie20
+     */
+    public JsonVO<List<DictTypeQury>> getDictTypeList();
 
 }
