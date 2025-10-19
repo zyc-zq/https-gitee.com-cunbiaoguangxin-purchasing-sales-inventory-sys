@@ -4,7 +4,7 @@
 cmake_minimum_required (VERSION 3.8)
 
 # 设置文件名称
-set (appName psi-c6-sample)
+set (appName psi-c5-sale_manager)
 
 # 包含库目录
 include_directories ("./")
