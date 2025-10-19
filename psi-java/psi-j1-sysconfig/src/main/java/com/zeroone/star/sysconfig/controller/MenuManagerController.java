@@ -1,22 +1,52 @@
 package com.zeroone.star.sysconfig.controller;
 
 import com.zeroone.star.project.dto.j1.sysconfig.MenuDeleteDTO;
+import com.zeroone.star.project.dto.j1.sysconfig.MenuListDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.MenuUpdateDTO;
 import com.zeroone.star.project.j1.sysconfig.MenuManagerApis;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j1.sysconfig.MenuListVO;
+import com.zeroone.star.project.vo.j1.sysconfig.MenuNameTreeVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/menu-manager")
 @Api("菜单管理")
 @Validated
 public class MenuManagerController implements MenuManagerApis {
+
+
+    /**
+     * 获取菜单树
+     * @author ye
+     * @return
+     */
+    @Override
+    @GetMapping("/tree")
+    @ApiOperation(value = "获取菜单树")
+    public JsonVO<List<MenuNameTreeVO>> getMenuNameTree() {
+        return null;
+    }
+
+
+    /**
+     * 获取菜单列表
+     * @author  ye
+     * @param
+     * @return
+     */
+    @Override
+    @GetMapping("/list")
+    @ApiOperation(value = "获取菜单列表")
+    public JsonVO<List<MenuListVO>> getMenuList(MenuListDTO queryDTO) {
+        return null;
+    }
+
 
 
     /**
