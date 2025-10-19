@@ -1,0 +1,22 @@
+organization:
+ tag: 组织管理
+ query-all:
+  summary: 获取组织列表
+ query-one:
+  summary: 获取指定组织详情
+ add:
+  summary: 新增组织
+ modify:
+  summary: 修改指定组织
+ delete:
+  summary: 删除指定组织（支持批量）
+ field:
+  id: ID
+  pid: 所属ID
+  name: 组织名称
+  sort: 组织排序
+  data: 备注信息
+org: 
+ add: 添加客户接口   
+ cha: 修改客户接口
+ del: 删除客户接口

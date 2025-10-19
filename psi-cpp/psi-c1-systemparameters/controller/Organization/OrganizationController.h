@@ -22,18 +22,34 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
+#include "domain/dto/Organization/OrganizationDTO.h"
+#include "domain//do/Organization/OrganizationDO.h"
+#include "domain/query/Organization/OrganizationQuery.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
+#define API_TAG ZH_WORDS_GETTER("organization.tag")
 
 class OrganizationController : public oatpp::web::server::api::ApiController
 {
     // 定义控制器访问入口
     API_ACCESS_DECLARE(OrganizationController);
 public:
-
+    //添加客户接口描述
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.add"), addOrganization, StringJsonVO::Wrapper,API_TAG);
+    //添加客户接口端点
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/org/add", addOrganization, BODY_DTO(OrganizationAddDTO::Wrapper, dto), execAdd(dto));
+    //修改客户接口描述
+    //API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.cha"), chaOrganization, StringJsonVO::Wrapper, API_TAG);
+    ////修改客户接口端点
+    //API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/org/cha", chaOrganization, BODY_DTO(OrganizationAddDTO::Wrapper, dto), execAdd(dto));
+    ////删除客户接口描述
+    //API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.del"), addOrganization, StringJsonVO::Wrapper, API_TAG);
+    ////删除客户接口端点
+    //API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/org/del", addOrganization, BODY_DTO(OrganizationAddDTO::Wrapper, dto), execAdd(dto));
 
 private: // 定义接口执行函数
-
+    //添加客户
+    StringJsonVO::Wrapper execAdd(const OrganizationAddDTO::Wrapper& dto);
 };
 
 #include OATPP_CODEGEN_END(ApiController)

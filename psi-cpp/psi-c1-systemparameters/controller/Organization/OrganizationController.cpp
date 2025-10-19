@@ -18,3 +18,7 @@
 */
 #include "stdafx.h"
 #include "OrganizationController.h"
+StringJsonVO::Wrapper OrganizationController::execAdd(const OrganizationAddDTO::Wrapper& dto)
+{
+	return{};
+}
