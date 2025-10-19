@@ -1,0 +1,60 @@
+package com.zeroone.star.supportinfo.controller;
+
+import com.zeroone.star.project.dto.ExtendPageDTO;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDetailDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeListDTO;
+import com.zeroone.star.project.j7.sysargs.supportinfo.codemanage.CodeApis;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeDetailQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeImgQuery;
+import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.Api;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+
+import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 类名：CodeController
+ * 包名：com.zeroone.star
+ * 描述：
+ * 作者：hh
+ * 创建日期：2025/10/18
+ * 版本号：V1.0
+ */
+@RestController
+@RequestMapping("/code")
+@Api("条码管理")
+public class CodeController implements CodeApis {
+    @Override
+    @GetMapping("/get-code-list")
+    public JsonVO<PageDTO<CodeListDTO>> getCodeList(CodeFormQuery query) {
+        // 创建空的分页数据，不包含具体业务数据
+        List<CodeListDTO> emptyList = new ArrayList<>();
+        ExtendPageDTO<CodeListDTO> pageDTO = new ExtendPageDTO<>(emptyList, query.getPageIndex(), query.getPageSize(), 0);
+        return JsonVO.success(pageDTO);
+
+    }
+
+    @Override
+    @GetMapping("/get-code-detail")
+    public JsonVO<CodeDetailDTO> getCodeDetail(CodeDetailQuery query) {
+        // 返回成功响应，不包含具体业务数据
+        return JsonVO.success(null);
+
+    }
+
+    @Override
+    @GetMapping("/get-code-image")
+    public void getCodeImage(CodeImgQuery query, HttpServletResponse response) {
+        // 仅设置响应状态为OK
+        response.setStatus(HttpServletResponse.SC_OK);
+    }
+
+}

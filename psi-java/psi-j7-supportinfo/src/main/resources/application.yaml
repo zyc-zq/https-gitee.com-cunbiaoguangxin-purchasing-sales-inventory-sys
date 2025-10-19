@@ -1,0 +1,5 @@
+server:
+  port: ${sp.supportinfo}
+spring:
+  application:
+    name: ${sn.supportinfo}
