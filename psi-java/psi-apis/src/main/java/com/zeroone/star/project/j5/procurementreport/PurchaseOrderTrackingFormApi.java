@@ -7,11 +7,11 @@ import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 
 /**
- * 采购报表Api
+ * 采购报表，采购订单跟踪表Api
  * @author yu
  * @date 2025/10/18
  */
-public interface ProcurementReportApi {
+public interface PurchaseOrderTrackingFormApi {
 
     /**
      * 查询采购订单跟踪表
