@@ -164,6 +164,4 @@ if(UNIX)
 	add_subdirectory ("nacos-register")
 endif()
 # 在后面添加你的模块
-#add_subdirectory("psi-c6-report_manager")
-
-add_subdirectory("sales-ranking-table")
+add_subdirectory("psi-c6-report-manager")

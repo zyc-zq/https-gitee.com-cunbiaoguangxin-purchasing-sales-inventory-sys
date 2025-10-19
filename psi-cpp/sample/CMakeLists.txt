@@ -1,10 +1,10 @@
-﻿# CMakeList.txt: psi-c6-sample 的 CMake 项目，在此处包括源代码并定义
+﻿# CMakeList.txt: sample 的 CMake 项目，在此处包括源代码并定义
 # 项目特定的逻辑。
 #
 cmake_minimum_required (VERSION 3.8)
 
 # 设置文件名称
-set (appName psi-c6-sample)
+set (appName sample)
 
 # 包含库目录
 include_directories ("./")
