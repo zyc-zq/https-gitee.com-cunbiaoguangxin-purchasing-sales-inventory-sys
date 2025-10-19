@@ -1,0 +1,1 @@
+#include "InoutCategoryDAO.h"

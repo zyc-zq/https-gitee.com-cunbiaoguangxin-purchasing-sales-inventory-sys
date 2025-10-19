@@ -1,0 +1,1 @@
+#include "GoodsCategoryDAO.h"
