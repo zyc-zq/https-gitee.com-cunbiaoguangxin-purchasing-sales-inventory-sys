@@ -19,12 +19,15 @@ public class CashBankStatementQuery extends PageQuery {
     @ApiModelProperty(value = "供应商", example = "")
     private String supplier;
 
-    @ApiModelProperty(value = "单据时间", example = "")
-    private DateTime time;
+    @ApiModelProperty(value = "开始时间", example = "")
+    private DateTime startTime;
+
+    @ApiModelProperty(value = "结束时间", example = "")
+    private DateTime endTime;
 
     @ApiModelProperty(value = "制单人", example = "")
     private String user;
 
     @ApiModelProperty(value = "资金账户", example = "")
-    private String data;
+    private String account;
 }
