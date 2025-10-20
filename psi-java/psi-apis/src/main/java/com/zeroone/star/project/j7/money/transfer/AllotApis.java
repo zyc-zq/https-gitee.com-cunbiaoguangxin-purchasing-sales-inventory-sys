@@ -6,6 +6,11 @@ import com.zeroone.star.project.dto.j7.money.transfer.AllotDetailDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
 
 /**
  * 类名：AllotApis
@@ -17,11 +22,18 @@ import com.zeroone.star.project.vo.JsonVO;
  */
 
 public interface AllotApis {
+	
     JsonVO<PageDTO<AllotListDTO>> allotList(AllotQuery query);
 
     JsonVO<String>add(AddAllotDTO allotDTO);
 
     JsonVO<AllotDetailDTO> detail(String id);
+
+    public JsonVO<Object> importAllot(MultipartFile file);
+
+    public ResponseEntity<byte[]> exportAllot(List<Integer> ids);
+
+    public ResponseEntity<byte[]> exportAllotDetail(List<Integer> ids);
 
 }
 
