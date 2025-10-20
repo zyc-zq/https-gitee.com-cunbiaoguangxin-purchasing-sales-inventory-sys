@@ -1,0 +1,11 @@
+role:
+ tag: 角色接口实例
+ query-all:
+  summary: 获取用户信息
+ add-role:
+  summary: 新增角色信息
+ file:
+  id: 角色编号
+  name: 角色名称
+  data: 角色备注   
+ 

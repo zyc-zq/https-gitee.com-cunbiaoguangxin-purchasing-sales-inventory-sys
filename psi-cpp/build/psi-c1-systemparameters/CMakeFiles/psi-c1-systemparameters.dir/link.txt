@@ -1,0 +1,3 @@
+"D:\Visual Stadio\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -E rm -f CMakeFiles\psi-c1-systemparameters.dir/objects.a
+D:\mingw64\bin\ar.exe qc CMakeFiles\psi-c1-systemparameters.dir/objects.a @CMakeFiles\psi-c1-systemparameters.dir\objects1.rsp
+D:\mingw64\bin\g++.exe -g -Wl,--whole-archive CMakeFiles\psi-c1-systemparameters.dir/objects.a -Wl,--no-whole-archive -o psi-c1-systemparameters.exe -Wl,--out-implib,libpsi-c1-systemparameters.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\psi-c1-systemparameters.dir\linkLibs.rsp
