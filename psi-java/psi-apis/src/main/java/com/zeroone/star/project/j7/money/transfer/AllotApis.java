@@ -22,17 +22,48 @@ import java.util.List;
  */
 
 public interface AllotApis {
-	
+
+    /**
+     * 获取转账单列表
+     * @param query
+     * @return
+     */
     JsonVO<PageDTO<AllotListDTO>> allotList(AllotQuery query);
 
+
+    /**
+     * 新增转账单
+     * @param allotDTO
+     * @return
+     */
     JsonVO<String>add(AddAllotDTO allotDTO);
 
+    /**
+     * 获取转账单详情
+     * @param id
+     * @return
+     */
     JsonVO<AllotDetailDTO> detail(String id);
 
+    /**
+     *
+     * @param file excel表
+     * @return
+     */
     public JsonVO<Object> importAllot(MultipartFile file);
 
+    /**
+     * 导出简略转账单
+     * @param ids
+     * @return
+     */
     public ResponseEntity<byte[]> exportAllot(List<Integer> ids);
 
+    /**
+     *
+     * @param ids
+     * @return
+     */
     public ResponseEntity<byte[]> exportAllotDetail(List<Integer> ids);
 
 }

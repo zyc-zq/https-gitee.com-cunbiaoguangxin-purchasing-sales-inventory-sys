@@ -16,7 +16,7 @@ import lombok.Data;
 @ApiModel("转账单列表数据对象")
 public class AllotListDTO {
     //is_allot,is_allot_info
-    @ApiModelProperty(value = "所属组织",example = "11")
+    @ApiModelProperty(value = "所属组织",example = "所属组织id")
     private Integer pid;
     @ApiModelProperty(value = "单据编号",example = "0001")
     private String number;
@@ -26,7 +26,7 @@ public class AllotListDTO {
     private String time;
     @ApiModelProperty(value = "审核状态",example = "1")
     private Integer examine;
-    @ApiModelProperty(value = "关联人员",example ="1")
+    @ApiModelProperty(value = "关联人员",example ="关联人员id")
     private Integer people;
 
 }

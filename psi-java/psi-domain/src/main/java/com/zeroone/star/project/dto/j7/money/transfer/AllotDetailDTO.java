@@ -18,7 +18,7 @@ import net.sf.jsqlparser.statement.create.table.Index;
 @ApiModel("转账单详情数据对象")
 public class AllotDetailDTO extends AddAllotDTO{
 //    is_allot_info
-    @ApiModelProperty(value = "关联人员",example ="1")
+    @ApiModelProperty(value = "关联人员",example ="关联人员id")
     private Integer people;
 
 }

@@ -65,7 +65,7 @@ public class AllotController implements AllotApis {
         return new ResponseEntity<>(null,HttpStatus.OK);
     }
 
- @GetMapping
+    @GetMapping
     @ApiOperation("转账单列表")
     @Override
     public JsonVO<PageDTO<AllotListDTO>> allotList(AllotQuery query) {
@@ -75,14 +75,14 @@ public class AllotController implements AllotApis {
     @PostMapping
     @ApiOperation("新增操作")
     @Override
-    public JsonVO<String> add(@Valid @RequestBody AddAllotDTO allotDTO) {
+    public JsonVO<String> add(@Validated @RequestBody AddAllotDTO allotDTO) {
         return null;
     }
 
     @GetMapping("/detail")
-    @ApiOperation(("获取转账单详情"))
+    @ApiOperation("获取转账单详情")
     @Override
-    public JsonVO<AllotDetailDTO> detail(String id) {
+    public JsonVO<AllotDetailDTO> detail(@ApiParam(value = "转账单ID", required = true, example = "1")String id) {
         return null;
     }
-}}
+}

@@ -18,12 +18,10 @@ import javax.validation.constraints.NotNull;
 @Data
 @ApiModel("新增转账单")
 public class AddAllotDTO {
-    @NotNull(message = "id不能为空")
-    @ApiModelProperty(value = "id",example = "1",required = true)
-    private Integer id;
-    @ApiModelProperty(value = "转出账户",example = "4",required = true)
+
+    @ApiModelProperty(value = "转出账户",example = "转出账户id",required = true)
     private Integer account;
-    @ApiModelProperty(value = "转入账户",example = "5",required = true)
+    @ApiModelProperty(value = "转入账户",example = "转入账户id",required = true)
     private Integer tat;
     @ApiModelProperty(value = "结算金额",example = "200",required = true)
     @NotNull(message = "金额不能为空")  // 非空校验
