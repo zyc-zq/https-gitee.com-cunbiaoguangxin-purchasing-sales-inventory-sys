@@ -1,3 +1,4 @@
+
 #pragma once
 #ifndef _ROLEDTO_H_
 #define _ROLEDTO_H_
@@ -30,5 +31,56 @@ class RoleAddDTO : public  RoleListDTO
 	//
 };
 
+/**
+ * 用户角色列表数据传输模型
+
+class RoleListDTO : public oatpp::DTO
+{
+	DTO_INIT(RoleListDTO, DTO);
+	// 角色ID
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.id"));
+	// 用户角色名称
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.name"));
+
+};
+
+*/
+
+/**
+ * 获取角色功能权限数据传输模型
+*/
+class RoleFunctionPermissionsDTO : public oatpp::DTO
+{
+	DTO_INIT(RoleFunctionPermissionsDTO, DTO);
+	// 功能数据
+	API_DTO_FIELD_DEFAULT(String, root, ZH_WORDS_GETTER("role.field.root"));
+};
+
 #include OATPP_CODEGEN_END(DTO)
 #endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -20,7 +20,10 @@
 #ifndef _ROLECONTROLLER_H_
 #define _ROLECONTROLLER_H_
 
+#include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
+
+
 #include"domain/query/Role/RoleQuery.h"
 #include"domain/vo/Role/RoleVO.h"
 #include "domain/dto/Role/RoleDTO.h"
@@ -34,6 +37,10 @@ class RoleController : public oatpp::web::server::api::ApiController
     // 定义控制器访问入口
     API_ACCESS_DECLARE(RoleController);
 public:
+
+
+
+
     // 定义查询所有角色信息接口描述
     //API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.query-all.summary"), queryAllRole, RoleQuery, RoleListPageJsonVO::Wrapper, API_TAG);
     //API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/roles", queryAllRole, RoleQuery, executeQueryALL(query));
@@ -43,17 +50,78 @@ public:
     // 定义新增角色信息接口端点
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/role/add-role", addRole, BODY_DTO(RoleAddDTO::Wrapper, dto), executeAddRole(dto));
 
+
+
+
+
+
     //定义删除角色接口描述
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.delete.summary"), removeRole, ListJsonVO<String>::Wrapper, API_TAG);
     //定义删除角色接口处理
     API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/role", removeRole, BODY_DTO(List<String>, ids), execRemoveRole(ids));
+
+
+
+
+
+
+
+	// 定义查询所有角色接口描述
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.query-role.summary"), queryRole, RoleQuery, RoleListPageJsonVO::Wrapper, API_TAG);
+	// 定义查询所有角色接口端点
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/role/query-role", queryRole, RoleQuery, executeQueryRole(query));
+
+
+
+
+
+
+
+
+
+
+	// 定义获取角色功能权限数据接口描述
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("role.get-function-permissions.summary"), 
+		queryRoleFunctionPermissions,
+		RoleFunctionPermissionsJsonVO::Wrapper, 
+		API_TAG,
+		API_DEF_ADD_QUERY_PARAMS(
+			String, 
+			"/role/get-function-permissions", 
+			ZH_WORDS_GETTER("role.field.id"), 
+			"ae65c714d48d4f34b52479f5482c0edd", 
+			true);
+	);
+	// 定义获取角色功能权限数据接口端点
+	API_HANDLER_ENDPOINT_AUTH(
+		API_M_GET, 
+		"/role/get-function-permissions", 
+		queryRoleFunctionPermissions, 
+		QUERY(String, id), 
+		executeQueryRoleFunctionPermissions(id)
+	);
+
+
+
+
+
+
+
+
 
     //定义修改接口描述
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.put.summary"), modifyRole, StringJsonVO::Wrapper, API_TAG);
     //定义修改接口处理
     API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/role", modifyRole, BODY_DTO(RoleAddDTO::Wrapper, dto), execModifyRole(dto));
 
-private: // 定义接口执行函数
+private: 
+	// 定义接口执行函数
+	RoleListPageJsonVO::Wrapper executeQueryRole(const RoleQuery::Wrapper& query);
+
+	RoleFunctionPermissionsJsonVO::Wrapper executeQueryRoleFunctionPermissions(const String &id);
+
+
 	//RoleListPageJsonVO::Wrapper executeQueryALL(const RoleQuery::Wrapper& query);
     
     // 新增角色信
@@ -66,6 +134,7 @@ private: // 定义接口执行函数
     StringJsonVO::Wrapper execModifyRole(const RoleAddDTO::Wrapper& dto);
 
 };
+
 #undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)
 

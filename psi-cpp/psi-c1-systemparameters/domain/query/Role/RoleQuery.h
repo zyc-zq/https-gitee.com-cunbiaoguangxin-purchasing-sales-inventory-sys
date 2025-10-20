@@ -1,3 +1,4 @@
+
 #pragma once
 #ifndef _ROLEQUERY_H_
 #define _ROLEQUERY_H_
@@ -5,6 +6,10 @@
 #include"../../GlobalInclude.h"
 #include"domain/query/PageQuery.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
+
+
+
+
 // 角色分页查询参数
 class RoleQuery : public PageQuery{
 	DTO_INIT(RoleQuery, PageQuery)
@@ -16,3 +21,23 @@ class RoleQuery : public PageQuery{
 };
 #include OATPP_CODEGEN_END(DTO)
 #endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

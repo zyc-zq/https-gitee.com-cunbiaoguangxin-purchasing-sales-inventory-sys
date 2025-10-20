@@ -1,4 +1,9 @@
+
 role:
+ query-role:
+  summary: 获取角色名称列表（条件）
+ get-function-permissions:
+  summary: 获取功能权限列表
  tag: 角色接口实例
  query-all:
   summary: 获取用户信息
@@ -78,7 +83,6 @@ per:
   frame: 所属组织
   add: 联系地址
   data: 备注信息
-
 
 
 

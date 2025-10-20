@@ -1,13 +1,77 @@
+
 #pragma once
 #ifndef _ROLEVO_H_
 #define _ROLEVO_H_
 #include"../../GlobalInclude.h"
 #include"../../dto/Role/RoleDTO.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
+
+
+
 //角色列表分页数据json，用于接口返回值
 class RoleListPageJsonVO : public JsonVO<RoleListPageDTO::Wrapper>
 {
 	DTO_INIT(RoleListPageJsonVO, JsonVO<RoleListPageDTO::Wrapper>)
 };
+
+
+class RoleListJsonVO : public oatpp::DTO
+{
+	DTO_INIT(RoleListJsonVO, DTO);
+
+};
+
+/**
+ * 角色列表分页显示JsonVO，用于像一个给客户端的Json对象
+*
+class RoleListPageJsonVO : public JsonVO<RoleListPageDTO::Wrapper> {
+	DTO_INIT(RoleListPageJsonVO, JsonVO<RoleListPageDTO::Wrapper>);
+};
+*/
+
+/**
+ * 功能权限数据显示JsonVO，用于像一个给客户端的Json对象
+*/
+class RoleFunctionPermissionsJsonVO : public oatpp::DTO {
+	DTO_INIT(RoleFunctionPermissionsJsonVO, DTO);
+};
+
+
 #include OATPP_CODEGEN_END(DTO)
 #endif // !_ROLEVO
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
