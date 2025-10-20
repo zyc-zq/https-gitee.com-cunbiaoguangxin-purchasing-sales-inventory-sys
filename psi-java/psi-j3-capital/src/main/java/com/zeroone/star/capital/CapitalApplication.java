@@ -1,7 +1,9 @@
 package com.zeroone.star.capital;
 
+import com.github.xiaoymin.knife4j.spring.annotations.EnableKnife4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * <p>
@@ -13,10 +15,12 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @version 1.0.0
  */
 @SpringBootApplication
+@EnableDiscoveryClient
+@EnableKnife4j
 public class CapitalApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(CapitalApplication.class, args);
     }
-
 }
+
