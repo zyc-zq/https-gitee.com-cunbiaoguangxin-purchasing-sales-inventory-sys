@@ -19,7 +19,7 @@
 #ifndef _PERSONNELDTO_H_
 #define _PERSONNELDTO_H_
 
-#include "../GlobalInclude.h"
+#include "../../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
@@ -28,51 +28,39 @@
  */
 class ListDTO : public oatpp::DTO
 {
-	DTO_INIT(CustomerListDTO, DTO);
+	DTO_INIT(PersonnelListDTO, DTO);
+	// 人员名称
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("per.field.name"));
+	// 人员编号
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("per.field.number"));
+	// 人员性别
+	API_DTO_FIELD_DEFAULT(int, sex, ZH_WORDS_GETTER("per.field.sex"));
+	// 人员联系电话
+	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("per.field.tel"));
+	// 人员联系地址
+	API_DTO_FIELD_DEFAULT(String, add, ZH_WORDS_GETTER("per.field.add"));
+	// 身份证号
+	API_DTO_FIELD_DEFAULT(String, card, ZH_WORDS_GETTER("per.field.card"));
+	// 备注信息
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("per.field.data"));
+};
+
+/**
+ * 人员列表分页数据传输模型
+ */
+class PersonnelListPageDTO : public PageDTO<PersonnelListDTO::Wrapper>
+{
+	DTO_INIT(PersonnelListPageDTO, PageDTO<PersonnelListDTO::Wrapper>);
+};
+
+/**
+ * 人员详情数据传输模型
+ */
+class PersonnelDetailDTO : public PersonnelAddDTO
+{
+	DTO_INIT(PersonnelDetailDTO, PersonnelAddDTO);
 	// 客户ID
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("cus.field.id"));
-	// 客户名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("cus.field.name"));
-	// 客户编号
-	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("cus.field.number"));
-	// 客户类别
-	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("cus.field.category"));
-
-	// 后面的我演示就不在编写，大家写的时候一定要根据业务完整编写
-};
-
-/**
- * 客户列表分页数据传输模型
- */
-class CustomerListPageDTO : public PageDTO<CustomerListDTO::Wrapper>
-{
-	DTO_INIT(CustomerListPageDTO, PageDTO<CustomerListDTO::Wrapper>);
-};
-
-/**
- * 客户新增数据传输模型
- */
-class CustomerAddDTO : public oatpp::DTO
-{
-	DTO_INIT(CustomerAddDTO, DTO);
-	// 客户名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("cus.field.name"));
-	// 客户编号
-	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("cus.field.number"));
-	// 客户类别
-	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("cus.field.category"));
-
-	// 后面的我演示就不在编写，大家写的时候一定要根据业务完整编写
-};
-
-/**
- * 客户详情数据传输模型
- */
-class CustomerDetailDTO : public CustomerAddDTO
-{
-	DTO_INIT(CustomerDetailDTO, CustomerAddDTO);
-	// 客户ID
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("cus.field.id"));
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("per.field.id"));
 };
 
 #include OATPP_CODEGEN_END(DTO)

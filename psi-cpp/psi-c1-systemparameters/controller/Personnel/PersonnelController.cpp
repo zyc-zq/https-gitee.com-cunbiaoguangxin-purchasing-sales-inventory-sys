@@ -18,3 +18,14 @@
 */
 #include "stdafx.h"
 #include "PersonnelController.h"
+
+PersonnelListPageJsonVO::Wrapper PersonnelController::executeQueryAll(const PersonnelQuery::Wrapper& query)
+{
+	return{};
+}
+
+PersonnelDetailJsonVO::Wrapper PersonnelController::executeQueryOne(const String& id)
+{
+	return {};
+}
+

@@ -20,7 +20,7 @@
 #ifndef _PERSONNELQUERY_H_
 #define _PERSONNELQUERY_H_
 
-#include "../GlobalInclude.h"
+#include "../../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
