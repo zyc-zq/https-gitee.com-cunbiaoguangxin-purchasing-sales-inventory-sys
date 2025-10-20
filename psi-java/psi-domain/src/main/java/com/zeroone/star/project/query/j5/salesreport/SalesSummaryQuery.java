@@ -1,4 +1,4 @@
-package com.zeroone.star.project.query.j5.salessummaryreport;
+package com.zeroone.star.project.query.j5.salesreport;
 
 import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;

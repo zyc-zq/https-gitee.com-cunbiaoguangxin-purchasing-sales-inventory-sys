@@ -1,4 +1,4 @@
-package com.zeroone.star.project.dto.j5.salessummary;
+package com.zeroone.star.project.dto.j5.salesreport;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;

@@ -2,12 +2,10 @@ package com.zeroone.star.project.j5.salesreport;
 
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j5.salessummary.SalesSummaryDTO;
-import com.zeroone.star.project.query.PageQuery;
-import com.zeroone.star.project.query.j5.salessummaryreport.SalesSummaryQuery;
+import com.zeroone.star.project.dto.j5.salesreport.SalesSummaryDTO;
+import com.zeroone.star.project.query.j5.salesreport.SalesSummaryQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestBody;
 
 /**
  * 销售报表Api
