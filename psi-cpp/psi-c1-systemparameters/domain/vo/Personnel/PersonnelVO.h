@@ -49,9 +49,9 @@
 using namespace oatpp;
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-class MyJsonVO : public StringJsonVO
+class PersonnelJsonVO : public StringJsonVO
 {
-	DTO_INIT(MyJsonVO, StringJsonVO);
+	DTO_INIT(PersonnelJsonVO, StringJsonVO);
 	//状态码
 	API_DTO_FIELD_DEFAULT(Int32, code, 1);
 	//响应消息
@@ -71,8 +71,6 @@ class MyJsonVO : public StringJsonVO
 //{
 //	DTO_INIT(PersonnelDelJsonVO, PersonnelAddJsonVO);
 //};
-
-
 
 /**
  * 人员列表分页显示JsonVO，用于响应给客户端的Json对象

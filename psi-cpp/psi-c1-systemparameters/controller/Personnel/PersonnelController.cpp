@@ -34,13 +34,13 @@ PersonnelDetailJsonVO::Wrapper PersonnelController::executeQueryOne(const String
 
 
 // 定义并空实现
-MyJsonVO::Wrapper PersonnelController::executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto)
+PersonnelJsonVO::Wrapper PersonnelController::executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto)
 {
 	return {};
 }
 
 
-MyJsonVO::Wrapper PersonnelController::executeDelPersonnel(const String& id)
+PersonnelJsonVO::Wrapper PersonnelController::executeDelPersonnel(const String& id)
 {
 	return {};
 }

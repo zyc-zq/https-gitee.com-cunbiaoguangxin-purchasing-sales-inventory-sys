@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 role:
  query-role:
   summary: 获取角色名称列表（条件）
@@ -124,119 +132,23 @@ personnel:
   card: 身份证号
   data: 备注信息
   more: 扩展信息
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+user:
+ tag: 用户管理接口
+ add-user:
+  summary: 新增用户
+ mod-user:
+  summary: 修改用户
+ del-user:
+  summary: 删除用户
+ field:
+  id: 用户ID
+  name: 用户名
+  user: 账号
+  tel: 手机号码
+  role: 用户角色
+  frame: 所属架构
+  password: 用户密码
+  avatar: 用户头像
+  data: 备注信息
 
 
