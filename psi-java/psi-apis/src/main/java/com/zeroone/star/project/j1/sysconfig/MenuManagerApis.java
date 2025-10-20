@@ -14,9 +14,17 @@ import com.zeroone.star.project.vo.JsonVO;
  */
 public interface MenuManagerApis {
 
-    //修改目录
+    /**
+     * 修改指定菜单
+     * @param dto 修改对象
+     * @return
+     */
     JsonVO<String> modifyMenu(MenuUpdateDTO dto);
 
-    //删除目录
+    /**
+     * 删除指定菜单
+     * @param dto 删除对象
+     * @return
+     */
     JsonVO<String> deleteMenu(MenuDeleteDTO dto);
 }

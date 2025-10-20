@@ -20,24 +20,24 @@ public class MenuManagerController implements MenuManagerApis {
 
 
     /**
-     * 修改目录列表
+     * 修改指定菜单
      * @param dto 修改对象
      * @return
      */
     @PutMapping("/modify-menu")
-    @ApiOperation(value = "修改目录")
+    @ApiOperation(value = "修改指定菜单")
     @Override
     public JsonVO<String> modifyMenu(MenuUpdateDTO dto) {
         return null;
     }
 
     /**
-     * 删除目录列表
+     * 删除指定菜单
      * @param dto 删除对象
      * @return
      */
     @DeleteMapping("/delete-menu")
-    @ApiOperation(value = "删除目录")
+    @ApiOperation(value = "删除指定菜单")
     @Override
     public JsonVO<String> deleteMenu(MenuDeleteDTO dto) {
         return null;
