@@ -1,0 +1,27 @@
+package com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+/**
+ * <p>
+ * 描述：辅助属性列表数据对象
+ * </p>
+ *
+ * @author yi
+ * @version 1.0.0
+ */
+@Data
+@ApiModel("辅助属性数据")
+public class SupportAttriDTO {
+    @ApiModelProperty(name = "ID", example = "1")
+    private String id;
+    @ApiModelProperty(name = "属性", example = "颜色")
+    private String name;
+    @ApiModelProperty(name = "属性排序", example = "1")
+    private String sort;
+    @ApiModelProperty(name = "备注属性", example = "服饰颜色")
+    private String data;
+
+}
