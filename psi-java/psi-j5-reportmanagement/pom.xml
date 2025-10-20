@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <artifactId>psi-java</artifactId>
         <groupId>com.zeroone.star</groupId>
+        <artifactId>psi-java</artifactId>
         <version>${revision}</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
@@ -21,7 +21,7 @@
 
         <dependency>
             <groupId>com.zeroone.star</groupId>
-            <artifactId>psi-domain</artifactId>
+            <artifactId>psi-common</artifactId>
         </dependency>
         <dependency>
             <groupId>com.zeroone.star</groupId>
@@ -38,6 +38,7 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
+
         <!--   数据库相关     -->
         <!--    mp  -->
         <dependency>
@@ -67,7 +68,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>com.zeroone.star.ReportManagementApplication</mainClass>
+                    <mainClass>com.zeroone.star.reportmanagement.ReportManagementApplication</mainClass>
                 </configuration>
             </plugin>
             <plugin>
