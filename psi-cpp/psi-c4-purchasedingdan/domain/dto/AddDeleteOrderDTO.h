@@ -97,10 +97,27 @@ public:
 
 };
 
-class DeleteOrderDTO : public AddOrderDTO {
-	DTO_INIT(DeleteOrderDTO, AddOrderDTO);
+//class DeleteOrderDTO : public AddOrderDTO {
+//	DTO_INIT(DeleteOrderDTO, AddOrderDTO);
+//
+//public:
+//	DTO_FIELD(Int32, id);
+//	DTO_FIELD_INFO(id) {
+//		info->description = ZH_WORDS_GETTER("purchasedingdan.delete.field.id");
+//		info->required = true;
+//	};
+//
+//};
+
+class DeleteOrderDTO : public oatpp::DTO {
+	DTO_INIT(DeleteOrderDTO, DTO);
 
 public:
+	DTO_FIELD(Int32, id);
+	DTO_FIELD_INFO(id) {
+		info->description = ZH_WORDS_GETTER("purchasedingdan.delete.field.id");
+		info->required = true;
+	};
 
 };
 

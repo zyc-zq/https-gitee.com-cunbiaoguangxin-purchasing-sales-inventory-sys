@@ -25,20 +25,25 @@ public:
 
     ENDPOINT_INFO(addOrder) {
         info->summary = ZH_WORDS_GETTER("purchasedingdan.add.summary");
-        info->addConsumes<oatpp::Object<AddOrderDTO>>("application/json");
+        info->addConsumes<Object<AddOrderDTO>>("application/json");
         info->addResponse<Object<AddOrderJsonVO>>(Status::CODE_200, "application/json");
         info->addSecurityRequirement("bearer_auth");
     }
     ENDPOINT("POST", "/purchasedingdan/add", addOrder, 
-        BODY_DTO(AddOrderDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+        BODY_DTO(AddOrderDTO::Wrapper, dto), 
+        API_HANDLER_AUTH_PARAME) {
         return createResponse(Status::CODE_200, "Hello World!");
     }
 
 
     ENDPOINT_INFO(deleteOrder) {
         info->summary = ZH_WORDS_GETTER("purchasedingdan.delete.summary");
+        info->addConsumes<Object<DeleteOrderDTO>>("application/json");
+        info->addResponse<Object<DeleteOrderJsonVO>>(Status::CODE_200, "application/json");
+        info->addSecurityRequirement("bearer_auth");
     }
-    ENDPOINT("DELETE", "/purchasedingdan/delete", deleteOrder) {
+    ENDPOINT("DELETE", "/purchasedingdan/delete", deleteOrder, 
+        API_HANDLER_AUTH_PARAME) {
         return createResponse(Status::CODE_200, "Hello World!");
     }
 

@@ -17,4 +17,6 @@ purchasedingdan:
    state: 入库状态[0:未入库|1:部分入库|2:已入库|3:关闭]
    user: 制单人
  delete:
-  summary: 删除采购订单（支持批量）   
+  summary: 删除采购订单（支持批量）
+  field:
+   id: ID  
