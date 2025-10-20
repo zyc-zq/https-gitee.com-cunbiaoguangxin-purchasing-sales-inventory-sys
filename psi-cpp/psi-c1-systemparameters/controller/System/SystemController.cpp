@@ -17,4 +17,13 @@
  limitations under the License.
 */
 #include "stdafx.h"
-#include "SystemController.h"
+#include "./SystemController.h"
+
+SystemJsonVO::Wrapper SystemController::executeQueryAll(const SystemQuery::Wrapper& query) {
+
+	return {};
+}
+SystemJsonVO::Wrapper SystemController::executeModifyAll(const SystemDTO::Wrapper& dto, const PayloadDTO& payload) {
+
+	return {};
+}

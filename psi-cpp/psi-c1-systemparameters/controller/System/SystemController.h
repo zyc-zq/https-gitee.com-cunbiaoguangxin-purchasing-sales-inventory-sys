@@ -22,19 +22,44 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
+#include "domain/query/System/SystemQuery.h"
+#include "domain/vo/System/SystemVO.h"
+#include "domain/dto/System/SystemDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
+#define API_TAG ZH_WORDS_GETTER("sys.tag")
+
 class SystemController : public oatpp::web::server::api::ApiController
 {
-    // ����������������
+    // 定义控制器访问入口
     API_ACCESS_DECLARE(SystemController);
 public:
+    // 定义查询配置信息的接口描述
+	ENDPOINT_INFO(queryAllSys) {
+		// 定义接口标题
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sys.query.getMsg"));
+		// 定义默认授权参数（可选定义，如果定义了，下面ENDPOINT里面需要加入API_HANDLER_AUTH_PARAME）
+		API_DEF_ADD_AUTH();
+		// 定义响应参数格式
+		API_DEF_ADD_RSP_JSON_WRAPPER(SystemJsonVO);
+		API_DEF_ADD_TAG(API_TAG);
+	}
+	// 定义查询配置信息的接口
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/system/get", queryAllSys, SystemQuery, executeQueryAll(query));
 
 
-private: // ����ӿ�ִ�к���
-
+	// 定义保存配置信息的接口
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sys.query.putMsg"), modifySample, StringJsonVO::Wrapper, API_TAG);
+	// 定义保存配置信息的几口处理
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/system/put", modifySample, BODY_DTO(SystemDTO::Wrapper, dto), executeModifyAll(dto, authObject->getPayload()));
+    
+private: // 定义接口执行函数
+	SystemJsonVO::Wrapper executeQueryAll(const SystemQuery::Wrapper& query);
+	SystemJsonVO::Wrapper executeModifyAll(const SystemDTO::Wrapper& dto, const PayloadDTO& payload);
 };
+
+#undef API_TAG
 
 #include OATPP_CODEGEN_END(ApiController)
 
