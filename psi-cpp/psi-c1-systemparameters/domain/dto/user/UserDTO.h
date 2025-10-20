@@ -22,55 +22,40 @@
 #define _USERDTO_H_
 
 #include "../../GlobalInclude.h"
-//ÓÃ»§Ôö¡¢É¾¡¢¸ÄÄ£ĞÍ
+//ç”¨æˆ·å¢ã€åˆ ã€æ”¹æ¨¡å‹
 #include OATPP_CODEGEN_BEGIN(DTO)
-//ĞÂÔöÓÃ»§
+//æ–°å¢ç”¨æˆ·
 class UserAddDTO : public oatpp::DTO
 {
 	DTO_INIT(UserAddDTO, DTO);
-	//¿Í»§ID
+	//å®¢æˆ·ID
 	//API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
-	//ËùÊô¼Ü¹¹
+	//æ‰€å±æ¶æ„
 	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("user.field.frame"));
-	//ÓÃ»§½ÇÉ«
+	//ç”¨æˆ·è§’è‰²
 	API_DTO_FIELD_DEFAULT(String, role, ZH_WORDS_GETTER("user.field.role"));
-	//ÓÃ»§Ãû³Æ
+	//ç”¨æˆ·åç§°
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
-	//ÓÃ»§ÕËºÅ
+	//ç”¨æˆ·è´¦å·
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("user.field.user"));
-	//ÓÃ»§ÃÜÂë
+	//ç”¨æˆ·å¯†ç 
 	API_DTO_FIELD_DEFAULT(String, password, ZH_WORDS_GETTER("user.field.password"));
-	//ÓÃ»§Í·Ïñ
+	//ç”¨æˆ·å¤´åƒ
 	API_DTO_FIELD_DEFAULT(String, avatar, ZH_WORDS_GETTER("user.field.avatar"));
-	//ÊÖ»úºÅÂë
+	//æ‰‹æœºå·ç 
 	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("user.field.tel"));
-	//±¸×¢ĞÅÏ¢
+	//å¤‡æ³¨ä¿¡æ¯
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("user.field.data"));
 };
-//ĞŞ¸ÄÓÃ»§
+//ä¿®æ”¹ç”¨æˆ·
 class UserModDTO : public UserAddDTO
 {
 	DTO_INIT(UserModDTO, UserAddDTO);
-	//¿Í»§ID
+	//å®¢æˆ·ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
-	////ËùÊô¼Ü¹¹
-	//API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("user.field.frame"));
-	////ÓÃ»§½ÇÉ«
-	//API_DTO_FIELD_DEFAULT(String, role, ZH_WORDS_GETTER("user.field.role"));
-	////ÓÃ»§Ãû³Æ
-	//API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
-	////ÓÃ»§ÕËºÅ
-	//API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("user.field.user"));
-	////ÓÃ»§ÃÜÂë
-	//API_DTO_FIELD_DEFAULT(String, password, ZH_WORDS_GETTER("user.field.password"));
-	////ÓÃ»§Í·Ïñ
-	//API_DTO_FIELD_DEFAULT(String, avatar, ZH_WORDS_GETTER("user.field.avatar"));
-	////ÊÖ»úºÅÂë
-	//API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("user.field.tel"));
-	////±¸×¢ĞÅÏ¢
-	//API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("user.field.data"));
+	
 };
-//É¾³ıÓÃ»§--ÂÔ
+//åˆ é™¤ç”¨æˆ·--ç•¥
 
 #include OATPP_CODEGEN_END(DTO)
 
