@@ -29,7 +29,7 @@ class Cus_State_OneDTO :public oatpp::DTO			//隐藏明细DTO
 };
 class Cus_State_AllDTO :public Cus_State_OneDTO			//明确明细DTO
 {
-	DTO_INIT(Cus_State_AllDTO, DTO);
+	DTO_INIT(Cus_State_AllDTO, Cus_State_OneDTO);
 	//名称
 	API_DTO_FIELD_DEFAULT(String, all_name, ZH_WORDS_GETTER("Cus_State_AllDTO.all_name"));
 	//属性
