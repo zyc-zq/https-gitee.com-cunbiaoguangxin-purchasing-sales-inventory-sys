@@ -37,7 +37,7 @@ public class ImportAllotDTO {
     //    @ApiModelProperty(value="关联人员编号",required = false)
 //    private String peopleId;
     @ApiModelProperty(value = "关联人员名称")
-    @ExcelProperty(value = "关联人员名称", index = 3)
+    @ExcelProperty(value = "关联人员", index = 3)
     private String peopleName;
     @ApiModelProperty("备注信息")
     @ExcelProperty(value = "备注信息", index = 4)

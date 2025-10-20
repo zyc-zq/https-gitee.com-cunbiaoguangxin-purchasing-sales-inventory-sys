@@ -29,29 +29,23 @@ public class EasyExcelUtils {
      * @return 实体类
      * @param <T> 实体类类型
      */
-    public <T> T excelToBean(List<Map<String, Object>> mapData, Class<T> clazz, int index) throws Exception {
+    public <T> T excelToBean(List<Object> mapData, Class<T> clazz, int index) throws Exception {
         Field[] columnName = clazz.getDeclaredFields();
         Map<String, Object> map=new HashMap<>();
-        List<String> titleRow=new ArrayList<>();
-        try {
-            titleRow= new ArrayList<>(mapData.get(0).keySet());
-        }catch (Exception e){
-            System.out.println("没有数据");
-        }
 
         if (index >= mapData.size()) {
             return null;
         }
-        for (int i = 0; i < titleRow.size(); i++) {
+        for (int i = 0; i < columnName.length; i++) {
             try {
-                if(columnName[i].getType()==BigDecimal.class && isNumber(mapData.get(index).get(titleRow.get(i)))){
-                    BigDecimal bigDecimal = new BigDecimal(mapData.get(index).get(titleRow.get(i)).toString());
+                if(columnName[i].getType()==BigDecimal.class && isNumber(mapData.get(i))){
+                    BigDecimal bigDecimal = new BigDecimal(String.valueOf(mapData.get(i)));
                     map.put(columnName[i].getName(), bigDecimal);
                 } else {
-                    if(ObjectUtil.isNull(mapData.get(index).get(titleRow.get(i)))){
+                    if(ObjectUtil.isNull(mapData.get(i))){
                         continue;
                     }
-                    map.put(columnName[i].getName(), mapData.get(index).get(titleRow.get(i)));
+                    map.put(columnName[i].getName(),mapData.get(i) );
                 }
             }catch (IllegalArgumentException argumentException){
                 System.out.println(columnName[i].getName()+":"+argumentException.getMessage());

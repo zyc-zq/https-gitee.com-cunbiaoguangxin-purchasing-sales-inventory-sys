@@ -13,6 +13,8 @@ import com.zeroone.star.project.utils.j7.EasyExcelUtils;
 import com.zeroone.star.project.vo.JsonVO;
 
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -40,8 +42,6 @@ import java.util.*;
 @RequestMapping("/allot")
 @Api(tags = "转账单")
 public class AllotController implements AllotApis {
-
-
     @Resource
     private EasyExcelUtils easyExcelUtils;
 
@@ -58,7 +58,8 @@ public class AllotController implements AllotApis {
      * @return
      */
     @PostMapping("/import")
-    public JsonVO<Object> importAllot(@RequestPart("file") MultipartFile  file) {
+    @ApiOperation(value = "导入转账报表")
+    public JsonVO<Object> importAllot(@ApiParam(value = "上传的文件", required = true) @RequestPart("file") MultipartFile  file) {
         // 从资源目录读取Excel文件
         if (file.isEmpty()) {
             return JsonVO.fail("请选择文件");
@@ -74,10 +75,10 @@ public class AllotController implements AllotApis {
             try {
                 // 获取Excel读取器
                 ExcelReader reader = ExcelUtil.getReader(inputStream);
-                List<Map<String, Object>> mapData = reader.readAll();
+                List<List<Object>> mapData = reader.read(2,5000);
                 for (int i = 0; i < reader.getRowCount()-1; i++) {
                     try {
-                        ImportAllotDTO importAllotDTO = easyExcelUtils.excelToBean(mapData, ImportAllotDTO.class, i);
+                        ImportAllotDTO importAllotDTO = easyExcelUtils.excelToBean(mapData.get(i), ImportAllotDTO.class, i);
                         System.out.println(importAllotDTO);
                     }catch (Exception e){
                         System.out.println(e.getMessage());
@@ -190,7 +191,8 @@ public class AllotController implements AllotApis {
      * @return
      */
     @GetMapping("/export/detail")
-    public ResponseEntity<byte[]> exportAllotDetail(@RequestParam List<Integer> ids) {
+    @ApiOperation(value = "导出转账单详情报表")
+    public ResponseEntity<byte[]> exportAllotDetail( @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<Integer> ids) {
         // 定义输出流
         HttpHeaders headers;
         ResponseEntity<byte[]> res;
@@ -220,7 +222,8 @@ public class AllotController implements AllotApis {
      * @return
      */
     @GetMapping("/export")
-    public ResponseEntity<byte[]> exportAllot(@RequestParam List<Integer> ids) {
+    @ApiOperation(value = "导出简略转账单报表")
+    public ResponseEntity<byte[]> exportAllot(@ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<Integer> ids) {
         // 定义输出流
         HttpHeaders headers;
         ResponseEntity<byte[]> res;
@@ -240,6 +243,5 @@ public class AllotController implements AllotApis {
         }
         return res;
     }
-
 
 }
