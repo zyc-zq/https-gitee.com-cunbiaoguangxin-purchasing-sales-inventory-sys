@@ -1,11 +1,11 @@
 #include "ProcurementDetailReportController.h"
-
+//查询接口
 ProcurementDetailReportPageVO::Wrapper ProcurementDetailReportController::execQuerySDR(const ProcurementDetailReportQuery::Wrapper& query)
 {
 	auto pageVo = ProcurementDetailReportPageVO::createShared();
 	return pageVo;
 }
-
+//导出接口
 std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> ProcurementDetailReportController::execQuerySDRX(const ProcurementDetailReportQuery::Wrapper& query)
 {
 	auto body = oatpp::String("");

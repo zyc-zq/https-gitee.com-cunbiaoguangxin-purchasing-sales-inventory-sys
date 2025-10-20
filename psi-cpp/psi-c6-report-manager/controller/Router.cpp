@@ -20,6 +20,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "procurement_detail_report/ProcurementDetailReportController.h"
+#include "customer_statement/Cus_StateController.h"
 
 
 // 如果定义了关闭Swagger文档宏
@@ -42,5 +43,9 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
+
+	//采购明细表
 	ROUTER_SIMPLE_BIND(ProcurementDetailReportController);
+	//客户对账单
+	ROUTER_SIMPLE_BIND(Cus_StateController);
 }
