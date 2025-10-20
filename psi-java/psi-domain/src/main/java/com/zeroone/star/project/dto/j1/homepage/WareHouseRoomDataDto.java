@@ -7,16 +7,16 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-@ApiModel(description = "首页-数据概览-库存数据的统计信息项")
+@ApiModel(description = "库存数据的统计信息项")
 public class WareHouseRoomDataDto {
     /**
     仓库名
      */
-    @ApiModelProperty("仓库名")
+    @ApiModelProperty(value = "仓库名",example = "1号仓")
     String wareHouseName;
     /**
     仓库所有商品库存数量总和
      */
-    @ApiModelProperty("该仓库所有商品库存数量总和")
+    @ApiModelProperty(value = "该仓库所有商品库存数量总和",example = "2000")
     Long room;
 }
