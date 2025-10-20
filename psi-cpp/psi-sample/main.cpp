@@ -249,7 +249,7 @@ int main(int argc, char* argv[]) {
 	//testUseExcel();≤‚ ‘≥…π¶
 
 	// ≤‚ ‘ π”√MQ
-	//testUseMq();≤‚ ‘ ß∞‹
+	testUseMq();//≤‚ ‘ ß∞‹
 
 	// ≤‚ ‘ π”√MongoDB
 	//testUseMongo();≤‚ ‘≥…π¶
