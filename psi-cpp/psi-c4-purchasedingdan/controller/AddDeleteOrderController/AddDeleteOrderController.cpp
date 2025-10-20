@@ -1,11 +1,11 @@
 #include "AddDeleteOrderController.h"
 
-StringJsonVO::Wrapper AddDeleteOrderController::execAddOrder(const AddDeleteOrderDTO::Wrapper& dto)
+AddOrderJsonVO::Wrapper AddDeleteOrderController::execAddOrder(const AddOrderDTO::Wrapper& dto)
 {
     return {};
     //return StringJsonVO::Wrapper();
-//    auto vo = StringJsonVO::createShared();
-//    vo->success = true;               // 按你的 VO 字段设置
-//    vo->message = "ok";
-//    return vo;
+    //auto vo = StringJsonVO::createShared();
+    //vo->success = true;               // 按你的 VO 字段设置
+    //vo->message = "ok";
+    //return vo;
 }
