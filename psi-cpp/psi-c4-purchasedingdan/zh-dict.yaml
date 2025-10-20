@@ -2,8 +2,19 @@ purchasedingdan:
  add:
   summary: 新增采购订单
   field:
+   id: ID
    supplier: 供货商
    time: 单据时间
    number: 单据编号
+   total: 单据金额
+   actual: 实际金额
+   people: 关联人员
+   arrival: 到货时间
+   logistics: 物流信息
+   file: 单据附件
+   data: 备注信息
+   examine: 审核状态[0:未审核|1:已审核]
+   state: 入库状态[0:未入库|1:部分入库|2:已入库|3:关闭]
+   user: 制单人
  delete:
   summary: 删除采购订单（支持批量）   
