@@ -19,7 +19,13 @@ class SorDetailDTO {};
 class SorCreateDTO {};
 
 // 修改销售订单
-class SorUpdateDTO {};
+class SorUpdateDTO : public oatpp::DTO {
+	DTO_INIT(SorUpdateDTO, DTO);
+	// 销售订单编号
+	API_DTO_FIELD_DEFAULT(
+		string, id, ZH_WORDS_GETTER("sor.update.id")
+	);
+};
 
 // 删除销售订单（支持批量）
 class SorDeleteDTO {};
@@ -31,10 +37,14 @@ class SorAuditDTO {};
 class SorImportDTO {};
 
 // 导出简单报表（可选，有时直接用文件流）
-class SorExportSimpleDTO {};
+class SorExportSimpleDTO : public SorUpdateDTO {
+	DTO_INIT(SorExportSimpleDTO, DTO);
+};
 
 // 导出详细报表（可选，有时直接用文件流）
-class SorExportDetailDTO {};
+class SorExportDetailDTO : public SorUpdateDTO{
+	DTO_INIT(SorExportDetailDTO, DTO);
+};
 
 // 获取生成销售单数据
 class SorGenerateSalesDTO {};
