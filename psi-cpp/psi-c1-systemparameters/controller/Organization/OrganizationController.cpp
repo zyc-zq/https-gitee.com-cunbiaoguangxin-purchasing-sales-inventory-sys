@@ -22,3 +22,11 @@ StringJsonVO::Wrapper OrganizationController::execAdd(const OrganizationAddDTO::
 {
 	return{};
 }
+StringJsonVO::Wrapper OrganizationController::execcha(const OrganizationDetailDTO::Wrapper& dto)
+{
+	return{};
+}
+ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper OrganizationController::execdel(const List<String>& ids)
+{
+	return{};
+}

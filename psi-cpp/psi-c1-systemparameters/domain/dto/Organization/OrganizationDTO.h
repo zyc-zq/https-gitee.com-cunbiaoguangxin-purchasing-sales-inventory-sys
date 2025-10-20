@@ -24,20 +24,30 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-//ĞÂÔö×éÖ¯
+//æ–°å¢ç»„ç»‡
 class OrganizationAddDTO : public oatpp::DTO
 {
     DTO_INIT(OrganizationAddDTO, DTO);
-    //ĞÂÌí×éÖ¯id
-    API_DTO_FIELD_DEFAULT(Int8, id, ("organization.field.id"));
-    //ĞÂÌí×éÖ¯Ãû³Æ
-    API_DTO_FIELD_DEFAULT(String, name, ("organization.add.summary"));
-    //ĞÂÌí×éÖ¯ËùÊô×éÖ¯
-    API_DTO_FIELD_DEFAULT(Int8, pid, ("organization.field.pid"));
-    //ĞÂÌí×éÖ¯ÅÅĞò
-    API_DTO_FIELD_DEFAULT(Int8, sort, ("organization.field.sort"));
-    //ĞÂÌí×éÖ¯±¸×¢ĞÅÏ¢
-    API_DTO_FIELD_DEFAULT(String, data, ("organization.field.data"));
+    //æ–°æ·»ç»„ç»‡id
+    //API_DTO_FIELD_DEFAULT(Int8, id, ZH_WORDS_GETTER("organization.field.id"));
+    //æ–°æ·»ç»„ç»‡åç§°
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
+    //æ–°æ·»ç»„ç»‡æ‰€å±ç»„ç»‡
+    API_DTO_FIELD_DEFAULT(Int8, pid, ZH_WORDS_GETTER("organization.field.pid"));
+    //æ–°æ·»ç»„ç»‡æ’åº
+    API_DTO_FIELD_DEFAULT(Int8, sort, ZH_WORDS_GETTER("organization.field.sort"));
+    //æ–°æ·»ç»„ç»‡å¤‡æ³¨ä¿¡æ¯
+    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
+};
+
+/*
+* ç»„ç»‡è¯¦æƒ…æ•°æ®ä¼ è¾“æ¨¡å‹
+*/
+class OrganizationDetailDTO : public OrganizationAddDTO
+{
+    DTO_INIT(OrganizationDetailDTO, OrganizationAddDTO);
+    //ç»„ç»‡ID
+    API_DTO_FIELD_DEFAULT(Int8, id, ZH_WORDS_GETTER("organization.field.id"));
 };
 
 #include OATPP_CODEGEN_END(DTO)
