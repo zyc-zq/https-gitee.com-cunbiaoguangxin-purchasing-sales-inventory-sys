@@ -19,5 +19,6 @@ public interface AllotApis {
     public JsonVO<Object> importAllot(MultipartFile file);
 
     public ResponseEntity<byte[]> exportAllot(List<Integer> ids);
+    public ResponseEntity<byte[]> exportAllotDetail(List<Integer> ids);
 }
 
