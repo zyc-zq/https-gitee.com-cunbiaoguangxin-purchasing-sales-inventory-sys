@@ -230,7 +230,7 @@ void testUseMongo() {
 
 #include "RedisClient.h"
 void testUseRedis() {
-	RedisClient redisClient("192.168.157.129", 6379, "123456");
+	RedisClient redisClient("192.168.157.129", 6379, "");
 	auto res = redisClient.execute<string>([](Redis* redis) {
 		redis->set("foo", "barnew");
 		return redis->get("foo").value();
@@ -243,19 +243,19 @@ int main(int argc, char* argv[]) {
 	parseServerArgs(argc, argv);
 
 	// 测试使用FastDFS
-	//testUseFastDfs();
+	//testUseFastDfs();//成功
 
 	// 测试使用Excel
-	//testUseExcel();
+	//testUseExcel();测试成功
 
 	// 测试使用MQ
-	//testUseMq();错误
+	//testUseMq();测试失败
 
 	// 测试使用MongoDB
-	//testUseMongo();
+	//testUseMongo();测试成功
 
 	// 测试使用Redis  
-	//testUseRedis();  //ERR AUTH <password> called without any password configured for the default user. Are you sure your configuration is correct?
+	//testUseRedis();  //成功但是无密码
 
 #ifndef _RELEASE_DOC_
 	// 初始数据库连接
