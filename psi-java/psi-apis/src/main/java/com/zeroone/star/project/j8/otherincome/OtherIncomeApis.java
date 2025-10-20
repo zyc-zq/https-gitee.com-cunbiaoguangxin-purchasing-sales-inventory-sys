@@ -1,4 +1,4 @@
-package com.zeroone.star.project.j8.finance;
+package com.zeroone.star.project.j8.otherincome;
 
 /**
  * 其它收入单接口

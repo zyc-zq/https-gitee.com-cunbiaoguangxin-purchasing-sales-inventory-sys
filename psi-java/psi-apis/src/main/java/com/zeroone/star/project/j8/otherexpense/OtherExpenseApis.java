@@ -1,4 +1,4 @@
-package com.zeroone.star.project.j8.finance;
+package com.zeroone.star.project.j8.otherexpense;
 
 /**
  * 其它支出单接口
