@@ -5,6 +5,7 @@ import com.zeroone.star.project.dto.j5.salesreport.SalesOrderTrackingFormDTO;
 import com.zeroone.star.project.j5.salesreport.SalesOrderTrackingFormApi;
 import com.zeroone.star.project.query.j5.salesreport.SalesOrderTrackingFormQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
  */
 @Controller
 @RequestMapping("/j5-reportmanagement/sales-order-tracking-form")
+@Api(tags = "销售订单跟踪")
 public class SalesOrderTrackingFormController implements SalesOrderTrackingFormApi {
 
     @GetMapping
