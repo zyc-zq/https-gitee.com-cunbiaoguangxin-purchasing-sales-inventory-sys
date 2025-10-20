@@ -271,8 +271,7 @@ API_DEF_ENDPOINT_INFO_AUTH(__TITLE__, __ENDPOINT_FUN_NAME__, __RESP_TYPE__, __TA
  * API描述定义，用于需要支持文件上传的接口描述定义
  * @param __TITLE__: Api描述标题
  * @param __ENDPOINT_FUN_NAME__: Api端点函数名称
- * @param __FORMDATA_TYPE__: 请求文件表单数据类型如：XxxDTO::Wrapper
- * @param __RESP_TYPE__: 响应数据类型如：XxxJsonVO::Wrapper
+ * @param __FORMDATA_TYPE__: 请求文件表单数据类型如：XxxDTO::Wrapper* @param __RESP_TYPE__: 响应数据类型如：XxxJsonVO::Wrapper
  * @param __TAG__: Api描述标签
  * @param ...: 扩展选项
  */

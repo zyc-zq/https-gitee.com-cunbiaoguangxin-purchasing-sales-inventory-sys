@@ -37,7 +37,11 @@ class SorExportSimpleDTO {};
 class SorExportDetailDTO {};
 
 // 获取生成销售单数据
-class SorGenerateSalesDTO {};
+class SorGenerateSalesDTO : public oatpp::DTO
+{
+	DTO_INIT(SorGenerateSalesDTO, DTO);
+
+};
 
 // 获取生成采购订单数据
 class SorGeneratePurchaseDTO {};
