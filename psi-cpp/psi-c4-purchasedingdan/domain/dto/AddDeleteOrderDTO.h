@@ -11,16 +11,22 @@ class AddOrderDTO : public oatpp::DTO {
 	DTO_INIT(AddOrderDTO, DTO);
 
 public:
-	//DTO_FIELD(Int32, id);
-
 	DTO_FIELD(Int32, supplier);
 	DTO_FIELD_INFO(supplier) {
 		info->description = ZH_WORDS_GETTER("purchasedingdan.add.field.supplier");
+		info->required = true;
 	};
 
-	DTO_FIELD(Int32, number);
+	DTO_FIELD(Int32, time);
+	DTO_FIELD_INFO(time) {
+		info->description = ZH_WORDS_GETTER("purchasedingdan.add.field.time");
+		info->required = true;
+	};
+
+	DTO_FIELD(String, number);
 	DTO_FIELD_INFO(number) {
 		info->description = ZH_WORDS_GETTER("purchasedingdan.add.field.number");
+		info->required = true;
 	};
 
 };
