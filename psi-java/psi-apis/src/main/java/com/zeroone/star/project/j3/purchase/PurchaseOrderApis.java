@@ -38,16 +38,10 @@ public interface PurchaseOrderApis {
     JsonVO<GeneratePurchaseDataDTO> generatePurchaseData(GeneratePurchaseDataDTO dto);
 
     /**
-     * 批量审核采购订单
+     * 审核/反审核(支持批量)
      * @param ids
      * @return
      */
     JsonVO<String> batchApprovePurchaseOrders(List<String> ids);
 
-    /**
-     * 批量反审核采购订单
-     * @param ids
-     * @return
-     */
-    JsonVO<String> batchUnauditPurchaseOrders(List<String> ids);
 }

@@ -9,10 +9,7 @@ import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -27,7 +24,7 @@ import java.util.List;
 @Api(tags = "采购管理-采购订单")
 public class PurchaseOrderController implements PurchaseOrderApis {
     @GetMapping()
-    @ApiOperation("获取采购订单列表")
+    @ApiOperation("获取采购订单列表(条件+分页)")
     @Override
     public JsonVO<PageDTO<PurchaseOrderListDTO>> listPurchaseOrders(PurchaseOrderQuery query) {
         return null;
@@ -40,24 +37,17 @@ public class PurchaseOrderController implements PurchaseOrderApis {
         return null;
     }
 
-    @GetMapping("/generate-purchaseData")
+    @PostMapping("/generate-purchaseData")
     @ApiOperation("获取生成采购单数据")
     @Override
-    public JsonVO<GeneratePurchaseDataDTO> generatePurchaseData(GeneratePurchaseDataDTO dto) {
+    public JsonVO<GeneratePurchaseDataDTO> generatePurchaseData(@RequestBody GeneratePurchaseDataDTO dto) {
         return null;
     }
 
-    @PutMapping("/approve-purchaseOrders")
-    @ApiOperation("批量审核采购订单")
+    @PutMapping("/audit")
+    @ApiOperation("审核/反审核(支持批量)")
     @Override
-    public JsonVO<String> batchApprovePurchaseOrders(List<String> ids) {
-        return null;
-    }
-
-    @PutMapping("/unaudit-purchaseOrders")
-    @ApiOperation("批量反审核采购订单")
-    @Override
-    public JsonVO<String> batchUnauditPurchaseOrders(List<String> ids) {
+    public JsonVO<String> batchApprovePurchaseOrders(@RequestBody List<String> ids) {
         return null;
     }
 }
