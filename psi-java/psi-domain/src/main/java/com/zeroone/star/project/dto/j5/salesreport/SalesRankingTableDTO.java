@@ -12,11 +12,11 @@ import java.math.BigDecimal;
 public class SalesRankingTableDTO {
     @ApiModelProperty(value = "商品名称",example = "电脑")
     private String productName;
-    @ApiModelProperty(value = "辅助属性")
+    @ApiModelProperty(value = "辅助属性",example = "辅助属性")
     private String auxiliaryAttribute;
     @ApiModelProperty(value = "商品编号",example = "123313")
     private String productNumber;
-    @ApiModelProperty(value = "规格型号")
+    @ApiModelProperty(value = "规格型号",example = "超大杯")
     private String specificationModel;
     @ApiModelProperty(value = "单位",example = "个")
     private String unit;
