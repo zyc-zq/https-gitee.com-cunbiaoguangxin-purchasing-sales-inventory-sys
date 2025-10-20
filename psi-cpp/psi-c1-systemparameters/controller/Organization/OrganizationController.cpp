@@ -18,3 +18,21 @@
 */
 #include "stdafx.h"
 #include "OrganizationController.h"
+
+// 查询所有组织
+OrganizationListJsonVO::Wrapper OrganizationController::executeQueryAll(const OrganizationQuery::Wrapper& query)
+{
+	return{};
+}
+
+// 获取组织详细信息
+OrganizationDetailJsonVO::Wrapper OrganizationController::executeQueryOne(const String& id)
+{
+	return {};
+}
+
+//获取组织结构树
+OrganizationTreeJsonVO::Wrapper OrganizationController::executeQueryTree()
+{
+	return {};
+}

@@ -165,4 +165,3 @@ if(UNIX)
 endif()
 # 在后面添加你的模块
 add_subdirectory ("psi-c1-systemparameters")
-add_subdirectory ("psi-c1-organization")

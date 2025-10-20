@@ -22,19 +22,47 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
+#include "domain/query/Organization/OrganizationQuery.h"
+#include "domain/vo/OrganizationVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
+
+#define API_TAG ZH_WORDS_GETTER("organization.tag")
 
 class OrganizationController : public oatpp::web::server::api::ApiController
 {
     // 定义控制器访问入口
     API_ACCESS_DECLARE(OrganizationController);
-public:
+public: //定义接口
 
+    // 查询所有组织接口描述
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("organization.query-all.summary"), queryAllorganization, OrganizationQuery, OrganizationListJsonVO::Wrapper, API_TAG);
+    // 查询所有组织接口端点
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/organization", queryAllorganization, OrganizationQuery, executeQueryAll(query));
+    
+    // 获取组织详细信息接口描述 
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("organization.query-one.summary"), queryOneOrganization, OrganizationDetailJsonVO::Wrapper, API_TAG,
+        API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("cus.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
+    );
+    // 获取组织详细信息接口端点
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/organization/detail", queryOneOrganization, QUERY(String, id), executeQueryOne(id));
+
+    //获取组织结构树接口描述
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("organization.query-tree.summary"), queryOrganizationTree, OrganizationQuery, OrganizationTreeJsonVO::Wrapper, API_TAG);
+    //获取组织结构树接口端口
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/organization/tree", queryOrganizationTree, OrganizationQuery, executeQueryTree());
 
 private: // 定义接口执行函数
+    // 查询所有组织
+    OrganizationListJsonVO::Wrapper executeQueryAll(const OrganizationQuery::Wrapper& query);
+    // 获取组织详细信息
+    OrganizationDetailJsonVO::Wrapper executeQueryOne(const String& id);
+    //获取组织结构树
+    OrganizationTreeJsonVO::Wrapper executeQueryTree();
 
 };
+
+#undef API_TAG
 
 #include OATPP_CODEGEN_END(ApiController)
 
