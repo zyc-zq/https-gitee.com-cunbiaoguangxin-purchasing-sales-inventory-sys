@@ -5,6 +5,8 @@
 #include "ApiHelper.h"
 #include "oatpp/web/server/api/ApiController.hpp"
 #include "oatpp/core/macro/codegen.hpp"
+#include "domain/vo/BaseJsonVO.h"
+#include "domain/vo/AddDeleteOrderDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController) ///< Begin ApiController codegen section
 
@@ -26,7 +28,7 @@ public:
         info->summary = "Add order.";
     }
 
-    ENDPOINT("POST", "/purchasedingdan/add", addOrder) {
+    ENDPOINT("POST", "/purchasedingdan/add", addOrder, BODY_DTO(AddDeleteOrderDTO::Wrapper, dto), execAddOrder(dto)) {
         return createResponse(Status::CODE_200, "Hello World!");
     }
 
@@ -40,6 +42,7 @@ public:
     }
 
 private:
+    StringJsonVO::Wrapper execAddOrder(const AddDeleteOrderDTO::Wrapper& dto)
  
 };
 
