@@ -9,9 +9,9 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 // 获取销售退货单列表（条件+分页）
-class SreListVO : public JsonVO<Object<PageQuery>>{
+class SreListJsonVO : public JsonVO<Object<PageQuery>>{
 
-	DTO_INIT(SreListVO, JsonVO <Object<PageQuery>>);
+	DTO_INIT(SreListJsonVO, JsonVO <Object<PageQuery>>);
 
 	//所属组织
 	API_DTO_FIELD_REQUIRE(String, frame, ZH_WORDS_GETTER("sre.field.frame"), true);
@@ -56,18 +56,18 @@ class SreListVO : public JsonVO<Object<PageQuery>>{
 };
 
  // 获取单条商品信息
-class SingleInfoVO : public JsonVO<Object<SingleInfoDTO>> {
+class SingleInfoJsonVO : public JsonVO<Object<SingleInfoDTO>> {
 
-	DTO_INIT(SingleInfoVO, JsonVO<Object<SingleInfoDTO>>);
+	DTO_INIT(SingleInfoJsonVO, JsonVO<Object<SingleInfoDTO>>);
 };
 
 // 获取指定销售退货单详情
-class SreDetailVO : public SreListVO{
+class SreDetailJsonVO : public SreListJsonVO{
 	
-	DTO_INIT(SreDetailVO, SreListVO);
+	DTO_INIT(SreDetailJsonVO, SreListJsonVO);
 
 	//退货单商品信息
-	API_DTO_FIELD_REQUIRE(List<Object<SingleInfoVO>>, infos, ZH_WORDS_GETTER("sre.field.infos"), false);
+	API_DTO_FIELD_REQUIRE(List<Object<SingleInfoJsonVO>>, infos, ZH_WORDS_GETTER("sre.field.infos"), false);
 };
 
 //导出数据返回文件流

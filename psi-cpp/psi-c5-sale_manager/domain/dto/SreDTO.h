@@ -15,7 +15,7 @@ class SreListDTO : public oatpp::DTO{
 	DTO_INIT(SreListDTO, DTO);
 
 	//退货单id
-	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.id"), true);
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.listid"), true);
 	//关联单据|SELL
 	API_DTO_FIELD_DEFAULT(String,source,ZH_WORDS_GETTER("sre.field.source"));
 	//所属组织
@@ -67,9 +67,9 @@ class SingleInfoDTO : public oatpp::DTO {
 	DTO_INIT(SingleInfoDTO, DTO);
 
 	//商品名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("sre.field.name"));
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.field.name"));
 	//商品编号
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("sre.field.id"));
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("goods.field.id"));
 	//规格型号
 	API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("sre.field.type"));
 	//辅助属性
@@ -98,9 +98,9 @@ class SreSingleInfoDTO : public oatpp::DTO {
 	DTO_INIT(SreSingleInfoDTO, DTO);
 
 	//单条商品信息id
-	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.id"), true);
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.singleid"), true);
 	//所属退货单的id
-	API_DTO_FIELD_REQUIRE(String, pid, ZH_WORDS_GETTER("sre.field.pid"), true);
+	API_DTO_FIELD_REQUIRE(String, pid, ZH_WORDS_GETTER("sre.field.listid"), true);
 	//所属商品
 	API_DTO_FIELD_REQUIRE(String, goods, ZH_WORDS_GETTER("sre.field.goods"), true);
 	//辅助属性
@@ -137,7 +137,7 @@ class SreDetailDTO : public SreListDTO{
 	DTO_INIT(SreDetailDTO, SreListDTO);
 
 	//退货单商品信息
-	API_DTO_FIELD_DEFAULT(List<Object<SreSingleInfoDTO> >, infos, ZH_WORDS_GETTER("sre.field.s"), true);
+	API_DTO_FIELD_DEFAULT(List<Object<SreSingleInfoDTO> >, sreinfos, ZH_WORDS_GETTER("sre.field.sreinfos"), true);
 };
 
 // 新增销售退货单

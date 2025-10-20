@@ -15,7 +15,7 @@ class SreListQuery : public PageQuery {
 	DTO_INIT(SreListQuery, PageQuery);
 
 	//商品名称
-	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("sre.field.name"),false);
+	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("goods.field.name"),false);
 	//单据编号
 	API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("sre.field.number"), false);
 	//客户
@@ -48,7 +48,7 @@ class SreDetailQuery : public oatpp::DTO{
 	DTO_INIT(SreDetailQuery, DTO);
 
 	// 退货单id
-	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.id"), true);
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.listid"), true);
 };
 
 #include OATPP_CODEGEN_END(DTO)
