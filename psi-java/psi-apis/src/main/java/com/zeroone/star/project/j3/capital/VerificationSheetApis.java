@@ -3,6 +3,7 @@ package com.zeroone.star.project.j3.capital;
 import com.zeroone.star.project.dto.j3.capital.BillDTO;
 import com.zeroone.star.project.dto.j3.capital.BillInfoDTO;
 import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -20,7 +21,7 @@ public interface VerificationSheetApis {
      * @param billInfoDTOList
      * @return
      */
-    JsonVO<String> exportBillInfo(List<BillInfoDTO> billInfoDTOList);
+    ResponseEntity<byte[]> exportBillInfo(List<BillInfoDTO> billInfoDTOList);
 
 
     /**
@@ -28,5 +29,5 @@ public interface VerificationSheetApis {
      * @param billDTOList
      * @return 下载链接url
      */
-    JsonVO<String> exportBill(List<BillDTO> billDTOList);
+    ResponseEntity<byte[]> exportBill(List<BillDTO> billDTOList);
 }
