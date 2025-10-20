@@ -1,1 +1,0 @@
-# 此处放置OtherIncome接口用到的DTO
