@@ -17,6 +17,13 @@ public:
 
 };
 
+class DeleteOrderDTO : public AddOrderDTO {
+	DTO_INIT(DeleteOrderDTO, AddOrderDTO);
+
+public:
+
+};
+
 /* End DTO code-generation */
 #include OATPP_CODEGEN_END(DTO)
 

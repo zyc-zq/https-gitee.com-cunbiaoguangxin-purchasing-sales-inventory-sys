@@ -44,17 +44,17 @@ public:
         return createResponse(Status::CODE_200, "Hello World!");
     }
 
-//
-//    ENDPOINT_INFO(deleteOrder) {
-//        info->summary = "Delete order.";
-//    }
-//    ENDPOINT("DELETE", "/purchasedingdan/delete", deleteOrder) {
-//        return createResponse(Status::CODE_200, "Hello World!");
-//    }
-//
+
+    ENDPOINT_INFO(deleteOrder) {
+        info->summary = "Delete order.";
+    }
+    ENDPOINT("DELETE", "/purchasedingdan/delete", deleteOrder) {
+        return createResponse(Status::CODE_200, "Hello World!");
+    }
+
 private:
     AddOrderJsonVO::Wrapper execAddOrder(const AddOrderDTO::Wrapper& dto);
- 
+    DeleteOrderJsonVO::Wrapper execDeleteOrder(const DeleteOrderDTO::Wrapper& dto);
 };
 
 #include OATPP_CODEGEN_END(ApiController) ///< End ApiController codegen section

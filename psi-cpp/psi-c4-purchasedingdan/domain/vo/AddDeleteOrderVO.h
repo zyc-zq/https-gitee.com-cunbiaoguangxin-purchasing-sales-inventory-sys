@@ -6,12 +6,14 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-/**
- * 定义一个用户信息显示JsonVO对象，用于响应给客户端
- */
 class AddOrderJsonVO : public JsonVO<AddOrderDTO::Wrapper>
 {
 	DTO_INIT(AddOrderJsonVO, JsonVO<AddOrderDTO::Wrapper>);
+};
+
+class DeleteOrderJsonVO : public JsonVO<DeleteOrderDTO::Wrapper>
+{
+	DTO_INIT(DeleteOrderJsonVO, JsonVO<DeleteOrderDTO::Wrapper>);
 };
 
 

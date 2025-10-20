@@ -3,9 +3,9 @@
 AddOrderJsonVO::Wrapper AddDeleteOrderController::execAddOrder(const AddOrderDTO::Wrapper& dto)
 {
     return {};
-    //return StringJsonVO::Wrapper();
-    //auto vo = StringJsonVO::createShared();
-    //vo->success = true;               // °´ÄãµÄ VO ×Ö¶ÎÉèÖÃ
-    //vo->message = "ok";
-    //return vo;
+}
+
+DeleteOrderJsonVO::Wrapper AddDeleteOrderController::execDeleteOrder(const DeleteOrderDTO::Wrapper& dto)
+{
+    return {};
 }
