@@ -6,10 +6,7 @@ import com.zeroone.star.project.j3.purchase.BuyApis;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -45,7 +42,7 @@ public class BuyController implements BuyApis {
     @Override
     @ApiOperation("新增采购单")
     @PostMapping("/addPurchase")
-    public JsonVO<String> addPurchase(BuyDTO buyDTO){
+    public JsonVO<String> addPurchase(@RequestBody BuyDTO buyDTO){
         return JsonVO.success("");
     }
 
