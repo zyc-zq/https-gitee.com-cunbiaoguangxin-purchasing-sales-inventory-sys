@@ -1,0 +1,48 @@
+#pragma once
+#ifndef _AddDeleteOrderController_H_
+#define _AddDeleteOrderController_H_
+
+#include "ApiHelper.h"
+#include "oatpp/web/server/api/ApiController.hpp"
+#include "oatpp/core/macro/codegen.hpp"
+
+#include OATPP_CODEGEN_BEGIN(ApiController) ///< Begin ApiController codegen section
+
+class AddDeleteOrderController : public oatpp::web::server::api::ApiController {
+public: 
+    AddDeleteOrderController(std::shared_ptr<ObjectMapper>& objectMapper = (*((std::shared_ptr<ObjectMapper>*) oatpp::base::Environment::getComponent(typeid(std::shared_ptr<ObjectMapper>).name())))) : oatpp::web::server::api::ApiController(objectMapper) {
+        setDefaultAuthorizationHandler(std::make_shared<CustomerAuthorizeHandler>());
+    } 
+
+    static std::shared_ptr<AddDeleteOrderController> createShared(std::shared_ptr<ObjectMapper>& objectMapper = (*((std::shared_ptr<ObjectMapper>*) oatpp::base::Environment::getComponent(typeid(std::shared_ptr<ObjectMapper>).name())))) {
+        return std::make_shared<AddDeleteOrderController>(objectMapper);
+    };
+
+    // AddDeleteOrderController(OATPP_COMPONENT(std::shared_ptr<ObjectMapper>, objectMapper) /* Inject object mapper */)
+    //: oatpp::web::server::api::ApiController(objectMapper) 
+    //{}
+
+    ENDPOINT_INFO(addOrder) {
+        info->summary = "Add order.";
+    }
+
+    ENDPOINT("POST", "/purchasedingdan/add", addOrder) {
+        return createResponse(Status::CODE_200, "Hello World!");
+    }
+
+
+    ENDPOINT_INFO(deleteOrder) {
+        info->summary = "Add order.";
+    }
+ 
+    ENDPOINT("DELETE", "/purchasedingdan/delete", deleteOrder) {
+        return createResponse(Status::CODE_200, "Hello World!");
+    }
+
+private:
+ 
+};
+
+#include OATPP_CODEGEN_END(ApiController) ///< End ApiController codegen section
+
+#endif
