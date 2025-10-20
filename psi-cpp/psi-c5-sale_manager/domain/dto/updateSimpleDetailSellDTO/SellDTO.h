@@ -27,7 +27,6 @@ class SellDeleteDTO {};
 // 修改销售单
 class SellUpdateDTO :public oatpp::DTO
 {
-
 	DTO_INIT(SellUpdateDTO, DTO);
 	//单据编号
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("Sell.field.id"));
