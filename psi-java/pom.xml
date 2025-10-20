@@ -38,6 +38,7 @@
         <module>psi-login</module>
         <module>psi-doc</module>
         <module>psi-j6-basic_information</module>
+        <module>psi-j6-payment_order</module>
     </modules>
     <properties>
         <!-- 项目版本号 -->
