@@ -11,6 +11,7 @@
 
 // 获取销售退货单列表（条件+分页）
 class SreListDTO : public oatpp::DTO{
+
 	DTO_INIT(SreListDTO, DTO);
 
 	//退货单id
@@ -62,6 +63,7 @@ class SreListDTO : public oatpp::DTO{
 
 //获取前端传入的单项退货商品信息（公共接口定义的部分）
 class SingleInfoDTO : public oatpp::DTO {
+
 	DTO_INIT(SingleInfoDTO, DTO);
 
 	//商品名称
@@ -92,6 +94,7 @@ class SingleInfoDTO : public oatpp::DTO {
 
 //获取数据库传出的单项退货商品信息
 class SreSingleInfoDTO : public oatpp::DTO {
+
 	DTO_INIT(SreSingleInfoDTO, DTO);
 
 	//单条商品信息id
@@ -129,22 +132,18 @@ class SreSingleInfoDTO : public oatpp::DTO {
 };
 
 // 获取指定销售退货单详情
-class SreDetailDTO : public oatpp::DTO{
-	DTO_INIT(SreCreateDTO, DTO);
+class SreDetailDTO : public SreListDTO{
 
-	//退货单信息
-	API_DTO_FIELD_REQUIRE(Object<SreListDTO>, sreorder, ZH_WORDS_GETTER("sre.field.sreorder"), true);
+	DTO_INIT(SreDetailDTO, SreListDTO);
 
 	//退货单商品信息
 	API_DTO_FIELD_DEFAULT(List<Object<SreSingleInfoDTO> >, infos, ZH_WORDS_GETTER("sre.field.s"), true);
 };
 
 // 新增销售退货单
-class SreCreateDTO : public oatpp::DTO {
-	DTO_INIT(SreCreateDTO, DTO);
+class SreCreateDTO : public SreListDTO {
 
-	//退货单信息
-	API_DTO_FIELD_REQUIRE(Object<SreListDTO>, sreorder, ZH_WORDS_GETTER("sre.field.sreorder"), true);
+	DTO_INIT(SreCreateDTO, SreListDTO);
 
 	//退货单商品信息
 	API_DTO_FIELD_REQUIRE(List<Object<SingleInfoDTO> >, infos, ZH_WORDS_GETTER("sre.field.infos"), true);
