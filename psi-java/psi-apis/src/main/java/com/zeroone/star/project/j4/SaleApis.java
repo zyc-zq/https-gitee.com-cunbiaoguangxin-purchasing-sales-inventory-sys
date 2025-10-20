@@ -26,4 +26,26 @@ public interface SaleApis {
      */
     JsonVO<SaleOrderListDTO> saleOrderDetail(String id);
 
+    /**
+     * 删除销售订单
+     */
+    JsonVO<SaleOrderListDTO> saleOrderDelete(String id);
+
+    /**
+     * 新增销售订单
+     */
+    JsonVO<SaleOrderListDTO> saleOrderAdd(SaleOrderListDTO dto);
+
+    /**
+     * 修改销售订单
+     */
+    JsonVO<SaleOrderListDTO> saleOrderChange(SaleOrderListDTO dto);
+
+    /**
+     * 审核/反审核销售订单
+     */
+    JsonVO<SaleOrderListDTO> verifyOrder(String id, Integer num);
+
+
+
 }

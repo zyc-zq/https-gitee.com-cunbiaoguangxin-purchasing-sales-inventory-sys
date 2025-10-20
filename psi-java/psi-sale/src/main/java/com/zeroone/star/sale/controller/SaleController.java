@@ -9,9 +9,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * <p>
@@ -47,6 +45,53 @@ public class SaleController implements SaleApis {
     @Override
     public JsonVO<SaleOrderListDTO> saleOrderDetail(
             @ApiParam(value = "销售订单ID") String id) {
+        return null;
+    }
+
+    /**
+     * 删除销售订单
+     * @param id 订单ID
+     * @return 删除结果
+     */
+    @DeleteMapping("/saleOrdersDelete/{id}")
+    @ApiOperation(value = "删除销售订单")
+    @Override
+    public JsonVO<SaleOrderListDTO> saleOrderDelete(@PathVariable String id) {
+        return null;
+    }
+
+    /**
+     * 新增销售订单
+     * @param dto 销售订单实体
+     * @return 新增结果
+     */
+    @PostMapping("/saleOrdersAdd")
+    @ApiOperation(value = "新增销售订单")
+    public JsonVO<SaleOrderListDTO> saleOrderAdd(@RequestBody SaleOrderListDTO dto) {
+        return null;
+    }
+
+    /**
+     * 修改销售订单
+     * @param dto 销售订单实体
+     * @return 修改结果
+     */
+    @PutMapping("/saleOrdersUpdate")
+    @ApiOperation(value = "修改销售订单")
+    public JsonVO<SaleOrderListDTO> saleOrderChange(@RequestBody SaleOrderListDTO dto) {
+        return null;
+    }
+
+    /**
+     * 审核/反审核销售订单
+     * @param id 订单ID
+     * @param num 状态数字（例如1表示审核，0表示反审核）
+     * @return 审核结果
+     */
+    @PostMapping("/saleOrdersVerify")
+    @ApiOperation(value = "审核/反审核销售订单")
+    public JsonVO<SaleOrderListDTO> verifyOrder(@RequestParam String id,
+                                                @RequestParam Integer num) {
         return null;
     }
 }
