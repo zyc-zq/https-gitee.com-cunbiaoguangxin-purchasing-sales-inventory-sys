@@ -3,7 +3,6 @@ package com.zeroone.star.controller.fundreport;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.fundreport.CashBankStatementDTO;
 import com.zeroone.star.project.j5.fundreport.CashBankStatementApi;
-import com.zeroone.star.project.j5.fundreport.FundReportApi;
 import com.zeroone.star.project.query.j5.fundreport.CashBankStatementQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
