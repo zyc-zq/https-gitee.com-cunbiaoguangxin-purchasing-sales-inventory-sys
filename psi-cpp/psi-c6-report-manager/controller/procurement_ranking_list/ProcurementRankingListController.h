@@ -1,0 +1,29 @@
+#ifndef _PROCUREMENT_RANKING_LIST_CONTROLLER_
+#define _PROCUREMENT_RANKING_LIST_CONTROLLER_
+#include "domain/dto/procurement_ranking_list/ProcurementRankingListDTO.h"
+#include "domain/query/procurement_ranking_list/ProcurementRankingListQuery.h"
+#include "domain/vo/procurement_ranking_list/ProcurementRankingListVO.h"
+#include "ApiHelper.h"
+#include OATPP_CODEGEN_BEGIN(ApiController)
+
+class ProcurementRankingListController : public oatpp::web::server::api::ApiController
+{
+
+	API_ACCESS_DECLARE(ProcurementRankingListController);
+	
+public:
+	//查询接口
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurement-ranking.query.summary"), queryProcurementRanking, ProcurementRankingQuery, ProcurementRankingPageJsonVO::Wrapper, "default");
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurement-ranking/query", queryProcurementRanking, QUERIES(QueryParams, queryParams), API_HANDLER_QUERY_PARAM(userQuery, ProcurementRankingQuery, queryParams); API_HANDLER_RESP_VO(execQueryProcurementRanking(userQuery)););
+
+	//导出接口 
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurement-ranking.export.summary"), exportProcurementRanking, ProcurementRankingQuery, Void, "default");
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurement-ranking/export", exportProcurementRanking, QUERIES(QueryParams, queryParams), API_HANDLER_QUERY_PARAM(userQuery, ProcurementRankingQuery, queryParams); return execExportProcurementRanking(userQuery););
+
+private:
+	ProcurementRankingPageJsonVO::Wrapper execQueryProcurementRanking(const ProcurementRankingQuery::Wrapper& query);
+	std::shared_ptr<OutgoingResponse> execExportProcurementRanking(const ProcurementRankingQuery::Wrapper& query);
+};
+
+#include OATPP_CODEGEN_END(ApiController)
+#endif
