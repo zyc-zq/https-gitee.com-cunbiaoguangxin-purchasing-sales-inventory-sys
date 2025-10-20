@@ -27,6 +27,7 @@
 #include "Role/RoleController.h"
 #include "Organization/OrganizationController.h"
 #include "Personnel/PersonnelController.h"
+#include "period/PeriodController.h"
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -55,6 +56,7 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(RoleController);
 	ROUTER_SIMPLE_BIND(OrganizationController);
 	ROUTER_SIMPLE_BIND(PersonnelController);
+	ROUTER_SIMPLE_BIND(PeriodController);
 }
 
 

@@ -233,3 +233,13 @@ file:
   img-alt: 图片文字描述
   img-href: 图片链接地址
 
+period:
+ tag: 结账管理接口
+ get:
+  summary: 获取结账列表
+ delete:
+  summary: 反结账
+ save:
+  summary: 结账
+
+
