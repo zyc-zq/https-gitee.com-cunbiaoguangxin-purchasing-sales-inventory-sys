@@ -18,13 +18,13 @@ public:
 	}
 };
 
-//给SalesDetailReportDO智能指针设定一个别名，方便使用
+//给SalesOrderTrackingReportDO智能指针设定一个别名，方便使用
 typedef std::shared_ptr<SalesOrderTrackingReportDO> PtrSdrDO;
 
 /*
 销售订单跟踪表视图对象
 */
-class ProcurementReportViewDO : public SalesOrderTrackingReportDO
+class SalesOrderTrackingReportViewDO : public SalesOrderTrackingReportDO
 {
 	//所属组织
 	MYSQL_SYNTHESIZE(string, frame, Frame);
@@ -49,7 +49,7 @@ class ProcurementReportViewDO : public SalesOrderTrackingReportDO
 	MYSQL_SYNTHESIZE(string, data, Data);
 };
 
-typedef std::shared_ptr<ProcurementReportViewDO> PtrSdrViewDO;
+typedef std::shared_ptr<SalesOrderTrackingReportViewDO> PtrSdrViewDO;
 
 /*
 销售订单跟踪表info视图对象
