@@ -1,5 +1,12 @@
 package com.zeroone.star.project.j8.finance;
 
+import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
+import com.zeroone.star.project.dto.j8.finance.OtherExpenseDetailDTO;
+import com.zeroone.star.project.query.j8.finance.OtherExpenseQuery;
+import com.zeroone.star.project.vo.JsonVO;
+
+import java.util.List;
+
 /**
  * 其它支出单接口
  * ---------------------------------
@@ -15,4 +22,12 @@ package com.zeroone.star.project.j8.finance;
  * 9. 导出详表（含明细字段）
  */
 public interface OtherExpenseApis {
+    /***
+     * 获取支出单列表
+     * @param query 查询参数
+     * @return 支出单列表
+     */
+    JsonVO<List<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query);
+
+    JsonVO<OtherExpenseDetailDTO> getDetailExpenseById(String id);
 }
