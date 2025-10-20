@@ -20,6 +20,7 @@
 #include "Router.h"
 #include "ApiHelper.h"
 
+#include "Personnel/PersonnelController.h"
 #include "System/SystemController.h"
 #include "LogOperation/LogOperationController.h"
 #include "Role/RoleController.h"
@@ -49,7 +50,7 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(SystemController);
 	ROUTER_SIMPLE_BIND(RoleController);
 	ROUTER_SIMPLE_BIND(OrganizationController);
-
+	ROUTER_SIMPLE_BIND(PersonnelController);
 }
 
 

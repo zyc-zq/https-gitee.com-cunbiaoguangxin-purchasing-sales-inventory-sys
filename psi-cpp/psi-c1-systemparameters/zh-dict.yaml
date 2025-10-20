@@ -1,5 +1,3 @@
-
-
 role:
  tag: 角色接口实例
  query-all:
@@ -65,8 +63,21 @@ organization:
   name: 组织名称
   sort: 组织排序
   data: 备注信息 
-
-
+per:
+ tag: 人员管理
+ add-per:
+  summary: 新增人员
+ del-per:
+  summary: 删除指定人员(支持批量)
+ field:
+  id: 人员编号
+  name: 人员名称
+  card: 身份证号
+  sex: 人员性别
+  tel: 联系电话
+  frame: 所属组织
+  add: 联系地址
+  data: 备注信息
 
 
 
