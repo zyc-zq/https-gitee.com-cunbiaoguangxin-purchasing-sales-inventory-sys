@@ -22,20 +22,50 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
+#include "../../domain/query/Role/RoleQuery.h"
+#include "../../domain/vo/Role/RoleVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
+
+#define API_TAG ZH_WORDS_GETTER("role.tag")
 
 class RoleController : public oatpp::web::server::api::ApiController
 {
     // 定义控制器访问入口
     API_ACCESS_DECLARE(RoleController);
 public:
+	// 定义查询所有角色接口描述
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.query-role.summary"), queryRole, RoleQuery, RoleListPageJsonVO::Wrapper, API_TAG);
+	// 定义查询所有角色接口端点
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/role/query-role", queryRole, RoleQuery, executeQueryRole(query));
 
-
+	// 定义获取角色功能权限数据接口描述
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("role.get-function-permissions.summary"), 
+		queryRoleFunctionPermissions,
+		RoleFunctionPermissionsJsonVO::Wrapper, 
+		API_TAG,
+		API_DEF_ADD_QUERY_PARAMS(
+			String, 
+			"/role/get-function-permissions", 
+			ZH_WORDS_GETTER("role.field.id"), 
+			"ae65c714d48d4f34b52479f5482c0edd", 
+			true);
+	);
+	// 定义获取角色功能权限数据接口端点
+	API_HANDLER_ENDPOINT_AUTH(
+		API_M_GET, 
+		"/role/get-function-permissions", 
+		queryRoleFunctionPermissions, 
+		QUERY(String, id), 
+		executeQueryRoleFunctionPermissions(id)
+	);
 private: // 定义接口执行函数
-
+	RoleListPageJsonVO::Wrapper executeQueryRole(const RoleQuery::Wrapper& query);
+	RoleFunctionPermissionsJsonVO::Wrapper executeQueryRoleFunctionPermissions(const String &id);
 };
 
+#undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)
 
 #endif // !_ROLECONTROLLER_H_

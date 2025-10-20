@@ -18,3 +18,15 @@
 */
 #include "stdafx.h"
 #include "RoleController.h"
+
+// 查询所有角色
+RoleListPageJsonVO::Wrapper RoleController::executeQueryRole(const RoleQuery::Wrapper& query)
+{
+	return {};
+}
+
+// 获取角色功能权限数据
+RoleFunctionPermissionsJsonVO::Wrapper RoleController::executeQueryRoleFunctionPermissions(const String& id)
+{
+	return {};
+}

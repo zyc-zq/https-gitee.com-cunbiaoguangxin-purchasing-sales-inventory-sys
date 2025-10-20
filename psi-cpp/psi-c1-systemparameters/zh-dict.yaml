@@ -1,0 +1,42 @@
+role:
+ tags: 用户角色
+ query-role:
+  summary: 获取角色名称列表（条件）
+ get-function-permissions:
+  summary: 获取功能权限列表
+ field:
+  id: ID
+  age: 年龄
+  name: 名称
+  sex: 性别
+file:
+ tag: 文件示例接口
+ upload: 
+  summary: 单文件上传
+ upload-more:
+  summary: 多文件上传
+ upload-stream:
+  summary: 流上传文件
+ editor-upload-image:
+  summary: editor上传图片示例接口
+ info:
+  summary: 获取文件信息
+ download:
+  summary: 下载文件
+ html:
+  summary: HTML静态页面访问
+ field:
+  id: 文件编号
+  file: 要上传的文件
+  filename: 文件名
+  ft: 文件类型编码，如10001
+  ftn: 文件类型名称
+  st: 文件保存类型编码，如10001
+  stn: 文件保存类型名称
+  remark: 文件描述
+  path: 文件保存路径
+  status: 文件状态编码，1 使用，0 停用
+  suffix: 文件后缀
+  img-url: 图片src
+  img-alt: 图片文字描述
+  img-href: 图片链接地址
