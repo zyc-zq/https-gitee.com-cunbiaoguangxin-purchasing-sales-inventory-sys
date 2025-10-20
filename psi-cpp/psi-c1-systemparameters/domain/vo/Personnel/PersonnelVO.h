@@ -1,3 +1,27 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #pragma once
 /*
  Copyright Zero One Star. All rights reserved.
@@ -47,6 +71,23 @@ class MyJsonVO : public StringJsonVO
 //{
 //	DTO_INIT(PersonnelDelJsonVO, PersonnelAddJsonVO);
 //};
+
+
+
+/**
+ * 人员列表分页显示JsonVO，用于响应给客户端的Json对象
+ */
+class PersonnelListPageJsonVO : public JsonVO<PersonnelListPageDTO::Wrapper> {
+	DTO_INIT(PersonnelListPageJsonVO, JsonVO<PersonnelListPageDTO::Wrapper>);
+};
+
+/**
+ * 人员详情显示JsonVO，用于响应给客户端的Json对象
+ */
+class PersonnelDetailJsonVO : public JsonVO<PersonnelDetailDTO::Wrapper> {
+	DTO_INIT(PersonnelDetailJsonVO, JsonVO<PersonnelDetailDTO::Wrapper>);
+};
+
 
 #include OATPP_CODEGEN_END(DTO)
 #endif // !_PERSONNELVO_H

@@ -19,6 +19,19 @@
 #include "stdafx.h"
 #include "PersonnelController.h"
 
+
+PersonnelListPageJsonVO::Wrapper PersonnelController::executeQueryAll(const PersonnelQuery::Wrapper& query)
+{
+	return{};
+}
+
+PersonnelDetailJsonVO::Wrapper PersonnelController::executeQueryOne(const String& id)
+{
+	return {};
+}
+
+
+
 // 定义并空实现
 MyJsonVO::Wrapper PersonnelController::executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto)
 {

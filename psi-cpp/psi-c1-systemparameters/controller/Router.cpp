@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "Personnel/PersonnelController.h"
 
 #include "Personnel/PersonnelController.h"
 #include "System/SystemController.h"
