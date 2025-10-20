@@ -1,15 +1,18 @@
 package com.zeroone.star;
 
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.InandexAddDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.InandexDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.inandexpend.InandExApis;
+import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 类名：InandExController
  * 包名：com.zeroone.star
  * 描述：
- * 作者：hh
+ * 作者：map
  * 创建日期：2025/10/18
  * 版本号：V1.0
  */
@@ -17,4 +20,42 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/iet")
 @Api(tags="收支类别")
 public class InandExController implements InandExApis {
+    /**
+     * 新增收支类别
+     *
+     * @param inandexAddDTO 查询参数——收支类型
+     * @return 类别名称列表
+     */
+    @PostMapping
+    @ApiOperation("新增收支类别")
+    @Override
+    public JsonVO<String> addInandex(InandexAddDTO inandexAddDTO) {
+        return null;
+    }
+
+    /**
+     * 修改指定类别
+     *
+     * @param inandexDTO 查询参数
+     * @return
+     */
+    @PutMapping
+    @ApiOperation("更新收支类别")
+    @Override
+    public JsonVO<String> updateInandex(InandexDTO inandexDTO) {
+        return null;
+    }
+
+    /**
+     * 删除指定类别
+     *
+     * @param id 删除的收支类别id
+     * @return
+     */
+    @DeleteMapping
+    @ApiOperation("删除收支类别")
+    @Override
+    public JsonVO<String> deleteInandex(String id) {
+        return null;
+    }
 }
