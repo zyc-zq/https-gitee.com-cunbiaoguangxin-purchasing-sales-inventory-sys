@@ -1,0 +1,32 @@
+product_inventory_transactions_report:
+  get:
+    summary: 查询导出
+  tags:
+    t1: 查询导出
+    t2: xlsx导出
+  field:
+    id: 编号
+    bill_type: 单据类型
+    frame: 所属组织
+    seller: 供应商
+    time: 单据时间
+    number: 单据编号
+    goods: 商品名称
+    attr: 辅助属性
+    verification_status: 核销状态
+    rate_payment: 付款率
+    amount_payable: 应付款余额
+    bill_document: 单据付款
+    actual_amount: 实际金额
+    amount_documents: 单据金额
+    unit: 单位(个)
+    price: 单价
+    nums: 数量
+    dsc: 折扣额
+    total: 金额
+    tat: 税额
+    tpt: 价额统计
+    data: 备注信息
+    start_date: 开始日期
+    end_date: 结束日期
+  
