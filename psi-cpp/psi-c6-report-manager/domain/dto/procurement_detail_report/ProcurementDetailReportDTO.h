@@ -5,52 +5,13 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-/*
-class SalesDetailReportDO : public BaseDO
-{
-	//编号
-	MYSQL_SYNTHESIZE(string, id, Id);
-	//单据类型
-	MYSQL_SYNTHESIZE(string, bill_type, BillType);
-	//所属组织
-	MYSQL_SYNTHESIZE(string, frame, Frame);
-	//客户
-	MYSQL_SYNTHESIZE(string, customer, Customer);
-	//单据时间
-	MYSQL_SYNTHESIZE(string, time, Time);
-	//单据编号
-	MYSQL_SYNTHESIZE(string, number, Number);
-	//商品名称--
-	MYSQL_SYNTHESIZE(string, goods, Goods);
-	//辅助属性
-	MYSQL_SYNTHESIZE(string, attr, Attr);
-	//仓库
-	MYSQL_SYNTHESIZE(string, warehouse, Warehouse);
-	//单位(个)
-	MYSQL_SYNTHESIZE(string, unit, Unit);
-	//单价
-	MYSQL_SYNTHESIZE(double, price, Price);
-	//数量
-	MYSQL_SYNTHESIZE(double, nums, Nums);
-	//折扣额
-	MYSQL_SYNTHESIZE(double, dsc, Dsc);
-	//金额
-	MYSQL_SYNTHESIZE(double, total, Total);
-	//税额
-	MYSQL_SYNTHESIZE(double, tat, Tat);
-	//价额统计
-	MYSQL_SYNTHESIZE(double, tpt, Tpt);
-	//备注信息
-	MYSQL_SYNTHESIZE(string, data, Data);
-*/
-
 
 /*
 销售明细表数据传输对象
 */
-class SalesDetailReportDTO : public oatpp::DTO
+class ProcurementDetailReportDTO : public oatpp::DTO
 {
-	DTO_INIT(SalesDetailReportDTO, DTO);
+	DTO_INIT(ProcurementDetailReportDTO, DTO);
 
 	/*
 		DTO_FIELD_INFO(sex) {
@@ -148,9 +109,9 @@ class SalesDetailReportDTO : public oatpp::DTO
 /*
 * 分页销售明细表传输对象
 */
-class SalesDetailReportPageDTO : public PageDTO<SalesDetailReportDTO::Wrapper>
+class ProcurementDetailReportPageDTO : public PageDTO<ProcurementDetailReportDTO::Wrapper>
 {
-	DTO_INIT(SalesDetailReportPageDTO, PageDTO<SalesDetailReportDTO::Wrapper>);
+	DTO_INIT(ProcurementDetailReportPageDTO, PageDTO<ProcurementDetailReportDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

@@ -10,9 +10,9 @@
 /*
 分页查询销售明细表
 */
-class SalesDetailReportQuery : public PageQuery
+class ProcurementDetailReportQuery : public PageQuery
 {
-	DTO_INIT(SalesDetailReportQuery, PageQuery);
+	DTO_INIT(ProcurementDetailReportQuery, PageQuery);
 
 	//客户 customer
 	DTO_FIELD(String, customer);

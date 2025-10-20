@@ -11,9 +11,9 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/query/sales_detail_report/SalesDetailReportQuery.h"
-#include "domain/dto/sales_detail_report/SalesDetailReportDTO.h"
-#include "domain/vo/sales_detail_report/SalesDetailReportVO.h"
+#include "domain/query/procurement_detail_report/ProcurementDetailReportQuery.h"
+#include "domain/dto/procurement_detail_report/ProcurementDetailReportDTO.h"
+#include "domain/vo/procurement_detail_report/ProcurementDetailReportVO.h"
 
 // 0 定义API控制器使用宏
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
@@ -24,29 +24,29 @@
 /*
 销售明细表控制器
 */
-class SalesDetailReportController : public oatpp::web::server::api::ApiController
+class ProcurementDetailReportController : public oatpp::web::server::api::ApiController
 {
 	// 2 定义控制器访问入口
-	API_ACCESS_DECLARE(SalesDetailReportController);
+	API_ACCESS_DECLARE(ProcurementDetailReportController);
 	// 3 定义接口
 public:
 	// 3.1 获取报表接口描述
-	ENDPOINT_INFO(querySaleDetailReport) {
+	ENDPOINT_INFO(queryProcurementDetailReport) {
 		//定义接口标题
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sales_detail_repory.get.summary"));
 		//定义默认授权参数
 		API_DEF_ADD_AUTH();
 		//定义响应参数格式
-		API_DEF_ADD_RSP_JSON_WRAPPER(SalesDetailReportPageVO);
+		API_DEF_ADD_RSP_JSON_WRAPPER(ProcurementDetailReportPageVO);
 		//定义标签
 		API_DEF_ADD_TAG(API_TAG);
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 	}
 	// 3.2 获取报表接口处理
-	ENDPOINT(API_M_GET, "/sales_detail_report", querySaleDetailReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/sales_detail_report", queryProcurementDetailReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 解析查询参数为Query领域模型
-		API_HANDLER_QUERY_PARAM(sdrQuery, SalesDetailReportQuery, queryParams);
+		API_HANDLER_QUERY_PARAM(sdrQuery, ProcurementDetailReportQuery, queryParams);
 		// 呼叫执行函数响应结果
 		API_HANDLER_RESP_VO(execQuerySDR(sdrQuery));
 	}
@@ -54,7 +54,7 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("sales_detail_repory.export.xlsx.summary"),
 		exportSaleDetailReportXlsx,
-		SalesDetailReportQuery,
+		ProcurementDetailReportQuery,
 		Void,
 		API_TAG2
 	);
@@ -65,13 +65,13 @@ public:
 		"/sales_detail_report/export.xlsx",
 		exportSaleDetailReportXlsx,
 		QUERIES(QueryParams, queryParams),
-		API_HANDLER_QUERY_PARAM(sdrQuery, SalesDetailReportQuery, queryParams);
+		API_HANDLER_QUERY_PARAM(sdrQuery, ProcurementDetailReportQuery, queryParams);
 	return execQuerySDRX(sdrQuery);
 		)
 
 private:
-	SalesDetailReportPageVO::Wrapper execQuerySDR(const SalesDetailReportQuery::Wrapper& query);
-	std::shared_ptr<OutgoingResponse> execQuerySDRX(const SalesDetailReportQuery::Wrapper& query);
+	ProcurementDetailReportPageVO::Wrapper execQuerySDR(const ProcurementDetailReportQuery::Wrapper& query);
+	std::shared_ptr<OutgoingResponse> execQuerySDRX(const ProcurementDetailReportQuery::Wrapper& query);
 };
 
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen

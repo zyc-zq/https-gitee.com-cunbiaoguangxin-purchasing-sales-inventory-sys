@@ -1,4 +1,4 @@
-#include "SalesDetailReportController.h"
+#include "ProcurementDetailReportController.h"
 
 //SalesDetailReportPageVO::Wrapper SalesDetailReportController::execQuerySDR(const SalesDetailReportQuery::Wrapper& query)
 //{
