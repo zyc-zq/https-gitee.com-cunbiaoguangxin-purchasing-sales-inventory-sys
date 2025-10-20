@@ -42,5 +42,5 @@ void Router::initRouter()
 {
 	//#TIP :ϵͳ��չ·�ɶ��壬д���������
 	ROUTER_SIMPLE_BIND(AccountPayableAgingReportController);
-	//ROUTER_SIMPLE_BIND(InventoryBalanceReportController);
+	ROUTER_SIMPLE_BIND(InventoryBalanceReportController);
 }
