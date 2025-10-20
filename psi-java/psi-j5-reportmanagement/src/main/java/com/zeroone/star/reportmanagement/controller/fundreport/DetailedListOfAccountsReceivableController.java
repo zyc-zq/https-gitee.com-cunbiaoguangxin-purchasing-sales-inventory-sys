@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/j5-reportmanagement/detailed-account-receivable-statement")
-@Api(tags = "应收款明细")
+@Api(tags = "应收款明细表")
 public class DetailedListOfAccountsReceivableController implements DetailedAccountReceivableStatementApi {
 
     @GetMapping()
