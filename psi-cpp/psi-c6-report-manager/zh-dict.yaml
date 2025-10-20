@@ -53,7 +53,7 @@ Cus_StateQuery:
   endtime: 结束时间
   
 Cus_StateController:
-  tags: 标签
+  tags: 客户对账单标签
 
 Cus_State:
   get:    

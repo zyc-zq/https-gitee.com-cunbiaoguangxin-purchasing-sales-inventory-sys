@@ -21,7 +21,7 @@
 #include "Router.h"
 
 #include "procurement_detail_report/ProcurementDetailReportController.h"
-//#include "customer_statement/Cus_StateController.h"
+#include "customer_statement/Cus_StateController.h"
 
 
 
@@ -49,6 +49,6 @@ void Router::initRouter()
 	//采购明细表
 	ROUTER_SIMPLE_BIND(ProcurementDetailReportController);
 	//客户对账单
-	/*ROUTER_SIMPLE_BIND(Cus_StateController);*/
+	ROUTER_SIMPLE_BIND(Cus_StateController);
 
 }
