@@ -1,0 +1,39 @@
+﻿Cus_State_OneDTO:
+ type: 单据类型
+ frame: 所属组织
+ time: 单据时间 
+ number: 单据编号
+ total: 单据金额
+ discount: 优惠金额
+ account: 应收金额
+ money: 实收金额
+ data: 备注
+
+Cus_State_AllDTO:
+ all_name: 名称
+ all_from: 属性
+ all_dept: 单位
+ all_count: 数量
+ all_discount: 折扣额
+ all_money: 金额
+ all_tex: 税额
+ all_total: 价税合计
+ 
+Cus_StateQuery:
+ name: 客户名称
+ is_detail: 是否明细
+ starttime: 起始时间
+ endtime: 结束时间
+
+Cus_StateController:
+ tags: 标签
+
+Cus_State:
+ get:    
+  summary: 客户对账单查询
+ field:
+  starttime: 起始时间
+  endtime: 截至时间
+  is_detail: 是否明细
+  sample: 安卓
+  name: 客户姓名

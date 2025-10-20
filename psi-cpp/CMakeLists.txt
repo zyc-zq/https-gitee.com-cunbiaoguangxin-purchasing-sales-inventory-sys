@@ -165,3 +165,5 @@ if(UNIX)
 endif()
 # 在后面添加你的模块
 add_subdirectory("psi-c6-report-manager")
+add_subdirectory("psi-c6-customer_statement")
+add_subdirectory("psi-c6-sale_detail")
