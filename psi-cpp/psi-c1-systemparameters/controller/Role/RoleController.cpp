@@ -23,3 +23,7 @@ RoleListPageJsonVO::Wrapper RoleController::executeQueryALL(const RoleQuery::Wra
 {
 	return {};
 }
+RoleDetailJsonVO::Wrapper RoleController::executeQueryDetail(const String& id)
+{
+	return {};
+}

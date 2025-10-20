@@ -1,0 +1,15 @@
+﻿role:
+ tag: 角色查询
+ query-all:
+  summary: 获取角色名称列表（条件+分页）
+ query-detail:
+  summary: 获取角色详情
+ field:
+  id: 角色唯一标识
+  name: 角色名称
+  data: 角色备注
+  root: 角色功能权限
+  auth: 角色数据权限
+psi:
+   lisi: 李四
+   wu: 无
