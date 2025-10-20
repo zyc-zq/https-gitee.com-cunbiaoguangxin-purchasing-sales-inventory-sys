@@ -25,7 +25,21 @@ class SellCreateDTO {};
 class SellDeleteDTO {};
 
 // 修改销售单
-class SellUpdateDTO {};
+class SellUpdateDTO :public oatpp::DTO
+{
+
+	DTO_INIT(SellUpdateDTO, DTO);
+	//单据编号
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("Sell.field.id"));
+	//交易日期
+	API_DTO_FIELD_DEFAULT(String, date, ZH_WORDS_GETTER("Sell.field.date"));
+	//销售方
+	API_DTO_FIELD_DEFAULT(String, sellname, ZH_WORDS_GETTER("Sell.field.sellname"));
+	//采购方
+	API_DTO_FIELD_DEFAULT(String, buyer, ZH_WORDS_GETTER("Sell.field.buyer"));
+	//商品名称
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("Sell.field.name"));
+};
 
 // 核对/反核对（支持批量）
 class SellCheckDTO {};
@@ -34,14 +48,19 @@ class SellCheckDTO {};
 class SellAuditDTO {};
 
 // 导入数据
-class SellImportDTO {};
+class SellImportDTO {}; 
 
 // 导出简单报表
-class SellExportSimpleDTO {};
+class SellExportSimpleDTO : public  SellUpdateDTO {
+	DTO_INIT(SellExportSimpleDTO, SellUpdateDTO);
+};
 
 // 导出详细报表
-class SellExportDetailDTO {};
-
+class SellExportDetailDTO :public SellUpdateDTO {
+	DTO_INIT(SellExportDetailDTO, SellUpdateDTO);
+	//销售方id
+	API_DTO_FIELD_DEFAULT(String, sellid, ZH_WORDS_GETTER("Sell.field.sellid"));
+};
 #include OATPP_CODEGEN_END(DTO)
 
 #endif 
