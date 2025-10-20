@@ -1,12 +1,11 @@
-#pragma once
 #ifndef _AddDeleteOrderController_H_
 #define _AddDeleteOrderController_H_
 
+#include "domain/dto/AddDeleteOrderDTO.h"
 #include "ApiHelper.h"
 #include "oatpp/web/server/api/ApiController.hpp"
 #include "oatpp/core/macro/codegen.hpp"
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/vo/AddDeleteOrderDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController) ///< Begin ApiController codegen section
 
@@ -20,15 +19,16 @@ public:
         return std::make_shared<AddDeleteOrderController>(objectMapper);
     };
 
-    // AddDeleteOrderController(OATPP_COMPONENT(std::shared_ptr<ObjectMapper>, objectMapper) /* Inject object mapper */)
-    //: oatpp::web::server::api::ApiController(objectMapper) 
-    //{}
+     AddDeleteOrderController(OATPP_COMPONENT(std::shared_ptr<ObjectMapper>, objectMapper) /* Inject object mapper */)
+        : oatpp::web::server::api::ApiController(objectMapper)  {}
 
     ENDPOINT_INFO(addOrder) {
         info->summary = "Add order.";
     }
 
-    ENDPOINT("POST", "/purchasedingdan/add", addOrder, BODY_DTO(AddDeleteOrderDTO::Wrapper, dto), execAddOrder(dto)) {
+    ENDPOINT("POST", "/purchasedingdan/add", addOrder, BODY_DTO(AddDeleteOrderDTO::Wrapper, dto)) {
+        //auto vo = execAddOrder(dto);
+        //return createDtoResponse()
         return createResponse(Status::CODE_200, "Hello World!");
     }
 
@@ -42,7 +42,7 @@ public:
     }
 
 private:
-    StringJsonVO::Wrapper execAddOrder(const AddDeleteOrderDTO::Wrapper& dto)
+    StringJsonVO::Wrapper execAddOrder(const AddDeleteOrderDTO::Wrapper& dto);
  
 };
 

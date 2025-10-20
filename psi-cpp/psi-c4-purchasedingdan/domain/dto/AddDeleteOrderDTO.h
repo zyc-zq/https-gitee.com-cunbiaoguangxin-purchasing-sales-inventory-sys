@@ -1,22 +1,17 @@
-#include "oatpp/parser/json/mapping/ObjectMapper.hpp"
+#ifndef _ADDDELETEORDERDTO_H_
+#define _ADDDELETEORDERDTO_H_
 
-#include "oatpp/web/server/HttpConnectionHandler.hpp"
-
-#include "oatpp/network/Server.hpp"
-#include "oatpp/network/tcp/server/ConnectionProvider.hpp"
-
+//#include "../../GlobalInclude.h"
 #include "oatpp/core/macro/codegen.hpp"
-#include <PageDTO.h>
 
 /* Begin DTO code-generation */
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 class AddDeleteOrderDTO : public oatpp::DTO {
-	DTO_INIT(AddDeleteOrderoDTO, DTO);
+	DTO_INIT(AddDeleteOrderDTO, DTO);
 
+public:
 	DTO_FIELD(Int32, id);
-	
-
 	DTO_FIELD(Int32, supplier);
 	DTO_FIELD(Int32, number);
 
@@ -24,3 +19,6 @@ class AddDeleteOrderDTO : public oatpp::DTO {
 
 /* End DTO code-generation */
 #include OATPP_CODEGEN_END(DTO)
+
+#endif // _ADDDELETEORDERDTO_H_
+
