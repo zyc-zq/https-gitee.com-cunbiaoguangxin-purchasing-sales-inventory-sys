@@ -1,0 +1,22 @@
+log:
+ tag:
+  t1: 日志接口
+  t2: 日志接口
+ get:
+  summary: 分页查询日志数据
+ post:
+  summary: 新增日志数据
+ delete:
+  summary: 清空日志数据
+ example:
+  user: 管理员
+  info: 登入成功
+  begintime: 2222-2-2
+  endtime: 3333-3-3
+ field:
+  id: 编号
+  user: 操作用户
+  info: 操作内容
+  time: 操作时间
+  begintime: 开始时间
+  endtime: 结束时间

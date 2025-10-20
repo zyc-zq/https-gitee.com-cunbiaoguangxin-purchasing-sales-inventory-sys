@@ -1,7 +1,7 @@
 
 #ifndef _LOGOPERATION_DO_
 #define _LOGOPERATION_DO_
-#include"DoInclude.h"
+#include"../DoInclude.h"
 
 class LogOperatationDO :public BaseDO
 {

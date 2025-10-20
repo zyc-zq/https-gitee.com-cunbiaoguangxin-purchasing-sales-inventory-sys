@@ -2,20 +2,20 @@
 #ifndef _LOGOPERATION_DTO_
 #define _LOGOPERATION_DTO_
 
-#include"GlobalInclude.h"
+#include"../../GlobalInclude.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 class LogOperationAddDTO :public oatpp::DTO
 {
 	DTO_INIT(LogOperationAddDTO, DTO);
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER(""));
-	API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER(""));
-	API_DTO_FIELD_DEFAULT(String, operation, ZH_WORDS_GETTER(""));
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("log.field.user"));
+	API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("log.field.time"));
+	API_DTO_FIELD_DEFAULT(String, info, ZH_WORDS_GETTER("log.field.info"));
 };
 
 class LogOperationDTO :public LogOperationAddDTO
 {
 	DTO_INIT(LogOperationDTO, LogOperationAddDTO);
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER(""));
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("log.field.id"));
 };
 
 class LogOperationPageDTO :public PageDTO<LogOperationDTO::Wrapper>

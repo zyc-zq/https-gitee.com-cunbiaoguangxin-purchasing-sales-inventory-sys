@@ -22,18 +22,79 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
+#include "../../domain/dto/LogOperation/LogOperationDTO.h"
+#include "../../domain/query/LogOperation/LogOperationQuery.h"
+#include "../../domain/do/LogOperation/LogOperationDO.h"
+#include "../../domain/vo/LogOperation/LogOperationVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
+
+#define API_TAG ZH_WORDS_GETTER("log.tags.t1")
+#define API_TAG2 ZH_WORDS_GETTER("log.tags.t2")
 
 class LogOperationController : public oatpp::web::server::api::ApiController
 {
     // 定义控制器访问入口
     API_ACCESS_DECLARE(LogOperationController);
 public:
+    ENDPOINT_INFO(queryLog)
+    {
+        // 定义接口标题
+        API_DEF_ADD_TITLE(ZH_WORDS_GETTER("log.get.summary"));
+        // 定义默认授权参数（可选定义，如果定义了，下面ENDPOINT里面需要加入API_HANDLER_AUTH_PARAME）
+        API_DEF_ADD_AUTH();
+        // 定义响应参数格式
+        API_DEF_ADD_RSP_JSON_WRAPPER(LogOperationPageJsonVO);
+        // 定义标签
+        API_DEF_ADD_TAG(API_TAG);
+        // 定义分页查询参数描述
+        API_DEF_ADD_PAGE_PARAMS();
+        // 定义其他查询参数描述
+        API_DEF_ADD_QUERY_PARAMS(String, "user", ZH_WORDS_GETTER("log.field.user"), ZH_WORDS_GETTER("log.example.user"), false);
+        API_DEF_ADD_QUERY_PARAMS(String, "info", ZH_WORDS_GETTER("log.field.info"), ZH_WORDS_GETTER("log.example.info"), false);
+        API_DEF_ADD_QUERY_PARAMS(String, "begintime", ZH_WORDS_GETTER("log.field.begintime"), ZH_WORDS_GETTER("log.example.begintime"), false);
+        API_DEF_ADD_QUERY_PARAMS(String, "endtime", ZH_WORDS_GETTER("log.field.endtime"), ZH_WORDS_GETTER("log.example.endtime"), false);
+    }
+    // 定义查询接口处理
+    ENDPOINT(API_M_GET, "/log/query-log", queryLog, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME)
+    {
+        API_HANDLER_QUERY_PARAM(logQuery, LogOperationQuery, queryParams);
+        API_HANDLER_RESP_VO(execQueryLog(logQuery));
+    }
 
+    ENDPOINT_INFO(addLog)
+    {
+        API_DEF_ADD_TITLE(ZH_WORDS_GETTER("log.post.summary"));
+        API_DEF_ADD_AUTH();
+        API_DEF_ADD_RSP_JSON_WRAPPER(StringJsonVO);
+        API_DEF_ADD_TAG(API_TAG);
+    }
+    // 定义新增接口处理
+    ENDPOINT(API_M_POST, "/log/add-log", addLog, BODY_DTO(LogOperationAddDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME)
+    {
+        API_HANDLER_RESP_VO(execAddLog(dto, authObject->getPayload()));
+    }
 
+    ENDPOINT_INFO(deleteAllLogs)
+    {
+        API_DEF_ADD_TITLE(ZH_WORDS_GETTER("log.delete.summary"));
+        API_DEF_ADD_AUTH();
+        API_DEF_ADD_RSP_JSON_WRAPPER(StringJsonVO);
+        API_DEF_ADD_TAG(API_TAG);
+    }
+    // 定义清空接口处理
+    ENDPOINT(API_M_DEL, "/log/delete-all", deleteAllLogs, API_HANDLER_AUTH_PARAME)
+    {
+        API_HANDLER_RESP_VO(execDeleteAllLogs(authObject->getPayload()));
+    }
+    
 private: // 定义接口执行函数
-
+    //查询执行函数
+    LogOperationPageJsonVO::Wrapper execQueryLog(const LogOperationQuery::Wrapper& query);
+    //新增执行函数
+    StringJsonVO::Wrapper execAddLog(const LogOperationAddDTO::Wrapper& dto, const PayloadDTO& payload);
+    //清空执行函数
+    StringJsonVO::Wrapper execDeleteAllLogs(const PayloadDTO& payload);
 };
 
 #include OATPP_CODEGEN_END(ApiController)

@@ -18,3 +18,18 @@
 */
 #include "stdafx.h"                                           
 #include "LogOperationController.h"
+
+LogOperationPageJsonVO::Wrapper LogOperationController::execQueryLog(const LogOperationQuery::Wrapper& query)
+{
+	return {};
+}
+
+StringJsonVO::Wrapper LogOperationController::execAddLog(const LogOperationAddDTO::Wrapper& dto, const PayloadDTO& payload)
+{
+	return {};
+}
+
+StringJsonVO::Wrapper LogOperationController::execDeleteAllLogs(const PayloadDTO& payload)
+{
+	return {};
+}
