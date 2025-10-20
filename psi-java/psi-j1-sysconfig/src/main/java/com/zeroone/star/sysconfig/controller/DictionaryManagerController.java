@@ -26,7 +26,7 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
 
 @RestController
 @RequestMapping("/dictionary-manager")
-@Api("字典管理")
+@Api(tags="字典管理")
 @Validated
 public class DictionaryManagerController implements DictionaryManagerApis {
 

@@ -16,7 +16,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/menu-manager")
-@Api("菜单管理")
+@Api(tags="菜单管理")
 @Validated
 public class MenuManagerController implements MenuManagerApis {
 

@@ -9,8 +9,8 @@ import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/importTemplate")
-@Api("导入模板")
+@RequestMapping("/import-template")
+@Api(tags="导入模板")
 public class ImportTemplateController implements ImportTemplateApis {
 
     @PostMapping(value = "/import" , consumes = "multipart/form-data")
