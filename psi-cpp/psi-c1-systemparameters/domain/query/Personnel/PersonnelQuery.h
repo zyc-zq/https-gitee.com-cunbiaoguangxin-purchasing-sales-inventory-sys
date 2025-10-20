@@ -36,7 +36,7 @@ class PersonnelQuery : public PageQuery
 	// 人员编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("per.field.number"));
 	// 人员性别
-	API_DTO_FIELD_DEFAULT(int, sex, ZH_WORDS_GETTER("per.field.sex"));
+	API_DTO_FIELD_DEFAULT(Int8, sex, ZH_WORDS_GETTER("per.field.sex"));
 	// 人员联系电话
 	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("per.field.tel"));
 	// 人员联系地址

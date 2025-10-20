@@ -23,6 +23,8 @@
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/Personnel/PersonnelQuery.h"
+#include "domain/vo/Personnel/PersonnelVO.h"
+#include "domain/dto/Personnel/PersonnelDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -38,7 +40,7 @@ public://定义接口
 	// 查询所有人员接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("per.query-all.summary"), queryAllCus, PersonnelQuery, PersonnelListPageJsonVO::Wrapper, API_TAG);
 	// 查询所有人员接口端点
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/per", queryAllPer, PersonnelQuery, executeQueryAll(query));
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/per", queryAllCus, PersonnelQuery, executeQueryAll(query));
 
 	// 获取人员详细信息接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("per.query-one.summary"), queryOnePer, PersonnelDetailJsonVO::Wrapper, API_TAG,

@@ -21,12 +21,13 @@
 
 #include "../../GlobalInclude.h"
 
+
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
  * 人员列表数据传输模型
  */
-class ListDTO : public oatpp::DTO
+class PersonnelListDTO : public oatpp::DTO
 {
 	DTO_INIT(PersonnelListDTO, DTO);
 	// 人员名称
@@ -34,7 +35,7 @@ class ListDTO : public oatpp::DTO
 	// 人员编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("per.field.number"));
 	// 人员性别
-	API_DTO_FIELD_DEFAULT(int, sex, ZH_WORDS_GETTER("per.field.sex"));
+	API_DTO_FIELD_DEFAULT(Int8, sex, ZH_WORDS_GETTER("per.field.sex"));
 	// 人员联系电话
 	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("per.field.tel"));
 	// 人员联系地址
@@ -56,9 +57,9 @@ class PersonnelListPageDTO : public PageDTO<PersonnelListDTO::Wrapper>
 /**
  * 人员详情数据传输模型
  */
-class PersonnelDetailDTO : public PersonnelAddDTO
+class PersonnelDetailDTO : public PersonnelListDTO
 {
-	DTO_INIT(PersonnelDetailDTO, PersonnelAddDTO);
+	DTO_INIT(PersonnelDetailDTO, PersonnelListDTO);
 	// 客户ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("per.field.id"));
 };

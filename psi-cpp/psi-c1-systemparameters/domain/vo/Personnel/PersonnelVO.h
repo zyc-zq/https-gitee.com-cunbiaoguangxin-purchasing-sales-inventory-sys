@@ -20,8 +20,8 @@
 #ifndef _PERSONNELVO_H_
 #define _PERSONNELVO_H_
 
-#include "../GlobalInclude.h"
-#include "../dto/personnelDTO.h"
+#include "../../GlobalInclude.h"
+#include "../../dto/Personnel/PersonnelDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
