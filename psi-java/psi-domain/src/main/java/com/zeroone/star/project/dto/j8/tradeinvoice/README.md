@@ -1,0 +1,1 @@
+# 此处放置TradeInvoice接口用到的DTO
