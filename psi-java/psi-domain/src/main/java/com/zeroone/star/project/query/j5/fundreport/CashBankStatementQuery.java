@@ -13,21 +13,21 @@ import lombok.Data;
 @ApiModel("现金银行报表查询参数")
 public class CashBankStatementQuery extends PageQuery {
 
-    @ApiModelProperty(value = "客户", example = "")
+    @ApiModelProperty(value = "客户", example = "李虎")
     private String customer;
 
-    @ApiModelProperty(value = "供应商", example = "")
+    @ApiModelProperty(value = "供应商", example = "工厂")
     private String supplier;
 
-    @ApiModelProperty(value = "开始时间", example = "")
-    private DateTime startTime;
+    @ApiModelProperty(value = "开始时间", example = "2025-09-20")
+    private String startTime;
 
-    @ApiModelProperty(value = "结束时间", example = "")
-    private DateTime endTime;
+    @ApiModelProperty(value = "结束时间", example = "2025-10-20")
+    private String endTime;
 
-    @ApiModelProperty(value = "制单人", example = "")
+    @ApiModelProperty(value = "制单人", example = "张三")
     private String user;
 
-    @ApiModelProperty(value = "资金账户", example = "")
+    @ApiModelProperty(value = "资金账户", example = "李虎")
     private String account;
 }

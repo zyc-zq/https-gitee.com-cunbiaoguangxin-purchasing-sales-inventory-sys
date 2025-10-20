@@ -1,4 +1,4 @@
-package com.zeroone.star.controller.fundreport;
+package com.zeroone.star.reportmanagement.controller.fundreport;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.fundreport.CashBankStatementDTO;
@@ -28,7 +28,7 @@ public class CashBankStatementController implements CashBankStatementApi {
         return null;
     }
 
-    @GetMapping()
+    @GetMapping("/export")
     @ApiOperation(value = "导出现金银行报表为Excel")
     @Override
     public ResponseEntity<byte[]> exportCashBankStatementToExcel(CashBankStatementQuery query) {

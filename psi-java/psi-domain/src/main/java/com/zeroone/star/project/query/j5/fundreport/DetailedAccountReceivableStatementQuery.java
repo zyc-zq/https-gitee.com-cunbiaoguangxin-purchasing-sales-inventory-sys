@@ -6,21 +6,21 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * 应收账款明细表查询类
+ * 应收款明细表查询类
  */
 @Data
-@ApiModel("应收账款明细表查询参数")
-public class DetailedListOfAccountsReceivableQuery extends PageQuery {
+@ApiModel("应收款明细表查询参数")
+public class DetailedAccountReceivableStatementQuery extends PageQuery {
 
-    @ApiModelProperty(value = "客户", example = "")
+    @ApiModelProperty(value = "客户", example = "李虎")
     private String customer;
 
     @ApiModelProperty(value = "客户类型", example = "全部用户")
     private String type;
 
-    @ApiModelProperty(value = "开始时间", example = "")
+    @ApiModelProperty(value = "开始时间", example = "2025-09-20")
     private String startTime;
 
-    @ApiModelProperty(value = "结束时间", example = "")
+    @ApiModelProperty(value = "结束时间", example = "2025-10-20")
     private String endTime;
 }
