@@ -19,6 +19,8 @@
 #include "stdafx.h"
 #include "UserController.h"
 
+#include "UserController.h"
+
 UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dto)
 {
 	return {};
@@ -33,4 +35,12 @@ UserJsonVO::Wrapper UserController::executeDelUser(const String& id)
 {
 	return {};
 }
+UserListPageJsonVO::Wrapper UserController::executeQueryAll(const UserQuery::Wrapper& query)
+{
+	return {};
+}
 
+UserDetailJsonVO::Wrapper UserController::executeQueryOne(const String& id)
+{
+	return {};
+}

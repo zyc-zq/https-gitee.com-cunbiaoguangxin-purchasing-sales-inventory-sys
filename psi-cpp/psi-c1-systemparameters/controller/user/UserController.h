@@ -9,6 +9,7 @@
  you may not use this file except in compliance with the License.
  You may obtain a copy of the License at
 
+      https://www.apache.org/licenses/LICENSE-2.0
 	  https://www.apache.org/licenses/LICENSE-2.0
 
  Unless required by applicable law or agreed to in writing, software
@@ -32,38 +33,66 @@ using namespace oatpp;
 
 class UserController : public oatpp::web::server::api::ApiController
 {
-	// ¶¨Òå¿ØÖÆÆ÷·ÃÎÊÈë¿Ú
-	API_ACCESS_DECLARE(UserController);
+    // å®šä¹‰æ§åˆ¶å™¨è®¿é—®å…¥å£
+    API_ACCESS_DECLARE(UserController);
 
 public:
-	// ¶¨ÒåĞÂÔöÓÃ»§½Ó¿ÚÃèÊö
+
+	// å®šä¹‰æ–°å¢ç”¨æˆ·æ¥å£æè¿°
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.add-user.summary"), addUser, UserJsonVO::Wrapper, API_TAG);
 
-	// ¶¨ÒåĞÂÔö½Ó¿Ú¶Ëµã
+	// å®šä¹‰æ–°å¢æ¥å£ç«¯ç‚¹
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/user/add-user", addUser, BODY_DTO(UserAddDTO::Wrapper,dto), executeAddUser(dto));
 
-	// ¶¨ÒåĞŞ¸ÄÓÃ»§½Ó¿ÚÃèÊö
+private: // å®šä¹‰æ¥å£æ‰§è¡Œå‡½æ•°
+
+	// å®šä¹‰ä¿®æ”¹ç”¨æˆ·æ¥å£æè¿°
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.mod-user.summary"), modUser, UserJsonVO::Wrapper, API_TAG);
 
-	// ¶¨ÒåĞŞ¸Ä½Ó¿Ú¶Ëµã
+	// å®šä¹‰ä¿®æ”¹æ¥å£ç«¯ç‚¹
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/user/mod-user", modUser, BODY_DTO(UserModDTO::Wrapper, dto), executeModUser(dto));
 
-	// ¶¨ÒåÉ¾³ıÓÃ»§½Ó¿ÚÃèÊö
+	// å®šä¹‰åˆ é™¤ç”¨æˆ·æ¥å£æè¿°
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.del-user.summary"), delUser, UserJsonVO::Wrapper, API_TAG);
 
-	// ¶¨ÒåÉ¾³ı½Ó¿Ú¶Ëµã
-	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/user/del-user",delUser,BODY_DTO(String,id),executeDelUser(id));
+	// å®šä¹‰åˆ é™¤æ¥å£ç«¯ç‚¹
+	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/user/del-user", delUser, BODY_DTO(String, id), executeDelUser(id));
 
- // ¶¨Òå½Ó¿ÚÖ´ĞĞº¯Êı
+	// å®šä¹‰æ¥å£æ‰§è¡Œå‡½æ•°
 private:
 	UserJsonVO::Wrapper executeAddUser(const UserAddDTO::Wrapper& dto);
 
 	UserJsonVO::Wrapper executeModUser(const UserModDTO::Wrapper& dto);
 
 	UserJsonVO::Wrapper executeDelUser(const String& id);
+
+public:
+
+	// å®šä¹‰æŸ¥è¯¢æ‰€æœ‰ç”¨æˆ·ä¿¡æ¯æ¥å£æè¿°
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("user.query-all.summary"), queryAllUser, UserQuery, UserPageJsonVO::Wrapper, API_TAG);
+	// å®šä¹‰æŸ¥è¯¢æ‰€æœ‰ç”¨æˆ·ä¿¡æ¯æ¥å£ç«¯ç‚¹
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/user", queryAllUser, UserQuery, executeQueryAll(query));
+
+private: // å®šä¹‰æ¥å£æ‰§è¡Œå‡½æ•°
+
+	// å®šä¹‰è·å–ç”¨æˆ·è¯¦ç»†ä¿¡æ¯æ¥å£æè¿°
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.query-one.summary"), queryOneUser, UserDetailJsonVO::Wrapper, API_TAG,
+		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("user.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
+	);
+	// å®šä¹‰è·å–ç”¨æˆ·è¯¦ç»†ä¿¡æ¯æ¥å£ç«¯ç‚¹
+	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/user/detail", queryOneUser, QUERY(String, id), executeQueryOne(id));
+
+private: // å®šä¹‰æ¥å£æ‰§è¡Œå‡½æ•°
+
+	UserListPageJsonVO::Wrapper executeQueryAll(const UserQuery::Wrapper& query);
+	UserDetailJsonVO::Wrapper executeQueryOne(const String& id);
 };
+	
 
 #undef API_TAG
+
+
+
 
 #include OATPP_CODEGEN_END(ApiController)
 

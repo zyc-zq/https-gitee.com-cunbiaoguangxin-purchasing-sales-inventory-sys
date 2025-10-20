@@ -34,5 +34,21 @@ class UserJsonVO : public StringJsonVO
 //	DTO_INIT(UserDelJsonVO, UserAddJsonVO);
 //};
 
+class UserListPageJsonVO : public JsonVO<UserListPageDTO::Wrapper>
+{
+	DTO_INIT(UserListPageJsonVO, JsonVO<UserListPageDTO::Wrapper>);
+};
+
+class UserDetailJsonVO : public JsonVO<UserDetailDTO::Wrapper>
+{
+	DTO_INIT(UserDetailJsonVO, JsonVO<UserDetailDTO::Wrapper>);
+};
+
+class UserPageJsonVO : public JsonVO<UserPageDTO::Wrapper>
+{
+	DTO_INIT(UserPageJsonVO, JsonVO<UserPageDTO::Wrapper>);
+};
+
+
 #include OATPP_CODEGEN_END(DTO)
 #endif // !_USERVO_H	

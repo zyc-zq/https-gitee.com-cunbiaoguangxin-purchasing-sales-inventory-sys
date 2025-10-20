@@ -1,4 +1,24 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #pragma once
 /*
  Copyright Zero One Star. All rights reserved.
@@ -22,40 +42,83 @@
 #define _USERDTO_H_
 
 #include "../../GlobalInclude.h"
-//ç”¨æˆ·å¢ã€åˆ ã€æ”¹æ¨¡å‹
+//ÓÃ»§Ôö¡¢É¾¡¢¸ÄÄ£ĞÍ
 #include OATPP_CODEGEN_BEGIN(DTO)
-//æ–°å¢ç”¨æˆ·
+//ĞÂÔöÓÃ»§
 class UserAddDTO : public oatpp::DTO
 {
 	DTO_INIT(UserAddDTO, DTO);
-	//å®¢æˆ·ID
+	//¿Í»§ID
 	//API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
-	//æ‰€å±æ¶æ„
+	//ËùÊô¼Ü¹¹
 	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("user.field.frame"));
-	//ç”¨æˆ·è§’è‰²
+	//ÓÃ»§½ÇÉ«
 	API_DTO_FIELD_DEFAULT(String, role, ZH_WORDS_GETTER("user.field.role"));
-	//ç”¨æˆ·åç§°
+	//ÓÃ»§Ãû³Æ
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
-	//ç”¨æˆ·è´¦å·
+	//ÓÃ»§ÕËºÅ
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("user.field.user"));
-	//ç”¨æˆ·å¯†ç 
+	//ÓÃ»§ÃÜÂë
 	API_DTO_FIELD_DEFAULT(String, password, ZH_WORDS_GETTER("user.field.password"));
-	//ç”¨æˆ·å¤´åƒ
+	//ÓÃ»§Í·Ïñ
 	API_DTO_FIELD_DEFAULT(String, avatar, ZH_WORDS_GETTER("user.field.avatar"));
-	//æ‰‹æœºå·ç 
+	//ÊÖ»úºÅÂë
 	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("user.field.tel"));
-	//å¤‡æ³¨ä¿¡æ¯
+	//±¸×¢ĞÅÏ¢
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("user.field.data"));
 };
-//ä¿®æ”¹ç”¨æˆ·
+//ĞŞ¸ÄÓÃ»§
 class UserModDTO : public UserAddDTO
 {
 	DTO_INIT(UserModDTO, UserAddDTO);
-	//å®¢æˆ·ID
+	//¿Í»§ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
 	
 };
-//åˆ é™¤ç”¨æˆ·--ç•¥
+//É¾³ıÓÃ»§--ÂÔ
+
+class UserPageDTO :public oatpp :: DTO
+{
+	DTO_INIT(UserPageDTO,DTO);
+	//¿Í»§ID
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
+	//ËùÊô¼Ü¹¹
+	API_DTO_FIELD_DEFAULT(String, frame,ZH_WORDS_GETTER("user.field.frame"));
+	//ÓÃ»§½ÇÉ«
+	API_DTO_FIELD_DEFAULT(String, role, ZH_WORDS_GETTER("user.field.role"));
+	//ÓÃ»§Ãû³Æ
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
+	//ÓÃ»§ÕËºÅ
+	API_DTO_FIELD_DEFAULT(String, user,ZH_WORDS_GETTER("user.field.user"));
+	//ÊÖ»úºÅÂë
+	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("user.field.tel"));
+	//±¸×¢ĞÅÏ¢
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("user.field.data"));
+};
+
+class UserListPageDTO : public PageDTO<UserPageDTO::Wrapper>
+{
+	DTO_INIT(UserListPageDTO, PageDTO<UserPageDTO::Wrapper>);
+};
+
+class UserDetailDTO :public oatpp::DTO
+{
+	DTO_INIT(UserDetailDTO, DTO);
+	//¿Í»§ID
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
+	//ËùÊô¼Ü¹¹
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("user.field.frame"));
+	//ÓÃ»§½ÇÉ«
+	API_DTO_FIELD_DEFAULT(String, role, ZH_WORDS_GETTER("user.field.role"));
+	//ÓÃ»§Ãû³Æ
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
+	//ÓÃ»§ÕËºÅ
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("user.field.user"));
+	//ÊÖ»úºÅÂë
+	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("user.field.tel"));
+};
+
+
 
 #include OATPP_CODEGEN_END(DTO)
 
