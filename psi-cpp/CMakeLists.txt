@@ -166,6 +166,4 @@ endif()
 # 在后面添加你的模块
 add_subdirectory("psi-c6-report-manager")
 
-add_subdirectory("sales-ranking-tables")
-add_subdirectory("sample")
-add_subdirectory("test01")
+add_subdirectory("sales-ranking-and-summary")

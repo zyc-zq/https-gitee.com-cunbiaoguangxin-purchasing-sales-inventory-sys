@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Read(//d/tuleiyuan/zero-one-12psi/psi-cpp/**)"
-    ],
-    "deny": [],
-    "ask": []
-  }
-}

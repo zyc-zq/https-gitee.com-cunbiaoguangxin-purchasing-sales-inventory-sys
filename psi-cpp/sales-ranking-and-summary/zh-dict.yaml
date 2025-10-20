@@ -1,0 +1,97 @@
+sales_ranking_table:
+  tag:
+    t1: 获取销售排行表
+  summary: 分页查询销售排行表
+  field:
+    name: 商品名称
+    number: 商品编号
+    auxiliary: 辅助属性
+    spec: 规格型号
+    unit: 单位
+    quantity: 数量
+    discount: 折扣额
+    tax: 税额
+    total: 价税合计
+    cost: 成本
+    totalCost: 总成本
+    profit: 毛利润
+    startTime: 起始时间
+    endTime: 截至时间
+  export:
+    summary: 导出分页查询销售排行表
+goods_receipt_dispatch:
+  tag:
+    t1: 获取商品收发汇总表
+  summary: 分页查询商品收发汇总表
+  field:
+    id: 记录ID
+    pid: 父ID
+    type: 类型
+    class: 分类
+    info: 信息ID
+    time: 时间
+    attr: 属性
+    batch: 批次
+    mfd: 生产日期
+    serial: 序列号
+    direction: 方向
+    price: 价格
+    nums: 数量
+    uct: 单位成本
+    bct: 成本总额
+    exist: 现存
+    handle: 手续费
+    unit: 单位
+    goodsData: 商品数据
+    warehouseData: 仓库数据
+    state: 期初
+    buy: 采购统计
+    bre: 采购退货统计
+    sell: 销售统计
+    sre: 销售退货统计
+    swapOut: 调拨出库统计
+    swapEnter: 调拨入库统计
+    entry: 其它入库
+    extry: 其它出库
+    goods:
+      id: 商品ID
+      name: 商品名称
+      py: 拼音
+      number: 商品编号
+      spec: 规格型号
+      category: 分类
+      brand: 品牌
+      unit: 单位
+      buy: 进价
+      sell: 售价
+      code: 条形码
+      location: 存放位置
+      stock: 库存
+      type: 类型
+      data: 扩展数据
+      imgs: 图片列表
+      details: 详情
+      units: 单位列表
+      strategy: 策略
+      serial: 是否序列号管理
+      batch: 是否批次管理
+      validity: 是否有效期管理
+      protect: 保护期
+      threshold: 阈值
+    warehouse:
+      id: 仓库ID
+      name: 仓库名称
+      number: 仓库编号
+      frame: 框架
+      contacts: 联系人
+      tel: 电话
+      add: 地址
+      data: 扩展数据
+    balance:
+      uct: 单位成本
+      uns: 数量
+      bct: 成本总额
+  startTime: 起始时间
+  endTime: 截至时间
+  export:
+    summary: 导出分页查询商品收发汇总表
