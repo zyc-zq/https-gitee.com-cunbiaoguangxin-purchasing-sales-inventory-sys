@@ -42,8 +42,8 @@ void Router::initRouter()
 {
 
 	//绑定获取销售排行表的路由
-	ROUTER_SIMPLE_BIND(SalesRankingTableController);
-	ROUTER_SIMPLE_BIND(GoodsReceiptDispatchController);
+	ROUTER_SIMPLE_BIND(SalesRankingReport);
+	ROUTER_SIMPLE_BIND(GoodsSummaryReport);
 	//#TIP :系统扩展路由定义，写在这个后面
 	
 }

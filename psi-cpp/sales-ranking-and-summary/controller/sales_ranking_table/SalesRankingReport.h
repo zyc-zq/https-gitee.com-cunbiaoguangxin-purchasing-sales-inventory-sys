@@ -12,21 +12,21 @@
 
 #define API_TAG_1 ZH_WORDS_GETTER("sales_ranking_table.tag.t1")
 
-class SalesRankingTableController :public oatpp::web::server::api::ApiController
+class SalesRankingReport :public oatpp::web::server::api::ApiController
 {
-	API_ACCESS_DECLARE(SalesRankingTableController);
+	API_ACCESS_DECLARE(SalesRankingReport);
 
 public:
 	//查询报表中销售排行
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sales_ranking_table.summary"), getSalesRankingTable, SalesRankingTableQuery, SalesRankingTableJsonVO::Wrapper, API_TAG_1);
-	ENDPOINT(API_M_GET, "sheet/sor-ranking", getSalesRankingTable,QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "report/sor-ranking", getSalesRankingTable,QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, SalesRankingTableQuery, queryParams);
 		API_HANDLER_RESP_VO(execSalesRankingTableQuery(query));
 	};
 
 	//报表销售排行导出接口
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sales_ranking_table.export.summary"), exportSalesRankingTable, SalesRankingTableQuery, Void, API_TAG_1);
-	ENDPOINT(API_M_GET, "sheet/sor-ranking/export", exportSalesRankingTable, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "report/sor-ranking/export", exportSalesRankingTable, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, SalesRankingTableQuery, queryParams);
 		execExportSalesRankingTableQuery(query);
 		return nullptr;
