@@ -1,4 +1,4 @@
-package com.zeroone.star.controller.salesreport;
+package com.zeroone.star.reportmanagement.controller.salesreport;
 
 
 import com.zeroone.star.project.dto.PageDTO;
@@ -8,10 +8,10 @@ import com.zeroone.star.project.query.j5.salessummaryreport.SalesSummaryQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import springfox.documentation.annotations.ApiIgnore;
 
 /*
 * 销售报表 - 销售汇总
@@ -23,9 +23,16 @@ import springfox.documentation.annotations.ApiIgnore;
 @Api(tags = "销售汇总表")
 public class SalesSummaryController implements SalesReportApi {
     @GetMapping
-    @ApiOperation("获取销售汇总列表（分页）")
+    @ApiOperation("查询销售汇总表")
     @Override
-    public JsonVO<PageDTO<SalesSummaryDTO>> getSalesSummary(SalesSummaryQuery salesSummaryQuery) {
+    public JsonVO<PageDTO<SalesSummaryDTO>> listSalesSummary(SalesSummaryQuery query) {
+        return null;
+    }
+
+    @GetMapping(value = "/export")
+    @ApiOperation("导出销售汇总表为Excel")
+    @Override
+    public ResponseEntity<byte[]> exportSalesSummaryToExcel(SalesSummaryQuery query) {
         return null;
     }
 }
