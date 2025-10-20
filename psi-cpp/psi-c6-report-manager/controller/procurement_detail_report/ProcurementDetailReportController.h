@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_CONTROLLER_
-#define _SAMPLE_CONTROLLER_
+#ifndef _SAMPLE_CONTROLLER1_
+#define _SAMPLE_CONTROLLER1_
 
 /*
 #include "domain/vo/BaseJsonVO.h"

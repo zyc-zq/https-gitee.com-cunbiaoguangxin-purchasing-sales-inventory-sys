@@ -26,41 +26,72 @@ sales_detail_repory:
     end_date: 结束日期
 
 Cus_State_OneDTO:
- type: 单据类型
- frame: 所属组织
- time: 单据时间 
- number: 单据编号
- total: 单据金额
- discount: 优惠金额
- account: 应收金额
- money: 实收金额
- data: 备注
+  type: 单据类型
+  frame: 所属组织
+  time: 单据时间 
+  number: 单据编号
+  total: 单据金额
+  discount: 优惠金额
+  account: 应收金额
+  money: 实收金额
+  data: 备注
 
 Cus_State_AllDTO:
- all_name: 名称
- all_from: 属性
- all_dept: 单位
- all_count: 数量
- all_discount: 折扣额
- all_money: 金额
- all_tex: 税额
- all_total: 价税合计
+  all_name: 名称
+  all_from: 属性
+  all_dept: 单位
+  all_count: 数量
+  all_discount: 折扣额
+  all_money: 金额
+  all_tex: 税额
+  all_total: 价税合计
  
 Cus_StateQuery:
- name: 客户名称
- is_detail: 是否明细
- starttime: 起始时间
- endtime: 结束时间
-
+  name: 客户名称
+  is_detail: 是否明细
+  starttime: 起始时间
+  endtime: 结束时间
+  
 Cus_StateController:
- tags: 标签
+  tags: 标签
 
 Cus_State:
- get:    
-  summary: 客户对账单查询
- field:
-  starttime: 起始时间
-  endtime: 截至时间
-  is_detail: 是否明细
-  sample: 安卓
-  name: 客户姓名
+  get:    
+    summary: 客户对账单查询
+  field:
+    starttime: 起始时间
+    endtime: 截至时间
+    is_detail: 是否明细
+    sample: 安卓
+    name: 客户姓名
+
+sales_order_tracking_report:
+  tags:
+    t1: 销售订单跟踪表查询接口
+    t2: 销售订单跟踪表导出接口
+  get:
+    summary: 分页查询销售订单跟踪报表数据
+  export:
+    summary: 导出销售订单跟踪报表数据
+  sor:
+    frame: 所属组织
+    customer: 客户
+    time: 单据时间
+    number: 单据编号
+    state: 入库状态
+    arrival: 到货日期
+    arrival_start: 到货开始日期
+    arrival_end: 到货结束日期
+    data: 订单整体备注
+    sort_type: 排序方式
+  sorifo:
+    goods: 商品名称
+    attr: 辅助属性
+    warehouse: 仓库
+    unit: 单位
+    price: 单价
+    nums: 数量
+    total: 金额
+    unstocked_quantity: 未入库数量
+    unstocked_amount: 未入库金额
+    data: 商品明细备注

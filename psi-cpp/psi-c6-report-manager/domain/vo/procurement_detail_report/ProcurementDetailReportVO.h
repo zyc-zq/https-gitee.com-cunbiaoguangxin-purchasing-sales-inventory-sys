@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_VO_
-#define _SAMPLE_VO_
+#ifndef _SAMPLE_VO1_
+#define _SAMPLE_VO1_
 
 #include "../../GlobalInclude.h"
 #include "../../dto/procurement_detail_report/ProcurementDetailReportDTO.h"
