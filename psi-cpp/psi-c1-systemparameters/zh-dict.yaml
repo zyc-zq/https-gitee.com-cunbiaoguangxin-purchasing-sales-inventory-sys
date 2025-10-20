@@ -1,0 +1,18 @@
+user:
+ tag: 用户管理接口
+ user-add:
+  summary: 新增用户
+ user-mod:
+  summary: 修改用户
+ user-del:
+  summary: 删除用户
+ field:
+  id: 用户ID
+  name: 用户名
+  user: 账号
+  tel: 手机号码
+  role: 用户角色
+  frame: 所属架构
+  password: 用户密码
+  avatar: 用户头像
+  data: 备注信息

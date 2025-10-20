@@ -18,3 +18,19 @@
 */
 #include "stdafx.h"
 #include "UserController.h"
+
+MyJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dto)
+{
+	return {};
+}
+
+MyJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dto)
+{
+	return {};
+}
+
+MyJsonVO::Wrapper UserController::executeDelUser(const String& id)
+{
+	return {};
+}
+
