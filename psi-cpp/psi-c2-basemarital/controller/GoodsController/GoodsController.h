@@ -1,7 +1,9 @@
+#ifndef _GOODS_CONTROLLER_H
+#define	_GOODS_CONTROLLER_H
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/query/GoodsQuery.h"
-#include "domain/vo/CustomerVO.h"
+#include "domain/query/GoodsQuery/GoodsQuery.h"
+#include "domain/vo/CustomerVO/CustomerVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -16,3 +18,7 @@ public:
 private:
 
 };
+
+#include OATPP_CODEGEN_END(ApiController)
+
+#endif // !_GOODS_CONTROLLER_H
