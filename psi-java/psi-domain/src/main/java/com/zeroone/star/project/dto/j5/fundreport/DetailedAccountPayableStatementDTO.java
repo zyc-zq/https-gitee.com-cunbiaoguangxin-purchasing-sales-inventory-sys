@@ -18,7 +18,7 @@ public class DetailedAccountPayableStatementDTO {
     private String supplier;
 
     @ApiModelProperty(value = "单据类型", example = "销售单")
-    private String type;
+    private String documentType;
 
     @ApiModelProperty(value = "所属组织", example = "默认组织")
     private String frame;
@@ -27,16 +27,16 @@ public class DetailedAccountPayableStatementDTO {
     private String dateTime;
 
     @ApiModelProperty(value = "单据编号", example = "QTSRD250924171")
-    private String number;
+    private String documentNumber;
 
-    @ApiModelProperty(value = "增加应收款", example = "1000.00")
-    private BigDecimal IncreaseAccountsReceivable;
+    @ApiModelProperty(value = "增加应付款", example = "1000.00")
+    private BigDecimal accountsPayableIncrease;
 
-    @ApiModelProperty(value = "增加预收款", example = "1000.00")
-    private BigDecimal IncreaseAdvanceReceipts;
+    @ApiModelProperty(value = "增加预付款", example = "1000.00")
+    private BigDecimal advancePaymentIncrease;
 
-    @ApiModelProperty(value = "应收款余额", example = "1000.00")
-    private BigDecimal balance;
+    @ApiModelProperty(value = "应付款余额", example = "1000.00")
+    private BigDecimal accountsPayableBalance;
 
     @ApiModelProperty(value = "备注", example = "备注信息")
     private String remark;

@@ -18,7 +18,7 @@ public class DetailedAccountPayableStatementQuery extends PageQuery {
     @ApiModelProperty(value = "供应商类型", example = "全部供应商")
     private String supplierType;
 
-    @ApiModelProperty(value = "开始时间", example = "2025-10-21")
+    @ApiModelProperty(value = "开始时间", example = "2025-09-21")
     private String startTime;
 
     @ApiModelProperty(value = "结束时间", example = "2025-10-21")
