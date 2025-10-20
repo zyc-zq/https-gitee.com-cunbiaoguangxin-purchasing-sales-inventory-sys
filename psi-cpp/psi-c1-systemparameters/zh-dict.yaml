@@ -1,3 +1,5 @@
+
+
 role:
  tag: 角色接口实例
  query-all:
@@ -43,3 +45,47 @@ sys:
   getMsg: 获取配置信息
   putMsg: 保存配置信息
  tag: 系统设置接口
+organization:
+ tag: 组织机构
+ query-all:
+  summary: 获取组织列表
+ query-one:
+  summary: 获取指定组织详情
+ query-tree:
+  summary: 获取组织结构树
+ add:
+  summary: 新增组织
+ modify:
+  summary: 修改指定组织
+ delete:
+  summary: 删除指定组织（支持批量）
+ field:
+  id: ID
+  pid: 所属ID
+  name: 组织名称
+  sort: 组织排序
+  data: 备注信息 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
