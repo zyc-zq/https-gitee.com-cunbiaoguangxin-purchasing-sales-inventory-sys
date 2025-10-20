@@ -3,6 +3,8 @@ package com.zeroone.star.project.j3.purchase;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDTO;
 import com.zeroone.star.project.vo.JsonVO;
 
+import java.util.List;
+
 /**
  * @Author: 小夏
  * @CreateTime: 2025-10-18
@@ -15,7 +17,7 @@ public interface PurchaseReturnFormApis {
      * @param pid 需要删除的订单 id
      * @return 删除状态 0表示失败 1表示成功
      * */
-    JsonVO<Integer> deletePurchaseReturnForm(Integer pid);
+    JsonVO<Integer> deletePurchaseReturnForm(List<Integer> pid);
     /**
      * 更新采购退货单接口
      * @param purchaseReturnDTO 前端更新之后的 DTO 对象
@@ -26,6 +28,6 @@ public interface PurchaseReturnFormApis {
      * @param pid 需要核对或者反核对的订单
      * @return 核对或反核对之后的状态 0表示失败 1表示成功
      * */
-    JsonVO<Integer> checkOut(Integer pid);
+    JsonVO<Integer> checkOut(List<Integer> pid);
 
 }

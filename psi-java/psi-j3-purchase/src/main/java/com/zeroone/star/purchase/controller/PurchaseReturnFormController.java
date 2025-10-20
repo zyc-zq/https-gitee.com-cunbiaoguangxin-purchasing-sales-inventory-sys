@@ -8,6 +8,7 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.List;
 
 /**
  * @Author: 小夏
@@ -26,7 +27,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      * */
     @DeleteMapping("/delete")
     @ApiOperation(value = "删除采购退货单接口")
-    public JsonVO<Integer> deletePurchaseReturnForm(Integer pid){
+    public JsonVO<Integer> deletePurchaseReturnForm(@RequestBody List<Integer> pid){
         return null;
     }
     /**
@@ -45,7 +46,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      * */
     @ApiOperation(value = "核对和反核对接口")
     @PostMapping("/checkout")
-    public JsonVO<Integer> checkOut(Integer pid){
+    public JsonVO<Integer> checkOut(@RequestBody List<Integer> pid){
         return null;
     }
 }
