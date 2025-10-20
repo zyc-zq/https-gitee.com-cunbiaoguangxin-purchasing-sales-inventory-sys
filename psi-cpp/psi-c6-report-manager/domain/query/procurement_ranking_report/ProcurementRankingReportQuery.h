@@ -1,5 +1,5 @@
-#ifndef _PROCUREMENT_RANKING_LIST_QUERY_
-#define _PROCUREMENT_RANKING_LIST_QUERY_
+#ifndef _PROCUREMENT_RANKING_REPORT_QUERY_
+#define _PROCUREMENT_RANKING_REPORT_QUERY_
 #include "../../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
 #include "ApiHelper.h"
@@ -9,16 +9,16 @@ class ProcurementRankingQuery : public PageQuery
 {
 	DTO_INIT(ProcurementRankingQuery,PageQuery);
 	
-	//ÉÌÆ·Ãû³Æ
+	//ï¿½ï¿½Æ·ï¿½ï¿½ï¿½ï¿½
 	API_DTO_FIELD(String,name, ZH_WORDS_GETTER("procurement-ranking.query.name"),false,"goods");
 
-	//ÉÌÆ·±àºÅ
+	//ï¿½ï¿½Æ·ï¿½ï¿½ï¿½
 	API_DTO_FIELD(String, number, ZH_WORDS_GETTER("procurement-ranking.query.number"), false, "1");
 	
-	//ÆðÊ¼Ê±¼ä
+	//ï¿½ï¿½Ê¼Ê±ï¿½ï¿½
 	API_DTO_FIELD(String, startTime, ZH_WORDS_GETTER("procurement-ranking.query.startTime"), false, "2025-10-20");
 
-	//ÖÕÖ¹Ê±¼ä
+	//ï¿½ï¿½Ö¹Ê±ï¿½ï¿½
 	API_DTO_FIELD(String, endTime, ZH_WORDS_GETTER("procurement-ranking.query.endTime"), false, "2025-10-21");
 
 };

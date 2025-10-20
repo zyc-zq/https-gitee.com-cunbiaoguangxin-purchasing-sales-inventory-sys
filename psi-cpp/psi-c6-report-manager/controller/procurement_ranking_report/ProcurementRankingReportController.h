@@ -1,15 +1,15 @@
-#ifndef _PROCUREMENT_RANKING_LIST_CONTROLLER_
-#define _PROCUREMENT_RANKING_LIST_CONTROLLER_
-#include "domain/dto/procurement_ranking_list/ProcurementRankingListDTO.h"
-#include "domain/query/procurement_ranking_list/ProcurementRankingListQuery.h"
-#include "domain/vo/procurement_ranking_list/ProcurementRankingListVO.h"
+#ifndef _PROCUREMENT_RANKING_REPORT_CONTROLLER_
+#define _PROCUREMENT_RANKING_REPORT_CONTROLLER_
+#include "domain/dto/procurement_ranking_report/ProcurementRankingReportDTO.h"
+#include "domain/query/procurement_ranking_report/ProcurementRankingReportQuery.h"
+#include "domain/vo/procurement_ranking_report/ProcurementRankingReportVO.h"
 #include "ApiHelper.h"
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class ProcurementRankingListController : public oatpp::web::server::api::ApiController
+class ProcurementRankingReportController : public oatpp::web::server::api::ApiController
 {
 
-	API_ACCESS_DECLARE(ProcurementRankingListController);
+	API_ACCESS_DECLARE(ProcurementRankingReportController);
 	
 public:
 	//查询接口

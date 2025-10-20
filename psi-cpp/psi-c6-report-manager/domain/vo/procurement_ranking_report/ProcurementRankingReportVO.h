@@ -1,5 +1,5 @@
-#ifndef _PROCUREMENT_RANKING_LIST_VO_
-#define _PROCUREMENT_RANKING_LIST_VO_
+#ifndef _PROCUREMENT_RANKING_REPORT_VO_
+#define _PROCUREMENT_RANKING_REPORT_VO_
 #include "../../GlobalInclude.h"
 #include"domain/vo/BaseJsonVO.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
