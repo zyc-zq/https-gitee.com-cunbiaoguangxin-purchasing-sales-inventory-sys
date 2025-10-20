@@ -1,0 +1,8 @@
+purchasedingdan:
+ add:
+  summary: 新增采购订单
+  field:
+   supplier: 供货商
+   number: 编号
+ delete:
+  summary: 删除采购订单（支持批量）   
