@@ -8,10 +8,16 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.util.List;
 
 /**
  * <p>
@@ -49,4 +55,29 @@ public class SaleOrderController implements SaleOrderApis {
             @ApiParam(value = "销售订单ID") String id) {
         return null;
     }
+    @GetMapping(value = "/export-simple",produces = "application/octet-stream")
+    @ApiOperation(value = "导出销售订单简单报表")
+    @Override
+    public ResponseEntity<byte[]> exportSimpleSaleOrders(
+            @ApiParam(value = "销售订单ID列表",required = true,example = "1,2,3") List<String> ids) {
+        return null;
+    }
+
+    @GetMapping(value = "/export-detail", produces = "application/octet-stream")
+    @ApiOperation(value = "导出销售订单详情报表")
+    @Override
+    public ResponseEntity<byte[]> exportDetailSaleOrders(
+            @ApiParam(value = "销售订单ID列表",required = true,example = "1,2,3") List<String> ids) {
+        return null;
+    }
+
+    @Override
+    @PostMapping(value = "/import" , consumes = "multipart/form-data")
+    @ApiOperation(value = "导入销售订单简单报表")
+    public JsonVO<String> exportDetailSaleOrders(
+            @ApiParam(value = "导入文件excel",required = true) MultipartFile file) {
+        return null;
+    }
+
+
 }
