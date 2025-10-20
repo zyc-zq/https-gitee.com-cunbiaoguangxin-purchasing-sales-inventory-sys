@@ -19,9 +19,12 @@ public class CodeFormQuery extends PageQuery {
     @ApiModelProperty(value = "条码名称", example = "测试条码")
     private String name;
 
-    @ApiModelProperty(value = "条码描述", example = "测试描述")
+    @ApiModelProperty(value = "条码描述", example = "https://www.baidu.com")
     private String info;
 
     @ApiModelProperty(value = "条码类型", example = "1", allowableValues = "1,2")
     private Integer type;
+
+    @ApiModelProperty(value = "备注信息", example = "产品信息二维码")
+    private String data;
 }

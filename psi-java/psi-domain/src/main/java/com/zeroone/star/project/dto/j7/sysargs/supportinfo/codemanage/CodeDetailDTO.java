@@ -17,18 +17,18 @@ import java.time.LocalDateTime;
 @Data
 @ApiModel("条码详情响应数据对象")
 public class CodeDetailDTO {
-    @ApiModelProperty(value = "条码ID")
+    @ApiModelProperty(value = "条码ID", example = "CODE20251018001")
     private String id;
 
-    @ApiModelProperty(value = "条码名称")
+    @ApiModelProperty(value = "条码名称", example = "产品QR码")
     private String name;
 
-    @ApiModelProperty(value = "条码描述")
+    @ApiModelProperty(value = "条码内容", example = "https://www.example.com/product/123")
     private String info;
 
-    @ApiModelProperty(value = "条码类型", notes = "1:二维码, 2:条形码")
+    @ApiModelProperty(value = "条码类型", notes = "1:二维码, 2:条形码", example = "1")
     private Integer type;
 
-    @ApiModelProperty(value = "条码内容数据")
+    @ApiModelProperty(value = "备注信息", example = "产品信息二维码")
     private String data;
 }

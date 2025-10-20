@@ -29,25 +29,19 @@ public interface CodeApis {
      * @param query 查询参数
      * @return 条码列表
      */
-    @GetMapping("/get-code-list")
-    @ApiOperation("获取条码列表（带条件分页）")
-    JsonVO<PageDTO<CodeListDTO>> getCodeList(@RequestBody CodeFormQuery query);
+    JsonVO<PageDTO<CodeListDTO>> getCodeList(CodeFormQuery query);
 
     /**
      * 获取指定条码详情
      * @param query 查询参数
      * @return 条码详情
      */
-    @GetMapping("/get-code-detail")
-    @ApiOperation("获取指定条码详情")
-    JsonVO<CodeDetailDTO> getCodeDetail(@RequestBody CodeDetailQuery query);
+    JsonVO<CodeDetailDTO> getCodeDetail(CodeDetailQuery query);
 
     /**
      * 获取指定条码图片
      * @param query 查询参数
      * @param response 响应对象
      */
-    @GetMapping("/get-code-image")
-    @ApiOperation("获取指定条码图片")
-    void getCodeImage(@RequestBody CodeImgQuery query, HttpServletResponse response);
+    void getCodeImage(CodeImgQuery query, HttpServletResponse response);
 }
