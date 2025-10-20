@@ -150,7 +150,7 @@ void parseServerArgs(int argc, char* argv[]) {
 
 #include "FastDfsClient.h"
 void testUseFastDfs() {
-	FastDfsClient dfs("192.168.220.128");
+	FastDfsClient dfs("192.168.157.129");
 	//string fileInfo = dfs.uploadFile("E://Images//20141011112406637.jpg.source.jpg");
 	//cout << fileInfo << endl;
 	string fileInfo = "group1/M00/00/00/oYYBAGjw-TGAIbegAAJV_g42wrA959.jpg";
@@ -188,14 +188,14 @@ void testUseExcel() {
 
 #include "RocketClient.h"
 void testUseMq() {
-	RocketClient rocketClient("192.168.220.128:9876");
+	RocketClient rocketClient("192.168.157.129:9876");
 	cout << rocketClient.productMsgSync("cpp-test", "test msg") << endl;
 }
 
 #include "MongoClient.h"
 #include "bsoncxx/json.hpp"
 void testUseMongo() {
-	MongoClient mongoClient("mongodb://awei:123456@192.168.220.128:27017/firstDb");
+	MongoClient mongoClient("mongodb://zym:123456@192.168.157.129:27017/firstDb");
 
 	// 测试添加一条数据
 	using bsoncxx::builder::basic::kvp;
@@ -230,7 +230,7 @@ void testUseMongo() {
 
 #include "RedisClient.h"
 void testUseRedis() {
-	RedisClient redisClient("192.168.220.128", 6379, "01star");
+	RedisClient redisClient("192.168.157.129", 6379, "123456");
 	auto res = redisClient.execute<string>([](Redis* redis) {
 		redis->set("foo", "barnew");
 		return redis->get("foo").value();
@@ -249,13 +249,13 @@ int main(int argc, char* argv[]) {
 	//testUseExcel();
 
 	// 测试使用MQ
-	//testUseMq();
+	//testUseMq();错误
 
 	// 测试使用MongoDB
 	//testUseMongo();
 
-	// 测试使用Redis
-	testUseRedis();
+	// 测试使用Redis  
+	//testUseRedis();  //ERR AUTH <password> called without any password configured for the default user. Are you sure your configuration is correct?
 
 #ifndef _RELEASE_DOC_
 	// 初始数据库连接
