@@ -14,8 +14,9 @@ import java.math.BigDecimal;
  */
 @ApiModel("更新退货订单-参数列表")
 @Data
-public class PurchaseReturnDTO {
-
+public class PurchaseUpdateDTO {
+    @ApiModelProperty(value = "所属订单的 Id")
+    private String pid;
     @ApiModelProperty(value = "商品名称")
     private String goods;
     @ApiModelProperty(value = "辅助属性")
