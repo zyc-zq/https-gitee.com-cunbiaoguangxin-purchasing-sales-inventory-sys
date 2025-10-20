@@ -10,8 +10,11 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @Author: 小夏
@@ -41,6 +44,20 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @ApiOperation("获取生成采购单数据")
     @Override
     public JsonVO<GeneratePurchaseDataDTO> generatePurchaseData(GeneratePurchaseDataDTO dto) {
+        return null;
+    }
+
+    @PutMapping("/approve-purchaseOrders")
+    @ApiOperation("批量审核采购订单")
+    @Override
+    public JsonVO<String> batchApprovePurchaseOrders(List<String> ids) {
+        return null;
+    }
+
+    @PutMapping("/unaudit-purchaseOrders")
+    @ApiOperation("批量反审核采购订单")
+    @Override
+    public JsonVO<String> batchUnauditPurchaseOrders(List<String> ids) {
         return null;
     }
 }
