@@ -41,7 +41,7 @@ public class SupplierStatementMainDTO {
 
     //    以下两个是同时要有的
     @ApiModelProperty(value = "明细列表",example = "看项目计划图")
-    private List<CustomerStatementDetailDTO> details;
+    private List<SupplierStatementDetailDTO> details;
 
     @ApiModelProperty(value = "前端折叠控制标识，默认折叠状态")
     private boolean expanded =false;

@@ -20,5 +20,4 @@ public class SupplierStatementDetailDTO {
     @ApiModelProperty(value = "数量",example = "12345678.1234")
     private BigDecimal nums;
 
-
 }
