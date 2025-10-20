@@ -165,3 +165,4 @@ if(UNIX)
 endif()
 # 在后面添加你的模块
 add_subdirectory("psi-c3-auxdata")
+add_subdirectory("psi-c3-income-expenses")
