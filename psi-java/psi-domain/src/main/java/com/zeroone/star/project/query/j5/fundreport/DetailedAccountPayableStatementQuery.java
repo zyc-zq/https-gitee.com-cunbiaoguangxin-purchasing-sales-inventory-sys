@@ -1,12 +1,16 @@
 package com.zeroone.star.project.query.j5.fundreport;
 
+import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+/**
+ * 应付账明细表查询类
+ */
 @Data
 @ApiModel("应付账明细表查询参数")
-public class DetailedAccountPayableStatementQuery {
+public class DetailedAccountPayableStatementQuery extends PageQuery {
 
     @ApiModelProperty(value = "供应商", example = "公司")
     private String supplier;
