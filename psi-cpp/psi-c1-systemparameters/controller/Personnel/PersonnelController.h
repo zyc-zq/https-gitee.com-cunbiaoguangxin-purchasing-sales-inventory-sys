@@ -22,19 +22,39 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
+#include "domain/dto/Personnel/PersonnelDTO.h"
+#include "domain/vo/Personnel/PersonnelVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
+
+#define API_TAG ZH_WORDS_GETTER ("per.tag") // "人员管理"
 
 class PersonnelController : public oatpp::web::server::api::ApiController
 {
     // 定义控制器访问入口
     API_ACCESS_DECLARE(PersonnelController);
 public:
+    // 添加人员接口描述
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("per.add-per.summary"), addPersonnel, MyJsonVO::Wrapper, API_TAG);
 
+    // 添加人员接口端点
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/per/add-per", addPersonnel, BODY_DTO(PersonnelAddDTO::Wrapper, dto), executeAddPersonnel(dto));
+
+    // 删除人员接口描述
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("per.del-per.summary"), delPersonnel, MyJsonVO::Wrapper, API_TAG);
+
+    // 删除人员接口端点
+    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/per/del-per", delPersonnel, BODY_DTO(String, id), executeDelPersonnel(id));
 
 private: // 定义接口执行函数
-
+	// 执行添加人员操作
+    MyJsonVO::Wrapper executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto);
+    
+	// 执行删除人员操作
+    MyJsonVO::Wrapper executeDelPersonnel(const String& id);
 };
+
+#undef API_TAG
 
 #include OATPP_CODEGEN_END(ApiController)
 

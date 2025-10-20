@@ -18,3 +18,15 @@
 */
 #include "stdafx.h"
 #include "PersonnelController.h"
+
+// 定义并空实现
+MyJsonVO::Wrapper PersonnelController::executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto)
+{
+	return {};
+}
+
+
+MyJsonVO::Wrapper PersonnelController::executeDelPersonnel(const String& id)
+{
+	return {};
+}
