@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "LogOperation/LogOperationController.h"
 
 #include "System/SystemController.h"
 
@@ -42,6 +43,6 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
+	ROUTER_SIMPLE_BIND(LogOperationController);
 	ROUTER_SIMPLE_BIND(SystemController);
-	
 }
