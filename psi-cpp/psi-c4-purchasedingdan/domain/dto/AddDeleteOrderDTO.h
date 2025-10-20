@@ -109,17 +109,17 @@ public:
 //
 //};
 
-class DeleteOrderDTO : public oatpp::DTO {
-	DTO_INIT(DeleteOrderDTO, DTO);
+//class DeleteOrderDTO : public oatpp::DTO {
+//	DTO_INIT(DeleteOrderDTO, DTO);
+//
+//public:
+//	DTO_FIELD(Int32, id);
+//	DTO_FIELD_INFO(id) {
+//		info->description = ZH_WORDS_GETTER("purchasedingdan.delete.field.id");
+//		info->required = true;
+//	};
 
-public:
-	DTO_FIELD(Int32, id);
-	DTO_FIELD_INFO(id) {
-		info->description = ZH_WORDS_GETTER("purchasedingdan.delete.field.id");
-		info->required = true;
-	};
-
-};
+//};
 
 /* End DTO code-generation */
 #include OATPP_CODEGEN_END(DTO)

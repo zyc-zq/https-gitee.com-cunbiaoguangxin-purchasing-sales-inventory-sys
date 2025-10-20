@@ -38,18 +38,20 @@ public:
 
     ENDPOINT_INFO(deleteOrder) {
         info->summary = ZH_WORDS_GETTER("purchasedingdan.delete.summary");
-        info->addConsumes<Object<DeleteOrderDTO>>("application/json");
-        info->addResponse<Object<DeleteOrderJsonVO>>(Status::CODE_200, "application/json");
+        info->addConsumes<List<String>>("application/json");
+        info->addResponse<Object<ListJsonVO<String>>>(Status::CODE_200, "application/json");
         info->addSecurityRequirement("bearer_auth");
     }
     ENDPOINT("DELETE", "/purchasedingdan/delete", deleteOrder, 
+        BODY_DTO(List<String>, ids),
         API_HANDLER_AUTH_PARAME) {
         return createResponse(Status::CODE_200, "Hello World!");
     }
 
 private:
     AddOrderJsonVO::Wrapper execAddOrder(const AddOrderDTO::Wrapper& dto);
-    DeleteOrderJsonVO::Wrapper execDeleteOrder(const DeleteOrderDTO::Wrapper& dto);
+
+    ListJsonVO<String>::Wrapper execDeleteOrder(const List<String>& ids);
 };
 
 #include OATPP_CODEGEN_END(ApiController) ///< End ApiController codegen section
