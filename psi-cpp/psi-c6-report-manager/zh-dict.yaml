@@ -1,6 +1,7 @@
 product_inventory_transactions_report:
-  get:
-    summary: 查询导出
+  summary: 分页查询采购付款表
+  export:
+    summary: 导出查询采购付款表
   tags:
     t1: 查询导出
     t2: xlsx导出

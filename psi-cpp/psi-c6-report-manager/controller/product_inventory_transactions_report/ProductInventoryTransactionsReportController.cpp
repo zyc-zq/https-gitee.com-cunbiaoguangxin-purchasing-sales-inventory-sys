@@ -1,12 +1,14 @@
 #define  _CRT_SECURE_NO_WARNINGS
-#include"stdafx.h"
-#include"ProductInventoryTransactionsReportController.h"
-ProductInventoryTransactionsReportVO::Wrapper ProductInventoryTransactionsReportController::execQuerySDR(const ProductInventoryTransactionsReportQuery::Wrapper& query)
-{
+#include "stdafx.h"
+#include "ProductInventoryTransactionsReportController.h"
+#include "domain/vo/BaseJsonVO.h"
 
+ProductInventoryTransactionsReportVO::Wrapper ProductInventoryTransactionsReportController::execProductInventoryTransactionsReportQuery(const ProductInventoryTransactionsReportQuery::Wrapper& query)
+{
+	return nullptr;
 }
 
-std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> ProductInventoryTransactionsReportController::execQuerySDRX(const ProductInventoryTransactionsReportQuery::Wrapper& query)
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> ProductInventoryTransactionsReportController::execExportProductInventoryTransactionsReportQuery(const ProductInventoryTransactionsReportQuery::Wrapper& query)
 {
-
+	return nullptr;
 }

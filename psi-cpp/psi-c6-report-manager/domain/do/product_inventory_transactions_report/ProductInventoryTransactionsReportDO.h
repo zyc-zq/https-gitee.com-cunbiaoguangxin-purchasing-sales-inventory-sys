@@ -1,3 +1,4 @@
+/*
 #pragma once
 #ifndef _PRODUCTINVENTORYTRANSACTIONSREPORTDO_H
 #define _PRODUCTINVENTORYTRANSACTIONSREPORTDO_H
@@ -57,3 +58,4 @@ public:
 typedef std::shared_ptr<ProductInventoryTransactionsReportDO> PtrSdrDO;
 
 #endif // !_PRODUCTINVENTORYTRANSACTIONSREPORTDO_H
+*/

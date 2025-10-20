@@ -1,9 +1,12 @@
 #pragma once
-#ifndef _PRODUCTINVENTORYTRANSACTIONSREPORTQUERY_H
-#define	_PRODUCTINVENTORYTRANSACTIONSREPORTQUERY_H
+#ifndef _PRODUCT_INVENTORY_TRANSACTIONS_REPORT_QUERY_
+#define	_PRODUCT_INVENTORY_TRANSACTIONS_REPORT_QUERY_
 
-#include"../../GlobalInclude.h"
-#include"domain/query/PageQuery.h"
+#include "../../GlobalInclude.h"
+#include "domain/query/PageQuery.h"
+#include "ApiHelper.h"
+#include "oatpp/core/Types.hpp"
+#include "oatpp/core/macro/codegen.hpp"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
@@ -45,4 +48,4 @@ class ProductInventoryTransactionsReportQuery : public PageQuery
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif // !_PRODUCTINVENTORYTRANSACTIONSREPORTQUERY_H
+#endif // !_PRODUCT_INVENTORY_TRANSACTIONS_REPORT_QUERY_

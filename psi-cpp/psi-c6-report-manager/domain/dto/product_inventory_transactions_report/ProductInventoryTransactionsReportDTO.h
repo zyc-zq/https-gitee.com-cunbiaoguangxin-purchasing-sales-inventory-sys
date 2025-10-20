@@ -1,19 +1,21 @@
 #pragma once
-#ifndef _PRODUCTINVENTORYTRANSACTIONSREPORTDTO_H
-#define _PRODUCTINVENTORYTRANSACTIONSREPORTDTO_H
+#ifndef _PRODUCT_INVENTORY_TRANSACTIONS_REPORT_DTO_
+#define _PRODUCT_INVENTORY_TRANSACTIONS_REPORT_DTO_
 #include "../../GlobalInclude.h"
+#include "oatpp/core/macro/codegen.hpp"
+#include "oatpp/core/Types.hpp"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /*
-销售明细表数据传输对象
+采购付款表数据传输对象
 */
 class ProductInventoryTransactionsReportDTO : public oatpp::DTO
 {
 	DTO_INIT(ProductInventoryTransactionsReportDTO, DTO);
 
 	//编号ID
-	DTO_FIELD(String, id);
+	DTO_FIELD(Int64, id);
 	DTO_FIELD_INFO(id) {
 		info->description = ZH_WORDS_GETTER("product_inventory_transactions_report.field.id");
 	}
@@ -82,11 +84,11 @@ class ProductInventoryTransactionsReportDTO : public oatpp::DTO
 /*
 * 分页销售明细表传输对象
 */
-class ProductInventoryTransactionsReportDTO : public PageDTO<ProductInventoryTransactionsReportDTO::Wrapper>
+class ProductInventoryTransactionsReportPageDTO : public PageDTO<ProductInventoryTransactionsReportDTO::Wrapper>
 {
-	DTO_INIT(ProductInventoryTransactionsReportDTO, PageDTO<ProductInventoryTransactionsReportDTO::Wrapper>);
+	DTO_INIT(ProductInventoryTransactionsReportPageDTO, PageDTO<ProductInventoryTransactionsReportDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif // !_PRODUCTINVENTORYTRANSACTIONSREPORTDTO_H
+#endif // !_PRODUCT_INVENTORY_TRANSACTIONS_REPORT_DTO_
