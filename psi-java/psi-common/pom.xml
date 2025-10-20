@@ -81,5 +81,10 @@
             <artifactId>x-easypdf-fop</artifactId>
             <optional>true</optional>
         </dependency>
+        <!--nacos配置管理-->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
     </dependencies>
 </project>
