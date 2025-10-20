@@ -1,6 +1,9 @@
 
 
 
+
+
+
 #pragma once
 /*
  Copyright Zero One Star. All rights reserved.
@@ -93,10 +96,57 @@ class PersonnelDetailDTO : public PersonnelListDTO
 };
 
 
+
+/**
+ * 上传人员信息文件对象
+ */
+class PersonnelExeclAddDTO : public oatpp::DTO
+{
+	DTO_INIT(PersonnelExeclAddDTO, DTO);
+	// 人员名称
+	API_DTO_FIELD_REQUIRE(oatpp::swagger::Binary, filename, ZH_WORDS_GETTER("personnel.file.name"), true);
+};
+/**
+ * 文件导入时所用人员信息对象
+ */
+class PersonnelImportDTO : public oatpp::DTO
+{
+	DTO_INIT(PersonnelImportDTO, DTO);
+	// 人员名称
+	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("personnel.field.name"), true);
+	// 拼音信息
+	API_DTO_FIELD_REQUIRE(String, py, ZH_WORDS_GETTER("personnel.field.py"), false);
+	// 人员编号
+	API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("personnel.field.number"), true);
+	// 所属组织
+	API_DTO_FIELD_REQUIRE(String, frame, ZH_WORDS_GETTER("personnel.field.frame"), true);
+	// 人员性别
+	API_DTO_FIELD_REQUIRE(Int32, sex, ZH_WORDS_GETTER("personnel.field.sex"), false);
+	// 联系电话
+	API_DTO_FIELD_REQUIRE(String, tel, ZH_WORDS_GETTER("personnel.field.tel"), false);
+	// 联系地址
+	API_DTO_FIELD_REQUIRE(String, add, ZH_WORDS_GETTER("personnel.field.add"), false);
+	// 身份证号
+	API_DTO_FIELD_REQUIRE(String, card, ZH_WORDS_GETTER("personnel.field.card"), false);
+	// 备注信息
+	API_DTO_FIELD_REQUIRE(String, data, ZH_WORDS_GETTER("personnel.field.data"), false);
+	// 扩展信息
+	API_DTO_FIELD_REQUIRE(String, more, ZH_WORDS_GETTER("personnel.field.more"), false);
+};
+
+/**
+ * 文件导出时所用人员信息对象
+ */
+class PersonnelExportDTO : public PersonnelImportDTO
+{
+	DTO_INIT(PersonnelExportDTO, PersonnelImportDTO);
+	// 人员ID
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("personnel.field.id"), true);
+};
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif // 
-
 
 
 

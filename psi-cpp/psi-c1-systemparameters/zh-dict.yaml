@@ -1,5 +1,3 @@
-﻿
-
 role:
  query-role:
   summary: 获取角色名称列表（条件）
@@ -85,6 +83,10 @@ organization:
   sort: 组织排序
   data: 备注信息 
 per:
+ query-all:
+  summary: 获取人员列表（条件+分页）
+ query-one:
+  summary: 获取指定人员详情
  tag: 人员管理
  add-per:
   summary: 新增人员
@@ -99,6 +101,125 @@ per:
   frame: 所属组织
   add: 联系地址
   data: 备注信息
+personnel:
+ tags:
+  t1: 人员管理接口
+ delete:
+  summary: 删除指定人员（支持批量）
+ import:
+  summary: 导入数据
+ export:
+  summary: 导出数据
+ file:
+  name: 上传的文件
+ field:
+  id: ID
+  name: 人员名称
+  py: 拼音信息
+  number: 人员编号
+  frame: 所属组织
+  sex: 人员性别
+  tel: 联系电话
+  add: 联系地址
+  card: 身份证号
+  data: 备注信息
+  more: 扩展信息
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
