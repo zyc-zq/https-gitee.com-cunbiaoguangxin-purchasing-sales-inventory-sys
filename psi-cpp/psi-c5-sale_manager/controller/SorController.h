@@ -13,6 +13,8 @@
 
 #define API_TAG ZH_WORDS_GETTER("cus.tag")
 
+// 销售订单
+
 class SorController : public oatpp::web::server::api::ApiController {
 	API_ACCESS_DECLARE(SorController);
 public://定义接口
