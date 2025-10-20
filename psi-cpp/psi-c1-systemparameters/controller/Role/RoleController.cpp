@@ -23,8 +23,22 @@
 //{
 	//return {};
 //}
+
+// 新增角色实现
 RoleListPageJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& dto)
 {
 
 	return{};
+}
+// 删除角色
+ListJsonVO<String>::Wrapper RoleController::execRemoveRole(const List<String>& ids) {
+	
+	return {};
+
+}
+
+// 修改角色
+StringJsonVO::Wrapper RoleController::execModifyRole(const RoleAddDTO::Wrapper& dto)
+{
+	return {};
 }

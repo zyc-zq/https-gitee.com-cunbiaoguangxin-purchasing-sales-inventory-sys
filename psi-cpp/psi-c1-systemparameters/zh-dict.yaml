@@ -3,7 +3,11 @@ role:
  query-all:
   summary: 获取用户信息
  add-role:
-  summary: 新增角色信息
+  summary: 新增角色
+ delete:
+  summary: 删除角色
+ put:
+  summary: 修改角色
  file:
   id: 角色编号
   name: 角色名称
