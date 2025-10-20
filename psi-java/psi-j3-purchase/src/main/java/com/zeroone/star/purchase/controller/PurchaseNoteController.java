@@ -1,6 +1,10 @@
 package com.zeroone.star.purchase.controller;
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteInfoDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseNoteApis;
+import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -20,6 +24,18 @@ import java.util.List;
 @RequestMapping("purchase-note")
 @Api(tags = "采购管理-采购单")
 public class PurchaseNoteController implements PurchaseNoteApis {
+
+    @ApiOperation("获取采购单列表")
+    @GetMapping("/list")
+    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(PurchaseNoteQuery query) {
+        return null;
+    }
+
+    @ApiOperation("获取采购单详情")
+    @GetMapping("/info")
+    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(String id) {
+        return null;
+    }
 
     @ApiOperation("批量取消审核")
     @PutMapping("/unaudit")
