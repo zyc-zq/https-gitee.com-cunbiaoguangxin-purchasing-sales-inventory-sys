@@ -19,6 +19,11 @@
 #include "stdafx.h"
 #include "./SystemController.h"
 
-SystemJsonVO::Wrapper execteQueryAll(const SystemQuery::Wrapper& query) {
+SystemJsonVO::Wrapper SystemController::executeQueryAll(const SystemQuery::Wrapper& query) {
+
+	return {};
+}
+SystemJsonVO::Wrapper SystemController::executeModifyAll(const SystemDTO::Wrapper& dto, const PayloadDTO& payload) {
+
 	return {};
 }

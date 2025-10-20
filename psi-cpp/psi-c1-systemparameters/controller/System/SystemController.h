@@ -35,7 +35,7 @@ class SystemController : public oatpp::web::server::api::ApiController
     // 定义控制器访问入口
     API_ACCESS_DECLARE(SystemController);
 public:
-    // 定义查询系统参数的接口描述
+    // 定义查询配置信息的接口描述
 	ENDPOINT_INFO(queryAllSys) {
 		// 定义接口标题
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sys.query.getMsg"));
@@ -45,13 +45,18 @@ public:
 		API_DEF_ADD_RSP_JSON_WRAPPER(SystemJsonVO);
 		API_DEF_ADD_TAG(API_TAG);
 	}
+	// 定义查询配置信息的接口
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/system/get", queryAllSys, SystemQuery, executeQueryAll(query));
 
-    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/sys/get", queryAllSys, SystemQuery, executeQueryAll(query));
+
+	// 定义保存配置信息的接口
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sys.query.putMsg"), modifySample, StringJsonVO::Wrapper, API_TAG);
+	// 定义保存配置信息的几口处理
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/system/put", modifySample, BODY_DTO(SystemDTO::Wrapper, dto), executeModifyAll(dto, authObject->getPayload()));
     
 private: // 定义接口执行函数
-	SystemJsonVO::Wrapper executeQueryAll(const SystemQuery::Wrapper& query) {
-		return {};
-	}
+	SystemJsonVO::Wrapper executeQueryAll(const SystemQuery::Wrapper& query);
+	SystemJsonVO::Wrapper executeModifyAll(const SystemDTO::Wrapper& dto, const PayloadDTO& payload);
 };
 
 #undef API_TAG

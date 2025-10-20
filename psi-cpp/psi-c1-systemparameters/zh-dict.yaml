@@ -5,4 +5,5 @@
   data: 备注信息
  query: 
   getMsg: 获取配置信息
+  putMsg: 保存配置信息
  tag: 系统设置接口     
