@@ -1,4 +1,5 @@
 ﻿
+
 role:
  query-role:
   summary: 获取角色名称列表（条件）
@@ -17,6 +18,21 @@ role:
   id: 角色编号
   name: 角色名称
   data: 角色备注   
+# tag: 角色查询
+# query-all: 
+  summary: 获取角色名称列表（条件+分页）
+ query-detail:
+  summary: 获取角色详情
+ field:
+  id: 角色唯一标识
+  name: 角色名称
+  data: 角色备注
+  root: 角色功能权限
+  auth: 角色数据权限
+psi:
+   lisi: 李四
+   wu: 无
+
 log:
  tag:
   t1: 日志接口
@@ -83,7 +99,6 @@ per:
   frame: 所属组织
   add: 联系地址
   data: 备注信息
-
 
 
 

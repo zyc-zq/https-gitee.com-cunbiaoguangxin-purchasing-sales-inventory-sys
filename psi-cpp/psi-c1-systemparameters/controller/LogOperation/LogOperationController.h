@@ -29,8 +29,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("log.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("log.tags.t2")
+#define API_TAG ZH_WORDS_GETTER("log.tag.t1")
 
 class LogOperationController : public oatpp::web::server::api::ApiController
 {
@@ -96,6 +95,8 @@ private: // 定义接口执行函数
     //清空执行函数
     StringJsonVO::Wrapper execDeleteAllLogs(const PayloadDTO& payload);
 };
+
+#undef API_TAG
 
 #include OATPP_CODEGEN_END(ApiController)
 

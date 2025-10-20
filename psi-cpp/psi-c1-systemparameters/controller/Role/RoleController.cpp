@@ -19,6 +19,8 @@
 #include "stdafx.h"
 #include "RoleController.h"
 
+#include "RoleController.h"
+
 
 
 // 查询所有角色
@@ -58,6 +60,14 @@ StringJsonVO::Wrapper RoleController::execModifyRole(const RoleAddDTO::Wrapper& 
 }
 
 
+RoleListPageJsonVO::Wrapper RoleController::executeQueryALL(const RoleQuery::Wrapper& query)
+{
+	return {};
+}
+RoleDetailJsonVO::Wrapper RoleController::executeQueryDetail(const String& id)
+{
+	return {};
+}
 
 
 
