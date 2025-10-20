@@ -1,13 +1,12 @@
 package com.zeroone.star.project.j3.capital;
 
-import com.zeroone.star.project.dto.j3.capital.PendingWriteOffDTO;
-import com.zeroone.star.project.dto.j3.capital.WrittenOffDTO;
-import com.zeroone.star.project.dto.j3.capital.WrittenOffReportDTO;
-import com.zeroone.star.project.query.j3.capital.PendingWriteOffQuery;
-import com.zeroone.star.project.query.j3.capital.WrittenOffQuery;
+import com.zeroone.star.project.dto.j3.capital.PendingBillOffDTO;
+import com.zeroone.star.project.dto.j3.capital.BillWrittenDTO;
+import com.zeroone.star.project.dto.j3.capital.BillWrittenReportDTO;
+import com.zeroone.star.project.query.j3.capital.PendingBillQuery;
+import com.zeroone.star.project.query.j3.capital.BillWrittenQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -26,7 +25,7 @@ public interface VerificationSheetApis {
      * @author: 简单点
      * @date: 2025/10/19
      */
-    JsonVO<List<PendingWriteOffDTO>> listPendingWriteOff(PendingWriteOffQuery query);
+    JsonVO<List<PendingBillOffDTO>> listPendingWriteOff(PendingBillQuery query);
 
     /**
      * 获取核销单列表
@@ -36,7 +35,7 @@ public interface VerificationSheetApis {
      * @author: 简单点
      * @date: 2025/10/19
      */
-    JsonVO<List<WrittenOffDTO>> listWrittenOff(WrittenOffQuery  query);
+    JsonVO<List<BillWrittenDTO>> listWrittenOff(BillWrittenQuery query);
 
 
 
@@ -48,5 +47,5 @@ public interface VerificationSheetApis {
      * @author: 简单点
      * @date: 2025/10/19
      */
-    JsonVO<List<WrittenOffReportDTO>> listWrittenOffReport(WrittenOffQuery  query);
+    ResponseEntity<byte[]> listWrittenOffReport(BillWrittenQuery query);
 }

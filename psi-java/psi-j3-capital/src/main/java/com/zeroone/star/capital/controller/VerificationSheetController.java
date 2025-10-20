@@ -1,14 +1,15 @@
 package com.zeroone.star.capital.controller;
 
-import com.zeroone.star.project.dto.j3.capital.PendingWriteOffDTO;
-import com.zeroone.star.project.dto.j3.capital.WrittenOffDTO;
-import com.zeroone.star.project.dto.j3.capital.WrittenOffReportDTO;
+import com.zeroone.star.project.dto.j3.capital.PendingBillOffDTO;
+import com.zeroone.star.project.dto.j3.capital.BillWrittenDTO;
+import com.zeroone.star.project.dto.j3.capital.BillWrittenReportDTO;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
-import com.zeroone.star.project.query.j3.capital.PendingWriteOffQuery;
-import com.zeroone.star.project.query.j3.capital.WrittenOffQuery;
+import com.zeroone.star.project.query.j3.capital.PendingBillQuery;
+import com.zeroone.star.project.query.j3.capital.BillWrittenQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,9 +34,9 @@ public class VerificationSheetController implements VerificationSheetApis {
      * @date: 2025/10/19
      */
     @Override
-    @GetMapping("/list/pending-write-off")
-    @ApiOperation("获取待核销单列表")
-    public JsonVO<List<PendingWriteOffDTO>> listPendingWriteOff(@ModelAttribute PendingWriteOffQuery query) {
+    @GetMapping("/list/pending-bills")
+    @ApiOperation("获取需要核销的单列表")
+    public JsonVO<List<PendingBillOffDTO>> listPendingWriteOff(@ModelAttribute PendingBillQuery query) {
         return null;
     }
 
@@ -49,9 +50,9 @@ public class VerificationSheetController implements VerificationSheetApis {
      * @date: 2025/10/19
      */
     @Override
-    @GetMapping("/list/written-off")
-    @ApiOperation("获取核销单列表")
-    public JsonVO<List<WrittenOffDTO>> listWrittenOff(@ModelAttribute WrittenOffQuery query) {
+    @GetMapping("/list/bill-written")
+    @ApiOperation("获取核销单据列表")
+    public JsonVO<List<BillWrittenDTO>> listWrittenOff(@ModelAttribute BillWrittenQuery query) {
         return null;
     }
 
@@ -66,9 +67,12 @@ public class VerificationSheetController implements VerificationSheetApis {
      * @date: 2025/10/19
      */
     @Override
-    @GetMapping("/list/written-off-report")
-    @ApiOperation("获取核销单报表")
-    public JsonVO<List<WrittenOffReportDTO>> listWrittenOffReport(@ModelAttribute WrittenOffQuery query) {
+    @GetMapping("/report/detail-bills")
+    @ApiOperation("导出详细报表")
+    public ResponseEntity<byte[]> listWrittenOffReport(@ModelAttribute BillWrittenQuery query) {
+        //1 调用service层查询数据
+        //2 调用util工具类查询到的数据转换成字节数组
+        //3 返回文件流
         return null;
     }
 }
