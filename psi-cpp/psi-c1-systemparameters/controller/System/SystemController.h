@@ -22,19 +22,39 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
+#include "domain/query/System/SystemQuery.h"
+#include "domain/vo/System/SystemVO.h"
+#include "domain/dto/System/SystemDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
+#define API_TAG ZH_WORDS_GETTER("sys.tag")
+
 class SystemController : public oatpp::web::server::api::ApiController
 {
-    // ����������������
+    // 定义控制器访问入口
     API_ACCESS_DECLARE(SystemController);
 public:
+    // 定义查询系统参数的接口描述
+	ENDPOINT_INFO(queryAllSys) {
+		// 定义接口标题
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sys.query.getMsg"));
+		// 定义默认授权参数（可选定义，如果定义了，下面ENDPOINT里面需要加入API_HANDLER_AUTH_PARAME）
+		API_DEF_ADD_AUTH();
+		// 定义响应参数格式
+		API_DEF_ADD_RSP_JSON_WRAPPER(SystemJsonVO);
+		API_DEF_ADD_TAG(API_TAG);
+	}
 
-
-private: // ����ӿ�ִ�к���
-
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/sys/get", queryAllSys, SystemQuery, executeQueryAll(query));
+    
+private: // 定义接口执行函数
+	SystemJsonVO::Wrapper executeQueryAll(const SystemQuery::Wrapper& query) {
+		return {};
+	}
 };
+
+#undef API_TAG
 
 #include OATPP_CODEGEN_END(ApiController)
 

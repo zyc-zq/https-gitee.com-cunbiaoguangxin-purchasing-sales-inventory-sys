@@ -1,0 +1,8 @@
+﻿sys:
+ field:
+  name: 配置名称
+  info: 配置内容
+  data: 备注信息
+ query: 
+  getMsg: 获取配置信息
+ tag: 系统设置接口     
