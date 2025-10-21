@@ -8,7 +8,7 @@
 
 
 /**
- * 销售汇总表传输对象
+ * 销售汇总表传输模型
  */
 class SalesSummaryReportDTO : public oatpp::DTO
 {
@@ -48,7 +48,7 @@ class SalesSummaryReportDTO : public oatpp::DTO
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.sale.sale_price");
 	}
 	//销售单数量
-	DTO_FIELD(Float64, sale_amount);
+	DTO_FIELD(Int64, sale_amount);
 	DTO_FIELD_INFO(sale_amount) {
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.sale.sale_amount");
 	}
@@ -63,7 +63,7 @@ class SalesSummaryReportDTO : public oatpp::DTO
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.return.return_price");
 	}
 	//销售退货单数量
-	DTO_FIELD(Float64, return_amount);
+	DTO_FIELD(Int64, return_amount);
 	DTO_FIELD_INFO(return_amount) {
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.return.return_amount");
 	}
@@ -73,7 +73,7 @@ class SalesSummaryReportDTO : public oatpp::DTO
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.return.return_sum");
 	}
 	//汇总数量
-	DTO_FIELD(Float64, summary_amount);
+	DTO_FIELD(Int64, summary_amount);
 	DTO_FIELD_INFO(summary_amount) {
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.summary.summary_amount");
 	}
@@ -89,7 +89,7 @@ class SalesSummaryReportDTO : public oatpp::DTO
  */
 class SalesSummaryReportPageDTO : public PageDTO<SalesSummaryReportDTO::Wrapper>
 {
-	DTO_INIT(SalesSummaryReportDTO, PageDTO<SalesSummaryReportDTO::Wrapper>);
+	DTO_INIT(SalesSummaryReportPageDTO, PageDTO<SalesSummaryReportDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)
