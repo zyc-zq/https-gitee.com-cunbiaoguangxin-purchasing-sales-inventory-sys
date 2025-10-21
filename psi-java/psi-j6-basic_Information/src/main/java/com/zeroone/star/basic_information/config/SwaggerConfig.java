@@ -22,6 +22,6 @@ public class SwaggerConfig {
     @Bean
     Docket sampleApi() {
         return SwaggerCore.defaultDocketBuilder("导入数据接口测试",
-                "com.zeroone.star.Import.controller", "Import");
+                "com.zeroone.star.basic_information.controller", "basic_information");
     }
 }
