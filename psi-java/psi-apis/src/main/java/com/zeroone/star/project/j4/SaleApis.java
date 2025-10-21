@@ -38,7 +38,7 @@ public interface SaleApis {
 
     JsonVO<SaleOrderImportDTO> saleOrderImport(MultipartFile file);
 
-    ResponseEntity<byte[]> saleOrderExportSimple(List<SaleOrderExportSimpleDTO> saleOrderExportSimpleList);
+    ResponseEntity<byte[]> saleOrderExportSimple(String billno);
 
-    ResponseEntity<byte[]>  saleOrderExportDetail(List<SaleOrderExportDetailDTO> saleOrderExportDetailList);
+    ResponseEntity<byte[]>  saleOrderExportDetail(String billno);
 }

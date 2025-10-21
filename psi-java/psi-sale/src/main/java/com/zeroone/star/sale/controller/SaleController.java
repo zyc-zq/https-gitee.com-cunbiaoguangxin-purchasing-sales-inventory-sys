@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.websocket.server.PathParam;
 import java.util.List;
 
 /**
@@ -70,31 +71,30 @@ public class SaleController implements SaleApis {
     }
 
 
+
     /**
-     * 导出销售订单简单报表
-     * @param saleOrderExportSimpleList 导出数据列表
-     * @return 报表字节流响应
+     * 导出简单报表（通过单据编号筛选）
      */
-    @PostMapping("/saleOrderExportSimple")
-    @ApiOperation(value="导出简单报表")
+    @GetMapping("/saleOrderExportSimple")
+    @ApiOperation(value = "导出简单报表", notes = "根据单据编号导出对应的简单报表")
     @Override
     public ResponseEntity<byte[]> saleOrderExportSimple(
-            @ApiParam(value = "详细报表导出数据列表（必填）", required = true)
-            @RequestBody List<SaleOrderExportSimpleDTO> saleOrderExportSimpleList) {
+            @ApiParam(value = "单据编号（必填）", required = true)
+            @RequestParam("billNo") String billNo) {
+        // 实现逻辑：根据 billNo 查询数据，生成简单报表（CSV等）
         return null;
     }
 
     /**
-     * 导出销售订单详细报表
-     * @param saleOrderExportDetailList 导出数据列表
-     * @return 报表字节流响应
+     * 导出详细报表（通过单据编号筛选）
      */
-    @PostMapping("saleOrderExportDetail")
-    @ApiOperation(value="导出详细报表")
+    @GetMapping("/saleOrderExportDetail")  // 补充路径前缀 /，保持规范
+    @ApiOperation(value = "导出详细报表", notes = "根据单据编号导出对应的详细报表")
     @Override
     public ResponseEntity<byte[]> saleOrderExportDetail(
-            @ApiParam(value="上传报表",required = true)
-            @RequestBody List<SaleOrderExportDetailDTO> saleOrderExportDetailList) {
+            @ApiParam(value = "单据编号（必填）", required = true)
+            @RequestParam("billNo") String billNo) {
+        // 实现逻辑：根据 billNo 查询数据，生成详细报表（CSV或ZIP）
         return null;
     }
 
