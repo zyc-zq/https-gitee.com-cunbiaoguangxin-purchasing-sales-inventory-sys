@@ -37,6 +37,8 @@
         <module>psi-gateway</module>
         <module>psi-login</module>
         <module>psi-doc</module>
+        <module>psi-sale</module>
+        <module>psi-fund</module>
     </modules>
     <properties>
         <!-- 项目版本号 -->

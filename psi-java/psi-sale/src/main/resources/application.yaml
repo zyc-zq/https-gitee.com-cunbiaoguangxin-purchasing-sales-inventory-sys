@@ -1,8 +1,8 @@
 server:
-  port: ${sp.sample}
+  port: ${sp.sale}
 spring:
   application:
-    name: ${sn.sample}
+    name: ${sn.sale}
 seata:
   tx-service-group: tx-business
   enabled: true
