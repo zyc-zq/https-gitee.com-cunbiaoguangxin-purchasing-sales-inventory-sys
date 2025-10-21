@@ -9,6 +9,10 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderUpdateDTO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * @Author: 小夏
@@ -51,6 +55,13 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @ApiOperation("删除采购订单")
     @DeleteMapping()
     public JsonVO<String> deletePurchaseOrder(@RequestBody List<String> ids) {
+        return null;
+    }
+    @ApiOperation("导出采购订单详细报表")
+    @GetMapping("/export/detail")
+    @Override
+    public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@RequestBody List<String> ids) {
+
         return null;
     }
 }

@@ -1,5 +1,9 @@
 package com.zeroone.star.project.j3.purchase;
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteInfoDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
+import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,6 +17,20 @@ import java.util.List;
  * @Version: 1.0
  */
 public interface PurchaseNoteApis {
+
+    /**
+     * 获取采购单列表
+     * @param query 查询参数
+     * @return 采购单列表
+     */
+    JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(PurchaseNoteQuery query);
+
+    /**
+     * 获取采购单详情
+     * @param id 采购单id
+     * @return 采购单详情
+     */
+    JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(String id);
 
     /**
      * 批量反审核采购单
