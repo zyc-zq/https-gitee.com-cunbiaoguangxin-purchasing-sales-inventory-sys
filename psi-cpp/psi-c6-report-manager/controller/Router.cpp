@@ -41,6 +41,7 @@ router->addController(__CLASS__::createShared())
 BIND_CONTROLLER(docEndpoints, router, __CLASS__)
 #endif
 
+
 Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 {
 	this->docEndpoints = docEndpoints;
