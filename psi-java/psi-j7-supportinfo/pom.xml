@@ -24,7 +24,7 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- 绯荤粺鍐呯疆妯″潡 -->
+        <!-- 系统内置模块 -->
         <!-- common -->
         <dependency>
             <groupId>com.zeroone.star</groupId>
@@ -36,7 +36,7 @@
             <artifactId>psi-apis</artifactId>
         </dependency>
 
-        <!-- nacos鐩稿叧 -->
+        <!-- nacos相关 -->
         <!-- alibaba nacos discovery -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
