@@ -14,20 +14,5 @@ import org.springframework.http.ResponseEntity;
  */
 public interface SalesReportApi {
 
-    /**
-     * 销售排行报表
-     * @param query 查询参数
-     * @return 销售排行列表
-     */
-    JsonVO<PageDTO<SalesRankingTableDTO>> listSalesRankingTableDTO(SalesRankingTableQury query);
-    /**
-     * 导出销售排行报表
-     * @param query 查询参数
-     * @return 销售排行列表
-     */
-    ResponseEntity<byte[]> exportListSalesRankingTableToExcel(SalesRankingTableQury query);
-
-
-
 
 }
