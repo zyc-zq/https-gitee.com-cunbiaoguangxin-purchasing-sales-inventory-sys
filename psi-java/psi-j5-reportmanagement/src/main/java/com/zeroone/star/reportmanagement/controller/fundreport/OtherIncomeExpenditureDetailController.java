@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/j5-reportmanagement/other-income-expenditure")
-@Api(tags = "其他收支明细")
+@Api(tags = "其他收支明细表")
 public class OtherIncomeExpenditureDetailController implements OtherIncomeExpenditureDetailApi {
 
     @GetMapping("/query")

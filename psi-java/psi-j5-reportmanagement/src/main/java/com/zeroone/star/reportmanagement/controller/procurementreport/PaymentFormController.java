@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/j5-reportmanagement/procurement-payment-form")
-@Api(tags = "采购付款表单")
+@Api(tags = "采购付款表")
 public class PaymentFormController implements PaymentFormApi {
 
 
