@@ -24,6 +24,7 @@
 #include "customer_statement/Cus_StateController.h"
 
 
+#include "sales_order_tracking_report/SalesOrderTrackingReportController.h"
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -51,4 +52,5 @@ void Router::initRouter()
 	//客户对账单
 	ROUTER_SIMPLE_BIND(Cus_StateController);
 
+	ROUTER_SIMPLE_BIND(SalesOrderTrackingReportController);
 }
