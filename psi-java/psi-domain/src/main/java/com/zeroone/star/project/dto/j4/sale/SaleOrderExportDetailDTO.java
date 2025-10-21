@@ -47,14 +47,6 @@ public class SaleOrderExportDetailDTO {
     @ApiModelProperty(value = "订单备注信息", example = "加急订单，需优先发货")
     private String orderRemarks;
 
-    @ApiModelProperty(value = "审核状态", example = "已审核")
-    private String auditStatus;
-
-    @ApiModelProperty(value = "出库状态", example = "未出库")
-    private String deliveryStatus;
-
-    @ApiModelProperty(value = "制单人", example = "李四")
-    private String creator;
 
     // ------------------------------ 商品明细列表 ------------------------------
     @ApiModelProperty(value = "订单包含的商品明细列表")
