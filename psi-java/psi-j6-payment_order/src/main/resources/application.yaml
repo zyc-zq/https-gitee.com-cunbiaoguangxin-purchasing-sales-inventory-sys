@@ -1,5 +1,5 @@
 server:
-  port: ${sp.doc}
+  port: ${sp.payment_order}
 spring:
   application:
-    name: ${sn.doc}
+    name: ${sn.payment_order}
