@@ -19,7 +19,7 @@ public:
 	// 新增供应商描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("text.addSupplier"), addSupplier, StringJsonVO::Wrapper, API_TAG);
 	// 新增供应商端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/addSupplier", addSupplier, BODY_DTO(SupplierAddDTO::Wrapper, dto), executeAddSupplier(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/Supplier", addSupplier, BODY_DTO(SupplierAddDTO::Wrapper, dto), executeAddSupplier(dto));
 private:
 	// 新增供应商的实现接口
 	StringJsonVO::Wrapper executeAddSupplier(const SupplierAddDTO::Wrapper& dto);

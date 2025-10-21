@@ -3,5 +3,5 @@
 
 StringJsonVO::Wrapper SupplierController::executeAddSupplier(const SupplierAddDTO::Wrapper& dto)
 {
-    return StringJsonVO::Wrapper();
+  return StringJsonVO::createShared();
 }

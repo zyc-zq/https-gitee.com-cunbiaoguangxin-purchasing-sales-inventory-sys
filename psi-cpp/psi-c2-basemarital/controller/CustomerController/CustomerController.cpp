@@ -3,5 +3,5 @@
 
 StringJsonVO::Wrapper CustomerController::executeupdateCustomer(const CustomerUpdateDTO::Wrapper& dto)
 {
-    return StringJsonVO::Wrapper();
+  return StringJsonVO::createShared();
 }
