@@ -16,7 +16,7 @@ public:
     API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurement_order_tracking/query", queryProcurementOrderTracking, QUERIES(QueryParams, queryParams), API_HANDLER_QUERY_PARAM(userQuery, ProcurementOrderTrackingQuery, queryParams); API_HANDLER_RESP_VO(execQueryProcurementOrderTracking(userQuery)););
 
     // 导出接口
-    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurement_tracking.export.summary"), exportProcurementOrderTracking, ProcurementOrderTrackingQuery, Void, ZH_WORDS_GETTER("procurement_tracking.tag2"));
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurement_tracking.export.summary"), exportProcurementOrderTracking, ProcurementOrderTrackingQuery, Void, ZH_WORDS_GETTER("procurement_tracking.tag1"));
     API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurement_order_tracking/export", exportProcurementOrderTracking, QUERIES(QueryParams, queryParams), API_HANDLER_QUERY_PARAM(userQuery, ProcurementOrderTrackingQuery, queryParams); return execExportProcurementOrderTracking(userQuery););
 
     private:

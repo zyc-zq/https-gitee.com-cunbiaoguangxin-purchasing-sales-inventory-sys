@@ -19,7 +19,7 @@
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
 
 #define API_TAG ZH_WORDS_GETTER("other_income_expense_details_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("other_income_expense_details_report.tags.t2")
+#define API_TAG2 ZH_WORDS_GETTER("other_income_expense_details_report.tags.t1")
 
 /*
 其他收支明细表控制器

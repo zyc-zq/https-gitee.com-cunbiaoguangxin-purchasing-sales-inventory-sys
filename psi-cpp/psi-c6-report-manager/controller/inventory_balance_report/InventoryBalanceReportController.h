@@ -8,7 +8,7 @@
 #include "domain/dto/inventory_balance_report/InventoryBalanceReportDTO.h"
 #include "domain/vo/inventory_balance_report/InventoryBalanceReportVO.h"
 #define API_TAG ZH_WORDS_GETTER("inventory_balance_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("inventory_balance_report.tags.t2")
+#define API_TAG2 ZH_WORDS_GETTER("inventory_balance_report.tags.t1")
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 

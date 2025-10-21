@@ -11,7 +11,7 @@
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
 
 #define API_TAG1 ZH_WORDS_GETTER("sales_summary_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("sales_summary_report.tags.t2")
+#define API_TAG2 ZH_WORDS_GETTER("sales_summary_report.tags.t1")
 
 /*
 销售明细表控制器,有两个接口：获取报表（条件+分页）、导出数据

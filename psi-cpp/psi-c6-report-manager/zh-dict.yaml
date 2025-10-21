@@ -3,7 +3,6 @@ sales_detail_repory:
     summary: 查询导出
   tags:
     t1: 采购明细表查询导出
-    t2: 采购明细表xlsx导出
   field:
     id: 编号
     bill_type: 单据类型
@@ -42,7 +41,9 @@ Cus_StateQuery:
   endtime: 结束时间
 
 Cus_StateController:
-  tags: 客户对账单 
+  tags: 
+    t1: 客户对账单查询接口
+
 
 Cus_State:
   get:    
@@ -107,7 +108,6 @@ Sale_Detail:
 sales_order_tracking_report:
   tags:
     t1: 销售订单跟踪表查询接口
-    t2: 销售订单跟踪表导出接口
   get:
     summary: 分页查询销售订单跟踪报表数据
   export:
@@ -137,7 +137,7 @@ sales_order_tracking_report:
 
 goods_summary_report:
   tag:
-    t1: 获取商品收发汇总表
+    t1: 商品收发汇总表查询接口
   summary: 分页查询商品收发汇总表
   field:
     name: 商品名称
@@ -185,7 +185,7 @@ sales_ranking_report:
     name: 商品名称
     number: 商品编号
   tag:
-    t1: 获取销售排行表
+    t1: 销售排行表查询接口
   summary: 分页查询销售排行表
   export:
     summary: 导出分页查询销售排行表
@@ -253,7 +253,6 @@ procurement_tracking:
 sales_summary_report:
   tags:
     t1: 销售订单汇总表查询接口
-    t2: 销售订单汇总表导出接口
   get:
     summary: 分页查询示例数据
   post:
@@ -318,7 +317,6 @@ sales_summary_report:
 other_income_expense_details_report:
   tags:
     t1: 其他收入支出明细表查询接口
-    t2: 其他收入支出明细表导出接口
   get:
     summary: 分页查询其他收入支出明细报表数据
   export:
@@ -354,7 +352,6 @@ account_payable_aging_report:
     end_date: "结束日期"
   tags:
     t1: "应付账款明细报表"
-    t2: "应付账款明细报表导出"
   get:
     summary: "应付账款明细报表数据"
   export:
@@ -379,7 +376,6 @@ inventory_balance_report:
     time: "时间"
   tags:
     t1: "库存余额报表"
-    t2: "库存余额报表导出"
   get:
     summary: "获取库存余额报表数据"
   export:
