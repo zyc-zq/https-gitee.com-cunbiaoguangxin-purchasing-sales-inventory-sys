@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+
 #include"PotableController.h"
 #include"PotableInfoController.h"
 #include"./ ReturnCreateController.h"
@@ -42,6 +43,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
+	
 	ROUTER_SIMPLE_BIND(PotableController);
 	ROUTER_SIMPLE_BIND(PotableInfoController);
 	ROUTER_SIMPLE_BIND(ReturnCreateController);
