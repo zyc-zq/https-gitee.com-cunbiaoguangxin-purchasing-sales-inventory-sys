@@ -17,6 +17,6 @@ import javax.validation.constraints.NotNull;
 public class SupplierDTO extends SupplierAddDTO{
 
     @NotBlank(message = "供应商ID不能为空")
-    @ApiModelProperty(value = "id", example = "123456789", required = true)
+    @ApiModelProperty(value = "id", required = true)
     private Integer id;
 }

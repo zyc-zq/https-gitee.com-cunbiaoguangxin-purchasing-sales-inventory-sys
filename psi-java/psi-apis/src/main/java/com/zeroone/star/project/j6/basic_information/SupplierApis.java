@@ -1,5 +1,6 @@
 package com.zeroone.star.project.j6.basic_information;
 
+import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierAddDTO;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
 import com.zeroone.star.project.vo.JsonVO;
 
@@ -21,10 +22,10 @@ public interface SupplierApis {
 
     /**
      * 添加供应商
-     * @param supplierDTO 供应商信息
+     * @param supplierAddDTO 供应商信息
      * @return 添加结果
      */
-    JsonVO<String> addSupplier(SupplierDTO supplierDTO);
+    JsonVO<String> addSupplier(SupplierAddDTO supplierAddDTO);
 
     /**
      * 修改供应商信息

@@ -3,6 +3,7 @@ package com.zeroone.star.basic_information.controller;
 
 import com.zeroone.star.basic_information.service.ISupplierService;
 import com.zeroone.star.basic_information.service.impl.MsSupplierMapper;
+import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierAddDTO;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
 import com.zeroone.star.project.j6.basic_information.SupplierApis;
 import com.zeroone.star.project.vo.JsonVO;
@@ -40,7 +41,7 @@ public class SupplierController implements SupplierApis {
     @PostMapping("/add")
     @ApiOperation("添加供应商")
     @Override
-    public JsonVO<String> addSupplier(SupplierDTO supplierDTO) {
+    public JsonVO<String> addSupplier(SupplierAddDTO supplierAddDTO) {
         return null;
     }
 
