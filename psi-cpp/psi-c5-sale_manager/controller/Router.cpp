@@ -42,5 +42,5 @@ void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
 	//	绑定退货单控制器
-	//ROUTER_SIMPLE_BIND(SreController);
+	ROUTER_SIMPLE_BIND(SreController);
 }

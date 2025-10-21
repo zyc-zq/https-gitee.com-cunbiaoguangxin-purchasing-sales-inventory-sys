@@ -8,6 +8,7 @@
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/SreQuery.h"
 #include "domain/vo/SreVO.h"
+#include "domain/dto/SreDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -15,8 +16,8 @@
 //需求：需要定义两个GET，一个POST。
 class SreController : public oatpp::web::server::api::ApiController {
 	API_ACCESS_DECLARE(SreController);
-
-	// 1.1获取退货单列表--定义查询接口描述
+	//1.定义查询接口描述
+	// 1.1获取退货单列表
 	ENDPOINT_INFO(querySreList) {
 		//定义接口标题
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.get.list"));
@@ -57,7 +58,7 @@ class SreController : public oatpp::web::server::api::ApiController {
 		API_DEF_ADD_QUERY_PARAMS(String, "data", ZH_WORDS_GETTER("sre.field.data"), "", false);
 	}
 
-	// 1.2获取退货单详情--定义查询接口描述
+	// 1.2获取退货单详情
 	ENDPOINT_INFO(querySreDetail) {
 		// 定义接口标题
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.get.detail"));
@@ -69,6 +70,17 @@ class SreController : public oatpp::web::server::api::ApiController {
 		API_DEF_ADD_TAG(API_TAG);
 		// 定义查询参数-退货单id-listid
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("sre.filed.listid"),"N", true);
+	}
+	// 1.3
+	ENDPOINT_INFO(sreAddList) {
+		// 定义接口标题
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.post.list"));
+		// 定义默认授权参数
+		API_DEF_ADD_AUTH();
+		// 定义响应参数格式
+		API_DEF_ADD_RSP_JSON_WRAPPER(SreDetailJsonVO);
+		// 定义标签
+		API_DEF_ADD_TAG(API_TAG);
 	}
 
 public:// 定义接口
@@ -89,17 +101,31 @@ public:// 定义接口
 		API_HANDLER_RESP_VO(execSreQueryDetail(sreDetailQuery));
 	}
 
+	// 1.3新增退货单
+	ENDPOINT(API_M_POST, "/sre/add", sreAddList, BODY_DTO(SreAddDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+		// 调用执行函数
+		API_HANDLER_RESP_VO(execSreAddList(dto));
+	}
+
 private://定义接口执行函数
 
 	//退货单分页查询数据
 	SreListJsonVO::Wrapper execSreQueryList(const SreListQuery::Wrapper& query) {
-		
+		SreListJsonVO::Wrapper a;
+		return a;
 	}
 	
+	//退货单详情查询数据
 	SreDetailJsonVO::Wrapper execSreQueryDetail(const SreDetailQuery::Wrapper& query) {
-
+		SreDetailJsonVO::Wrapper b;
+		return b;
 	}
 
+	//退货单
+	StringJsonVO::Wrapper execSreAddList(const SreAddDTO::Wrapper& dto) {
+		StringJsonVO::Wrapper c;
+		return c;
+	}
 };
 
 #include OATPP_CODEGEN_END(ApiController)

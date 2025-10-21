@@ -137,13 +137,13 @@ class SreDetailDTO : public SreListDTO{
 	DTO_INIT(SreDetailDTO, SreListDTO);
 
 	//退货单商品信息
-	API_DTO_FIELD_DEFAULT(List<Object<SreSingleInfoDTO> >, sreinfos, ZH_WORDS_GETTER("sre.field.sreinfos"), true);
+	API_DTO_FIELD_REQUIRE(List<Object<SreSingleInfoDTO> >, sreinfos, ZH_WORDS_GETTER("sre.field.sreinfos"),true);
 };
 
 // 新增销售退货单
-class SreCreateDTO : public SreListDTO {
+class SreAddDTO : public SreListDTO {
 
-	DTO_INIT(SreCreateDTO, SreListDTO);
+	DTO_INIT(SreAddDTO, SreListDTO);
 
 	//退货单商品信息
 	API_DTO_FIELD_REQUIRE(List<Object<SingleInfoDTO> >, infos, ZH_WORDS_GETTER("sre.field.infos"), true);
