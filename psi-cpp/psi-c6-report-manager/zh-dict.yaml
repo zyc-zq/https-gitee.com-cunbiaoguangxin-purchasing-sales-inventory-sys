@@ -181,3 +181,64 @@ sales_ranking_report:
   summary: 分页查询销售排行表
   export:
     summary: 导出分页查询销售排行表
+procurement_ranking:
+  tag1: 采购排行表查询接口
+  tag2: 采购排行表导出接口
+  query:
+   summary: 采购排行表获取报表(条件+分页)
+   name: 商品名称
+   number: 商品编号
+   startTime: 单据开始日期
+   endTime: 单据结束日期
+  export:
+   summary: 采购排行表导出数据
+  field:
+   name: 商品名称
+   number: 商品编号
+   spec: 规格型号
+   attr: 辅助属性
+   unit: 单位
+   nums: 数量
+   dsc: 折扣额
+   tat: 税额
+   tpt: 价税合计
+   bct: 总成本
+   uct: 成本
+
+procurement_tracking:
+  tag1: 采购订单跟踪查询接口
+  tag2: 采购订单跟踪导出接口
+  query:
+    summary: 采购订单跟踪获取报表(条件+分页)
+    supplier: 供应商
+    goods: 商品名称
+    number: 订单编号
+    state: 入库状态
+    startTime: 单据开始日期
+    endTime: 单据结束日期
+    startArrival: 到货开始日期
+    endArrival: 到货结束日期
+    warehouse: 仓库信息
+    type: 排序方式
+  export:
+    summary: 采购订单跟踪导出数据
+  field:
+    frame: 所属组织
+    supplier: 供应商
+    time: 单据时间
+    number: 单据编号
+    arrival: 到货日期
+    data: 备注信息
+    state: 入库状态
+  goods:
+    name: 商品名称
+  node:
+    attr: 辅助属性
+    unit: 单位
+    price: 单价
+    nums: 数量
+    total: 金额
+    nns: 未入库数量
+    nmy: 未入库金额
+  warehouse:
+    name: 仓库
