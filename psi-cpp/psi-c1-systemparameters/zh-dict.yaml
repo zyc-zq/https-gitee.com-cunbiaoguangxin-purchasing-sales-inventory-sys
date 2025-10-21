@@ -1,3 +1,4 @@
+# 用户角色
 role:
  query-role:
   summary: 获取角色名称列表（条件）
@@ -31,6 +32,7 @@ psi:
    lisi: 李四
    wu: 无
 
+# 日志系统
 log:
  tag:
   t1: 日志接口
@@ -53,6 +55,8 @@ log:
   time: 操作时间
   begintime: 开始时间
   endtime: 结束时间
+
+# 系统设置
 sys:
  field:
   name: 配置名称
@@ -62,6 +66,8 @@ sys:
   getMsg: 获取配置信息
   putMsg: 保存配置信息
  tag: 系统设置接口
+
+# 组织机构
 organization:
  tag: 组织机构
  query-all:
@@ -82,6 +88,8 @@ organization:
   name: 组织名称
   sort: 组织排序
   data: 备注信息 
+
+#人员管理
 per:
  query-all:
   summary: 获取人员列表（条件+分页）
@@ -101,6 +109,8 @@ per:
   frame: 所属组织
   add: 联系地址
   data: 备注信息
+
+#人员管理
 personnel:
  tags:
   t1: 人员管理接口
@@ -124,6 +134,8 @@ personnel:
   card: 身份证号
   data: 备注信息
   more: 扩展信息
+
+# 用户管理
 user:
  tag: 用户示例接口
  query-all: 
@@ -176,6 +188,8 @@ address:
    country: 区县
    address: 详细地址
    remark: 备注信息
+
+# sample
 sample:
  tags:
   t1: 基础示例接口
@@ -201,6 +215,8 @@ sample:
   age: 年龄
   name: 姓名
   sex: 性别
+
+# file
 file:
  tag: 文件示例接口
  upload: 
@@ -232,4 +248,239 @@ file:
   img-url: 图片src
   img-alt: 图片文字描述
   img-href: 图片链接地址
+
+# 单据编号
+receipt:
+ tag: 单据编号接口
+ query-all:
+  summary: 查询所有单据编号记录
+ add-number:
+  summary: 新增单据编号
+ delete-number:
+  summary: 删除单据编号记录
+ field:
+  NumberType: 单据类型
+  number: 编号
+   
+# user:
+#  tag: 用户示例接口
+#  query-all: 
+#   summary: 查询所有用户
+#  query-one:
+#   summary: 查询用户详情
+#  add-user:
+#   summary: 新增用户
+#  query-menu:
+#   summary: 查询所有菜单
+#  field:
+#   id: 用户编号
+#   age: 年龄
+#   nickname: 昵称
+#   idCard: 身份证号码
+#   avatar: 头像编号
+#   avatarUrl: 头像地址
+#   addresses: 收货地址
+#   menuname: 菜单名称
+#   menuicon: 图标名称
+#   menuhref: 路由地址
+#   menusub: 子菜单
+# sample:
+#  tags:
+#   t1: 基础示例接口
+#   t2: 声明式服务示例接口
+#  get:
+#   summary: 分页查询示例数据
+#  post:
+#   summary: 新增一条示例数据
+#  put:
+#   summary: 修改一条示例数据
+#  delete:
+#   summary: 删除数据支持批量
+#  query-by-id:
+#   summary: 通过ID获取单条数据
+#  export:
+#   summary: 导出示例数据
+#  query-one:
+#   summary: 使用声明式服务查询一条数据
+#  query-all:
+#   summary: 使用声明式服务查询多条数据
+#  field:
+#   id: 编号
+#   age: 年龄
+#   name: 姓名
+#   sex: 性别
+# file:
+#  tag: 文件示例接口
+#  upload: 
+#   summary: 单文件上传
+#  upload-more:
+#   summary: 多文件上传
+#  upload-stream:
+#   summary: 流上传文件
+#  editor-upload-image:
+#   summary: editor上传图片示例接口
+#  info:
+#   summary: 获取文件信息
+#  download:
+#   summary: 下载文件
+#  html:
+#   summary: HTML静态页面访问
+#  field:
+#   id: 文件编号
+#   file: 要上传的文件
+#   filename: 文件名
+#   ft: 文件类型编码，如10001
+#   ftn: 文件类型名称
+#   st: 文件保存类型编码，如10001
+#   stn: 文件保存类型名称
+#   remark: 文件描述
+#   path: 文件保存路径
+#   status: 文件状态编码，1 使用，0 停用
+#   suffix: 文件后缀
+#   img-url: 图片src
+#   img-alt: 图片文字描述
+#   img-href: 图片链接地址
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
