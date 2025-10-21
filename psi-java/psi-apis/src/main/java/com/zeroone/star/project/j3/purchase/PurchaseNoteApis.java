@@ -20,14 +20,14 @@ public interface PurchaseNoteApis {
      * @param ids 采购单id
      * @return null
      */
-    JsonVO<String> unAuditPurchaseBath(List<String> ids);
+    JsonVO<String> examineBatchOrNot(List<String> ids);
 
     /**
      * 导入采购单
      * @param excelFile excel文件
      * @return
      */
-    JsonVO<String> importData(MultipartFile excelFile);
+    JsonVO<String> importPurchaseNote(MultipartFile excelFile);
 
     /**
      * 导出采购单简易报表

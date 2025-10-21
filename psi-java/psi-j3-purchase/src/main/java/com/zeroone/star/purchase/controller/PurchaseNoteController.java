@@ -21,22 +21,22 @@ import java.util.List;
 @Api(tags = "采购管理-采购单")
 public class PurchaseNoteController implements PurchaseNoteApis {
 
-    @ApiOperation("批量取消审核")
-    @PutMapping("/unaudit")
-    public JsonVO<String> unAuditPurchaseBath(List<String> ids) {
+    @ApiOperation(value = "批量审核或取消审核")
+    @PostMapping("/examine")
+    public JsonVO<String> examineBatchOrNot(@RequestBody List<String> ids) {
         return null;
     }
 
     @ApiOperation("导入采购单")
     @PostMapping("/import")
-    public JsonVO<String> importData(MultipartFile excelFile) {
+    public JsonVO<String> importPurchaseNote(MultipartFile excelFile) {
         return null;
     }
 
 
-    @ApiOperation("批量导出采购单简或详细易报表")
-    @GetMapping("/export/{method}")
-    public ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(List<String> ids) {
+    @ApiOperation("批量导出采购单简易报表")
+    @GetMapping("/export/simple")
+    public ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(@RequestBody List<String> ids) {
         return null;
     }
 }
