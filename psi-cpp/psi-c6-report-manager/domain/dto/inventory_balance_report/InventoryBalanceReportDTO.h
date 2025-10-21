@@ -30,6 +30,27 @@ class InventoryGoodDTO : public oatpp::DTO {
 };
 
 /*
+仓库内库存详情 DTO
+包含该仓库中该商品的成本价和数量
+*/
+class InventoryRoomInfoDTO : public oatpp::DTO {
+	DTO_INIT(InventoryRoomInfoDTO, DTO);
+
+	// 成本价（单价）
+	DTO_FIELD(Float64, price);
+	DTO_FIELD_INFO(price) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info_price"); }
+
+	// 数量
+	DTO_FIELD(Float64, nums);
+	DTO_FIELD_INFO(nums) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info_nums"); }
+
+	// 派生字段：单条记录的总成本 = price * nums
+	DTO_FIELD(Float64, total_cost);
+	DTO_FIELD_INFO(total_cost) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.total_cost"); }
+
+};
+
+/*
 仓库信息 DTO
 表示所属仓库（简要信息）
 */
@@ -39,23 +60,17 @@ class InventoryRoomDTO : public oatpp::DTO {
   // 所属仓库名称或标识
   DTO_FIELD(String, warehouse);
   DTO_FIELD_INFO(warehouse) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_warehouse"); }
+  
+  // 仓库内的具体库存信息（价格、数量、总成本）
+  DTO_FIELD(Object<InventoryRoomInfoDTO>, room_info);
+  DTO_FIELD_INFO(room_info) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info"); }
+
+
 };
 
-/*
-仓库内库存详情 DTO
-包含该仓库中该商品的成本价和数量
-*/
-class InventoryRoomInfoDTO : public oatpp::DTO {
-  DTO_INIT(InventoryRoomInfoDTO, DTO);
 
-  // 成本价（单价）
-  DTO_FIELD(Float64, price);
-  DTO_FIELD_INFO(price) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info_price"); }
 
-  // 数量
-  DTO_FIELD(Float64, nums);
-  DTO_FIELD_INFO(nums) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info_nums"); }
-};
+
 
 /*
 库存结余报表 — 单条记录 DTO
@@ -64,21 +79,25 @@ class InventoryRoomInfoDTO : public oatpp::DTO {
 class InventoryBalanceReportDTO : public oatpp::DTO {
   DTO_INIT(InventoryBalanceReportDTO, DTO);
 
-  // 商品信息（嵌套）
-  DTO_FIELD(Object<InventoryGoodDTO>, good);
-  DTO_FIELD_INFO(good) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.good"); }
+   // 商品名称
+  DTO_FIELD(String, name);
+  DTO_FIELD_INFO(name) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.good_name"); }
+
+  // 商品编号
+  DTO_FIELD(String, number);
+  DTO_FIELD_INFO(number) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.good_number"); }
+
+  // 规格型号
+  DTO_FIELD(String, spec);
+  DTO_FIELD_INFO(spec) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.good_spec"); }
+
+  // 单位
+  DTO_FIELD(String, unit);
+  DTO_FIELD_INFO(unit) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.good_unit"); }
 
   // 仓库信息（嵌套）
   DTO_FIELD(Object<InventoryRoomDTO>, room);
   DTO_FIELD_INFO(room) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room"); }
-
-  // 仓库内的具体库存信息（价格、数量）
-  DTO_FIELD(Object<InventoryRoomInfoDTO>, room_info);
-  DTO_FIELD_INFO(room_info) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info"); }
-
-  // 派生字段：单条记录的总成本 = price * nums
-  DTO_FIELD(Float64, total_cost);
-  DTO_FIELD_INFO(total_cost) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.total_cost"); }
 
   // 派生汇总：汇总成本（用于分页或整表汇总）
   DTO_FIELD(Float64, summary_cost);

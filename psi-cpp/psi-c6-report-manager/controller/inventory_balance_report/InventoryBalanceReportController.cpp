@@ -2,7 +2,7 @@
 #include "stdafx.h"
 #include "InventoryBalanceReportController.h"
 
-InventoryBalanceReportVO::Wrapper InventoryBalanceReportController::execQueryIBR(const InventoryBalanceReportQuery::Wrapper& query)
+InventoryBalanceReportPageVO::Wrapper InventoryBalanceReportController::execQueryIBR(const InventoryBalanceReportQuery::Wrapper& query)
 {
    return nullptr;
 }

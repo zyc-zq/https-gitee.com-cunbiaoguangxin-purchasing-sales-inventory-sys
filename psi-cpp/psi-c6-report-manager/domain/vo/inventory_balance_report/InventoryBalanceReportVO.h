@@ -18,9 +18,9 @@ class InventoryBalanceReportVO : public JsonVO<InventoryBalanceReportDTO::Wrappe
 /*
 库存余额报表分页jsonvo，用于响应给客户端的分页Json对象
 */
-class InventoryBalanceReportPageVO : public JsonVO<InventoryBalanceReportDTO::Wrapper>
+class InventoryBalanceReportPageVO : public JsonVO<InventoryBalanceReportPageDTO::Wrapper>
 {
-    DTO_INIT(InventoryBalanceReportPageVO, JsonVO<InventoryBalanceReportDTO::Wrapper>);
+    DTO_INIT(InventoryBalanceReportPageVO, JsonVO<InventoryBalanceReportPageDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

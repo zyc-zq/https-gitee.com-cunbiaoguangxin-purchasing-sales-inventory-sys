@@ -25,7 +25,7 @@ public:
         // 定义默认授权参数
         API_DEF_ADD_AUTH();
         // 定义响应参数格式
-        API_DEF_ADD_RSP_JSON_WRAPPER(InventoryBalanceReportVO);
+        API_DEF_ADD_RSP_JSON_WRAPPER(InventoryBalanceReportPageVO);
         // 定义标签
         API_DEF_ADD_TAG(API_TAG);
         // 定义分页查询参数描述
@@ -58,7 +58,7 @@ public:
     )
 
 private:
-    InventoryBalanceReportVO::Wrapper execQueryIBR(const InventoryBalanceReportQuery::Wrapper& query);
+    InventoryBalanceReportPageVO::Wrapper execQueryIBR(const InventoryBalanceReportQuery::Wrapper& query);
     std::shared_ptr<OutgoingResponse> execQueryIBRX(const InventoryBalanceReportQuery::Wrapper& query);
 
 };

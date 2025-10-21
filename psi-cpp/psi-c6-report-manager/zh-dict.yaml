@@ -10,7 +10,6 @@ account_payable_aging_report:
     pia: "增加预付款"
     balance: "应收款余额"
     data: "备注"
-    
     supplier: "供应商"
     type: "供应商类型"
     start_date: "起始日期"
@@ -37,7 +36,7 @@ inventory_balance_report:
     summary_cost: "汇总成本"
     summary_nums: "汇总数量"
     summary_total_cost: "汇总总成本"
-    goods: "商品"
+    goods: "商品信息"
     warehouse: "仓库"
     time: "时间"
   tags:
