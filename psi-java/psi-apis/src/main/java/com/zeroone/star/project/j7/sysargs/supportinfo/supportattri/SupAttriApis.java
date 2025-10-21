@@ -6,13 +6,16 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportA
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.UpdateAttriDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.SupportAttriQuery;
- * 类名：SupAttriApis
+import com.zeroone.star.project.vo.JsonVO;
+
+/** 类名：SupAttriApis
  * 包名：com.zeroone.star.project.j7.sysargs.supportinfo.supportattri
  * 描述：辅助属性接口
  * 作者：昭熙
  * 创建日期：2025/10/18
  * 版本号：V1.0
  */
+public interface SupAttriApis{
     /**
      * 增加辅助属性
      *
@@ -36,7 +39,7 @@ import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.Suppor
      * @Param 详细辅助属性数据对象
      *
      * */
-    JsonVO<String> updateSupportAttri(SupportAttriDetailDTO supportAttriDetailDTO);
+    JsonVO<String> updateSupportAttri(UpdateAttriDTO updateAttriDTO);
 /*
      * 获取辅助属性列表
      */

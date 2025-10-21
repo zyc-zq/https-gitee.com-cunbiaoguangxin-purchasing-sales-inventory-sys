@@ -28,7 +28,7 @@ public class SupAttriController implements SupAttriApis {
 
     @PostMapping
     @Override
-    @ApiOperation("删除辅助属性")
+    @ApiOperation("新增辅助属性")
     public JsonVO<String> addSupportAttri(@RequestBody SupportAttriAddDTO supportAttriAddDTO) {
         return null;
     }
@@ -44,7 +44,7 @@ public class SupAttriController implements SupAttriApis {
     @PutMapping
     @ApiOperation("修改辅助属性")
     @Override
-    public JsonVO<String> updateSupportAttri(UpdateAttriDTO supportAttriDetailDTO) {
+    public JsonVO<String> updateSupportAttri(UpdateAttriDTO updateAttriDTO) {
         return null;
     }
 
