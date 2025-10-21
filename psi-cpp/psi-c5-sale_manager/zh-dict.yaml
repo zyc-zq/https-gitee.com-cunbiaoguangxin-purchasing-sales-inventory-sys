@@ -2,7 +2,7 @@ sample:
  field:
   docno: 单据编号
 sre:
- filed:
+ field:
   listid: 退货单id
   singleid: 单条商品信息id
   source: 关联单据|SELL
@@ -31,13 +31,15 @@ sre:
   tat: 税额
   tpt: 税价合计
   handle: 出库数量
-get:
- detail: 退货单详情
-post:
- detail: 退货单详情
-
+  begintime: 开始检索的时间
+  endtime: 结束检索的时间
+ get:
+  detail: 获取退货单详情
+  list: 获取退货单列表
+ post:
+  detail: 新增退货单 
 goods:
- filed:
+ field:
   id: 商品编号
   name: 商品名称
   attr: 辅助属性

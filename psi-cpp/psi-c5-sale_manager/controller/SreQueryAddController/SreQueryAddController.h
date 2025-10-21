@@ -1,6 +1,6 @@
 #pragma once
 
-//ÏúÊÛÍË»õµ¥
+//é”€å”®é€€è´§å•
 #ifndef _SRECONTROLLER_H_
 #define _SRECONTROLLER_H_
 
@@ -13,109 +13,109 @@
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 #define API_TAG ZH_WORDS_GETTER("cus.tag")
-//ÐèÇó£ºÐèÒª¶¨ÒåÁ½¸öGET£¬Ò»¸öPOST¡£
+//éœ€æ±‚ï¼šéœ€è¦å®šä¹‰ä¸¤ä¸ªGETï¼Œä¸€ä¸ªPOSTã€‚
 class SreQueryAddController : public oatpp::web::server::api::ApiController {
 	API_ACCESS_DECLARE(SreQueryAddController);
-	//1.¶¨Òå²éÑ¯½Ó¿ÚÃèÊö
-	// 1.1»ñÈ¡ÍË»õµ¥ÁÐ±í
+	//1.å®šä¹‰æŸ¥è¯¢æŽ¥å£æè¿°
+	// 1.1èŽ·å–é€€è´§å•åˆ—è¡¨
 	ENDPOINT_INFO(querySreList) {
-		//¶¨Òå½Ó¿Ú±êÌâ
+		//å®šä¹‰æŽ¥å£æ ‡é¢˜
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.get.list"));
-		//¶¨ÒåÄ¬ÈÏÊÚÈ¨²ÎÊý
+		//å®šä¹‰é»˜è®¤æŽˆæƒå‚æ•°
 		API_DEF_ADD_AUTH();
-		//¶¨ÒåÏìÓ¦¸ñÊ½
+		//å®šä¹‰å“åº”æ ¼å¼
 		API_DEF_ADD_RSP_JSON_WRAPPER(SreListJsonVO);
-		//¶¨Òå±êÇ©
+		//å®šä¹‰æ ‡ç­¾
 		API_DEF_ADD_TAG(API_TAG);
-		//¶¨Òå·ÖÒ³²éÑ¯²ÎÊýÃèÊö
+		//å®šä¹‰åˆ†é¡µæŸ¥è¯¢å‚æ•°æè¿°
 		API_DEF_ADD_PAGE_PARAMS();
-		//¶¨ÒåÆäËû²éÑ¯²ÎÊýÃèÊö
-		//ÉÌÆ·Ãû³Æ
+		//å®šä¹‰å…¶ä»–æŸ¥è¯¢å‚æ•°æè¿°
+		//å•†å“åç§°
 		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("goods.field.name"), "knife", false);
-		//µ¥¾Ý±àºÅ
+		//å•æ®ç¼–å·
 		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("sre.field.number"), "", false);
-		//¿Í»§
+		//å®¢æˆ·
 		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sre.field.customer"), "", false);
-		//¹ØÁªÈËÔ±
+		//å…³è”äººå‘˜
 		API_DEF_ADD_QUERY_PARAMS(String, "people", ZH_WORDS_GETTER("sre.field.people"), "", false);
-		//ËÑË÷¿ªÊ¼Ê±¼ä
+		//æœç´¢å¼€å§‹æ—¶é—´
 		API_DEF_ADD_QUERY_PARAMS(String, "begintime", ZH_WORDS_GETTER("sre.field.begintime"), "2020-01-01", false);
-		//ËÑË÷½áÊøÊ±¼ä
+		//æœç´¢ç»“æŸæ—¶é—´
 		API_DEF_ADD_QUERY_PARAMS(String, "endtime", ZH_WORDS_GETTER("sre.field.endtime"), "2030-01-01", false);
-		//ÖÆµ¥ÈË
+		//åˆ¶å•äºº
 		API_DEF_ADD_QUERY_PARAMS(String, "user", ZH_WORDS_GETTER("sre.field.user"), "", false);
-		//ÉóºË×´Ì¬[0:Î´ÉóºË|1:ÒÑÉóºË]
+		//å®¡æ ¸çŠ¶æ€[0:æœªå®¡æ ¸|1:å·²å®¡æ ¸]
 		API_DEF_ADD_QUERY_PARAMS(Int8, "examine", ZH_WORDS_GETTER("sre.field.examine"), , false);
-		//ºËÏú×´Ì¬[0:Î´ºËÏú|1:²¿·ÖºËÏú|2:ÒÑºËÏú]
+		//æ ¸é”€çŠ¶æ€[0:æœªæ ¸é”€|1:éƒ¨åˆ†æ ¸é”€|2:å·²æ ¸é”€]
 		API_DEF_ADD_QUERY_PARAMS(Int8, "nucleus", ZH_WORDS_GETTER("sre.field.nucleus"), , false);
-		//·ÑÓÃ×´Ì¬[0:Î´½áËã|1:²¿·Ö½âÊÍ|2:ÒÑ½áËã|3:ÎÞÐè½áËã]
+		//è´¹ç”¨çŠ¶æ€[0:æœªç»“ç®—|1:éƒ¨åˆ†è§£é‡Š|2:å·²ç»“ç®—|3:æ— éœ€ç»“ç®—]
 		API_DEF_ADD_QUERY_PARAMS(Int8, "cse", ZH_WORDS_GETTER("sre.field.cse"), , false);
-		//·¢Æ±×´Ì¬[0:Î´¿ªÆ±|1:²¿·Ö¿ªÆ±|2:ÒÑ¿ªÆ±|3:ÎÞÐè¿ªÆ±]
+		//å‘ç¥¨çŠ¶æ€[0:æœªå¼€ç¥¨|1:éƒ¨åˆ†å¼€ç¥¨|2:å·²å¼€ç¥¨|3:æ— éœ€å¼€ç¥¨]
 		API_DEF_ADD_QUERY_PARAMS(Int8, "invoice", ZH_WORDS_GETTER("sre.field.invoice"), , false);
-		//ºË¶Ô×´Ì¬[0:Î´ºË¶Ô|1:ÒÑºË¶Ô]
+		//æ ¸å¯¹çŠ¶æ€[0:æœªæ ¸å¯¹|1:å·²æ ¸å¯¹]
 		API_DEF_ADD_QUERY_PARAMS(Int8, "check", ZH_WORDS_GETTER("sre.field.check"), , false);
-		//±¸×¢ÐÅÏ¢
+		//å¤‡æ³¨ä¿¡æ¯
 		API_DEF_ADD_QUERY_PARAMS(String, "data", ZH_WORDS_GETTER("sre.field.data"), "", false);
 	}
 
-	// 1.2»ñÈ¡ÍË»õµ¥ÏêÇé
+	// 1.2èŽ·å–é€€è´§å•è¯¦æƒ…
 	ENDPOINT_INFO(querySreDetail) {
-		// ¶¨Òå½Ó¿Ú±êÌâ
+		// å®šä¹‰æŽ¥å£æ ‡é¢˜
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.get.detail"));
-		// ¶¨ÒåÄ¬ÈÏÊÚÈ¨²ÎÊý
+		// å®šä¹‰é»˜è®¤æŽˆæƒå‚æ•°
 		API_DEF_ADD_AUTH();
-		// ¶¨ÒåÏìÓ¦²ÎÊý¸ñÊ½
+		// å®šä¹‰å“åº”å‚æ•°æ ¼å¼
 		API_DEF_ADD_RSP_JSON_WRAPPER(SreDetailJsonVO);
-		// ¶¨Òå±êÇ©
+		// å®šä¹‰æ ‡ç­¾
 		API_DEF_ADD_TAG(API_TAG);
-		// ¶¨Òå²éÑ¯²ÎÊý-ÍË»õµ¥id-listid
-		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("sre.filed.listid"), "N", true);
+		// å®šä¹‰æŸ¥è¯¢å‚æ•°-é€€è´§å•id-listid
+		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("sre.field.listid"), "N", true);
 	}
 	// 1.3
 	ENDPOINT_INFO(sreAddList) {
-		// ¶¨Òå½Ó¿Ú±êÌâ
+		// å®šä¹‰æŽ¥å£æ ‡é¢˜
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.post.detail"));
-		// ¶¨ÒåÄ¬ÈÏÊÚÈ¨²ÎÊý
+		// å®šä¹‰é»˜è®¤æŽˆæƒå‚æ•°
 		API_DEF_ADD_AUTH();
-		// ¶¨ÒåÏìÓ¦²ÎÊý¸ñÊ½
+		// å®šä¹‰å“åº”å‚æ•°æ ¼å¼
 		API_DEF_ADD_RSP_JSON_WRAPPER(SreAddJsonVO);
-		// ¶¨Òå±êÇ©
+		// å®šä¹‰æ ‡ç­¾
 		API_DEF_ADD_TAG(API_TAG);
 	}
 
-public:// ¶¨Òå½Ó¿Ú
+public:// å®šä¹‰æŽ¥å£
 
-	// 1.1»ñÈ¡ÍË»õµ¥ÁÐ±í--¶¨Òå²éÑ¯½Ó¿Ú
+	// 1.1èŽ·å–é€€è´§å•åˆ—è¡¨--å®šä¹‰æŸ¥è¯¢æŽ¥å£
 	ENDPOINT(API_M_GET, "/sre/list", querySreList, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
-		// ½«²éÑ¯²ÎÊý½âÎöÎªSreListQuery
+		// å°†æŸ¥è¯¢å‚æ•°è§£æžä¸ºSreListQuery
 		API_HANDLER_QUERY_PARAM(sreListQuery, SreListQuery, queryParams);
-		// µ÷ÓÃÖ´ÐÐº¯Êý
+		// è°ƒç”¨æ‰§è¡Œå‡½æ•°
 		API_HANDLER_RESP_VO(execSreQueryList(sreListQuery));
 	}
 
-	// 1.2»ñÈ¡ÍË»õµ¥ÏêÇé--¶¨Òå²éÑ¯½Ó¿Ú
+	// 1.2èŽ·å–é€€è´§å•è¯¦æƒ…--å®šä¹‰æŸ¥è¯¢æŽ¥å£
 	ENDPOINT(API_M_GET, "/sre/detail", querySreDetail, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
-		// ½«²éÑ¯²ÎÊý½âÎöÎªSreDetailQuery
+		// å°†æŸ¥è¯¢å‚æ•°è§£æžä¸ºSreDetailQuery
 		API_HANDLER_QUERY_PARAM(sreDetailQuery, SreDetailQuery, queryParams);
-		// µ÷ÓÃÖ´ÐÐº¯Êý
+		// è°ƒç”¨æ‰§è¡Œå‡½æ•°
 		API_HANDLER_RESP_VO(execSreQueryDetail(sreDetailQuery));
 	}
 
-	// 1.3ÐÂÔöÍË»õµ¥
+	// 1.3æ–°å¢žé€€è´§å•
 	ENDPOINT(API_M_POST, "/sre/add", sreAddList, BODY_DTO(SreAddDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
-		// µ÷ÓÃÖ´ÐÐº¯Êý
+		// è°ƒç”¨æ‰§è¡Œå‡½æ•°
 		API_HANDLER_RESP_VO(execSreAddList(dto));
 	}
 
-private://¶¨Òå½Ó¿ÚÖ´ÐÐº¯Êý
+private://å®šä¹‰æŽ¥å£æ‰§è¡Œå‡½æ•°
 
-	//ÍË»õµ¥·ÖÒ³²éÑ¯Êý¾Ý
+	//é€€è´§å•åˆ†é¡µæŸ¥è¯¢æ•°æ®
 	SreListJsonVO::Wrapper execSreQueryList(const SreListQuery::Wrapper& query);
 
-	//ÍË»õµ¥ÏêÇé²éÑ¯Êý¾Ý
+	//é€€è´§å•è¯¦æƒ…æŸ¥è¯¢æ•°æ®
 	SreDetailJsonVO::Wrapper execSreQueryDetail(const SreDetailQuery::Wrapper& query);
 
-	//ÍË»õµ¥
+	//é€€è´§å•
 	SreAddJsonVO::Wrapper execSreAddList(const SreAddDTO::Wrapper& dto);
 };
 
