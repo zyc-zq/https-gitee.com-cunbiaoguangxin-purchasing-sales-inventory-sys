@@ -336,3 +336,52 @@ other_income_expense_details_report:
   ioceinfo:
     iet: 收支类别
     data: 备注信息
+
+account_payable_aging_report:
+  field:
+    customer_name: "客户"
+    frame: "所属组织"
+    category: "单据类型"
+    time: "单据时间"
+    number: "单据编号"
+    cw: "增加应收款"
+    pia: "增加预付款"
+    balance: "应收款余额"
+    data: "备注"
+    supplier: "供应商"
+    type: "供应商类型"
+    start_date: "起始日期"
+    end_date: "结束日期"
+  tags:
+    t1: "应付账款明细报表"
+    t2: "应付账款明细报表导出"
+  get:
+    summary: "应付账款明细报表数据"
+  export:
+    xlsx:
+      summary: "导出应付账款明细报表为Excel文件"
+
+inventory_balance_report:
+  field:
+    good_name: "商品名称"
+    good_number: "商品编号"
+    good_spec: "规格型号"
+    good_unit: "单位"
+    room_warehouse: "所属仓库"
+    room_info_price: "成本价"
+    room_info_nums: "数量"
+    total_cost: "总成本"
+    summary_cost: "汇总成本"
+    summary_nums: "汇总数量"
+    summary_total_cost: "汇总总成本"
+    goods: "商品信息"
+    warehouse: "仓库"
+    time: "时间"
+  tags:
+    t1: "库存余额报表"
+    t2: "库存余额报表导出"
+  get:
+    summary: "获取库存余额报表数据"
+  export:
+    xlsx:
+      summary: "导出库存余额报表为Excel文件"

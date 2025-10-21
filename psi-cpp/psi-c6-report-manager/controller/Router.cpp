@@ -34,13 +34,17 @@
 #include "sales_ranking_table/SalesRankingReport.h"
 #include "sales_order_tracking_report/SalesOrderTrackingReportController.h"
 
-// Èç¹û¶¨ÒåÁË¹Ø±ÕSwaggerÎÄµµºê
+// å¦‚æœå®šä¹‰äº†å…³é—­Swaggeræ–‡æ¡£å®
+#include "ApiHelper.h"
+#include "account_payable_aging_report\AccountPayableAgingReportController.h"
+#include "inventory_balance_report\InventoryBalanceReportController.h"
+// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë¹Ø±ï¿½Swaggerï¿½Äµï¿½ï¿½ï¿½
 #ifdef CLOSE_SWAGGER_DOC
-// ¼ò»¯°ó¶¨¿ØÖÆÆ÷ºê¶¨Òå
+// ï¿½ò»¯°ó¶¨¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ê¶¨ï¿½ï¿½
 #define ROUTER_SIMPLE_BIND(__CLASS__) \
 router->addController(__CLASS__::createShared())
 #else
-// ¼ò»¯°ó¶¨¿ØÖÆÆ÷ºê¶¨Òå
+// ï¿½ò»¯°ó¶¨¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ê¶¨ï¿½ï¿½
 #define ROUTER_SIMPLE_BIND(__CLASS__) \
 BIND_CONTROLLER(docEndpoints, router, __CLASS__)
 #endif
@@ -55,24 +59,27 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 
 void Router::initRouter()
 {
-	//#TIP :ÏµÍ³À©Õ¹Â·ÓÉ¶¨Òå£¬Ğ´ÔÚÕâ¸öºóÃæ
+	//#TIP :ç³»ç»Ÿæ‰©å±•è·¯ç”±å®šä¹‰ï¼Œå†™åœ¨è¿™ä¸ªåé¢
 	 
-	//²É¹ºÃ÷Ï¸±í
+	//é‡‡è´­æ˜ç»†è¡¨
 	ROUTER_SIMPLE_BIND(ProcurementDetailReportController);
-	//¿Í»§¶ÔÕËµ¥
+	//å®¢æˆ·å¯¹è´¦å•
 	ROUTER_SIMPLE_BIND(Cus_StateController);
-	//ÏúÊÛ¶©µ¥¸ú×Ù±í
+	//é”€å”®è®¢å•è·Ÿè¸ªè¡¨
 	ROUTER_SIMPLE_BIND(SalesOrderTrackingReportController);
-	//ÏúÊÛÃ÷Ï¸±í
+	//é”€å”®æ˜ç»†è¡¨
 	ROUTER_SIMPLE_BIND(Sale_DetailController);
-	//ÏúÊÛÅÅĞĞ±í
+	//é”€å”®æ’è¡Œè¡¨
 	ROUTER_SIMPLE_BIND(SalesRankingReport);
-	//ÉÌÆ·ÏúÊÛ»ã×Ü±í
+	//å•†å“é”€å”®æ±‡æ€»è¡¨
 	ROUTER_SIMPLE_BIND(GoodsSummaryReport);
 	ROUTER_SIMPLE_BIND(ProcurementRankingReportController);
 	ROUTER_SIMPLE_BIND(ProcurementOrderTrackingController);
-	//ÏúÊÛ»ã×Ü±í
+	//é”€å”®æ±‡æ€»è¡¨
 	ROUTER_SIMPLE_BIND(SalesSummaryReportController);
 
 	ROUTER_SIMPLE_BIND(OtherIncomeExpenseDetailsReportController);
+	
+	ROUTER_SIMPLE_BIND(AccountPayableAgingReportController);
+	ROUTER_SIMPLE_BIND(InventoryBalanceReportController);
 }
