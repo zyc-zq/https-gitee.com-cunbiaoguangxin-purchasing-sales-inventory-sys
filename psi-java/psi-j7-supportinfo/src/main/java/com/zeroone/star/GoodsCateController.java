@@ -1,8 +1,18 @@
 package com.zeroone.star;
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryTreeNodeDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.goodscategory.GoodsCateApis;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryQuery;
+import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -17,4 +27,29 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/category")
 @Api(tags="商品类别")
 public class GoodsCateController implements GoodsCateApis {
+
+    @GetMapping("/query-tree")
+    @ApiOperation(value = "查询商品类型树")
+    @ApiImplicitParam(name = "treeRootId",value = "查询商品树的根节点ID",required = true,example = "0")
+    @Override
+    public JsonVO<CategoryTreeNodeDTO> queryNameTree(@RequestParam("id") Integer treeRootId) {
+        return null;
+    }
+
+    @GetMapping("/query-by-id")
+    @ApiOperation(value = "根据ID查询商品类型")
+    @ApiImplicitParam(name = "id",value = "查询单个商品id",required = true,example = "1")
+    @Override
+    public JsonVO<CategoryDTO> queryById(@RequestParam("id") String id) {
+        return  null;
+    }
+
+    //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品
+    @GetMapping("/query-all")
+    @ApiOperation(value = "条件查询商品类型(名称)")
+    @Override
+    public JsonVO<PageDTO<CategoryDTO>> queryAll(CategoryQuery condition) {
+        return null;
+    }
+
 }
