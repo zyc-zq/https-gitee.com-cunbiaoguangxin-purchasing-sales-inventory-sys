@@ -44,7 +44,7 @@ public class CategoryAddDTO {
     /**
      * 排序顺序
      */
-    @NotBlank(message = "排序值不能为空")
+    @NotNull(message = "排序值不能为空")
     @Pattern(regexp = "^\\d+$", message = "sort排序值必须为非负整数")
     @ApiModelProperty(value = "排序顺序，小号在上", example = "0",required= true)
     private Integer sort;
