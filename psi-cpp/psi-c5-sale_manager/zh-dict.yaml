@@ -1,3 +1,52 @@
 sample:
  field:
   docno: 单据编号
+sre:
+ filed:
+  listid: 退货单id
+  singleid: 单条商品信息id
+  source: 关联单据|SELL
+  frame: 所属组织
+  customer: 客户
+  time: 单据时间
+  total: 单据金额
+  number: 单据编号
+  actual: 实际金额
+  money: 实付金额
+  cost: 单据费用
+  account: 结算账户
+  people: 关联人员
+  logitics: 物流信息
+  file: 单据附件
+  data: 备注信息
+  more: 扩展信息
+  examine: 审核状态[0:未审核|1:已审核]
+  nucleus: 核销状态[0:未核销|1:部分核销|2:已核销]
+  cse: 费用状态[0:未结算|1:部分解释|2:已结算|3:无需结算]
+  invoice: 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开票]
+  check: 核对状态[0:未核对|1:已核对]
+  user: 制单人
+  type: 规格型号
+  tax: 税率
+  tat: 税额
+  tpt: 税价合计
+  handle: 出库数量
+get:
+ detail: 退货单详情
+post:
+ detail: 退货单详情
+
+goods:
+ filed:
+  id: 商品编号
+  name: 商品名称
+  attr: 辅助属性
+  unit: 单位
+  warehouse: 仓库
+  price: 单价
+  nums: 数量
+  discount: 折扣率
+  dsc: 折扣额
+  
+
+  

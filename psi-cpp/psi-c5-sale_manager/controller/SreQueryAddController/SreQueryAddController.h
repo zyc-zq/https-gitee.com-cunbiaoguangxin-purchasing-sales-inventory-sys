@@ -74,7 +74,7 @@ class SreQueryAddController : public oatpp::web::server::api::ApiController {
 	// 1.3
 	ENDPOINT_INFO(sreAddList) {
 		// 定义接口标题
-		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.post.list"));
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.post.detail"));
 		// 定义默认授权参数
 		API_DEF_ADD_AUTH();
 		// 定义响应参数格式
