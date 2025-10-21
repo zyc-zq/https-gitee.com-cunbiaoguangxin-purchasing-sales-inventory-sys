@@ -293,3 +293,53 @@ sales_summary_report:
     end_date: 结束日期
     related: 关联人员
     according: 按什么关键字查询（商品、客户、用户、人员）
+  tags:
+    t1: 销售订单跟踪表查询接口
+    t2: 销售订单跟踪表导出接口
+  get:
+    summary: 分页查询销售订单跟踪报表数据
+  export:
+    summary: 导出销售订单跟踪报表数据
+  sor:
+    frame: 所属组织
+    customer: 客户
+    time: 单据时间
+    number: 单据编号
+    state: 入库状态
+    arrival: 到货日期
+    arrival_start: 到货开始日期
+    arrival_end: 到货结束日期
+    data: 订单整体备注
+    sort_type: 排序方式
+  sorinfo:
+    goods: 商品名称
+    attr: 辅助属性
+    warehouse: 仓库
+    unit: 单位
+    price: 单价
+    nums: 数量
+    total: 金额
+    unstocked_quantity: 未入库数量
+    unstocked_amount: 未入库金额
+    data: 商品明细备注
+other_income_expense_details_report:
+  tags:
+    t1: 其他收入支出明细表查询接口
+    t2: 其他收入支出明细表导出接口
+  get:
+    summary: 分页查询其他收入支出明细报表数据
+  export:
+    summary: 导出其他收入支出明细报表数据
+  ioce:
+    type: 单据类型
+    frame: 所属组织
+    contact_unit: 往来单位
+    time: 单据时间
+    number: 单据编号
+    ice_total: 收入
+    oce_total: 支出
+    account: 结算账户
+    data: 备注信息
+  ioceinfo:
+    iet: 收支类别
+    data: 备注信息

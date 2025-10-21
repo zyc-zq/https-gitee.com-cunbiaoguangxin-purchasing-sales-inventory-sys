@@ -41,52 +41,52 @@ class SalesOrderTrackingReportDTO : public oatpp::DTO
 	//5商品名称
 	DTO_FIELD(String, goods);
 	DTO_FIELD_INFO(goods) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorifo.goods");
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.goods");
 	}
 	//6辅助属性
 	DTO_FIELD(String, attr);
 	DTO_FIELD_INFO(attr) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorifo.attr");
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.attr");
 	}
-	//7仓库
-	DTO_FIELD(String, warehouse);
+	//7仓库信息 有所有仓库的名称供选择
+	DTO_FIELD(Int32, warehouse);
 	DTO_FIELD_INFO(warehouse) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorifo.warehouse");
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.warehouse");
 	}
 	//8单位
 	DTO_FIELD(String, unit);
 	DTO_FIELD_INFO(unit) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorifo.unit");
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.unit");
 	}
 	//9单价
-	DTO_FIELD(Int32, price);
+	DTO_FIELD(Int64, price);
 	DTO_FIELD_INFO(price) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorifo.price");
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.price");
 	}
 	//10数量
-	DTO_FIELD(Int32, nums);
+	DTO_FIELD(Int64, nums);
 	DTO_FIELD_INFO(nums) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorifo.nums");
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.nums");
 	}
-	//11金额Int32够吗？
-	DTO_FIELD(Int32, total);
+	//11金额Int32够吗改为Int64？
+	DTO_FIELD(Int64, total);
 	DTO_FIELD_INFO(total) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorifo.total");
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.total");
 	}
-	//12入库状态
+	//12入库状态 0未入库 1部分入库 2已入库
 	DTO_FIELD(Int32, state);
 	DTO_FIELD_INFO(state) {
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.state");
 	}
 	//13未入库数量
-	DTO_FIELD(Int32, unstocked_quantity);
+	DTO_FIELD(Int64, unstocked_quantity);
 	DTO_FIELD_INFO(unstocked_quantity) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorifo.unstocked_quantity");
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.unstocked_quantity");
 	}
-	//14未入库金额Int32够吗？
-	DTO_FIELD(Int32, unstocked_amount);
+	//14未入库金额Int32够吗改为Int64？
+	DTO_FIELD(Int64, unstocked_amount);
 	DTO_FIELD_INFO(unstocked_amount) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorifo.unstocked_amount");
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.unstocked_amount");
 	}
 	//15到货日期
 	DTO_FIELD(String, arrival);
