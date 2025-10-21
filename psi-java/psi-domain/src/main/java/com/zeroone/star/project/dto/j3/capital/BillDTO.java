@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
 * @Author: 小王
-* @description: 核销单参数
+* @description: 核销单详情参数
 * @create: 2025-10-19
 * @Version: 1.0
 **/

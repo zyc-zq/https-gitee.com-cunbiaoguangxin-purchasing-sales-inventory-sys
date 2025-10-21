@@ -25,7 +25,7 @@ import java.util.List;
 public class VerificationSheetController implements VerificationSheetApis {
 
     @GetMapping("/export-billInfo")
-    @ApiOperation("批量导出核销单简单报表")
+    @ApiOperation("导出简单报表")
     @Override
     public ResponseEntity<byte[]> exportBillInfo(List<BillInfoDTO> billInfoDTOList) {
         return null;
@@ -33,7 +33,7 @@ public class VerificationSheetController implements VerificationSheetApis {
 
 
     @GetMapping("/export-bill")
-    @ApiOperation("批量导出核销单详细报表")
+    @ApiOperation("导出详细报表")
     @Override
     public ResponseEntity<byte[]> exportBill(List<BillDTO> billDTOList) {
         return null;

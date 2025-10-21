@@ -27,7 +27,7 @@ public interface VerificationSheetApis {
     /**
      * 导出核销单详细报表
      * @param billDTOList
-     * @return 下载链接url
+     * @return
      */
     ResponseEntity<byte[]> exportBill(List<BillDTO> billDTOList);
 }

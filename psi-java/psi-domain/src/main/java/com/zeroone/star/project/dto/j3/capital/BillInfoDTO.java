@@ -7,7 +7,7 @@ import lombok.Data;
 
 /**
  * @Author: 小王
- * @description: 核销单详情参数列表
+ * @description: 核销单参数列表
  * @create: 2025-10-19
  * @Version: 1.0
  **/
