@@ -12,7 +12,7 @@ import java.util.List;
 
 @Data
 @ApiModel("核销单添加DTO")
-public class VeritificationSheetAddDTO {
+public class VerificationSheetAddDTO {
     /**
      * 所属组织
      */
@@ -102,5 +102,5 @@ public class VeritificationSheetAddDTO {
      * 核销单详情
      */
     @ApiModelProperty(value = "核销单详情")
-    private List<VeritificationSheetAddDetailDTO> detail;
+    private List<VerificationSheetAddDetailDTO> detail;
 }

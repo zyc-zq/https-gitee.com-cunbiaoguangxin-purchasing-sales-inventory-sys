@@ -9,7 +9,7 @@ import java.util.Map;
 
 @Data
 @ApiModel("添加核销单详情DTO")
-public class VeritificationSheetAddDetailDTO {
+public class VerificationSheetAddDetailDTO {
     /**
      * 关联单据
      */

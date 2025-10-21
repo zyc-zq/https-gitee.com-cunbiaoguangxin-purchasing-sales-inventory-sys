@@ -1,12 +1,13 @@
 package com.zeroone.star.capital.controller;
 
 import com.zeroone.star.capital.service.impl.VerificationSheetServiceImpl;
-import com.zeroone.star.project.dto.j3.capital.VeritificationSheetAddDTO;
-import com.zeroone.star.project.dto.j3.capital.VeritificationSheetDTO;
+import com.zeroone.star.project.dto.j3.capital.VerificationSheetAddDTO;
+import com.zeroone.star.project.dto.j3.capital.VerificationSheetDTO;
+import com.zeroone.star.project.dto.j3.capital.VerificationSheetModifyDTO;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.j3.capital.VeritificationSheetAddVO;
-import com.zeroone.star.project.vo.j3.capital.VeritificationSheetModifyVO;
+import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
+import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -34,36 +35,35 @@ public class VerificationSheetController implements VerificationSheetApis {
     /**
      * 获取指定核销单详情
      * @param id 核销单id
-     * @return JsonVO<VeritificationSheetDTO>
+     * @return JsonVO<VerificationSheetDTO>
      */
     @PostMapping("/bill/get")
     @ApiOperation(value = "获取核销单详情")
     @Override
-    public JsonVO<VeritificationSheetDTO> getVerificationSheetDetail(String id) {
+    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(String id) {
         return null;
     }
 
     /**
      * 新增核销单
      * @param verificationSheetAddDTO 添加核销单数据
-     * @return JsonVO<VeritificationSheetAddVO>
+     * @return JsonVO<VerificationSheetAddVO>
      */
     @PostMapping("/bill/save")
     @ApiOperation(value = "新增核销单")
     @Override
-    public JsonVO<VeritificationSheetAddVO> addVerificationSheet(@RequestBody VeritificationSheetAddDTO verificationSheetAddDTO) {
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@RequestBody VerificationSheetAddDTO verificationSheetAddDTO) {
         return null;
     }
-
     /**
      * 修改核销单
-     * @param verificationSheetAddDTO 修改核销单数据
-     * @return JsonVO<VeritificationSheetModifyVO>
+     * @param verificationSheetModifyDTO 修改核销单数据
+     * @return JsonVO<VerificationSheetModifyVO>
      */
     @PostMapping("/bill/update")
     @ApiOperation(value = "修改核销单")
     @Override
-    public JsonVO<VeritificationSheetModifyVO> updateVerificationSheet(@RequestBody VeritificationSheetAddDTO verificationSheetAddDTO) {
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
         return null;
     }
 }

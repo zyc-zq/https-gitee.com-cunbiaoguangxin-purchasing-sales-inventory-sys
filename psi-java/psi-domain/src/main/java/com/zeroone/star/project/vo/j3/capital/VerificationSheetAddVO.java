@@ -9,7 +9,7 @@ import lombok.Data;
  * @Version: 1.0
  */
 @Data
-public class VeritificationSheetAddVO {
+public class VerificationSheetAddVO {
     /**
      * 提示信息
      */
