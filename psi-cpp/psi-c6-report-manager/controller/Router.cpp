@@ -86,7 +86,7 @@ void Router::initRouter()
 	
 	ROUTER_SIMPLE_BIND(AccountPayableAgingReportController);
 	ROUTER_SIMPLE_BIND(InventoryBalanceReportController);
-}
+
 	ROUTER_SIMPLE_BIND(PurchasePaymentsReportController);
 	ROUTER_SIMPLE_BIND(ProductInventoryTransactionsReportController);
 	
