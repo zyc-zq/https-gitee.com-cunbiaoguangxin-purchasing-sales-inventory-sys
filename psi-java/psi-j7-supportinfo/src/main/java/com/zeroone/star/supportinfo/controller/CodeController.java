@@ -58,8 +58,6 @@ public class CodeController implements CodeApis {
     @ApiOperation(value = "获取指定条码图片")
     @Override
     public JsonVO<String> getCodeImage(CodeImgQuery query) {
-        // 示例：返回真实的base64编码图片数据格式
-        // 这里提供的是一个简化的base64字符串示例，实际项目中应生成真实图片
         String base64ImageExample = "mock-base64-image-data-for-code-" + query.getId();
         return JsonVO.success(base64ImageExample);
     }
