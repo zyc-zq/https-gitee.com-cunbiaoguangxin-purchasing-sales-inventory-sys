@@ -16,7 +16,7 @@
 //需求：需要定义两个GET，一个POST。
 class SreQueryAddController : public oatpp::web::server::api::ApiController {
 	API_ACCESS_DECLARE(SreQueryAddController);
-	//1.定义查询接口描述
+	//1.定义接口描述
 	// 1.1获取退货单列表
 	ENDPOINT_INFO(querySreList) {
 		//定义接口标题
@@ -71,7 +71,8 @@ class SreQueryAddController : public oatpp::web::server::api::ApiController {
 		// 定义查询参数-退货单id-listid
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("sre.field.listid"), "N", true);
 	}
-	// 1.3
+
+	// 1.3新增退货单
 	ENDPOINT_INFO(sreAddList) {
 		// 定义接口标题
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.post.detail"));
@@ -83,9 +84,9 @@ class SreQueryAddController : public oatpp::web::server::api::ApiController {
 		API_DEF_ADD_TAG(API_TAG);
 	}
 
-public:// 定义接口
+public:// 2.定义查询接口
 
-	// 1.1获取退货单列表--定义查询接口
+	// 2.1查询退货单列表
 	ENDPOINT(API_M_GET, "/sre/list", querySreList, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 将查询参数解析为SreListQuery
 		API_HANDLER_QUERY_PARAM(sreListQuery, SreListQuery, queryParams);
@@ -93,7 +94,7 @@ public:// 定义接口
 		API_HANDLER_RESP_VO(execSreQueryList(sreListQuery));
 	}
 
-	// 1.2获取退货单详情--定义查询接口
+	// 2.2查询退货单详情
 	ENDPOINT(API_M_GET, "/sre/detail", querySreDetail, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 将查询参数解析为SreDetailQuery
 		API_HANDLER_QUERY_PARAM(sreDetailQuery, SreDetailQuery, queryParams);
@@ -101,21 +102,21 @@ public:// 定义接口
 		API_HANDLER_RESP_VO(execSreQueryDetail(sreDetailQuery));
 	}
 
-	// 1.3新增退货单
+	// 2.3新增退货单
 	ENDPOINT(API_M_POST, "/sre/add", sreAddList, BODY_DTO(SreAddDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		// 调用执行函数
 		API_HANDLER_RESP_VO(execSreAddList(dto));
 	}
 
-private://定义接口执行函数
+private://3.定义接口执行函数
 
-	//退货单分页查询数据
+	//3.1退货单分页查询数据
 	SreListJsonVO::Wrapper execSreQueryList(const SreListQuery::Wrapper& query);
 
-	//退货单详情查询数据
+	//3.2退货单详情查询数据
 	SreDetailJsonVO::Wrapper execSreQueryDetail(const SreDetailQuery::Wrapper& query);
 
-	//退货单
+	//3.3新增退货单
 	SreAddJsonVO::Wrapper execSreAddList(const SreAddDTO::Wrapper& dto);
 };
 
