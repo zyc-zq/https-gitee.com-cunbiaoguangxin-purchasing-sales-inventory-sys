@@ -1,4 +1,4 @@
-package com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.sysargs;
+package com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -13,7 +13,7 @@ import lombok.Data;
 
 @Data
 @ApiModel("辅助属性详情对象")
-public class SupportAttriDetailDTO extends SupportAttriAddDTO{
+public class UpdateAttriDTO extends SupportAttriAddDTO {
 
     @ApiModelProperty(name="id",example="1")
     private  String id;

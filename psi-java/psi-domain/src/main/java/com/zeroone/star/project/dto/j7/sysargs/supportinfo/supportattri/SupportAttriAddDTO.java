@@ -1,22 +1,19 @@
-package com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.sysargs;
+package com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * 来自ailudick的说明
+ * 添加辅助属性数据对象
  *
  * @author ailudick
  * @data 2025/10/21
  */
-
-
 @Data
-@ApiModel("辅助属性参数")
-public class SupportAttriDTO {
-    @ApiModelProperty(name="id",example="1")
-    private  String id;
+@ApiModel("添加辅助属性参数")
+public class SupportAttriAddDTO {
+
     @ApiModelProperty(name="属性",example="颜色")
     private  String name;
     @ApiModelProperty(name="属性排序",example="1")

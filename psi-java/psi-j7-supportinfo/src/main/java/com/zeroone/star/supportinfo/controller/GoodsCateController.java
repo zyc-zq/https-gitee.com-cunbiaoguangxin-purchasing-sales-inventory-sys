@@ -1,0 +1,72 @@
+package com.zeroone.star.supportinfo.controller;
+
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryAddDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryTreeNodeDTO;
+import com.zeroone.star.project.j7.sysargs.supportinfo.goodscategory.GoodsCateApis;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryQuery;
+import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * 类名：GoodCateController
+ * 包名：com.zeroone.star
+ * 描述：
+ * 作者：hh
+ * 创建日期：2025/10/18
+ * 版本号：V1.0
+ */
+@RestController
+@RequestMapping("/category")
+@Api(tags="商品类别")
+public class GoodsCateController implements GoodsCateApis {
+
+    @GetMapping("/query-tree")
+    @ApiOperation(value = "查询商品类型树")
+    @ApiImplicitParam(name = "treeRootId",value = "查询商品树的根节点ID",required = true,example = "0")
+    @Override
+    public JsonVO<CategoryTreeNodeDTO> queryNameTree(@RequestParam("id") Integer treeRootId) {
+        return null;
+    }
+
+    @GetMapping("/query-by-id")
+    @ApiOperation(value = "获取商品类别详情")
+    @ApiImplicitParam(name = "id",value = "查询单个商品id",required = true,example = "1")
+    @Override
+    public JsonVO<CategoryDTO> queryById(@RequestParam("id") String id) {
+        return  null;
+    }
+
+    //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品
+    @GetMapping("/query-all")
+    @ApiOperation(value = "获取商品类别列表")
+    @Override
+    public JsonVO<PageDTO<CategoryDTO>> queryAll(CategoryQuery condition) {
+        return null;
+    }
+
+    @PostMapping
+    @ApiOperation("新增商品类别")
+    @Override
+    public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
+        return null;
+    }
+    @PutMapping
+    @ApiOperation("更新商品类别")
+    @Override
+    public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO CategoryDTO) {
+
+        return null;
+    }
+    @DeleteMapping
+    @ApiOperation("删除商品类别")
+    @Override
+    public JsonVO<String> deleteCategory(@RequestParam("id") String id) {
+        return null;
+    }
+}
