@@ -1,0 +1,20 @@
+cus:
+ tag: 客户管理
+ modify:
+  summary: 修改指定客户
+ delete:
+  summary: 删除指定客户
+ field:
+  id: ID
+  name: 客户名称
+  py: 拼音信息
+  number: 客户编号
+  frame: 所属组织
+  user: 所属用户
+  category: 客户类别
+  grade: 客户等级
+  bank: 开户银行
+  account: 银行账号
+  contacts: 联系资料
+  balance: 应收款余额
+  more: 扩展信息
