@@ -1,23 +1,24 @@
 #pragma once
+#pragma once
 
 //销售退货单
 
 #ifndef _SREDTO_H_
 #define _SREDTO_H_
 
-#include "../GlobalInclude.h"
+#include "../../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 // 获取销售退货单列表（条件+分页）
-class SreListDTO : public oatpp::DTO{
+class SreListDTO : public oatpp::DTO {
 
 	DTO_INIT(SreListDTO, DTO);
 
 	//退货单id
 	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.listid"), true);
 	//关联单据|SELL
-	API_DTO_FIELD_DEFAULT(String,source,ZH_WORDS_GETTER("sre.field.source"));
+	API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sre.field.source"));
 	//所属组织
 	API_DTO_FIELD_REQUIRE(String, frame, ZH_WORDS_GETTER("sre.field.frame"), true);
 	//客户
@@ -39,7 +40,7 @@ class SreListDTO : public oatpp::DTO{
 	//关联人员
 	API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sre.field.people"));
 	//物流信息
-	API_DTO_FIELD_REQUIRE(String, logistics, ZH_WORDS_GETTER("sre.field.logitics"),false);
+	API_DTO_FIELD_REQUIRE(String, logistics, ZH_WORDS_GETTER("sre.field.logitics"), false);
 	//单据附件
 	API_DTO_FIELD_REQUIRE(String, file, ZH_WORDS_GETTER("sre.field.file"), false);
 	//备注信息
@@ -132,12 +133,12 @@ class SreSingleInfoDTO : public oatpp::DTO {
 };
 
 // 获取指定销售退货单详情
-class SreDetailDTO : public SreListDTO{
+class SreDetailDTO : public SreListDTO {
 
 	DTO_INIT(SreDetailDTO, SreListDTO);
 
 	//退货单商品信息
-	API_DTO_FIELD_REQUIRE(List<Object<SreSingleInfoDTO> >, sreinfos, ZH_WORDS_GETTER("sre.field.sreinfos"),true);
+	API_DTO_FIELD_REQUIRE(List<Object<SreSingleInfoDTO> >, sreinfos, ZH_WORDS_GETTER("sre.field.sreinfos"), true);
 };
 
 // 新增销售退货单

@@ -6,16 +6,16 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/query/SreQuery.h"
-#include "domain/vo/SreVO.h"
-#include "domain/dto/SreDTO.h"
+#include "domain/query/SreQueryAddQuery/SreQueryAddQuery.h"
+#include "domain/vo/SreQueryAddVO/SreQueryAddVO.h"
+#include "domain/dto/SreQueryAddDTO/SreQueryAddDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 #define API_TAG ZH_WORDS_GETTER("cus.tag")
 //需求：需要定义两个GET，一个POST。
-class SreController : public oatpp::web::server::api::ApiController {
-	API_ACCESS_DECLARE(SreController);
+class SreQueryAddController : public oatpp::web::server::api::ApiController {
+	API_ACCESS_DECLARE(SreQueryAddController);
 	//1.定义查询接口描述
 	// 1.1获取退货单列表
 	ENDPOINT_INFO(querySreList) {
@@ -45,15 +45,15 @@ class SreController : public oatpp::web::server::api::ApiController {
 		//制单人
 		API_DEF_ADD_QUERY_PARAMS(String, "user", ZH_WORDS_GETTER("sre.field.user"), "", false);
 		//审核状态[0:未审核|1:已审核]
-		API_DEF_ADD_QUERY_PARAMS(Int8, "examine", ZH_WORDS_GETTER("sre.field.examine"),, false);
+		API_DEF_ADD_QUERY_PARAMS(Int8, "examine", ZH_WORDS_GETTER("sre.field.examine"), , false);
 		//核销状态[0:未核销|1:部分核销|2:已核销]
-		API_DEF_ADD_QUERY_PARAMS(Int8, "nucleus", ZH_WORDS_GETTER("sre.field.nucleus"),, false);
+		API_DEF_ADD_QUERY_PARAMS(Int8, "nucleus", ZH_WORDS_GETTER("sre.field.nucleus"), , false);
 		//费用状态[0:未结算|1:部分解释|2:已结算|3:无需结算]
-		API_DEF_ADD_QUERY_PARAMS(Int8, "cse", ZH_WORDS_GETTER("sre.field.cse"),, false);
+		API_DEF_ADD_QUERY_PARAMS(Int8, "cse", ZH_WORDS_GETTER("sre.field.cse"), , false);
 		//发票状态[0:未开票|1:部分开票|2:已开票|3:无需开票]
-		API_DEF_ADD_QUERY_PARAMS(Int8, "invoice", ZH_WORDS_GETTER("sre.field.invoice"),, false);
+		API_DEF_ADD_QUERY_PARAMS(Int8, "invoice", ZH_WORDS_GETTER("sre.field.invoice"), , false);
 		//核对状态[0:未核对|1:已核对]
-		API_DEF_ADD_QUERY_PARAMS(Int8, "check", ZH_WORDS_GETTER("sre.field.check"),, false);
+		API_DEF_ADD_QUERY_PARAMS(Int8, "check", ZH_WORDS_GETTER("sre.field.check"), , false);
 		//备注信息
 		API_DEF_ADD_QUERY_PARAMS(String, "data", ZH_WORDS_GETTER("sre.field.data"), "", false);
 	}
@@ -69,7 +69,7 @@ class SreController : public oatpp::web::server::api::ApiController {
 		// 定义标签
 		API_DEF_ADD_TAG(API_TAG);
 		// 定义查询参数-退货单id-listid
-		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("sre.filed.listid"),"N", true);
+		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("sre.filed.listid"), "N", true);
 	}
 	// 1.3
 	ENDPOINT_INFO(sreAddList) {
@@ -78,7 +78,7 @@ class SreController : public oatpp::web::server::api::ApiController {
 		// 定义默认授权参数
 		API_DEF_ADD_AUTH();
 		// 定义响应参数格式
-		API_DEF_ADD_RSP_JSON_WRAPPER(SreDetailJsonVO);
+		API_DEF_ADD_RSP_JSON_WRAPPER(SreAddJsonVO);
 		// 定义标签
 		API_DEF_ADD_TAG(API_TAG);
 	}
@@ -110,22 +110,13 @@ public:// 定义接口
 private://定义接口执行函数
 
 	//退货单分页查询数据
-	SreListJsonVO::Wrapper execSreQueryList(const SreListQuery::Wrapper& query) {
-		SreListJsonVO::Wrapper a;
-		return a;
-	}
-	
+	SreListJsonVO::Wrapper execSreQueryList(const SreListQuery::Wrapper& query);
+
 	//退货单详情查询数据
-	SreDetailJsonVO::Wrapper execSreQueryDetail(const SreDetailQuery::Wrapper& query) {
-		SreDetailJsonVO::Wrapper b;
-		return b;
-	}
+	SreDetailJsonVO::Wrapper execSreQueryDetail(const SreDetailQuery::Wrapper& query);
 
 	//退货单
-	StringJsonVO::Wrapper execSreAddList(const SreAddDTO::Wrapper& dto) {
-		StringJsonVO::Wrapper c;
-		return c;
-	}
+	SreAddJsonVO::Wrapper execSreAddList(const SreAddDTO::Wrapper& dto);
 };
 
 #include OATPP_CODEGEN_END(ApiController)

@@ -4,7 +4,7 @@
 #ifndef _SREQUERY_H_
 #define _SREQUERY_H_
 
-#include "../GlobalInclude.h"
+#include "../../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
@@ -15,13 +15,13 @@ class SreListQuery : public PageQuery {
 	DTO_INIT(SreListQuery, PageQuery);
 
 	//商品名称
-	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("goods.field.name"),false);
+	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("goods.field.name"), false);
 	//单据编号
 	API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("sre.field.number"), false);
 	//客户
 	API_DTO_FIELD_REQUIRE(String, customer, ZH_WORDS_GETTER("sre.field.customer"), false);
 	//关联人员
-	API_DTO_FIELD_REQUIRE(String, people, ZH_WORDS_GETTER("sre.field.people"),false);
+	API_DTO_FIELD_REQUIRE(String, people, ZH_WORDS_GETTER("sre.field.people"), false);
 	//搜索开始时间
 	API_DTO_FIELD_REQUIRE(String, begintime, ZH_WORDS_GETTER("sre.field.begintime"), false);
 	//搜索结束时间
@@ -39,11 +39,11 @@ class SreListQuery : public PageQuery {
 	//核对状态[0:未核对|1:已核对]
 	API_DTO_FIELD_REQUIRE(Int8, check, ZH_WORDS_GETTER("sre.field.check"), false);
 	//备注信息
-	API_DTO_FIELD_REQUIRE(String, data, ZH_WORDS_GETTER("sre.field.data"),false);
+	API_DTO_FIELD_REQUIRE(String, data, ZH_WORDS_GETTER("sre.field.data"), false);
 };
 
- // 获取退货单详情
-class SreDetailQuery : public oatpp::DTO{
+// 获取退货单详情
+class SreDetailQuery : public oatpp::DTO {
 
 	DTO_INIT(SreDetailQuery, DTO);
 

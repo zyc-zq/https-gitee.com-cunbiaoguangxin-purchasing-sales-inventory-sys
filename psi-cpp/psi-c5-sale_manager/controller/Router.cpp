@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
-#include "SreController.h"
+#include "SreQueryAddController/SreQueryAddController.h"
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -42,5 +42,5 @@ void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
 	//	绑定退货单控制器
-	ROUTER_SIMPLE_BIND(SreController);
+	ROUTER_SIMPLE_BIND(SreQueryAddController);
 }
