@@ -56,7 +56,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
-
+	 
 	//采购明细表
 	ROUTER_SIMPLE_BIND(ProcurementDetailReportController);
 	//客户对账单
