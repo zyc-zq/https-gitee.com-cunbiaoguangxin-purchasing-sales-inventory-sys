@@ -22,6 +22,6 @@ public interface AttachApis {
 
     JsonVO<PageDTO<AttachmentDTO>> listByPage(AttachmentQuery query);
 
-    void saveAttachment(MultipartFile file, FastDfsFileInfo info, String fileServerUrl);
+    JsonVO<String> uploadAttachment(MultipartFile file);
 
 }

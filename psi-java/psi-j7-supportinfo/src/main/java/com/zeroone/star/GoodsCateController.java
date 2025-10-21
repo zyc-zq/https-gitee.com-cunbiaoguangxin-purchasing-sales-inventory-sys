@@ -35,7 +35,7 @@ public class GoodsCateController implements GoodsCateApis {
     }
 
     @GetMapping("/query-by-id")
-    @ApiOperation(value = "根据ID查询商品类型")
+    @ApiOperation(value = "获取商品类别详情")
     @ApiImplicitParam(name = "id",value = "查询单个商品id",required = true,example = "1")
     @Override
     public JsonVO<CategoryDTO> queryById(@RequestParam("id") String id) {
@@ -44,7 +44,7 @@ public class GoodsCateController implements GoodsCateApis {
 
     //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品
     @GetMapping("/query-all")
-    @ApiOperation(value = "条件查询商品类型(名称)")
+    @ApiOperation(value = "获取商品类别列表")
     @Override
     public JsonVO<PageDTO<CategoryDTO>> queryAll(CategoryQuery condition) {
         return null;
@@ -54,7 +54,6 @@ public class GoodsCateController implements GoodsCateApis {
     @ApiOperation("新增商品类别")
     @Override
     public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
-
         return null;
     }
     @PutMapping
@@ -68,7 +67,6 @@ public class GoodsCateController implements GoodsCateApis {
     @ApiOperation("删除商品类别")
     @Override
     public JsonVO<String> deleteCategory(@RequestParam("id") String id) {
-
         return null;
     }
 }

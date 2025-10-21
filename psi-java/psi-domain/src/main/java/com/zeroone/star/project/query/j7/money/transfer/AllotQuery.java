@@ -17,7 +17,6 @@ import lombok.Data;
 @Data
 @ApiModel("转账单查询列表参数")
 public class AllotQuery extends PageQuery {
-
     @ApiModelProperty(value = "单据编号",example = "0001")
     private String number;
     @ApiModelProperty(value = "资金账户",example = "10")

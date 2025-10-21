@@ -8,7 +8,7 @@ import lombok.Data;
 @ApiModel("收支类别列表数据对象")
 public class InandexListDTO extends InandexDetailDTO {
     @ApiModelProperty(value = "类别id", example = "1")
-    private String id;
+    private Integer id;
     @ApiModelProperty(value = "类别名称", example = "销售收入")
     private String name;
     @ApiModelProperty(value = "收支类型", example = "0")

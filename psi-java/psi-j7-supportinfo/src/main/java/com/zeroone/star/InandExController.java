@@ -33,7 +33,7 @@ import java.util.List;
 public class InandExController implements InandExApis {
 
     @GetMapping("/query-by-type")
-    @ApiOperation(value = "查询收支类别名称")
+    @ApiOperation(value = "获取收支类别名称列表")
     @Override
     public JsonVO<List<String>> listInandexName(
             @Pattern(regexp = "0|1", message = "状态只能是收入或支出")
@@ -43,7 +43,7 @@ public class InandExController implements InandExApis {
     }
 
     @GetMapping("/query-list")
-    @ApiOperation(value = "查询收支类别列表")
+    @ApiOperation(value = "获取收支类别列表")
     @ApiImplicitParam(name = "id", value = "编号", required = true, example = "b9d12ede0de378b0c0d9da3a8bdd22e8")
     @Override
     public JsonVO<PageDTO<InandexListDTO>> listInandex(InandexQuery query) {
@@ -51,7 +51,7 @@ public class InandExController implements InandExApis {
     }
 
     @GetMapping("/query-detail")
-    @ApiOperation(value = "查询类别详情")
+    @ApiOperation(value = "获取收支类别详情")
     @Override
     public JsonVO<InandexDetailDTO> getInandexDetail(String id) {
         return null;

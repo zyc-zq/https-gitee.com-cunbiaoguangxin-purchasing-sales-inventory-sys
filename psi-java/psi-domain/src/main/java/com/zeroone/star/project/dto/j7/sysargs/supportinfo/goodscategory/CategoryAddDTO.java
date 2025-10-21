@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.PositiveOrZero;
 
@@ -28,8 +29,8 @@ public class CategoryAddDTO {
     /**
      * 父类别id
      */
-    @NotBlank(message = "父类别id不能为空")
-    @Pattern(regexp = "^\\d+$", message = "父类别id必须为非负整数")
+    @NotNull(message = "父类别id不能为空")
+    @PositiveOrZero(message = "父类别id必须为非负整数")
     @ApiModelProperty(value = "父类别id", example = "0为默认类别", required = true)
     private String pid;
 
@@ -37,7 +38,6 @@ public class CategoryAddDTO {
      * 类别名称
      */
     @NotBlank(message = "名称不能为空")
-
     @ApiModelProperty(value = "类别名称", example = "生活用品", required = true)
     private String name;
 
@@ -45,9 +45,9 @@ public class CategoryAddDTO {
      * 排序顺序
      */
     @NotBlank(message = "排序值不能为空")
-    @Pattern(regexp = "^\\d+$", message = "sort排序值必须为非负整数")
+    @PositiveOrZero(message = "sort排序值必须为非负整数")
     @ApiModelProperty(value = "排序顺序，小号在上", example = "0",required= true)
-    private String sort;
+    private Integer sort;
 
     /**
      * 备注信息

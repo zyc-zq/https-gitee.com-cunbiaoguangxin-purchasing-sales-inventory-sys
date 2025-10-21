@@ -25,34 +25,39 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ImportAllotDTO {
-    @ApiModelProperty("单据日期")
+    @ApiModelProperty(value = "单据日期", example = "2025-10-21")
     @ExcelProperty(value = "单据日期", index = 0)
     private DateTime time;
-    @ApiModelProperty("单据编号")
+
+    @ApiModelProperty(value = "单据编号", example = "DJ2025xxx")
     @ExcelProperty(value = "单据编号", index = 1)
     private String number;
-    @ApiModelProperty("单据金额")
+
+    @ApiModelProperty(value = "单据金额", example = "100.00")
     @ExcelProperty(value = "单据金额", index = 2)
     private BigDecimal total;
-    //    @ApiModelProperty(value="关联人员编号",required = false)
-//    private String peopleId;
-    @ApiModelProperty(value = "关联人员名称")
+
+    @ApiModelProperty(value = "关联人员名称", example = "赵六")
     @ExcelProperty(value = "关联人员", index = 3)
     private String peopleName;
-    @ApiModelProperty("备注信息")
+
+    @ApiModelProperty(value = "备注信息", example = "跨部门资金周转")
     @ExcelProperty(value = "备注信息", index = 4)
     private String data;
 
-    @ApiModelProperty(value = "转出账户名称")
+    @ApiModelProperty(value = "转出账户名称", example = "销售部主账户")
     @ExcelProperty(value = "转出账户名称", index = 5)
     private String outName;
-    @ApiModelProperty(value = "转入账户名称")
+
+    @ApiModelProperty(value = "转入账户名称", example = "财务部专用账户")
     @ExcelProperty(value = "转入账户名称", index = 6)
     private String inName;
-    @ApiModelProperty("结算号")
+
+    @ApiModelProperty(value = "结算号", example = "JS2xxx")
     @ExcelProperty(value = "结算号", index = 7)
     private String settle;
-    @ApiModelProperty("备注信息")
+
+    @ApiModelProperty(value = "备注信息", example = "信息")
     @ExcelProperty(value = "详细备注信息", index = 8)
     private String remark;
 }

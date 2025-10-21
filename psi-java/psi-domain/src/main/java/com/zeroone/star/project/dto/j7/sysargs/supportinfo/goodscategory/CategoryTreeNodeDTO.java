@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +18,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class CategoryTreeNodeDTO implements Serializable {
 
-    @NotBlank(message = "类型编号不能为空")
+    @NotNull(message = "类型编号不能为空")
     @ApiModelProperty(value = "商品类型id",example = "0")
     private Integer id;
 
@@ -27,14 +28,14 @@ public class CategoryTreeNodeDTO implements Serializable {
 
     private Integer sort;
 
-    @NotBlank(message = "所属类别不能为空")
+    @NotNull(message = "所属类别不能为空")
     @ApiModelProperty(value = "商品父类id",example = "0")
     private Integer pid;
 
     @NotBlank(message = "备注信息不能为空")
     private String data;
 
-    @NotBlank(message = "子元素")
+    @NotNull(message = "子元素")
     private List<CategoryTreeNodeDTO> tnChildren;
 
     public void addChild(CategoryTreeNodeDTO child) {

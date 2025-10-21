@@ -9,6 +9,8 @@ import javax.validation.constraints.NotBlank;
 @Data
 @ApiModel("收支类别详情数据对象")
 public class InandexDetailDTO {
+    @ApiModelProperty(value = "类别id", example = "1")
+    private Integer id;
     @ApiModelProperty(value = "类别名称", example = "销售收入")
     @NotBlank(message = "类别名称不能为空")
     private String name;
