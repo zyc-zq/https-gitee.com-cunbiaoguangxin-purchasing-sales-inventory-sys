@@ -293,13 +293,6 @@ sales_summary_report:
     end_date: 结束日期
     related: 关联人员
     according: 按什么关键字查询（商品、客户、用户、人员）
-  tags:
-    t1: 销售订单跟踪表查询接口
-    t2: 销售订单跟踪表导出接口
-  get:
-    summary: 分页查询销售订单跟踪报表数据
-  export:
-    summary: 导出销售订单跟踪报表数据
   sor:
     frame: 所属组织
     customer: 客户
