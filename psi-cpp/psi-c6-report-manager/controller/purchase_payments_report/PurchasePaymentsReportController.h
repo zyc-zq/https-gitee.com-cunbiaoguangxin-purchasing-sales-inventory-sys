@@ -12,29 +12,59 @@
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 #define API_TAG ZH_WORDS_GETTER("purchase_payments_report.tags.t1")
+#define API_TAG2 ZH_WORDS_GETTER("purchase_payments_report.tags.t2")
 
+/*
+商品收发明细表控制器
+*/
 class PurchasePaymentsReportController : public oatpp::web::server::api::ApiController
 {
 	// 定义控制器访问入口
 	API_ACCESS_DECLARE(PurchasePaymentsReportController);
 	//  定义接口
 public:
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("purchase_payments_report.summary"), getPurchasePaymentsReport, PurchasePaymentsReportQuery, PurchasePaymentsReportVO::Wrapper, API_TAG);
-	ENDPOINT(API_M_GET, "report/purchase_payments_report", getPurchasePaymentsReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
-		API_HANDLER_QUERY_PARAM(query, PurchasePaymentsReportQuery, queryParams);
-		API_HANDLER_RESP_VO(execPurchasePaymentsReportQuery(query));
-	};
+	// 获取报表接口描述
+	ENDPOINT_INFO(queryPurchasePaymentsReport) {
+		//定义接口标题
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("purchase_payments_report.get.summary"));
+		//定义默认授权参数
+		API_DEF_ADD_AUTH();
+		//定义响应参数格式
+		API_DEF_ADD_RSP_JSON_WRAPPER(PurchasePaymentsReportPageVO);
+		//定义标签
+		API_DEF_ADD_TAG(API_TAG);
+		//定义分页查询参数描述
+		API_DEF_ADD_PAGE_PARAMS();
+	}
+	// 获取查询接口处理
+	ENDPOINT(API_M_GET, "/purchase_payments_report", queryPurchasePaymentsReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+		// 解析查询参数为Query领域模型
+		API_HANDLER_QUERY_PARAM(pprQuery, PurchasePaymentsReportQuery, queryParams);
+		// 呼叫执行函数响应结果
+		API_HANDLER_RESP_VO(execQueryPPR(pprQuery));
+	}
 
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("purchase_payments_report.export.summary"), exportPurchasePaymentsReport, PurchasePaymentsReportQuery, Void, API_TAG);
-	ENDPOINT(API_M_GET, "report/purchase_payments_report/export", exportPurchasePaymentsReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
-		API_HANDLER_QUERY_PARAM(query, PurchasePaymentsReportQuery, queryParams);
-		execExportPurchasePaymentsReportQuery(query);
-		return nullptr;
-	};
+	// 导出接口描述
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
+		ZH_WORDS_GETTER("purchase_payments_report.export.summary"),
+		exportPurchasePaymentsReportXlsx, 
+		PurchasePaymentsReportQuery, 
+		Void, 
+		API_TAG2
+	);
+	// 导出接口处理
+	API_HANDLER_ENDPOINT_OPTION_AUTH(
+		API_M_GET,
+		"/purchase_payments_report/export.xlsx",
+		exportPurchasePaymentsReportXlsx, 
+		QUERIES(QueryParams, queryParams),
+		API_HANDLER_QUERY_PARAM(pprQuery, PurchasePaymentsReportQuery, queryParams);
+	return execQueryPPRX(pprQuery);
+		)
 
 private:
-	PurchasePaymentsReportVO::Wrapper execPurchasePaymentsReportQuery(const PurchasePaymentsReportQuery::Wrapper& query);
-	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execExportPurchasePaymentsReportQuery(const PurchasePaymentsReportQuery::Wrapper& query);
+	PurchasePaymentsReportPageVO::Wrapper execQueryPPR(const PurchasePaymentsReportQuery::Wrapper& query);
+	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execQueryPPRX(const PurchasePaymentsReportQuery::Wrapper& query);
 
 };
 

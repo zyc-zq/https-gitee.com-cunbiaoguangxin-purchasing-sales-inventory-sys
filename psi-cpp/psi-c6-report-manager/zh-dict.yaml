@@ -3,7 +3,8 @@ product_inventory_transactions_report:
   export:
     summary: 导出采购付款表
   tags:
-    t1: 获取采购付款表
+    t1: 采购付款表查询接口
+    t2: 采购付款表导出接口
   field:
     id: 编号
     bill_type: 单据类型
@@ -26,7 +27,8 @@ purchase_payments_report:
   export:
     summary: 导出商品收发明细表
   tags:
-    t1: 获取商品收发明细表
+    t1: 商品收发明细表查询接口
+    t2: 商品收发明细表导出接口
   field:
     id: 编号
     goods: 商品名称

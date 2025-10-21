@@ -15,7 +15,7 @@ class ProductInventoryTransactionsReportDTO : public oatpp::DTO
 	DTO_INIT(ProductInventoryTransactionsReportDTO, DTO);
 
 	//编号ID
-	DTO_FIELD(Int64, id);
+	DTO_FIELD(String, id);
 	DTO_FIELD_INFO(id) {
 		info->description = ZH_WORDS_GETTER("product_inventory_transactions_report.field.id");
 	}
@@ -45,27 +45,27 @@ class ProductInventoryTransactionsReportDTO : public oatpp::DTO
 		info->description = ZH_WORDS_GETTER("product_inventory_transactions_report.field.number");
 	}
 	//单据金额
-	DTO_FIELD(String, amount_documents);
+	DTO_FIELD(Float64, amount_documents);
 	DTO_FIELD_INFO(amount_documents) {
 		info->description = ZH_WORDS_GETTER("product_inventory_transactions_report.field.amount_documents");
 	}
 	//实际金额
-	DTO_FIELD(String, actual_amount);
+	DTO_FIELD(Float64, actual_amount);
 	DTO_FIELD_INFO(actual_amount) {
 		info->description = ZH_WORDS_GETTER("product_inventory_transactions_report.field.actual_amount");
 	}
 	//单据付款
-	DTO_FIELD(String, bill_document);
+	DTO_FIELD(Float64, bill_document);
 	DTO_FIELD_INFO(bill_document) {
 		info->description = ZH_WORDS_GETTER("product_inventory_transactions_report.field.bill_document");
 	}
 	//应付款余额
-	DTO_FIELD(String, amount_payable);
+	DTO_FIELD(Float64, amount_payable);
 	DTO_FIELD_INFO(amount_payable) {
 		info->description = ZH_WORDS_GETTER("product_inventory_transactions_report.field.amount_payable");
 	}
 	//付款率
-	DTO_FIELD(String, rate_payment);
+	DTO_FIELD(Float64, rate_payment);
 	DTO_FIELD_INFO(rate_payment) {
 		info->description = ZH_WORDS_GETTER("product_inventory_transactions_report.field.rate_payment");
 	}

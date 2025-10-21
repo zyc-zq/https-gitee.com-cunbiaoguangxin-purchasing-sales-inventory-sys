@@ -8,12 +8,20 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /*
-销售明细表jsonvo，用于响应给客户端的Json对象
+采购付款表jsonvo，用于响应给客户端的Json对象
 */
 class ProductInventoryTransactionsReportVO : public JsonVO<ProductInventoryTransactionsReportDTO::Wrapper>
 {
 	DTO_INIT(ProductInventoryTransactionsReportVO, JsonVO<ProductInventoryTransactionsReportDTO::Wrapper>);
 };
+/*
+商品收发明细表分页显示JsonVO，用于响应给客户端的Json对象
+*/
+class ProductInventoryTransactionsReportPageVO : public JsonVO<ProductInventoryTransactionsReportPageDTO::Wrapper>
+{
+	DTO_INIT(ProductInventoryTransactionsReportPageVO, JsonVO<ProductInventoryTransactionsReportPageDTO::Wrapper>);
+};
+
 
 #include OATPP_CODEGEN_END(DTO)
 

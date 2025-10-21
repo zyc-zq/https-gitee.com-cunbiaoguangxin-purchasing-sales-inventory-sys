@@ -15,7 +15,7 @@ class PurchasePaymentsReportDTO : public oatpp::DTO
 	DTO_INIT(PurchasePaymentsReportDTO, DTO);
 
 	//编号ID
-	DTO_FIELD(Int64, id);
+	DTO_FIELD(String, id);
 	DTO_FIELD_INFO(id) {
 		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.id");
 	}
@@ -65,17 +65,17 @@ class PurchasePaymentsReportDTO : public oatpp::DTO
 		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.unit");
 	}
 	//成本
-	DTO_FIELD(String, cost);
+	DTO_FIELD(Float64, cost);
 	DTO_FIELD_INFO(cost) {
 		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.cost");
 	}
 	//数量
-	DTO_FIELD(String, quantity);
+	DTO_FIELD(Int64, quantity);
 	DTO_FIELD_INFO(quantity) {
 		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.quantity");
 	}
 	//总成本
-	DTO_FIELD(String, tatal_cost);
+	DTO_FIELD(Float64, tatal_cost);
 	DTO_FIELD_INFO(tatal_cost) {
 		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.tatal_cost");
 	}

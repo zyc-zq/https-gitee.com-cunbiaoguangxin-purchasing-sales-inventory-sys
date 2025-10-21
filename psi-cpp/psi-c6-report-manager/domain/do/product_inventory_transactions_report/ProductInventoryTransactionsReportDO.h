@@ -1,16 +1,52 @@
-/*
 #pragma once
-#ifndef _PRODUCTINVENTORYTRANSACTIONSREPORTDO_H
-#define _PRODUCTINVENTORYTRANSACTIONSREPORTDO_H
+#ifndef _PRODUCT_INVENTORY_TRANSACTIONS_REPORT_DO_
+#define _PRODUCT_INVENTORY_TRANSACTIONS_REPORT_DO_
 #include "../DoInclude.h"
 
 /*
-* 销售明细表实体类
+* 采购付款表实体类
 */
 class ProductInventoryTransactionsReportDO : public BaseDO
 {
 	//编号
 	MYSQL_SYNTHESIZE(string, id, Id);
+
+public:
+	ProductInventoryTransactionsReportDO() : BaseDO("ProductInventoryTransactionsReportDO")
+	{
+		MYSQL_ADD_FIELD_PK("id", "s", id);
+	}
+};
+
+//给ProductInventoryTransactionsReportDO智能指针设定一个别名，方便使用
+typedef std::shared_ptr<ProductInventoryTransactionsReportDO> PtrPitrDO;
+
+/*
+采购付款表视图对象
+*/
+class ProductInventoryTransactionsReportViewDO : public ProductInventoryTransactionsReportDO
+{
+	//供应商
+	MYSQL_SYNTHESIZE(string, seller, Seller);
+	//单据编号
+	MYSQL_SYNTHESIZE(string, number, Number);
+	//起始日期
+	MYSQL_SYNTHESIZE(string, start_date, Start_date);
+	//结束日期
+	MYSQL_SYNTHESIZE(string, nd_date, End_date);
+	//核销状态
+	MYSQL_SYNTHESIZE(string, verification_status, Verification_status);
+	//单据类型
+	MYSQL_SYNTHESIZE(string, bill_type, Bill_type);
+};
+
+typedef std::shared_ptr<ProductInventoryTransactionsReportViewDO> PtrPitrViewDO;
+
+/*
+采购付款表info视图对象
+*/
+class ProductInventoryTransactionsReportInfoViewDO : public ProductInventoryTransactionsReportDO
+{
 	//单据类型
 	MYSQL_SYNTHESIZE(string, bill_type, BillType);
 	//所属组织
@@ -35,27 +71,8 @@ class ProductInventoryTransactionsReportDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, verification_status, Verification_status);
 	//备注信息
 	MYSQL_SYNTHESIZE(string, data, Data);
-public:
-	ProductInventoryTransactionsReportDO() : BaseDO("ProductInventoryTransactionsReportDO")
-	{
-		MYSQL_ADD_FIELD_PK("id", "s", id);
-		MYSQL_ADD_FIELD("bill_type", "s", bill_type);
-		MYSQL_ADD_FIELD("frame", "s", frame);
-		MYSQL_ADD_FIELD("seller", "s", seller);
-		MYSQL_ADD_FIELD("time", "s", time);
-		MYSQL_ADD_FIELD("number", "s", number);
-		MYSQL_ADD_FIELD("amount_documents", "d", amount_documents);
-		MYSQL_ADD_FIELD("actual_amount", "d", actual_amount);
-		MYSQL_ADD_FIELD("bill_document", "d", bill_document);
-		MYSQL_ADD_FIELD("amount_payable", "d", amount_payable);
-		MYSQL_ADD_FIELD("rate_payment", "d", rate_payment);
-		MYSQL_ADD_FIELD("verification_status", "s", verification_status);
-		MYSQL_ADD_FIELD("data", "s", data);
-	}
 };
 
-//给SalesDetailReportDO智能指针设定一个别名，方便使用
-typedef std::shared_ptr<ProductInventoryTransactionsReportDO> PtrSdrDO;
+typedef std::shared_ptr<ProductInventoryTransactionsReportInfoViewDO> PtrPprInfoViewDO;
 
-#endif // !_PRODUCTINVENTORYTRANSACTIONSREPORTDO_H
-*/
+#endif // !_PRODUCT_INVENTORY_TRANSACTIONS_REPORT_DO_

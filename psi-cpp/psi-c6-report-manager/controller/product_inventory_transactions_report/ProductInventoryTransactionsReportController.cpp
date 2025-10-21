@@ -1,13 +1,20 @@
-#include "stdafx.h"
 #include "ProductInventoryTransactionsReportController.h"
-#include "domain/vo/BaseJsonVO.h"
 
-ProductInventoryTransactionsReportVO::Wrapper ProductInventoryTransactionsReportController::execProductInventoryTransactionsReportQuery(const ProductInventoryTransactionsReportQuery::Wrapper& query)
+// 查询接口
+ProductInventoryTransactionsReportPageVO::Wrapper ProductInventoryTransactionsReportController::execQueryPITR(const ProductInventoryTransactionsReportQuery::Wrapper& query)
 {
-	return nullptr;
+	auto pageVo = ProductInventoryTransactionsReportPageVO::createShared();
+	return pageVo;
 }
-
-std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> ProductInventoryTransactionsReportController::execExportProductInventoryTransactionsReportQuery(const ProductInventoryTransactionsReportQuery::Wrapper& query)
+// 导出接口
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> ProductInventoryTransactionsReportController::execQueryPITRX(const ProductInventoryTransactionsReportQuery::Wrapper& query)
 {
-	return nullptr;
+	auto body = oatpp::String("");
+
+	auto resp = createResponse(oatpp::web::protocol::http::Status::CODE_200, body);
+
+	resp->putHeader("Content-Type", "application/octet-stream");
+	resp->putHeader("Content-Disposition", "attachment; filename=\"product_inventory_transactions_report.xlsx\"");
+
+	return resp;
 }

@@ -1,13 +1,19 @@
-#include "stdafx.h"
 #include "PurchasePaymentsReportController.h"
-#include "domain/vo/BaseJsonVO.h"
-
-PurchasePaymentsReportVO::Wrapper PurchasePaymentsReportController::execPurchasePaymentsReportQuery(const PurchasePaymentsReportQuery::Wrapper& query)
+// 查询接口
+PurchasePaymentsReportPageVO::Wrapper PurchasePaymentsReportController::execQueryPPR(const PurchasePaymentsReportQuery::Wrapper& query)
 {
-	return nullptr;
+	auto pageVo = PurchasePaymentsReportPageVO::createShared();
+	return pageVo;
 }
-
-std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> PurchasePaymentsReportController::execExportPurchasePaymentsReportQuery(const PurchasePaymentsReportQuery::Wrapper& query)
+// 导出接口
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> PurchasePaymentsReportController::execQueryPPRX(const PurchasePaymentsReportQuery::Wrapper& query)
 {
-	return nullptr;
+	auto body = oatpp::String("");
+
+	auto resp = createResponse(oatpp::web::protocol::http::Status::CODE_200, body);
+
+	resp->putHeader("Content-Type", "application/octet-stream");
+	resp->putHeader("Content-Disposition", "attachment; filename=\"purchase_payments_report.xlsx\"");
+
+	return resp;
 }
