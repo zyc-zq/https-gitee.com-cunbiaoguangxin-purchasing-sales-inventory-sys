@@ -79,8 +79,8 @@ std::string PotableDAO::queryConditionBuilder(const PotableQuery::Wrapper& query
 std::list<PotableDo> PotableDAO::selectWithPage(const PotableQuery::Wrapper& query)
 {
 	SqlParams params;
-	string sql = "WITH g AS(SELECT is_goods.name,is_buy_info.pid FROM is_goods JOIN is_buy_info ON is_goods.id=is_buy_info.goods)\
-	SELECT * FROM is_buy JOIN g ON g.pid=is_buy.id";
+	string sql = "WITH g AS(SELECT goods.name,buy_info.pid FROM goods JOIN buy_info ON goods.id=buy_info.goods)\
+	SELECT * FROM buy JOIN g ON g.pid=buy.id";
 	// 构建查询条件
 	sql += queryConditionBuilder(query, params);
 	// 构建分页条件
@@ -92,8 +92,8 @@ std::list<PotableDo> PotableDAO::selectWithPage(const PotableQuery::Wrapper& que
 
 uint64_t PotableDAO::count(const PotableQuery::Wrapper& query) {
 	SqlParams params;
-	string sql = "WITH g AS(SELECT is_goods.name,is_buy_info.pid FROM is_goods JOIN is_buy_info ON is_goods.id=is_buy_info.goods)\
-	SELECT * FROM is_buy JOIN g ON g.pid=is_buy.id";
+	string sql = "WITH g AS(SELECT goods.name,buy_info.pid FROM goods JOIN buy_info ON goods.id=buy_info.goods)\
+	SELECT * FROM buy JOIN g ON g.pid=buy.id";
 	// 构建查询条件
 	sql += queryConditionBuilder(query, params);
 	// 执行查询
