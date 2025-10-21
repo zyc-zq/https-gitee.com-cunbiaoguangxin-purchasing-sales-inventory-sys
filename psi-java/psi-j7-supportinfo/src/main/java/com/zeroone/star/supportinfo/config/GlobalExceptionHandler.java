@@ -1,4 +1,4 @@
-package com.zeroone.star.config;
+package com.zeroone.star.supportinfo.config;
 
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.ResultStatus;

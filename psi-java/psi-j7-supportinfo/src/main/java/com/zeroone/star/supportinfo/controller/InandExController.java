@@ -1,4 +1,4 @@
-package com.zeroone.star;
+package com.zeroone.star.supportinfo.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.InandexDetailDTO;

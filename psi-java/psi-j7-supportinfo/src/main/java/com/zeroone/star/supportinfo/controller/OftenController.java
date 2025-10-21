@@ -1,4 +1,4 @@
-package com.zeroone.star;
+package com.zeroone.star.supportinfo.controller;
 
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.MenuDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.SaveOftenReqDTO;
