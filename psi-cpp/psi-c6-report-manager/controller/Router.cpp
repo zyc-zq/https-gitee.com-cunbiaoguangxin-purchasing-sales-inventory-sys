@@ -20,6 +20,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "sales_order_tracking_report/SalesOrderTrackingReportController.h"
+#include "other_income_expense_details_report/OtherIncomeExpenseDetailsReportController.h"
 
 
 // 如果定义了关闭Swagger文档宏
@@ -43,4 +44,6 @@ void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
 	ROUTER_SIMPLE_BIND(SalesOrderTrackingReportController);
+
+	ROUTER_SIMPLE_BIND(OtherIncomeExpenseDetailsReportController);
 }
