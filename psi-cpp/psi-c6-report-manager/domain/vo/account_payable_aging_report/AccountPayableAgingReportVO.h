@@ -18,9 +18,9 @@ class AccountPayableAgingReportVO : public JsonVO<AccountPayableAgingReportDTO::
 /*
 应付账款明细表报表分页jsonvo，用于响应给客户端的分页Json对象
 */
-class AccountPayableAgingReportPageVO : public JsonVO<AccountPayableAgingReportDTO::Wrapper>
+class AccountPayableAgingReportPageVO : public JsonVO<AccountPayableAgingReportPageDTO::Wrapper>
 {
-    DTO_INIT(AccountPayableAgingReportPageVO, JsonVO<AccountPayableAgingReportDTO::Wrapper>);
+    DTO_INIT(AccountPayableAgingReportPageVO, JsonVO<AccountPayableAgingReportPageDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

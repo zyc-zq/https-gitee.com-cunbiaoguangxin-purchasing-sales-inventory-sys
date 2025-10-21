@@ -1,18 +1,16 @@
 
 account_payable_aging_report:
   field:
-    id: "编号ID"
-    name: "供应商名称"
-    py: "拼音"
-    number: "单据编号"
+    customer_name: "客户"
     frame: "所属组织"
-    user: "供应商ID"
-    cw: "应付款（累计）"
-    balance: "余额"
-    pia: "累计已付"
-    category: "单据类别"
+    category: "单据类型"
+    time: "单据时间"
+    number: "单据编号"
+    cw: "增加应收款"
+    pia: "增加预付款"
+    balance: "应收款余额"
     data: "备注"
-    time: "时间"
+    
     supplier: "供应商"
     type: "供应商类型"
     start_date: "起始日期"

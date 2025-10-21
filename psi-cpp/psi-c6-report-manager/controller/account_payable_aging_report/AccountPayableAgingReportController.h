@@ -29,7 +29,7 @@ public:
         // 定义默认授权参数
         API_DEF_ADD_AUTH();
         // 定义响应参数格式
-        API_DEF_ADD_RSP_JSON_WRAPPER(AccountPayableAgingReportVO);
+        API_DEF_ADD_RSP_JSON_WRAPPER(AccountPayableAgingReportPageVO);
         // 定义标签
         API_DEF_ADD_TAG(API_TAG);
         // 定义分页查询参数描述
@@ -65,7 +65,7 @@ public:
     )
 
 private:
-    AccountPayableAgingReportVO::Wrapper execQueryAPAR(const AccountPayableAgingReportQuery::Wrapper& query);
+    AccountPayableAgingReportPageVO::Wrapper execQueryAPAR(const AccountPayableAgingReportQuery::Wrapper& query);
     std::shared_ptr<OutgoingResponse> execQueryAPARX(const AccountPayableAgingReportQuery::Wrapper& query);
 
 };
