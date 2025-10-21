@@ -1,5 +1,6 @@
 package com.zeroone.star.project.j3.capital;
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.capital.PendingBillOffDTO;
 import com.zeroone.star.project.dto.j3.capital.BillWrittenDTO;
 import com.zeroone.star.project.dto.j3.capital.BillWrittenReportDTO;
@@ -25,7 +26,7 @@ public interface VerificationSheetApis {
      * @author: 简单点
      * @date: 2025/10/19
      */
-    JsonVO<List<PendingBillOffDTO>> listPendingWriteOff(PendingBillQuery query);
+    JsonVO<PageDTO> listPendingWriteOff(PendingBillQuery query);
 
     /**
      * 获取核销单列表
@@ -35,7 +36,7 @@ public interface VerificationSheetApis {
      * @author: 简单点
      * @date: 2025/10/19
      */
-    JsonVO<List<BillWrittenDTO>> listWrittenOff(BillWrittenQuery query);
+    JsonVO<PageDTO> listWrittenOff(BillWrittenQuery query);
 
 
 

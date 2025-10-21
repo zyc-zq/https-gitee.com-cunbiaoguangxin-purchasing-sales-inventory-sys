@@ -1,5 +1,7 @@
 package com.zeroone.star.capital.controller;
 
+import com.zeroone.star.capital.service.VerificationSheetService;
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.capital.PendingBillOffDTO;
 import com.zeroone.star.project.dto.j3.capital.BillWrittenDTO;
 import com.zeroone.star.project.dto.j3.capital.BillWrittenReportDTO;
@@ -12,6 +14,10 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -24,6 +30,8 @@ import java.util.List;
 @RequestMapping("verification-sheet")
 @Api(tags = "资金管理-核销单")
 public class VerificationSheetController implements VerificationSheetApis {
+    @Resource
+    private VerificationSheetService vss;
 
     /**
      * 获取待核销单列表
@@ -36,9 +44,21 @@ public class VerificationSheetController implements VerificationSheetApis {
     @Override
     @GetMapping("/list/pending-bills")
     @ApiOperation("获取需要核销的单列表")
-    public JsonVO<List<PendingBillOffDTO>> listPendingWriteOff(@ModelAttribute PendingBillQuery query) {
-        return null;
+    public JsonVO<PageDTO> listPendingWriteOff(@ModelAttribute PendingBillQuery query) {
+        PendingBillOffDTO pbo=PendingBillOffDTO.builder()
+                .frame("暂无")
+                .time(LocalDate.now())
+                .number("SKD2509231616598")
+                .type("预收冲应收")
+                .money(new BigDecimal("1000.00"))
+                .build();
+        List<PendingBillOffDTO> list=new ArrayList<>();
+        list.add(pbo);
+
+
+        return vss.listPendingWriteOff(query);
     }
+
 
 
     /**
@@ -52,8 +72,8 @@ public class VerificationSheetController implements VerificationSheetApis {
     @Override
     @GetMapping("/list/bill-written")
     @ApiOperation("获取核销单据列表")
-    public JsonVO<List<BillWrittenDTO>> listWrittenOff(@ModelAttribute BillWrittenQuery query) {
-        return null;
+    public JsonVO<PageDTO> listWrittenOff(@ModelAttribute BillWrittenQuery query) {
+        return vss.listWrittenOff(query);
     }
 
 
