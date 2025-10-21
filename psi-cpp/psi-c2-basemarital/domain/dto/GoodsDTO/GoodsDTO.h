@@ -7,23 +7,23 @@ class GoodsListDTO : public oatpp::DTO
 {
 	DTO_INIT(GoodsListDTO, DTO);
 	//商品名称  
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.dto.name"));
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.field.name"));
 	//商品编号
-	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("goods.dto.number"));
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("goods.field.number"));
 	//商品型号
-	API_DTO_FIELD_DEFAULT(String, spec, ZH_WORDS_GETTER("goods.dto.spec"));
+	API_DTO_FIELD_DEFAULT(String, spec, ZH_WORDS_GETTER("goods.field.spec"));
 	//商品类别
-	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("goods.dto.category"));
+	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("goods.field.category"));
 	//商品品牌
-	API_DTO_FIELD_DEFAULT(String, brand, ZH_WORDS_GETTER("goods.dto.brand"));
+	API_DTO_FIELD_DEFAULT(String, brand, ZH_WORDS_GETTER("goods.field.brand"));
 	//商品单位
-	API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("goods.dto.unit"));
+	API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("goods.field.unit"));
 	//商品条码
-	API_DTO_FIELD_DEFAULT(String, code, ZH_WORDS_GETTER("goods.dto.code"));
+	API_DTO_FIELD_DEFAULT(String, code, ZH_WORDS_GETTER("goods.field.code"));
 	//商品类型
-	API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("goods.dto.type"));
+	API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("goods.field.type"));
 	//备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("goods.dto.data"));
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("goods.field.data"));
 };
 //分页查询
 class GoodsListPageDTO : public PageDTO<GoodsListDTO::Wrapper>
@@ -36,30 +36,30 @@ class GoodsAddDTO : public oatpp::DTO
 {
 	DTO_INIT(GoodsAddDTO, DTO);
 	//商品名称  
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.dto.name"));
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.field.name"));
 	//商品编号
-	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("goods.dto.number"));
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("goods.field.number"));
 	//商品型号
-	API_DTO_FIELD_DEFAULT(String, spec, ZH_WORDS_GETTER("goods.dto.spec"));
+	API_DTO_FIELD_DEFAULT(String, spec, ZH_WORDS_GETTER("goods.field.spec"));
 	//商品类别
-	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("goods.dto.category"));
+	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("goods.field.category"));
 	//商品品牌
-	API_DTO_FIELD_DEFAULT(String, brand, ZH_WORDS_GETTER("goods.dto.brand"));
+	API_DTO_FIELD_DEFAULT(String, brand, ZH_WORDS_GETTER("goods.field.brand"));
 	//商品单位
-	API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("goods.dto.unit"));
+	API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("goods.field.unit"));
 	//商品条码
-	API_DTO_FIELD_DEFAULT(String, code, ZH_WORDS_GETTER("goods.dto.code"));
+	API_DTO_FIELD_DEFAULT(String, code, ZH_WORDS_GETTER("goods.field.code"));
 	//商品类型
-	API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("goods.dto.type"));
+	API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("goods.field.type"));
 	//备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("goods.dto.data"));
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("goods.field.data"));
 };
 //详情
 class GoodsDetailDTO :public GoodsAddDTO
 {
 	DTO_INIT(GoodsDetailDTO, GoodsAddDTO);
 	//商品ID
-	API_DTO_FIELD_DEFAULT(Int32, id, ZH_WORDS_GETTER("goods.dto.id"));
+	API_DTO_FIELD_DEFAULT(Int32, id, ZH_WORDS_GETTER("goods.field.id"));
 
 };
 #include OATPP_CODEGEN_END(DTO)

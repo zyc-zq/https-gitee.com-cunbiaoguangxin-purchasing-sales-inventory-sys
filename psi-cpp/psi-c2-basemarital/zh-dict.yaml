@@ -1,0 +1,21 @@
+﻿goods:
+ tag: 商品管理
+ query-all:
+  summary: 获取商品列表（条件+分页）
+ query-one:
+  summary: 获取指定商品详细
+ add:
+  summary: 新增商品
+
+
+ field:
+  id: 编号
+  name: 商品名称
+  number: 商品编号
+  spec: 商品型号
+  category: 商品类别
+  brand: 商品品牌
+  code: 商品条码
+  type: 商品类型
+  data: 商品备注信息
+  

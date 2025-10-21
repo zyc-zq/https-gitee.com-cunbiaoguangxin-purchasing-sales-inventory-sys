@@ -1,11 +1,14 @@
 #include "stdafx.h"
 #include "GoodsController.h"
 
-GoodsListPageJsonVO::Wrapper executeQueryAll(const GoodsQuery::Wrapper& query) {
+GoodsListPageJsonVO::Wrapper GoodsController::executeQueryAll(const GoodsQuery::Wrapper& query) {
 
 	return {};
 }
 
-GoodsDetailJsonVO::Wrapper executeQueryOne(const String& id) {
+GoodsDetailJsonVO::Wrapper GoodsController::executeQueryOne(const oatpp::String& id) {
+	return {}; 
+}
+StringJsonVO::Wrapper GoodsController::executeAdd(const GoodsAddDTO::Wrapper& dto) {
 	return {};
 }

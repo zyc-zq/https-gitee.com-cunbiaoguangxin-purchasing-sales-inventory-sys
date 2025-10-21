@@ -12,7 +12,7 @@
 #define API_TAG ZH_WORDS_GETTER("goods.tag")
 
 class GoodsController : public oatpp::web::server::api::ApiController
-{
+{ 
 	API_ACCESS_DECLARE(GoodsController);
 public:
 	// 定义查询所有商品信息接口描述
@@ -27,13 +27,22 @@ public:
 	// 定义获取商品详细信息接口端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/goods/detail", queryOneGood, QUERY(String, id), executeQueryOne(id));
 
+	// 定义新增商品信息接口描述
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.add.summary"), addGood, StringJsonVO::Wrapper, API_TAG);
+	// 定义新增商品信息接口端点
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goods ", addGood, BODY_DTO(GoodsAddDTO::Wrapper, dto), executeAdd(dto));
+
 private:
 	//查询所有商品
 	GoodsListPageJsonVO::Wrapper executeQueryAll(const GoodsQuery::Wrapper& query);
 	//获取商品详细信息
-	GoodsDetailJsonVO::Wrapper executeQueryOne(const String& id);
+	GoodsDetailJsonVO::Wrapper executeQueryOne(const oatpp::String& id);
+	//添加商品
+	StringJsonVO::Wrapper executeAdd(const GoodsAddDTO::Wrapper& dto);
 };
 #undef API_TAG
 
 #include OATPP_CODEGEN_END(ApiController)
 #endif
+
+
