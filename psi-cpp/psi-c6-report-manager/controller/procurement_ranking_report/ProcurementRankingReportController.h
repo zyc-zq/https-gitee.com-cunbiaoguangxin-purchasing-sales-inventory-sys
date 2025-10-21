@@ -13,12 +13,12 @@ class ProcurementRankingReportController : public oatpp::web::server::api::ApiCo
 	
 public:
 	//查询接口
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurement-ranking.query.summary"), queryProcurementRanking, ProcurementRankingQuery, ProcurementRankingPageJsonVO::Wrapper, "default");
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurement-ranking/query", queryProcurementRanking, QUERIES(QueryParams, queryParams), API_HANDLER_QUERY_PARAM(userQuery, ProcurementRankingQuery, queryParams); API_HANDLER_RESP_VO(execQueryProcurementRanking(userQuery)););
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurement_ranking.query.summary"), queryProcurementRanking, ProcurementRankingQuery, ProcurementRankingPageJsonVO::Wrapper, ZH_WORDS_GETTER("procurement_ranking.tag1"));
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurement_ranking/query", queryProcurementRanking, QUERIES(QueryParams, queryParams), API_HANDLER_QUERY_PARAM(userQuery, ProcurementRankingQuery, queryParams); API_HANDLER_RESP_VO(execQueryProcurementRanking(userQuery)););
 
 	//导出接口 
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurement-ranking.export.summary"), exportProcurementRanking, ProcurementRankingQuery, Void, "default");
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurement-ranking/export", exportProcurementRanking, QUERIES(QueryParams, queryParams), API_HANDLER_QUERY_PARAM(userQuery, ProcurementRankingQuery, queryParams); return execExportProcurementRanking(userQuery););
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurement_ranking.export.summary"), exportProcurementRanking, ProcurementRankingQuery, Void, ZH_WORDS_GETTER("procurement_ranking.tag2"));
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurement_ranking/export", exportProcurementRanking, QUERIES(QueryParams, queryParams), API_HANDLER_QUERY_PARAM(userQuery, ProcurementRankingQuery, queryParams); return execExportProcurementRanking(userQuery););
 
 private:
 	ProcurementRankingPageJsonVO::Wrapper execQueryProcurementRanking(const ProcurementRankingQuery::Wrapper& query);

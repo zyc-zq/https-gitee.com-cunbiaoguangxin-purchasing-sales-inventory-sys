@@ -1,4 +1,6 @@
-procurement-ranking:
+procurement_ranking:
+  tag1: 采购排行表查询接口
+  tag2: 采购排行表导出接口
   query:
    summary: 采购排行表获取报表(条件+分页)
    name: 商品名称
