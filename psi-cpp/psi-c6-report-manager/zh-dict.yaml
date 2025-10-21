@@ -250,3 +250,46 @@ procurement_tracking:
     nmy: 未入库金额
   warehouse:
     name: 仓库
+sales_summary_report:
+  tags:
+    t1: 销售订单汇总表查询接口
+    t2: 销售订单汇总表导出接口
+  get:
+    summary: 分页查询示例数据
+  post:
+    summary: 新增一条示例数据
+  put:
+    summary: 修改一条示例数据
+  delete:
+    summary: 删除数据支持批量
+  query-by-id:
+    summary: 通过ID获取单条数据
+  export:
+    summary: 导出示例数据
+  query-one:
+    summary: 使用声明式服务查询一条数据
+  query-all:
+    summary: 使用声明式服务查询多条数据
+  field:
+    id: 编号
+    goods: 商品名称
+    attr: 辅助属性
+    warehouse: 仓库
+    unit: 单位
+    sale:
+      sale_price: 销售单单价
+      sale_amount: 销售单数量
+      sale_sum: 销售单金额
+    return:
+      return_price: 销售退货单单价 
+      return_amount: 销售退货单数量
+      return_sum: 销售退货单金额
+    summary:
+      summary_amount: 汇总数量
+      summary_sum: 汇总金额
+    customer: 客户
+    user: 用户
+    start_date: 开始日期
+    end_date: 结束日期
+    related: 关联人员
+    according: 按什么关键字查询（商品、客户、用户、人员）

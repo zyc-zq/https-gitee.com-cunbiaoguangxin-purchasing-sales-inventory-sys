@@ -19,6 +19,8 @@
 #include "ApiHelper.h"
 #include "stdafx.h"
 #include "Router.h"
+#include "sales_summary_report/SalesSummaryReportController.h"
+
 
 #include "controller/procurement_ranking_report/ProcurementRankingReportController.h"
 #include "controller/procurement_order_tracking/ProcurementOrderTrackingController.h"
@@ -67,4 +69,6 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(GoodsSummaryReport);
 	ROUTER_SIMPLE_BIND(ProcurementRankingReportController);
 	ROUTER_SIMPLE_BIND(ProcurementOrderTrackingController);
+	//销售汇总表
+	ROUTER_SIMPLE_BIND(SalesSummaryReportController);
 }
