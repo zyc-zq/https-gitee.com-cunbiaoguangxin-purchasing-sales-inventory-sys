@@ -6,24 +6,3 @@ CustomerListPageJsonVO::Wrapper CustomerController::executeQueryAll(const Custom
 {
 	return {};
 }
-
-CustomerDetailJsonVO::Wrapper CustomerController::executeQueryOne(const String& id)
-{
-	return {};
-}
-
-StringJsonVO::Wrapper CustomerController::executeAdd(const CustomerAddDTO::Wrapper& dto)
-{
-	return StringJsonVO::Wrapper();
-}
-
-StringJsonVO::Wrapper CustomerController::executeModify(const CustomerDetailDTO::Wrapper& dto)
-{
-	return StringJsonVO::Wrapper();
-}
-
-ListJsonVO<String>::Wrapper CustomerController::execRemove(const List<String> ids)
-{
-	return ListJsonVO<String>::Wrapper();
-}
-

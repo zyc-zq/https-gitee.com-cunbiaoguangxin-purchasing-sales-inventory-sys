@@ -38,8 +38,16 @@ class CustomerListDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("cus.field.number"));
 	// 客户类别
 	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("cus.field.category"));
-
-	// 后面的我演示就不在编写，大家写的时候一定要根据业务完整编写
+	// 客户等级
+	API_DTO_FIELD_DEFAULT(String, grade, ZH_WORDS_GETTER("cus.field.grade"));
+	// 联系人员
+	API_DTO_FIELD_DEFAULT(String, contact_person, ZH_WORDS_GETTER("cus.field.contact_person"));
+	// 联系电话
+	API_DTO_FIELD_DEFAULT(String, telephone, ZH_WORDS_GETTER("cus.field.telephone"));
+	// 所属用户
+	API_DTO_FIELD_DEFAULT(String, username, ZH_WORDS_GETTER("cus.field.username"));
+	// 备注信息
+	API_DTO_FIELD_DEFAULT(String, memo, ZH_WORDS_GETTER("cus.field.memo"));
 };
 
 /**
