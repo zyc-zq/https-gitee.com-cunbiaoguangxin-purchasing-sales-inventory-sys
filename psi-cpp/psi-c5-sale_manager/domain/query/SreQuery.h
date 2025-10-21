@@ -1,6 +1,6 @@
 #pragma once
 
-//ÏúÊÛÍË»õµ¥
+//ï¿½ï¿½ï¿½ï¿½ï¿½Ë»ï¿½ï¿½ï¿½
 #ifndef _SREQUERY_H_
 #define _SREQUERY_H_
 
@@ -9,7 +9,7 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-// »ñÈ¡ÏúÊÛÍË»õµ¥ÁÐ±í£¨Ìõ¼þ+·ÖÒ³£©
+// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ë»ï¿½ï¿½ï¿½ï¿½Ð±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½+ï¿½ï¿½Ò³ï¿½ï¿½
 class SreListQuery : public PageQuery {};
 
 #include OATPP_CODEGEN_END(DTO)

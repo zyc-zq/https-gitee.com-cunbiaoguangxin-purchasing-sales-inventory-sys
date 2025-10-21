@@ -1,3 +1,39 @@
+#sample:
+# field:
+#  docno: 单据编号
+# 原有 sample 配置保留
 sample:
- field:
-  docno: 单据编号
+  field:
+    docno: 单据编号
+
+# 新增 销售退货单（Sre）模块配置
+Sre:
+  # 接口标题
+  update:
+    summary: 修改销售退货单
+  export:
+    simple:
+      summary: 导出销售退货单简单报表
+    detail:
+      summary: 导出销售退货单详细报表
+  # DTO 字段描述
+  field:
+    id: 退货单ID
+    number: 单据编号
+    customer: 客户
+    time: 单据时间
+    total: 单据总金额
+    examine: 审核状态
+    data: 备注信息
+    items: 商品明细列表
+
+# 商品明细分 DTO（SreInfoItem）字段描述
+SreInfoItem:
+  field:
+    goods: 所属商品
+    unit: 单位
+    price: 单价
+    nums: 数量
+    total: 金额（单价×数量）
+    warehouse: 仓库
+    batch: 批次号
