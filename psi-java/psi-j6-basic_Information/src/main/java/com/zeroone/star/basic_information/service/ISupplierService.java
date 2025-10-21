@@ -2,6 +2,7 @@ package com.zeroone.star.basic_information.service;
 
 import com.zeroone.star.basic_information.entity.Supplier;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
 
 /**
  * <p>
@@ -13,4 +14,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ISupplierService extends IService<Supplier> {
 
+    /**
+     * 根据id获取指定供应商信息
+     * @param id
+     * @return
+     */
+    SupplierDTO getById(Integer id);
 }
