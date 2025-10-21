@@ -13,7 +13,7 @@ import lombok.Data;
  * @version 1.0.0
  */
 @Data
-@ApiModel("辅助属性数据")
+@ApiModel("辅助属性列表数据")
 public class SupportAttriDTO {
     @ApiModelProperty(name = "ID", example = "1")
     private String id;
@@ -23,5 +23,4 @@ public class SupportAttriDTO {
     private String sort;
     @ApiModelProperty(name = "备注属性", example = "服饰颜色")
     private String data;
-
 }
