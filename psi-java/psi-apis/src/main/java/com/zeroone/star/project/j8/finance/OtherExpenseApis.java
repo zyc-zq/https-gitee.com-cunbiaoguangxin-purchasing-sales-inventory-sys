@@ -1,5 +1,11 @@
 package com.zeroone.star.project.j8.finance;
 
+import com.zeroone.star.project.dto.j8.finance.OtherExpenseImportResultDTO;
+import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
 /**
  * 其它支出单接口
  * ---------------------------------
@@ -15,4 +21,23 @@ package com.zeroone.star.project.j8.finance;
  * 9. 导出详表（含明细字段）
  */
 public interface OtherExpenseApis {
+    /**
+     * 删除其他的支出单
+     * @param ids 删除其他支出单的ids
+     * @return 删除的结果
+     */
+    JsonVO<List<String>> deleteExpenseForm(List<String> ids);
+
+
+    /**
+     * 导入其它支出单数据（Excel/CSV）
+     * @param file 上传的Excel或CSV文件
+     * @return 导入结果统计信息
+     */
+    JsonVO<OtherExpenseImportResultDTO> importExpenseData(MultipartFile file);
+
+
+
+
+
 }
