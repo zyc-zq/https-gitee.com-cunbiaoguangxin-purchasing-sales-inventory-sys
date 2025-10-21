@@ -1,0 +1,8 @@
+inoutCategory:
+ field:
+  name: 收支类别名称
+  type: 收支类型
+  sort: 类别排序
+  data: 备注信息
+  id: 编号
+ apiTag: 收支类别
