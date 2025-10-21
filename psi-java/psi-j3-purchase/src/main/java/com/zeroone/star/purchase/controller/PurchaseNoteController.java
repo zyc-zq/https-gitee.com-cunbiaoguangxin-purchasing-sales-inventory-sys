@@ -1,6 +1,8 @@
 package com.zeroone.star.purchase.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuildDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteAddDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteInfoDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseNoteApis;
@@ -53,6 +55,45 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     @ApiOperation("批量导出采购单简或详细易报表")
     @GetMapping("/export/{method}")
     public ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(List<String> ids) {
+        return null;
+    }
+
+
+    /**
+     * 获取生成采购退货单数据
+     * buildBre 生成采购退单 传入一个ID, 返回一个采购退单
+     *
+     * @param buyId 采购单id
+     * @return BreDTO 返回生成采购退货单数据
+     */
+    @Override
+    @ApiOperation("获取生成采购退货单数据")
+    @PostMapping("/getBuildBre")
+    public JsonVO<PurchaseNoteBuildDTO> getBuildBre(String buyId) {
+        return null;
+    }
+
+    /**
+     * 新增采购单
+     * @return String
+     */
+    @Override
+    @ApiOperation("新增采购单")
+    @PostMapping("/add")
+    public JsonVO<String> addPurchase(@RequestBody PurchaseNoteAddDTO purchaseNoteAddDTO){
+        return JsonVO.success("");
+    }
+
+    /**
+     * 删除采购单（支持批量）
+     *
+     * @param ids 采购单id
+     * @return String
+     */
+    @Override
+    @ApiOperation("删除采购单（支持批量）")
+    @PostMapping("/delete")
+    public JsonVO<String> deletePurchase(@RequestBody List<String> ids) {
         return null;
     }
 }

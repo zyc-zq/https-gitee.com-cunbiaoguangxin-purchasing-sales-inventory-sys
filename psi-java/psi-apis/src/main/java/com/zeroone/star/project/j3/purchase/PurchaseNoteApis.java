@@ -1,6 +1,8 @@
 package com.zeroone.star.project.j3.purchase;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuildDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteAddDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteInfoDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
@@ -52,6 +54,30 @@ public interface PurchaseNoteApis {
      * @param ids 采购单id
      */
     ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(List<String> ids);
+
+
+    /**
+     * 获取生成采购退货单数据
+     *
+     * @param buyId 采购单id
+     * @return BreDTO 返回生成采购退货单数据
+     */
+    JsonVO<PurchaseNoteBuildDTO> getBuildBre(String buyId);
+    /**
+     *新增采购单
+     *
+     * @param purchaseNoteAddDTO 采购单参数
+     * @return String
+     */
+    JsonVO<String> addPurchase( PurchaseNoteAddDTO purchaseNoteAddDTO);
+
+    /**
+     * 删除采购单（支持批量）
+     *
+     * @param ids 采购单id
+     * @return Strign
+     */
+    JsonVO<String> deletePurchase(List<String> ids);
 
 
 }
