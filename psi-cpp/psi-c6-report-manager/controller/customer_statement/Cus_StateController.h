@@ -3,11 +3,11 @@
 #define _MYSAMPLE_H_
 
 
+#include"ApiHelper.h"
 #include"domain/vo/BaseJsonVO.h"
 #include"domain/query/PageQuery.h"
 #include"../../Macros.h"
 #include"Serverinfo.h"
-#include"ApiHelper.h"
 #include"../../domain/vo/customer_statement/Cus_StateVO.h"
 #include"../../domain/query/customer_statement/Cus_StateQuery.h"
 #include"../../domain/dto/customer_statement/Cus_StateDTO.h"
@@ -62,7 +62,7 @@ public:			//定义接口
 
 private:		//定义接口执行函数
 	Cus_State_AllpageJsonVO::Wrapper Cus_StateexecQueryAll(const Cus_StateQuery::Wrapper& query);
-	std::shared_ptr<OutgoingResponse> execExportAllCus(const Cus_StateQuery::Wrapper& query);
+	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execExportAllCus(const Cus_StateQuery::Wrapper& query);
 };
 #undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)

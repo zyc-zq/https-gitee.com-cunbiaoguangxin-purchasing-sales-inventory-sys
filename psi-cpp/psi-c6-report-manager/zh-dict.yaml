@@ -51,9 +51,9 @@ Cus_StateQuery:
   is_detail: 是否明细
   starttime: 起始时间
   endtime: 结束时间
-  
+
 Cus_StateController:
-  tags: 客户对账单标签
+  tags: 客户对账单 
 
 Cus_State:
   get:    
@@ -64,7 +64,38 @@ Cus_State:
     is_detail: 是否明细
     sample: 安卓
     name: 客户姓名
+  export:
+    summary: 客户对账单导出
+  
+Sale_Detail_Query:
+  name: 客户名称
+  object: 商品名称
+  number: 单据编号
+  warehouse: 仓库
+  starttime: 起始时间
+  endtime: 结束时间
+  type: 单据类型
+  data: 备注信息
 
+
+Sale_DetailController:
+  tags: 销售明细表
+
+Sale_Detail:
+  get:
+    summary: 销售明细表查询
+  field:
+    name: 客户名称
+    object: 商品名称
+    Number: 单据编号
+    warehouse: 仓库
+    starttime: 起始时间
+    endtime: 结束时间
+    type: 单据类型
+    data: 备注信息
+  export:
+    summary: 销售明细表导出  
+ 
 sales_order_tracking_report:
   tags:
     t1: 销售订单跟踪表查询接口
@@ -96,7 +127,6 @@ sales_order_tracking_report:
     unstocked_amount: 未入库金额
     data: 商品明细备注
 
-
 goods_summary_report:
   tag:
     t1: 获取商品收发汇总表
@@ -125,9 +155,6 @@ goods_summary_report:
     endTime: 截至时间
   export:
     summary: 导出分页查询商品收发汇总表
-
-    
-
 
 sales_ranking_report:
   field:
