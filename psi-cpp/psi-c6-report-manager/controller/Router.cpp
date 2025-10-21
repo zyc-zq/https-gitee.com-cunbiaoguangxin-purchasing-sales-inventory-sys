@@ -22,6 +22,10 @@
 #include "sales_order_tracking_report/SalesOrderTrackingReportController.h"
 #include "other_income_expense_details_report/OtherIncomeExpenseDetailsReportController.h"
 #include "sales_summary_report/SalesSummaryReportController.h"
+#include "ApiHelper.h"
+#include "controller/product_inventory_transactions_report/ProductInventoryTransactionsReportController.h"
+#include "controller/purchase_payments_report/PurchasePaymentsReportController.h"
+
 
 
 #include "controller/procurement_ranking_report/ProcurementRankingReportController.h"
@@ -82,4 +86,8 @@ void Router::initRouter()
 	
 	ROUTER_SIMPLE_BIND(AccountPayableAgingReportController);
 	ROUTER_SIMPLE_BIND(InventoryBalanceReportController);
+}
+	ROUTER_SIMPLE_BIND(PurchasePaymentsReportController);
+	ROUTER_SIMPLE_BIND(ProductInventoryTransactionsReportController);
+	
 }
