@@ -80,7 +80,7 @@ public class SaleController implements SaleApis {
     @Override
     public ResponseEntity<byte[]> saleOrderExportSimple(
             @ApiParam(value = "单据编号（必填）", required = true)
-            @RequestParam("billNo") String billNo) {
+            @RequestParam("billNo") List<String> billNo) {
         // 实现逻辑：根据 billNo 查询数据，生成简单报表（CSV等）
         return null;
     }
@@ -93,7 +93,7 @@ public class SaleController implements SaleApis {
     @Override
     public ResponseEntity<byte[]> saleOrderExportDetail(
             @ApiParam(value = "单据编号（必填）", required = true)
-            @RequestParam("billNo") String billNo) {
+            @RequestParam("billNo") List<String> billNo) {
         // 实现逻辑：根据 billNo 查询数据，生成详细报表（CSV或ZIP）
         return null;
     }
