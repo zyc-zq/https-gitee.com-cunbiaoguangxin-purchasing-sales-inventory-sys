@@ -38,7 +38,8 @@
         <module>psi-login</module>
         <module>psi-doc</module>
 		<module>psi-j3-purchase</module>
-        <module>psi-j3-capital</module>    </modules>
+        <module>psi-j3-capital</module>
+    </modules>
     <properties>
         <!-- 项目版本号 -->
         <revision>1.0.0-SNAPSHOT</revision>

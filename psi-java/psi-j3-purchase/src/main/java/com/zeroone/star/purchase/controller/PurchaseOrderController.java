@@ -1,9 +1,14 @@
 package com.zeroone.star.purchase.controller;
 
 import com.zeroone.star.project.j3.purchase.PurchaseOrderApis;
+import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.swagger.annotations.ApiOperation;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderAddDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderUpdateDTO;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * @Author: 小夏
@@ -15,4 +20,37 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("purchase-order")
 @Api(tags = "采购管理-采购订单")
 public class PurchaseOrderController implements PurchaseOrderApis {
+
+    /**
+     * 新增采购订单
+     * @param purchaseOrderAddDTO 采购订单数据
+     * @return 新增结果
+     */
+    @PostMapping()
+    @ApiOperation("新增采购订单")
+    public JsonVO<String> addPurchaseOrder(@RequestBody PurchaseOrderAddDTO purchaseOrderAddDTO) {
+        return null;
+    }
+
+    /**
+     * 修改采购订单
+     * @param purchaseOrderUpdateDTO 采购订单数据
+     * @return 修改结果
+     */
+    @ApiOperation("修改采购订单")
+    @PutMapping()
+    public JsonVO<String> updatePurchaseOrder(@RequestBody PurchaseOrderUpdateDTO purchaseOrderUpdateDTO) {
+        return null;
+    }
+
+    /**
+     * 删除采购订单
+     * @param ids 采购订单ID
+     * @return 删除结果
+     */
+    @ApiOperation("删除采购订单")
+    @DeleteMapping()
+    public JsonVO<String> deletePurchaseOrder(@RequestBody List<String> ids) {
+        return null;
+    }
 }

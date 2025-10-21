@@ -34,16 +34,16 @@ public class PurchaseReturnQuery extends PageQuery {
     private Long people;
 
     @ApiModelProperty(value = "单据开始日期",example = "2024-10-19")
-    private Long timeStart;
+    private String timeStart;
 
     @ApiModelProperty(value = "单据结束日期",example = "2024-10-19")
-    private Long timeEnd;
+    private String timeEnd;
 
     @ApiModelProperty(value = "到货开始日期",example = "2024-10-19")
-    private Long arrivalTimeStart;
+    private String arrivalTimeStart;
 
     @ApiModelProperty(value = "到货结束日期",example = "2024-10-19")
-    private Long arrivalTimeEnd;
+    private String arrivalTimeEnd;
 
     @ApiModelProperty(value = "制单人id",example = "1")
     private Long user;
