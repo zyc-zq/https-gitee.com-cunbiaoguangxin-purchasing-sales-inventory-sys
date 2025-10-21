@@ -34,7 +34,7 @@ public class CategoryTreeNodeDTO implements Serializable {
     @NotBlank(message = "备注信息不能为空")
     private String data;
 
-    @NotBlank(message = "子元素")
+    @NotNull(message = "子元素")
     private List<CategoryTreeNodeDTO> tnChildren;
 
     public void addChild(CategoryTreeNodeDTO child) {
