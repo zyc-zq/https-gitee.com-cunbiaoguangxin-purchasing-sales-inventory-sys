@@ -1,13 +1,13 @@
 package com.zeroone.star.supportinfo.controller;
 
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.Code;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.codemanage.CodeApis;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.ResultStatus;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.*;
-import springfox.documentation.spring.web.json.Json;
 
 import java.util.List;
 
@@ -25,22 +25,24 @@ import java.util.List;
 public class CodeController implements CodeApis {
     /**
      *
-     * @param code
+     * @param codeTO
      * @return
      */
+    @ApiOperation("新增条码")
     @PostMapping("/add")
-    public JsonVO<Object> add(@RequestBody Code code) {
-        return JsonVO.create(null, ResultStatus.SUCCESS);
+    public JsonVO<String> add(@RequestBody CodeTO codeTO) {
+        return null;
     }
 
     /**
      *
-     * @param code
+     * @param codeTO
      * @return
      */
+    @ApiOperation(("更改条码"))
     @PutMapping ("/update")
-    public JsonVO<Object> update(@RequestBody Code code) {
-        return JsonVO.create(null, ResultStatus.SUCCESS);
+    public JsonVO<String> update(@RequestBody CodeTO codeTO) {
+        return null;
     }
 
     /**
@@ -48,8 +50,9 @@ public class CodeController implements CodeApis {
      * @param ids
      * @return
      */
+    @ApiOperation("删除条码")
     @DeleteMapping ("/delete")
-    public JsonVO<Object> delete(@ApiParam (value = "条码id", required = true,example = "1,2,3") @RequestParam List<Integer> ids) {
-        return JsonVO.create(null, ResultStatus.SUCCESS);
+    public JsonVO<String> delete(@ApiParam (value = "条码id", required = true,example = "1,2,3") @RequestParam List<Integer> ids) {
+        return null;
     }
 }

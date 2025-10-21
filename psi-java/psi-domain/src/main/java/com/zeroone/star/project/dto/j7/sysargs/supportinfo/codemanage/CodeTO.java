@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class Code {
+public class CodeTO {
     @ApiModelProperty("条码id")
     private Integer id;
     @ApiModelProperty("条码名词")
