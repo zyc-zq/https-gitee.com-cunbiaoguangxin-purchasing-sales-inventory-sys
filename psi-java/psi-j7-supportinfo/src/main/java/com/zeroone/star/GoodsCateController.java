@@ -26,12 +26,14 @@ public class GoodsCateController implements GoodsCateApis {
     @ApiOperation("新增商品类别")
     @Override
     public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
+        System.out.println(addCategoryDTO);
         return null;
     }
     @PutMapping
     @ApiOperation("更新商品类别")
     @Override
-    public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO addCategoryDTO) {
+    public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO CategoryDTO) {
+        System.out.println(CategoryDTO);
         return null;
     }
     @DeleteMapping
