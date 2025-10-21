@@ -1,6 +1,9 @@
 package com.zeroone.star.sale.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderExportDetailDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderExportSimpleDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderImportDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.j4.SaleApis;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
@@ -8,10 +11,12 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 /**
  * <p>
@@ -47,6 +52,29 @@ public class SaleController implements SaleApis {
     @Override
     public JsonVO<SaleOrderListDTO> saleOrderDetail(
             @ApiParam(value = "销售订单ID") String id) {
+        return null;
+    }
+
+    @PostMapping("/saleOrderImport")
+    @ApiOperation(value="上传销售订单CSV文件并导入数据")
+    @Override
+    public JsonVO<SaleOrderImportDTO> saleOrderImport(
+            @RequestPart("file") MultipartFile file) {
+        return null;
+    }
+
+
+    @GetMapping("/saleOrderExportSimple")
+    @ApiOperation(value="导出简单报表")
+    @Override
+    public ResponseEntity<byte[]> saleOrderExportSimple(List<SaleOrderExportSimpleDTO> saleOrderExportSimpleList) {
+        return null;
+    }
+
+    @GetMapping("saleOrderExportDetail")
+    @ApiOperation(value="导出详细报表")
+    @Override
+    public ResponseEntity<byte[]> saleOrderExportDetail(List<SaleOrderExportDetailDTO> saleOrderExportDetailList) {
         return null;
     }
 }

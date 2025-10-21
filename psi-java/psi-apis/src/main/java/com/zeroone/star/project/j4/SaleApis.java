@@ -1,9 +1,19 @@
 package com.zeroone.star.project.j4;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderExportDetailDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderExportSimpleDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderImportDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 /**
  * <p>
@@ -26,4 +36,9 @@ public interface SaleApis {
      */
     JsonVO<SaleOrderListDTO> saleOrderDetail(String id);
 
+    JsonVO<SaleOrderImportDTO> saleOrderImport(MultipartFile file);
+
+    ResponseEntity<byte[]> saleOrderExportSimple(List<SaleOrderExportSimpleDTO> saleOrderExportSimpleList);
+
+    ResponseEntity<byte[]>  saleOrderExportDetail(List<SaleOrderExportDetailDTO> saleOrderExportDetailList);
 }
