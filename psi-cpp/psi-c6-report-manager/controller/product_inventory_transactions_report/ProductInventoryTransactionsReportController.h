@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _PRODUCTINVENTORYTRANSACTIONSREPORTCONTRLLER_H_
-#define	_PRODUCTINVENTORYTRANSACTIONSREPORTCONTRLLER_H_
+#ifndef _PRODUCT_INVENTORY_TRANSACTIONS_REPORT_CONTRLLER_H_
+#define	_PRODUCT_INVENTORY_TRANSACTIONS_REPORT_CONTRLLER_H_
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
@@ -12,7 +12,6 @@
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 #define API_TAG ZH_WORDS_GETTER("product_inventory_transactions_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("product_inventory_transactions_report.tags.t2")
 
 class ProductInventoryTransactionsReportController : public oatpp::web::server::api::ApiController
 {
@@ -20,13 +19,13 @@ class ProductInventoryTransactionsReportController : public oatpp::web::server::
 	API_ACCESS_DECLARE(ProductInventoryTransactionsReportController);
 	//  定义接口
 public:
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("product_inventory_transactions_report.summary"), getProductInventoryTransactionsReport, ProductInventoryTransactionsReportQuery, ProductInventoryTransactionsReportVO::Wrapper, "default");
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("product_inventory_transactions_report.summary"), getProductInventoryTransactionsReport, ProductInventoryTransactionsReportQuery, ProductInventoryTransactionsReportVO::Wrapper, API_TAG);
 	ENDPOINT(API_M_GET, "report/product_inventory_transactions", getProductInventoryTransactionsReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, ProductInventoryTransactionsReportQuery, queryParams);
 		API_HANDLER_RESP_VO(execProductInventoryTransactionsReportQuery(query));
 	};
 
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("product_inventory_transactions_report.export.summary"), exportProductInventoryTransactionsReport, ProductInventoryTransactionsReportQuery, Void, "default");
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("product_inventory_transactions_report.export.summary"), exportProductInventoryTransactionsReport, ProductInventoryTransactionsReportQuery, Void, API_TAG);
 	ENDPOINT(API_M_GET, "report/product_inventory_transactions/export", exportProductInventoryTransactionsReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, ProductInventoryTransactionsReportQuery, queryParams);
 		execExportProductInventoryTransactionsReportQuery(query);

@@ -20,6 +20,8 @@
 #include "Router.h"
 #include "ApiHelper.h"
 #include "controller/product_inventory_transactions_report/ProductInventoryTransactionsReportController.h"
+#include "controller/purchase_payments_report/PurchasePaymentsReportController.h"
+
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -41,5 +43,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
+	ROUTER_SIMPLE_BIND(PurchasePaymentsReportController);
 	ROUTER_SIMPLE_BIND(ProductInventoryTransactionsReportController);
+	
 }

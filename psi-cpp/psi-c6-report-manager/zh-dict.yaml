@@ -1,10 +1,9 @@
 product_inventory_transactions_report:
-  summary: 分页查询采购付款表
+  summary: 获取采购付款表（条件加分页）
   export:
-    summary: 导出查询采购付款表
+    summary: 导出采购付款表
   tags:
-    t1: 查询导出
-    t2: xlsx导出
+    t1: 获取采购付款表
   field:
     id: 编号
     bill_type: 单据类型
@@ -12,22 +11,39 @@ product_inventory_transactions_report:
     seller: 供应商
     time: 单据时间
     number: 单据编号
-    goods: 商品名称
-    attr: 辅助属性
     verification_status: 核销状态
     rate_payment: 付款率
     amount_payable: 应付款余额
     bill_document: 单据付款
     actual_amount: 实际金额
     amount_documents: 单据金额
-    unit: 单位(个)
-    price: 单价
-    nums: 数量
-    dsc: 折扣额
-    total: 金额
-    tat: 税额
-    tpt: 价额统计
     data: 备注信息
     start_date: 开始日期
     end_date: 结束日期
-  
+
+purchase_payments_report:
+  summary: 获取商品收发明细表（条件加分页）
+  export:
+    summary: 导出商品收发明细表
+  tags:
+    t1: 获取商品收发明细表
+  field:
+    id: 编号
+    goods: 商品名称
+    ​​warehouse_information​: 仓库信息
+    start_date: 开始日期
+    end_date: 结束日期
+    bill_type: 单据类型
+    frame: 所属组织
+    associated_companies: 往来单位
+    time: 单据时间
+    number: 单据编号
+    attr: 辅助属性
+    ​​warehouse: 仓库
+    unit: 单位
+    cost: 成本
+    quantity: 数量
+    tatal_cost: 总成本
+    stock_receipt: 入库
+    stock_issue: 出库
+    summary: 汇总

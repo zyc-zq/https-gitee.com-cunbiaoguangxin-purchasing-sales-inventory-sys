@@ -1,4 +1,3 @@
-#define  _CRT_SECURE_NO_WARNINGS
 #include "stdafx.h"
 #include "ProductInventoryTransactionsReportController.h"
 #include "domain/vo/BaseJsonVO.h"
