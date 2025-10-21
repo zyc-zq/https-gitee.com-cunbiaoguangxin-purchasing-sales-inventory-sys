@@ -1,6 +1,7 @@
 package com.zeroone.star;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryAddDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryTreeNodeDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.goodscategory.GoodsCateApis;
