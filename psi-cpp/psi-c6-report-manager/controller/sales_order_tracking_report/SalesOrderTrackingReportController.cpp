@@ -1,12 +1,12 @@
 #include "SalesOrderTrackingReportController.h"
 
-SalesOrderTrackingReportPageVO::Wrapper SalesOrderTrackingReportController::execQuerySDR(const SalesOrderTrackingReportQuery::Wrapper& query)
+SalesOrderTrackingReportPageVO::Wrapper SalesOrderTrackingReportController::execQuerySOTR(const SalesOrderTrackingReportQuery::Wrapper& query)
 {
 	auto pageVo = SalesOrderTrackingReportPageVO::createShared();
 	return pageVo;
 }
 
-std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> SalesOrderTrackingReportController::execQuerySDRX(const SalesOrderTrackingReportQuery::Wrapper& query)
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> SalesOrderTrackingReportController::execQuerySOTRX(const SalesOrderTrackingReportQuery::Wrapper& query)
 {
 	auto body = oatpp::String("");
 
