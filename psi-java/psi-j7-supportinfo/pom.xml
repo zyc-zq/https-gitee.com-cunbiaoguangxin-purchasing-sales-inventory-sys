@@ -52,12 +52,6 @@
             <artifactId>psi-domain</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>org.apache.tomcat.embed</groupId>
-            <artifactId>tomcat-embed-core</artifactId>
-            <version>9.0.71</version>
-            <scope>compile</scope>
-        </dependency>
 
         <!-- mp -->
         <dependency>
