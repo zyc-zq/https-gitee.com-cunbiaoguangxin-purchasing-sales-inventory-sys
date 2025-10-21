@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_DTO_
-#define _SAMPLE_DTO_
+#ifndef _SAMPLE_DTO3_
+#define _SAMPLE_DTO3_
 #include "../../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)

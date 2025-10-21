@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_QUERY_
-#define _SAMPLE_QUERY_
+#ifndef _SAMPLE_QUERY3_
+#define _SAMPLE_QUERY3_
 
 #include "../../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
