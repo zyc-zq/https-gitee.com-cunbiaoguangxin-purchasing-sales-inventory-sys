@@ -31,7 +31,7 @@ public class CategoryAddDTO {
     @NotNull(message = "父类别id不能为空")
     @Pattern(regexp = "^\\d+$", message = "父类别id必须为非负整数")
     @ApiModelProperty(value = "父类别id", example = "0为默认类别", required = true)
-    private String pid;
+    private Integer pid;
 
     /**
      * 类别名称
@@ -47,7 +47,7 @@ public class CategoryAddDTO {
     @NotBlank(message = "排序值不能为空")
     @Pattern(regexp = "^\\d+$", message = "sort排序值必须为非负整数")
     @ApiModelProperty(value = "排序顺序，小号在上", example = "0",required= true)
-    private String sort;
+    private Integer sort;
 
     /**
      * 备注信息
