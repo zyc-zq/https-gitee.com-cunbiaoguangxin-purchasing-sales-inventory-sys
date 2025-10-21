@@ -75,7 +75,7 @@ public class SaleController implements SaleApis {
      * @param saleOrderExportSimpleList 导出数据列表
      * @return 报表字节流响应
      */
-    @GetMapping("/saleOrderExportSimple")
+    @PostMapping("/saleOrderExportSimple")
     @ApiOperation(value="导出简单报表")
     @Override
     public ResponseEntity<byte[]> saleOrderExportSimple(
@@ -89,7 +89,7 @@ public class SaleController implements SaleApis {
      * @param saleOrderExportDetailList 导出数据列表
      * @return 报表字节流响应
      */
-    @GetMapping("saleOrderExportDetail")
+    @PostMapping("saleOrderExportDetail")
     @ApiOperation(value="导出详细报表")
     @Override
     public ResponseEntity<byte[]> saleOrderExportDetail(
