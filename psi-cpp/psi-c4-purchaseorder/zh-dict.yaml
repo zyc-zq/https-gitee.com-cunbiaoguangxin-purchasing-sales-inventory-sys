@@ -1,0 +1,41 @@
+potable:
+ tag: 获取采购单接口
+ is_buy:
+  supplier: 供应商
+  number: 单据编号
+  user: 制单人
+  s_time: 开始时间戳
+  e_time: 结束时间戳
+  time: 单据时间
+  frame: 所属组织
+  total: 单据金额
+  actual: 实际金额
+  money: 实付金额
+  cost: 单据费用
+  people: 关联人物
+  examine: 审核状态(0:未审核,1:已审核)
+  nucleus: 核销状态(0:未核销,1:部分核销,2：已核销)
+  cse: 费用状态(0:未结算,1:部分核算,2：已结算,3:无需核算)
+  invoice: 发票状态(0:未开票,1:部分开票,2：已开票,3:无需开票)
+  check: 核对状态(0:未核对,1:已核对)
+  data: 备注信息
+ is_goods:
+  name: 商品名称
+ get:
+  summary: 分页条件获取采购单报表
+ is_buy_info:
+  tag: 获取采购单详情接口
+  summary: 获取采购单详情
+  pid: 所属采购表id
+  attr: 辅助属性
+  unit: 单位
+  warehouse: 仓库
+  price: 单价
+  nums: 数量
+  discount: 折扣率
+  dsc: 折扣额
+  total: 金额
+  data: 备注
+ return_create:
+  tag: 获取生成采购退货单的数据
+  summary: 生成采购退货单 
