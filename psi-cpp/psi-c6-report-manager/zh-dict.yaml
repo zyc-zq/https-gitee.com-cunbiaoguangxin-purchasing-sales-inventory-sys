@@ -1,7 +1,7 @@
 sales_summary_report:
   tags:
-    t1: 查询导出
-    t2: xlsx导出
+    t1: 销售订单汇总表查询接口
+    t2: 销售订单汇总表导出接口
   get:
     summary: 分页查询示例数据
   post:
@@ -40,8 +40,4 @@ sales_summary_report:
     start_date: 开始日期
     end_date: 结束日期
     related: 关联人员
-    acd:
-      acd_goods: 按商品
-      acd_customer: 按客户
-      acd_user: 按用户
-      acd_related: 按人员
+    according: 按什么关键字查询（商品、客户、用户、人员）
