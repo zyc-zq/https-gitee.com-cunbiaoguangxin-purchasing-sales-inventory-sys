@@ -6,6 +6,7 @@ import com.zeroone.star.project.j7.sysargs.supportinfo.goodscategory.GoodsCateAp
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -24,19 +25,20 @@ public class GoodsCateController implements GoodsCateApis {
     @PostMapping
     @ApiOperation("新增商品类别")
     @Override
-    public JsonVO<String> addCategory(CategoryAddDTO addCategoryDTO) {
+    public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
         return null;
     }
     @PutMapping
     @ApiOperation("更新商品类别")
     @Override
-    public JsonVO<String> updateCategory(CategoryDTO addCategoryDTO) {
+    public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO addCategoryDTO) {
         return null;
     }
     @DeleteMapping
     @ApiOperation("删除商品类别")
     @Override
-    public JsonVO<String> deleteCategory(String id) {
+    public JsonVO<String> deleteCategory(@RequestParam("id") String id) {
+        System.out.println("get Id "+id);
         return null;
     }
 }
