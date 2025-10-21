@@ -1,8 +1,12 @@
 package com.zeroone.star.project.j4;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleDetailDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleListDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
+import com.zeroone.star.project.query.j4.sale.SaleQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
 /**
@@ -25,5 +29,18 @@ public interface SaleApis {
      * 获取指定销售订单详情
      */
     JsonVO<SaleOrderListDTO> saleOrderDetail(String id);
+    /**
+     * 获取销售单列表（条件+分页）
+     */
+    JsonVO<PageDTO<SaleListDTO>> getSaleList(SaleQuery query);
 
+    /**
+     * 获取销售单详情
+     */
+    JsonVO<SaleDetailDTO> getSaleDetail(String id);
+
+    /**
+     * 生成销售退货单数据
+     */
+    JsonVO<SaleReturnDTO> addSaleReturn(String saleId);
 }
