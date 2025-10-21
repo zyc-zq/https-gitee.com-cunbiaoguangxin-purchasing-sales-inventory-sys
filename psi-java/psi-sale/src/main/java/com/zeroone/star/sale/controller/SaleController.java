@@ -11,6 +11,8 @@ import io.swagger.annotations.ApiParam;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
  * <p>
  * 描述：销售管理控制器类
@@ -49,49 +51,47 @@ public class SaleController implements SaleApis {
     }
 
     /**
-     * 删除销售订单
-     * @param id 订单ID
-     * @return 删除结果
+     * 批量删除销售订单
      */
-    @DeleteMapping("/saleOrdersDelete/{id}")
-    @ApiOperation(value = "删除销售订单")
+    @DeleteMapping("/saleOrdersDelete")
+    @ApiOperation(value = "批量删除销售订单")
     @Override
-    public JsonVO<SaleOrderListDTO> saleOrderDelete(@PathVariable String id) {
+    public JsonVO<SaleOrderListDTO> saleOrderDelete(
+            @ApiParam(value = "订单ID列表") @RequestParam List<String> ids) {
         return null;
     }
 
     /**
      * 新增销售订单
-     * @param dto 销售订单实体
-     * @return 新增结果
      */
     @PostMapping("/saleOrdersAdd")
     @ApiOperation(value = "新增销售订单")
-    public JsonVO<SaleOrderListDTO> saleOrderAdd(@RequestBody SaleOrderListDTO dto) {
+    @Override
+    public JsonVO<SaleOrderListDTO> saleOrderAdd(
+            @ApiParam(value = "销售订单实体") @RequestBody SaleOrderListDTO dto) {
         return null;
     }
 
     /**
      * 修改销售订单
-     * @param dto 销售订单实体
-     * @return 修改结果
      */
     @PutMapping("/saleOrdersUpdate")
     @ApiOperation(value = "修改销售订单")
-    public JsonVO<SaleOrderListDTO> saleOrderChange(@RequestBody SaleOrderListDTO dto) {
+    @Override
+    public JsonVO<SaleOrderListDTO> saleOrderChange(
+            @ApiParam(value = "销售订单实体") @RequestBody SaleOrderListDTO dto) {
         return null;
     }
 
     /**
-     * 审核/反审核销售订单
-     * @param id 订单ID
-     * @param num 状态数字（例如1表示审核，0表示反审核）
-     * @return 审核结果
+     * 批量审核/反审核销售订单
      */
     @PostMapping("/saleOrdersVerify")
-    @ApiOperation(value = "审核/反审核销售订单")
-    public JsonVO<SaleOrderListDTO> verifyOrder(@RequestParam String id,
-                                                @RequestParam Integer num) {
+    @ApiOperation(value = "批量审核/反审核销售订单")
+    @Override
+    public JsonVO<SaleOrderListDTO> verifyOrder(
+            @ApiParam(value = "订单ID列表") @RequestBody List<String> ids,
+            @ApiParam(value = "状态数字（1表示审核，0表示反审核）") @RequestParam Integer num) {
         return null;
     }
 }
