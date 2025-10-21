@@ -1,0 +1,70 @@
+#pragma once
+#ifndef _SAMPLE_CONTROLLER_
+#define _SAMPLE_CONTROLLER_
+
+#include "ApiHelper.h"
+#include "domain/vo/BaseJsonVO.h"
+#include "domain/query/sales_summary_report/SalesSummaryReportQuery.h"
+#include "domain/dto/sales_summary_report/SalesSummaryReportDTO.h"
+#include "domain/vo/sales_summary_report/SalesSummaryReportVO.h"
+
+#include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
+
+#define API_TAG ZH_WORDS_GETTER("sales_summary_report.tags.t1")
+#define API_TAG2 ZH_WORDS_GETTER("sales_summary_report.tags.t2")
+
+/*
+销售明细表控制器
+*/
+class SalesSummaryReportController : public oatpp::web::server::api::ApiController
+{
+	// 2 定义控制器访问入口
+	API_ACCESS_DECLARE(SalesSummaryReportController);
+	// 3 定义接口
+public:
+	// 3.1 获取报表接口描述
+	ENDPOINT_INFO(querySalesSummaryReport) {
+		//定义接口标题
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sales_summary_report.get.summary"));
+		//定义默认授权参数
+		API_DEF_ADD_AUTH();
+		//定义响应参数格式
+		API_DEF_ADD_RSP_JSON_WRAPPER(SalesSummaryReportVO);
+		//定义标签
+		API_DEF_ADD_TAG(API_TAG);
+		//定义分页查询参数描述
+		API_DEF_ADD_PAGE_PARAMS();
+	}
+	// 3.2 获取报表接口处理
+	ENDPOINT(API_M_GET, "/sales_summary_report", querySalesSummaryReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+		// 解析查询参数为Query领域模型
+		API_HANDLER_QUERY_PARAM(sdrQuery, SalesSummaryReportQuery, queryParams);
+		// 呼叫执行函数响应结果
+		API_HANDLER_RESP_VO(execQuerySDR(sdrQuery));
+	}
+	// 3.1 导出接口描述 导出全部不分页
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
+		ZH_WORDS_GETTER("sales_summary_report.export.summary"),
+		exportSalesSummaryReportXlsx,
+		SalesSummaryReportQuery,
+		Void,
+		API_TAG2
+	);
+
+	// 3.2 导出接口处理
+	API_HANDLER_ENDPOINT_OPTION_AUTH(
+		API_M_GET,
+		"/sales_summary_report/export.summary",
+		exportSalesSummaryReportXlsx,
+		QUERIES(QueryParams, queryParams),
+		API_HANDLER_QUERY_PARAM(sdrQuery, SalesSummaryReportQuery, queryParams);
+	return execQuerySDRX(sdrQuery);
+	)
+
+private:
+	SalesSummaryReportPageVO::Wrapper execQuerySDR(const SalesSummaryReportQuery::Wrapper& query);
+	std::shared_ptr<OutgoingResponse> execQuerySDRX(const SalesSummaryReportQuery::Wrapper& query);
+};
+
+#include OATPP_CODEGEN_END(ApiController) //<- End Codegen
+#endif //_SAMPLE_CONTROLLER_
