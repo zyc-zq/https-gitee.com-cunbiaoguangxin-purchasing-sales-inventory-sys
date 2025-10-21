@@ -15,3 +15,8 @@ cus:
   name: 客户名称
   number: 客户编号
   category: 客户类别
+  grade: 客户等级
+  contact_person: 联系人员
+  telephone: 联系电话
+  username: 所属用户
+  memo: 备注信息
