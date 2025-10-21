@@ -39,7 +39,7 @@ class InoutCategoryAddDTO: public oatpp::DTO
 };
 
 /**
- * 收支类别-传输对象
+ * 收支类别-传输修改数据对象
  */
 class InoutCategoryDTO : public InoutCategoryAddDTO
 {
@@ -49,6 +49,14 @@ class InoutCategoryDTO : public InoutCategoryAddDTO
 	DTO_FIELD_INFO(id) {
 		info->description = ZH_WORDS_GETTER("inoutCategory.field.id");
 	}
+};
+
+/**
+ * 收支类别-传输对象
+ */
+class InoutCategoryPutDTO : public PageDTO<InoutCategoryDTO::Wrapper>
+{
+	DTO_INIT(InoutCategoryPutDTO, PageDTO<InoutCategoryDTO::Wrapper>);
 };
 
 /**
