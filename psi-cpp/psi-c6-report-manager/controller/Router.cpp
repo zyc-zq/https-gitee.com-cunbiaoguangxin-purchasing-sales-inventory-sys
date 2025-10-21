@@ -44,6 +44,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 	this->router = router;
 }
 
+
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
