@@ -41,7 +41,7 @@ public interface CodeApis {
     /**
      * 获取指定条码图片
      * @param query 查询参数
-     * @param response 响应对象
+     * @return 条码图片数据(base64格式)
      */
-    void getCodeImage(CodeImgQuery query, HttpServletResponse response);
+    JsonVO<String> getCodeImage(CodeImgQuery query);
 }
