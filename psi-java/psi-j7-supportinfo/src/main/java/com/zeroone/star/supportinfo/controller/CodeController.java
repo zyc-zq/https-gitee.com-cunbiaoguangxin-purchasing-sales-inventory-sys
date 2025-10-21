@@ -21,7 +21,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/code")
-@Api("条码管理")
+@Api(tags = "条码管理")
 public class CodeController implements CodeApis {
     /**
      *
