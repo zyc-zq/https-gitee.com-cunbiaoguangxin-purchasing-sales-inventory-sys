@@ -1,0 +1,13 @@
+fund:
+ tag: 资金管理
+ getDetail: 获取账户指定详情
+ AccountID: id
+ addAccount: 新增账户
+ modify: 修改指定账户
+ name: 账户名称
+ num: 账户编号
+ frame: 所属组织
+ time: 余额日期
+ initial: 期初余额
+ balance: 账户余额
+ data: 备注信息
