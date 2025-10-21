@@ -23,7 +23,8 @@
 #include "procurement_detail_report/ProcurementDetailReportController.h"
 #include "customer_statement/Cus_StateController.h"
 
-
+#include "goods_summary_report/GoodsSummaryReport.h"
+#include "sales_ranking_table/SalesRankingReport.h"
 #include "sales_order_tracking_report/SalesOrderTrackingReportController.h"
 
 // 如果定义了关闭Swagger文档宏
@@ -51,6 +52,11 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(ProcurementDetailReportController);
 	//客户对账单
 	ROUTER_SIMPLE_BIND(Cus_StateController);
-
+	//销售订单跟踪表
 	ROUTER_SIMPLE_BIND(SalesOrderTrackingReportController);
+
+	//销售排行表
+	ROUTER_SIMPLE_BIND(SalesRankingReport);
+	//商品销售汇总表
+	ROUTER_SIMPLE_BIND(GoodsSummaryReport);
 }
