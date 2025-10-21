@@ -81,7 +81,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>com.zeroone.star.sale.SampleApplication</mainClass>
+                    <mainClass>com.zeroone.star.sale.SaleApplication</mainClass>
                 </configuration>
             </plugin>
             <plugin>
@@ -99,7 +99,7 @@
                         <!-- 数据库用户名 -->
                         <username>root</username>
                         <!-- 数据库密码 -->
-                        <password>root</password>
+                        <password>123456</password>
                     </dbConfig>
                     <!-- 生成代码输出根目录 -->
                     <outDir>${project.basedir}/src/main/java</outDir>

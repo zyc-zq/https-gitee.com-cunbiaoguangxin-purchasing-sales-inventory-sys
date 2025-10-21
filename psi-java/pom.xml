@@ -36,8 +36,9 @@
         <module>psi-apis</module>
         <module>psi-oauth2</module>
         <module>psi-gateway</module>
-        <module>psi-login</module>
+<!--        <module>psi-login</module>-->
         <module>psi-doc</module>
+        <module>psi-sale</module>
     </modules>
     <properties>
         <!-- 项目版本号 -->
