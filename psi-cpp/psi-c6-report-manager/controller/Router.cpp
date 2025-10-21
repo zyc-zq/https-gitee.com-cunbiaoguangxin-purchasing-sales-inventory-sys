@@ -20,6 +20,7 @@
 #include "Router.h"
 #include "ApiHelper.h"
 #include "controller/procurement_ranking_report/ProcurementRankingReportController.h"
+#include "controller/procurement_order_tracking/ProcurementOrderTrackingController.h"
 
 #ifdef CLOSE_SWAGGER_DOC
 #define ROUTER_SIMPLE_BIND(__CLASS__) \
@@ -38,4 +39,5 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	ROUTER_SIMPLE_BIND(ProcurementRankingReportController);
+	ROUTER_SIMPLE_BIND(ProcurementOrderTrackingController);
 }

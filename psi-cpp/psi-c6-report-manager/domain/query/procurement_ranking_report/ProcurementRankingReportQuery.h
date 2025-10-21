@@ -9,16 +9,16 @@ class ProcurementRankingQuery : public PageQuery
 {
 	DTO_INIT(ProcurementRankingQuery,PageQuery);
 	
-	//ï¿½ï¿½Æ·ï¿½ï¿½ï¿½ï¿½
+	//ÉÌÆ·Ãû
 	API_DTO_FIELD(String,name, ZH_WORDS_GETTER("procurement_ranking.query.name"),false,"goods");
 
-	//ï¿½ï¿½Æ·ï¿½ï¿½ï¿½
+	//ÉÌÆ·ºÅ
 	API_DTO_FIELD(String, number, ZH_WORDS_GETTER("procurement_ranking.query.number"), false, "1");
 	
-	//ï¿½ï¿½Ê¼Ê±ï¿½ï¿½
+	//µ¥¾Ý¿ªÊ¼ÈÕÆÚ
 	API_DTO_FIELD(String, startTime, ZH_WORDS_GETTER("procurement_ranking.query.startTime"), false, "2025-10-20");
 
-	//ï¿½ï¿½Ö¹Ê±ï¿½ï¿½
+	//µ¥¾Ý½áÊøÈÕÆÚ
 	API_DTO_FIELD(String, endTime, ZH_WORDS_GETTER("procurement_ranking.query.endTime"), false, "2025-10-21");
 
 };

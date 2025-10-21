@@ -3,61 +3,39 @@
 #include "../../GlobalInclude.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-//ÂïÜÂìÅÊï∞ÊçÆDTO
-class GoodsDataDTO : public oatpp::DTO {
-    DTO_INIT(GoodsDataDTO, DTO);
-
-    API_DTO_FIELD_DEFAULT(Int32, id, ZH_WORDS_GETTER("procurement_ranking.field.id"));
-    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("procurement_ranking.field.name"));
-    API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("procurement_ranking.field.py"));
-    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("procurement_ranking.field.number"));
-    API_DTO_FIELD_DEFAULT(String, spec, ZH_WORDS_GETTER("procurement_ranking.field.spec"));
-    API_DTO_FIELD_DEFAULT(Int32, category, ZH_WORDS_GETTER("procurement_ranking.field.category"));
-    API_DTO_FIELD_DEFAULT(String, brand, ZH_WORDS_GETTER("procurement_ranking.field.brand"));
-    API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("procurement_ranking.field.unit"));
-    API_DTO_FIELD_DEFAULT(String, buy, ZH_WORDS_GETTER("procurement_ranking.field.buy"));
-    API_DTO_FIELD_DEFAULT(String, sell, ZH_WORDS_GETTER("procurement_ranking.field.sell"));
-    API_DTO_FIELD_DEFAULT(String, code, ZH_WORDS_GETTER("procurement_ranking.field.code"));
-    API_DTO_FIELD_DEFAULT(String, location, ZH_WORDS_GETTER("procurement_ranking.field.location"));
-    API_DTO_FIELD_DEFAULT(String, stock, ZH_WORDS_GETTER("procurement_ranking.field.stock"));
-    API_DTO_FIELD_DEFAULT(Int32, type, ZH_WORDS_GETTER("procurement_ranking.field.type"));
-    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("procurement_ranking.field.data"));
-    API_DTO_FIELD_DEFAULT(String, imgs, ZH_WORDS_GETTER("procurement_ranking.field.imgs"));
-    API_DTO_FIELD_DEFAULT(String, details, ZH_WORDS_GETTER("procurement_ranking.field.details"));
-    API_DTO_FIELD_DEFAULT(String, units, ZH_WORDS_GETTER("procurement_ranking.field.units"));
-    API_DTO_FIELD_DEFAULT(String, strategy, ZH_WORDS_GETTER("procurement_ranking.field.strategy"));
-    API_DTO_FIELD_DEFAULT(Int32, serial, ZH_WORDS_GETTER("procurement_ranking.field.serial"));
-    API_DTO_FIELD_DEFAULT(Int32, batch, ZH_WORDS_GETTER("procurement_ranking.field.batch"));
-    API_DTO_FIELD_DEFAULT(Int32, validity, ZH_WORDS_GETTER("procurement_ranking.field.validity"));
-    API_DTO_FIELD_DEFAULT(Int32, protect, ZH_WORDS_GETTER("procurement_ranking.field.protect"));
-    API_DTO_FIELD_DEFAULT(Int32, threshold, ZH_WORDS_GETTER("procurement_ranking.field.threshold"));
-    API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("procurement_ranking.field.more"));
-};
-
-
+/**
+ * ≤…π∫≈≈––±®±Ì ˝æ›¥´ ‰∂‘œÛ
+ * ”√”⁄«∞∂ÀAPIΩ”ø⁄ ˝æ›¥´ ‰£¨∞¸∫¨…Ã∆∑ª˘¥°–≈œ¢∫Õ≤…π∫Õ≥º∆ ˝æ›
+ * ≤…”√∞¥–Ë”≥…‰…Ëº∆£¨÷ª∞¸∫¨«∞∂À’π æÀ˘–Ëµƒ∫À–ƒ◊÷∂Œ
+ */
 class ProcurementRankingDTO : public oatpp::DTO
 {
 	DTO_INIT(ProcurementRankingDTO, DTO);
 
-    // ÂµåÂ•óÁöÑÂïÜÂìÅÊï∞ÊçÆÂØπË±°
-    API_DTO_FIELD_DEFAULT(Object<GoodsDataDTO>, goodsData, ZH_WORDS_GETTER("procurement_ranking.field.name"));
+    // ==================== …Ã∆∑ª˘¥°–≈œ¢ ====================
+    // ¿¥◊‘goods±Ì£¨”√”⁄…Ã∆∑ ∂±∫Õ’π æ
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("procurement_ranking.field.name"));         // …Ã∆∑√˚≥∆
+    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("procurement_ranking.field.number"));     // …Ã∆∑±‡∫≈
+    API_DTO_FIELD_DEFAULT(String, spec, ZH_WORDS_GETTER("procurement_ranking.field.spec"));         // πÊ∏Ò–Õ∫≈
 
-    // ÈááË¥≠ÊéíË°åÁõ∏ÂÖ≥Â≠óÊÆµ
-    API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("procurement_ranking.field.attr"));
-    API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("procurement_ranking.field.unit"));
-    API_DTO_FIELD_DEFAULT(Int64, nums, ZH_WORDS_GETTER("procurement_ranking.field.nums"));
-    API_DTO_FIELD_DEFAULT(Int64, dsc, ZH_WORDS_GETTER("procurement_ranking.field.dsc"));
-    API_DTO_FIELD_DEFAULT(Float32, tat, ZH_WORDS_GETTER("procurement_ranking.field.tat"));
-    API_DTO_FIELD_DEFAULT(Float32, tpt, ZH_WORDS_GETTER("procurement_ranking.field.tpt"));
-    API_DTO_FIELD_DEFAULT(Float32, bct, ZH_WORDS_GETTER("procurement_ranking.field.bct"));
-    API_DTO_FIELD_DEFAULT(Float32, uct, ZH_WORDS_GETTER("procurement_ranking.field.uct"));
-
-    //ÂÆö‰πâ‰∏Ä‰∏™payloadDTOÂ≠óÊÆµ
-    //CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
+    // ==================== ≤…π∫≈≈––Õ≥º∆◊÷∂Œ ====================
+    // ¿¥◊‘bor_info±Ì∫ÕSQLº∆À„Ω·π˚£¨”√”⁄≈≈––’π æ∫Õ∑÷Œˆ
+    API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("procurement_ranking.field.attr"));         // ∏®÷˙ Ù–‘£®»Á—’…´°¢≥ﬂ¥Áµ»£©
+    API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("procurement_ranking.field.unit"));         // º∆¡øµ•Œª
+    API_DTO_FIELD_DEFAULT(Int64, nums, ZH_WORDS_GETTER("procurement_ranking.field.nums"));         // ≤…π∫◊‹ ˝¡ø
+    API_DTO_FIELD_DEFAULT(Int64, dsc, ZH_WORDS_GETTER("procurement_ranking.field.dsc"));           // ◊‹’€ø€∂Ó
+    API_DTO_FIELD_DEFAULT(Float32, tat, ZH_WORDS_GETTER("procurement_ranking.field.tat"));         // ◊‹À∞∂Ó
+    API_DTO_FIELD_DEFAULT(Float32, tpt, ZH_WORDS_GETTER("procurement_ranking.field.tpt"));         // º€À∞∫œº∆£®∫¨À∞◊‹Ω∂Ó£©
+    API_DTO_FIELD_DEFAULT(Float32, bct, ZH_WORDS_GETTER("procurement_ranking.field.bct"));         // ◊‹≥…±æ£®≤…π∫≥…±æ◊‹∫Õ£©
+    API_DTO_FIELD_DEFAULT(Float32, uct, ZH_WORDS_GETTER("procurement_ranking.field.uct"));         // µ•Œª≥…±æ£®∆Ωæ˘≥…±æ£©
 
 };
 
-//ÂàÜÈ°µÊü•ËØ¢DTO
+/**
+ * ≤…π∫≈≈––±®±Ì∑÷“≥≤È—ØœÏ”¶∂‘œÛ
+ * ºÃ≥–◊‘PageDTO£¨∞¸∫¨∑÷“≥–≈œ¢∫ÕProcurementRankingDTO ˝æ›¡–±Ì
+ * ”√”⁄«∞∂À∑÷“≥’π æ≤…π∫≈≈–– ˝æ›
+ */
 class ProcurementRankingPageDTO :public PageDTO<ProcurementRankingDTO::Wrapper>
 {
     DTO_INIT(ProcurementRankingPageDTO, PageDTO<ProcurementRankingDTO::Wrapper>);
