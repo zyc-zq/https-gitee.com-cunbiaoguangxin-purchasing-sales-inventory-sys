@@ -23,8 +23,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class PendingBillOffDTO {
-    //该类的字段对应数据库表 is_bill
+public class VerificationSheetPendingBillOffDTO {
+    //该类的字段对应数据库表 is_bill 和 bill_info
 
     @ApiModelProperty(value = "所属组织",example="暂无")
     private String frame;
@@ -38,6 +38,6 @@ public class PendingBillOffDTO {
     @ApiModelProperty(value = "核销状态",example = "1")
     private String type;
 
-    @ApiModelProperty(value = "核销金额",example = "1000.00")
+    @ApiModelProperty(value = "单据金额",example = "1000.00")
     private BigDecimal money;
 }

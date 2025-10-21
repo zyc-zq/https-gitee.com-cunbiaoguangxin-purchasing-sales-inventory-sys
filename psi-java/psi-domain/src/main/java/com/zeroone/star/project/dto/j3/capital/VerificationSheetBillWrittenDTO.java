@@ -22,8 +22,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class BillWrittenDTO {
-    //该类的字段对应数据库表 is_bill
+public class VerificationSheetBillWrittenDTO {
+    //该类的字段对应数据库表 is_bill 和 bill_info
 
     @ApiModelProperty(value = "所属组织",example = "暂无")
     private String frame;

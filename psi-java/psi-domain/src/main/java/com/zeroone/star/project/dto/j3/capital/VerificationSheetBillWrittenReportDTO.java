@@ -23,9 +23,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class BillWrittenReportDTO {
-    //该类的字段对应数据库表 is_bill
-
+public class VerificationSheetBillWrittenReportDTO {
+    //该类的字段对应数据库表 bill 和 bill_info
     @ApiModelProperty(value = "所属组织",example = "暂无")
     private String frame;
 
@@ -35,14 +34,14 @@ public class BillWrittenReportDTO {
     @ApiModelProperty(value = "供应商",example = "李四")
     private String supplier;
 
+    @ApiModelProperty(value = "单据时间",example = "2025-10-19")
+    private LocalDate time;
+
     @ApiModelProperty(value = "单据编号",example = "SKD2509231616598")
     private String number;
 
     @ApiModelProperty(value = "核销类型",example = "预收冲应收")
     private String type;
-
-    @ApiModelProperty(value = "单据时间",example = "2025-10-19")
-    private LocalDate time;
 
     @ApiModelProperty(value = "核销金额",example = "1000.00")
     private BigDecimal money;
@@ -54,7 +53,7 @@ public class BillWrittenReportDTO {
     private Integer examine;
 
     @ApiModelProperty(value = "制单人",example = "王五")
-    private String creator;
+    private String user;
 
     @ApiModelProperty(value = "备注信息",example = "暂无")
     private String data;

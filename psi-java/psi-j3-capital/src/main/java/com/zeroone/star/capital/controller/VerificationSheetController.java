@@ -2,9 +2,8 @@ package com.zeroone.star.capital.controller;
 
 import com.zeroone.star.capital.service.VerificationSheetService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j3.capital.PendingBillOffDTO;
-import com.zeroone.star.project.dto.j3.capital.BillWrittenDTO;
-import com.zeroone.star.project.dto.j3.capital.BillWrittenReportDTO;
+import com.zeroone.star.project.dto.j3.capital.VerificationSheetBillWrittenDTO;
+import com.zeroone.star.project.dto.j3.capital.VerificationSheetPendingBillOffDTO;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
 import com.zeroone.star.project.query.j3.capital.PendingBillQuery;
 import com.zeroone.star.project.query.j3.capital.BillWrittenQuery;
@@ -44,15 +43,15 @@ public class VerificationSheetController implements VerificationSheetApis {
     @Override
     @GetMapping("/list/pending-bills")
     @ApiOperation("获取需要核销的单列表")
-    public JsonVO<PageDTO> listPendingWriteOff(@ModelAttribute PendingBillQuery query) {
-        PendingBillOffDTO pbo=PendingBillOffDTO.builder()
+    public JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(@ModelAttribute PendingBillQuery query) {
+        VerificationSheetPendingBillOffDTO pbo= VerificationSheetPendingBillOffDTO.builder()
                 .frame("暂无")
                 .time(LocalDate.now())
                 .number("SKD2509231616598")
                 .type("预收冲应收")
                 .money(new BigDecimal("1000.00"))
                 .build();
-        List<PendingBillOffDTO> list=new ArrayList<>();
+        List<VerificationSheetPendingBillOffDTO> list=new ArrayList<>();
         list.add(pbo);
 
 
@@ -72,7 +71,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @Override
     @GetMapping("/list/bill-written")
     @ApiOperation("获取核销单据列表")
-    public JsonVO<PageDTO> listWrittenOff(@ModelAttribute BillWrittenQuery query) {
+    public JsonVO<PageDTO<VerificationSheetBillWrittenDTO>> listWrittenOff(@ModelAttribute BillWrittenQuery query) {
         return vss.listWrittenOff(query);
     }
 
