@@ -65,7 +65,7 @@ public:			//定义接口
 	// 3.1 定义导出接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sale_Detail.export.summary"), exportSample, Sale_DetailQuery, Void, API_TAG);
 	// 3.2 定义导出接口处理
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Cus_export", exportSample, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/SaleDetail_export", exportSample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(saDetailQuery, Sale_DetailQuery, queryParams); return execExportSa_Detail(saDetailQuery););
 
 

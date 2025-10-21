@@ -25,17 +25,6 @@ sales_detail_repory:
     start_date: 开始日期
     end_date: 结束日期
 
-Cus_State_OneDTO:
-  type: 单据类型
-  frame: 所属组织
-  time: 单据时间 
-  number: 单据编号
-  total: 单据金额
-  discount: 优惠金额
-  account: 应收金额
-  money: 实收金额
-  data: 备注
-
 Cus_State_AllDTO:
   all_name: 名称
   all_from: 属性
@@ -66,7 +55,8 @@ Cus_State:
     name: 客户姓名
   export:
     summary: 客户对账单导出
-  
+
+
 Sale_Detail_Query:
   name: 客户名称
   object: 商品名称
@@ -77,9 +67,26 @@ Sale_Detail_Query:
   type: 单据类型
   data: 备注信息
 
+Cus_State_OneDTO:
+  type: 单据类型
+  belong: 所属组织
+  name: 客户
+  time: 单据时间
+  number: 单据编号
+  object: 商品名称
+  assistant: 辅助类型
+  warehouse: 仓库
+  price: 单价
+  Unit: 单位
+  count: 数量
+  discount: 折扣额
+  money: 金额
+  tex: 税额
+  total: 价税合计
+  data: 备注
 
 Sale_DetailController:
-  tags: 销售明细表
+  tags: 销售明细单
 
 Sale_Detail:
   get:
@@ -95,6 +102,7 @@ Sale_Detail:
     data: 备注信息
   export:
     summary: 销售明细表导出  
+
  
 sales_order_tracking_report:
   tags:
