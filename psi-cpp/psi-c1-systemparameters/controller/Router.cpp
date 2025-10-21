@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
-
+#include "./Organization/OrganizationController.h"
 
 #include"user/UserController.h"
 
@@ -50,10 +50,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
-	//绑定单据记录查询控制器
-	ROUTER_SIMPLE_BIND(ReceiptController);
-	
-	ROUTER_SIMPLE_BIND(SystemController);
+	ROUTER_SIMPLE_BIND(ReceiptController);	ROUTER_SIMPLE_BIND(SystemController);
 	ROUTER_SIMPLE_BIND(UserController);
 	ROUTER_SIMPLE_BIND(LogOperationController);
 	ROUTER_SIMPLE_BIND(RoleController);

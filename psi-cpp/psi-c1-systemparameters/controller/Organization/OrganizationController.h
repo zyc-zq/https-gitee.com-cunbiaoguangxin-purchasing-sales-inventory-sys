@@ -24,6 +24,9 @@
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/Organization/OrganizationQuery.h"
 #include "domain/vo/OrganizationVO.h"
+#include "domain/dto/Organization/OrganizationDTO.h"
+#include "domain//do/Organization/OrganizationDO.h"
+
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -33,7 +36,9 @@ class OrganizationController : public oatpp::web::server::api::ApiController
 {
     // 定义控制器访问入口
     API_ACCESS_DECLARE(OrganizationController);
+public:
 public: //定义接口
+
 
     // 查询所有组织接口描述
     API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("organization.query-all.summary"), queryAllorganization, OrganizationQuery, OrganizationListJsonVO::Wrapper, API_TAG);
@@ -53,12 +58,36 @@ public: //定义接口
     API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/organization/tree", queryOrganizationTree, OrganizationQuery, executeQueryTree());
 
 private: // 定义接口执行函数
+
     // 查询所有组织
     OrganizationListJsonVO::Wrapper executeQueryAll(const OrganizationQuery::Wrapper& query);
     // 获取组织详细信息
     OrganizationDetailJsonVO::Wrapper executeQueryOne(const String& id);
     //获取组织结构树
     OrganizationTreeJsonVO::Wrapper executeQueryTree();
+
+public:
+    //添加组织接口描述
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.add"), addOrganization, StringJsonVO::Wrapper,API_TAG);
+    //添加组织接口端点
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/org", addOrganization, BODY_DTO(OrganizationAddDTO::Wrapper, dto), execAdd(dto));
+    //修改组织接口描述
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.cha"), chaOrganization, StringJsonVO::Wrapper, API_TAG);
+    ////修改组织接口端点
+    API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/org", chaOrganization, BODY_DTO(OrganizationDetailDTO::Wrapper, dto), execcha(dto));
+    ////删除组织接口描述
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.del"), delOrganization, ListJsonVO<String>::Wrapper, API_TAG);
+    ////删除组织接口端点
+    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/org", delOrganization, BODY_DTO(List<String>, ids), execdel(ids));
+
+private: // 定义接口执行函数
+
+    //添加组织
+    StringJsonVO::Wrapper execAdd(const OrganizationAddDTO::Wrapper& dto);
+    //修改组织
+    StringJsonVO::Wrapper execcha(const OrganizationDetailDTO::Wrapper& dto);
+    //删除组织
+    ListJsonVO<String>::Wrapper execdel(const List<String>& ids);
 
 };
 

@@ -1,3 +1,8 @@
+
+
+
+
+
 #pragma once
 /*
  Copyright Zero One Star. All rights reserved.
@@ -25,65 +30,93 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
- * ×éÖ¯ÁĞ±íÊı¾İ´«ÊäÄ£ĞÍ
+ * ç»„ç»‡åˆ—è¡¨æ•°æ®ä¼ è¾“æ¨¡å‹
  */
 class OrganizationListDTO : public oatpp::DTO
 {
 	DTO_INIT(OrganizationListDTO, DTO);
-	//×éÖ¯ID
+	//ç»„ç»‡ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("organization.field.id"));
-	//×éÖ¯Ãû³Æ
+	//ç»„ç»‡åç§°
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
-	//×éÖ¯ÅÅĞò
+	//ç»„ç»‡æ’åº
 	API_DTO_FIELD_DEFAULT(String, sort, ZH_WORDS_GETTER("organization.field.sort"));
-	//±¸×¢ĞÅÏ¢
+	//å¤‡æ³¨ä¿¡æ¯
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
-	//ËùÊôID(PID)
+	//æ‰€å±ID(PID)
 	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("organization.field.pid"));
 };
 
 /**
- * ×éÖ¯½á¹¹Ê÷Êı¾İ´«ÊäÄ£ĞÍ
+ * ç»„ç»‡ç»“æ„æ ‘æ•°æ®ä¼ è¾“æ¨¡å‹
  */
 class OrganizationTreeDTO : public oatpp::DTO
 {
 	DTO_INIT(OrganizationTreeDTO, DTO);
-	//×éÖ¯ID
+	//ç»„ç»‡ID
 	API_DTO_FIELD_DEFAULT(Int64, id, ZH_WORDS_GETTER("organization.field.id"));
-	//×éÖ¯Ãû³Æ
+	//ç»„ç»‡åç§°
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
-	//×éÖ¯ÅÅĞò
+	//ç»„ç»‡æ’åº
 	API_DTO_FIELD_DEFAULT(Int8, sort, ZH_WORDS_GETTER("organization.field.sort"));
-	//ËùÊôID(PID)
+	//æ‰€å±ID(PID)
 	API_DTO_FIELD_DEFAULT(Int64, pid, ZH_WORDS_GETTER("organization.field.pid"));
-	//±¸×¢ĞÅÏ¢
+	//å¤‡æ³¨ä¿¡æ¯
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
 
 };
 
-//ĞÂÔö×éÖ¯
+//æ–°å¢ç»„ç»‡
 class OrganizationAddDTO : public oatpp::DTO
 {
 	DTO_INIT(OrganizationAddDTO, DTO);
-	//ĞÂÌí×éÖ¯Ãû³Æ
+	//æ–°æ·»ç»„ç»‡åç§°
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
-	//ĞÂÌí×éÖ¯ËùÊô×éÖ¯
+	//æ–°æ·»ç»„ç»‡æ‰€å±ç»„ç»‡
 	API_DTO_FIELD_DEFAULT(Int64, pid, ZH_WORDS_GETTER("organization.field.pid"));
-	//ĞÂÌí×éÖ¯ÅÅĞò
+	//æ–°æ·»ç»„ç»‡æ’åº
 	API_DTO_FIELD_DEFAULT(Int8, sort, ZH_WORDS_GETTER("organization.field.sort"));
-	//ĞÂÌí×éÖ¯±¸×¢ĞÅÏ¢
+	//æ–°æ·»ç»„ç»‡å¤‡æ³¨ä¿¡æ¯
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
 };
 
 /*
-* ×éÖ¯ÏêÇéÊı¾İ´«ÊäÄ£ĞÍ
+* ç»„ç»‡è¯¦æƒ…æ•°æ®ä¼ è¾“æ¨¡å‹
 */
 class OrganizationDetailDTO : public OrganizationAddDTO
 {
 	DTO_INIT(OrganizationDetailDTO, OrganizationAddDTO);
-	//×éÖ¯ID
+	//ç»„ç»‡ID
 	API_DTO_FIELD_DEFAULT(String, id, ("organization.field.id"));
 };
+
+
+////æ–°å¢ç»„ç»‡
+//class OrganizationAddDTO : public oatpp::DTO
+//{
+//    DTO_INIT(OrganizationAddDTO, DTO);
+//    //æ–°æ·»ç»„ç»‡id
+//    //API_DTO_FIELD_DEFAULT(Int8, id, ZH_WORDS_GETTER("organization.field.id"));
+//    //æ–°æ·»ç»„ç»‡åç§°
+//    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
+//    //æ–°æ·»ç»„ç»‡æ‰€å±ç»„ç»‡
+//    API_DTO_FIELD_DEFAULT(Int8, pid, ZH_WORDS_GETTER("organization.field.pid"));
+//    //æ–°æ·»ç»„ç»‡æ’åº
+//    API_DTO_FIELD_DEFAULT(Int8, sort, ZH_WORDS_GETTER("organization.field.sort"));
+//    //æ–°æ·»ç»„ç»‡å¤‡æ³¨ä¿¡æ¯
+//    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
+//};
+
+///*
+//* ç»„ç»‡è¯¦æƒ…æ•°æ®ä¼ è¾“æ¨¡å‹
+//*/
+//class OrganizationDetailDTO : public OrganizationAddDTO
+//{
+//    DTO_INIT(OrganizationDetailDTO, OrganizationAddDTO);
+//    //ç»„ç»‡ID
+//    API_DTO_FIELD_DEFAULT(Int8, id, ZH_WORDS_GETTER("organization.field.id"));
+//};
+
 
 
 #include OATPP_CODEGEN_END(DTO)

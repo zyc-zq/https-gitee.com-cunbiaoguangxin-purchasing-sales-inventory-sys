@@ -18,6 +18,7 @@
 */
 #include "stdafx.h"
 #include "OrganizationController.h"
+#include "OrganizationController.h"
 
 // 查询所有组织
 OrganizationListJsonVO::Wrapper OrganizationController::executeQueryAll(const OrganizationQuery::Wrapper& query)
@@ -36,3 +37,20 @@ OrganizationTreeJsonVO::Wrapper OrganizationController::executeQueryTree()
 {
 	return {};
 }
+
+StringJsonVO::Wrapper OrganizationController::execAdd(const OrganizationAddDTO::Wrapper& dto)
+{
+	return{};
+}
+StringJsonVO::Wrapper OrganizationController::execcha(const OrganizationDetailDTO::Wrapper& dto)
+{
+	return{};
+}
+ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper OrganizationController::execdel(const List<String>& ids)
+{
+	return{};
+}
+
+
+
+

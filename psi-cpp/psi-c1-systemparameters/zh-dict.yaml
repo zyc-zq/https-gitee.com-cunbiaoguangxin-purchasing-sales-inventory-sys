@@ -1,3 +1,25 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # 用户角色
 role:
  query-role:
@@ -88,6 +110,29 @@ organization:
   name: 组织名称
   sort: 组织排序
   data: 备注信息 
+ #tag: 组织管理
+ #query-all:
+ # summary: 获取组织列表
+ #query-one:
+ # summary: 获取指定组织详情
+ # add:
+ #  summary: 新增组织
+ # modify:
+ #  summary: 修改指定组织
+ # delete:
+ #  summary: 删除指定组织（支持批量）
+ # field:
+ #  id: ID
+ #  pid: 所属ID
+ #  name: 组织名称
+ #  sort: 组织排序
+ #  data: 备注信息
+org: 
+ add: 添加客户接口   
+ cha: 修改客户接口
+ del: 删除客户接口
+
+
 
 #人员管理
 per:
@@ -165,16 +210,16 @@ user:
   summary: 修改用户
  del-user:
   summary: 删除用户
- field:
-  id: 用户ID
-  name: 用户名
-  user: 账号
-  tel: 手机号码
-  role: 用户角色
-  frame: 所属架构
-  password: 用户密码
-  avatar: 用户头像
-  data: 备注信息
+ # field:
+ #  id: 用户ID
+ #  name: 用户名
+ #  user: 账号
+ #  tel: 手机号码
+ #  role: 用户角色
+ #  frame: 所属架构
+ #  password: 用户密码
+ #  avatar: 用户头像
+ #  data: 备注信息
 address:
   tag: 收货地址示例接口
   add-address: 
@@ -340,147 +385,26 @@ receipt:
 #   img-url: 图片src
 #   img-alt: 图片文字描述
 #   img-href: 图片链接地址
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+# organization:
+#  tag: 组织管理
+#  query-all:
+#   summary: 获取组织列表
+#  query-one:
+#   summary: 获取指定组织详情
+#  add:
+#   summary: 新增组织
+#  modify:
+#   summary: 修改指定组织
+#  delete:
+#   summary: 删除指定组织（支持批量）
+#  field:
+#   id: ID
+#   pid: 所属ID
+#   name: 组织名称
+#   sort: 组织排序
+#   data: 备注信息
+# org: 
+#  add: 添加客户接口   
+#  cha: 修改客户接口
+#  del: 删除客户接口
 
