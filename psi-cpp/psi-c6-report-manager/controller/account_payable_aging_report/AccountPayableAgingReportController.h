@@ -1,0 +1,75 @@
+
+#pragma once
+#ifndef _ACCOUNTPAYABLEAGINGREPORTCONTROLLER_H
+#define _ACCOUNTPAYABLEAGINGREPORTCONTROLLER_H
+
+#include "ApiHelper.h"
+#include "domain/vo/BaseJsonVO.h"
+#include "domain/query/account_payable_aging_report/AccountPayableAgingReportQuery.h"
+#include "domain/dto/account_payable_aging_report/AccountPayableAgingReportDTO.h"
+#include "domain/vo/account_payable_aging_report/AccountPayableAgingReportVO.h"
+
+#include OATPP_CODEGEN_BEGIN(ApiController)
+
+#define API_TAG ZH_WORDS_GETTER("account_payable_aging_report.tags.t1")
+#define API_TAG2 ZH_WORDS_GETTER("account_payable_aging_report.tags.t2")
+
+// 定义控制器 应收账款明细报表
+class AccountPayableAgingReportController : public oatpp::web::server::api::ApiController
+{
+    // 定义控制器访问入口
+    API_ACCESS_DECLARE(AccountPayableAgingReportController);
+    // 定义接口
+public:
+
+    // 获取报表接口描述
+    ENDPOINT_INFO(queryAccountPayableAgingReport) {
+        // 定义接口标题
+        API_DEF_ADD_TITLE(ZH_WORDS_GETTER("account_payable_aging_report.get.summary"));
+        // 定义默认授权参数
+        API_DEF_ADD_AUTH();
+        // 定义响应参数格式
+        API_DEF_ADD_RSP_JSON_WRAPPER(AccountPayableAgingReportVO);
+        // 定义标签
+        API_DEF_ADD_TAG(API_TAG);
+        // 定义分页查询参数描述
+        API_DEF_ADD_PAGE_PARAMS();
+    }
+  
+    
+    // 获取报表接口处理
+    ENDPOINT(API_M_GET, "/account_payable_aging_report", queryAccountPayableAgingReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+        // 解析查询参数为Query领域模型
+        API_HANDLER_QUERY_PARAM(aparQuery, AccountPayableAgingReportQuery, queryParams);
+        // 呼叫执行函数响应结果
+        API_HANDLER_RESP_VO(execQueryAPAR(aparQuery));
+    }
+
+    // 导出接口描述 导出全部不分页
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(
+        ZH_WORDS_GETTER("account_payable_aging_report.export.xlsx.summary"),
+        exportAccountPayableAgingReportXlsx,
+        AccountPayableAgingReportQuery,
+        Void,
+        API_TAG2
+    );
+
+    // 导出接口处理
+    API_HANDLER_ENDPOINT_OPTION_AUTH(
+        API_M_GET,
+        "/account_payable_aging_report/export.xlsx",
+        exportAccountPayableAgingReportXlsx,
+        QUERIES(QueryParams, queryParams),
+        API_HANDLER_QUERY_PARAM(aparQuery, AccountPayableAgingReportQuery, queryParams);
+        return execQueryAPARX(aparQuery);
+    )
+
+private:
+    AccountPayableAgingReportVO::Wrapper execQueryAPAR(const AccountPayableAgingReportQuery::Wrapper& query);
+    std::shared_ptr<OutgoingResponse> execQueryAPARX(const AccountPayableAgingReportQuery::Wrapper& query);
+
+};
+
+#include OATPP_CODEGEN_END(ApiController)
+
+#endif // !_ACCOUNTPAYABLEAGINGREPORTCONTROLLER_H
