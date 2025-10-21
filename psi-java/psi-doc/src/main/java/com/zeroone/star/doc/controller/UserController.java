@@ -1,4 +1,4 @@
-package com.zeroone.star.doc;
+package com.zeroone.star.doc.controller;
 
 import io.swagger.annotations.ApiModelProperty;
 import org.springframework.web.bind.annotation.GetMapping;

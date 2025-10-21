@@ -1,6 +1,4 @@
-package com.zeroone.star.controller;
-
-import com.zeroone.star.project.j7.money.transfer.AllotApis;
+package com.zeroone.star.moneytransfer.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
@@ -10,17 +8,17 @@ import com.zeroone.star.project.j7.money.transfer.AllotApis;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.*;
 import io.swagger.annotations.ApiParam;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import java.util.*;/**
+
+import java.util.List;
+
+/**
  * 类名：AllotController
  * 包名：com.zeroone.star.controller
  * 描述：
