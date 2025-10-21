@@ -3,7 +3,7 @@ package com.zeroone.star.reportmanagement.controller.salesreport;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.salesreport.SalesSummaryDTO;
-import com.zeroone.star.project.j5.salesreport.SalesReportApi;
+import com.zeroone.star.project.j5.salesreport.SalesSummaryApi;
 import com.zeroone.star.project.query.j5.salesreport.SalesSummaryQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/j5-reportmanagement/sales-summary")
 @Api(tags = "销售汇总表")
-public class SalesSummaryController implements SalesReportApi {
+public class SalesSummaryController implements SalesSummaryApi {
     @GetMapping
     @ApiOperation("查询销售汇总表")
     @Override
