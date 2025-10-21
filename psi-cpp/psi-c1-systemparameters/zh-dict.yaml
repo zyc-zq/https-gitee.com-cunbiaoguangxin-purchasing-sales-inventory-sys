@@ -210,6 +210,16 @@ user:
   summary: 修改用户
  del-user:
   summary: 删除用户
+ field:
+  id: 用户ID
+  name: 用户名
+  user: 账号
+  tel: 手机号码
+  role: 用户角色
+  frame: 所属架构
+  password: 用户密码
+  avatar: 用户头像
+  data: 备注信息
  # field:
  #  id: 用户ID
  #  name: 用户名
@@ -293,6 +303,14 @@ file:
   img-url: 图片src
   img-alt: 图片文字描述
   img-href: 图片链接地址
+
+
+
+
+
+
+
+
 
 # 单据编号
 receipt:
@@ -407,4 +425,11 @@ receipt:
 #  add: 添加客户接口   
 #  cha: 修改客户接口
 #  del: 删除客户接口
-
+period:
+ tag: 结账管理接口
+ get:
+  summary: 获取结账列表
+ delete:
+  summary: 反结账
+ save:
+  summary: 结账

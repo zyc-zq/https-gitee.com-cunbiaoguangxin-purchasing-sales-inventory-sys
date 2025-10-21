@@ -19,16 +19,18 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
-#include "./Organization/OrganizationController.h"
+
+
 
 #include"user/UserController.h"
-
 #include "System/SystemController.h"
 #include "LogOperation/LogOperationController.h"
 #include "Role/RoleController.h"
 #include "Organization/OrganizationController.h"
 #include "Personnel/PersonnelController.h"
+#include "period/PeriodController.h"
 #include "Receipt/ReceiptController.h"
+ 
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -50,12 +52,14 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
-	ROUTER_SIMPLE_BIND(ReceiptController);	ROUTER_SIMPLE_BIND(SystemController);
-	ROUTER_SIMPLE_BIND(UserController);
-	ROUTER_SIMPLE_BIND(LogOperationController);
-	ROUTER_SIMPLE_BIND(RoleController);
+	ROUTER_SIMPLE_BIND(SystemController);
 	ROUTER_SIMPLE_BIND(OrganizationController);
+	ROUTER_SIMPLE_BIND(RoleController);
+	ROUTER_SIMPLE_BIND(UserController);
 	ROUTER_SIMPLE_BIND(PersonnelController);
+	ROUTER_SIMPLE_BIND(LogOperationController);
+	ROUTER_SIMPLE_BIND(PeriodController);
+	ROUTER_SIMPLE_BIND(ReceiptController);	
 }
 
 
