@@ -1,18 +1,18 @@
 package com.zeroone.star.supportinfo.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriAddDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.UpdateAttriDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.supportattri.SupAttriApis;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.SupportAttriQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.swagger.annotations.ApiParam;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 类名：SupAttriController
@@ -26,6 +26,28 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/attribute")
 @Api(tags="辅助属性")
 public class SupAttriController implements SupAttriApis {
+
+    @PostMapping
+    @Override
+    @ApiOperation("删除辅助属性")
+    public JsonVO<String> addSupportAttri(@RequestBody SupportAttriAddDTO supportAttriAddDTO) {
+        return null;
+    }
+
+    @DeleteMapping
+    @ApiOperation("删除辅助属性")
+    @Override
+    public JsonVO<String> deleteSupportAttri(@ApiParam(value = "属性id", required = true)
+                                                 String id) {
+        return null;
+    }
+
+    @PutMapping
+    @ApiOperation("修改辅助属性")
+    @Override
+    public JsonVO<String> updateSupportAttri(UpdateAttriDTO supportAttriDetailDTO) {
+        return null;
+    }
 
     @GetMapping("/record")
     @ApiOperation("获取辅助属性列表")
