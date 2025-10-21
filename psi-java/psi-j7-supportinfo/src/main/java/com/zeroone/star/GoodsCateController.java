@@ -1,9 +1,13 @@
 package com.zeroone.star;
 
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryAddDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.goodscategory.GoodsCateApis;
+import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 类名：GoodCateController
@@ -17,4 +21,26 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/category")
 @Api(tags="商品类别")
 public class GoodsCateController implements GoodsCateApis {
+
+    @PostMapping
+    @ApiOperation("新增商品类别")
+    @Override
+    public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
+      
+        return null;
+    }
+    @PutMapping
+    @ApiOperation("更新商品类别")
+    @Override
+    public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO CategoryDTO) {
+        
+        return null;
+    }
+    @DeleteMapping
+    @ApiOperation("删除商品类别")
+    @Override
+    public JsonVO<String> deleteCategory(@RequestParam("id") String id) {
+        
+        return null;
+    }
 }
