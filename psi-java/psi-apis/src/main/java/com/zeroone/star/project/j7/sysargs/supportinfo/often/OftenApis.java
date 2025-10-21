@@ -19,7 +19,7 @@ import java.util.List;
  * 版本号：V1.0
  */
 
-@Api(tags = "常用功能")
+
 public interface OftenApis {
     /**
      * 获取可设置的常用功能
