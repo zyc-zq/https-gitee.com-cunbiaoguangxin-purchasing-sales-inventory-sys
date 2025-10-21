@@ -10,10 +10,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 类名：GoodCateController
@@ -52,4 +49,25 @@ public class GoodsCateController implements GoodsCateApis {
         return null;
     }
 
+    @PostMapping
+    @ApiOperation("新增商品类别")
+    @Override
+    public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
+
+        return null;
+    }
+    @PutMapping
+    @ApiOperation("更新商品类别")
+    @Override
+    public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO CategoryDTO) {
+
+        return null;
+    }
+    @DeleteMapping
+    @ApiOperation("删除商品类别")
+    @Override
+    public JsonVO<String> deleteCategory(@RequestParam("id") String id) {
+
+        return null;
+    }
 }
