@@ -2,7 +2,7 @@
 #include "GoodsSummaryReport.h"
 #include "domain/vo/BaseJsonVO.h"
 
-GoodsReceiptDispatchJsonVO::Wrapper GoodsSummaryReport::execGoodsReceiptDispatchQuery(const GoodsReceiptDispatchQuery::Wrapper& query)
+GoodsSummaryReportJsonVO::Wrapper GoodsSummaryReport::execGoodsSummaryReportQuery(const GoodsSummaryReportQuery::Wrapper& query)
 {
 	// TODO: 实现商品收发汇总表查询逻辑
 	// 1. 参数验证
@@ -11,7 +11,7 @@ GoodsReceiptDispatchJsonVO::Wrapper GoodsSummaryReport::execGoodsReceiptDispatch
 	return nullptr;
 }
 
-std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> GoodsSummaryReport::execExportGoodsReceiptDispatchQuery(const GoodsReceiptDispatchQuery::Wrapper& query)
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> GoodsSummaryReport::execExportGoodsSummaryReportQuery(const GoodsSummaryReportQuery::Wrapper& query)
 {
 	// TODO: 实现商品收发汇总表导出逻辑
 	// 1. 参数验证

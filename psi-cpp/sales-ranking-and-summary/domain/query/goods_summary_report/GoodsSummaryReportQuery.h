@@ -9,34 +9,34 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
- * F?袵;h邂聀DTO
+ *	商品收发汇总DTO
  */
-class GoodsReceiptDispatchQuery : public PageQuery
+class GoodsSummaryReportQuery : public PageQuery
 {
 
-	DTO_INIT(GoodsReceiptDispatchQuery, PageQuery);
+	DTO_INIT(GoodsSummaryReportQuery, PageQuery);
 
 	DTO_FIELD(String, goods);
 	DTO_FIELD_INFO(goods) {
-		info->description = ZH_WORDS_GETTER("goods_receipt_dispatch.field.goods");
+		info->description = ZH_WORDS_GETTER("goods_summary_report.field.name");
 	}
 
 
 	DTO_FIELD(String, startTime);
 	DTO_FIELD_INFO(startTime) {
-		info->description = ZH_WORDS_GETTER("goods_receipt_dispatch.field.startTime");
+		info->description = ZH_WORDS_GETTER("goods_summary_report.field.startTime");
 	}
 
 	
 	DTO_FIELD(String, endTime);
 	DTO_FIELD_INFO(endTime) {
-		info->description = ZH_WORDS_GETTER("goods_receipt_dispatch.field.endTime");
+		info->description = ZH_WORDS_GETTER("goods_summary_report.field.endTime");
 	}
 
 	
 	DTO_FIELD(Vector<String>, warehouse);
 	DTO_FIELD_INFO(warehouse) {
-		info->description = ZH_WORDS_GETTER("goods_receipt_dispatch.field.warehouse");
+		info->description = ZH_WORDS_GETTER("goods_summary_report.field.warehouse");
 	}
 
 };

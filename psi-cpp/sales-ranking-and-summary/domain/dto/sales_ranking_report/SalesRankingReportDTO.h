@@ -1,42 +1,31 @@
 #pragma once
-#ifndef _SALES_RANKING_TABLE_DTO_
-#define _SALES_RANKING_TABLE_DTO_
+#ifndef _sales_ranking_report_report_TABLE_DTO_
+#define _sales_ranking_report_TABLE_DTO_
 
 #include "oatpp/core/macro/codegen.hpp"
 #include "oatpp/core/Types.hpp"
 #include "../../GlobalInclude.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-/**
- * 销售排行表格数据DTO
- */
-class GoodsData : public oatpp::DTO
+
+
+class SalesRankingReportDTO : public oatpp::DTO
 {
-	// 初始化
-	DTO_INIT(GoodsData, DTO);
+	DTO_INIT(SalesRankingReportDTO, DTO);
 
 	/**
 	 * 商品名称
 	 */
 	DTO_FIELD(String, name);
 	DTO_FIELD_INFO(name) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.name");
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.name");
 	}
-
-	/**
-	 * 辅助属性
-	 */
-	DTO_FIELD(String, auxiliary);
-	DTO_FIELD_INFO(auxiliary) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.auxiliary");
-	}
-
 	/**
 	 * 商品编号
 	 */
 	DTO_FIELD(String, number);
 	DTO_FIELD_INFO(number) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.number");
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.number");
 	}
 
 	/**
@@ -44,7 +33,16 @@ class GoodsData : public oatpp::DTO
 	 */
 	DTO_FIELD(String, spec);
 	DTO_FIELD_INFO(spec) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.spec");
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.spec");
+	}
+
+
+	/**
+	 * 属性
+	 */
+	DTO_FIELD(String, attr);
+	DTO_FIELD_INFO(attr) {
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.attr");
 	}
 
 	/**
@@ -52,72 +50,81 @@ class GoodsData : public oatpp::DTO
 	 */
 	DTO_FIELD(String, unit);
 	DTO_FIELD_INFO(unit) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.unit");
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.unit");
 	}
 
 	/**
 	 * 数量
 	 */
-	DTO_FIELD(String, quantity);
-	DTO_FIELD_INFO(quantity) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.quantity");
+	DTO_FIELD(Float64, nums);
+	DTO_FIELD_INFO(nums) {
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.nums");
 	}
 
 	/**
-	 * 折扣额
+	 * 折扣
 	 */
-	DTO_FIELD(String, discount);
-	DTO_FIELD_INFO(discount) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.discount");
+	DTO_FIELD(Float64, dsc);
+	DTO_FIELD_INFO(dsc) {
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.dsc");
 	}
 
 	/**
-	 * 税额
+	 * 总金额
 	 */
-	DTO_FIELD(String, tax);
-	DTO_FIELD_INFO(tax) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.tax");
+	DTO_FIELD(Float64, tat);
+	DTO_FIELD_INFO(tat) {
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.tat");
 	}
 
 	/**
-	 * 价税合计
+	 * 总利润
 	 */
-	DTO_FIELD(String, total);
-	DTO_FIELD_INFO(total) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.total");
+	DTO_FIELD(Float64, tpt);
+	DTO_FIELD_INFO(tpt) {
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.tpt");
 	}
 
 	/**
-	 * 成本
+	 * 成本总额
 	 */
-	DTO_FIELD(String, cost);
-	DTO_FIELD_INFO(cost) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.cost");
+	DTO_FIELD(Float64, bct);
+	DTO_FIELD_INFO(bct) {
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.bct");
 	}
 
 	/**
-	 * 总成本
+	 * 单位成本
 	 */
-	DTO_FIELD(String, totalCost);
-	DTO_FIELD_INFO(totalCost) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.total_cost");
+	DTO_FIELD(Float64, uct);
+	DTO_FIELD_INFO(uct) {
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.uct");
 	}
 
 	/**
-	 * 毛利润
+	 * 商品利润
 	 */
-	DTO_FIELD(String, profit);
-	DTO_FIELD_INFO(profit) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.profit");
+	DTO_FIELD(Float64, gpt);
+	DTO_FIELD_INFO(gpt) {
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.gpt");
+	}
+
+	/**
+	 * 商品利润率
+	 */
+	DTO_FIELD(String, gpr);
+	DTO_FIELD_INFO(gpr) {
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.gpr");
 	}
 };
 
-class SalesRankingTablePageDTO: public PageDTO<GoodsData::Wrapper>
+
+class SalesRankingReportPageDTO: public PageDTO<SalesRankingReportDTO::Wrapper>
 {
-	DTO_INIT(SalesRankingTablePageDTO,PageDTO<GoodsData::Wrapper>)
+	DTO_INIT(SalesRankingReportPageDTO,PageDTO<SalesRankingReportDTO::Wrapper>)
 };
 
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif // _SALES_RANKING_TABLE_DTO_
+#endif // _sales_ranking_report_TABLE_DTO_

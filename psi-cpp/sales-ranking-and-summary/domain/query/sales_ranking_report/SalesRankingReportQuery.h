@@ -14,25 +14,25 @@ class SalesRankingTableQuery :public PageQuery
 	//商品名称
 	DTO_FIELD(String, name);
 	DTO_FIELD_INFO(name) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.name");
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.name");
 	}
 
 	//商品编号
 	DTO_FIELD(String, number);
 	DTO_FIELD_INFO(number) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.number");
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.number");
 	}
 
 	//起始时间(YYYY-MM-DD)
 	DTO_FIELD(String, startTime);
 	DTO_FIELD_INFO(startTime) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.startTime");
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.startTime");
 	}
 
 	//截至时间
 	DTO_FIELD(String, endTime);
 	DTO_FIELD_INFO(endTime) {
-		info->description = ZH_WORDS_GETTER("sales_ranking_table.field.endTime");
+		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.endTime");
 	}
 
 };

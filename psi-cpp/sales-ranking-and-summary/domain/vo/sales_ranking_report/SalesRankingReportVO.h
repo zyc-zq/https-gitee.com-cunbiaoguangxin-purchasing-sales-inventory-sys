@@ -6,9 +6,9 @@
 #include "../../dto/sales_ranking_report/SalesRankingReportDTO.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-class SalesRankingTableJsonVO :public JsonVO< SalesRankingTablePageDTO::Wrapper> 
+class SalesRankingReportJsonVO :public JsonVO< SalesRankingReportPageDTO::Wrapper> 
 {
-	DTO_INIT(SalesRankingTableJsonVO, JsonVO< SalesRankingTablePageDTO::Wrapper>);
+	DTO_INIT(SalesRankingReportJsonVO, JsonVO< SalesRankingReportPageDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

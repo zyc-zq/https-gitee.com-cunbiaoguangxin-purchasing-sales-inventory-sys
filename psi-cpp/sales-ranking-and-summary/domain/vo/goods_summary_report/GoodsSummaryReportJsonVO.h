@@ -10,10 +10,10 @@
 /**
  * 商品收发汇总表分页响应VO
  */
-class GoodsReceiptDispatchJsonVO : public JsonVO<GoodsReceiptDispatchPageDTO::Wrapper>
+class GoodsSummaryReportJsonVO : public JsonVO<GoodsSummaryReportPageDTO::Wrapper>
 {
 	// 初始化
-	DTO_INIT(GoodsReceiptDispatchJsonVO, JsonVO<GoodsReceiptDispatchPageDTO::Wrapper>);
+	DTO_INIT(GoodsSummaryReportJsonVO, JsonVO<GoodsSummaryReportPageDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

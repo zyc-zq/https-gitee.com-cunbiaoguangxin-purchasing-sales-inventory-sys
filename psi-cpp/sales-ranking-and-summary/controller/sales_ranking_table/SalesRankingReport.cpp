@@ -2,7 +2,7 @@
 #include "stdafx.h"
 #include "SalesRankingReport.h"
 
-SalesRankingTableJsonVO::Wrapper SalesRankingReport::execSalesRankingTableQuery(const SalesRankingTableQuery::Wrapper& query) {
+SalesRankingReportJsonVO::Wrapper SalesRankingReport::execSalesRankingTableQuery(const SalesRankingTableQuery::Wrapper& query) {
 	return nullptr;
 }
 
