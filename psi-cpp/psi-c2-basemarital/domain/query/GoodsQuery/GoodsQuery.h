@@ -28,25 +28,16 @@
 /**
  * 客户分页查询对象
  */
-class CustomerQuery : public PageQuery
+class GoodsQuery : public PageQuery
 {
-	DTO_INIT(CustomerQuery, PageQuery);
+	DTO_INIT(GoodsQuery, PageQuery);
 	// 客户名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("cus.field.name"));
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.field.name"));
 	// 客户编号
-	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("cus.field.number"));
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("goods.field.number"));
 	// 客户类别
-	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("cus.field.category"));
-	// 客户等级
-	API_DTO_FIELD_DEFAULT(String, grade, ZH_WORDS_GETTER("cus.field.grade"));
-	// 联系人员
-	API_DTO_FIELD_DEFAULT(String, contact_person, ZH_WORDS_GETTER("cus.field.contact_person"));
-	// 联系电话
-	API_DTO_FIELD_DEFAULT(String, telephone, ZH_WORDS_GETTER("cus.field.telephone"));
-	// 所属用户
-	API_DTO_FIELD_DEFAULT(String, username, ZH_WORDS_GETTER("cus.field.username"));
-	// 备注信息
-	API_DTO_FIELD_DEFAULT(String, memo, ZH_WORDS_GETTER("cus.field.memo"));
+	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("goods.field.category"));
+
 };
 
 #include OATPP_CODEGEN_END(DTO)
