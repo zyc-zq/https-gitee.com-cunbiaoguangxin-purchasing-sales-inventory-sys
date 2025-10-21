@@ -19,7 +19,7 @@
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
 
 #define API_TAG ZH_WORDS_GETTER("sales_detail_repory.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("sales_detail_repory.tags.t2")
+#define API_TAG2 ZH_WORDS_GETTER("sales_detail_repory.tags.t1")
 
 /*
 销售明细表控制器

@@ -15,7 +15,8 @@
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 
-#define API_TAG ZH_WORDS_GETTER("Cus_StateController.tags")
+#define API_TAG ZH_WORDS_GETTER("Cus_StateController.tags.t1")
+#define API_TAG2 ZH_WORDS_GETTER("Cus_StateController.tags.t1")
 
 
 
@@ -54,7 +55,7 @@ public:			//定义接口
 
 
 	// 3.1 定义导出接口描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Cus_State.export.summary"), exportSample, Cus_StateQuery, Void, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Cus_State.export.summary"), exportSample, Cus_StateQuery, Void, API_TAG2);
 	// 3.2 定义导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Cus_export", exportSample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(Cus_AllQuery, Cus_StateQuery, queryParams); return execExportAllCus(Cus_AllQuery););
