@@ -1,7 +1,7 @@
 ﻿#pragma once
 #ifndef _MYSAMPLE_H_
 #define _MYSAMPLE_H_
-#define API_TAG ZH_WORDS_GETTER("Cus_StateController.tags")
+
 
 #include"domain/vo/BaseJsonVO.h"
 #include"domain/query/PageQuery.h"
@@ -10,7 +10,14 @@
 #include"ApiHelper.h"
 #include"../../domain/vo/customer_statement/Cus_StateVO.h"
 #include"../../domain/query/customer_statement/Cus_StateQuery.h"
+#include"../../domain/dto/customer_statement/Cus_StateDTO.h"
+
 #include OATPP_CODEGEN_BEGIN(ApiController)
+
+
+#define API_TAG ZH_WORDS_GETTER("Cus_StateController.tags")
+
+
 
 class Cus_StateController :public oatpp::web::server::api::ApiController
 {
@@ -35,21 +42,27 @@ public:			//定义接口
 		API_DEF_ADD_QUERY_PARAMS(Boolean, "is_detail", ZH_WORDS_GETTER("Cus_State.field.is_detail"), "false", true);
 		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("Cus_State.field.name"), ZH_WORDS_GETTER("Cus_State.field.sample"), true);
 	}
-
-
-
 	//定义客户查询接口处理
 	ENDPOINT(API_M_GET, "/Cus_State", querySample, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 解析查询参数为Query领域模型
-		API_HANDLER_QUERY_PARAM(Cus_AllQuery,Cus_StateQuery , queryParams);
+		API_HANDLER_QUERY_PARAM(Cus_AllQuery, Cus_StateQuery, queryParams);
 		// 呼叫执行函数响应结果
 		API_HANDLER_RESP_VO(Cus_StateexecQueryAll(Cus_AllQuery));
 	}
 
 
 
+
+	// 3.1 定义导出接口描述
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Cus_State.export.summary"), exportSample, Cus_StateQuery, Void, API_TAG);
+	// 3.2 定义导出接口处理
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Cus_export", exportSample, QUERIES(QueryParams, queryParams),
+		API_HANDLER_QUERY_PARAM(Cus_AllQuery, Cus_StateQuery, queryParams); return execExportAllCus(Cus_AllQuery););
+
+
 private:		//定义接口执行函数
 	Cus_State_AllpageJsonVO::Wrapper Cus_StateexecQueryAll(const Cus_StateQuery::Wrapper& query);
+	std::shared_ptr<OutgoingResponse> execExportAllCus(const Cus_StateQuery::Wrapper& query);
 };
 #undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)
