@@ -27,14 +27,14 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(tags="辅助属性")
 public class SupAttriController implements SupAttriApis {
 
-    @PostMapping("/record")
+    @GetMapping("/record")
     @ApiOperation("获取辅助属性列表")
     @Override
     public JsonVO<PageDTO<SupportAttriDTO>> querySupportAttri(SupportAttriQuery query) {
         return null;
     }
 
-    @PostMapping("/get")
+    @GetMapping("/get")
     @ApiOperation("获取指定属性详情")
     @ApiImplicitParam(name = "id", value = "属性ID", required = true, example = "1")
     @Override
@@ -42,7 +42,7 @@ public class SupAttriController implements SupAttriApis {
         return null;
     }
 
-    @PostMapping("/select")
+    @GetMapping("/select")
     @ApiOperation("获取属性名与属性内容列表")
     @Override
     public JsonVO<PageDTO<SupportAttriDetailDTO>> querySupportAttriList() {

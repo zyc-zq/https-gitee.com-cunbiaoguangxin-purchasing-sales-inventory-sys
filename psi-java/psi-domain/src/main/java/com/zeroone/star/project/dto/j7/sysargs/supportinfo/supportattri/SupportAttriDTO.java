@@ -17,7 +17,7 @@ import lombok.Data;
 public class SupportAttriDTO {
     @ApiModelProperty(name = "ID", example = "1")
     private String id;
-    @ApiModelProperty(name = "属性", example = "颜色")
+    @ApiModelProperty(name = "属性名称", example = "颜色")
     private String name;
     @ApiModelProperty(name = "属性排序", example = "1")
     private String sort;
