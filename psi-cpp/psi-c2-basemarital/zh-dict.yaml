@@ -18,4 +18,19 @@
   code: 商品条码
   type: 商品类型
   data: 商品备注信息
+  unit: 商品单位
+  buy: 采购价格
+  sell: 销售价格
+  location: 商品货位
+  stock: 库存阈值
+  imgs: 商品图像
+  details: 图文详细
+  units: 多单位配置
+  strategy: 折扣策略
+  serial: 序列产品
+  validity: 有效期
+  protect: 保质期
+  threshold: 预警阈值
+  more: 扩展信息
+
   

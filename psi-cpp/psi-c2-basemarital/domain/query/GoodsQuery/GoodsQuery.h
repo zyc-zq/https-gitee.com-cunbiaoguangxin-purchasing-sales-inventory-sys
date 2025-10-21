@@ -15,7 +15,7 @@ class GoodsQuery: public PageQuery
 	//商品型号
 	API_DTO_FIELD_DEFAULT(String, spec, ZH_WORDS_GETTER("goods.field.spec"));
 	//商品类别
-	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("goods.field.category"));
+	API_DTO_FIELD_DEFAULT(Int32, category, ZH_WORDS_GETTER("goods.field.category"));
 	
 	//商品品牌
 	API_DTO_FIELD_DEFAULT(String, brand, ZH_WORDS_GETTER("goods.field.brand"));
