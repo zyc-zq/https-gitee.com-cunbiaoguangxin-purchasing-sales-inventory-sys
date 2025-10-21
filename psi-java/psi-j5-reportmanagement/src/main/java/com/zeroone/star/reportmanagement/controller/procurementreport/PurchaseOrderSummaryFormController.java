@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 采购订单跟踪表控制器类
+ * 采购订单汇总表控制器类
  * @author yu
  * @date 2025/10/18
  */
