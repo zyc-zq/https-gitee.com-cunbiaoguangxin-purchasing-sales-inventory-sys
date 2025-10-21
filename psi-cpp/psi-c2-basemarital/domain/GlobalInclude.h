@@ -24,4 +24,6 @@
 #include "../Macros.h"
 #include "ServerInfo.h"
 
+#include "dto/SupplierDTO/SupplierDTO.h"
+#include "dto/CustomerDTO/CustomerDTO.h"
 #endif // !_GLOBAL_INCLUDE_
