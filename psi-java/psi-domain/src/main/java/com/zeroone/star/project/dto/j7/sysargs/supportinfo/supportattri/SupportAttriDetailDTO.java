@@ -7,12 +7,11 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 类名：SupportAttriDetailDTO
- * 包名：com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri
- * 描述：
- * 作者：hh
- * 创建日期：2025/10/22
- * 版本号：V1.0
+ * <p>
+ * 描述: 辅助属性详情数据对象
+ * </p>
+ * @author yi
+ * @version 1.0.0
  */
 @Data
 @ApiModel("辅助属性详情数据")

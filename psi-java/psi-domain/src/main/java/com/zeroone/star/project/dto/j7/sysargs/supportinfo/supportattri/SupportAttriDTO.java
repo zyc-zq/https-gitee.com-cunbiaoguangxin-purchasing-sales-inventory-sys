@@ -5,12 +5,12 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * 类名：SupportAttriDTO
- * 包名：com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri
- * 描述：
- * 作者：hh
- * 创建日期：2025/10/22
- * 版本号：V1.0
+ * <p>
+ * 描述：辅助属性列表数据对象
+ * </p>
+ *
+ * @author yi
+ * @version 1.0.0
  */
 @Data
 @ApiModel("辅助属性列表数据")
