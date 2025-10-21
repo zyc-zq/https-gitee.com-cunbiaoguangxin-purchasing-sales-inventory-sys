@@ -22,7 +22,7 @@
 
 #include "procurement_detail_report/ProcurementDetailReportController.h"
 #include "customer_statement/Cus_StateController.h"
-
+#include "sale_detail/Sale_DetailController.h"
 #include "goods_summary_report/GoodsSummaryReport.h"
 #include "sales_ranking_table/SalesRankingReport.h"
 #include "sales_order_tracking_report/SalesOrderTrackingReportController.h"
@@ -54,7 +54,8 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(Cus_StateController);
 	//销售订单跟踪表
 	ROUTER_SIMPLE_BIND(SalesOrderTrackingReportController);
-
+	//销售明细表
+	ROUTER_SIMPLE_BIND(Sale_DetailController);
 	//销售排行表
 	ROUTER_SIMPLE_BIND(SalesRankingReport);
 	//商品销售汇总表
