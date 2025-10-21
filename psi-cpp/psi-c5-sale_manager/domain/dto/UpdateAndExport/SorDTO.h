@@ -5,7 +5,7 @@
 #ifndef _SORDTO_H_
 #define _SORDTO_H_
 
-#include "../GlobalInclude.h"
+#include "../../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
@@ -23,7 +23,7 @@ class SorUpdateDTO : public oatpp::DTO {
 	DTO_INIT(SorUpdateDTO, DTO);
 	// œ˙ €∂©µ•±‡∫≈
 	API_DTO_FIELD_DEFAULT(
-		string, id, ZH_WORDS_GETTER("sor.update.id")
+		String, id, ZH_WORDS_GETTER("sor.update.id")
 	);
 };
 

@@ -2,8 +2,8 @@ sample:
  field:
   docno: 单据编号
 export:
- simple: 导出简单报表
+ simple: 导出简易报表
  detail: 导出详细报表
 sor:
- update: 更新销售订单
-  id: 销售订单编号
+ update:
+  id: 更新销售订单
