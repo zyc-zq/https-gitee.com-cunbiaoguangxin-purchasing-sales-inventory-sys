@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @ApiModel(description = "销售订单商品资料明细，对应CSV中单行商品数据")
-public static class SaleOrderItemImportDTO {
+public class SaleOrderItemImportDTO {
 
     @ApiModelProperty(value = "商品名称（商品资料）", required = true, example = "笔记本电脑")
     @NotBlank(message = "商品资料-商品名称不能为空")
