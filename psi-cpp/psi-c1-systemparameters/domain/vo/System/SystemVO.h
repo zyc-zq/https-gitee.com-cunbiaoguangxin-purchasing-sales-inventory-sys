@@ -27,13 +27,19 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-class SystemJsonVO : public JsonVO<SystemDTO::Wrapper>
 
-{
-    DTO_INIT(SystemJsonVO, JsonVO<SystemDTO::Wrapper>);
+// 查询时的模型
+class SystemRespJsonVO : public JsonVO<oatpp::Vector<oatpp::Object<SystemDetailDTO>>> {
+    DTO_INIT(SystemRespJsonVO, JsonVO<oatpp::Vector<oatpp::Object<SystemDetailDTO>>>);
+    
 };
 
+// 保存时的模型
+class SystemPutJsonVO : public JsonVO<oatpp::Vector<oatpp::Object<SystemPutDTO>>> {
+    DTO_INIT(SystemPutJsonVO, JsonVO<oatpp::Vector<oatpp::Object<SystemPutDTO>>>);
+};
 
+ 
 
 #include OATPP_CODEGEN_END(DTO)
 

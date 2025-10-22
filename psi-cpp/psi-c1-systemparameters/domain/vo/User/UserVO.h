@@ -18,21 +18,6 @@ class UserJsonVO : public StringJsonVO
 	//ÏìÓ¦Êý¾Ý£¨id£©
 	API_DTO_FIELD_DEFAULT(String, data, "");
 };
-//class UserAddJsonVO : public StringJsonVO
-//{
-//	DTO_INIT(UserAddJsonVO, StringJsonVO);
-//
-//};
-//
-//class UserModJsonVO : public UserAddJsonVO
-//{
-//	DTO_INIT(UserModJsonVO, UserAddJsonVO);
-//};
-//
-//class UserDelJsonVO : public UserAddJsonVO
-//{
-//	DTO_INIT(UserDelJsonVO, UserAddJsonVO);
-//};
 
 class UserListPageJsonVO : public JsonVO<UserListPageDTO::Wrapper>
 {
@@ -48,6 +33,24 @@ class UserPageJsonVO : public JsonVO<UserPageDTO::Wrapper>
 {
 	DTO_INIT(UserPageJsonVO, JsonVO<UserPageDTO::Wrapper>);
 };
+
+
+
+//class UserAddJsonVO : public StringJsonVO
+//{
+//	DTO_INIT(UserAddJsonVO, StringJsonVO);
+//
+//};
+//
+//class UserModJsonVO : public UserAddJsonVO
+//{
+//	DTO_INIT(UserModJsonVO, UserAddJsonVO);
+//};
+//
+//class UserDelJsonVO : public UserAddJsonVO
+//{
+//	DTO_INIT(UserDelJsonVO, UserAddJsonVO);
+//};
 
 
 #include OATPP_CODEGEN_END(DTO)

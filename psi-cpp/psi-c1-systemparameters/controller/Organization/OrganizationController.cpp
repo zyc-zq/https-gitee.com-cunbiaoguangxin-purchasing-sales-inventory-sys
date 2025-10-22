@@ -18,10 +18,9 @@
 */
 #include "stdafx.h"
 #include "OrganizationController.h"
-#include "OrganizationController.h"
 
 // 查询所有组织
-OrganizationListJsonVO::Wrapper OrganizationController::executeQueryAll(const OrganizationQuery::Wrapper& query)
+OrganizationListJsonVO::Wrapper OrganizationController::executeQueryAll()
 {
 	return{};
 }

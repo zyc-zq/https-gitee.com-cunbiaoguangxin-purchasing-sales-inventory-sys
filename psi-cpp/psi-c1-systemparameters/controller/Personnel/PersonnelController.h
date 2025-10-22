@@ -42,26 +42,15 @@ class PersonnelController : public oatpp::web::server::api::ApiController
 public:
     // 添加人员接口描述
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("per.add-per.summary"), addPersonnel, PersonnelJsonVO::Wrapper, API_TAG);
-
-private: // 定义接口执行函数
     // 添加人员接口端点
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/per/add-per", addPersonnel, BODY_DTO(PersonnelAddDTO::Wrapper, dto), executeAddPersonnel(dto));
 
-    // 删除人员接口描述
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("per.del-per.summary"), delPersonnel, PersonnelJsonVO::Wrapper, API_TAG);
+    // 修改人员接口描述
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("per.mod-per.summary"), modPersonnel, PersonnelJsonVO::Wrapper, API_TAG);
 
-    // 删除人员接口端点
-    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/per/del-per", delPersonnel, BODY_DTO(String, id), executeDelPersonnel(id));
+    // 修改人员接口端点
+    API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/per/mod-per", modPersonnel, BODY_DTO(PersonnelEditDTO::Wrapper, dto), executeModPersonnel(dto));
 
-
-private: // 定义接口执行函数
-
-	// 执行添加人员操作
-    PersonnelJsonVO::Wrapper executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto);
-    
-	// 执行删除人员操作
-    PersonnelJsonVO::Wrapper executeDelPersonnel(const String& id);
-public://定义接口
 
     // 查询所有人员接口描述
     API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("per.query-all.summary"), queryAllCus, PersonnelQuery, PersonnelListPageJsonVO::Wrapper, API_TAG);
@@ -76,13 +65,6 @@ public://定义接口
     // 获取客户详细信息接口端点
     API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/per/detail", queryOnePer, QUERY(String, id), executeQueryOne(id));
 
-private: // 定义接口执行函数
-    // 查询所有人员
-    PersonnelListPageJsonVO::Wrapper executeQueryAll(const PersonnelQuery::Wrapper& query);
-    // 获取人员详细信息
-    PersonnelDetailJsonVO::Wrapper executeQueryOne(const String& id);
-
-public:
     // 定义删除指定人员（支持批量）接口描述
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("personnel.delete.summary"), removePeople, ListJsonVO<String>::Wrapper, API_TAG);
     // 定义删除指定人员（支持批量）接口处理
@@ -100,9 +82,6 @@ public:
         return execExportPeople(ids);
     }
 
-private: // 定义接口执行函数
-
-
     // 定义导入数据接口描述
     API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("personnel.import.summary"), importPeople, PersonnelExeclAddDTO::Wrapper, StringJsonVO::Wrapper, API_TAG);
     // 定义导入数据处理端点
@@ -115,6 +94,17 @@ private:
     std::shared_ptr<OutgoingResponse> execExportPeople(const List<String>& ids);
     // 导入数据
     StringJsonVO::Wrapper execImportPeople(std::shared_ptr<IncomingRequest> request);
+
+
+    // 执行添加人员操作
+    PersonnelJsonVO::Wrapper executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto);
+    // 执行修改人员操作
+    PersonnelJsonVO::Wrapper executeModPersonnel(const PersonnelEditDTO::Wrapper& dto);
+
+    // 查询所有人员
+    PersonnelListPageJsonVO::Wrapper executeQueryAll(const PersonnelQuery::Wrapper& query);
+    // 获取人员详细信息
+    PersonnelDetailJsonVO::Wrapper executeQueryOne(const String& id);
 
 };
 

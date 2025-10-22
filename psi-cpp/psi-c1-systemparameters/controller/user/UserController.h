@@ -37,14 +37,11 @@ class UserController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(UserController);
 
 public:
-
 	// 定义新增用户接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.add-user.summary"), addUser, UserJsonVO::Wrapper, API_TAG);
 
 	// 定义新增接口端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/user/add-user", addUser, BODY_DTO(UserAddDTO::Wrapper,dto), executeAddUser(dto));
-
-private: // 定义接口执行函数
 
 	// 定义修改用户接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.mod-user.summary"), modUser, UserJsonVO::Wrapper, API_TAG);
@@ -58,23 +55,10 @@ private: // 定义接口执行函数
 	// 定义删除接口端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/user/del-user", delUser, BODY_DTO(String, id), executeDelUser(id));
 
-	// 定义接口执行函数
-private:
-	UserJsonVO::Wrapper executeAddUser(const UserAddDTO::Wrapper& dto);
-
-	UserJsonVO::Wrapper executeModUser(const UserModDTO::Wrapper& dto);
-
-	UserJsonVO::Wrapper executeDelUser(const String& id);
-
-public:
-
 	// 定义查询所有用户信息接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("user.query-all.summary"), queryAllUser, UserQuery, UserPageJsonVO::Wrapper, API_TAG);
 	// 定义查询所有用户信息接口端点
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/user", queryAllUser, UserQuery, executeQueryAll(query));
-
-private: // 定义接口执行函数
-
 	// 定义获取用户详细信息接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.query-one.summary"), queryOneUser, UserDetailJsonVO::Wrapper, API_TAG,
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("user.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
@@ -86,6 +70,11 @@ private: // 定义接口执行函数
 
 	UserListPageJsonVO::Wrapper executeQueryAll(const UserQuery::Wrapper& query);
 	UserDetailJsonVO::Wrapper executeQueryOne(const String& id);
+
+	UserJsonVO::Wrapper executeAddUser(const UserAddDTO::Wrapper& dto);
+	UserJsonVO::Wrapper executeModUser(const UserModDTO::Wrapper& dto);
+	UserJsonVO::Wrapper executeDelUser(const String& id);
+
 };
 	
 

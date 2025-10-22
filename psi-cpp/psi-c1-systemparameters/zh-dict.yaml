@@ -1,25 +1,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # 用户角色
 role:
  query-role:
@@ -28,7 +9,7 @@ role:
   summary: 获取功能权限列表
  tag: 角色接口实例
  query-all:
-  summary: 获取用户信息
+  summary: 获取角色列表（条件+分页）
  add-role:
   summary: 新增角色
  delete:
@@ -43,7 +24,7 @@ role:
 # query-all: 
   summary: 获取角色名称列表（条件+分页）
  query-detail:
-  summary: 获取角色详情
+  summary: 获取指定角色详情
  field:
   id: 角色唯一标识
   name: 角色名称
@@ -84,6 +65,7 @@ sys:
   name: 配置名称
   info: 配置内容
   data: 备注信息
+  id: id
  query: 
   getMsg: 获取配置信息
   putMsg: 保存配置信息
@@ -109,7 +91,8 @@ organization:
   pid: 所属ID
   name: 组织名称
   sort: 组织排序
-  data: 备注信息 
+  data: 备注信息
+  children: 子组织
  #tag: 组织管理
  #query-all:
  # summary: 获取组织列表
@@ -128,9 +111,9 @@ organization:
  #  sort: 组织排序
  #  data: 备注信息
 org: 
- add: 添加客户接口   
- cha: 修改客户接口
- del: 删除客户接口
+ add: 添加组织接口   
+ cha: 修改组织接口
+ del: 删除组织接口
 
 
 
@@ -143,8 +126,8 @@ per:
  tag: 人员管理
  add-per:
   summary: 新增人员
- del-per:
-  summary: 删除指定人员(支持批量)
+ mod-per: 
+  summary: 修改指定人员
  field:
   id: 人员编号
   name: 人员名称
@@ -210,16 +193,16 @@ user:
   summary: 修改用户
  del-user:
   summary: 删除用户
- field:
-  id: 用户ID
-  name: 用户名
-  user: 账号
-  tel: 手机号码
-  role: 用户角色
-  frame: 所属架构
-  password: 用户密码
-  avatar: 用户头像
-  data: 备注信息
+ # field:
+ #  id: 用户ID
+ #  name: 用户名
+ #  user: 账号
+ #  tel: 手机号码
+ #  role: 用户角色
+ #  frame: 所属架构
+ #  password: 用户密码
+ #  avatar: 用户头像
+ #  data: 备注信息
  # field:
  #  id: 用户ID
  #  name: 用户名

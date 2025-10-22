@@ -21,7 +21,7 @@
 #define _ORGANIZATIONVO_H_
 
 #include "../../GlobalInclude.h"
-#include "../dto/Organization/OrganizationDTO.h"
+#include "domain/dto/Organization/OrganizationDTO.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /*
@@ -30,6 +30,35 @@
 class OrganizationDetailJsonVO : public JsonVO<OrganizationDetailDTO::Wrapper> {
     DTO_INIT(OrganizationDetailJsonVO, JsonVO<OrganizationDetailDTO::Wrapper>);
 };
+
+
+/**
+ * 组织列表显示JsonVO，用于响应给客户端的Json对象
+ */
+class OrganizationListJsonVO : public JsonVO<Vector<Object<OrganizationListDTO>>> {
+	DTO_INIT(OrganizationListJsonVO, JsonVO<Vector<Object<OrganizationListDTO>>>);
+
+public:
+	OrganizationListJsonVO() {
+		this->data = {};
+	}
+};
+
+
+/**
+ * 组织结构树显示JsonVO，用于响应给客户端的Json对象
+ */
+class OrganizationTreeJsonVO : public JsonVO<Vector<Object<OrganizationTreeDTO>>> {
+	DTO_INIT(OrganizationTreeJsonVO, JsonVO<Vector<Object<OrganizationTreeDTO>>>);
+
+public:
+	OrganizationTreeJsonVO() {
+		this->data = {};
+	}
+};
+
+
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif // !_ORGANIZATIONVO_H_

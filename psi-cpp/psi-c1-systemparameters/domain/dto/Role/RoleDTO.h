@@ -8,7 +8,6 @@
 #include"../../query/Role/RoleQuery.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-#include OATPP_CODEGEN_BEGIN(DTO)
 // 角色数据传输对象
 class RoleListDTO : public oatpp::DTO {
 	DTO_INIT(RoleListDTO, DTO)
@@ -41,6 +40,26 @@ class RoleDetailDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(String, auth, ZH_WORDS_GETTER("role.field.auth"));
 };
 
+/**
+ * 获取角色功能权限数据传输模型
+*/
+class RoleFunctionPermissionsDTO : public oatpp::DTO
+{
+	DTO_INIT(RoleFunctionPermissionsDTO, DTO);
+	// 功能数据
+	API_DTO_FIELD_DEFAULT(String, root, ZH_WORDS_GETTER("role.field.root"));
+};
+
+// 定义一个添加角色信息的数据传输模型
+class RoleAddDTO : public  RoleListDTO
+{
+	DTO_INIT(RoleAddDTO, RoleListDTO);
+	//后续再加。
+	//
+};
+
+
+
 /*
 // 角色数据传输对象
 class RoleListDTO : public oatpp::DTO {
@@ -65,13 +84,7 @@ class RoleListPageDTO :public PageDTO< RoleListDTO::Wrapper>
 };
 
 */
-// 定义一个添加角色信息的数据传输模型
-class RoleAddDTO : public  RoleListDTO 
-{
-	DTO_INIT(RoleAddDTO, RoleListDTO);
-	//后续再加。
-	//
-};
+
 
 /**
  * 用户角色列表数据传输模型
@@ -88,15 +101,6 @@ class RoleListDTO : public oatpp::DTO
 
 */
 
-/**
- * 获取角色功能权限数据传输模型
-*/
-class RoleFunctionPermissionsDTO : public oatpp::DTO
-{
-	DTO_INIT(RoleFunctionPermissionsDTO, DTO);
-	// 功能数据
-	API_DTO_FIELD_DEFAULT(String, root, ZH_WORDS_GETTER("role.field.root"));
-};
 
 #include OATPP_CODEGEN_END(DTO)
 #endif

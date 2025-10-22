@@ -40,7 +40,7 @@ PersonnelJsonVO::Wrapper PersonnelController::executeAddPersonnel(const Personne
 }
 
 
-PersonnelJsonVO::Wrapper PersonnelController::executeDelPersonnel(const String& id)
+PersonnelJsonVO::Wrapper PersonnelController::executeModPersonnel(const PersonnelEditDTO::Wrapper& dto)
 {
 	return {};
 }
