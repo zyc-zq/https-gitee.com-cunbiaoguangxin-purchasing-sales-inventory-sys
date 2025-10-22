@@ -1,6 +1,5 @@
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
-<<<<<<< c2
 #include "Macros.h"
 #include "../../domain/dto/SupplierDTO/SupplierDTO.h"
 #include "../../domain/vo/SupplierVO/SupplierVO.h"
