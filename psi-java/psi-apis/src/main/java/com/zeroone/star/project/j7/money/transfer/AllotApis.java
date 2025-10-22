@@ -4,10 +4,12 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotDetailDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
+import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
+import springfox.documentation.spring.web.json.Json;
 
 import java.util.List;
 /**
@@ -43,22 +45,37 @@ public interface AllotApis {
      * @param file excel表
      * @return
      */
-    public JsonVO<Object> importAllot(MultipartFile file);
+     JsonVO<Object> importAllot(MultipartFile file);
     /**
      * 导出简略转账单
      * @param ids
      * @return
      */
-    public ResponseEntity<byte[]> exportAllot(List<Integer> ids);
+     ResponseEntity<byte[]> exportAllot(List<Integer> ids);
     /**
      *
      * @param ids
      * @return
      */
-    public ResponseEntity<byte[]> exportAllotDetail(List<Integer> ids);
+     ResponseEntity<byte[]> exportAllotDetail(List<Integer> ids);
 
+    /**
+     * 批量删除
+     * @param ids
+     * @return
+     */
+    JsonVO<List<String>> deleteallots(List<String> ids);
 
+    /**
+     * 批量审核，反审核
+     * @param ids
+     * @return
+     */
+    JsonVO<List<String>> examine(AllotExamineQuery query, List<String> ids);
 
-
+    /**
+     *
+     */
+    JsonVO<String> updateAllot(AllotListDTO allotListDTO);
 }
 

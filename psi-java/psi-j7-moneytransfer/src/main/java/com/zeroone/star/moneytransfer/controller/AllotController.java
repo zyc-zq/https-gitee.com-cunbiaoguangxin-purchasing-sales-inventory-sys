@@ -5,6 +5,7 @@ import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotDetailDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
 import com.zeroone.star.project.j7.money.transfer.AllotApis;
+import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -71,6 +72,27 @@ public class AllotController implements AllotApis {
     @ApiOperation(("获取转账单详情"))
     @Override
     public JsonVO<AllotDetailDTO> detail(String id) {
+        return null;
+    }
+
+    @DeleteMapping("/deletelist")
+    @ApiOperation("批量删除")
+    @Override
+    public JsonVO<List<String>> deleteallots(@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]") List<String> ids) {
+        return null;
+    }
+
+    @ApiOperation("批量审核/反审核")
+    @PutMapping("/examine")
+    @Override
+    public JsonVO<List<String>> examine(AllotExamineQuery query, @ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]") List<String> ids) {
+        return null;
+    }
+
+    @ApiOperation("修改转账单")
+    @PutMapping("/update")
+    @Override
+    public JsonVO<String> updateAllot(@RequestBody AllotListDTO allotListDTO) {
         return null;
     }
 }
