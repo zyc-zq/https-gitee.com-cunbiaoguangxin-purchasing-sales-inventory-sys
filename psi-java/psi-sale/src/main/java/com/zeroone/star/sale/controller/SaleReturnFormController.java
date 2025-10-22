@@ -10,20 +10,28 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.query.j4.sale.SaleReutrnQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import lombok.SneakyThrows;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.*;
 
 import javax.websocket.server.PathParam;
 import java.util.List;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * <p>
@@ -52,6 +60,12 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     public JsonVO<String> addSalesReturnOrder(@RequestBody SalesReturnOrderDTO dto) {
         return null;
     }
+    @GetMapping(value = "/exportSimpleFund",produces = "application/json")
+    @SneakyThrows
+    @ApiOperation("导出简单销售退货单")
+    public JsonVO<String> exportSimpleFund() {
+        return null;
+    }
 
     @GetMapping("/{id}")
     @ApiOperation(value = "获取退货订单详情")
@@ -70,6 +84,19 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @DeleteMapping("/deleteSalesReturnOrder")
     @ApiOperation(value = "删除退货销售单")
     public JsonVO<String> deleteSalesReturnOrder(@RequestBody String id) {
+        return null;
+    }
+    @PostMapping("/importFund")
+    @SneakyThrows
+    @ApiOperation("导入销售退货单")
+    public ResponseEntity<String> importFund(@ApiParam("导入退货单文件") MultipartFile file) {
+        return null;
+    }
+
+    @GetMapping(value = "/exportDetailFund",produces = "application/json")
+    @SneakyThrows
+    @ApiOperation("导出销售详细退货单")
+    public JsonVO<String> exportDetailFund() {
         return null;
     }
 }
