@@ -37,7 +37,7 @@ public class AccountInfo implements Serializable {
     /**
      * 所属类
      */
-    private String class;
+    private String clazz;
 
     /**
      * 单据时间
