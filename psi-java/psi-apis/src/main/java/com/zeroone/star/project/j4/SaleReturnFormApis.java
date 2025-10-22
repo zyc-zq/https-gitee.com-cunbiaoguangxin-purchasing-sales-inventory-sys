@@ -13,6 +13,9 @@ import com.zeroone.star.project.vo.JsonVO;
 
 import java.util.List;
 
+import com.zeroone.star.project.dto.j4.sale.SalesReturnOrderDTO;
+import com.zeroone.star.project.vo.JsonVO;
+
 /**
  * <p>
  * 描述：销售管理-销售退货单接口
@@ -23,6 +26,20 @@ import java.util.List;
  * @version 1.0.0
  */
 public interface SaleReturnFormApis {
+    /**
+     * 新增销售退货单
+     */
+    JsonVO<String> addSalesReturnOrder(SalesReturnOrderDTO dto);
+
+    /**
+     * 修改销售退货单
+     */
+    JsonVO<String> updateSalesReturnOrder(SalesReturnOrderDTO dto);
+
+    /**
+     * 删除销售退货单
+     */
+    JsonVO<String> deleteSalesReturnOrder(String id);
 
     /**
      * 查询退货订单

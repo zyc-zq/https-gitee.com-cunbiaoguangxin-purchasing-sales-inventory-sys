@@ -4,19 +4,23 @@ package com.zeroone.star.sale.controller;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnInfoDTO;
+import com.zeroone.star.project.dto.j4.sale.SalesReturnOrderDTO;
 import com.zeroone.star.project.j4.SaleReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.query.j4.sale.SaleReutrnQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.websocket.server.PathParam;
 import java.util.List;
@@ -42,11 +46,30 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     public JsonVO<PageDTO<SaleReturnDTO>> querySaleReturnList(SaleReutrnQuery saleReutrnQuery) {
         return null;
     }
+    @Override
+    @PostMapping("/addSalesReturnOrder")
+    @ApiOperation(value = "新增退货销售单")
+    public JsonVO<String> addSalesReturnOrder(@RequestBody SalesReturnOrderDTO dto) {
+        return null;
+    }
 
     @GetMapping("/{id}")
     @ApiOperation(value = "获取退货订单详情")
     @Override
     public JsonVO<List<SaleReturnInfoDTO>> querySaleReturnInfoList(@PathParam("id") Long id) {
+        return null;
+    }
+    @Override
+    @PutMapping("/updateSalesReturnOrder")
+    @ApiOperation(value = "修改退货销售单")
+    public JsonVO<String> updateSalesReturnOrder(@RequestBody SalesReturnOrderDTO dto) {
+        return null;
+    }
+
+    @Override
+    @DeleteMapping("/deleteSalesReturnOrder")
+    @ApiOperation(value = "删除退货销售单")
+    public JsonVO<String> deleteSalesReturnOrder(@RequestBody String id) {
         return null;
     }
 }
