@@ -1,0 +1,34 @@
+goods:
+ field:
+  name: 商品名称
+  number: 商品编号
+  spec: 商品型号
+  category: 商品类别
+  brand: 商品品牌
+  unit: 商品单位
+  code: 商品条码
+  type: 商品类型
+  data: 备注信息
+good:
+ tag: 商品管理
+ delete:
+  summary: 删除商品(支持批量)
+goodsfile:
+ upload:
+  summary: 上传excel文件
+ field:
+  filename: 文件名
+  ft: 文件类型编码
+  st: 文件存储类型编码
+  remark: 备注
+  file: 文件数据
+  id: 文件唯一标识id
+  path: 文件存储路径
+  status: 数据状态
+  ftn: 文件类型名称
+  stn: 文件存储类型名称
+file:
+ field:
+  img-url: 图片地址
+  img-alt: 图片文字描述
+  img-href: 图片链接地址
