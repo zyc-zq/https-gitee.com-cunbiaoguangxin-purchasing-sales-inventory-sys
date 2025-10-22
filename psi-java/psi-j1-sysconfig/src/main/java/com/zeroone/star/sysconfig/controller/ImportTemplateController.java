@@ -3,11 +3,17 @@ package com.zeroone.star.sysconfig.controller;
 import com.zeroone.star.project.dto.j1.sysconfig.TemplateAddDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.TemplateUpdateDTO;
 import com.zeroone.star.project.j1.sysconfig.ImportTemplateApis;
+import com.zeroone.star.project.query.j1.sysconfig.TempImportQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j1.sysconfig.TempImportDownloadVO;
+import com.zeroone.star.project.vo.j1.sysconfig.TempImportVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("/import-template")
@@ -39,4 +45,23 @@ public class ImportTemplateController implements ImportTemplateApis {
     public JsonVO<String> deleteTemplate(@PathVariable @ApiParam(value="模板文件路径") String savePath) {
         return JsonVO.success("删除成功");
     }
+
+
+
+
+    @GetMapping("/list")
+    @Override
+    @ApiOperation("获取模板列表（条件+分页）")
+    public JsonVO<List<TempImportVO>> queryTemplateList(TempImportQuery query) {
+        return JsonVO.success(new ArrayList<TempImportVO>());
+    }
+
+    @GetMapping("/download/{id}")
+    @Override
+    @ApiOperation("获取指定模板详情")
+    public JsonVO<TempImportDownloadVO> getDownloadInfoById(@PathVariable("id") String id) {
+        return JsonVO.success(new TempImportDownloadVO());
+    }
+
+
 }
