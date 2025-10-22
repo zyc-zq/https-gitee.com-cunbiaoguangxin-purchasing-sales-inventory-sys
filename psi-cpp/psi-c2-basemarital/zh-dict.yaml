@@ -1,3 +1,39 @@
+ware:
+ tag: 仓库管理
+ get:
+  summary: 获取仓库列表（条件+分页）
+  name: 
+   summary: 获取仓库名称列表
+ query-detail: 
+  summary: 获取指定仓库详情
+ add:
+  summary: 添加仓库
+ update:
+  summary: 修改指定仓库
+ remove: 
+  summary: 删除指定仓库
+ field:
+   id: ID
+   name: 仓库名称
+   number: 仓库编号
+   frame: 所属组织
+   contacts: 联系人员
+   tel: 联系电话
+   add: 仓库地址
+   data: 备注信息
+
+funds:
+ tag: 资金账户
+ get:
+  summary: 获取账户列表（条件+分页）
+ field:
+  name: 账户名称
+  number: 账户编号
+  frame: 所属组织
+  time: 余额日期
+  balance: 账户余额
+  data: 备注信息
+
 sup:
  tag: 供应商管理
  query-all:

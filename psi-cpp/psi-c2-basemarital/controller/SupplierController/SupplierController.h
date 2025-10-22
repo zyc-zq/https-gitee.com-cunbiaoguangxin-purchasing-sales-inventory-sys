@@ -15,26 +15,26 @@ class SupplierController : public oatpp::web::server::api::ApiController
 {
 	API_ACCESS_DECLARE(SupplierController);
 public:
-	// 导入供应商接口描述
+	// 锟斤拷锟诫供应锟教接匡拷锟斤拷锟斤拷
 	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("sup.import.summary"), imSup, oatpp::Vector<SupplierDTO::Wrapper>, StringJsonVO::Wrapper, API_TAG);
-	// 导入供应商接口端点
+	// 锟斤拷锟诫供应锟教接口端碉拷
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sup/import", imSup, REQUEST(std::shared_ptr<IncomingRequest>, request), executeImport(request));
-	// 导出供应商信息接口描述
+	// 锟斤拷锟斤拷锟斤拷应锟斤拷锟斤拷息锟接匡拷锟斤拷锟斤拷
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sup.export.summary"), exSup, SupplierQuery, Void, API_TAG);	
-	// 导出供应商信息接口端点
+	// 锟斤拷锟斤拷锟斤拷应锟斤拷锟斤拷息锟接口端碉拷
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/sup/export", exSup, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(SupQuery, SupplierQuery, queryParams);return executeExport(SupQuery););
-	// 删除供应商接口描述
+	// 删锟斤拷锟斤拷应锟教接匡拷锟斤拷锟斤拷
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sup.delete.summary"), removeSup, ListJsonVO<String>::Wrapper, API_TAG);
-	// 删除供应商接口端点
+	// 删锟斤拷锟斤拷应锟教接口端碉拷
 	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/sup", removeSup, BODY_DTO(List<String>, ids), execRemove(ids));
 
 private:
-	//导入供应商
+	//锟斤拷锟诫供应锟斤拷
 	StringJsonVO::Wrapper executeImport(std::shared_ptr<IncomingRequest> request);
-	// 导出供应商
+	// 锟斤拷锟斤拷锟斤拷应锟斤拷
 	std::shared_ptr<OutgoingResponse> executeExport(const SupplierQuery::Wrapper& query);
-	//删除供应商
+	//删锟斤拷锟斤拷应锟斤拷
 	ListJsonVO<String>::Wrapper execRemove(const List<String> ids);
 };
 

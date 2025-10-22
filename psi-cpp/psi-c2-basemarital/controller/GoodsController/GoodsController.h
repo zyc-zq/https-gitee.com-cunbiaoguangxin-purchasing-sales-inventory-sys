@@ -1,7 +1,6 @@
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
 
-
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 #define API_TAG ZH_WORDS_GETTER("cus.tag")
