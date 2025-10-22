@@ -12,7 +12,7 @@ import java.time.LocalDate;
 @Data
 @AllArgsConstructor
 @ApiModel(description = "首页-数据概览-销售单统计模型")
-public class PurchaseDailyTotalQuery {
+public class PurchaseDailyTotalQueryDTO {
     /**
      * 统计的日期
      */

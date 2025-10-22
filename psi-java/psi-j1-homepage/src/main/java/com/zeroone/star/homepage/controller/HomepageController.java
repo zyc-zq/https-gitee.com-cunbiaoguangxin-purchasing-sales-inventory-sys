@@ -3,6 +3,7 @@ package com.zeroone.star.homepage.controller;
 import com.zeroone.star.project.dto.j1.homepage.*;
 import com.zeroone.star.project.j1.homepage.HomepageApis;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
+import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -108,7 +109,7 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-overview-purchase")
     @ApiOperation(value = "采购单")
     @Override
-    public JsonVO<List<PurchaseDailyTotalQuery>> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query) {
+    public JsonVO<List<PurchaseDailyTotalQueryDTO>> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query) {
         return null;
     }
 
@@ -116,7 +117,7 @@ public class HomepageController implements HomepageApis {
      * 汇总信息
      */
     @GetMapping("/query-summary-info")
-    @ApiOperation(value = "获取汇总信息")
+    @ApiOperation(value = "汇总信息")
     @Override
     public JsonVO<TotalSummaryDTO> querySummaryInfo() {
         return null;

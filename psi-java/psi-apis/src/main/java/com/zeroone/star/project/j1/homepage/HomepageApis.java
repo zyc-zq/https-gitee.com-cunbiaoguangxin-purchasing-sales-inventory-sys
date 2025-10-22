@@ -2,10 +2,12 @@ package com.zeroone.star.project.j1.homepage;
 
 import com.zeroone.star.project.dto.j1.homepage.*;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
+import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
 
+import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -84,7 +86,7 @@ public interface HomepageApis {
      * @param query
      * @return
      */
-    JsonVO<List<PurchaseDailyTotalQuery>> queryPurchaseDailyTotal(PurchaseDailyTotalQuery query);
+    JsonVO<List<PurchaseDailyTotalQueryDTO>> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query);
 
     /**
      * 首页-数据概览-汇总信息数据 查询接口
