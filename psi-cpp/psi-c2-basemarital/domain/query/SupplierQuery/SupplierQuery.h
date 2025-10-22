@@ -2,7 +2,7 @@
 #ifndef _SUPPLIERQUERY_H
 #define _SUPPLIERQUERY_H
 
-#include "../GlobalInclude.h"
+#include "../../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
