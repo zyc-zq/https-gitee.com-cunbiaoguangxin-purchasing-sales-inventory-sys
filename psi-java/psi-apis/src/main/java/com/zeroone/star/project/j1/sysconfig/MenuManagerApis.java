@@ -24,15 +24,14 @@ public interface MenuManagerApis {
      * @author ye
      * @return 菜单树结构
      */
-    JsonVO<List<MenuNameTreeVO>> getMenuNameTree();
+    JsonVO<List<MenuNameTreeVO>> queryMenuNameTree();
 
     /**
      * 查询菜单列表（带过滤条件）
-     * @param queryDTO 查询参数
      * @return 菜单列表
      * @author ye
      */
-    JsonVO<List<MenuListVO>> getMenuList(MenuListDTO queryDTO);
+    JsonVO<List<MenuListVO>> queryMenuList();
     //修改目录
     /*
      * 修改指定菜单
