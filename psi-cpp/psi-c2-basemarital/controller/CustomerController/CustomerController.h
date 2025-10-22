@@ -1,7 +1,6 @@
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/query/GoodsQuery.h"
-#include "domain/vo/CustomerVO.h"
+
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
