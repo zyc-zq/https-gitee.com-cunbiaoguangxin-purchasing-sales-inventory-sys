@@ -18,6 +18,14 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 
+import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptDeleteDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptUpdateDTO;
+import com.zeroone.star.project.vo.JsonVO;
+
+import java.util.List;
+
 /**
  * <p>
  * 描述：资金管理-收款单接口
@@ -78,4 +86,23 @@ public interface FundReceiptFormApis {
     @GetMapping("/export/template")
     ResponseEntity<byte[]> exportReceiptTemplate();
 
+    /**
+     * 新增收款单
+     */
+    JsonVO<String> addReceipt(ReceiptAddDTO receiptAddDTO);
+
+    /**
+     * 修改收款单
+     */
+    JsonVO<String> updateReceipt(Integer id, ReceiptUpdateDTO receiptUpdateDTO);
+
+    /**
+     * 审核收款单
+     */
+    JsonVO<List<String>> auditReceipt(ReceiptAuditDTO receiptAuditDTO);
+
+    /**
+     * 删除收款单
+     */
+    JsonVO<List<String>> deleteReceipt(ReceiptDeleteDTO receiptDeleteDTO);
 }

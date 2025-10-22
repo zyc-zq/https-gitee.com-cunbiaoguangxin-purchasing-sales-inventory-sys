@@ -3,11 +3,16 @@ package com.zeroone.star.fund.controller;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.fund.FundReceiptDetailDTO;
 import com.zeroone.star.project.dto.j4.fund.FundReceiptListDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptDeleteDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptUpdateDTO;
 import com.zeroone.star.project.j4.FundReceiptFormApis;
 import com.zeroone.star.project.query.j4.fund.FundReceiptListQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.fund.ImportResultVO;
+import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -21,6 +26,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * <p>
@@ -68,6 +77,22 @@ public class FundReceiptFormController implements FundReceiptFormApis {
             @RequestPart("file") MultipartFile file) {
         return null;
     }
+    @PostMapping()
+    @ApiOperation(value = "新增收款单")
+    @Override
+    public JsonVO<String> addReceipt(@RequestBody ReceiptAddDTO receiptAddDTO) {
+        return null;
+    }
+
+    @PutMapping("/{id}")
+    @ApiOperation(value = "修改收款单")
+    @Override
+    public JsonVO<String> updateReceipt(@PathVariable("id") Integer id, @RequestBody ReceiptUpdateDTO receiptUpdateDTO) {
+        if(!id.equals(receiptUpdateDTO.getId())){
+            return JsonVO.fail("参数错误");
+        }
+        return null;
+    }
 
     /**
      * 导出资金收款单简单报表
@@ -100,4 +125,17 @@ public class FundReceiptFormController implements FundReceiptFormApis {
         return null;
     }
 
+    @PatchMapping("/audit")
+    @ApiOperation(value = "审核收款单")
+    @Override
+    public JsonVO<List<String>> auditReceipt(@RequestBody ReceiptAuditDTO receiptAuditDTO) {
+        return null;
+    }
+
+    @DeleteMapping()
+    @ApiOperation(value = "删除收款单")
+    @Override
+    public JsonVO<List<String>> deleteReceipt(@RequestBody ReceiptDeleteDTO receiptDeleteDTO) {
+        return null;
+    }
 }
