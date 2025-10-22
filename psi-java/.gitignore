@@ -45,4 +45,4 @@ target
 .flattened-pom.xml
 /psi-oauth2/
 
-settings.xml
+/settings.xml
