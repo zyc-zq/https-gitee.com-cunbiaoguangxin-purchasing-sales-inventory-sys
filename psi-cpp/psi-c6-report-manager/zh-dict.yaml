@@ -1,4 +1,7 @@
 cashBank:
+  tag:
+    t1: 现金银行报表查询接口
+    t2: 现金银行报表导出接口
   field:
     accountName: 账户名称
     formType: 单据类型
@@ -27,18 +30,21 @@ cashBank:
   export:
     summary: 现金银行报表导出数据   
 procurementSummary:
+  tag: 
+    t1: 采购汇总表查询接口
+    t2: 采购汇总表导出接口
   field:
     dynamicField: 动态字段（根据分组方式显示：供应商/用户/人员等）
     commodityName: 商品名称
     auxiliaryAttribute: 辅助属性
     warehouse: 仓库
     unit: 单位
-    purchaseOrderUnitPrice: 采购单-单价
-    purchaseOrderUnitQuantity: 采购单-数量
-    purchaseOrderAmount: 采购单-金额
-    purchaseReturnOrderUnitPrice: 采购退货单-单价
-    purchaseReturnOrderQuantity: 采购退货单-数量
-    purchaseReturnOrderAmount: 采购退货单-金额
+    procureOrderUnitPrice: 采购单-单价
+    procureOrderUnitQuantity: 采购单-数量
+    procureOrderAmount: 采购单-金额
+    procureReturnOrderUnitPrice: 采购退货单-单价
+    procureReturnOrderQuantity: 采购退货单-数量
+    procureReturnOrderAmount: 采购退货单-金额
     summaryQuantity: 汇总-数量
     summaryAmount: 汇总-金额
   page:
