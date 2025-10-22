@@ -5,7 +5,7 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-// 客户分页查询
+// 商品分页查询
 class GoodsQuery : public PageQuery {
 	DTO_INIT(GoodsQuery, PageQuery);
 
