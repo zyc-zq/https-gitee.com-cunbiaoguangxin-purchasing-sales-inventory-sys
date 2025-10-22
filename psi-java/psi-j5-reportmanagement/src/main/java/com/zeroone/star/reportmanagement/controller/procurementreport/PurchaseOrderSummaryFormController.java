@@ -15,13 +15,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 采购订单跟踪表控制器类
+ * 采购订单汇总表控制器类
  * @author yu
  * @date 2025/10/18
  */
 @RestController
 @RequestMapping("/j5-reportmanagement/purchase-order-summary-form")
-@Api(tags = "采购订单汇总")
+@Api(tags = "采购订单汇总表")
 public class PurchaseOrderSummaryFormController implements PurchaseOrderSummaryFormApi {
 
     @GetMapping()
