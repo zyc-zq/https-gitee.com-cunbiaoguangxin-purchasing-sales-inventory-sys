@@ -7,6 +7,7 @@ import com.zeroone.star.project.dto.j6.basic_information.supplier_management.Sup
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
 import com.zeroone.star.project.j6.basic_information.SupplierApis;
 import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,6 +24,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/basic_information/supplier")
+@Api("供应商接口文档")
 public class SupplierController implements SupplierApis {
 
     @Resource

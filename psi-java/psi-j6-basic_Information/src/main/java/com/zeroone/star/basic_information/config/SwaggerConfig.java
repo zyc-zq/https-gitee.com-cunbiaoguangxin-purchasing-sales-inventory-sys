@@ -5,6 +5,7 @@ import com.zeroone.star.project.config.swagger.SwaggerCore;
 import org.jcp.xml.dsig.internal.dom.DOMKeyInfo;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import springfox.documentation.builders.ApiInfoBuilder;
 import springfox.documentation.builders.PathSelectors;
 import springfox.documentation.builders.RequestHandlerSelectors;
@@ -38,11 +39,22 @@ public class SwaggerConfig {
                 .apiInfo(apiInfo)
                 .select()
                 //指定生成接口需要扫描的包
-                .apis(RequestHandlerSelectors.basePackage("com/zeroone/star/basic_information/controller"))
+                .apis(RequestHandlerSelectors.basePackage("com.zeroone.star.basic_information.controller"))
                 .paths(PathSelectors.any())
                 .build();
 
         return docket;
     }
+
+    protected void addResourceHandlers(ResourceHandlerRegistry registry) {
+
+        registry.addResourceHandler("/doc.html")
+                .addResourceLocations("classpath:/META-INF/resources/");
+
+        // 配置 webjars 的静态资源路径
+        registry.addResourceHandler("/webjars/**")
+                .addResourceLocations("classpath:/META-INF/resources/webjars/");
+    }
+
 
 }
