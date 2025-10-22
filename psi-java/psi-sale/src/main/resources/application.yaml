@@ -1,4 +1,4 @@
-server:
+ server:
   port: ${sp.sale}
 spring:
   application:

@@ -20,6 +20,11 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 public class FundApplication {
 
     public static void main(String[] args) {
+        // 设置默认的服务名称和服务端口，防止启动时报错
+        System.setProperty("sn.fund", "fund");
+        System.setProperty("sp.fund", "10600");
+
+        
         SpringApplication.run(FundApplication.class, args);
     }
 
