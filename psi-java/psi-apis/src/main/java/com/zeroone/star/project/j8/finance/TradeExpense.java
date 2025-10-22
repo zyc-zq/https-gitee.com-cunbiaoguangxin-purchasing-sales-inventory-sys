@@ -1,5 +1,14 @@
 package com.zeroone.star.project.j8.finance;
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j8.finance.BillDTO;
+import com.zeroone.star.project.dto.j8.finance.BillInfoDTO;
+import com.zeroone.star.project.query.j8.finance.BillQuery;
+import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
+
+import java.util.List;
+
 /**
  * 购销费用接口
  * ---------------------------------
@@ -11,4 +20,25 @@ package com.zeroone.star.project.j8.finance;
  * 5. 导出报表数据（Excel/CSV）
  */
 public interface TradeExpense {
+
+    /**
+     * 获取购销费用报表（支持条件查询 + 分页）
+     * @param query 查询参数
+     * @return 购销费用列表
+     */
+    JsonVO<PageDTO<BillDTO>> listBill(BillQuery query);
+
+    /**
+     * 导出费用数据（Excel/CSV）
+     * @return 报表
+     */
+    ResponseEntity<byte[]> exportBillExcel();
+
+    /**
+     * 获取结算单数据
+     * @param ids
+     * @return 结算单数据详情
+     */
+    JsonVO<BillInfoDTO> getSettle(List<Integer> ids);
+
 }
