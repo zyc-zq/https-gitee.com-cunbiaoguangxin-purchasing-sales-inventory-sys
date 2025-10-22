@@ -32,6 +32,13 @@ class SupplierListPageDTO : public PageDTO< SupplierListDTO::Wrapper>
 
 };
 
+
+//供应商详情获取
+class SupplierDetailDTO : SupplierAddDTO
+{
+	DTO_INIT(SupplierDetailDTO, SupplierAddDTO);
+};
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif

@@ -16,6 +16,12 @@ class SupplierListPageJsonVO : public JsonVO<SupplierListPageJsonVO::Wrapper>
 	DTO_INIT(SupplierListPageJsonVO, JsonVO<SupplierListPageJsonVO::Wrapper>);
 };
 
+//供应商详情显示
+class SupplierDetailJsonVO : public JsonVO<SupplierDetailDTOJsonVO::Wrapper>
+{
+	DTO_INIT(SupplierDetailJsonVO, JsonVO<SupplierDetailDTOJsonVO::Wrapper>);
+};
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif
