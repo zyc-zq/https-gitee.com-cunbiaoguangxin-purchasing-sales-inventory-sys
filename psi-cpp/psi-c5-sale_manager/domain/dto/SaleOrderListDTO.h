@@ -126,6 +126,25 @@ class SorAuditDTO :public oatpp::DTO {
 	}
 };
 
+// 修改销售订单
+class SorUpdateDTO : public oatpp::DTO {
+	DTO_INIT(SorUpdateDTO, DTO);
+	// 销售订单编号
+	API_DTO_FIELD_DEFAULT(
+		String, id, ZH_WORDS_GETTER("saleOrder.update.id")
+	);
+};
+
+// 导出简单报表（可选，有时直接用文件流）
+class SorExportSimpleDTO : public SorUpdateDTO {
+	DTO_INIT(SorExportSimpleDTO, DTO);
+};
+
+// 导出详细报表（可选，有时直接用文件流）
+class SorExportDetailDTO : public SorUpdateDTO {
+	DTO_INIT(SorExportDetailDTO, DTO);
+};
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif

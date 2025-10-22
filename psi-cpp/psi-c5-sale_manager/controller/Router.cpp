@@ -21,8 +21,6 @@
 #include "ApiHelper.h"
 #include "SaleOrder/SaleOrderController.h"
 
-#include "controller/SorUpdate/SorController.h"
-
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
 // 简化绑定控制器宏定义

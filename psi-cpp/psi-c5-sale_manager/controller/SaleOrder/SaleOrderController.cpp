@@ -26,14 +26,35 @@ StringJsonVO::Wrapper SaleOrderController::executeAddSaleOrder(const SaleOrderAd
 	return {};
 }
 
-SorDeleteResultVO::Wrapper mockBatchDelete(const SorDeleteDTO::Wrapper& dto) {
+SorDeleteResultVO::Wrapper SaleOrderController::mockBatchDelete(const SorDeleteDTO::Wrapper& dto) {
 	return std::make_shared<SorDeleteResultVO>();
 }
 
-SorAuditResultVO::Wrapper mockBatchApprove(const SorAuditDTO::Wrapper& dto) {
+SorAuditResultVO::Wrapper SaleOrderController::mockBatchApprove(const SorAuditDTO::Wrapper& dto) {
 	return std::make_shared<SorAuditResultVO>();
 }
 
-SorAuditResultVO::Wrapper mockBatchUnapprove(const SorAuditDTO::Wrapper& dto) {
+SorAuditResultVO::Wrapper SaleOrderController::mockBatchUnapprove(const SorAuditDTO::Wrapper& dto) {
 	return std::make_shared<SorAuditResultVO>();
+}
+
+StringJsonVO::Wrapper SaleOrderController::executeUpdateSor(const SorUpdateDTO::Wrapper& dto)
+{
+    auto jvo = StringJsonVO::createShared();
+    jvo->success("update success");
+    return jvo;
+}
+
+StringJsonVO::Wrapper SaleOrderController::executeExportSimple(const SorExportSimpleDTO::Wrapper& dto)
+{
+    auto jvo = StringJsonVO::createShared();
+    jvo->success("export simple success");
+    return jvo;
+}
+
+StringJsonVO::Wrapper SaleOrderController::executeExportDetail(const SorExportDetailDTO::Wrapper& dto)
+{
+    auto jvo = StringJsonVO::createShared();
+    jvo->success("export detail success");
+    return jvo;
 }

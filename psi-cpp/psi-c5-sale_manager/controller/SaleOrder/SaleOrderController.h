@@ -131,6 +131,52 @@ public:
 		BODY_DTO(SorAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_RESP_VO(mockBatchUnapprove(dto));
 	}
+
+	// 修改销售订单描述
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("saleOrder.update.summary"),
+		updateSor,
+		StringJsonVO::Wrapper,
+		API_TAG,
+		);
+	// 修改销售订单端点
+	API_HANDLER_ENDPOINT_AUTH(
+		API_M_PUT,
+		"/sor/update",
+		updateSor,
+		BODY_DTO(SorUpdateDTO::Wrapper, dto),
+		executeUpdateSor(dto)
+	);
+	// 导出简单报表描述
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("export.simple"),
+		exportSimpleReport,
+		StringJsonVO::Wrapper,
+		API_TAG
+	);
+	// 导出简单报表端点
+	API_HANDLER_ENDPOINT_AUTH(
+		API_M_GET,
+		"/sor/export/simple",
+		exportSimpleReport,
+		BODY_DTO(SorExportSimpleDTO::Wrapper, dto),
+		executeExportSimple(dto)
+	);
+	// 导出详细报表描述
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("export.detail"),
+		exportDetailReport,
+		StringJsonVO::Wrapper,
+		API_TAG
+	);
+	// 导出详细报表端点
+	API_HANDLER_ENDPOINT_AUTH(
+		API_M_GET,
+		"/sor/export/detail",
+		exportDetailReport,
+		BODY_DTO(SorExportDetailDTO::Wrapper, dto),
+		executeExportDetail(dto)
+	);
 private:
 	//获取销售订单列表（条件+分页）执行函数
 	SaleOrderListPageJsonVO::Wrapper executeQueryAllSaleOrder(const SaleOrderListQuery::Wrapper& query);
@@ -143,18 +189,14 @@ private:
 	//新增销售订单执行函数
 	StringJsonVO::Wrapper executeAddSaleOrder(const SaleOrderAddDTO::Wrapper& dto);
 	// 删除销售订单（支持批量）
-	SorDeleteResultVO::Wrapper mockBatchDelete(const SorDeleteDTO::Wrapper& dto) {
-		return std::make_shared<SorDeleteResultVO>();
-	}
-
+	SorDeleteResultVO::Wrapper mockBatchDelete(const SorDeleteDTO::Wrapper& dto);
 	//审核（支持批量）
-	SorAuditResultVO::Wrapper mockBatchApprove(const SorAuditDTO::Wrapper& dto) {
-		return std::make_shared<SorAuditResultVO>();
-	}
+	SorAuditResultVO::Wrapper mockBatchApprove(const SorAuditDTO::Wrapper& dto);
 	///反审核（支持批量）
-	SorAuditResultVO::Wrapper mockBatchUnapprove(const SorAuditDTO::Wrapper& dto) {
-		return std::make_shared<SorAuditResultVO>();
-	}
+	SorAuditResultVO::Wrapper mockBatchUnapprove(const SorAuditDTO::Wrapper& dto);
+	StringJsonVO::Wrapper executeUpdateSor(const SorUpdateDTO::Wrapper& dto);
+	StringJsonVO::Wrapper executeExportSimple(const SorExportSimpleDTO::Wrapper& dto);
+	StringJsonVO::Wrapper executeExportDetail(const SorExportDetailDTO::Wrapper& dto);
 };
 
 #include OATPP_CODEGEN_END(ApiController)
