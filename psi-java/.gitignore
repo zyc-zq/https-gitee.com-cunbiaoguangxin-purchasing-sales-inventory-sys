@@ -3,9 +3,6 @@
 *.classpath
 *.factorypath
 
-
-/settings.xml
-
 # Log file
 *.log
 !log/
