@@ -20,8 +20,7 @@ public class FrameDTO {
     @NotBlank(message = "组织结构树ID不能为空")
     private String id;
 
-    @ApiModelProperty(value = "组织结构树父级ID", required = true)
-    @NotBlank(message = "组织结构树父级ID不能为空")
+    @ApiModelProperty(value = "组织结构树父级ID", required = false)
     private String pid;
 
     @ApiModelProperty(value = "组织结构树名称", required = true)

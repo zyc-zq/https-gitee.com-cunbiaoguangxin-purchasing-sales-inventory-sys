@@ -15,7 +15,6 @@ public class Warehouse implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId(value = "id", type = IdType.AUTO)
     private String id;
 
     /**
@@ -46,6 +45,7 @@ public class Warehouse implements Serializable {
     /**
      * 地址
      */
+    @TableField("`add`")
     private String add;
 
     /**
