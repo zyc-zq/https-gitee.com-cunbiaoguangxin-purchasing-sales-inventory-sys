@@ -1,9 +1,15 @@
 package com.zeroone.star.fund.controller;
 
 import com.zeroone.star.project.j4.FundReceiptFormApis;
+import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.fund.ImportResultVO;
 import io.swagger.annotations.Api;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * <p>
@@ -19,5 +25,22 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(tags = "收款单")
 public class FundReceiptFormController implements FundReceiptFormApis {
 
+    @PostMapping("/import")
+    @ApiOperation(value = "导入资金收款单数据")
+    public JsonVO<ImportResultVO> importSaleCollection(
+            @ApiParam(value = "Excel文件", required = true)
+            @RequestPart("file") MultipartFile file) {
+        return null;
+    }
+
+    @GetMapping("/export/simple")
+    @ApiOperation(value = "导出资金收款单简单报表")
+    public void exportSimpleSaleCollection(HttpServletResponse response) {
+    }
+
+    @GetMapping("/export/detail")
+    @ApiOperation(value = "导出资金收款单详细报表")
+    public void exportDetailSaleCollection(HttpServletResponse response) {
+    }
 
 }
