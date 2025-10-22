@@ -17,6 +17,8 @@ saleOrder:
   state: 出库状态[0:未出库|1:部分出库|2:已出库|3:关闭]
   user: 制单人
   docno: 单据编号
+ update:
+  summary: 更新销售订单
 PO:
  field:
    goods: 零一影音
@@ -29,3 +31,6 @@ PO:
    discount: 0.5
    tax: 0.2
    data: 114514
+export:
+ simple: 导出简易报表
+ detail: 导出详细报表

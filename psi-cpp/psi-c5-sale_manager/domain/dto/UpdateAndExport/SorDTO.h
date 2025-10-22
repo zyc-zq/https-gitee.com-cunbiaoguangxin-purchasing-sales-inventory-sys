@@ -5,7 +5,7 @@
 #ifndef _SORDTO_H_
 #define _SORDTO_H_
 
-#include "../GlobalInclude.h"
+#include "../../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
@@ -19,17 +19,27 @@ class SorDetailDTO {};
 class SorCreateDTO {};
 
 // 修改销售订单
-class SorUpdateDTO {};
+class SorUpdateDTO : public oatpp::DTO {
+	DTO_INIT(SorUpdateDTO, DTO);
+	// 销售订单编号
+	API_DTO_FIELD_DEFAULT(
+		String, id, ZH_WORDS_GETTER("sor.update.id")
+	);
+};
 
 
 // 导入数据
 class SorImportDTO {};
 
 // 导出简单报表（可选，有时直接用文件流）
-class SorExportSimpleDTO {};
+class SorExportSimpleDTO : public SorUpdateDTO {
+	DTO_INIT(SorExportSimpleDTO, DTO);
+};
 
 // 导出详细报表（可选，有时直接用文件流）
-class SorExportDetailDTO {};
+class SorExportDetailDTO : public SorUpdateDTO{
+	DTO_INIT(SorExportDetailDTO, DTO);
+};
 
 // 获取生成销售单数据
 class SorGenerateSalesDTO : public oatpp::DTO
