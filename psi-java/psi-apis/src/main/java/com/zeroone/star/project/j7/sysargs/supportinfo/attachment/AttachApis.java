@@ -4,8 +4,12 @@ package com.zeroone.star.project.j7.sysargs.supportinfo.attachment;
 import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AttachmentDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.UpdateDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AttachmentQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.DeleteQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.UpdateQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 
@@ -20,8 +24,36 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface AttachApis {
 
+    /**
+     *
+     * @param query
+     * @return
+     */
     JsonVO<PageDTO<AttachmentDTO>> listByPage(AttachmentQuery query);
 
+    /**
+     *
+     * @param file
+     * @return
+     */
     JsonVO<String> uploadAttachment(MultipartFile file);
+
+    /**
+     * 删除附件
+     * @param query  删除的查询参数
+     * @return   删除结果
+     */
+    JsonVO<String> deleteAttachment( DeleteQuery query);
+
+
+    /**
+     * 修改附件
+     * 查询修改参数
+     * @param updateDTO   修改数据
+     * @return   修改结果
+     */
+
+    JsonVO<String> updateAttachment(UpdateQuery query, UpdateDTO updateDTO);
+
 
 }

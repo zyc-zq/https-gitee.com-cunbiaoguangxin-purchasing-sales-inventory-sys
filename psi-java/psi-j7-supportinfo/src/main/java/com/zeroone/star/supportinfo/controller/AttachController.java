@@ -2,15 +2,15 @@ package com.zeroone.star.supportinfo.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AttachmentDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.UpdateDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.attachment.AttachApis;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AttachmentQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.DeleteQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.UpdateQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -36,4 +36,26 @@ public class AttachController implements AttachApis {
     public JsonVO<String> uploadAttachment(MultipartFile file){
         return null;
     }
+
+    /**
+     * 删除附件
+     */
+    @DeleteMapping("/delete")
+    @ApiOperation("删除附件")
+    @Override
+    public JsonVO<String> deleteAttachment(DeleteQuery query) {
+       return  null;
+    }
+
+    /**
+     * 修改附件
+     */
+    @PutMapping("/update")
+    @ApiOperation("更改附件")
+    @Override
+    public JsonVO<String> updateAttachment(UpdateQuery query, @RequestBody UpdateDTO updateDTO) {
+       return null;
+    }
+
+
 }
