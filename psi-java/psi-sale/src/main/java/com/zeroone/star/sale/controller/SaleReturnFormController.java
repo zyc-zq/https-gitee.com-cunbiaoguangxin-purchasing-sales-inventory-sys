@@ -1,8 +1,14 @@
 package com.zeroone.star.sale.controller;
 
+import com.zeroone.star.project.dto.j4.sale.SaleReturnIdsDTO;
 import com.zeroone.star.project.j4.SaleReturnFormApis;
+import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,5 +27,16 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class SaleReturnFormController implements SaleReturnFormApis {
 
-
+    @PostMapping("/return/check")
+    @ApiOperation(value = "核对退货单(支持批量)")
+    public JsonVO salereturncheck(@RequestBody @ApiParam(value = "退货单ID对象",required = true) SaleReturnIdsDTO saleReturnIdsDTO) {
+        System.out.println(saleReturnIdsDTO.getIds());
+        return null;
+    }
+    @PostMapping("/return/examine")
+    @ApiOperation(value = "审核退货单(支持批量)")
+    public JsonVO examine(@RequestBody @ApiParam(value = "退货单ID对象",required = true)SaleReturnIdsDTO saleReturnIdsDTO) {
+        System.out.println(saleReturnIdsDTO.getIds());
+        return null;
+    }
 }
