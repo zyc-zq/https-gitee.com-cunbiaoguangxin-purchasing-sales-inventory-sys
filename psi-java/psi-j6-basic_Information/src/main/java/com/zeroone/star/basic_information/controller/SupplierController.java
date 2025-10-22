@@ -6,7 +6,7 @@ import com.zeroone.star.basic_information.service.ISupplierService;
 import com.zeroone.star.basic_information.service.impl.MsSupplierMapper;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierAddDTO;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
-import com.zeroone.star.project.j6.basic_information.SupplierApis;
+import com.zeroone.star.project.j6.basic_information.customer_management.SupplierApis;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
