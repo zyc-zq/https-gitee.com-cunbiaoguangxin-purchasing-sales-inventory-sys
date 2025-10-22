@@ -1,14 +1,16 @@
 package com.zeroone.star.basic_information.controller;
 
 
+import com.zeroone.star.basic_information.entity.Supplier;
 import com.zeroone.star.basic_information.service.ISupplierService;
 import com.zeroone.star.basic_information.service.impl.MsSupplierMapper;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierAddDTO;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
 import com.zeroone.star.project.j6.basic_information.SupplierApis;
 import com.zeroone.star.project.vo.JsonVO;
-import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -24,7 +26,6 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/basic_information/supplier")
-@Api("供应商接口文档")
 public class SupplierController implements SupplierApis {
 
     @Resource
@@ -35,30 +36,41 @@ public class SupplierController implements SupplierApis {
 
     @GetMapping("/query-one")
     @ApiOperation("查询指定供应商信息")
+    @ApiImplicitParam(name = "id", value = "供应商ID", required = true)
     @Override
     public JsonVO<SupplierDTO> querySupplierById(Integer id) {
-        return null;
+        return JsonVO.success(supplierService.getById(id));
     }
 
     @PostMapping("/add")
     @ApiOperation("添加供应商")
     @Override
-    public JsonVO<String> addSupplier(SupplierAddDTO supplierAddDTO) {
-        return null;
+    public JsonVO<String> addSupplier(@Validated @RequestBody SupplierAddDTO supplierAddDTO) {
+        Supplier supplier = ms.addDtoToSupplier(supplierAddDTO);
+        if (supplierService.save(supplier)) {
+            return JsonVO.success(supplier.getId().toString());
+        }
+        return JsonVO.fail(null);
     }
 
     @PutMapping("/update")
     @ApiOperation("修改供应商信息")
     @Override
-    public JsonVO<String> updateSupplier(SupplierDTO supplierDTO) {
-        return null;
+    public JsonVO<String> updateSupplier(@Validated @RequestBody SupplierDTO supplierDTO) {
+        if (supplierService.updateById(ms.supplierDtoToSupplier(supplierDTO))) {
+            return JsonVO.success(supplierDTO.getId().toString());
+        }
+        return JsonVO.fail(null);
     }
 
     @DeleteMapping("/delete")
     @ApiOperation("删除供应商")
     @Override
-    public JsonVO<String> deleteSupplier(List<Integer> ids) {
-        return null;
+    public JsonVO<String> deleteSupplier(@RequestBody List<Integer> ids) {
+        if (supplierService.removeByIds(ids)) {
+            return JsonVO.success(ids.toString());
+        }
+        return JsonVO.fail(null);
     }
 }
 
