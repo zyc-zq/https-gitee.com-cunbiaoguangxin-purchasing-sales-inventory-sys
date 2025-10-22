@@ -39,5 +39,5 @@ public class VerificationSheetPendingBillOffDTO {
     private String type;
 
     @ApiModelProperty(value = "单据金额",example = "1000.00")
-    private BigDecimal money;
+    private BigDecimal total;
 }

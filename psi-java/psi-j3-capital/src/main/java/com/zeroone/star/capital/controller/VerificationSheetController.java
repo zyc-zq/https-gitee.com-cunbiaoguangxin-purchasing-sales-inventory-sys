@@ -44,17 +44,6 @@ public class VerificationSheetController implements VerificationSheetApis {
     @GetMapping("/list/pending-bills")
     @ApiOperation("获取需要核销的单列表")
     public JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(@ModelAttribute PendingBillQuery query) {
-        VerificationSheetPendingBillOffDTO pbo= VerificationSheetPendingBillOffDTO.builder()
-                .frame("暂无")
-                .time(LocalDate.now())
-                .number("SKD2509231616598")
-                .type("预收冲应收")
-                .money(new BigDecimal("1000.00"))
-                .build();
-        List<VerificationSheetPendingBillOffDTO> list=new ArrayList<>();
-        list.add(pbo);
-
-
         return vss.listPendingWriteOff(query);
     }
 
@@ -90,6 +79,10 @@ public class VerificationSheetController implements VerificationSheetApis {
     @ApiOperation("导出详细报表")
     public ResponseEntity<byte[]> listWrittenOffReport(@ModelAttribute BillWrittenQuery query) {
         //1 调用service层查询数据
+        PageDTO<VerificationSheetBillWrittenDTO> list = vss.listWrittenOffReport(query);
+        if(list==null){
+            return null;
+        }
         //2 调用util工具类查询到的数据转换成字节数组
         //3 返回文件流
         return null;

@@ -4,6 +4,8 @@ import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
@@ -15,7 +17,8 @@ import java.time.LocalDate;
  * @author 简单点
  * @since 2025-10-19
  */
-@Data
+@Getter
+@Setter
 @ApiModel("核销单查询参数")
 public class BillWrittenQuery extends PageQuery {
     //该类的字段对应数据库表 is_bill

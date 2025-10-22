@@ -3,12 +3,27 @@ server:
 spring:
   application:
     name: ${sn.capital}
+
+  datasource:
+    druid:
+      url: jdbc:mysql://localhost:3306/zo_psi?useSSL=false&serverTimezone=UTC&characterEncoding=utf8
+      username: root
+      password: 123456
+      driver-class-name: com.mysql.cj.jdbc.Driver
+
 knife4j:
   enableAggregation: false
   production: false
   nacos:
     enable: true
     serviceUrl: http://${nacos.addr}/${nacos.contextPath}/
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml  # Mapper XML文件位置
+  type-aliases-package: com.zeroone.star.project.dto.j3.capital   # 实体类包路径
+  configuration:
+    map-underscore-to-camel-case: true       # 开启驼峰命名转换
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 日志实现(可选)
 
 #     注意：这里的路径配置需要配置到nacos配置中心system.yaml中
 #    routes:
