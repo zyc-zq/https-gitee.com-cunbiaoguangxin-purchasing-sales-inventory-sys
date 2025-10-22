@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "GoodsController/GoodsController.h"
 #include "controller/SupplierController/SupplierController.h"
 
 #include "CustomerController/CustomerController.h"
@@ -46,6 +47,8 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 
 void Router::initRouter()
 {
+	//#TIP :系统扩展路由定义，写在这个后面
+	ROUTER_SIMPLE_BIND(GoodsController);
 	//#TIP :ϵͳ��չ·�ɶ��壬д���������
 	ROUTER_SIMPLE_BIND(SupplierController);
 	// ��ʾ��������
