@@ -2,6 +2,7 @@ package com.zeroone.star.project.j4;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
@@ -31,22 +32,22 @@ public interface SaleOrderApis {
     /**
      * 删除销售订单
      */
-    JsonVO<SaleOrderListDTO> saleOrderDelete(List<String> ids);
+    JsonVO<Boolean> saleOrderDelete(List<String> ids);
 
     /**
      * 新增销售订单
      */
-    JsonVO<SaleOrderListDTO> saleOrderAdd(SaleOrderListDTO dto);
+    JsonVO<Boolean> saleOrderAdd(SaleOrderListDTO dto);
 
     /**
      * 修改销售订单
      */
-    JsonVO<SaleOrderListDTO> saleOrderChange(SaleOrderListDTO dto);
+    JsonVO<Boolean> saleOrderChange(SaleOrderListDTO dto);
 
     /**
      * 审核/反审核销售订单
      */
-    JsonVO<SaleOrderListDTO> verifyOrder(List<String> ids, Integer num);
+    JsonVO<Boolean> verifyOrder(SaleOrderVerifyDTO request);
 
 
 
