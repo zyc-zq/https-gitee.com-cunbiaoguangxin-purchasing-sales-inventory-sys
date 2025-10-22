@@ -1,5 +1,6 @@
 package com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment;
 
+import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
 import lombok.Data;
@@ -8,7 +9,7 @@ import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 @Data
-@ApiOperation("附件信息")
+@ApiModel("附件信息")
 public class AttachmentDTO {
     @NotNull(message = "id不能为空")
     @ApiModelProperty(value = "附件ID", example = "1001")

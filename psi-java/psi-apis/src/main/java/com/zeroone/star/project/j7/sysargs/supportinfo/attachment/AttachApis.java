@@ -40,10 +40,10 @@ public interface AttachApis {
 
     /**
      * 删除附件
-     * @param query  删除的查询参数
+     * @param id  删除的查询参数
      * @return   删除结果
      */
-    JsonVO<String> deleteAttachment( DeleteQuery query);
+    JsonVO<String> deleteAttachment( String id);
 
 
     /**
@@ -53,7 +53,6 @@ public interface AttachApis {
      * @return   修改结果
      */
 
-    JsonVO<String> updateAttachment(UpdateQuery query, UpdateDTO updateDTO);
-
+    JsonVO<String> updateAttachment(UpdateQuery query, @RequestBody UpdateDTO updateDTO);
 
 }

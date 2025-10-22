@@ -10,6 +10,7 @@ import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.UpdateQu
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -43,7 +44,7 @@ public class AttachController implements AttachApis {
     @DeleteMapping("/delete")
     @ApiOperation("删除附件")
     @Override
-    public JsonVO<String> deleteAttachment(DeleteQuery query) {
+    public JsonVO<String> deleteAttachment(@ApiParam(value = "附件id",example = "1") String id) {
        return  null;
     }
 

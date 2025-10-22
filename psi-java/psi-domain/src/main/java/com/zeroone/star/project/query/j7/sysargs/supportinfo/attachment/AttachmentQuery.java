@@ -1,11 +1,13 @@
 package com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment;
 
+import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
 import lombok.Data;
 
+
 @Data
-@ApiOperation("附件查询参数")
+@ApiModel("附件查询参数")
 public class AttachmentQuery {
     @ApiModelProperty(value = "文件名", example = "20251021.xlsx")
     private String fileName;

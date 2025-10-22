@@ -43,7 +43,6 @@ public class SupAttriController implements SupAttriApis {
     @ApiOperation("修改属性")
     @Override
     public JsonVO<String>  updateSupportAttri(UpdateAttriDTO updateAttriDTO) {
-
         return null;
     }
 
@@ -51,6 +50,7 @@ public class SupAttriController implements SupAttriApis {
     @GetMapping("/record")
     @ApiOperation("获取辅助属性列表")
     @Override
+
     public JsonVO<PageDTO<SupportAttriDTO>> querySupportAttri(SupportAttriQuery query) {
         return null;
     }
@@ -58,6 +58,7 @@ public class SupAttriController implements SupAttriApis {
     @ApiOperation("获取指定属性详情")
     @ApiImplicitParam(name = "id", value = "属性ID", required = true, example = "1")
     @Override
+
     public JsonVO<SupportAttriDetailDTO> querySupportAttriDetail(String id) {
         return null;
     }
