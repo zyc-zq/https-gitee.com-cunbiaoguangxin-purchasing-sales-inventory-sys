@@ -21,6 +21,7 @@
 #include "ApiHelper.h"
 #include "ExamineController.h"
 #include "ImDataController.h"
+#include "OrderController.h"
 
 #include"PotableController.h"
 #include"PotableInfoController.h"
@@ -51,4 +52,5 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(ExamineController);
 
 	ROUTER_SIMPLE_BIND(ImDataController);
+	ROUTER_SIMPLE_BIND(OrderController);
 }
