@@ -1,4 +1,4 @@
-﻿package com.zeroone.star.project.dto.j1.homepage;
+package com.zeroone.star.project.dto.j1.homepage;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;

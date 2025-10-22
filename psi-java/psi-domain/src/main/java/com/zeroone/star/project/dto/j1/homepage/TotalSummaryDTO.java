@@ -1,4 +1,4 @@
-﻿package com.zeroone.star.project.dto.j1.homepage;
+package com.zeroone.star.project.dto.j1.homepage;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
