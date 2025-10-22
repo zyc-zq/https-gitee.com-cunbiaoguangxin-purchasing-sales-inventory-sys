@@ -1,5 +1,13 @@
 package com.zeroone.star.project.j8.otherincome;
 
+import com.zeroone.star.project.dto.j8.finance.AddOtherIncomeDTO;
+import com.zeroone.star.project.dto.j8.finance.OtherIncomeDTO;
+import com.zeroone.star.project.dto.j8.finance.OtherIncomeDetailDTO;
+import com.zeroone.star.project.query.j8.finance.OtherIncomeQuery;
+import com.zeroone.star.project.vo.JsonVO;
+
+import java.util.List;
+
 /**
  * 其它收入单接口
  * ---------------------------------
@@ -15,4 +23,24 @@ package com.zeroone.star.project.j8.otherincome;
  * 9. 导出详表（含明细字段）
  */
 public interface OtherIncomeApis {
+    /**
+     * 获取收入单列表（支持条件查询 + 分页）
+     * @param query 查询条件对象，包含分页信息、关键字等
+     * @return 分页的收入单列表
+     */
+    JsonVO<List<OtherIncomeDTO>> getIncomeList(OtherIncomeQuery query);
+
+    /**
+     * 获取指定收入单详情
+     * @param id 收入单的唯一ID
+     * @return 指定ID的收入单详细信息
+     */
+    JsonVO<OtherIncomeDetailDTO> getDetailIncomeById(String id);
+
+    /**
+     * 新增收入单
+     * @param dto 包含新增收入单所需数据的DTO对象
+     * @return 新增记录的唯一ID
+     */
+    JsonVO<String> addIncome(AddOtherIncomeDTO dto);
 }
