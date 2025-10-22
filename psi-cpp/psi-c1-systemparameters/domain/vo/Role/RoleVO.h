@@ -45,6 +45,7 @@ class RoleListPageJsonVO : public JsonVO<RoleListPageDTO::Wrapper> {
 */
 class RoleFunctionPermissionsJsonVO : public oatpp::DTO {
 	DTO_INIT(RoleFunctionPermissionsJsonVO, DTO);
+	DTO_FIELD(String, root);
 };
 
 

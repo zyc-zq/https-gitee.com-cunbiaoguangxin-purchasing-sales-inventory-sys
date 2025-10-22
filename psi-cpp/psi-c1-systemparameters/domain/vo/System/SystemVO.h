@@ -34,10 +34,7 @@ class SystemRespJsonVO : public JsonVO<oatpp::Vector<oatpp::Object<SystemDetailD
     
 };
 
-// 保存时的模型
-class SystemPutJsonVO : public JsonVO<oatpp::Vector<oatpp::Object<SystemPutDTO>>> {
-    DTO_INIT(SystemPutJsonVO, JsonVO<oatpp::Vector<oatpp::Object<SystemPutDTO>>>);
-};
+
 
  
 

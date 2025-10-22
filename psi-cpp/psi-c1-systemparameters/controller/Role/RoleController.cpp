@@ -19,7 +19,6 @@
 #include "stdafx.h"
 #include "RoleController.h"
 
-#include "RoleController.h"
 
 
 
@@ -39,9 +38,8 @@ RoleFunctionPermissionsJsonVO::Wrapper RoleController::executeQueryRoleFunctionP
 //{
 	//return {};
 //}
-
 // 新增角色实现
-RoleListPageJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& dto)
+RoleListPageJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 
 	return{};
@@ -54,7 +52,7 @@ ListJsonVO<String>::Wrapper RoleController::execRemoveRole(const List<String>& i
 }
 
 // 修改角色
-StringJsonVO::Wrapper RoleController::execModifyRole(const RoleAddDTO::Wrapper& dto)
+StringJsonVO::Wrapper RoleController::execModifyRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 	return {};
 }

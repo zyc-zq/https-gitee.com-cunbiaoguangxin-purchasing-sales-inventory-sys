@@ -12,7 +12,10 @@
 
 // 角色分页查询参数
 class RoleQuery : public PageQuery{
-	DTO_INIT(RoleQuery, PageQuery)
+	DTO_INIT(RoleQuery, PageQuery);
+	RoleQuery() {
+		pageSize = 30;
+	}
 	// 角色名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.name"));
 	// 角色备注

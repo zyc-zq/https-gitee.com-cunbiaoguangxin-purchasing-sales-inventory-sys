@@ -23,7 +23,7 @@ SystemRespJsonVO::Wrapper SystemController::executeQueryAll(const SystemQuery::W
 
 	return {};
 }
-ListJsonVO<String>::Wrapper SystemController::executeModifyAll(const List<String>& ids) {
+Int32JsonVO::Wrapper SystemController::executeModifyAll(const List<SystemDetailDTO::Wrapper>& dto) {
 
 	return {};
 }

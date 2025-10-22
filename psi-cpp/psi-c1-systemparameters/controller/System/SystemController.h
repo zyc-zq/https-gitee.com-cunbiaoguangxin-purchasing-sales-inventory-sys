@@ -52,13 +52,13 @@ public:
 
 
 	// 定义保存配置信息的接口
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sys.query.putMsg"), modifyAllSys, StringJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sys.query.putMsg"), modifyAllSys, Int32JsonVO::Wrapper, API_TAG);
 	// 定义保存配置信息的几口处理
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/system/putMsg", modifyAllSys, BODY_DTO(List<String>, ids), executeModifyAll(ids));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/system/putMsg", modifyAllSys, BODY_DTO(List<SystemDetailDTO::Wrapper>, dto), executeModifyAll(dto));
     
 private: // 定义接口执行函数
 	SystemRespJsonVO::Wrapper executeQueryAll(const SystemQuery::Wrapper& query);
-	ListJsonVO<String>::Wrapper executeModifyAll(const List<String>& ids);
+	Int32JsonVO::Wrapper executeModifyAll(const List<SystemDetailDTO::Wrapper>& dto);
 };
 
 

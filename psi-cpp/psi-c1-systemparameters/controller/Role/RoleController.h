@@ -42,16 +42,23 @@ public:
     //API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.query-all.summary"), queryAllRole, RoleQuery, RoleListPageJsonVO::Wrapper, API_TAG);
     //API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/roles", queryAllRole, RoleQuery, executeQueryALL(query));
     
+
    // 定义新增角色信息接口描述
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.add-role.summary"), addRole, StringJsonVO::Wrapper, API_TAG);
-    // 定义新增角色信息接口端点
-    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/role/add-role", addRole, BODY_DTO(RoleAddDTO::Wrapper, dto), executeAddRole(dto));
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.add-role.summary"), addRole, StringJsonVO::Wrapper, API_TAG);
+	// 定义新增角色信息接口端点
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/role/add-role", addRole, BODY_DTO(RoleAddDTO::Wrapper, dto), executeAddRole(dto, authObject->getPayload()));
 
 
-    //定义删除角色接口描述
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.delete.summary"), removeRole, ListJsonVO<String>::Wrapper, API_TAG);
-    //定义删除角色接口处理
-    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/role", removeRole, BODY_DTO(List<String>, ids), execRemoveRole(ids));
+	//定义删除角色接口描述
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.delete.summary"), removeRole, ListJsonVO<String>::Wrapper, API_TAG);
+	//定义删除角色接口处理
+	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/role/delete-role", removeRole, BODY_DTO(List<String>, ids), execRemoveRole(ids));
+
+
+	//定义修改接口描述
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.put.summary"), modifyRole, StringJsonVO::Wrapper, API_TAG);
+	//定义修改接口处理
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/role/modify-role", modifyRole, BODY_DTO(RoleListDTO::Wrapper, dto), execModifyRole(dto, authObject->getPayload()));
 
 
 
@@ -70,7 +77,7 @@ public:
 		API_TAG,
 		API_DEF_ADD_QUERY_PARAMS(
 			String, 
-			"/role/get-function-permissions", 
+			"id",
 			ZH_WORDS_GETTER("role.field.id"), 
 			"ae65c714d48d4f34b52479f5482c0edd", 
 			true);
@@ -84,13 +91,6 @@ public:
 		executeQueryRoleFunctionPermissions(id)
 	);
 
-
-    //定义修改接口描述
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.put.summary"), modifyRole, StringJsonVO::Wrapper, API_TAG);
-    //定义修改接口处理
-    API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/role", modifyRole, BODY_DTO(RoleAddDTO::Wrapper, dto), execModifyRole(dto));
-
-
 	//角色分页查询接口
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.query-all.summary"), queryAllRole, RoleQuery, RoleListPageJsonVO::Wrapper, API_TAG);
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/role/query-all", queryAllRole, RoleQuery, executeQueryALL(query));
@@ -100,8 +100,8 @@ public:
 		queryById,
 		RoleDetailJsonVO::Wrapper,
 		API_TAG,
-		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("role.field.name"), "psi.lisi", true);
-	API_DEF_ADD_QUERY_PARAMS(String, "data", ZH_WORDS_GETTER("role.field.data"), "psi.wu", true);
+	//	API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("role.field.name"), "psi.lisi", true);
+	// API_DEF_ADD_QUERY_PARAMS(String, "data", ZH_WORDS_GETTER("role.field.data"), "psi.wu", true);
 	API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
 		);
 	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/role/query-by-id", queryById, QUERY(String, id), executeQueryDetail(id)
@@ -119,14 +119,15 @@ private:
 
 	//RoleListPageJsonVO::Wrapper executeQueryALL(const RoleQuery::Wrapper& query);
 
-	// 新增角色信
-	RoleListPageJsonVO::Wrapper executeAddRole(const RoleAddDTO::Wrapper& dto);
+
+// 新增角色
+	RoleListPageJsonVO::Wrapper executeAddRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload);
 
 	//删除角色
 	ListJsonVO<String>::Wrapper execRemoveRole(const List<String>& ids);
 
 	//修改角色
-	StringJsonVO::Wrapper execModifyRole(const RoleAddDTO::Wrapper& dto);
+	StringJsonVO::Wrapper execModifyRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload);
 
 };
 

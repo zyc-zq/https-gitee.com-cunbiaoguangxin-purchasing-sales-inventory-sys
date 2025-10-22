@@ -29,20 +29,20 @@ class UserAddDTO : public oatpp::DTO
 	DTO_INIT(UserAddDTO, DTO);
 	//客户ID
 	//API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
+	//用户名称
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
 	//所属架构
 	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("user.field.frame"));
 	//用户角色
 	API_DTO_FIELD_DEFAULT(String, role, ZH_WORDS_GETTER("user.field.role"));
-	//用户名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
 	//用户账号
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("user.field.user"));
-	//用户密码
-	API_DTO_FIELD_DEFAULT(String, password, ZH_WORDS_GETTER("user.field.password"));
-	//用户头像
-	API_DTO_FIELD_DEFAULT(String, avatar, ZH_WORDS_GETTER("user.field.avatar"));
 	//手机号码
 	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("user.field.tel"));
+	//用户密码
+	API_DTO_FIELD_DEFAULT(String, pwd, ZH_WORDS_GETTER("user.field.pwd"));
+	//用户头像
+	API_DTO_FIELD_DEFAULT(String, img, ZH_WORDS_GETTER("user.field.img"));
 	//备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("user.field.data"));
 };
@@ -52,49 +52,50 @@ class UserModDTO : public UserAddDTO
 	DTO_INIT(UserModDTO, UserAddDTO);
 	//客户ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
-	
+
 };
 //删除用户--略
 
-class UserPageDTO :public oatpp :: DTO
+
+class UserDTO :public oatpp::DTO
 {
-	DTO_INIT(UserPageDTO,DTO);
+	DTO_INIT(UserDTO, DTO);
 	//客户ID
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
-	//所属架构
-	API_DTO_FIELD_DEFAULT(String, frame,ZH_WORDS_GETTER("user.field.frame"));
-	//用户角色
-	API_DTO_FIELD_DEFAULT(String, role, ZH_WORDS_GETTER("user.field.role"));
+	//API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
 	//用户名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
+	//所属架构
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("user.field.frame"));
+	//用户角色
+	API_DTO_FIELD_DEFAULT(String, role, ZH_WORDS_GETTER("user.field.role"));
 	//用户账号
-	API_DTO_FIELD_DEFAULT(String, user,ZH_WORDS_GETTER("user.field.user"));
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("user.field.user"));
 	//手机号码
 	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("user.field.tel"));
 	//备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("user.field.data"));
 };
 
+/**
+ * 定义一个用户信息分页传输对象
+ */
+class UserPageDTO : public PageDTO<UserDTO::Wrapper>
+{
+	DTO_INIT(UserPageDTO, PageDTO<UserDTO::Wrapper>);
+};
+
+/**
+ * 定义一个用户详细信息数据传输模型
+ */
+class UserDetailDTO :public UserDTO
+{
+	DTO_INIT(UserDetailDTO, UserDTO);
+};
+
+
 class UserListPageDTO : public PageDTO<UserPageDTO::Wrapper>
 {
 	DTO_INIT(UserListPageDTO, PageDTO<UserPageDTO::Wrapper>);
-};
-
-class UserDetailDTO :public oatpp::DTO
-{
-	DTO_INIT(UserDetailDTO, DTO);
-	//客户ID
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
-	//所属架构
-	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("user.field.frame"));
-	//用户角色
-	API_DTO_FIELD_DEFAULT(String, role, ZH_WORDS_GETTER("user.field.role"));
-	//用户名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
-	//用户账号
-	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("user.field.user"));
-	//手机号码
-	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("user.field.tel"));
 };
 
 

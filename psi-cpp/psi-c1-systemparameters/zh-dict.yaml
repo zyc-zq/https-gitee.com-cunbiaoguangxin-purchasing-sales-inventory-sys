@@ -123,7 +123,7 @@ per:
   summary: 获取人员列表（条件+分页）
  query-one:
   summary: 获取指定人员详情
- tag: 人员管理
+ tag: 人员管理接口
  add-per:
   summary: 新增人员
  mod-per: 
@@ -163,21 +163,32 @@ personnel:
   data: 备注信息
   more: 扩展信息
 
+
+
 # 用户管理
 user:
- tag: 用户示例接口
+ tag: 用户管理接口
  query-all: 
   summary: 获取用户列表
  query-one:
   summary: 获取指定用户详情
  add-user:
   summary: 新增用户
+ mod-user:
+  summary: 修改用户
+ del-user:
+  summary: 删除用户
  query-menu:
   summary: 查询所有菜单
  field:
   id: 用户编号
   age: 年龄
-  nickname: 昵称
+  name: 昵称
+  frame: 所属组织
+  role: 所属角色
+  user: 登陆账号
+  tel: 手机号码
+  data: 备注信息
   idCard: 身份证号码
   avatar: 头像编号
   avatarUrl: 头像地址
@@ -186,13 +197,13 @@ user:
   menuicon: 图标名称
   menuhref: 路由地址
   menusub: 子菜单
- #tag: 用户管理接口
- #add-user:
-  summary: 新增用户
- mod-user:
-  summary: 修改用户
- del-user:
-  summary: 删除用户
+
+
+
+
+
+
+
  # field:
  #  id: 用户ID
  #  name: 用户名
@@ -226,7 +237,6 @@ address:
    country: 区县
    address: 详细地址
    remark: 备注信息
-
 # sample
 sample:
  tags:
@@ -286,14 +296,6 @@ file:
   img-url: 图片src
   img-alt: 图片文字描述
   img-href: 图片链接地址
-
-
-
-
-
-
-
-
 
 # 单据编号
 receipt:

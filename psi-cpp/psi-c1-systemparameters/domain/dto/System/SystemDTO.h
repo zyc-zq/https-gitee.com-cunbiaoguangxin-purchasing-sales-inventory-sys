@@ -25,21 +25,16 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 
-// 定义保存时的传输模型
-class SystemPutDTO : public oatpp::DTO {
-    DTO_INIT(SystemPutDTO, DTO);
-
-    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("sys.field.name"));
-    API_DTO_FIELD_DEFAULT(String, info, ZH_WORDS_GETTER("sys.field.info"));
-    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sys.field.data"));
-};
 
 
 // 定义获取时的传输模型
-class SystemDetailDTO : public SystemPutDTO
+class SystemDetailDTO : public oatpp::DTO
 {
-    DTO_INIT(SystemDetailDTO, SystemPutDTO);
+    DTO_INIT(SystemDetailDTO, DTO);
     API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("sys.field.id"));
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("sys.field.name"));
+    API_DTO_FIELD_DEFAULT(String, info, ZH_WORDS_GETTER("sys.field.info"));
+    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sys.field.data"));
 
 };
 
