@@ -1,0 +1,33 @@
+package com.zeroone.star.report.controller;
+
+import com.zeroone.star.project.j8.report.StockDetailReportApis;
+import com.zeroone.star.project.query.j8.report.SummaryQuery;
+import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j8.report.SummaryVO;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/report/summary")
+@Api(tags = "报表 - 商品收发明细")
+public class SummaryController implements StockDetailReportApis {
+
+    @RequestMapping("/list")
+    @ApiOperation("获取商品收发明细列表")
+    @Override
+    public JsonVO<List<SummaryVO>> getSummaryList(SummaryQuery query) {
+
+        return null;
+    }
+
+    @RequestMapping("/export")
+    @ApiOperation("导出商品收发明细数据")
+    @Override
+    public JsonVO<String> exportSummaryData(SummaryQuery query) {
+        return null;
+    }
+}
