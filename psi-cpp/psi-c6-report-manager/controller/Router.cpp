@@ -92,7 +92,7 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(PurchasePaymentsReportController);
 	ROUTER_SIMPLE_BIND(ProductInventoryTransactionsReportController);
 	
-}
+
 	ROUTER_SIMPLE_BIND(CashBankListController);
 	ROUTER_SIMPLE_BIND(ProcurementSummaryListController);
 }
