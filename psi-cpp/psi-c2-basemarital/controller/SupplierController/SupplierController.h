@@ -32,7 +32,7 @@ private:
 	//获取供应商详细信息
 	SupplierDetailJsonVO::Wrapper executeQueryDetail(const oatpp::String& name);
 
-}
+};
 #undef SUPPLIER_TAG
 #include OATPP_CODEGEN_END(ApiController)
 #endif
