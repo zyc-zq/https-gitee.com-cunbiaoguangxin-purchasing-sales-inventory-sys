@@ -1,10 +1,6 @@
 package com.zeroone.star.project.j8.finance;
 
-import com.zeroone.star.project.dto.j8.finance.InvoiceExportResultDTO;
 import com.zeroone.star.project.vo.JsonVO;
-import org.springframework.web.bind.annotation.GetMapping;
-
-import javax.servlet.http.HttpServletResponse;
 
 /**
  * 购销发票接口
@@ -20,10 +16,10 @@ public interface TradeInvoiceApis {
     /**
      * 导出发票数据为 Excel
      */
-    public JsonVO<InvoiceExportResultDTO> exportExcel();
+    public JsonVO<byte []> exportExcel();
 
     /**
      * 导出发票数据为 CSV
      */
-    public JsonVO<InvoiceExportResultDTO> exportCsv( ) ;
+    public JsonVO<byte []> exportCsv( ) ;
 }
