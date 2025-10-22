@@ -47,7 +47,7 @@ public class BorDTO {
     @ApiModelProperty(value = "到货时间")
     private LocalDateTime arrival;
 
-    @ApiModelProperty(value = "到货时间")
+    @ApiModelProperty(value = "物流信息")
     private String logistics;
 
     @ApiModelProperty(value = "单据信息")

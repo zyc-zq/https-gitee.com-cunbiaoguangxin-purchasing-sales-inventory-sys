@@ -6,10 +6,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -32,10 +29,10 @@ public class PurchaseOrderController implements PurchaseOrderApis {
         return null;
     }
 
-    @GetMapping("/export-bor")
+    @PostMapping("/export-bor")
     @ApiOperation("导出简单报表")
     @Override
-    public ResponseEntity<byte[]> exportBor(List<BorDTO> borDTOList) {
+    public ResponseEntity<byte[]> exportBor(@RequestBody List<BorDTO> borDTOList) {
         return null;
     }
 }
