@@ -7,6 +7,8 @@ import com.zeroone.star.project.j1.homepage.HomepageApis;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
 import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
+import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
+import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
@@ -54,6 +56,30 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "获取常用功能")
     @Override
     public JsonVO<List<CommonMenuDTO>> queryCommonMenus() {
+        return null;
+    }
+
+    /**
+     * 资产数据
+     * @auther Duuuuuu
+     * @return
+     */
+    @GetMapping("/query-balance/sum")
+    @ApiOperation("资产数据")
+    @Override
+    public JsonVO<BalanceSumVO> queryBalanceSum() {
+        return null;
+    }
+
+    /**
+     * 资金数据
+     * @auther Duuuuuu
+     * @return
+     */
+    @GetMapping("/query-balance/account")
+    @Override
+    @ApiOperation("资金数据")
+    public JsonVO<List<AccountBalanceVO>> queryAccountBalance() {
         return null;
     }
 }

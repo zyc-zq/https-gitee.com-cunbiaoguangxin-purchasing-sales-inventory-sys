@@ -6,6 +6,8 @@ import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
 import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
+import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
+import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
 
 import java.util.List;
 
@@ -47,4 +49,18 @@ public interface HomepageApis {
      * @return 封装好的数据
      */
     JsonVO<List<CommonMenuDTO>> queryCommonMenus();
+
+    /**
+     * 资产数据
+     * @author: Duuuuuu
+     * @return
+     */
+    JsonVO<BalanceSumVO> queryBalanceSum();
+
+    /**
+     * 资金数据
+     * @auther Duuuuuu
+     * @return
+     */
+    JsonVO<List<AccountBalanceVO>> queryAccountBalance();
 }
