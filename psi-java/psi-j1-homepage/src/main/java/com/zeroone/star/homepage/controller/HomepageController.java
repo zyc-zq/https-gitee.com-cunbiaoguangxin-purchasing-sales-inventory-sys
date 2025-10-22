@@ -7,6 +7,12 @@ import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
+
+import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
+import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
+import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
+import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
+
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
@@ -62,6 +68,7 @@ public class HomepageController implements HomepageApis {
         return null;
     }
 
+
     @GetMapping("/query-show-omy")
     @ApiOperation(value = "收款单")
     @Override
@@ -87,6 +94,19 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "销售单")
     @Override
     public JsonVO<List<SalesDailyTotalDTO>> querySalesDailyTotal(@Valid SalesDailyTotalQuery query) {
+        return null;
+    }
+
+    /**
+     * 资产数据
+     * @auther Duuuuuu
+     * @return
+     */
+    @GetMapping("/query-balance/sum")
+    @ApiOperation("资产数据")
+    @Override
+    public JsonVO<BalanceSumVO> queryBalanceSum() {
+
         return null;
     }
 
@@ -123,5 +143,17 @@ public class HomepageController implements HomepageApis {
         return null;
     }
 
+
+    /*
+     * 资金数据
+     * @auther Duuuuuu
+     * @return
+     */
+    @GetMapping("/query-balance/account")
+    @Override
+    @ApiOperation("资金数据")
+    public JsonVO<List<AccountBalanceVO>> queryAccountBalance() {
+        return null;
+    }
 
 }

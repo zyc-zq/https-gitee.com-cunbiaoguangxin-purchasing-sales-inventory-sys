@@ -4,8 +4,15 @@ import com.zeroone.star.project.dto.j1.homepage.*;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
+
 import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
+
+import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
+import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
+import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
+import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
+
 
 import javax.validation.Valid;
 import java.util.List;
@@ -65,6 +72,7 @@ public interface HomepageApis {
     JsonVO<List<CommonMenuDTO>> queryCommonMenus();
 
     /**
+
      * 首页-数据概览-销售单数据 查询接口
      * @author Altolia
      * @param query
@@ -92,5 +100,19 @@ public interface HomepageApis {
      * 首页-数据概览-汇总信息数据 查询接口
      */
     JsonVO<TotalSummaryDTO> querySummaryInfo();
+
+    /*
+     * 资产数据
+     * @author: Duuuuuu
+     * @return
+     */
+    JsonVO<BalanceSumVO> queryBalanceSum();
+
+    /**
+     * 资金数据
+     * @auther Duuuuuu
+     * @return
+     */
+    JsonVO<List<AccountBalanceVO>> queryAccountBalance();
 
 }
