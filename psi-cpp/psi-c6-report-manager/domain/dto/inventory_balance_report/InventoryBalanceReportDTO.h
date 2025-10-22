@@ -29,26 +29,6 @@ class InventoryGoodDTO : public oatpp::DTO {
   DTO_FIELD_INFO(unit) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.good_unit"); }
 };
 
-/*
-仓库内库存详情 DTO
-包含该仓库中该商品的成本价和数量
-*/
-class InventoryRoomInfoDTO : public oatpp::DTO {
-	DTO_INIT(InventoryRoomInfoDTO, DTO);
-
-	// 成本价（单价）
-	DTO_FIELD(Float64, price);
-	DTO_FIELD_INFO(price) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info_price"); }
-
-	// 数量
-	DTO_FIELD(Float64, nums);
-	DTO_FIELD_INFO(nums) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info_nums"); }
-
-	// 派生字段：单条记录的总成本 = price * nums
-	DTO_FIELD(Float64, total_cost);
-	DTO_FIELD_INFO(total_cost) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.total_cost"); }
-
-};
 
 /*
 仓库信息 DTO
@@ -62,8 +42,17 @@ class InventoryRoomDTO : public oatpp::DTO {
   DTO_FIELD_INFO(warehouse) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_warehouse"); }
   
   // 仓库内的具体库存信息（价格、数量、总成本）
-  DTO_FIELD(Object<InventoryRoomInfoDTO>, room_info);
-  DTO_FIELD_INFO(room_info) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info"); }
+	// 成本价（单价）
+  DTO_FIELD(Float64, price);
+  DTO_FIELD_INFO(price) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info_price"); }
+
+  // 数量
+  DTO_FIELD(Float64, nums);
+  DTO_FIELD_INFO(nums) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room_info_nums"); }
+
+  // 派生字段：单条记录的总成本 = price * nums
+  DTO_FIELD(Float64, total_cost);
+  DTO_FIELD_INFO(total_cost) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.total_cost"); }
 
 
 };
@@ -95,21 +84,10 @@ class InventoryBalanceReportDTO : public oatpp::DTO {
   DTO_FIELD(String, unit);
   DTO_FIELD_INFO(unit) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.good_unit"); }
 
-  // 仓库信息（嵌套）
-  DTO_FIELD(Object<InventoryRoomDTO>, room);
+  // 仓库信息（嵌套）包装成一个列表，0号元素表示总库存
+  DTO_FIELD(Vector<InventoryRoomDTO::Wrapper>, room);
   DTO_FIELD_INFO(room) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.room"); }
 
-  // 派生汇总：汇总成本（用于分页或整表汇总）
-  DTO_FIELD(Float64, summary_cost);
-  DTO_FIELD_INFO(summary_cost) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.summary_cost"); }
-
-  // 派生汇总：汇总数量（用于分页或整表汇总）
-  DTO_FIELD(Float64, summary_nums);
-  DTO_FIELD_INFO(summary_nums) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.summary_nums"); }
-
-  // 派生汇总：汇总总成本（可能与 summary_cost 等价，保留以防不同语义）
-  DTO_FIELD(Float64, summary_total_cost);
-  DTO_FIELD_INFO(summary_total_cost) { info->description = ZH_WORDS_GETTER("inventory_balance_report.field.summary_total_cost"); }
 };
 
 /*
