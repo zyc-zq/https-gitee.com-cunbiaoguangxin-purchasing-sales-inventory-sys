@@ -1,6 +1,6 @@
 package com.zeroone.star.sale.controller;
 
-import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
+
 import com.zeroone.star.project.j4.SaleReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -25,16 +25,4 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(tags = "销售退货单")
 @Validated
 public class SaleReturnFormController implements SaleReturnFormApis {
-    /**
-     * 生成销售退货单数据
-     */
-    @PostMapping("/addSaleReturn")
-    @ApiOperation(value = "生成销售退货单数据")
-    @Override
-    public JsonVO<SaleReturnDTO> addSaleReturn(
-            @ApiParam(value = "销售单ID", required = true) String saleId) {
-
-        return null;
-    }
-
 }

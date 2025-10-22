@@ -6,19 +6,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel("销售退货单数据对象")
-public class SaleReturnDTO {
-    @ApiModelProperty(value = "销售退货单id", example = "1")
-    private String id;
+@ApiModel("销售退货单生成数据对象")
+public class SaleReturnGenerateDTO {
 
-    @ApiModelProperty(value = "关联单据", example = "SELL001")
+    @ApiModelProperty(value = "关联销售单", example = "sell_123456")
     private String source;
 
     @ApiModelProperty(value = "所属组织", example = "01星球")
@@ -27,23 +23,11 @@ public class SaleReturnDTO {
     @ApiModelProperty(value = "客户", example = "张三")
     private String customer;
 
-    @ApiModelProperty(value = "单据时间", example = "2020-01-02")
+    @ApiModelProperty(value = "单据时间", example = "2023-01-02 10:00:00")
     private LocalDateTime time;
 
     @ApiModelProperty(value = "单据编号", example = "XSTH202301020001")
     private String number;
-
-    @ApiModelProperty(value = "单据金额", example = "1000.00")
-    private BigDecimal total;
-
-    @ApiModelProperty(value = "实际金额", example = "1000.00")
-    private BigDecimal actual;
-
-    @ApiModelProperty(value = "实付金额", example = "1000.00")
-    private BigDecimal money;
-
-    @ApiModelProperty(value = "单据费用", example = "0.00")
-    private BigDecimal cost;
 
     @ApiModelProperty(value = "结算账户", example = "现金账户")
     private String account;
@@ -54,8 +38,6 @@ public class SaleReturnDTO {
     @ApiModelProperty(value = "物流信息", example = "顺丰快递")
     private String logistics;
 
-    @ApiModelProperty(value = "备注信息", example = "质量问题退货")
-    private String data;
-
+    @ApiModelProperty(value = "商品明细JSON字符串", example = "[{'goods':'goods_001','price':5000.00}]")
+    private String items;
 }
-

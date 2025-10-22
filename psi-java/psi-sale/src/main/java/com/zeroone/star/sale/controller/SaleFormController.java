@@ -3,6 +3,7 @@ package com.zeroone.star.sale.controller;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleDetailDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleListDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleReturnGenerateDTO;
 import com.zeroone.star.project.j4.SaleFormApis;
 import com.zeroone.star.project.query.j4.sale.SaleQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -14,15 +15,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * <p>
- * 描述：销售管理-销售单控制器类
- * </p>
- * <p>版权：&copy;01星球</p>
- * <p>地址：01星球总部</p>
- * @author 阿伟学长
- * @version 1.0.0
- */
 @RestController
 @RequestMapping("/sale/form")
 @Api(tags = "销售单")
@@ -48,8 +40,17 @@ public class SaleFormController implements SaleFormApis {
     @Override
     public JsonVO<SaleDetailDTO> getSaleDetail(
             @ApiParam(value = "销售单ID", required = true) String id) {
-
         return null;
     }
 
+    /**
+     * 获取生成销售退货单数据
+     */
+    @GetMapping("/getGenerateReturnData")
+    @ApiOperation(value = "获取生成销售退货单数据")
+    @Override
+    public JsonVO<SaleReturnGenerateDTO> getGenerateReturnData(
+            @ApiParam(value = "销售单ID", required = true) String saleId) {
+        return null;
+    }
 }
