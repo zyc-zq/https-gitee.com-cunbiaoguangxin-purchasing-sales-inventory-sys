@@ -15,8 +15,8 @@ import lombok.Data;
 @Data
 @ApiModel("辅助属性查询参数")
 public class SupportAttriQuery {
-    @ApiModelProperty(name = "属性", example = "颜色")
+    @ApiModelProperty(value = "属性", example = "颜色")
     private String name;
-    @ApiModelProperty(name = "备注属性", example = "服饰颜色")
+    @ApiModelProperty(value = "备注属性", example = "服饰颜色")
     private String data;
 }

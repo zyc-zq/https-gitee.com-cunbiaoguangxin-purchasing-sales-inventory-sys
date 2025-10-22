@@ -14,10 +14,12 @@ import lombok.Data;
 @ApiModel("添加辅助属性参数")
 public class SupportAttriAddDTO {
 
-    @ApiModelProperty(name="属性",example="颜色")
+    @ApiModelProperty(value = "属性id",example = "2")
+    private String id;
+    @ApiModelProperty(value="属性",example="颜色")
     private  String name;
-    @ApiModelProperty(name="属性排序",example="1")
+    @ApiModelProperty(value="属性排序",example="1")
     private  Integer sort;
-    @ApiModelProperty(name="备注属性",example="服饰颜色")
+    @ApiModelProperty(value="备注属性",example="服饰颜色")
     private  String data;
 }

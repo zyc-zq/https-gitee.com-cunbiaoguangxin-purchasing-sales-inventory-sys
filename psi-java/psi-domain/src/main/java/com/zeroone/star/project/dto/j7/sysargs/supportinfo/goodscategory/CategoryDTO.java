@@ -29,10 +29,10 @@ public class CategoryDTO {
     /**
      * 本类别id
      */
-    @NotNull(message = "当前类别id不能为空")
+    @NotBlank(message = "当前类别id不能为空")
     @PositiveOrZero(message = "当前类别id必须为非负整数")
     @ApiModelProperty(value = "本类别id", example = "1", required = true)
-    private Integer id;
+    private String id;
     /**
      * 父类别id
      */

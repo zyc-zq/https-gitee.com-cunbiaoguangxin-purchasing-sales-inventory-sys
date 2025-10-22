@@ -18,9 +18,9 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class CategoryTreeNodeDTO implements Serializable {
 
-    @NotNull(message = "类型编号不能为空")
+    @NotBlank(message = "类型编号不能为空")
     @ApiModelProperty(value = "商品类型id",example = "0")
-    private Integer id;
+    private String id;
 
     @NotBlank(message = "类型名称不能为空")
     @ApiModelProperty(value = "商品名称",example = "饮料酒水")

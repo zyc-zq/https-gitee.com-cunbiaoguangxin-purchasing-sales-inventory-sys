@@ -20,7 +20,7 @@ import javax.validation.constraints.NotNull;
 public class AddAllotDTO {
     @NotNull(message = "id不为空")
     @ApiModelProperty(value = "转账单id",example = "1", required = true)
-    private Integer id;
+    private String id;
     @ApiModelProperty(value = "转出账户",example = "转出账户id",required = true)
     private Integer account;
     @ApiModelProperty(value = "转入账户",example = "转入账户id",required = true)

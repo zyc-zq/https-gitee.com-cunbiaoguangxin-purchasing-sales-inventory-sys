@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
  * 类名：GoodCateController
  * 包名：com.zeroone.star
  * 描述：
- * 作者：hh
+ * 作者：null,圣魔
  * 创建日期：2025/10/18
  * 版本号：V1.0
  */
@@ -36,6 +36,7 @@ public class GoodsCateController implements GoodsCateApis {
     public JsonVO<CategoryTreeNodeDTO> queryNameTree(@RequestParam("id") Integer treeRootId) {
         return null;
     }
+
     @GetMapping("/query-by-id")
     @ApiOperation(value = "获取商品类别详情")
     @ApiImplicitParam(name = "id",value = "查询单个商品id",required = true,example = "1")
@@ -43,6 +44,7 @@ public class GoodsCateController implements GoodsCateApis {
     public JsonVO<CategoryDTO> queryById(@RequestParam("id") String id) {
         return  null;
     }
+
     //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品
     @GetMapping("/query-all")
     @ApiOperation(value = "获取商品类别列表")
@@ -50,18 +52,21 @@ public class GoodsCateController implements GoodsCateApis {
     public JsonVO<PageDTO<CategoryDTO>> queryAll(CategoryQuery condition) {
         return null;
     }
+
     @PostMapping
     @ApiOperation("新增商品类别")
     @Override
     public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
         return null;
     }
+
     @PutMapping
     @ApiOperation("更新商品类别")
     @Override
     public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO CategoryDTO) {
         return null;
     }
+
     @DeleteMapping
     @ApiOperation("删除商品类别")
     @Override

@@ -31,33 +31,21 @@ import java.util.List;
 @RequestMapping("/allot")
 @Api(tags = "转账单")
 public class AllotController implements AllotApis {
-  /**
-     *
-     * @param file excel表
-     * @return
-     */
+
     @PostMapping("/import")
     @ApiOperation(value = "导入转账报表")
     public JsonVO<Object> importAllot(@ApiParam(value = "上传的文件", required = true) @RequestPart("file") MultipartFile  file) {
 
         return JsonVO.success("导入成功");
     }
-    /**
-     *
-     * @param ids
-     * @return
-     */
+
     @GetMapping("/export/detail")
     @ApiOperation(value = "导出转账单详情报表")
     public ResponseEntity<byte[]> exportAllotDetail( @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<Integer> ids) {
         return new ResponseEntity<>(null,HttpStatus.OK);
     }
 
-    /**
-     * 导出简略转账单
-     * @param ids
-     * @return
-     */
+
     @GetMapping("/export")
     @ApiOperation(value = "导出简略转账单报表")
     public ResponseEntity<byte[]> exportAllot(@ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<Integer> ids) {
@@ -73,9 +61,9 @@ public class AllotController implements AllotApis {
     }
 
     @PostMapping
-    @ApiOperation("新增操作")
+    @ApiOperation("新增转账单")
     @Override
-    public JsonVO<String> add(@Valid @RequestBody AddAllotDTO allotDTO) {
+    public JsonVO<String> add(@Validated @RequestBody AddAllotDTO allotDTO) {
         return null;
     }
 

@@ -12,7 +12,6 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import  java.util.List;
-
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.constraints.Pattern;
@@ -21,7 +20,7 @@ import javax.validation.constraints.Pattern;
  * 类名：InandExController
  * 包名：com.zeroone.star
  * 描述：
- * 作者：hh
+ * 作者：l,map
  * 创建日期：2025/10/18
  * 版本号：V1.0
  */
@@ -45,10 +44,11 @@ public class InandExController implements InandExApis {
     public JsonVO<PageDTO<InandexListDTO>> listInandex(InandexQuery query) {
         return null;
     }
+
     @GetMapping("/query-detail")
     @ApiOperation(value = "获取收支类别详情")
     @Override
-    public JsonVO<InandexDetailDTO> getInandexDetail(String id) {
+    public JsonVO<InandexDetailDTO> getInandexDetail( String id) {
         return null;
     }
 
@@ -61,7 +61,7 @@ public class InandExController implements InandExApis {
     @PostMapping
     @ApiOperation("新增收支类别")
     @Override
-    public JsonVO<String> addInandex(InandexAddDTO inandexAddDTO) {
+    public JsonVO<String> addInandex(@RequestBody InandexAddDTO inandexAddDTO) {
         return null;
     }
 
@@ -74,7 +74,7 @@ public class InandExController implements InandExApis {
     @PutMapping
     @ApiOperation("更新收支类别")
     @Override
-    public JsonVO<String> updateInandex(InandexDTO inandexDTO) {
+    public JsonVO<String> updateInandex(@RequestBody InandexDTO inandexDTO) {
         return null;
     }
 

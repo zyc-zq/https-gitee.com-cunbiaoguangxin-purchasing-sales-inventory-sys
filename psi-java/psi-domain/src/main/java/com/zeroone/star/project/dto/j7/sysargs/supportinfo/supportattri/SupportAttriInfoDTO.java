@@ -15,10 +15,10 @@ import lombok.Data;
 @Data
 @ApiModel("属性内容")
 public class SupportAttriInfoDTO {
-    @ApiModelProperty(name = "ID", example = "1")
+    @ApiModelProperty(value = "ID", example = "1")
     private String id;
-    @ApiModelProperty(name = "所属属性", example = "1")
+    @ApiModelProperty(value = "所属属性", example = "1")
     private String pid;
-    @ApiModelProperty(name = "属性名称", example = "纯白色")
+    @ApiModelProperty(value = "属性名称", example = "纯白色")
     private String name;
 }

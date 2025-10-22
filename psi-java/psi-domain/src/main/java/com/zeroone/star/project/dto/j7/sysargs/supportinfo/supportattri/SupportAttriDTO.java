@@ -15,12 +15,12 @@ import lombok.Data;
 @Data
 @ApiModel("辅助属性列表数据")
 public class SupportAttriDTO {
-    @ApiModelProperty(name = "ID", example = "1")
+    @ApiModelProperty(value = "ID", example = "1")
     private String id;
-    @ApiModelProperty(name = "属性名称", example = "颜色")
+    @ApiModelProperty(value = "属性名称", example = "颜色")
     private String name;
-    @ApiModelProperty(name = "属性排序", example = "1")
+    @ApiModelProperty(value = "属性排序", example = "1")
     private String sort;
-    @ApiModelProperty(name = "备注属性", example = "服饰颜色")
+    @ApiModelProperty(value = "备注属性", example = "服饰颜色")
     private String data;
 }
