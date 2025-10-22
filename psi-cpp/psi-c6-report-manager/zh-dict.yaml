@@ -432,3 +432,70 @@ purchase_payments_report:
     stock_receipt: 入库
     stock_issue: 出库
     summary: 汇总
+cashBank:
+  tag:
+    t1: 现金银行报表查询接口
+    t2: 现金银行报表导出接口
+  field:
+    accountName: 账户名称
+    formType: 单据类型
+    organization: 所属组织
+    businessEntity: 往来单位
+    documentData: 单据时间
+    documentNumber: 单据编号
+    income: 收入
+    expense: 支出
+    accountBalance: 账户余额
+    documentMaker: 制单人
+    id: 账户ID
+  page:
+    items: 数据列表
+    page: 当前页
+    size: 每页条数
+    total: 总条数
+  query:
+    summary: 现金银行报表获取报表（条件+分页）
+    customer: 客户
+    supplier: 供应商
+    startTime: 开始时间
+    endDate: 结束时间
+    documentMaker: 制单人
+    fundAccount: 资金账户 
+  export:
+    summary: 现金银行报表导出数据   
+procurementSummary:
+  tag: 
+    t1: 采购汇总表查询接口
+    t2: 采购汇总表导出接口
+  field:
+    dynamicField: 动态字段（根据分组方式显示：供应商/用户/人员等）
+    commodityName: 商品名称
+    auxiliaryAttribute: 辅助属性
+    warehouse: 仓库
+    unit: 单位
+    procureOrderUnitPrice: 采购单-单价
+    procureOrderUnitQuantity: 采购单-数量
+    procureOrderAmount: 采购单-金额
+    procureReturnOrderUnitPrice: 采购退货单-单价
+    procureReturnOrderQuantity: 采购退货单-数量
+    procureReturnOrderAmount: 采购退货单-金额
+    summaryQuantity: 汇总-数量
+    summaryAmount: 汇总-金额
+  page:
+    items: 数据列表
+    page: 当前页
+    size: 每页条数
+    total: 总条数
+  query:
+    summary: 采购汇总表获取报表（条件+分页）
+    commodityName: 商品名称
+    warehouseInfo: 仓库信息
+    supplier: 供应商
+    user: 用户
+    startTime: 开始时间
+    endTime: 结束时间
+    relatedPersonnel: 关联人员
+    groupingMethod: 分组方式（按商品、供应商、用户、人员）
+  export:
+    summary: 采购汇总表导出数据 
+    

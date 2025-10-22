@@ -26,6 +26,8 @@
 #include "controller/product_inventory_transactions_report/ProductInventoryTransactionsReportController.h"
 #include "controller/purchase_payments_report/PurchasePaymentsReportController.h"
 
+#include "controller/cash_bank_list/CashBankListController.h"
+#include "controller/procurement_summary_list/ProcurementSummaryListController.h"
 
 
 #include "controller/procurement_ranking_report/ProcurementRankingReportController.h"
@@ -90,4 +92,7 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(PurchasePaymentsReportController);
 	ROUTER_SIMPLE_BIND(ProductInventoryTransactionsReportController);
 	
+}
+	ROUTER_SIMPLE_BIND(CashBankListController);
+	ROUTER_SIMPLE_BIND(ProcurementSummaryListController);
 }
