@@ -3,6 +3,9 @@
 *.classpath
 *.factorypath
 
+
+/settings.xml
+
 # Log file
 *.log
 !log/
@@ -43,3 +46,4 @@ target
 
 # Maven ignore
 .flattened-pom.xml
+/psi-oauth2/

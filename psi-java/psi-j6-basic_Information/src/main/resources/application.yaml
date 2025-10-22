@@ -1,24 +1,11 @@
 server:
-  port: 8080
+  port: ${sp.basicinformation}
 spring:
   application:
-    name: basic_Information
-knife4j:
-  enableAggregation: true
-  nacos:
-    enable: true
-    serviceUrl: http://${nacos.addr}/${nacos.contextPath}/
-    # 注意：这里的路径配置需要配置到nacos配置中心system.yaml中
-    routes:
-      - name: 示例服务
-        serviceName: ${sn.sample}
-        namespaceId: ${nacos.namespace}
-        location: /v2/api-docs?group=sample
-      - name: 声明式CPP
-        serviceName: ${sn.cpp}
-        namespaceId: ${nacos.namespace}
-        location: /v2/api-docs?group=cpp
-      - name: 登录服务
-        serviceName: ${sn.login}
-        namespaceId: ${nacos.namespace}
-        location: /v2/api-docs?group=login
+    name: ${sn.basicinformation}
+
+  datasource:
+    url: jdbc:mysql://192.168.58.131:3306/zo_psi?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver

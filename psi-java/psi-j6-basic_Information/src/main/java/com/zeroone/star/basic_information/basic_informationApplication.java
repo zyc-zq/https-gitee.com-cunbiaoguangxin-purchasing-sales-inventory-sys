@@ -2,6 +2,7 @@ package com.zeroone.star.basic_information;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * <p>
@@ -12,6 +13,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author 阿伟学长
  * @version 1.0.0
  */
+@EnableDiscoveryClient
 @SpringBootApplication
 public class basic_informationApplication {
 
