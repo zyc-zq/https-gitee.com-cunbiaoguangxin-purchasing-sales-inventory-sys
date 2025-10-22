@@ -25,21 +25,24 @@ using namespace oatpp::web::server;
 using namespace oatpp::web::server::api;
 
 /**
- * Ç°¶Ë·ÃÎÊ·şÎñÆ÷Â·ÓÉ°ó¶¨£¬ÓÃÓÚ¶¨ÒåÇ°¶Ë·ÃÎÊºó¶Ë½Ó¿ÚºÍ·ÃÎÊÂ·¾¶°ó¶¨
- * swaggerÎÄµµ·ÃÎÊÊ¾ÀıµØÖ·£ºhttp://localhost:8090/swagger/ui
+ * Ç°ï¿½Ë·ï¿½ï¿½Ê·ï¿½ï¿½ï¿½ï¿½ï¿½Â·ï¿½É°ó¶¨£ï¿½ï¿½ï¿½ï¿½Ú¶ï¿½ï¿½ï¿½Ç°ï¿½Ë·ï¿½ï¿½Êºï¿½Ë½Ó¿ÚºÍ·ï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½
+ * swaggerï¿½Äµï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½http://localhost:8090/swagger/ui
  */
 class Router
 {
 private:
-	// ÎÄµµ·ÃÎÊ¶Ëµã
+	// ï¿½Äµï¿½ï¿½ï¿½ï¿½Ê¶Ëµï¿½
 	Endpoints* docEndpoints;
-	// Â·ÓÉ¶ÔÏó
+	// Â·ï¿½É¶ï¿½ï¿½ï¿½
 	HttpRouter* router;
 public:
-	// ¹¹Ôì³õÊ¼»¯
+	// ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½
 	Router(Endpoints* docEndpoints, HttpRouter* router);
-	// ºô½Ğ³õÊ¼»¯
+	// ï¿½ï¿½Ğ³ï¿½Ê¼ï¿½ï¿½
 	void initRouter();
+	
+	//  ï¿½Ş¸Ä¹ï¿½ï¿½Ä³ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	//static std::shared_ptr<oatpp::web::server::HttpRouter> initRouter();
 };
 
 #endif // !_ROUTER_

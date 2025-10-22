@@ -81,21 +81,6 @@ private://定义接口执行函数
 
     std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportSreDetail(const  SreExportDetailQuery::Wrapper& query);
 
-    /*
-    *     // 执行函数：导出简单报表      返回类型可能会根据具体的VO决定!!
-    ListJsonVO<SreListVO>::Wrapper execExportSreSimple(
-        const String& startDate,
-        const String& endDate,
-        const Int32& examineStatus
-    );
-    // 执行函数：导出详细报表      返回类型可能会根据具体的VO决定!!
-        ListJsonVO<SreDetailVO>::Wrapper execExportSreDetail(
-        const String& orderNoLike,
-        const String& customer,
-        const Int32& examineStatus
-    );
-    */
-
 };
 
 #include OATPP_CODEGEN_END(ApiController)

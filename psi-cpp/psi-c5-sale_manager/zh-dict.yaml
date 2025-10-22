@@ -5,7 +5,6 @@
 sample:
   field:
     docno: 单据编号
-
 # 新增 销售退货单（Sre）模块配置
 Sre:
   # 接口标题
