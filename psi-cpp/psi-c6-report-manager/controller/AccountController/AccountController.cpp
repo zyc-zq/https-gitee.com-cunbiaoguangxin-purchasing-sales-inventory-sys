@@ -7,7 +7,11 @@ AccountPageJsonVO::Wrapper AccountController::executeQueryAll(const AccountQuery
 }
 
 //导出接口
-std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> AccountController::executeExportAccount(const AccountQuery::Wrapper& query) {
-	return nullptr;
-}
+//std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> AccountController::executeExportAccount(const AccountQuery::Wrapper& query) {
+//	return nullptr;
+//}
 
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> AccountController::executeExportAccount(const AccountQuery::Wrapper& query)
+{
+	return std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse>();
+}
