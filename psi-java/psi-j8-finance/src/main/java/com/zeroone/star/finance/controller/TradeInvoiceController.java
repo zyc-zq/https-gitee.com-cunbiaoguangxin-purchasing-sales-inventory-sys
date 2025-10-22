@@ -14,29 +14,31 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/finance/invoice")
 @Api(tags = "购销发票导出接口")
 @RequiredArgsConstructor
-public class InvoiceExportController implements TradeInvoiceApis {
+public class TradeInvoiceController implements TradeInvoiceApis {
 
     /**
      * 导出的购销的发票为excel
+     *
      * @param
-     * @return JsonVO<byte []> 报表下载的路径
+     * @return JsonVO<byte [ ]> 报表下载的路径
      */
     @Override
     @ApiOperation("导出购销发票（Excel）")
-    @GetMapping(value = "/export/excel",produces = "application/octet-stream")
-    public JsonVO<byte []> exportExcel() {
+    @GetMapping(value = "/export/excel", produces = "application/octet-stream")
+    public JsonVO<byte[]> exportExcel() {
         return null;
     }
 
     /**
      * 导出的购销发票为csv
+     *
      * @param
-     * @return JsonVO<byte []> 报表下载的路径
+     * @return JsonVO<byte [ ]> 报表下载的路径
      */
     @Override
     @ApiOperation("导出购销发票（CSV）")
-    @GetMapping(value = "/export/CSV",produces = "application/octet-stream")
-    public JsonVO<byte []> exportCsv() {
+    @GetMapping(value = "/export/CSV", produces = "application/octet-stream")
+    public JsonVO<byte[]> exportCsv() {
         return null;
     }
 }
