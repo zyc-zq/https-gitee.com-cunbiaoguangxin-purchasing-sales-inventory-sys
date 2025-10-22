@@ -4,6 +4,8 @@ import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
 import com.zeroone.star.project.vo.JsonVO;
 
+import java.util.List;
+
 /**
  * @Author: 小夏
  * @CreateTime: 2025-10-18
@@ -16,17 +18,17 @@ public interface PurchaseNoteApis {
      * 修改采购单
      * @return 采购单表
      */
-    JsonVO<RevisePurchaseDTO> revisePurchase();
+    JsonVO<RevisePurchaseDTO> revisePurchase(RevisePurchaseDTO revisePurchaseDTO);
 
     /**
      * 核对反核对（可以批量）
      * @return 核销详情
      */
-    JsonVO<WriteOffDetailDTO> verification();
+    JsonVO<WriteOffDetailDTO> verification(List<String> ids);
 
     /**
      * 审核反审核（可以批量）
      * @return 审核详情
      */
-    JsonVO<WriteOffDetailDTO> audit();
+    JsonVO<WriteOffDetailDTO> audit(List<String> ids);
 }
