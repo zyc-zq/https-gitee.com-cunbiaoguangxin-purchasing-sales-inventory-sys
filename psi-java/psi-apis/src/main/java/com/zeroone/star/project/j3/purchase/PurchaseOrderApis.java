@@ -1,20 +1,19 @@
 package com.zeroone.star.project.j3.purchase;
 
 
+
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderAddDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderUpdateDTO;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
-
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteGenerateDataDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderDetailDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
-
-
 import java.util.List;
+
 
 /**
  * @Author: 小夏
@@ -23,6 +22,7 @@ import java.util.List;
  * @Version: 1.0
  */
 public interface PurchaseOrderApis {
+
 
 
     /**
@@ -81,6 +81,5 @@ public interface PurchaseOrderApis {
      * @return
      */
     JsonVO<String> batchApprovePurchaseOrders(List<Long> parm);
-
 
 }

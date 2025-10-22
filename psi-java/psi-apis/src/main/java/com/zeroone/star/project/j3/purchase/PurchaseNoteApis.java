@@ -1,5 +1,6 @@
 package com.zeroone.star.project.j3.purchase;
 
+
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuildDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteAddDTO;
@@ -9,6 +10,9 @@ import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
+import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
+import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
+
 
 import java.util.List;
 
@@ -19,6 +23,7 @@ import java.util.List;
  * @Version: 1.0
  */
 public interface PurchaseNoteApis {
+
 
     /**
      * 获取采购单列表
@@ -34,13 +39,6 @@ public interface PurchaseNoteApis {
      */
     JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(String id);
 
-    /**
-     * 批量反审核采购单
-     *
-     * @param ids 采购单id
-     * @return null
-     */
-    JsonVO<String> examineBatchOrNot(List<String> ids);
 
     /**
      * 导入采购单
@@ -80,4 +78,21 @@ public interface PurchaseNoteApis {
     JsonVO<String> deletePurchase(List<String> ids);
 
 
+    /***
+     * 修改采购单
+     * @return 采购单表
+     */
+    JsonVO<RevisePurchaseDTO> revisePurchase(RevisePurchaseDTO revisePurchaseDTO);
+
+    /**
+     * 核对反核对（可以批量）
+     * @return 核销详情
+     */
+    JsonVO<WriteOffDetailDTO> verification(List<String> ids);
+
+    /**
+     * 审核反审核（可以批量）
+     * @return 审核详情
+     */
+    JsonVO<WriteOffDetailDTO> audit(List<String> ids);
 }

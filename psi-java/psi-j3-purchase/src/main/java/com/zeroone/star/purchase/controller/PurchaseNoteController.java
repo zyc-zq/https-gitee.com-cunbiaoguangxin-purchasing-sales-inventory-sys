@@ -1,5 +1,6 @@
 package com.zeroone.star.purchase.controller;
 
+
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuildDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteAddDTO;
@@ -13,6 +14,9 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
+import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
+
 
 import java.util.List;
 
@@ -39,12 +43,7 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(String id) {
         return null;
     }
-
-    @ApiOperation(value = "批量审核或取消审核")
-    @PostMapping("/examine")
-    public JsonVO<String> examineBatchOrNot(@RequestBody List<String> ids) {
-        return null;
-    }
+    
 
     @ApiOperation("导入采购单")
     @PostMapping("/import")
@@ -73,6 +72,16 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     public JsonVO<PurchaseNoteBuildDTO> getBuildBre(String buyId) {
         return null;
     }
+    /***
+     * 修改采购单
+     * @return 采购单表
+     */
+    @PostMapping("revise")
+    @ApiOperation(value = "修改采购单")
+    @Override
+    public JsonVO<RevisePurchaseDTO> revisePurchase(@RequestBody RevisePurchaseDTO revisePurchaseDTO) {
+        return null;
+    }
 
     /**
      * 新增采购单
@@ -95,6 +104,27 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     @ApiOperation("删除采购单（支持批量）")
     @PostMapping("/delete")
     public JsonVO<String> deletePurchase(@RequestBody List<String> ids) {
+        return null;
+    }
+    /**
+     * 核对反核对（可以批量）
+     * @return 核销详情
+     */
+    @PutMapping("verification")
+    @ApiOperation(value = "核对/反核对(支持批量)")
+    @Override
+    public JsonVO<WriteOffDetailDTO> verification(@RequestBody List<String> ids) {
+        return null;
+    }
+
+    /**
+     * 审核反审核（可以批量）
+     * @return 审核详情
+     */
+    @PutMapping("audit")
+    @ApiOperation(value = "审核/反审核(支持批量)")
+    @Override
+    public JsonVO<WriteOffDetailDTO> audit(@RequestBody List<String> ids) {
         return null;
     }
 }
