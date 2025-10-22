@@ -1,6 +1,7 @@
 package com.zeroone.star.project.j4;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.GenerateOrderDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -26,4 +27,13 @@ public interface SaleOrderApis {
      */
     JsonVO<SaleOrderListDTO> saleOrderDetail(String id);
 
+    /**
+     * 获取生成销售单数据
+     */
+    JsonVO<GenerateOrderDTO> getGenerateSaleOrderData();
+
+    /**
+     * 获取生成采购订单数据
+     */
+    JsonVO<GenerateOrderDTO> getGeneratePurchaseOrderData();
 }

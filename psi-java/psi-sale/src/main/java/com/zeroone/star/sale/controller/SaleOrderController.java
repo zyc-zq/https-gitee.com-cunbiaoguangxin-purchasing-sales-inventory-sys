@@ -1,6 +1,7 @@
 package com.zeroone.star.sale.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.GenerateOrderDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.j4.SaleOrderApis;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
@@ -47,6 +48,26 @@ public class SaleOrderController implements SaleOrderApis {
     @Override
     public JsonVO<SaleOrderListDTO> saleOrderDetail(
             @ApiParam(value = "销售订单ID") String id) {
+        return null;
+    }
+
+    /**
+     * 获取生成销售单数据
+     */
+    @GetMapping("/getGenerateSaleOrderData")
+    @ApiOperation(value = "获取生成销售单数据")
+    @Override
+    public JsonVO<GenerateOrderDTO> getGenerateSaleOrderData() {
+        return null;
+    }
+
+    /**
+     * 获取生成采购订单数据
+     */
+    @GetMapping("/getGeneratePurchaseOrderData")
+    @ApiOperation(value = "获取生成采购订单数据")
+    @Override
+    public JsonVO<GenerateOrderDTO> getGeneratePurchaseOrderData() {
         return null;
     }
 }
