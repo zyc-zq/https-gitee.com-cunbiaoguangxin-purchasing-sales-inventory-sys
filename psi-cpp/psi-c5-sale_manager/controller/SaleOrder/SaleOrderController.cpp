@@ -25,3 +25,15 @@ StringJsonVO::Wrapper SaleOrderController::executeAddSaleOrder(const SaleOrderAd
 	
 	return {};
 }
+
+SorDeleteResultVO::Wrapper mockBatchDelete(const SorDeleteDTO::Wrapper& dto) {
+	return std::make_shared<SorDeleteResultVO>();
+}
+
+SorAuditResultVO::Wrapper mockBatchApprove(const SorAuditDTO::Wrapper& dto) {
+	return std::make_shared<SorAuditResultVO>();
+}
+
+SorAuditResultVO::Wrapper mockBatchUnapprove(const SorAuditDTO::Wrapper& dto) {
+	return std::make_shared<SorAuditResultVO>();
+}

@@ -93,6 +93,44 @@ public:
 		BODY_DTO(SaleOrderAddDTO::Wrapper, dto),
 		executeAddSaleOrder(dto)
 	);
+
+	// 批量删除销售订单 - 描述
+	ENDPOINT_INFO(batchDelete) {
+		API_DEF_ADD_AUTH();
+		info->summary = "Batch Delete Sales Orders";
+		info->addTag(API_TAG);
+		info->addResponse<Object<SorDeleteResultVO>>(Status::CODE_200, "application/json");
+	}
+	// 批量删除销售订单 - 端点
+	ENDPOINT(API_M_POST, "/api/sor/batch-delete", batchDelete,
+		BODY_DTO(SorDeleteDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+		// 调用模拟执行函数，并用 API_HANDLER_RESP_VO 包装返回
+		API_HANDLER_RESP_VO(mockBatchDelete(dto));
+	}
+
+	// 批量审核销售订单
+	ENDPOINT_INFO(batchApprove) {
+		API_DEF_ADD_AUTH();
+		//info->summary = "批量审核销售订单";
+		//info->addTag(API_TAG);
+		info->addResponse<Object<SorAuditResultVO>>(Status::CODE_200, "application/json");
+	}
+	ENDPOINT(API_M_POST, "/api/sor/batch-approve", batchApprove,
+		BODY_DTO(SorAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+		API_HANDLER_RESP_VO(mockBatchApprove(dto));
+	}
+
+	// 批量反审核销售订单
+	ENDPOINT_INFO(batchUnapprove) {
+		API_DEF_ADD_AUTH();
+		//info->summary = "批量反审核销售订单";
+		//info->addTag(API_TAG);
+		info->addResponse<Object<SorAuditResultVO>>(Status::CODE_200, "application/json");
+	}
+	ENDPOINT(API_M_POST, "/api/sor/batch-unapprove", batchUnapprove,
+		BODY_DTO(SorAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+		API_HANDLER_RESP_VO(mockBatchUnapprove(dto));
+	}
 private:
 	//获取销售订单列表（条件+分页）执行函数
 	SaleOrderListPageJsonVO::Wrapper executeQueryAllSaleOrder(const SaleOrderListQuery::Wrapper& query);
@@ -104,6 +142,19 @@ private:
 	StringJsonVO::Wrapper executeAddPO(const addPO_by_saleDTO::Wrapper& dto);
 	//新增销售订单执行函数
 	StringJsonVO::Wrapper executeAddSaleOrder(const SaleOrderAddDTO::Wrapper& dto);
+	// 删除销售订单（支持批量）
+	SorDeleteResultVO::Wrapper mockBatchDelete(const SorDeleteDTO::Wrapper& dto) {
+		return std::make_shared<SorDeleteResultVO>();
+	}
+
+	//审核（支持批量）
+	SorAuditResultVO::Wrapper mockBatchApprove(const SorAuditDTO::Wrapper& dto) {
+		return std::make_shared<SorAuditResultVO>();
+	}
+	///反审核（支持批量）
+	SorAuditResultVO::Wrapper mockBatchUnapprove(const SorAuditDTO::Wrapper& dto) {
+		return std::make_shared<SorAuditResultVO>();
+	}
 };
 
 #include OATPP_CODEGEN_END(ApiController)

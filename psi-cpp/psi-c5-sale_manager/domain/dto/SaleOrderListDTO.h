@@ -7,6 +7,7 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
+//销售订单列表数据传输模型
 class SaleOrderListDTO : public oatpp::DTO {
 	DTO_INIT(SaleOrderListDTO, DTO);
 	//
@@ -41,10 +42,12 @@ class SaleOrderListDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("saleOrder.field.user"));
 };
 
+//销售订单列表分页数据传输模型
 class SaleOrderListPageDTO : public PageDTO< SaleOrderListDTO::Wrapper>{
 	DTO_INIT(SaleOrderListPageDTO, PageDTO< SaleOrderListDTO::Wrapper>)
 };
 
+//销售订单新增数据传输模型
 class SaleOrderAddDTO : public oatpp::DTO {
 	DTO_INIT(SaleOrderAddDTO, DTO);
 	//
@@ -69,6 +72,7 @@ class SaleOrderAddDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("saleOrder.field.user"), true);
 };
 
+//销售订单详情数据传输模型
 class SaleOrderDetailDTO : public SaleOrderAddDTO {
 	DTO_INIT(SaleOrderDetailDTO, SaleOrderAddDTO);
 	//
@@ -76,7 +80,7 @@ class SaleOrderDetailDTO : public SaleOrderAddDTO {
 };
 
 /*
-	通过现有销售订单生成采购订单的模型
+	销售订单新增数据传输模型
 */
 class addSO_by_saleDTO : public oatpp::DTO
 {
@@ -91,6 +95,35 @@ class addPO_by_saleDTO : public oatpp::DTO
 	DTO_INIT(addPO_by_saleDTO, DTO);
 
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("PO.field.name"));
+};
+
+// 删除销售订单（支持批量）
+class SorDeleteDTO :public oatpp::DTO {
+	DTO_INIT(SorDeleteDTO, DTO);
+
+	// 订单ID列表
+	DTO_FIELD(List<String>, orderIds);
+	DTO_FIELD_INFO(orderIds) {
+		//	info->description = "要删除的订单ID列表";
+		info->required = true;
+	}
+};
+
+// 审核/反审核（支持批量）
+class SorAuditDTO :public oatpp::DTO {
+	DTO_INIT(SorAuditDTO, DTO);
+	// 订单ID列表
+	DTO_FIELD(List<String>, orderIds);
+	DTO_FIELD_INFO(orderIds) {
+		//    info->description = "要审核/反审核的订单ID列表";
+		info->required = true;
+	}
+
+	// 审核备注（可选）
+	DTO_FIELD(String, auditRemark);
+	DTO_FIELD_INFO(auditRemark) {
+		//    info->description = "审核备注信息";
+	}
 };
 
 #include OATPP_CODEGEN_END(DTO)
