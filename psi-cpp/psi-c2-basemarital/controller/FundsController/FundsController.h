@@ -1,3 +1,8 @@
+#pragma
+
+#ifndef FUNDSCONTROLLER_H_
+#define FUNDSCONTROLLER_H_
+
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
 
@@ -39,8 +44,25 @@ public:
 		API_HANDLER_RESP_VO(execQueryFunds(userQuery));
 	}
 
+//获取账户指定详情
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("funds.field.getDetail"), QueryAccountDetail, AccountDetailJsonVO::Wrapper, API_TAG,
+		API_DEF_ADD_QUERY_PARAMS(String,"AccountID", ZH_WORDS_GETTER("funds.field.AccountID"), "sa8fdshfr903", true);
+	);
+	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/funds/query-fund-detail", QueryAccountDetail, QUERY(String, AccountID), excuteQueryDetail(AccountID));
+//新增账户
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("funds.field.addAccount"), AddAccount,StringJsonVO::Wrapper, API_TAG);
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/funds/add-account", AddAccount, BODY_DTO(AddAccountDTO::Wrapper, dto), excuteAdd(dto));
+//修改指定账户
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("funds.field.modify"), ModifyAccount, StringJsonVO::Wrapper, API_TAG);
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/funds/modify-account", ModifyAccount, BODY_DTO(AccountDetailDTO::Wrapper, dto), excuteModify(dto));
 private:
-	// 3.3 ��ʾ��ҳ��ѯ����
+	AccountDetailJsonVO::Wrapper excuteQueryDetail(const String& id);
+	StringJsonVO::Wrapper excuteAdd(const AddAccountDTO::Wrapper& dto);
+	StringJsonVO::Wrapper excuteModify(const AccountDetailDTO::Wrapper& dto);
 	FundsPageJsonVO::Wrapper execQueryFunds(const FundsQuery::Wrapper& query);
-
 };
+	
+
+#undef API_TAG
+#include OATPP_CODEGEN_END(ApiController)
+#endif

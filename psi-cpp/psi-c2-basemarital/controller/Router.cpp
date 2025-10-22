@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include"FundsController/FundsController.h"
 #include "GoodsController/GoodsController.h"
 #include "controller/SupplierController/SupplierController.h"
 
@@ -57,4 +58,5 @@ void Router::initRouter()
 
 	ROUTER_SIMPLE_BIND(CustomerController);
 
+	ROUTER_SIMPLE_BIND(FundsController);
 }

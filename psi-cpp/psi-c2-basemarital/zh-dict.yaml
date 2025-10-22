@@ -17,6 +17,7 @@ goods:
   bar_code: 商品条码
   capacity: 库存阈值
   comment: 备注信息
+
 ware:
  tag: 仓库管理
  get:
@@ -52,6 +53,13 @@ funds:
   time: 余额日期
   balance: 账户余额
   data: 备注信息
+  getDetail: 获取账户指定详情
+  AccountID: id
+  addAccount: 新增账户
+  modify: 修改指定账户
+  num: 账户编号
+  initial: 期初余额
+  
 
 sup:
  tag: 供应商管理
@@ -104,4 +112,4 @@ cus:
   contacts: 联系资料
   balance: 应收款余额
   more: 扩展信息
-
+ 

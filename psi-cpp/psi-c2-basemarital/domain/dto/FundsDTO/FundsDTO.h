@@ -1,27 +1,29 @@
 #pragma once
-/*
- Copyright Zero One Star. All rights reserved.
-
- @Author: mlg
- @Date: 2025/10/20 21:27:38
-
- Licensed under the Apache License, Version 2.0 (the "License");
- you may not use this file except in compliance with the License.
- You may obtain a copy of the License at
-
-	  https://www.apache.org/licenses/LICENSE-2.0
-
- Unless required by applicable law or agreed to in writing, software
- distributed under the License is distributed on an "AS IS" BASIS,
- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- See the License for the specific language governing permissions and
- limitations under the License.
-*/
-#ifndef _FUNDS_DTO_
-#define _FUNDS_DTO_
-#include "GlobalInclude.h"
-
+#ifndef _FUNDSDTO_H_
+#define _FUNDSDTO_H_
+#include"../../GlobalInclude.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
+
+class AddAccountDTO : public oatpp::DTO
+{
+	DTO_INIT(AddAccountDTO, DTO);
+	
+	API_DTO_FIELD_DEFAULT(String, AccountName, ZH_WORDS_GETTER("funds.field.name"));
+	API_DTO_FIELD_DEFAULT(String, AccountNum, ZH_WORDS_GETTER("funds.field.num"));
+	API_DTO_FIELD_DEFAULT(String, AccountFrame, ZH_WORDS_GETTER("funds.field.frame"));
+	API_DTO_FIELD_DEFAULT(String, AccountTime, ZH_WORDS_GETTER("funds.field.time"));
+	API_DTO_FIELD_DEFAULT(Float64, AccountInitial, ZH_WORDS_GETTER("funds.field.initial"));
+	API_DTO_FIELD_DEFAULT(Float64, AccountBalance, ZH_WORDS_GETTER("funds.field.balance"));
+	API_DTO_FIELD_DEFAULT(String, AccountData, ZH_WORDS_GETTER("funds.field.data"));
+
+};
+
+class AccountDetailDTO :public AddAccountDTO
+{
+	DTO_INIT(AccountDetailDTO, AddAccountDTO);
+	API_DTO_FIELD_DEFAULT(String, AccountID, ZH_WORDS_GETTER("funds.field.id"));
+};
+
 
 /**
  * 示例新增数据传输对象
@@ -84,3 +86,4 @@ class FundsPageDTO : public PageDTO<FundsDTO::Wrapper>
 
 #include OATPP_CODEGEN_END(DTO)
 #endif // !_SAMPLE_DTO_
+
