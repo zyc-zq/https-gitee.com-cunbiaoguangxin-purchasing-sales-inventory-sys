@@ -147,4 +147,11 @@ public class LoginController implements LoginApis {
         List<MenuTreeVO> menus = menuService.listMenuByRoleName(currentUser.getRoles());
         return JsonVO.success(menus);
     }
+
+    @ApiOperation(value = "发送短信")
+    @PostMapping("/send")
+    @Override
+    public JsonVO<String> sendMessage(String phone) {
+        return null;
+    }
 }

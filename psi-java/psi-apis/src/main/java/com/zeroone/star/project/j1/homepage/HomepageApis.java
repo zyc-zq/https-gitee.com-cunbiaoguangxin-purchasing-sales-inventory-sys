@@ -7,7 +7,10 @@ import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
 import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
-
+import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
+import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
+import com.zeroone.star.project.dto.j1.homepage.SalesDailyTotalDTO;
+import com.zeroone.star.project.dto.j1.homepage.PurchaseReturnDailyTotalDTO;
 import java.util.List;
 
 /**
@@ -63,4 +66,21 @@ public interface HomepageApis {
      * @return 封装好的数据
      */
     JsonVO<List<CommonMenuDTO>> queryCommonMenus();
+
+    /**
+     * 首页-数据概览-销售单数据 查询接口
+     * @author Altolia
+     * @param query
+     * @return
+     */
+    JsonVO<List<SalesDailyTotalDTO>> querySalesDailyTotal(SalesDailyTotalQuery query);
+
+    /**
+     * 首页-数据概览-采购退货单数据 查询接口
+     * @author Altolia
+     * @param query
+     * @return
+     */
+    JsonVO<List<PurchaseReturnDailyTotalDTO>> queryPurchaseReturnDailyTotal(PurchaseReturnDailyTotalQuery query);
+
 }
