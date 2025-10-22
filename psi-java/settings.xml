@@ -51,7 +51,9 @@ under the License.
    |
    | Default: ${user.home}/.m2/repository
   -->
-  <localRepository>D:\software\Maven\repository</localRepository>
+  <localRepository>D:\develop\apache-maven-3.9.4-bin\apache-maven-3.9.4\mvn_repo</localRepository>
+<!--	D:\develop\apache-maven-3.9.4-bin\apache-maven-3.9.4\conf\settings.xml-->
+<!--	D:\develop\apache-maven-3.9.4-bin\apache-maven-3.9.4\mvn_repo-->
   
 
   <!-- interactiveMode

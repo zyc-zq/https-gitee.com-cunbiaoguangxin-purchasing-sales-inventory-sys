@@ -5,6 +5,16 @@ import com.zeroone.star.project.vo.JsonVO;
 
 import java.util.List;
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleDetailDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleListDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleReturnGenerateDTO;
+import com.zeroone.star.project.query.j4.sale.SaleQuery;
+import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import org.springframework.web.bind.annotation.GetMapping;
+
 /**
  * <p>
  * 描述：销售管理-销售单接口
@@ -39,4 +49,19 @@ public interface SaleFormApis {
      * 审核/反审核(支持批量)
      * */
     JsonVO<Integer> examineSales(List<Integer> ids, boolean examine);
+
+    @GetMapping("/getSaleList")
+    @ApiOperation(value = "获取销售单列表（条件+分页）")
+    JsonVO<PageDTO<SaleListDTO>> getSaleList(
+            @ApiParam(value = "查询参数") SaleQuery query);
+
+    @GetMapping("/getSaleDetail")
+    @ApiOperation(value = "获取销售单详情")
+    JsonVO<SaleDetailDTO> getSaleDetail(
+            @ApiParam(value = "销售单ID", required = true) String id);
+
+    @GetMapping("/getGenerateReturnData")
+    @ApiOperation(value = "获取生成销售退货单数据")
+    JsonVO<SaleReturnGenerateDTO> getGenerateReturnData(
+            @ApiParam(value = "销售单ID", required = true) String saleId);
 }
