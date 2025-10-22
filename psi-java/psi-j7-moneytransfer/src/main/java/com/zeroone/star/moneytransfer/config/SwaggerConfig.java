@@ -20,6 +20,6 @@ public class SwaggerConfig {
     @Bean
     Docket sampleApi() {
         return SwaggerCore.defaultDocketBuilder("示例服务",
-                "com.zeroone.star.moneytransfer.controller", "sample");
+                "com.zeroone.star.moneytransfer.controller", "moneytransfer");
     }
 }

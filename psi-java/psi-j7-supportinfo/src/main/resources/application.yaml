@@ -1,5 +1,5 @@
 server:
-  port: ${sp.sample}
+  port: 18501
 spring:
   application:
-    name: ${sn.sample}
+    name: SUPPOTINFO

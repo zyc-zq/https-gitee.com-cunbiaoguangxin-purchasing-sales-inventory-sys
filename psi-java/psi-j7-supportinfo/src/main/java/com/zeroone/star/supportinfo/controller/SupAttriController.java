@@ -25,24 +25,23 @@ import com.zeroone.star.project.dto.PageDTO;
 @RequestMapping("/attribute")
 @Api(tags="辅助属性")
 public class SupAttriController implements SupAttriApis {
-    @PostMapping("/add")
-    @ApiOperation("新增属性")
+    @PostMapping
+    @ApiOperation("添加辅助属性")
     @Override
     public JsonVO<String> addSupportAttri(@RequestBody SupportAttriAddDTO supportAttriAddDTO) {
         return null;
     }
 
     @DeleteMapping
-    @ApiOperation("删除属性")
+    @ApiOperation("删除辅助属性")
     @Override
     public JsonVO<String> deleteSupportAttri(String id) {
         return null;
     }
-
     @PutMapping
-    @ApiOperation("修改属性")
+    @ApiOperation("修改辅助属性")
     @Override
-    public JsonVO<String>  updateSupportAttri(@RequestBody UpdateAttriDTO updateAttriDTO) {
+    public JsonVO<String> updateSupportAttri(@RequestBody UpdateAttriDTO updateAttriDTO) {
         return null;
     }
 

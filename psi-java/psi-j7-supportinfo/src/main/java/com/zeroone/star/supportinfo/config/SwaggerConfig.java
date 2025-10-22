@@ -22,6 +22,6 @@ public class SwaggerConfig {
     Docket codeApi() {
 
          return SwaggerCore.defaultDocketBuilder("示例服务",
-                "com.zeroone.star.supportinfo.controller", "sample");
+                "com.zeroone.star.supportinfo.controller", "supportinfo");
     }
 }
