@@ -42,6 +42,6 @@ public interface PurchaseOrderApis {
      * @param ids
      * @return
      */
-    JsonVO<String> batchApprovePurchaseOrders(List<String> ids);
+    JsonVO<String> batchApprovePurchaseOrders(List<Long> parm);
 
 }

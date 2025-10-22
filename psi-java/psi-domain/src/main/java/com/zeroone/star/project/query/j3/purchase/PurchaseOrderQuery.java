@@ -18,6 +18,8 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @ApiModel("采购订单查询参数")
 public class PurchaseOrderQuery extends PageQuery {
+    @ApiModelProperty(value = "商品名称", example = "小刀")
+    private String name;
     @ApiModelProperty(value = "单据编号", example = "CGDD2510191455258")
     private String number;
     @ApiModelProperty(value = "供应商", example = "郑州东方之花医药股份有限公司")

@@ -37,17 +37,17 @@ public class PurchaseOrderController implements PurchaseOrderApis {
         return null;
     }
 
-    @PostMapping("/generate-purchaseData")
+    @GetMapping("/generate-purchaseData")
     @ApiOperation("获取生成采购单数据")
     @Override
-    public JsonVO<GeneratePurchaseDataDTO> generatePurchaseData(@RequestBody GeneratePurchaseDataDTO dto) {
+    public JsonVO<GeneratePurchaseDataDTO> generatePurchaseData(GeneratePurchaseDataDTO dto) {
         return null;
     }
 
     @PutMapping("/audit")
     @ApiOperation("审核/反审核(支持批量)")
     @Override
-    public JsonVO<String> batchApprovePurchaseOrders(@RequestBody List<String> ids) {
+    public JsonVO<String> batchApprovePurchaseOrders(@RequestBody List<Long> parm) {
         return null;
     }
 }
