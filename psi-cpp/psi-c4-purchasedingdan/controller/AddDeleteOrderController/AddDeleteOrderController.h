@@ -37,6 +37,9 @@ public:
 
     ENDPOINT_INFO(deleteOrder) {
         info->summary = ZH_WORDS_GETTER("purchasedingdan.delete.summary");
+        info->addConsumes<List<String>>("application/json");
+        info->addResponse<Object<ListJsonVO<String>>>(Status::CODE_200, "application/json");
+        info->addSecurityRequirement("bearer_auth");
     }
     ENDPOINT("DELETE", "/purchasedingdan/delete", deleteOrder) {
         return createResponse(Status::CODE_200, "Hello World!");

@@ -25,6 +25,7 @@
 #include "PurchaseDataController .h"
 #include "PurchaseListController.h"
 #include "PurchaseDetailController.h"
+#include "AddDeleteOrderController/AddDeleteOrderController.h"
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -55,4 +56,6 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(PurchaseListController);
 	ROUTER_SIMPLE_BIND(PurchaseDetailController);
 
+	// 增删采购订单的控制器
+	docEndpoints->append(router->addController(AddDeleteOrderController::createShared())->getEndpoints());
 }
