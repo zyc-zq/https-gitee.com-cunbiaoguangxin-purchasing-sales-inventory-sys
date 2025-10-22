@@ -1,5 +1,6 @@
 package com.zeroone.star.project.j1.sysconfig;
 
+
 import com.zeroone.star.project.dto.j1.sysconfig.MenuDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.MenuListDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.MenuUpdateDTO;
@@ -8,6 +9,11 @@ import com.zeroone.star.project.vo.j1.sysconfig.MenuListVO;
 import com.zeroone.star.project.vo.j1.sysconfig.MenuNameTreeVO;
 
 import java.util.List;
+
+import com.zeroone.star.project.dto.j1.sysconfig.MenuAddDTO;
+import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j1.sysconfig.MenuDetailVO;
+
 
 /**
  * <p>
@@ -18,6 +24,7 @@ import java.util.List;
  * @version 1.0.0
  */
 public interface MenuManagerApis {
+
 
     /**
      * 获取菜单名称树
@@ -47,4 +54,17 @@ public interface MenuManagerApis {
      * @return
      */
     JsonVO<String> deleteMenu(MenuDeleteDTO dto);
+
+    /**
+    * 新增菜单
+    */
+    JsonVO<String> addMenu(MenuAddDTO dto);
+
+
+    /**
+     * 获取指定菜单详情
+    */
+    JsonVO<MenuDetailVO> getMenuById(Integer id);
+
+
 }
