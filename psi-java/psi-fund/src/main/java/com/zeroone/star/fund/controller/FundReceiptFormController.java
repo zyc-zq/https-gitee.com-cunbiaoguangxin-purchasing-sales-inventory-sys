@@ -6,6 +6,7 @@ import com.zeroone.star.project.vo.fund.ImportResultVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,6 +26,11 @@ import javax.servlet.http.HttpServletResponse;
 @Api(tags = "收款单")
 public class FundReceiptFormController implements FundReceiptFormApis {
 
+    /**
+     * 导入资金收款单数据
+     * @param file Excel文件
+     * @return 导入结果
+     */
     @PostMapping("/import")
     @ApiOperation(value = "导入资金收款单数据")
     public JsonVO<ImportResultVO> importSaleCollection(
@@ -33,14 +39,35 @@ public class FundReceiptFormController implements FundReceiptFormApis {
         return null;
     }
 
+    /**
+     * 导出资金收款单简单报表
+     * @return 文件字节数组响应
+     */
     @GetMapping("/export/simple")
     @ApiOperation(value = "导出资金收款单简单报表")
-    public void exportSimpleSaleCollection(HttpServletResponse response) {
+    public ResponseEntity<byte[]> exportSimpleSaleCollection() {
+        return null;
     }
 
+    /**
+     * 导出资金收款单详细报表
+     * @return 文件字节数组响应
+     */
     @GetMapping("/export/detail")
     @ApiOperation(value = "导出资金收款单详细报表")
-    public void exportDetailSaleCollection(HttpServletResponse response) {
+    public ResponseEntity<byte[]> exportDetailSaleCollection() {
+        return null;
+    }
+
+    /**
+     * 导出资金收款单模板
+     * @return 文件字节数组响应
+     */
+    @GetMapping("/export/template")
+    @ApiOperation(value = "导出资金收款单模板",
+            notes = "下载收款单Excel导入模板，包含标准格式和字段说明")
+    public ResponseEntity<byte[]> exportReceiptTemplate() {
+        return null;
     }
 
 }
