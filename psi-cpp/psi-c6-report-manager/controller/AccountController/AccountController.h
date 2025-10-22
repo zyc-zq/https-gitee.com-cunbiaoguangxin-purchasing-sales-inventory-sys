@@ -30,7 +30,7 @@ public://定义接口
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/Account/query-all", queryAllAccount, AccountQuery, executeQueryAll(query));
 	// 3.1 导出接口描述 导出全部不分页
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
-		ZH_WORDS_GETTER("sales_detail_repory.export.xlsx.summary"),
+		ZH_WORDS_GETTER("Account.export.summary"),
 		AccountXlsx,
 		AccountQuery,
 		Void,
@@ -43,10 +43,10 @@ public://定义接口
 		"/Acoount/export.xlsx",
 		AccountXlsx,
 		QUERIES(QueryParams, queryParams),
-		API_HANDLER_QUERY_PARAM(AccountQuery, query, queryParams)
+		API_HANDLER_QUERY_PARAM(query, AccountQuery, queryParams)
 		// 注意：宏参数之间用逗号分隔，最后一项不要加分号
 		// 执行函数调用需放在宏展开体内
-		return executeExportAccount(AccountQuery);
+		return executeExportAccount(query);
 	);
 
 
@@ -55,7 +55,7 @@ private: // 定义接口执行函数
 	// 查询所有
 	AccountPageJsonVO::Wrapper executeQueryAll(const AccountQuery::Wrapper& AccountQuery);
 	// 导出.xlsx文件
-	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> executeExportAccount(const AccountQuery::Wrapper& AccountQuery);
+	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> executeExportAccount(const AccountQuery::Wrapper& query);
 };
 
 #undef API_TAG

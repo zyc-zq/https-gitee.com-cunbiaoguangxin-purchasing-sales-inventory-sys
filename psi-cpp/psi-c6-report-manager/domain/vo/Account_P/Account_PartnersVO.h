@@ -3,7 +3,7 @@
 #define _ACCOUNT_PARTNERSVO_H_
 
 #include "../../GlobalInclude.h"
-#include "../../dto/Account/Account_PartnersDTO.h"
+#include "../../dto/Account_P/Account_PartnersDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 

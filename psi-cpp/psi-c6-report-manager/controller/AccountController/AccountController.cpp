@@ -10,3 +10,4 @@ AccountPageJsonVO::Wrapper AccountController::executeQueryAll(const AccountQuery
 std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> AccountController::executeExportAccount(const AccountQuery::Wrapper& query) {
 	return nullptr;
 }
+

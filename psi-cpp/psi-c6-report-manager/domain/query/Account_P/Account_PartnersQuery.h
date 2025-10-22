@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _GOODSQUERY_H_
-#define _GOODSQUERY_H_
+#ifndef _GOODSQUERY_H_1
+#define _GOODSQUERY_H_1
 
 #include "../../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
@@ -22,4 +22,4 @@ class Account_PartnersQuery : public PageQuery
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif // !_GOODSQUERY_H_
+#endif // !_GOODSQUERY_H_1
