@@ -11,14 +11,14 @@ import com.zeroone.star.project.vo.JsonVO;
 
 /**
  * <p>
- * 描述：销售管理接口
+ * 描述：销售管理-销售订单接口
  * </p>
  * <p>版权：&copy;01星球</p>
  * <p>地址：01星球总部</p>
  * @author 阿伟学长
  * @version 1.0.0
  */
-public interface SaleApis {
+public interface SaleOrderApis {
 
     /**
      * 获取销售订单列表（条件+分页）
@@ -29,18 +29,6 @@ public interface SaleApis {
      * 获取指定销售订单详情
      */
     JsonVO<SaleOrderListDTO> saleOrderDetail(String id);
-    /**
-     * 获取销售单列表（条件+分页）
-     */
-    JsonVO<PageDTO<SaleListDTO>> getSaleList(SaleQuery query);
 
-    /**
-     * 获取销售单详情
-     */
-    JsonVO<SaleDetailDTO> getSaleDetail(String id);
 
-    /**
-     * 生成销售退货单数据
-     */
-    JsonVO<SaleReturnDTO> addSaleReturn(String saleId);
 }
