@@ -1,6 +1,16 @@
 #include "stdafx.h"
 #include "WarehouseController.h"
 
+WareListPageJsonVO::Wrapper WarehouseController::executequeryWare(const WarehouseQuery::Wrapper& query)
+{
+	return {};
+}
+
+WareNameListJsonVO::Wrapper WarehouseController::executeWarename()
+{
+	return {};
+}
+
 // ªÒ»°≤÷ø‚œÍ«È
 WarehouseDetailJsonVO::Wrapper WarehouseController::executeQueryDetail(const string& id)
 {
@@ -9,7 +19,7 @@ WarehouseDetailJsonVO::Wrapper WarehouseController::executeQueryDetail(const str
 }
 
 // ÃÌº”≤÷ø‚
-WarehouseAddJsonVO::Wrapper WarehouseController::executeAdd(const WarehouseAddDTO::Wrapper dto)
+WarehouseDetailJsonVO::Wrapper WarehouseController::executeAdd(const WarehouseAddDTO::Wrapper& dto)
 {
 	return {};
 }
@@ -21,7 +31,7 @@ WarehouseDetailJsonVO::Wrapper WarehouseController::execUpdate(const WarehouseDe
 }
 
 // …æ≥˝≤÷ø‚
-ListJsonVO<String>::Wrapper WarehouseController::execRemove(List<String> ids)
+StringJsonVO::Wrapper WarehouseController::execRemove(const String& ids)
 {
 	return {};
 }

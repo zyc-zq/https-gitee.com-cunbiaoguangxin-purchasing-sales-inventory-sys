@@ -19,7 +19,7 @@
 */
 #ifndef _FUNDS_DTO_
 #define _FUNDS_DTO_
-#include "../../GlobalInclude.h"
+#include "GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 

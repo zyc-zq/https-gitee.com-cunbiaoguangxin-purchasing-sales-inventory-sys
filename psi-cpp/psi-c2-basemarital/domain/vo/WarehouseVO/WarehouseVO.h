@@ -6,6 +6,20 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
+/**
+ * 仓库列表分页显示JsonVO，用于响应给客户端的Json对象
+ */
+class WareListPageJsonVO : public JsonVO<WareListPageDTO::Wrapper> {
+	DTO_INIT(WareListPageJsonVO, JsonVO<WareListPageDTO::Wrapper>);
+};
+
+/**
+ * 仓库名称列表显示JsonVO，用于响应给客户端的Json对象
+ */
+class WareNameListJsonVO : public JsonVO<List<WareNameListDTO::Wrapper>> { //返回的是一个列表，用List再包装
+	DTO_INIT(WareNameListJsonVO, JsonVO<List<WareNameListDTO::Wrapper>>);
+};
+
 /*
 * 新增仓库JsonVO，用于响应给客户端的Json对象
 */

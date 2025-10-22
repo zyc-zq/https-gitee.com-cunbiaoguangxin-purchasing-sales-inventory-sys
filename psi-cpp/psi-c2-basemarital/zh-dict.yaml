@@ -1,5 +1,9 @@
 ﻿ware:
  tag: 仓库管理
+ get:
+  summary: 获取仓库列表（条件+分页）
+  name: 
+   summary: 获取仓库名称列表
  query-detail: 
   summary: 获取指定仓库详情
  add:

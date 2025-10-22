@@ -13,8 +13,41 @@
 
 class WarehouseController : public oatpp::web::server::api::ApiController
 {
+
 	API_ACCESS_DECLARE(WarehouseController);
+
 public:
+	// 3.1 定义查询仓库列表接口描述
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
+		ZH_WORDS_GETTER("ware.get.summary"), 
+		queryWarehouse,
+		WarehouseQuery, 
+		WareListPageJsonVO::Wrapper, 
+		API_TAG
+	);
+	// 3.2 定义查询查询仓库列表接口处理
+	API_HANDLER_ENDPOINT_QUERY_AUTH(
+		API_M_GET, 
+		"/ware/query", 
+		queryWarehouse, 
+		WarehouseQuery,
+		executequeryWare(query)
+	);
+
+	// 3.1 定义获取仓库名称列表接口描述
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("ware.get.name.summary"),
+		queryWarename,
+		WareNameListJsonVO::Wrapper, 
+		API_TAG
+	);
+	// 3.2 定义获取仓库名称列表接口处理
+	API_HANDLER_ENDPOINT_NOPARAM_AUTH(
+		API_M_GET, 
+		"/ware/getname", 
+		queryWarename, 
+		executeWarename()
+	);
 
 
 	// 获取仓库详细信息接口描述
@@ -25,7 +58,7 @@ public:
 		API_TAG,
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("ware.field.id"), "1001", true);
 	);
-	//获取仓库详细信息接口端点
+	// 获取仓库详细信息接口端点
 	API_HANDLER_ENDPOINT_AUTH(
 		API_M_GET,
 		"/ware/detail",
@@ -73,7 +106,7 @@ public:
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.remove.summary"), 
 		remove,
-		ListJsonVO<String>::Wrapper,
+		StringJsonVO::Wrapper,
 		API_TAG
 	);
 	// 3.2 定义删除接口处理
@@ -81,21 +114,25 @@ public:
 		API_M_DEL, 
 		"/ware/remove",
 		remove, 
-		BODY_DTO(List<String>, ids),
+		BODY_DTO(String, ids),
 		execRemove(ids)
 	);
 
 private: // 定义接口执行函数
+	// 获取仓库列表（条件+分页）
+	WareListPageJsonVO::Wrapper executequeryWare(const WarehouseQuery::Wrapper& query);
+	//获取仓库名称列表
+	WareNameListJsonVO::Wrapper executeWarename();
+
 	// 获取仓库详情
 	WarehouseDetailJsonVO::Wrapper executeQueryDetail(const string& id);
 	// 添加仓库
-	WarehouseAddJsonVO::Wrapper executeAdd(const WarehouseAddDTO::Wrapper dto);
+	WarehouseDetailJsonVO::Wrapper executeAdd(const WarehouseAddDTO::Wrapper& dto);
 
 	// 3.3 演示修改数据
 	WarehouseDetailJsonVO::Wrapper execUpdate(const WarehouseDetailDTO::Wrapper& dto, const PayloadDTO& payload);
 	// 3.3 演示删除数据
-	ListJsonVO<String>::Wrapper execRemove(List<String> ids);
-
+	StringJsonVO::Wrapper execRemove(const String& ids);
 };
 
 #undef API_TAG

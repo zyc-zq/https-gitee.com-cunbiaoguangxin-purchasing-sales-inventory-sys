@@ -21,8 +21,8 @@
 #ifndef _FUNDS_VO_
 #define _FUNDS_VO_
 
-#include "../../GlobalInclude.h"
-#include "../../dto/FundsDTO/FundsDTO.h"
+#include "GlobalInclude.h"
+#include "dto/FundsDTO/FundsDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 /**
