@@ -382,12 +382,12 @@ inventory_balance_report:
     xlsx:
       summary: "导出库存余额报表为Excel文件"
 product_inventory_transactions_report:
-  summary: 获取采购付款表（条件加分页）
+  get:
+    summary: 获取采购付款表（条件加分页）
   export:
-    summary: 导出采购付款表
+    summary: 导出采购付款表为.xlsx文件
   tags:
-    t1: 采购付款表查询接口
-    t2: 采购付款表导出接口
+    t1: 采购付款表
   field:
     id: 编号
     bill_type: 单据类型
@@ -406,12 +406,12 @@ product_inventory_transactions_report:
     end_date: 结束日期
 
 purchase_payments_report:
-  summary: 获取商品收发明细表（条件加分页）
+  get:
+    summary: 获取商品收发明细表（条件加分页）
   export:
-    summary: 导出商品收发明细表
+    summary: 导出商品收发明细表为.xlsx文件
   tags:
-    t1: 商品收发明细表查询接口
-    t2: 商品收发明细表导出接口
+    t1: 商品收发明细表
   field:
     id: 编号
     goods: 商品名称
@@ -499,3 +499,10 @@ procurementSummary:
   export:
     summary: 采购汇总表导出数据 
     
+    stock_receipt: 入库
+    stock_issue: 出库
+    summary: 汇总
+    balance:
+      cost: 成本
+      quantity: 数量
+      tatal_cost: 总成本

@@ -12,7 +12,6 @@
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 #define API_TAG ZH_WORDS_GETTER("purchase_payments_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("purchase_payments_report.tags.t2")
 
 /*
 商品收发明细表控制器
@@ -50,7 +49,7 @@ public:
 		exportPurchasePaymentsReportXlsx, 
 		PurchasePaymentsReportQuery, 
 		Void, 
-		API_TAG2
+		API_TAG
 	);
 	// 导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(

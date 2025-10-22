@@ -8,6 +8,33 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /*
+收发数据DTO
+*/
+class Receipt_Dispatch : public oatpp::DTO
+{
+	// 初始化
+	DTO_INIT(Receipt_Dispatch, DTO);
+
+	// 成本
+	DTO_FIELD(Float64, cost);
+	DTO_FIELD_INFO(cost) {
+		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.balance.cost");
+	}
+
+	// 数量
+	DTO_FIELD(Int64, quantity);
+	DTO_FIELD_INFO(quantity) {
+		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.balance.quantity");
+	}
+
+	// 总成本
+	DTO_FIELD(Float64, tatal_cost);
+	DTO_FIELD_INFO(tatal_cost) {
+		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.balance.tatal_cost");
+	}
+};
+
+/*
 商品收发明细表数据传输对象
 */
 class PurchasePaymentsReportDTO : public oatpp::DTO
@@ -64,33 +91,18 @@ class PurchasePaymentsReportDTO : public oatpp::DTO
 	DTO_FIELD_INFO(unit) {
 		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.unit");
 	}
-	//成本
-	DTO_FIELD(Float64, cost);
-	DTO_FIELD_INFO(cost) {
-		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.cost");
-	}
-	//数量
-	DTO_FIELD(Int64, quantity);
-	DTO_FIELD_INFO(quantity) {
-		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.quantity");
-	}
-	//总成本
-	DTO_FIELD(Float64, tatal_cost);
-	DTO_FIELD_INFO(tatal_cost) {
-		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.tatal_cost");
-	}
 	//入库
-	DTO_FIELD(String, stock_receipt);
+	DTO_FIELD(Object<Receipt_Dispatch>, stock_receipt);
 	DTO_FIELD_INFO(stock_receipt) {
 		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.stock_receipt");
 	}
 	//出库
-	DTO_FIELD(String, stock_issue);
+	DTO_FIELD(Object<Receipt_Dispatch>, stock_issue);
 	DTO_FIELD_INFO(stock_issue) {
 		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.stock_issue");
 	}
 	//汇总
-	DTO_FIELD(String, summary);
+	DTO_FIELD(Object<Receipt_Dispatch>, summary);
 	DTO_FIELD_INFO(summary) {
 		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.summary");
 	}
