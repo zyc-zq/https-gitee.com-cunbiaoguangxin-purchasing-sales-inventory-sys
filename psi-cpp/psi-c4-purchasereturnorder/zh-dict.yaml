@@ -1,64 +1,70 @@
-#file:
-# DeEx: µ¼³öÏêÏ¸±¨±í
-# SimEx: µ¼³ö¼òÒ×±¨±í
-# InData: µ¼ÈëÊı¾İ
-# tag: ÎÄ¼şÊ¾Àı½Ó¿Ú
+file:
+ DeEx: å¯¼å‡ºè¯¦ç»†æŠ¥è¡¨
+ SimEx: å¯¼å‡ºç®€æ˜“æŠ¥è¡¨
+# InData: å¯¼å…¥æ•°æ®
+ tag: æ–‡ä»¶ç¤ºä¾‹æ¥å£
 # upload: 
-#  summary: µ¥ÎÄ¼şÉÏ´«
+#  summary: å•æ–‡ä»¶ä¸Šä¼ 
 # upload-more:
-#  summary: ¶àÎÄ¼şÉÏ´«
+#  summary: å¤šæ–‡ä»¶ä¸Šä¼ 
 # upload-stream:
-#  summary: Á÷ÉÏ´«ÎÄ¼ş
+#  summary: æµä¸Šä¼ æ–‡ä»¶
 # editor-upload-image:
-#  summary: editorÉÏ´«Í¼Æ¬Ê¾Àı½Ó¿Ú
+#  summary: editorä¸Šä¼ å›¾ç‰‡ç¤ºä¾‹æ¥å£
 # info:
-#  summary: »ñÈ¡ÎÄ¼şĞÅÏ¢
+#  summary: è·å–æ–‡ä»¶ä¿¡æ¯
 # download:
-#  summary: ÏÂÔØÎÄ¼ş
+#  summary: ä¸‹è½½æ–‡ä»¶
 # html:
-#  summary: HTML¾²Ì¬Ò³Ãæ·ÃÎÊ
+#  summary: HTMLé™æ€é¡µé¢è®¿é—®
 # field:
-#  id: ÎÄ¼ş±àºÅ
-#  file: ÉÏ´«µÄÎÄ¼ş
-#  filename: ÎÄ¼şÃû
-#  ft: ÎÄ¼şÀàĞÍ±àÂë
-#  ftn: ÎÄ¼şÀàĞÍÃû³Æ
-#  st: ÎÄ¼ş±£´æÀàĞÍ±àÂë
-#  stn: ÎÄ¼ş±£´æÀàĞÍÃû³Æ
-#  remark: ÎÄ¼şÃèÊö
-#  path: ÎÄ¼ş±£´æÂ·¾¶
-#  status: ÎÄ¼ş×´Ì¬±àÂë
-#  suffix: ÎÄ¼şºó×º
-#  img-url: Í¼Æ¬src
-#  img-alt: Í¼Æ¬ÎÄ×ÖÃèÊö
-#  img-href: Í¼Æ¬Á´½ÓµØÖ·
+#  id: æ–‡ä»¶ç¼–å·
+#  file: ä¸Šä¼ çš„æ–‡ä»¶
+#  filename: æ–‡ä»¶å
+#  ft: æ–‡ä»¶ç±»å‹ç¼–ç 
+#  ftn: æ–‡ä»¶ç±»å‹åç§°
+#  st: æ–‡ä»¶ä¿å­˜ç±»å‹ç¼–ç 
+#  stn: æ–‡ä»¶ä¿å­˜ç±»å‹åç§°
+#  remark: æ–‡ä»¶æè¿°
+#  path: æ–‡ä»¶ä¿å­˜è·¯å¾„
+#  status: æ–‡ä»¶çŠ¶æ€ç¼–ç 
+#  suffix: æ–‡ä»¶åç¼€
+#  img-url: å›¾ç‰‡src
+#  img-alt: å›¾ç‰‡æ–‡å­—æè¿°
+#  img-href: å›¾ç‰‡é“¾æ¥åœ°å€
 bre:
  field: 
-  frame: ËùÊô×éÖ¯
-  supplier: ¹©Ó¦ÉÌ
-  time: µ¥¾İÊ±¼ä
-  number: µ¥¾İ±àºÅ
-  total: µ¥¾İ½ğ¶î
-  actual: Êµ¼Ê½ğ¶î
-  arrival: µ½»õÈÕÆÚ
-  examine: ÉóºË×´Ì¬
-  state: Èë¿â×´Ì¬
-  people: ¹ØÁªÈËÔ±
-  user: ÖÆµ¥ÈË
-  data: ±¸×¢ĞÅÏ¢
+  frame: æ‰€å±ç»„ç»‡
+  supplier: ä¾›åº”å•†
+  time: å•æ®æ—¶é—´
+  number: å•æ®ç¼–å·
+  total: å•æ®é‡‘é¢
+  actual: å®é™…é‡‘é¢
+  money: å•æ®æ”¶æ¬¾
+  cost: å•æ®è´¹ç”¨
+  people: å…³è”äººå‘˜
+  examine: å®¡æ ¸çŠ¶æ€
+
+  nucleus: æ ¸é”€çŠ¶æ€
+  cse: è´¹ç”¨çŠ¶æ€
+  invoice: å‘ç¥¨çŠ¶æ€
+  check: æ ¸å¯¹çŠ¶æ€
+  user: åˆ¶å•äºº
+  data: å¤‡æ³¨ä¿¡æ¯
+
+
 bre_info:
-  good: ÉÌÆ·Ãû³Æ	
-  attr: ¸¨ÖúÊôĞÔ	
-  unit: µ¥Î»	
-  warehouse: ²Ö¿â	
-  price: µ¥¼Û	
-  nums: ÊıÁ¿	
-  handle: Èë¿âÊıÁ¿	
-  discount: ÕÛ¿ÛÂÊ	
-  dsc: ÕÛ¿Û¶î	
-  total: ½ğ¶î	
-  tax: Ë°ÂÊ	
-  tat: Ë°¶î	
-  tpt: ¼ÛË°ºÏ¼Æ	
-  data: ±¸×¢ĞÅÏ¢
-  spec: ¹æ¸ñĞÍºÅ
+ goods: å•†å“åç§°	
+ spec: è§„æ ¼å‹å·
+ attr: è¾…åŠ©å±æ€§	
+ unit: å•ä½	
+ warehouse: ä»“åº“	
+ price: å•ä»·	
+ nums: æ•°é‡	
+ discount: æŠ˜æ‰£ç‡
+ dsc: æŠ˜æ‰£é¢	
+ total: é‡‘é¢	
+ tax: ç¨ç‡	 
+ tat: ç¨é¢	
+ tpt: ä»·ç¨åˆè®¡	 
+ data: å¤‡æ³¨ä¿¡æ¯

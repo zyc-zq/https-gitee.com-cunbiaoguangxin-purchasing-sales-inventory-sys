@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "ExportSimpleReportController .h"
 #include "oatpp/web/protocol/http/outgoing/Response.hpp"
