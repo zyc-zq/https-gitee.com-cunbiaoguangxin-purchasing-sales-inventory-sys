@@ -5,9 +5,11 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnInfoDTO;
 import com.zeroone.star.project.dto.j4.sale.SalesReturnOrderDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleReturnIdsDTO;
 import com.zeroone.star.project.j4.SaleReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.query.j4.sale.SaleReutrnQuery;
+import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.JsonVO;
@@ -20,11 +22,15 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.SneakyThrows;
 import org.springframework.http.ResponseEntity;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.*;
@@ -97,6 +103,18 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @SneakyThrows
     @ApiOperation("导出销售详细退货单")
     public JsonVO<String> exportDetailFund() {
+        return null;
+    }
+    @PostMapping("/return/check")
+    @ApiOperation(value = "核对退货单(支持批量)")
+    public JsonVO salereturncheck(@RequestBody @ApiParam(value = "退货单ID对象",required = true) SaleReturnIdsDTO saleReturnIdsDTO) {
+        System.out.println(saleReturnIdsDTO.getIds());
+        return null;
+    }
+    @PostMapping("/return/examine")
+    @ApiOperation(value = "审核退货单(支持批量)")
+    public JsonVO examine(@RequestBody @ApiParam(value = "退货单ID对象",required = true)SaleReturnIdsDTO saleReturnIdsDTO) {
+        System.out.println(saleReturnIdsDTO.getIds());
         return null;
     }
 }

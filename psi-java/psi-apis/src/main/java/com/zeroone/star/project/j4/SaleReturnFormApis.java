@@ -25,6 +25,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.zeroone.star.project.dto.j4.sale.SaleReturnIdsDTO;
+import com.zeroone.star.project.vo.JsonVO;
+
 /**
  * <p>
  * 描述：销售管理-销售退货单接口
@@ -69,4 +72,12 @@ public interface SaleReturnFormApis {
     public ResponseEntity<String> importFund(@ApiParam("导入退货单文件") MultipartFile file) ;
 
     public JsonVO<String> exportDetailFund();
+    /**
+     * 核对/反核对销售退货单
+     */
+    JsonVO salereturncheck(SaleReturnIdsDTO saleReturnIdsDTO);
+    /**
+     * 审核/反审核销售退货单
+     */
+    JsonVO examine(SaleReturnIdsDTO saleReturnIdsDTO);
 }
