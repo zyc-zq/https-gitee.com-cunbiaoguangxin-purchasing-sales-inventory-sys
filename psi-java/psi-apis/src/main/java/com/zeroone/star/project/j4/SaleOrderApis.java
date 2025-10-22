@@ -4,12 +4,22 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.GenerateOrderDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleDetailDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleListDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderExportDetailDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderExportSimpleDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderImportDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.query.j4.sale.SaleQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 import java.util.List;
 
@@ -65,4 +75,19 @@ public interface SaleOrderApis {
 
 
 
+
+    /**
+     * 上传销售订单CSV文件并导入数据
+     */
+    JsonVO<SaleOrderImportDTO> saleOrderImport(MultipartFile file);
+
+    /**
+     * 导出简单报表（通过单据编号筛选）
+     */
+    ResponseEntity<byte[]> saleOrderExportSimple(List<String> billno);
+
+    /**
+     * 导出详细报表（通过单据编号筛选）
+     */
+    ResponseEntity<byte[]>  saleOrderExportDetail(List<String> billno);
 }

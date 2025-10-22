@@ -69,7 +69,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>com.zeroone.star.sale.SampleApplication</mainClass>
+                    <mainClass>com.zeroone.star.sale.SaleApplication</mainClass>
                 </configuration>
             </plugin>
             <plugin>

@@ -2,6 +2,9 @@ package com.zeroone.star.sale.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.GenerateOrderDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderExportDetailDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderExportSimpleDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderImportDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
 import com.zeroone.star.project.j4.SaleOrderApis;
@@ -10,7 +13,13 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.websocket.server.PathParam;
+import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -125,6 +134,49 @@ public class SaleOrderController implements SaleOrderApis {
 
         return JsonVO.success(true);
     }
+
+    /**
+     * 上传销售订单CSV文件并导入数据
+     */
+    @PostMapping("/saleOrderImport")
+    @ApiOperation(value="上传销售订单CSV文件并导入数据")
+    @Override
+    public JsonVO<SaleOrderImportDTO> saleOrderImport(
+            @ApiParam(value = "销售订单CSV文件", required = true)
+            @RequestPart("file") MultipartFile file) {
+        return null;
+    }
+
+
+
+    /**
+     * 导出简单报表（通过单据编号筛选）
+     */
+    @GetMapping("/saleOrderExportSimple")
+    @ApiOperation(value = "导出简单报表", notes = "根据单据编号导出对应的简单报表")
+    @Override
+    public ResponseEntity<byte[]> saleOrderExportSimple(
+            @ApiParam(value = "单据编号（必填）", required = true)
+            @RequestParam("billNo") List<String> billNo) {
+        // 实现逻辑：根据 billNo 查询数据，生成简单报表（CSV等）
+        return null;
+    }
+
+    /**
+     * 导出详细报表（通过单据编号筛选）
+     */
+    @GetMapping("/saleOrderExportDetail")  // 补充路径前缀 /，保持规范
+    @ApiOperation(value = "导出详细报表", notes = "根据单据编号导出对应的详细报表")
+    @Override
+    public ResponseEntity<byte[]> saleOrderExportDetail(
+            @ApiParam(value = "单据编号（必填）", required = true)
+            @RequestParam("billNo") List<String> billNo) {
+        // 实现逻辑：根据 billNo 查询数据，生成详细报表（CSV或ZIP）
+        return null;
+    }
+
+
+
 }
 
 
