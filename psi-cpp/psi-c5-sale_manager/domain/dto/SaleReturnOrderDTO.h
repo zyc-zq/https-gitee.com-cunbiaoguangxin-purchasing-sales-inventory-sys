@@ -1,12 +1,11 @@
 #pragma once
-#pragma once
 
 //销售退货单
 
-#ifndef _SREDTO_H_
-#define _SREDTO_H_
+#ifndef _SALERETURNORDERDTO_H_
+#define _SALERETURNORDERDTO_H_
 
-#include "../../GlobalInclude.h"
+#include "../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
@@ -150,26 +149,6 @@ class SreAddDTO : public SreListDTO {
 	API_DTO_FIELD_REQUIRE(List<Object<SingleInfoDTO> >, infos, ZH_WORDS_GETTER("sre.field.infos"), true);
 };
 
-// 删除销售退货单（支持批量）
-class SreDeleteDTO {};
-
-// 修改销售退货单
-class SreUpdateDTO {};
-
-// 核对/反核对（支持批量）
-class SreCheckDTO {};
-
-// 审核/反审核（支持批量）
-class SreAuditDTO {};
-
-// 导入数据
-class SreImportDTO {};
-
-// 导出简单报表
-class SreExportSimpleDTO {};
-
-// 导出详细报表
-class SreExportDetailDTO {};
 
 #include OATPP_CODEGEN_END(DTO)
 

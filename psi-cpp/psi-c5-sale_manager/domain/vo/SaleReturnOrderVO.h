@@ -1,11 +1,11 @@
 #pragma once
 
 //销售退货单
-#ifndef _SREVO_H_
-#define _SREVO_H_
+#ifndef _SALERETURNORDERVO_H_
+#define _SALERETURNORDERVO_H_
 
-#include "../../GlobalInclude.h"
-#include "../../dto/SreQueryAddDTO/SreQueryAddDTO.h"
+#include "../GlobalInclude.h"
+#include "../dto/SaleReturnOrderDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 

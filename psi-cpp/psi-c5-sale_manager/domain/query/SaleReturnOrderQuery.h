@@ -1,10 +1,10 @@
 #pragma once
 
 //销售退货单
-#ifndef _SREQUERY_H_
-#define _SREQUERY_H_
+#ifndef _SALERETURNORDERQUERY_H_
+#define _SALERETURNORDERQUERY_H_
 
-#include "../../GlobalInclude.h"
+#include "../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
@@ -53,4 +53,4 @@ class SreDetailQuery : public oatpp::DTO {
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif // !_SREQUERY_H_
+#endif

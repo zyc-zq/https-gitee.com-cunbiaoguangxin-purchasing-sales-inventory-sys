@@ -1,122 +1,122 @@
 #pragma once
 
-//é”€å”®é€€è´§å•
+//ÏúÊÛÍË»õµ¥
 #ifndef _SRECONTROLLER_H_
 #define _SRECONTROLLER_H_
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/query/SreQueryAddQuery/SreQueryAddQuery.h"
-#include "domain/vo/SreQueryAddVO/SreQueryAddVO.h"
-#include "domain/dto/SreQueryAddDTO/SreQueryAddDTO.h"
+#include "domain/query/SaleReturnOrderQuery.h"
+#include "domain/vo/SaleReturnOrderVO.h"
+#include "domain/dto/SaleReturnOrderDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("cus.tag")
-//éœ€æ±‚ï¼šéœ€è¦å®šä¹‰ä¸¤ä¸ªGETï¼Œä¸€ä¸ªPOSTã€‚
-class SreQueryAddController : public oatpp::web::server::api::ApiController {
-	API_ACCESS_DECLARE(SreQueryAddController);
-	//1.å®šä¹‰æ¥å£æè¿°
-	// 1.1è·å–é€€è´§å•åˆ—è¡¨
+#define API_TAG ZH_WORDS_GETTER("saleReturnOrder.tag")
+//ĞèÇó£ºĞèÒª¶¨ÒåÁ½¸öGET£¬Ò»¸öPOST¡£
+class SaleReturnOrderController : public oatpp::web::server::api::ApiController {
+	API_ACCESS_DECLARE(SaleReturnOrderController);
+	//1.¶¨Òå½Ó¿ÚÃèÊö
+	// 1.1»ñÈ¡ÍË»õµ¥ÁĞ±í
 	ENDPOINT_INFO(querySreList) {
-		//å®šä¹‰æ¥å£æ ‡é¢˜
+		//¶¨Òå½Ó¿Ú±êÌâ
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.get.list"));
-		//å®šä¹‰é»˜è®¤æˆæƒå‚æ•°
+		//¶¨ÒåÄ¬ÈÏÊÚÈ¨²ÎÊı
 		API_DEF_ADD_AUTH();
-		//å®šä¹‰å“åº”æ ¼å¼
+		//¶¨ÒåÏìÓ¦¸ñÊ½
 		API_DEF_ADD_RSP_JSON_WRAPPER(SreListJsonVO);
-		//å®šä¹‰æ ‡ç­¾
+		//¶¨Òå±êÇ©
 		API_DEF_ADD_TAG(API_TAG);
-		//å®šä¹‰åˆ†é¡µæŸ¥è¯¢å‚æ•°æè¿°
+		//¶¨Òå·ÖÒ³²éÑ¯²ÎÊıÃèÊö
 		API_DEF_ADD_PAGE_PARAMS();
-		//å®šä¹‰å…¶ä»–æŸ¥è¯¢å‚æ•°æè¿°
-		//å•†å“åç§°
+		//¶¨ÒåÆäËû²éÑ¯²ÎÊıÃèÊö
+		//ÉÌÆ·Ãû³Æ
 		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("goods.field.name"), "knife", false);
-		//å•æ®ç¼–å·
+		//µ¥¾İ±àºÅ
 		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("sre.field.number"), "", false);
-		//å®¢æˆ·
+		//¿Í»§
 		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sre.field.customer"), "", false);
-		//å…³è”äººå‘˜
+		//¹ØÁªÈËÔ±
 		API_DEF_ADD_QUERY_PARAMS(String, "people", ZH_WORDS_GETTER("sre.field.people"), "", false);
-		//æœç´¢å¼€å§‹æ—¶é—´
+		//ËÑË÷¿ªÊ¼Ê±¼ä
 		API_DEF_ADD_QUERY_PARAMS(String, "begintime", ZH_WORDS_GETTER("sre.field.begintime"), "2020-01-01", false);
-		//æœç´¢ç»“æŸæ—¶é—´
+		//ËÑË÷½áÊøÊ±¼ä
 		API_DEF_ADD_QUERY_PARAMS(String, "endtime", ZH_WORDS_GETTER("sre.field.endtime"), "2030-01-01", false);
-		//åˆ¶å•äºº
+		//ÖÆµ¥ÈË
 		API_DEF_ADD_QUERY_PARAMS(String, "user", ZH_WORDS_GETTER("sre.field.user"), "", false);
-		//å®¡æ ¸çŠ¶æ€[0:æœªå®¡æ ¸|1:å·²å®¡æ ¸]
+		//ÉóºË×´Ì¬[0:Î´ÉóºË|1:ÒÑÉóºË]
 		API_DEF_ADD_QUERY_PARAMS(Int8, "examine", ZH_WORDS_GETTER("sre.field.examine"), , false);
-		//æ ¸é”€çŠ¶æ€[0:æœªæ ¸é”€|1:éƒ¨åˆ†æ ¸é”€|2:å·²æ ¸é”€]
+		//ºËÏú×´Ì¬[0:Î´ºËÏú|1:²¿·ÖºËÏú|2:ÒÑºËÏú]
 		API_DEF_ADD_QUERY_PARAMS(Int8, "nucleus", ZH_WORDS_GETTER("sre.field.nucleus"), , false);
-		//è´¹ç”¨çŠ¶æ€[0:æœªç»“ç®—|1:éƒ¨åˆ†è§£é‡Š|2:å·²ç»“ç®—|3:æ— éœ€ç»“ç®—]
+		//·ÑÓÃ×´Ì¬[0:Î´½áËã|1:²¿·Ö½âÊÍ|2:ÒÑ½áËã|3:ÎŞĞè½áËã]
 		API_DEF_ADD_QUERY_PARAMS(Int8, "cse", ZH_WORDS_GETTER("sre.field.cse"), , false);
-		//å‘ç¥¨çŠ¶æ€[0:æœªå¼€ç¥¨|1:éƒ¨åˆ†å¼€ç¥¨|2:å·²å¼€ç¥¨|3:æ— éœ€å¼€ç¥¨]
+		//·¢Æ±×´Ì¬[0:Î´¿ªÆ±|1:²¿·Ö¿ªÆ±|2:ÒÑ¿ªÆ±|3:ÎŞĞè¿ªÆ±]
 		API_DEF_ADD_QUERY_PARAMS(Int8, "invoice", ZH_WORDS_GETTER("sre.field.invoice"), , false);
-		//æ ¸å¯¹çŠ¶æ€[0:æœªæ ¸å¯¹|1:å·²æ ¸å¯¹]
+		//ºË¶Ô×´Ì¬[0:Î´ºË¶Ô|1:ÒÑºË¶Ô]
 		API_DEF_ADD_QUERY_PARAMS(Int8, "check", ZH_WORDS_GETTER("sre.field.check"), , false);
-		//å¤‡æ³¨ä¿¡æ¯
+		//±¸×¢ĞÅÏ¢
 		API_DEF_ADD_QUERY_PARAMS(String, "data", ZH_WORDS_GETTER("sre.field.data"), "", false);
 	}
 
-	// 1.2è·å–é€€è´§å•è¯¦æƒ…
+	// 1.2»ñÈ¡ÍË»õµ¥ÏêÇé
 	ENDPOINT_INFO(querySreDetail) {
-		// å®šä¹‰æ¥å£æ ‡é¢˜
+		// ¶¨Òå½Ó¿Ú±êÌâ
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.get.detail"));
-		// å®šä¹‰é»˜è®¤æˆæƒå‚æ•°
+		// ¶¨ÒåÄ¬ÈÏÊÚÈ¨²ÎÊı
 		API_DEF_ADD_AUTH();
-		// å®šä¹‰å“åº”å‚æ•°æ ¼å¼
+		// ¶¨ÒåÏìÓ¦²ÎÊı¸ñÊ½
 		API_DEF_ADD_RSP_JSON_WRAPPER(SreDetailJsonVO);
-		// å®šä¹‰æ ‡ç­¾
+		// ¶¨Òå±êÇ©
 		API_DEF_ADD_TAG(API_TAG);
-		// å®šä¹‰æŸ¥è¯¢å‚æ•°-é€€è´§å•id-listid
+		// ¶¨Òå²éÑ¯²ÎÊı-ÍË»õµ¥id-listid
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("sre.field.listid"), "N", true);
 	}
 
-	// 1.3æ–°å¢é€€è´§å•
+	// 1.3ĞÂÔöÍË»õµ¥
 	ENDPOINT_INFO(sreAddList) {
-		// å®šä¹‰æ¥å£æ ‡é¢˜
+		// ¶¨Òå½Ó¿Ú±êÌâ
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.post.detail"));
-		// å®šä¹‰é»˜è®¤æˆæƒå‚æ•°
+		// ¶¨ÒåÄ¬ÈÏÊÚÈ¨²ÎÊı
 		API_DEF_ADD_AUTH();
-		// å®šä¹‰å“åº”å‚æ•°æ ¼å¼
+		// ¶¨ÒåÏìÓ¦²ÎÊı¸ñÊ½
 		API_DEF_ADD_RSP_JSON_WRAPPER(SreAddJsonVO);
-		// å®šä¹‰æ ‡ç­¾
+		// ¶¨Òå±êÇ©
 		API_DEF_ADD_TAG(API_TAG);
 	}
 
-public:// 2.å®šä¹‰æŸ¥è¯¢æ¥å£
+public:// 2.¶¨Òå²éÑ¯½Ó¿Ú
 
-	// 2.1æŸ¥è¯¢é€€è´§å•åˆ—è¡¨
+	// 2.1²éÑ¯ÍË»õµ¥ÁĞ±í
 	ENDPOINT(API_M_GET, "/sre/list", querySreList, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
-		// å°†æŸ¥è¯¢å‚æ•°è§£æä¸ºSreListQuery
+		// ½«²éÑ¯²ÎÊı½âÎöÎªSreListQuery
 		API_HANDLER_QUERY_PARAM(sreListQuery, SreListQuery, queryParams);
-		// è°ƒç”¨æ‰§è¡Œå‡½æ•°
+		// µ÷ÓÃÖ´ĞĞº¯Êı
 		API_HANDLER_RESP_VO(execSreQueryList(sreListQuery));
 	}
 
-	// 2.2æŸ¥è¯¢é€€è´§å•è¯¦æƒ…
+	// 2.2²éÑ¯ÍË»õµ¥ÏêÇé
 	ENDPOINT(API_M_GET, "/sre/detail", querySreDetail, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
-		// å°†æŸ¥è¯¢å‚æ•°è§£æä¸ºSreDetailQuery
+		// ½«²éÑ¯²ÎÊı½âÎöÎªSreDetailQuery
 		API_HANDLER_QUERY_PARAM(sreDetailQuery, SreDetailQuery, queryParams);
-		// è°ƒç”¨æ‰§è¡Œå‡½æ•°
+		// µ÷ÓÃÖ´ĞĞº¯Êı
 		API_HANDLER_RESP_VO(execSreQueryDetail(sreDetailQuery));
 	}
 
-	// 2.3æ–°å¢é€€è´§å•
+	// 2.3ĞÂÔöÍË»õµ¥
 	ENDPOINT(API_M_POST, "/sre/add", sreAddList, BODY_DTO(SreAddDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
-		// è°ƒç”¨æ‰§è¡Œå‡½æ•°
+		// µ÷ÓÃÖ´ĞĞº¯Êı
 		API_HANDLER_RESP_VO(execSreAddList(dto));
 	}
 
-private://3.å®šä¹‰æ¥å£æ‰§è¡Œå‡½æ•°
+private://3.¶¨Òå½Ó¿ÚÖ´ĞĞº¯Êı
 
-	//3.1é€€è´§å•åˆ†é¡µæŸ¥è¯¢æ•°æ®
+	//3.1ÍË»õµ¥·ÖÒ³²éÑ¯Êı¾İ
 	SreListJsonVO::Wrapper execSreQueryList(const SreListQuery::Wrapper& query);
 
-	//3.2é€€è´§å•è¯¦æƒ…æŸ¥è¯¢æ•°æ®
+	//3.2ÍË»õµ¥ÏêÇé²éÑ¯Êı¾İ
 	SreDetailJsonVO::Wrapper execSreQueryDetail(const SreDetailQuery::Wrapper& query);
 
-	//3.3æ–°å¢é€€è´§å•
+	//3.3ĞÂÔöÍË»õµ¥
 	SreAddJsonVO::Wrapper execSreAddList(const SreAddDTO::Wrapper& dto);
 };
 
