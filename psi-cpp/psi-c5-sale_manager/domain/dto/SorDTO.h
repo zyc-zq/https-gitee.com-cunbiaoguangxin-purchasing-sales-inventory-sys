@@ -21,11 +21,6 @@ class SorCreateDTO {};
 // 修改销售订单
 class SorUpdateDTO {};
 
-// 删除销售订单（支持批量）
-class SorDeleteDTO {};
-
-// 审核/反审核（支持批量）
-class SorAuditDTO {};
 
 // 导入数据
 class SorImportDTO {};
