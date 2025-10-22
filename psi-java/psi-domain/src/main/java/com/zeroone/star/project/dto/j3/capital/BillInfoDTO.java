@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.Map;
+
 /**
  * @Author: 小王
  * @description: 核销单参数列表
@@ -32,4 +34,10 @@ public class BillInfoDTO {
 
     @ApiModelProperty(value = "核销金额")
     private Double money;
+
+    @ApiModelProperty(value = "源单详细数据")
+    private Object sourceData;
+
+    @ApiModelProperty(value = "扩展信息")
+    private Map<String, Object> extension;
 }
