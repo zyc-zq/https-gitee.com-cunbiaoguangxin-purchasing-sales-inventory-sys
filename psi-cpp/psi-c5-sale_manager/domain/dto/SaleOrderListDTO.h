@@ -68,10 +68,29 @@ class SaleOrderAddDTO : public oatpp::DTO {
 	//
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("saleOrder.field.user"), true);
 };
+
 class SaleOrderDetailDTO : public SaleOrderAddDTO {
 	DTO_INIT(SaleOrderDetailDTO, SaleOrderAddDTO);
 	//
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("saleOrder.field.id"));
+};
+
+/*
+	通过现有销售订单生成采购订单的模型
+*/
+class addSO_by_saleDTO : public oatpp::DTO
+{
+	DTO_INIT(addSO_by_saleDTO, DTO);
+};
+
+/*
+	通过现有销售订单生成采购订单的模型
+*/
+class addPO_by_saleDTO : public oatpp::DTO
+{
+	DTO_INIT(addPO_by_saleDTO, DTO);
+
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("PO.field.name"));
 };
 
 #include OATPP_CODEGEN_END(DTO)

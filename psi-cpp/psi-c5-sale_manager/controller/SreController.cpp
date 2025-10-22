@@ -1,2 +1,2 @@
-#include "stdafx.h"
-#include "SreController.h"
+//#include "stdafx.h"
+//#include "SreController.h"

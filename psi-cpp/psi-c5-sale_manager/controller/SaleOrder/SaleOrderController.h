@@ -18,7 +18,7 @@
 class SaleOrderController : public oatpp::web::server::api::ApiController {
 	API_ACCESS_DECLARE(SaleOrderController);
 public:
-	//
+	//获取销售订单列表（条件+分页）描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("saleOrder.queryall.summary"),
 		queryAllSaleOrderList,
@@ -27,7 +27,7 @@ public:
 		API_TAG
 	);
 
-	//
+	//获取销售订单列表（条件+分页）端点
 	API_HANDLER_ENDPOINT_QUERY_AUTH(
 		API_M_GET,
 		"/sor",
@@ -36,7 +36,7 @@ public:
 		executeQueryAllSaleOrder(query)
 	);
 
-	//
+	//获取指定销售订单详情描述
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("saleOrder.querydetail.summary"),
 		queryOneSaleOrder,
@@ -44,7 +44,7 @@ public:
 		API_TAG
 	);
 
-	//
+	//获取指定销售订单详情端点
 	API_HANDLER_ENDPOINT_AUTH(
 		API_M_GET,
 		"/sor/detail",
@@ -53,7 +53,24 @@ public:
 		executeQuerySaleOrderDetail(id)
 	);
 
-	//
+	//定义描述：获得生成销售单数据
+	API_DEF_ENDPOINT_INFO_AUTH("addSO_by_sale",
+		addSO_by_sale, StringJsonVO::Wrapper, API_TAG);
+
+	//定义端点：获得生成销售单数据
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/add/SO-by-sale",
+		addSO_by_sale, BODY_DTO(addSO_by_saleDTO::Wrapper, dto), executeAddSO(dto));
+
+
+	//定义描述：获得生成采购订单数据
+	API_DEF_ENDPOINT_INFO_AUTH("addPO_by_sale", addPO_by_sale,
+		StringJsonVO::Wrapper, API_TAG);
+
+	//定义端点：获得生成采购订单数据
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/add/PO-by-sale",
+		addPO_by_sale, BODY_DTO(addPO_by_saleDTO::Wrapper, dto), executeAddPO(dto));
+
+	//新增销售订单描述
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("saleOrder.addsaleorder.summary"),
 		addSaleOrder,
@@ -68,7 +85,7 @@ public:
 		);
 	);
 
-	//
+	//新增销售订单端点
 	API_HANDLER_ENDPOINT_AUTH(
 		API_M_POST,
 		"/sor",
@@ -77,8 +94,15 @@ public:
 		executeAddSaleOrder(dto)
 	);
 private:
+	//获取销售订单列表（条件+分页）执行函数
 	SaleOrderListPageJsonVO::Wrapper executeQueryAllSaleOrder(const SaleOrderListQuery::Wrapper& query);
+	//获取指定销售订单详情执行函数
 	SaleOrderDetailJsonVO::Wrapper executeQuerySaleOrderDetail(const String& id);
+	//获得生成销售单执行函数
+	StringJsonVO::Wrapper executeAddSO(const addSO_by_saleDTO::Wrapper& dto);
+	//获得生成采购订单执行函数
+	StringJsonVO::Wrapper executeAddPO(const addPO_by_saleDTO::Wrapper& dto);
+	//新增销售订单执行函数
 	StringJsonVO::Wrapper executeAddSaleOrder(const SaleOrderAddDTO::Wrapper& dto);
 };
 
