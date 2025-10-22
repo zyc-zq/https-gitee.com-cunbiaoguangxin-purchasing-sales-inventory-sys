@@ -1,5 +1,10 @@
 package com.zeroone.star.project.j8.finance;
 
+import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
+import com.zeroone.star.project.vo.JsonVO;
+
+import java.util.List;
+
 /**
  * 其它支出单接口
  * ---------------------------------
@@ -14,5 +19,28 @@ package com.zeroone.star.project.j8.finance;
  * 8. 导出简表（基础字段）
  * 9. 导出详表（含明细字段）
  */
+
 public interface OtherExpenseApis {
+    /**
+     * 新增支出单
+     * @param otherExpense 新增支出单数据
+     * @return 新增支出单结果
+     *
+     */
+    JsonVO<String> addOtherExpense(OtherExpenseDTO otherExpense);
+
+    /**
+     * 修改支出单
+     * @param otherExpense 修改支出单数据
+     * @return 修改支出单结果
+     *
+     */
+    JsonVO<String> updateOtherExpense(OtherExpenseDTO otherExpense);
+
+    /**
+     * 审核/反审核支出单（支持批量）
+     * @param ids 支出单id
+     * @return 审核/反审核支出单结果
+     */
+    JsonVO<String> examineOtherExpense(List<String> ids);
 }

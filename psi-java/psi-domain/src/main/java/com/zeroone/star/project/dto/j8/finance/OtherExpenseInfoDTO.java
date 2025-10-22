@@ -1,0 +1,31 @@
+package com.zeroone.star.project.dto.j8.finance;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Data
+@ApiModel("其它支出单详情数据对象")
+public class OtherExpenseInfoDTO {
+
+    @ApiModelProperty(value = "其它支出单详情id",example = "info1")
+    private String id;
+
+    @ApiModelProperty(value = "所属ID",example = "QTZCD2510211359551")
+    private String pid;
+
+    @ApiModelProperty(value = "所属费用",example = "生活")
+    private String source;
+
+    @ApiModelProperty(value = "收支类型",example = "学习")
+    private String iet;
+
+    @ApiModelProperty(value = "结算金额",example = "100")
+    private BigDecimal money;
+
+    @ApiModelProperty(value = "备注信息",example = "无")
+    private String data;
+}
