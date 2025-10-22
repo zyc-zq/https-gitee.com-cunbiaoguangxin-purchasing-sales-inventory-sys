@@ -25,11 +25,9 @@ class SupplierQuery : public PageQuery
 	API_DTO_FIELD_DEFAULT(Int32, user, ZH_WORDS_GETTER("supplier.field.user"));
 	// 供应商备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("supplier.field.data"));
-public:
-
-private:
 
 };
 
+#include OATPP_CODEGEN_END(DTO)
 
 #endif
