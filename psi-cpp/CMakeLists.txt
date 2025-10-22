@@ -167,3 +167,5 @@ endif()
 add_subdirectory ("psi-c4-purchasereturnorder")
 # 在后面添加你的模块
 add_subdirectory ("xin-sample")
+# 在后面添加你的模块
+add_subdirectory ("arch-tests")
