@@ -1,8 +1,11 @@
 package com.zeroone.star.project.j8.report;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.WssDTO;
+import com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO;
+import com.zeroone.star.project.query.j8.report.StockSummaryReportQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.ApiModelProperty;
+import org.springframework.http.ResponseEntity;
 
 /**
  * 商品收发汇总报表接口
@@ -12,8 +15,17 @@ import com.zeroone.star.project.vo.JsonVO;
 public interface StockSummaryReportApis {
     /**
      * 查询商品收发汇总表
-     * @param wssQuery
+     * @param stockSummaryReportQuery
      * @return
      */
-    JsonVO<PageDTO<WssDTO>> listGoodsReceiptAndDispatchSummaryApis(WssQuery wssQuery);
+    @ApiModelProperty("查询商品收发汇总表")
+    JsonVO<PageDTO<StockSummaryReportDTO>> listGoodsReceiptAndDispatchSummaryApis(StockSummaryReportQuery stockSummaryReportQuery);
+
+    /**
+     * 导出商品收发汇总表报表
+     * @param stockSummaryReportQuery
+     * @return
+     */
+    @ApiModelProperty("导出商品收发汇总表报表")
+    ResponseEntity<byte[]> exportWssExcel(StockSummaryReportQuery stockSummaryReportQuery);
 }

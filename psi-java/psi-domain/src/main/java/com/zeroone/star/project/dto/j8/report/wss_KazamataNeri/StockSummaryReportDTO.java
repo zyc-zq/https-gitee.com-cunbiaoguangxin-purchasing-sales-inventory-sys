@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 @ApiModel("商品收发汇总表详细信息")
-public class WssDTO {
+public class StockSummaryReportDTO {
     @ApiModelProperty(value = "商品名称",example = "刀具")
     private String goodsName;
 

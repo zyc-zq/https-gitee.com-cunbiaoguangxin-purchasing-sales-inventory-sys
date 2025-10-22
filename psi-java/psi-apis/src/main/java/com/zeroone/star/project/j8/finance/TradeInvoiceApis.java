@@ -1,5 +1,8 @@
 package com.zeroone.star.project.j8.finance;
 
+import io.swagger.annotations.ApiModelProperty;
+import org.springframework.http.ResponseEntity;
+
 /**
  * 购销发票接口
  * ---------------------------------
@@ -11,4 +14,10 @@ package com.zeroone.star.project.j8.finance;
  * 5. 导出报表数据（Excel/CSV）
  */
 public interface TradeInvoiceApis {
+    /**
+     * 导出商品收发汇总表报表
+     * @return
+     */
+    @ApiModelProperty("导出商品收发汇总表报表")
+    ResponseEntity<byte[]> exportInvoiceExcel();
 }
