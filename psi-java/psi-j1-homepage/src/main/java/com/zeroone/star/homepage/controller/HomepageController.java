@@ -47,7 +47,7 @@ public class HomepageController implements HomepageApis {
      * @return 响应的数据
      */
     @GetMapping("/query-data-statistics")
-    @ApiOperation(value = "获取数据统计")
+    @ApiOperation(value = "数据统计")
     @Override
     public JsonVO<DataStatisticsDTO> queryDataStatistics() {
         return null;
@@ -59,7 +59,7 @@ public class HomepageController implements HomepageApis {
      * @return 响应的数据
      */
     @GetMapping("/query-common-menus")
-    @ApiOperation(value = "获取常用功能")
+    @ApiOperation(value = "常用功能")
     @Override
     public JsonVO<List<CommonMenuDTO>> queryCommonMenus() {
         return null;
