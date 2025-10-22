@@ -15,7 +15,7 @@ class SupplierListDTO : public oatpp:DTO
 	// 供应商类别
 	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("supplier.field.category"));
 	//供应商联系用户
-	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("ware.field.contacts"));
+	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("supplier.field.contacts"));
 	//供应商联系电话
 	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("supplier.field.tel"));
 	// 供应商所属用户
