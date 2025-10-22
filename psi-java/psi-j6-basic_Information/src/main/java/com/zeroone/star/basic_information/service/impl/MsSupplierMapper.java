@@ -1,9 +1,10 @@
 package com.zeroone.star.basic_information.service.impl;
 
-import com.zeroone.star.basic_information.entity.Supplier;
-import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierAddDTO;
-import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
+import com.zeroone.star.basic_information.entity.Frame;
+import com.zeroone.star.project.dto.j6.basic_information.frame.FrameDTO;
 import org.mapstruct.Mapper;
+
+import java.util.List;
 
 /**
  * @author 趣味生煎
@@ -18,20 +19,14 @@ public interface MsSupplierMapper {
      * @param entity 实体
      * @return DTO
      */
-    SupplierDTO supplierToSupplierDto(Supplier entity);
-
-    /**
-     * 映射实体
-     * @param dto SupplierAddDTO
-     * @return 实体
-     */
-    Supplier addDtoToSupplier(SupplierAddDTO dto);
+    FrameDTO frameToFrameDto(Frame entity);
+    List<FrameDTO> framesToFrameDtos(List<Frame> entity);
 
     /**
      * 映射实体
      * @param dto SupplierDTO
      * @return 实体
      */
-    Supplier supplierDtoToSupplier(SupplierDTO dto);
+    Frame frameDtoToFrame(FrameDTO dto);
 
 }
