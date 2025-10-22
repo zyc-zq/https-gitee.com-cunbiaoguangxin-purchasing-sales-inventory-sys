@@ -9,10 +9,10 @@
 
 
 /**
- * 示例分页显示JsonVO，用于响应给客户端的Json对象
+ * 示例显示JsonVO，用于响应给客户端的Json对象
  */
-class ExReportDePageJsonVO : public JsonVO<ExReportDePageDTO::Wrapper> {
-	DTO_INIT(ExReportDePageJsonVO, JsonVO<ExReportDePageDTO::Wrapper>);
+class ExReportDePageJsonVO : public JsonVO<ExReportDeDTO::Wrapper> {
+	DTO_INIT(ExReportDePageJsonVO, JsonVO<ExReportDeDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

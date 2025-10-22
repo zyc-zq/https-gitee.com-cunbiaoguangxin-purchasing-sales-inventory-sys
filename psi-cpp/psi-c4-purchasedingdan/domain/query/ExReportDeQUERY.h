@@ -11,9 +11,9 @@
 /**
  * 示例分页查询对象
  */
-class ExReportDeQuery : public PageQuery
+class ExReportDeQuery :public oatpp::DTO
 {
-	DTO_INIT(ExReportDeQuery, PageQuery);
+	DTO_INIT(ExReportDeQuery, DTO);
     // 商品名称
     DTO_FIELD(String, goodsName);
     DTO_FIELD_INFO(goodsName) {

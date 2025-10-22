@@ -135,14 +135,6 @@ class ExReportDeDTO : public ExReportDeAddDTO
 	}
 };
 
-/**
- * 示例分页传输对象
- */
-class ExReportDePageDTO : public PageDTO<ExReportDeDTO::Wrapper>
-{
-	DTO_INIT(ExReportDePageDTO, PageDTO<ExReportDeDTO::Wrapper>);
-};
-
 #include OATPP_CODEGEN_END(DTO)
 
 #endif // !_FILEDTO_H_
