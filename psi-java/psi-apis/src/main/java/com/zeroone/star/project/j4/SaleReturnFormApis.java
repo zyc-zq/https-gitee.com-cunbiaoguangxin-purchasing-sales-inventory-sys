@@ -1,5 +1,13 @@
 package com.zeroone.star.project.j4;
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleReturnInfoDTO;
+import com.zeroone.star.project.query.j4.sale.SaleReutrnQuery;
+import com.zeroone.star.project.vo.JsonVO;
+
+import java.util.List;
+
 /**
  * <p>
  * 描述：销售管理-销售退货单接口
@@ -10,4 +18,17 @@ package com.zeroone.star.project.j4;
  * @version 1.0.0
  */
 public interface SaleReturnFormApis {
+    /**
+     * 查询退货订单
+     * @param saleReutrnQuery
+     * @return
+     */
+    JsonVO<PageDTO<SaleReturnDTO>> querySaleReturnList(SaleReutrnQuery saleReutrnQuery);
+
+    /**
+     * 查询退货订单详情
+     * @param id
+     * @return
+     */
+    JsonVO<List<SaleReturnInfoDTO>> querySaleReturnInfoList(Long id);
 }
