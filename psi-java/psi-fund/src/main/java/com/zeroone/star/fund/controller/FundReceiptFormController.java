@@ -25,14 +25,14 @@ import java.util.List;
 @RequestMapping("/fund/receipt")
 @Api(tags = "收款单")
 public class FundReceiptFormController implements FundReceiptFormApis {
-    @PutMapping("/receipts")
+    @PostMapping()
     @ApiOperation(value = "新增收款单")
     @Override
     public JsonVO<String> addReceipt(@RequestBody ReceiptAddDTO receiptAddDTO) {
         return null;
     }
 
-    @PutMapping("/receipts/{id}")
+    @PutMapping("/{id}")
     @ApiOperation(value = "修改收款单")
     @Override
     public JsonVO<String> updateReceipt(@PathVariable("id") Integer id, @RequestBody ReceiptUpdateDTO receiptUpdateDTO) {
@@ -43,17 +43,17 @@ public class FundReceiptFormController implements FundReceiptFormApis {
     }
 
 
-    @PatchMapping("/receipts/audit")
+    @PatchMapping("/audit")
     @ApiOperation(value = "审核收款单")
     @Override
-    public JsonVO<List<String>> auditReceipt(ReceiptAuditDTO receiptAuditDTO) {
+    public JsonVO<List<String>> auditReceipt(@RequestBody ReceiptAuditDTO receiptAuditDTO) {
         return null;
     }
 
-    @DeleteMapping("/receipts")
+    @DeleteMapping()
     @ApiOperation(value = "删除收款单")
     @Override
-    public JsonVO<List<String>> deleteReceipt(ReceiptDeleteDTO receiptDeleteDTO) {
+    public JsonVO<List<String>> deleteReceipt(@RequestBody ReceiptDeleteDTO receiptDeleteDTO) {
         return null;
     }
 }
