@@ -1,19 +1,19 @@
 #pragma once
-#ifndef _SUPPLIERDTO_H_
-#define _SUPPLIERDTO_H_
+#ifndef _SUPPLIERVO_H_
+#define _SUPPLIERVO_H_
 
 #include "../../GlobalInclude.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 //显示供应商列表
-class SupplierListJsonVO : public oatpp:DTO
+class SupplierListJsonVO : public JsonVO< SupplierListDTO::Wrapper>
 {
-	DTO_INIT(SupplierListDTO, DTO);
+	DTO_INIT(SupplierListJsonVO, JsonVO< SupplierListDTO::Wrapper>);
 };
 
 //分页显示供应商列表
-class SupplierListPageJsonVO : public JsonVO<SupplierListPageJsonVO::Wrapper>
+class SupplierListPageJsonVO : public JsonVO<SupplierListPageDTO::Wrapper>
 {
-	DTO_INIT(SupplierListPageJsonVO, JsonVO<SupplierListPageJsonVO::Wrapper>);
+	DTO_INIT(SupplierListPageJsonVO, JsonVO<SupplierListPageDTO::Wrapper>);
 };
 
 //供应商详情显示

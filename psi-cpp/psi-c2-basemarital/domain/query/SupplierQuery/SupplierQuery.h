@@ -12,7 +12,7 @@ class SupplierQuery : public PageQuery
 {
 	DTO_INIT(SupplierQuery, PageQuery);
 	// 供应商名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("supplier.field,name"));
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("supplier.field.name"));
 	// 供应商编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("supplier.field.number"));
 	// 供应商类别
