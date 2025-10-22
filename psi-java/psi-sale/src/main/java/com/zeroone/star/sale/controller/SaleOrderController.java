@@ -5,7 +5,7 @@ import com.zeroone.star.project.dto.j4.sale.SaleOrderExportDetailDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderExportSimpleDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderImportDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
-import com.zeroone.star.project.j4.SaleApis;
+import com.zeroone.star.project.j4.SaleOrderApis;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * <p>
- * 描述：销售管理控制器类
+ * 描述：销售管理-销售订单控制器类
  * </p>
  * <p>版权：&copy;01星球</p>
  * <p>地址：01星球总部</p>
@@ -29,10 +29,10 @@ import java.util.List;
  * @version 1.0.0
  */
 @RestController
-@RequestMapping("/sale")
-@Api(tags = "销售管理")
+@RequestMapping("/sale/order")
+@Api(tags = "销售订单")
 @Validated
-public class SaleController implements SaleApis {
+public class SaleOrderController implements SaleOrderApis {
 
     /**
      * 获取销售订单列表（条件+分页）
@@ -58,8 +58,6 @@ public class SaleController implements SaleApis {
 
     /**
      * 上传销售订单CSV文件并导入数据
-     * @param file 销售订单CSV文件
-     * @return 导入结果DTO
      */
     @PostMapping("/saleOrderImport")
     @ApiOperation(value="上传销售订单CSV文件并导入数据")

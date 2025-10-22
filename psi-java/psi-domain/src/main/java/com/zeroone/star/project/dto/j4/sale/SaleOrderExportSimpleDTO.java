@@ -12,7 +12,9 @@ import java.time.LocalDateTime;
  * 用于报表导出时的简洁订单信息封装
  */
 @Data
-@ApiModel(value = "销售订单简洁导出DTO", description = "销售订单报表导出的简洁信息")
+@NoArgsConstructor
+@AllArgsConstructor
+@ApiModel("销售订单简洁导出DTO,销售订单报表导出的简洁信息")
 public class SaleOrderExportSimpleDTO {
 
     @ApiModelProperty(value = "所属组织", example = "北京分公司")

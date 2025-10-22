@@ -13,7 +13,9 @@ import java.util.List;
  * 用于完整封装销售订单表头信息及关联的商品明细
  */
 @Data
-@ApiModel(value = "销售订单导出详情DTO", description = "包含订单表头信息和商品明细的完整销售订单数据")
+@NoArgsConstructor
+@AllArgsConstructor
+@ApiModel("销售订单导出详情DTO,包含订单表头信息和商品明细的完整销售订单数据")
 public class SaleOrderExportDetailDTO {
 
     // ------------------------------ 订单表头信息 ------------------------------

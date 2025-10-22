@@ -8,7 +8,6 @@
         <version>1.0.0-SNAPSHOT</version>
         <relativePath/>
     </parent>
-
     <artifactId>psi-java</artifactId>
     <version>${revision}</version>
     <packaging>pom</packaging>
@@ -36,9 +35,10 @@
         <module>psi-apis</module>
         <module>psi-oauth2</module>
         <module>psi-gateway</module>
-<!--        <module>psi-login</module>-->
+        <module>psi-login</module>
         <module>psi-doc</module>
         <module>psi-sale</module>
+        <module>psi-fund</module>
     </modules>
     <properties>
         <!-- 项目版本号 -->

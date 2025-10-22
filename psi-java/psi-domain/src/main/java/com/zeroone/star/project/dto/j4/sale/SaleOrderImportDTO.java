@@ -20,7 +20,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel(description = "销售订单CSV导入数据对象，包含单据资料和关联的商品资料列表")
+@ApiModel("销售订单CSV导入数据对象，包含单据资料和关联的商品资料列表")
 public class SaleOrderImportDTO {
 
     // ===================== 单据资料（订单主信息，同一订单仅需填写一次） =====================

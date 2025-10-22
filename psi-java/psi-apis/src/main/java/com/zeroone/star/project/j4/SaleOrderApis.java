@@ -17,14 +17,14 @@ import java.util.List;
 
 /**
  * <p>
- * 描述：销售管理接口
+ * 描述：销售管理-销售订单接口
  * </p>
  * <p>版权：&copy;01星球</p>
  * <p>地址：01星球总部</p>
  * @author 阿伟学长
  * @version 1.0.0
  */
-public interface SaleApis {
+public interface SaleOrderApis {
 
     /**
      * 获取销售订单列表（条件+分页）
@@ -36,9 +36,19 @@ public interface SaleApis {
      */
     JsonVO<SaleOrderListDTO> saleOrderDetail(String id);
 
+
+    /**
+     * 上传销售订单CSV文件并导入数据
+     */
     JsonVO<SaleOrderImportDTO> saleOrderImport(MultipartFile file);
 
+    /**
+     * 导出简单报表（通过单据编号筛选）
+     */
     ResponseEntity<byte[]> saleOrderExportSimple(List<String> billno);
 
+    /**
+     * 导出详细报表（通过单据编号筛选）
+     */
     ResponseEntity<byte[]>  saleOrderExportDetail(List<String> billno);
 }

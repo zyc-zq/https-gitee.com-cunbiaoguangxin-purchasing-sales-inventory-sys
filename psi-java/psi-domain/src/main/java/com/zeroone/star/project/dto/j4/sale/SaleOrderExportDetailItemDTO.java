@@ -11,7 +11,9 @@ import java.math.BigDecimal;
  * 用于封装订单中单个商品的详细信息
  */
 @Data
-@ApiModel(value = "销售订单商品明细DTO", description = "销售订单中单个商品的具体信息")
+@NoArgsConstructor
+@AllArgsConstructor
+@ApiModel("销售订单商品明细DTO,销售订单中单个商品的具体信息")
 public class SaleOrderExportDetailItemDTO {
 
     @ApiModelProperty(value = "商品名称", example = "男士纯棉圆领T恤")

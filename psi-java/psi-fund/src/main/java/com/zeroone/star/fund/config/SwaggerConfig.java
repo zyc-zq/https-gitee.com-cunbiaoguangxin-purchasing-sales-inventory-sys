@@ -20,7 +20,7 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 public class SwaggerConfig {
     @Bean
     Docket sampleApi() {
-        return SwaggerCore.defaultDocketBuilder("资产服务",
-                "com.zeroone.star.fund.controller", "fund");
+        return SwaggerCore.defaultDocketBuilder("资金管理",
+                "com.zeroone.star.fund.controller", "资金管理");
     }
 }
