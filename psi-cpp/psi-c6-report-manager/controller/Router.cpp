@@ -21,7 +21,6 @@
 #include "ApiHelper.h"
 #include"AccountController/AccountController.h"
 
-
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
 // 简化绑定控制器宏定义
