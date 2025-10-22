@@ -1,6 +1,12 @@
 package com.zeroone.star.purchase.controller;
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteGenerateDataDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderDetailDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderListDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseOrderApis;
+
+import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -14,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+
 /**
  * @Author: 小夏
  * @CreateTime: 2025-10-18
@@ -25,12 +32,13 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(tags = "采购管理-采购订单")
 public class PurchaseOrderController implements PurchaseOrderApis {
 
+
     /**
      * 新增采购订单
      * @param purchaseOrderAddDTO 采购订单数据
      * @return 新增结果
      */
-    @PostMapping()
+    @PostMapping("add")
     @ApiOperation("新增采购订单")
     public JsonVO<String> addPurchaseOrder(@RequestBody PurchaseOrderAddDTO purchaseOrderAddDTO) {
         return null;
@@ -42,7 +50,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
      * @return 修改结果
      */
     @ApiOperation("修改采购订单")
-    @PutMapping()
+    @PutMapping("update")
     public JsonVO<String> updatePurchaseOrder(@RequestBody PurchaseOrderUpdateDTO purchaseOrderUpdateDTO) {
         return null;
     }
@@ -53,7 +61,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
      * @return 删除结果
      */
     @ApiOperation("删除采购订单")
-    @DeleteMapping()
+    @DeleteMapping("delete")
     public JsonVO<String> deletePurchaseOrder(@RequestBody List<String> ids) {
         return null;
     }
@@ -61,7 +69,34 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @GetMapping("/export/detail")
     @Override
     public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@RequestBody List<String> ids) {
+        return null;
+    }
 
+    @GetMapping("list")
+    @ApiOperation("获取采购订单列表(条件+分页)")
+    @Override
+    public JsonVO<PageDTO<PurchaseOrderListDTO>> listPurchaseOrders(PurchaseOrderQuery query) {
+        return null;
+    }
+
+    @GetMapping("/detail")
+    @ApiOperation("获取指定采购订单详情")
+    @Override
+    public JsonVO<PurchaseOrderDetailDTO> getDetailPurchaseOrder(String id) {
+        return null;
+    }
+
+    @GetMapping("/generate-purchaseData")
+    @ApiOperation("获取生成采购单数据")
+    @Override
+    public JsonVO<PurchaseNoteGenerateDataDTO> generatePurchaseData(PurchaseNoteGenerateDataDTO dto) {
+        return null;
+    }
+
+    @PutMapping("/audit")
+    @ApiOperation("审核/反审核(支持批量)")
+    @Override
+    public JsonVO<String> batchApprovePurchaseOrders(@RequestBody List<Long> parm) {
         return null;
     }
 }
