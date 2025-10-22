@@ -17,11 +17,11 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods.export.summary"), exportGoods, GoodsQuery, Void, API_TAG);
 	// 3.2 定义导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/goods/export", exportGoods, QUERIES(QueryParams, queryParams),
-		API_HANDLER_QUERY_PARAM(userQuery, GoodsQuery, queryParams); return execExportSample(userQuery););
+		API_HANDLER_QUERY_PARAM(userQuery, GoodsQuery, queryParams); return execExportGoods(userQuery););
 
 
 private:
-	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execExportSample(const GoodsQuery::Wrapper& query);
+	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execExportGoods(const GoodsQuery::Wrapper& query);
 };
 
 #undef API_TAG

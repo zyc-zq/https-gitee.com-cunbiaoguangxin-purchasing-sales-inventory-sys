@@ -31,12 +31,24 @@
 class GoodsQuery : public PageQuery
 {
 	DTO_INIT(GoodsQuery, PageQuery);
-	// 客户名称
+	// 商品名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.field.name"));
-	// 客户编号
+	// 商品编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("goods.field.number"));
-	// 客户类别
+	// 规格型号
+	API_DTO_FIELD_DEFAULT(String, specification_model, ZH_WORDS_GETTER("goods.field.specification_model"));
+	//商品分类
 	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("goods.field.category"));
+	//商品品牌
+	API_DTO_FIELD_DEFAULT(String, brand, ZH_WORDS_GETTER("goods.field.brand"));
+	//商品单位
+	API_DTO_FIELD_DEFAULT(String, goods_unit, ZH_WORDS_GETTER("goods.field.goods_unit"));
+	//商品条款
+	API_DTO_FIELD_DEFAULT(String, term, ZH_WORDS_GETTER("goods.field.term"));
+	//商品类型
+	API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("goods.field.type"));
+	//商品备注
+	API_DTO_FIELD_DEFAULT(String, memo, ZH_WORDS_GETTER("goods.field.memo"));
 
 };
 
