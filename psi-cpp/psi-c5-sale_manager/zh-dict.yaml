@@ -1,3 +1,31 @@
-sample:
+saleOrder:
  field:
+  id: ID
+  frame: 组织
+  customer: 客户
+  time: 单据时间
+  number: 单据编号
+  total: 单据金额
+  actual: 实际金额
+  people: 关联人员
+  arrival: 到货日期
+  logistics: 物流信息
+  file: 单据附件
+  data: 备注信息
+  more: 扩展信息
+  examine: 审核状态[0:未审核|1:已审核]
+  state: 出库状态[0:未出库|1:部分出库|2:已出库|3:关闭]
+  user: 制单人
   docno: 单据编号
+PO:
+ field:
+   goods: 零一影音
+   source: 123
+   attr: 成都
+   unit: 箱
+   warehouse: 一仓
+   price: 69
+   nums: 1
+   discount: 0.5
+   tax: 0.2
+   data: 114514
