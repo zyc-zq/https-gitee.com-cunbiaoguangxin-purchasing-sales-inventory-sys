@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/finance")
-@Api("资金管理 - 其它支出单")
+@RequestMapping("/finance/otherexpense")
+@Api(tags = "资金管理 - 其它支出单")
 public class OtherExpenseController implements OtherExpenseApis {
 
     /**
