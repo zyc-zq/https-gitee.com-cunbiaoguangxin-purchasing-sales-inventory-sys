@@ -29,5 +29,11 @@ public interface OtherExpenseApis {
      */
     JsonVO<List<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query);
 
+    /**
+     * 获取支出单详情
+     *
+     * @param id 查询ID
+     * @return 详情DTO
+     */
     JsonVO<OtherExpenseDetailDTO> getDetailExpenseById(String id);
 }
