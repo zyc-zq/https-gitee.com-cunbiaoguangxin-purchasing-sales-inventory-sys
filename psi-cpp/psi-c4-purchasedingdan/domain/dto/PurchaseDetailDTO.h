@@ -12,14 +12,6 @@
 class PurchaseDetailDTO : public oatpp::DTO
 {
     DTO_INIT(PurchaseDetailDTO, DTO);
-    // ID
-    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("purchase.detail.id"));
-    // 供应商
-    API_DTO_FIELD_DEFAULT(String, supplier, ZH_WORDS_GETTER("purchase.detail.supplier"));
-    // 单据日期
-    API_DTO_FIELD_DEFAULT(String, docDate, ZH_WORDS_GETTER("purchase.detail.docDate"));
-    // 单据编号
-    API_DTO_FIELD_DEFAULT(String, docNo, ZH_WORDS_GETTER("purchase.detail.docNo"));
     // 商品名称
     API_DTO_FIELD_DEFAULT(String, goodsName, ZH_WORDS_GETTER("purchase.detail.goodsName"));
     // 商品编号

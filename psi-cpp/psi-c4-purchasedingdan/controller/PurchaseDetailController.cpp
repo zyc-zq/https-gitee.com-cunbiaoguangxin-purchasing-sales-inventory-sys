@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "PurchaseDetailController.h"
 
-PurchaseDetailJsonVO::Wrapper PurchaseDetailController::executeQueryOne(const String& id)
+PurchaseDetailJsonVO::Wrapper PurchaseDetailController::executeQueryAll(const PurchaseDetailQuery::Wrapper& query)
 {
-	return {};
+	return{};
 }

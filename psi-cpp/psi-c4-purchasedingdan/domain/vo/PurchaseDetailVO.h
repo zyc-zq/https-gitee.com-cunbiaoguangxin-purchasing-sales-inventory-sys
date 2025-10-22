@@ -1,5 +1,5 @@
-#ifndef _PUECHASEDETAILVO_H_
-#define _PUECHASEDETAILVO_H_
+#ifndef _PURCHASEDETAILVO_H_
+#define _PURCHASEDETAILVO_H_
 
 #include "../GlobalInclude.h"
 #include "../dto/PurchaseDetailDTO.h"
@@ -15,4 +15,4 @@ class PurchaseDetailJsonVO : public JsonVO<PurchaseDetailDTO::Wrapper> {
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif // !_CUSTOMERVO_H_
+#endif // !_PURCHASEDETAILVO_H_

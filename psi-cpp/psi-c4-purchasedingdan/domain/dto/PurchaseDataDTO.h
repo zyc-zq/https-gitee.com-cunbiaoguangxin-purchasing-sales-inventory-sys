@@ -12,9 +12,7 @@
 class PurchaseDataDTO : public oatpp::DTO
 {
     DTO_INIT(PurchaseDataDTO, DTO);
-    // 采购单ID
-    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("purchase.data.id"));
-    // 关联单据（关联采购订单BOR）
+    // 关联单据
     API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("purchase.data.source"));
     // 所属组织
     API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("purchase.data.frame"));

@@ -1,7 +1,7 @@
 #ifndef _PURCHASEDETAIL_CONTROLLER_
 #define _PURCHASEDETAIL_CONTROLLER_
 
-#include"ApiHelper.h"
+#include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/PurchaseDetailQuery.h"
 #include "domain/dto/PurchaseDetailDTO.h"
@@ -13,7 +13,7 @@
 #define API_TAG ZH_WORDS_GETTER("purchase.tag")
 
 /**
- * 采购单数据控制器，演示基础接口的使用
+ * 采购订单详情控制器
  */
 class PurchaseDetailController : public oatpp::web::server::api::ApiController
 {
@@ -21,15 +21,13 @@ class PurchaseDetailController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(PurchaseDetailController);
 public: // 定义接口
     // 获取指定采购订单详情接口描述
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("purchase.detail.tag"), queryOnePurchaseDetail, PurchaseDetailJsonVO::Wrapper, API_TAG,
-        API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("purchase.detail.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
-    );
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("purchase.detail.tag"), queryAllPurchaseDetail, PurchaseDetailQuery, PurchaseDetailJsonVO::Wrapper, API_TAG);
     // 获取指定采购订单详情接口端点
-    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/purchase/detail", queryOnePurchaseDetail, QUERY(String, id), executeQueryOne(id));
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/purchase/detail", queryAllPurchaseDetail, PurchaseDetailQuery, executeQueryAll(query));
 
 private: // 定义接口执行函数
     // 获取指定采购订单详情
-    PurchaseDetailJsonVO::Wrapper executeQueryOne(const String& id);
+    PurchaseDetailJsonVO::Wrapper executeQueryAll(const PurchaseDetailQuery::Wrapper& query);
 };
 
 #undef API_TAG

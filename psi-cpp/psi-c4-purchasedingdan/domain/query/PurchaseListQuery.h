@@ -13,8 +13,7 @@
 class PurchaseListQuery : public PageQuery
 {
     DTO_INIT(PurchaseListQuery, PageQuery); 
-    // ------------条件---------------
-// 商品名称
+    // 商品名称
     API_DTO_FIELD_DEFAULT(String, goodsName, ZH_WORDS_GETTER("purchase.list.goodsName"));
     // 单据编号
     API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("purchase.list.number"));
@@ -34,29 +33,6 @@ class PurchaseListQuery : public PageQuery
     API_DTO_FIELD_DEFAULT(Int32, state, ZH_WORDS_GETTER("purchase.list.state"));
     // 备注信息
     API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("purchase.list.data"));
-    // ------------条件---------------
-
-    // ------------列表信息---------------
-    // ID
-    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("purchase.list.id"));
-    // 关联单据
-    API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("purchase.list.source"));
-    // 所属组织
-    API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("purchase.list.frame"));
-    // 单据时间
-    API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("purchase.list.time"));
-    // 单据金额
-    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("purchase.list.total"));
-    // 实际金额
-    API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("purchase.list.actual"));
-    // 到货时间
-    API_DTO_FIELD_DEFAULT(String, arrival, ZH_WORDS_GETTER("purchase.list.arrival"));
-    // 物流信息
-    API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("purchase.list.logistics"));
-    // 单据附件
-    API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("purchase.list.file"));
-    // 扩展信息
-    API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("purchase.list.more"));
 };
 
 #include OATPP_CODEGEN_END(DTO)

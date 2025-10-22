@@ -12,7 +12,6 @@
   examine: 审核状态
   state: 入库状态
   data: 备注信息
-  id: ID
   source: 关联单据
   frame: 所属组织
   time: 单据时间
@@ -23,7 +22,6 @@
   file: 单据附件
   more: 扩展信息
  detail:
-  id: ID
   tag: 获取指定采购订单详情
   supplier: 供应商
   docDate: 单据日期
@@ -45,7 +43,6 @@
   remark: 备注信息
  data:
   tag: 获取生成采购单数据 
-  id: ID
   source: 关联单据
   frame: 所属组织
   supplier: 供应商

@@ -20,8 +20,9 @@
 #include "Router.h"
 #include "ApiHelper.h"
 #include "PurchaseDataController .h"
-#include "PurchaseDetailController.h"
 #include "PurchaseListController.h"
+#include "PurchaseDetailController.h"
+
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
 // 简化绑定控制器宏定义
@@ -43,7 +44,7 @@ void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
 	ROUTER_SIMPLE_BIND(PurchaseDataController);
-	ROUTER_SIMPLE_BIND(PurchaseDetailController);
 	ROUTER_SIMPLE_BIND(PurchaseListController);
-	
+	ROUTER_SIMPLE_BIND(PurchaseDetailController);
+
 }
