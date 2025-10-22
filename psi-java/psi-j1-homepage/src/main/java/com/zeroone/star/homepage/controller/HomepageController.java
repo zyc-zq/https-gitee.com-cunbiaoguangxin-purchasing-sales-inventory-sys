@@ -1,22 +1,18 @@
 package com.zeroone.star.homepage.controller;
 
-import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
-import com.zeroone.star.project.dto.j1.homepage.SreCountsDTO;
-import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
-import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
-import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
+import com.zeroone.star.project.dto.j1.homepage.*;
 import com.zeroone.star.project.j1.homepage.HomepageApis;
+import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
+import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
+import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
-import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.*;
-import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
-import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
-import com.zeroone.star.project.dto.j1.homepage.SalesDailyTotalDTO;
-import com.zeroone.star.project.dto.j1.homepage.PurchaseReturnDailyTotalDTO;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -103,6 +99,26 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "采购退货单")
     @Override
     public JsonVO<List<PurchaseReturnDailyTotalDTO>> queryPurchaseReturnDailyTotal(@Valid PurchaseReturnDailyTotalQuery query) {
+        return null;
+    }
+
+    /**
+     * 获取 数据概览 采购单统计表 数据
+     */
+    @GetMapping("/query-overview-purchase")
+    @ApiOperation(value = "采购单")
+    @Override
+    public JsonVO<List<PurchaseDailyTotalQuery>> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query) {
+        return null;
+    }
+
+    /**
+     * 汇总信息
+     */
+    @GetMapping("/query-summary-info")
+    @ApiOperation(value = "获取汇总信息")
+    @Override
+    public JsonVO<TotalSummaryDTO> querySummaryInfo() {
         return null;
     }
 
