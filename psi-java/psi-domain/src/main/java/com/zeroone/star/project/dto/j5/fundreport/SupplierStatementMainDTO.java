@@ -18,7 +18,7 @@ public class SupplierStatementMainDTO {
     @ApiModelProperty(value = "所属组织",example = "公司")
     private String frame;
 
-    @ApiModelProperty(value = "单据时间",example = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "单据时间",example = "yyyy-MM-dd")
     private LocalDateTime time;
 
     @ApiModelProperty(value = "单据编号",example = "1")
