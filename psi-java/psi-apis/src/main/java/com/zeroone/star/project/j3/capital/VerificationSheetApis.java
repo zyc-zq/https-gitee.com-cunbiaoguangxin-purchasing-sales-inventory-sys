@@ -2,25 +2,21 @@ package com.zeroone.star.project.j3.capital;
 
 
 
-import com.zeroone.star.project.dto.j3.capital.VerificationAuditDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationBatchDeleteDTO;
+import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.query.j3.capital.VerificationImportQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
 import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
 import org.springframework.web.multipart.MultipartFile;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetAddDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetModifyDTO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetBillWrittenDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetPendingBillOffDTO;
 import com.zeroone.star.project.query.j3.capital.VerificationPendingBillQuery;
 import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
 
 import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 
 
 /**
@@ -77,7 +73,7 @@ public interface VerificationSheetApis {
     public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(VerificationSheetModifyDTO verificationSheetModifyDTO);
 
     /**
-     * 获取待核销单列表
+     * 获取待核销单单据列表
      *
      * @param query 查询参数
      * @return 待核销单列表
@@ -96,15 +92,18 @@ public interface VerificationSheetApis {
      */
     JsonVO<PageDTO<VerificationSheetBillWrittenDTO>> listWrittenOff(VerificationBillWrittenQuery query);
 
-
-
     /**
-     * 获取核销单报表
+     * 导出简单报表
      *
-     * @param query 待核销单查询参数
-     * @return 核销单报表
-     * @author: 简单点
-     * @date: 2025/10/19
+     * @param
+     * @return
      */
-    ResponseEntity<byte[]> listWrittenOffReport(VerificationBillWrittenQuery query);
+    public ResponseEntity<byte[]> exportBill(List<VerificationSheetBillDetailDTO> verificationSheetBillDetailDTOList);
+    /**
+     * 导出详细报表
+     *
+     * @param
+     * @return
+     */
+    public ResponseEntity<byte[]> exportBillInfo(List<VerificationSheetBillInfoDTO> verificationSheetBillInfoDTOList);
 }

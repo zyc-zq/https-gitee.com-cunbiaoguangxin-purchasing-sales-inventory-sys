@@ -1,7 +1,6 @@
 package com.zeroone.star.capital.controller;
 
-import com.zeroone.star.project.dto.j3.capital.VerificationAuditDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationBatchDeleteDTO;
+import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
 import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
 import com.zeroone.star.project.query.j3.capital.VerificationPendingBillQuery;
@@ -13,9 +12,6 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetAddDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetModifyDTO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 import lombok.extern.slf4j.Slf4j;
@@ -23,19 +19,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetBillWrittenDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetPendingBillOffDTO;
 import org.springframework.http.ResponseEntity;
+import com.zeroone.star.project.dto.PageDTO;
 
+import java.util.List;
 
 /**
-<<<<<<< HEAD
- * @Author: junjie
-=======
- * @Author: a
->>>>>>> remotes/origin/j3-a
+ * @Author: 小夏
  * @CreateTime: 2025-10-18
  * @Description: 核销单接口功能
  * @Version: 1.0
@@ -119,7 +109,12 @@ public class VerificationSheetController implements VerificationSheetApis {
     public JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(@ModelAttribute VerificationPendingBillQuery query) {
         return null;
     }
-
+    @PostMapping("/export-billInfo")
+    @ApiOperation("导出简单报表")
+    @Override
+    public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<VerificationSheetBillInfoDTO> billInfoDTOList) {
+        return null;
+    }
 
 
     /**
@@ -139,18 +134,10 @@ public class VerificationSheetController implements VerificationSheetApis {
 
 
 
-    /**
-     * 获取核销单报表
-     *
-     * @param query 核销单查询参数
-     * @return 核销单报表
-     * @author: 简单点
-     * @date: 2025/10/19
-     */
-    @Override
-    @GetMapping("/report/detail-bills")
+    @PostMapping("/export-bill")
     @ApiOperation("导出详细报表")
-    public ResponseEntity<byte[]> listWrittenOffReport(@ModelAttribute VerificationBillWrittenQuery query) {
+    @Override
+    public ResponseEntity<byte[]> exportBill(@RequestBody List<VerificationSheetBillDetailDTO> billDTOList) {
         return null;
     }
 }

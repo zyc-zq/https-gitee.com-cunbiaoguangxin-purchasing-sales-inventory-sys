@@ -1,11 +1,8 @@
 package com.zeroone.star.project.j3.purchase;
 
-
-
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderAddDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderUpdateDTO;
-import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteGenerateDataDTO;
@@ -14,9 +11,11 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import java.util.List;
 
+import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderBorDTO;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
- * @Author: 小夏
+ * @Author:
  * @CreateTime: 2025-10-18
  * @Description:采购订单相关接口定义
  * @Version: 1.0
@@ -51,7 +50,7 @@ public interface PurchaseOrderApis {
      * @param ids 采购订单id列表
      * @return ResponseEntity<byte[]> 文件流
      */
-    @ApiOperation("导出采购订单详细报表")
+
     ResponseEntity<byte[]> exportPurchaseOrderDetailReport(List<String> ids);
 
     /**
@@ -82,4 +81,18 @@ public interface PurchaseOrderApis {
      */
     JsonVO<String> batchApprovePurchaseOrders(List<Long> parm);
 
+
+    /**
+     * 导入数据
+     * @param file
+     * @return
+     */
+    JsonVO<String> importBor(MultipartFile file);
+
+    /**
+     * 导出简单报表
+     * @param purchaseOrderBorDTOList
+     * @return
+     */
+    ResponseEntity<byte[]> exportBor(List<PurchaseOrderBorDTO> purchaseOrderBorDTOList);
 }
