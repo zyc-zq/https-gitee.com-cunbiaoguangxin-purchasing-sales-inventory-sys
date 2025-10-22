@@ -1,15 +1,25 @@
 package com.zeroone.star.sale.controller;
 
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleReturnInfoDTO;
 import com.zeroone.star.project.j4.SaleReturnFormApis;
+import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.query.j4.sale.SaleReutrnQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.websocket.server.PathParam;
+import java.util.List;
 
 /**
  * <p>
@@ -25,4 +35,18 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(tags = "销售退货单")
 @Validated
 public class SaleReturnFormController implements SaleReturnFormApis {
+
+    @ApiOperation(value = "获取退货订单")
+    @GetMapping("/saleReturnList")
+    @Override
+    public JsonVO<PageDTO<SaleReturnDTO>> querySaleReturnList(SaleReutrnQuery saleReutrnQuery) {
+        return null;
+    }
+
+    @GetMapping("/{id}")
+    @ApiOperation(value = "获取退货订单详情")
+    @Override
+    public JsonVO<List<SaleReturnInfoDTO>> querySaleReturnInfoList(@PathParam("id") Long id) {
+        return null;
+    }
 }
