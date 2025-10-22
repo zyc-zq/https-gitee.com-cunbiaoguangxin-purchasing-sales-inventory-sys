@@ -30,7 +30,7 @@ public class MenuManagerController implements MenuManagerApis {
      * @return 菜单详情
      */
     @GetMapping("/get-by-id/{id}")
-    @ApiOperation(value = "根据id查询菜单详情")
+    @ApiOperation(value = "获取指定菜单详情")
     @Override
     public JsonVO<MenuDetailVO> getMenuById(@PathVariable Integer id) {
         return null;
