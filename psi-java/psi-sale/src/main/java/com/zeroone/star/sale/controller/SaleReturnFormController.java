@@ -1,25 +1,33 @@
-package com.zeroone.star.fund.controller;
+package com.zeroone.star.sale.controller;
 
-import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
-import com.zeroone.star.project.j4.FundApis;
+import com.zeroone.star.project.j4.SaleReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.SneakyThrows;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
-
+/**
+ * <p>
+ * 描述：销售管理-销售单控制器类
+ * </p>
+ * <p>版权：&copy;01星球</p>
+ * <p>地址：01星球总部</p>
+ * @author 阿伟学长
+ * @version 1.0.0
+ */
 @RestController
-@RequestMapping("/fund")
-@Api(tags = "资金管理")
-public class FundController implements FundApis {
+@RequestMapping("/sale/return")
+@Api(tags = "销售退货单")
+@Validated
+public class SaleReturnFormController implements SaleReturnFormApis {
 
     @GetMapping(value = "/exportSimpleFund",produces = "application/json")
     @SneakyThrows
