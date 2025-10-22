@@ -18,7 +18,7 @@ public class CustomerStatementMainDTO {
     @ApiModelProperty(value = "所属组织",example = "公司")
     private String frame;
 
-    @ApiModelProperty(value = "单据时间",example = "yyyy-MM-dd")
+    @ApiModelProperty(value = "单据时间",example = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime time;
 
     @ApiModelProperty(value = "单据编号",example = "1")

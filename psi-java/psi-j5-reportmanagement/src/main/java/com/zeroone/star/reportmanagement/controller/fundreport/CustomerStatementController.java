@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/j5-reportmanagement/customer-statement")
-@Api(tags = "客户对账单控制器")
+@Api(tags = "客户对账单")
 public class CustomerStatementController implements CustomerStatementApi {
 
     /**
