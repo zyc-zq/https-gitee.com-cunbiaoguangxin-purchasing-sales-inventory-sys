@@ -5,6 +5,8 @@ import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
+import java.util.List;
+
 /**
  * <p>
  * 描述：销售管理-销售订单接口
@@ -25,5 +27,27 @@ public interface SaleOrderApis {
      * 获取指定销售订单详情
      */
     JsonVO<SaleOrderListDTO> saleOrderDetail(String id);
+
+    /**
+     * 删除销售订单
+     */
+    JsonVO<SaleOrderListDTO> saleOrderDelete(List<String> ids);
+
+    /**
+     * 新增销售订单
+     */
+    JsonVO<SaleOrderListDTO> saleOrderAdd(SaleOrderListDTO dto);
+
+    /**
+     * 修改销售订单
+     */
+    JsonVO<SaleOrderListDTO> saleOrderChange(SaleOrderListDTO dto);
+
+    /**
+     * 审核/反审核销售订单
+     */
+    JsonVO<SaleOrderListDTO> verifyOrder(List<String> ids, Integer num);
+
+
 
 }
