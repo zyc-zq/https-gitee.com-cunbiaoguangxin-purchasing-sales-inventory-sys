@@ -10,6 +10,7 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
+
     <artifactId>psi-j7-supportinfo</artifactId>
 
     <properties>
@@ -19,22 +20,22 @@
     </properties>
     <dependencies>
 
-    <!-- spring mvc -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-web</artifactId>
-    </dependency>
+        <!-- spring mvc -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
 
-    <!-- common -->
-    <dependency>
-        <groupId>com.zeroone.star</groupId>
-        <artifactId>psi-common</artifactId>
-    </dependency>
-    <!-- apis -->
-    <dependency>
-        <groupId>com.zeroone.star</groupId>
-        <artifactId>psi-apis</artifactId>
-    </dependency>
+        <!-- common -->
+        <dependency>
+            <groupId>com.zeroone.star</groupId>
+            <artifactId>psi-common</artifactId>
+        </dependency>
+        <!-- apis -->
+        <dependency>
+            <groupId>com.zeroone.star</groupId>
+            <artifactId>psi-apis</artifactId>
+        </dependency>
         <!-- alibaba nacos discovery -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
@@ -67,14 +68,14 @@
 
 
 
-</dependencies>
-<build>
-<plugins>
-    <plugin>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-maven-plugin</artifactId>
-    </plugin>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
 
-</plugins>
-</build>
+        </plugins>
+    </build>
 </project>
