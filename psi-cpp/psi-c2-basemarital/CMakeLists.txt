@@ -12,6 +12,9 @@ include_directories ("../lib-oatpp/include")
 include_directories ("../lib-mysql/include")
 include_directories ("../lib-common/include")
 
+# 新增：包含领域模型头文件所在目录
+include_directories ("./domain")
+
 # 链接库路径，程序运行的时候也在这里找
 link_directories (${PROJECT_BINARY_DIR}/lib-oatpp)
 link_directories (${PROJECT_BINARY_DIR}/lib-mysql)

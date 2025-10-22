@@ -1,3 +1,70 @@
+ware:
+ tag: 仓库管理
+ get:
+  summary: 获取仓库列表（条件+分页）
+  name: 
+   summary: 获取仓库名称列表
+ query-detail: 
+  summary: 获取指定仓库详情
+ add:
+  summary: 添加仓库
+ update:
+  summary: 修改指定仓库
+ remove: 
+  summary: 删除指定仓库
+ field:
+   id: ID
+   name: 仓库名称
+   number: 仓库编号
+   frame: 所属组织
+   contacts: 联系人员
+   tel: 联系电话
+   add: 仓库地址
+   data: 备注信息
+
+funds:
+ tag: 资金账户
+ get:
+  summary: 获取账户列表（条件+分页）
+ field:
+  name: 账户名称
+  number: 账户编号
+  frame: 所属组织
+  time: 余额日期
+  balance: 账户余额
+  data: 备注信息
+
+sup:
+ tag: 供应商管理
+ query-all:
+  summary: 获取供应商列表（条件+分页）
+ query-one:
+  summary: 获取指定供应商详情
+ add:
+  summary: 新增供应商
+ modify:
+  summary: 修改指定供应商
+ delete:
+  summary: 删除指定供应商（支持批量）
+ import:
+  summary: 导入供应商
+ export:
+  summary: 导出供应商
+ field:
+  id: ID
+  name: 客户名称
+  number: 客户编号
+  category: 客户类别
+  rate: 增值税税率
+  bank: 开户银行
+  account: 银行账号
+  tax: 纳税号码
+  balance: 应付款余额
+  frame: 所属组织
+  user: 所属用户
+  data: 备注信息
+  contacts: 联系资料
+
 cus:
  tag: 客户管理
  modify:
@@ -18,3 +85,4 @@ cus:
   contacts: 联系资料
   balance: 应收款余额
   more: 扩展信息
+>>>>>>> 57ce48ea7df52fa89ea63b334b2ea2bb6b84c50c

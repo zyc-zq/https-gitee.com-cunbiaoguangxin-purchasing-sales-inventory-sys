@@ -6,7 +6,7 @@
 
 #include "ServerInfo.h"
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/query/GoodsQuery/GoodsQuery.h"
+
 #include "domain/vo/CustomerVO/CustomerVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
@@ -17,14 +17,14 @@ class CustomerController : public oatpp::web::server::api::ApiController
 {
 	API_ACCESS_DECLARE(CustomerController);
 public:
-	//¶¨ÒåÐÞ¸Ä¿Í»§½Ó¿ÚÃèÊö
+	//ï¿½ï¿½ï¿½ï¿½ï¿½Þ¸Ä¿Í»ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("cus.modify.summary"),modifyCustomer,StringJsonVO::Wrapper,API_TAG);
-	//¶¨ÒåÐÞ¸Ä¿Í»§½Ó¿Ú¶Ëµã
+	//ï¿½ï¿½ï¿½ï¿½ï¿½Þ¸Ä¿Í»ï¿½ï¿½Ó¿Ú¶Ëµï¿½
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sys/modify-customer", modifyCustomer, BODY_DTO(CustomerModifyDTO::Wrapper,dto),executeModifyCustomer(dto));
 
-	//¶¨ÒåÉ¾³ý¿Í»§½Ó¿ÚÃèÊö
+	//ï¿½ï¿½ï¿½ï¿½É¾ï¿½ï¿½ï¿½Í»ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("cus.delete.summary"),deleteCustomer,StringJsonVO::Wrapper,API_TAG);
-	//¶¨ÒåÉ¾³ý¿Í»§½Ó¿Ú¶Ëµã
+	//ï¿½ï¿½ï¿½ï¿½É¾ï¿½ï¿½ï¿½Í»ï¿½ï¿½Ó¿Ú¶Ëµï¿½
 	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/sys/delete-customer", deleteCustomer,BODY_DTO(List<String>,ids), executeDeleteCustomer(ids));
 
 private: 
