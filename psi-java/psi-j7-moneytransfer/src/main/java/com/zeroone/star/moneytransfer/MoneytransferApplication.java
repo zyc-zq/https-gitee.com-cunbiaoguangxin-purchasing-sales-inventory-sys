@@ -2,8 +2,7 @@ package com.zeroone.star.moneytransfer;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
-import org.springframework.cloud.openfeign.EnableFeignClients;
+
 
 /**
  * <p>
@@ -15,9 +14,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
  * @version 1.0.0
  */
 
-@EnableDiscoveryClient
 @SpringBootApplication
-@EnableFeignClients
 public class MoneytransferApplication {
 
     public static void main(String[] args) {

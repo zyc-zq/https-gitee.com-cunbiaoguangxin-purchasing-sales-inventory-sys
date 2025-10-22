@@ -1,9 +1,16 @@
 package com.zeroone.star.supportinfo.controller;
 
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriAddDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriDetailDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.supportattri.SupAttriApis;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.SupportAttriQuery;
+import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.*;
+import com.zeroone.star.project.dto.PageDTO;
 
 /**
  * 类名：SupAttriController
@@ -17,4 +24,45 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/attribute")
 @Api(tags="辅助属性")
 public class SupAttriController implements SupAttriApis {
+    @PostMapping("/add")
+    @ApiOperation("新增属性")
+    @Override
+    public JsonVO<String> addSupportAttri(SupportAttriAddDTO supportAttriAddDTO) {
+        return null;
+    }
+
+    @DeleteMapping
+    @ApiOperation("删除属性")
+    @Override
+    public JsonVO<String> deleteSupportAttri(String id) {
+        return null;
+    }
+
+    @PutMapping
+    @ApiOperation("修改属性")
+    @Override
+    public JsonVO<String> updateSupportAttri(SupportAttriDetailDTO supportAttriDetailDTO) {
+        return null;
+    }
+
+
+    @GetMapping("/record")
+    @ApiOperation("获取辅助属性列表")
+    @Override
+    public JsonVO<PageDTO<SupportAttriDTO>> querySupportAttri(SupportAttriQuery query) {
+        return null;
+    }
+    @GetMapping("/get")
+    @ApiOperation("获取指定属性详情")
+    @ApiImplicitParam(name = "id", value = "属性ID", required = true, example = "1")
+    @Override
+    public JsonVO<SupportAttriDetailDTO> querySupportAttriDetail(String id) {
+        return null;
+    }
+    @GetMapping("/select")
+    @ApiOperation("获取属性名与属性内容列表")
+    @Override
+    public JsonVO<PageDTO<SupportAttriDetailDTO>> querySupportAttriList() {
+        return null;
+    }
 }

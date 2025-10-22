@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -74,14 +75,14 @@ public class AllotController implements AllotApis {
     @PostMapping
     @ApiOperation("新增操作")
     @Override
-    public JsonVO<String> add(@Validated @RequestBody AddAllotDTO allotDTO) {
+    public JsonVO<String> add(@Valid @RequestBody AddAllotDTO allotDTO) {
         return null;
     }
 
     @GetMapping("/detail")
-    @ApiOperation("获取转账单详情")
+    @ApiOperation(("获取转账单详情"))
     @Override
-    public JsonVO<AllotDetailDTO> detail(@ApiParam(value = "转账单ID", required = true, example = "1")String id) {
+    public JsonVO<AllotDetailDTO> detail(String id) {
         return null;
     }
 }
