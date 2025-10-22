@@ -3,6 +3,7 @@ package com.zeroone.star.sale.controller;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.GenerateOrderDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
 import com.zeroone.star.project.j4.SaleOrderApis;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -10,9 +11,9 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * <p>
@@ -69,5 +70,59 @@ public class SaleOrderController implements SaleOrderApis {
     @Override
     public JsonVO<GenerateOrderDTO> getGeneratePurchaseOrderData() {
         return null;
+    }
+
+    /**
+     * 批量删除销售订单
+     */
+    @DeleteMapping("/saleOrdersDelete")
+    @ApiOperation(value = "批量删除销售订单")
+    @Override
+    public JsonVO<Boolean> saleOrderDelete(
+            @ApiParam(value = "订单ID列表",
+                    required = true,
+                    example = "[SO1001, SO1002]")
+            @RequestParam List<String> ids) {
+        return JsonVO.success(true);
+    }
+
+    /**
+     * 新增销售订单
+     */
+    @PostMapping("/saleOrdersAdd")
+    @ApiOperation(value = "新增销售订单")
+    @Override
+    public JsonVO<Boolean> saleOrderAdd(
+            @ApiParam(value = "销售订单实体") @RequestBody SaleOrderListDTO dto) {
+        return JsonVO.success(true);
+    }
+
+    /**
+     * 修改销售订单
+     */
+    @PutMapping("/saleOrdersUpdate")
+    @ApiOperation(value = "修改销售订单")
+    @Override
+    public JsonVO<Boolean> saleOrderChange(
+            @ApiParam(value = "销售订单实体") @RequestBody SaleOrderListDTO dto) {
+        return JsonVO.success(true);
+    }
+
+    /**
+     * 批量审核/反审核销售订单
+     */
+    @PostMapping("/saleOrdersVerify")
+    @ApiOperation(value = "批量审核/反审核销售订单", notes = "根据传入的订单ID列表批量审核或反审核销售订单。num=1 表示审核，num=0 表示反审核。")
+    @Override
+    public JsonVO<Boolean> verifyOrder(
+            @ApiParam(value = "审核请求对象", required = true)
+            @RequestBody SaleOrderVerifyDTO request) {
+
+        List<String> ids = request.getIds();
+        Integer num = request.getNum();
+
+        // TODO: 这里调用 Service 层进行批量审核或反审核逻辑
+
+        return JsonVO.success(true);
     }
 }
