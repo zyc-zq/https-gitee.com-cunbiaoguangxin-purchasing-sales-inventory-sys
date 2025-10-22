@@ -13,7 +13,12 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
+import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
+import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
+import com.zeroone.star.project.dto.j1.homepage.SalesDailyTotalDTO;
+import com.zeroone.star.project.dto.j1.homepage.PurchaseReturnDailyTotalDTO;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -73,4 +78,33 @@ public class HomepageController implements HomepageApis {
     public JsonVO<List<ImyCountsDTO>> querySreCounts(){
         return null;
     }
+
+    /**
+     * 获取 数据概览 销售单统计表 数据
+     * @author Altolia
+     * @param query
+     * @return
+     */
+
+    @GetMapping("/query-overview-sales")
+    @ApiOperation(value = "销售单")
+    @Override
+    public JsonVO<List<SalesDailyTotalDTO>> querySalesDailyTotal(@Valid SalesDailyTotalQuery query) {
+        return null;
+    }
+
+    /**
+     * 获取 数据概览 采购退货单统计表 数据
+     * @author Altolia
+     * @param query
+     * @return
+     */
+    @GetMapping("/query-overview-purchase-return")
+    @ApiOperation(value = "采购退货单")
+    @Override
+    public JsonVO<List<PurchaseReturnDailyTotalDTO>> queryPurchaseReturnDailyTotal(@Valid PurchaseReturnDailyTotalQuery query) {
+        return null;
+    }
+
+
 }

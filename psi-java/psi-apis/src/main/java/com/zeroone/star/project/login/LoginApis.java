@@ -51,4 +51,11 @@ public interface LoginApis {
      * @throws Exception 异常信息
      */
     JsonVO<List<MenuTreeVO>> getMenus() throws Exception;
+
+    /**
+     * 发送验证码
+     * @param phone
+     * @return
+     */
+    JsonVO<String> sendMessage(String phone);
 }
