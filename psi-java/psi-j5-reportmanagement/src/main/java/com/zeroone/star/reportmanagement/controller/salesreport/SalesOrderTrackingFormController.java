@@ -19,9 +19,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * @author leyu
  * @date 2025-10-19
  */
-@RestController
+@Controller
 @RequestMapping("/j5-reportmanagement/sales-order-tracking-form")
-@Api(tags = "销售订单跟踪")
+@Api(tags = "销售订单跟踪表")
 public class SalesOrderTrackingFormController implements SalesOrderTrackingFormApi {
 
     @GetMapping
