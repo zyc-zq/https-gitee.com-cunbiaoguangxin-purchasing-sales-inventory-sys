@@ -16,3 +16,16 @@ saleOrder:
   examine: 审核状态[0:未审核|1:已审核]
   state: 出库状态[0:未出库|1:部分出库|2:已出库|3:关闭]
   user: 制单人
+  docno: 单据编号
+PO:
+ field:
+   goods: 零一影音
+   source: 123
+   attr: 成都
+   unit: 箱
+   warehouse: 一仓
+   price: 69
+   nums: 1
+   discount: 0.5
+   tax: 0.2
+   data: 114514
