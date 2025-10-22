@@ -6,6 +6,8 @@
   summary: 获取指定商品详细
  add:
   summary: 新增商品
+ specs:
+  summary: 获取商品选择列表
 
 
  field:

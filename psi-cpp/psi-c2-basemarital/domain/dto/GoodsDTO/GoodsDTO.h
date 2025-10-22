@@ -90,7 +90,12 @@ class GoodsDetailDTO :public GoodsAddDTO
 	API_DTO_FIELD_DEFAULT(Int32, id, ZH_WORDS_GETTER("goods.field.id"));
 
 };
-
+class GoodsSpecDTO : public oatpp::DTO {
+	DTO_INIT(GoodsSpecDTO, DTO);
+	API_DTO_FIELD_DEFAULT(Int32, id, ZH_WORDS_GETTER("goods.field.id"));
+	API_DTO_FIELD_DEFAULT(Int32, type, ZH_WORDS_GETTER("goods.field.type"));
+	API_DTO_FIELD_DEFAULT(String, code, ZH_WORDS_GETTER("goods.field.code"));
+};
 
 #include OATPP_CODEGEN_END(DTO)
 #endif

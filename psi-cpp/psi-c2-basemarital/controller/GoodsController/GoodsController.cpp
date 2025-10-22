@@ -14,3 +14,6 @@ GoodsDetailJsonVO::Wrapper GoodsController::executeQueryOne(const oatpp::String&
 StringJsonVO::Wrapper GoodsController::executeAdd(const GoodsAddDTO::Wrapper& dto) {
 	return {};
 }
+GoodsSpecJsonVO::Wrapper GoodsController::executeGetSpecs(const oatpp::String& id) {
+	return {};
+}
