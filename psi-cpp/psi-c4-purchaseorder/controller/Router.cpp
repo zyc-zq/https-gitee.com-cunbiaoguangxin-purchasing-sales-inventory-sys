@@ -19,6 +19,8 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "ExamineController.h"
+#include "ImDataController.h"
 
 #include"PotableController.h"
 #include"PotableInfoController.h"
@@ -46,4 +48,7 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(PotableController);
 	ROUTER_SIMPLE_BIND(PotableInfoController);
 	ROUTER_SIMPLE_BIND(ReturnCreateController);
+	ROUTER_SIMPLE_BIND(ExamineController);
+
+	ROUTER_SIMPLE_BIND(ImDataController);
 }
