@@ -22,13 +22,13 @@ public class querySupplierDto {
     private String number;
     @ApiModelProperty(value = "供应商类别",example = "常规类别")
     private String category;
-    @ApiModelProperty(value = "供应商联系人",example = "联系人")
-    private String contacts;
-    @ApiModelProperty(value = "供应商电话",example = "12345678910")
-    private String phone;
-    @ApiModelProperty(value = "联系人备注",example = "任意备注")
+    @ApiModelProperty(value = "所属组织",example = "1")
+    private int frame;
+    @ApiModelProperty(value = "应付金额",example = "0.0")
+    private double balance;
+    @ApiModelProperty(value = "所属用户",example = "0")
+    private int user;
+    @ApiModelProperty(value = "备注信息",example = "任意")
     private String data;
-    @ApiModelProperty(value = "所属用户",example = "小王")
-    private  String user;
 
 }

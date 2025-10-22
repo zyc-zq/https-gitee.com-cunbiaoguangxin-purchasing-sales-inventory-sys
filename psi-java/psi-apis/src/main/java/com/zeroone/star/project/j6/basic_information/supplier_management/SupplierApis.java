@@ -1,7 +1,10 @@
-package com.zeroone.star.project.j6.basic_information;
+package com.zeroone.star.project.j6.basic_information.supplier_management;
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierAddDTO;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
+import com.zeroone.star.project.dto.j6.basic_information.supplier_management.querySupplierDto;
+import com.zeroone.star.project.query.j6.basic_information.supplier_management.supplierListQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
 import java.util.List;
@@ -12,6 +15,8 @@ import java.util.List;
  * 描述：
  */
 public interface SupplierApis {
+
+    JsonVO<PageDTO<querySupplierDto>> querySupplier(supplierListQuery query);
 
     /**
      * 获取指定供应商信息
