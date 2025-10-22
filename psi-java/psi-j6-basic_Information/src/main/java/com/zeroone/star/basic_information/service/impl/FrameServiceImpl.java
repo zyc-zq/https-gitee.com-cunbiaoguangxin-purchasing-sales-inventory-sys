@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 @Service
 public class FrameServiceImpl extends ServiceImpl<FrameMapper, Frame> implements IFrameService {
     @Resource
-    MsSupplierMapper ms;
+    MsFrameMapper ms;
     /**
      * 获取完整的组织结构树
      */

@@ -17,19 +17,19 @@ import java.util.List;
 @ApiModel("组织结构树")
 public class FrameDTO {
     @ApiModelProperty(value = "组织结构树ID", required = true)
-    @NotBlank(message = "供应商ID不能为空")
+    @NotBlank(message = "组织结构树ID不能为空")
     private String id;
 
     @ApiModelProperty(value = "组织结构树父级ID", required = true)
-    @NotBlank(message = "供应商ID不能为空")
+    @NotBlank(message = "组织结构树父级ID不能为空")
     private String pid;
 
     @ApiModelProperty(value = "组织结构树名称", required = true)
-    @NotBlank(message = "供应商ID不能为空")
+    @NotBlank(message = "组织结构树名称不能为空")
     private String name;
 
     @ApiModelProperty(value = "组织结构树排序", required = true)
-    @NotBlank(message = "供应商ID不能为空")
+    @NotBlank(message = "组织结构树排序不能为空")
     private Integer sort;
 
     @ApiModelProperty(value = "组织结构树备注", required = true)

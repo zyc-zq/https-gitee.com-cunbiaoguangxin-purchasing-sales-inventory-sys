@@ -3,6 +3,7 @@ package com.zeroone.star.basic_information.controller;
 import com.zeroone.star.basic_information.service.IFrameService;
 import com.zeroone.star.basic_information.service.impl.FrameServiceImpl;
 import com.zeroone.star.project.dto.j6.basic_information.frame.FrameDTO;
+import com.zeroone.star.project.j6.basic_information.FrameApis;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/basic_information/frame")
-public class FrameController {
+public class FrameController implements FrameApis {
     @Resource
     private IFrameService frameService;
 
