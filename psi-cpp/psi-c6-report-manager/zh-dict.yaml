@@ -1,0 +1,16 @@
+
+Account:
+  tag: 应收款明细表接口
+  query-all:
+    summary: 获取报表（条件+分页）
+ 
+  field:
+    customerName: 客户
+    documentType: 单据类型
+    organization: 所属组织
+    documentDate: 单据时间
+    documentNumber: 单据编号
+    nickname: 昵称
+    customerType: 客户类别
+    startDate: 单据开始日期
+    endDate: 单据结束日期
