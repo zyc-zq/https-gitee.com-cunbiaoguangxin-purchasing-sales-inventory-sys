@@ -1,15 +1,18 @@
 package com.zeroone.star.project.j7.sysargs.supportinfo.codemanage;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeListDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeDetailQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeImgQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;/**
+
+
+import java.util.List;
+
+/**
  * 类名：CodeApis
  * 包名：com.zeroone.star.project.j7.sysargs.supportinfo.codemanage
  * 描述：条码管理接口
@@ -42,7 +45,24 @@ public interface CodeApis {
      */
     JsonVO<String> getCodeImage(CodeImgQuery query);
 
-    public JsonVO<String> add(CodeTO codeTO);
-    public JsonVO<String> update(CodeTO codeTO);
-    public JsonVO<String> delete(List<Integer> ids);
+    /**
+     * 新增条码
+     * @param codeTO
+     * @return
+     */
+    JsonVO<String> add(CodeDTO codeTO);
+
+    /**
+     * 修改条码
+     * @param codeDTO
+     * @return
+     */
+    JsonVO<String> update(CodeDTO codeDTO);
+
+    /**
+     * 删除条码批量
+     * @param ids
+     * @return
+     */
+    JsonVO<String> delete(List<Integer> ids);
 }

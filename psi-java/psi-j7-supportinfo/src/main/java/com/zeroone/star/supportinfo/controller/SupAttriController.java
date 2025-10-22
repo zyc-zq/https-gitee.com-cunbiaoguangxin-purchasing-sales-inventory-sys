@@ -3,6 +3,7 @@ package com.zeroone.star.supportinfo.controller;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriAddDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.UpdateAttriDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.supportattri.SupAttriApis;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.SupportAttriQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -41,7 +42,8 @@ public class SupAttriController implements SupAttriApis {
     @PutMapping
     @ApiOperation("修改属性")
     @Override
-    public JsonVO<String> updateSupportAttri(SupportAttriDetailDTO supportAttriDetailDTO) {
+    public JsonVO<String>  updateSupportAttri(UpdateAttriDTO updateAttriDTO) {
+
         return null;
     }
 
