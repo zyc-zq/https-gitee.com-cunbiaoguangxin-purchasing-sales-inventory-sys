@@ -23,7 +23,7 @@ public class PurchaseOrderQuery extends PageQuery {
     @ApiModelProperty(value = "单据编号", example = "CGDD2510191455258")
     private String number;
     @ApiModelProperty(value = "供应商", example = "郑州东方之花医药股份有限公司")
-    private String spplier;
+    private String supplier;
     @ApiModelProperty(value = "关联人员", example = "jack")
     private String people;
     @ApiModelProperty(value = "单据开始时间", example = "2025-10-18")
