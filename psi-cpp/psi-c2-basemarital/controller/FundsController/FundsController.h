@@ -3,7 +3,11 @@
 #include "domain/query/GoodsQuery/GoodsQuery.h"
 #include "domain/vo/CustomerVO/CustomerVO.h"
 
+#ifndef _FUNDSCONTROLLER_H_
+#define _FUNDSCONTROLLER_H_
+
 #include OATPP_CODEGEN_BEGIN(ApiController)
+
 
 #define API_TAG ZH_WORDS_GETTER("cus.tag")
 
@@ -16,3 +20,7 @@ public:
 private:
 
 };
+
+#include OATPP_CODEGEN_END(ApiController)
+
+#endif //!_FUNDSCONTROLLER_H_
