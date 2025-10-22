@@ -1,73 +1,109 @@
-# swagger ����ע������
+purchasereturnorder:
+  tag: 采购退货单示例接口
+  query-list:
+    summary: 获取采购退货单列表
+  query-detail:
+    summary: 获取指定采购退货单详情
+  main-field:
+    id: 编号
+    source: 关联单据
+    frame: 所属组织
+    supplier: 供应商
+    time: 单据时间
+    number: 单据编号
+    total: 单据金额
+    actual: 实际金额
+    money: 实收金额
+    cost: 单据费用
+    account: 结算账户
+    people: 关联人员
+    logistics: 物流信息
+    file: 单据附件
+    data: 备注信息
+    more: 扩展信息
+    examine: 审核状态
+    nucleus: 核销状态
+    cse: 费用状态
+    invoice: 发票状态
+    check: 核对状态
+    user: 制单人
+  detail-field:
+    id: 编号
+    pid: 所属单据
+    type: 核销类型
+    source: 关联单据
+    time: 单据时间
+    money: 核销金额
+# swagger 中文注释配置
 ZH_WORDS:
-  # �ɹ��˻������
-  purchase.return.order.tag: "�ɹ��˻�������"
+  # 采购退货单相关
+  purchase.return.order.tag: "采购退货单管理"
   
-  # �ֶ�ע��
+  # 字段注释
   bre:
     id: "ID"
-    source: "��������"
-    frame: "������֯"
-    supplier: "��Ӧ��"
-    time: "����ʱ��"
-    number: "���ݱ��"
-    total: "���ݽ��"
-    actual: "ʵ�ʽ��"
-    money: "ʵ�ս��"
-    cost: "���ݷ���"
-    account: "�����˻�"
-    people: "������Ա"
-    logistics: "������Ϣ"
-    file: "���ݸ���"
-    data: "��ע��Ϣ"
-    more: "��չ��Ϣ"
-    examine: "���״̬"
-    nucleus: "����״̬"
-    cse: "����״̬"
-    invoice: "��Ʊ״̬"
-    check: "�˶�״̬"
-    user: "�Ƶ���"
+    source: "关联单据"
+    frame: "所属组织"
+    supplier: "供应商"
+    time: "单据时间"
+    number: "单据编号"
+    total: "单据金额"
+    actual: "实际金额"
+    money: "实收金额"
+    cost: "单据费用"
+    account: "结算账户"
+    people: "关联人员"
+    logistics: "物流信息"
+    file: "单据附件"
+    data: "备注信息"
+    more: "扩展信息"
+    examine: "审核状态"
+    nucleus: "核销状态"
+    cse: "费用状态"
+    invoice: "发票状态"
+    check: "核对状态"
+    user: "制单人"
 
-  # API �ӿ�ע��
+  # API 接口注释
   api:
     purchase:
       return:
         order:
           query-all:
-            summary: "��ȡ�ɹ��˻����б�������+��ҳ��"
-            description: "����������ѯ�ɹ��˻����б���֧�ַ�ҳ�Ͷ���ɸѡ����"
+            summary: "获取采购退货单列表（条件+分页）"
+            description: "根据条件查询采购退货单列表，支持分页和多种筛选条件"
           query-one:
-            summary: "��ȡָ���ɹ��˻�������"
-            description: "����ID��ȡ�����ɹ��˻�������ϸ��Ϣ"
+            summary: "获取指定采购退货单详情"
+            description: "根据ID获取单个采购退货单的详细信息"
           add:
-            summary: "�����ɹ��˻���"
-            description: "�����µĲɹ��˻���"
+            summary: "新增采购退货单"
+            description: "创建新的采购退货单"
           modify:
-            summary: "�޸�ָ���ɹ��˻���"
-            description: "����ָ���ɹ��˻�������Ϣ"
+            summary: "修改指定采购退货单"
+            description: "更新指定采购退货单的信息"
           delete:
-            summary: "ɾ��ָ���ɹ��˻�����֧��������"
-            description: "ɾ�����������ɹ��˻���"
+            summary: "删除指定采购退货单（支持批量）"
+            description: "删除单个或多个采购退货单"
 
-  # ״̬ö��ֵ˵��
+  # 状态枚举值说明
   status:
     examine:
-      "0": "δ���"
-      "1": "�����"
+      "0": "未审核"
+      "1": "已审核"
     nucleus:
-      "0": "δ����"
-      "1": "���ֺ���"
-      "2": "�Ѻ���"
+      "0": "未核销"
+      "1": "部分核销"
+      "2": "已核销"
     cse:
-      "0": "δ����"
-      "1": "���ֽ���"
-      "2": "�ѽ���"
-      "3": "�������"
+      "0": "未结算"
+      "1": "部分结算"
+      "2": "已结算"
+      "3": "无需结算"
     invoice:
-      "0": "δ��Ʊ"
-      "1": "���ֿ�Ʊ"
-      "2": "�ѿ�Ʊ"
-      "3": "���迪��"
+      "0": "未开票"
+      "1": "部分开票"
+      "2": "已开票"
+      "3": "无需开具"
     check:
-      "0": "δ�˶�"
-      "1": "�Ѻ˶�"
+      "0": "未核对"
+      "1": "已核对"

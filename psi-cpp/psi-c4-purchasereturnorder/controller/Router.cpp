@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "getreturnController.h"
 #include "AddReturnOrderController.h" // Ensure this header is included for AddReturnOrderController
 #include "DeleteReturnOrdersController.h" 
 
@@ -44,4 +45,5 @@ void Router::initRouter()
 	//#TIP :系统扩展路由定义，写在这个后面
 	ROUTER_SIMPLE_BIND(AddReturnOrderController);
 	ROUTER_SIMPLE_BIND(DeleteReturnOrdersController);
+	ROUTER_SIMPLE_BIND(getreturnController);
 }
