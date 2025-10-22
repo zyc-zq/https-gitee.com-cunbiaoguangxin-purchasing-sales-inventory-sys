@@ -1,6 +1,6 @@
 #pragma once
 
-//销售订单
+//销售单
 #ifndef _SORVO_H_
 #define _SORVO_H_
 
@@ -10,9 +10,9 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 
-// 批量删除销售订单返回结果
-class SorDeleteResultVO : public oatpp::DTO {
-    DTO_INIT(SorDeleteResultVO, DTO);
+// 批量删除销售单返回结果
+class SalenoteDeleteResultVO : public oatpp::DTO {
+    DTO_INIT(SalenoteDeleteResultVO, DTO);
 
     // 成功删除的订单数量
     DTO_FIELD(Int32, successCount) = 2;
@@ -33,9 +33,9 @@ class SorDeleteResultVO : public oatpp::DTO {
     }
 };
 
-// 批量审核/反审核销售订单返回结果
-class SorAuditResultVO : public oatpp::DTO {
-    DTO_INIT(SorAuditResultVO, DTO);
+// 批量审核/反审核销售单返回结果
+class SalenoteAuditResultVO : public oatpp::DTO {
+    DTO_INIT(SalenoteAuditResultVO, DTO);
 
     // 成功审核/反审核的订单数量
     DTO_FIELD(Int32, successCount) = 2;
@@ -55,12 +55,12 @@ class SorAuditResultVO : public oatpp::DTO {
         //info->description = "处理失败的订单ID列表";
     }
 };
-class SorDeleteJsonVO : public JsonVO<SorDeleteResultVO::Wrapper> {
-    DTO_INIT(SorDeleteJsonVO, JsonVO<SorDeleteResultVO::Wrapper>);
+class SalenoteDeleteJsonVO : public JsonVO<SalenoteDeleteResultVO::Wrapper> {
+    DTO_INIT(SalenoteDeleteJsonVO, JsonVO<SalenoteDeleteResultVO::Wrapper>);
 };
 
-class SorAuditJsonVO : public JsonVO<SorAuditResultVO::Wrapper> {
-    DTO_INIT(SorAuditJsonVO, JsonVO<SorAuditResultVO::Wrapper>);
+class SalenoteAuditJsonVO : public JsonVO<SalenoteAuditResultVO::Wrapper> {
+    DTO_INIT(SalenoteAuditJsonVO, JsonVO<SalenoteAuditResultVO::Wrapper>);
 };
 
 //导出数据返回文件流
