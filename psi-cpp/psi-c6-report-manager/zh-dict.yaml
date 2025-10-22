@@ -1,0 +1,33 @@
+
+Account:
+  tag: 应收款明细表接口
+  query-all:
+    summary: 获取报表（条件+分页）
+ 
+  field:
+    customerName: 客户
+    documentType: 单据类型
+    organization: 所属组织
+    documentDate: 单据时间
+    documentNumber: 单据编号
+    nickname: 昵称
+    customerType: 客户类别
+    startDate: 单据开始日期
+    endDate: 单据结束日期
+
+  export:
+    summary: 导出报表
+
+Account_Partners:
+  tag: 往来单位欠款表接口
+  query-all:
+    summary: 获取往来单位列表（条件+分页）
+  field:
+    unitType: 单位类型
+    unitName: 单位名称
+    unitCode: 单位编号
+    receivableBalance: 应收款余额
+    payableBalance: 应付款余额
+    remarks: 备注信息
+  export:
+    summary: 导出往来单位欠款表  
