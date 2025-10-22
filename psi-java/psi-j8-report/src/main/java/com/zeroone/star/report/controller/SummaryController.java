@@ -6,6 +6,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.report.SummaryVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -16,18 +17,19 @@ import java.util.List;
 @Api(tags = "报表 - 商品收发明细")
 public class SummaryController implements StockDetailReportApis {
 
-    @RequestMapping("/list")
-    @ApiOperation("获取商品收发明细列表")
-    @Override
-    public JsonVO<List<SummaryVO>> getSummaryList(SummaryQuery query) {
 
+
+    @Override
+    @GetMapping("/list")
+    @ApiOperation("获取商品收发明细列表")
+    public JsonVO<List<SummaryVO>> getSummaryList(SummaryQuery query) {
         return null;
     }
 
-    @RequestMapping("/export")
-    @ApiOperation("导出商品收发明细数据")
     @Override
-    public JsonVO<String> exportSummaryData(SummaryQuery query) {
+    @GetMapping("/export")
+    @ApiOperation("导出商品收发明细数据")
+    public JsonVO<String> exportSummaryData() {
         return null;
     }
 }

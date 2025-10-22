@@ -24,8 +24,8 @@ public interface StockDetailReportApis {
     /**
      * 导出数据（Excel / CSV）
      *
-     * @param query 查询条件
-     * @return 导出结果
+     *
+     * @return 返回下载链接
      */
-    JsonVO<String> exportSummaryData(SummaryQuery query);
+    JsonVO<String> exportSummaryData();
 }
