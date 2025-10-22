@@ -1,7 +1,7 @@
 #pragma once
 
-#ifndef _ADDSOBYSALEVO_H_
-#define _ADDSOBYSALEVO_H_
+#ifndef _ADDPOBYSALEVO_H_
+#define _ADDPOBYSALEVO_H_
 
 #include "../../GlobalInclude.h"
 #include "../../dto/addPO_by_saleDTO/addPO_by_saleDTO.h"

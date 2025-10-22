@@ -14,7 +14,6 @@ class addPO_by_saleDTO : public oatpp::DTO
 {
 	DTO_INIT(addPO_by_saleDTO, DTO);
 
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("PO.field.name"));
 };
 
 #include OATPP_CODEGEN_END(DTO)

@@ -21,6 +21,8 @@
 #define _ROUTER_
 #include "oatpp/web/server/api/Endpoint.hpp"
 #include "oatpp/web/server/HttpRouter.hpp"
+#include "addPO_by_sale/addPO_by_sale.h"
+#include "addSO_by_sale/addSO_by_sale.h"
 using namespace oatpp::web::server;
 using namespace oatpp::web::server::api;
 
