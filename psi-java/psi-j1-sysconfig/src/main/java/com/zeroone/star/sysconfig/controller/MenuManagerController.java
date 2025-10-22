@@ -28,7 +28,7 @@ public class MenuManagerController implements MenuManagerApis {
      */
     @Override
     @GetMapping("/query-menuTree")
-    @ApiOperation(value = "获取菜单树")
+    @ApiOperation(value = "获取菜单名称树")
     public JsonVO<List<MenuNameTreeVO>> queryMenuNameTree() {
         return null;
     }
