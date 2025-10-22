@@ -164,4 +164,4 @@ if(UNIX)
 	add_subdirectory ("nacos-register")
 endif()
 # 在后面添加你的模块
-add_subdirectory("psi-c2-basemarital")
+add_subdirectory("arch-skeleton")
