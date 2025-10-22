@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -41,16 +41,43 @@ void testUseRedis() {
 	cout << res << "\n"; 
 }
 
+#include "MongoClient.h"
+#include "bsoncxx/json.hpp"
+
+void simpleMongoDemo() {
+	// 1. è¿žæŽ¥æ•°æ®åº“
+	MongoClient mongoClient("mongodb://admin:123456@192.168.132.149:27017/admin");
+
+	auto doc = bsoncxx::builder::basic::make_document(
+		bsoncxx::builder::basic::kvp("name", "æµ‹è¯•"), 
+		bsoncxx::builder::basic::kvp("price", 99.9),
+		bsoncxx::builder::basic::kvp("in_stock", true)
+	);
+
+	// æ’å…¥æ•°æ®
+	mongoClient.addOne("products", doc.view());
+
+
+	
+	std::cout << "\n=== æŸ¥è¯¢ç»“æžœ ===" << std::endl;
+	mongoClient.execute("products", [](mongocxx::collection* collection) {
+	auto cursor = collection->find({});
+	for (auto doc : cursor) {
+		std::cout << bsoncxx::to_json(doc) << std::endl;
+	}
+	});
+}
+
 /**
- * ·þÎñÆ÷²ÎÊý½âÎö
- * ×¢Òâ£º
- * ²ÎÊýÖÐÊý¾ÝÐèÒªÂú×ãÒ»¶¨µÄ¸ñÊ½£¬Èç£ºsp=8090¡¢sn=feign-cpp-sample
- * Ç°×ºÓëÕæÊµÖµÖ®¼äÊ¹ÓÃ=·Ö¸ô
+ * æœåŠ¡å™¨å‚æ•°è§£æž
+ * æ³¨æ„ï¼š
+ * å‚æ•°ä¸­æ•°æ®éœ€è¦æ»¡è¶³ä¸€å®šçš„æ ¼å¼ï¼Œå¦‚ï¼šsp=8090ã€sn=feign-cpp-sample
+ * å‰ç¼€ä¸ŽçœŸå®žå€¼ä¹‹é—´ä½¿ç”¨=åˆ†éš”
  */
 void parseServerArgs(int argc, char* argv[]) {
-	// ·þÎñÆ÷¶Ë¿Ú
+	// æœåŠ¡å™¨ç«¯å£
 	std::string serverPort = "8090";
-	// Êý¾Ý¿âÁ¬½ÓÐÅÏ¢
+	// æ•°æ®åº“è¿žæŽ¥ä¿¡æ¯
 	std::string dbUsername = "";
 	std::string dbPassword = "";
 	std::string dbName = "";
@@ -58,28 +85,28 @@ void parseServerArgs(int argc, char* argv[]) {
 	int dbPort = -1;
 	int dbMax = -1;
 #ifdef LINUX
-	// NacosÅäÖÃ²ÎÊý
+	// Nacosé…ç½®å‚æ•°
 	std::string nacosAddr = "";
 	std::string nacosNs = "";
 	std::string serviceName = "";
 	std::string regIp = "";
 #endif
 
-	// ¿ªÊ¼½âÎö
+	// å¼€å§‹è§£æž
 	int currIndex = 1;
 	int setDbParamNum = 0;
 	while (currIndex < argc)
 	{
-		// ²ð·Ö×Ö·û´®
+		// æ‹†åˆ†å­—ç¬¦ä¸²
 		auto args = StringUtil::split(argv[currIndex], "=");
-		// ÅÐ¶Ï²ÎÊýÊÇ·ñºÏ·¨
+		// åˆ¤æ–­å‚æ•°æ˜¯å¦åˆæ³•
 		if (args.size() != 2)
 		{
 			cout << "arg: " << argv[currIndex] << ", format error." << endl;
 			exit(1);
 		}
 
-		// ¸ù¾Ý²ÎÊýÇ°×º¶Ô²»Í¬ÊôÐÔ¸³Öµ
+		// æ ¹æ®å‚æ•°å‰ç¼€å¯¹ä¸åŒå±žæ€§èµ‹å€¼
 		std::string prefix = args[0];
 		std::string val = args[1];
 		if (prefix == "sp") serverPort = val;
@@ -115,36 +142,36 @@ void parseServerArgs(int argc, char* argv[]) {
 		else if (prefix == "sn") serviceName = val;
 		else if (prefix == "ip") regIp = val;
 #endif
-		// ¸üÐÂË÷Òý
+		// æ›´æ–°ç´¢å¼•
 		currIndex++;
 	}
 
-	// ´ÓÅäÖÃÖÐ»ñÈ¡Êý¾Ý¿âÅäÖÃ
+	// ä»Žé…ç½®ä¸­èŽ·å–æ•°æ®åº“é…ç½®
 	if (setDbParamNum < 5)
 	{
 #ifdef LINUX
-		// »ñÈ¡NacosÖÐµÄÊý¾Ý¿âÅäÖÃ
+		// èŽ·å–Nacosä¸­çš„æ•°æ®åº“é…ç½®
 		NacosClient nacosClient(nacosAddr, nacosNs);
 		YAML::Node node = nacosClient.getConfig("data-source.yaml");
 #else
-		// »ñÈ¡ÅäÖÃÎÄ¼þÖÐµÄÊý¾Ý¿âÅäÖÃ
+		// èŽ·å–é…ç½®æ–‡ä»¶ä¸­çš„æ•°æ®åº“é…ç½®
 		YAML::Node node = YAML::LoadFile("./conf/data-source.yaml");
 #endif
-		// ½âÎöÅäÖÃÐÅÏ¢
+		// è§£æžé…ç½®ä¿¡æ¯
 		YamlHelper yaml;
 		std::string dbUrl = yaml.getString(&node, "spring.datasource.url");
 		if (dbUrl != "")
 		{
-			// ½âÎöÊý¾Ý¿âÁ¬½Ó×Ö·û´®
+			// è§£æžæ•°æ®åº“è¿žæŽ¥å­—ç¬¦ä¸²
 			yaml.parseDbConnUrl(dbUrl, &dbHost, &dbPort, &dbName);
-			// »ñÈ¡Êý¾Ý¿âÓÃ»§ÃûºÍÃÜÂë
+			// èŽ·å–æ•°æ®åº“ç”¨æˆ·åå’Œå¯†ç 
 			dbUsername = dbUsername == "" ? yaml.getString(&node, "spring.datasource.username") : dbUsername;
 			dbPassword = dbPassword == "" ? yaml.getString(&node, "spring.datasource.password") : dbPassword;
 			dbMax = dbMax == -1 ? atoi(yaml.getString(&node, "spring.datasource.druid.max-active").c_str()) : dbMax;
 		}
 	}
 
-	// ¼ÇÂ¼·þÎñÆ÷ÅäÖÃµ½ÄÚ´æÖÐ·½±ãÊ¹ÓÃ
+	// è®°å½•æœåŠ¡å™¨é…ç½®åˆ°å†…å­˜ä¸­æ–¹ä¾¿ä½¿ç”¨
 	ServerInfo::getInstance().setServerPort(serverPort);
 	ServerInfo::getInstance().setDbUsername(dbUsername);
 	ServerInfo::getInstance().setDbPassword(dbPassword);
@@ -163,12 +190,13 @@ void parseServerArgs(int argc, char* argv[]) {
 int main(int argc, char* argv[]) {
 
 	testUseRedis();
+	simpleMongoDemo();
 
-	// ·þÎñÆ÷²ÎÊý³õÊ¼»¯
+	// æœåŠ¡å™¨å‚æ•°åˆå§‹åŒ–
 	parseServerArgs(argc, argv);
 
 #ifndef _RELEASE_DOC_
-	// ³õÊ¼Êý¾Ý¿âÁ¬½Ó
+	// åˆå§‹æ•°æ®åº“è¿žæŽ¥
 	bool initConnPool = DbInit::initDbPool(DBConfig(
 		ServerInfo::getInstance().getDbUsername(),
 		ServerInfo::getInstance().getDbPassword(),
@@ -180,12 +208,12 @@ int main(int argc, char* argv[]) {
 #endif
 
 #ifdef LINUX
-	// ´´½¨Nacos¿Í»§¶Ë¶ÔÏó
+	// åˆ›å»ºNacoså®¢æˆ·ç«¯å¯¹è±¡
 	NacosClient nacosClient(
 		ServerInfo::getInstance().getNacosAddr(),
 		ServerInfo::getInstance().getNacosNs());
 
-	// ×¢²á·þÎñ
+	// æ³¨å†ŒæœåŠ¡
 	if (!ServerInfo::getInstance().getServiceName().empty() && !ServerInfo::getInstance().getRegIp().empty())
 	{
 		nacosClient.registerInstance(
@@ -195,7 +223,7 @@ int main(int argc, char* argv[]) {
 	}
 #endif
 
-	// Æô¶¯HTTP·þÎñÆ÷
+	// å¯åŠ¨HTTPæœåŠ¡å™¨
 	HttpServer::startServer(ServerInfo::getInstance().getServerPort(),
 		[=](Endpoints* doc, HttpRouter* router) {
 			Router(doc, router).initRouter();
@@ -205,12 +233,12 @@ int main(int argc, char* argv[]) {
 		});
 
 #ifndef _RELEASE_DOC_
-	// ÊÍ·ÅÊý¾Ý¿âÁ¬½Ó
+	// é‡Šæ”¾æ•°æ®åº“è¿žæŽ¥
 	DbInit::releasePool();
 #endif
 
 #ifdef LINUX
-	// ·´×¢²á·þÎñ
+	// åæ³¨å†ŒæœåŠ¡
 	if (!ServerInfo::getInstance().getServiceName().empty() && !ServerInfo::getInstance().getRegIp().empty())
 	{
 		nacosClient.deregisterInstance(
