@@ -57,6 +57,11 @@ public://定义接口
 		API_HANDLER_RESP_VO(mockBatchUnapprove(dto));
 	}
 
+	// 定义导入数据接口描述
+	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("sell.import.summary"), importSell, SellimportDTO::Wrapper, StringJsonVO::Wrapper, API_TAG);
+	// 定义导入数据处理端点
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sell", importSell, REQUEST(shared_ptr<IncomingRequest>, request), execImportSell(request));
+
 private://定义接口执行函数
 	// 模拟执行函数（返回 VO）
 	SalenoteDeleteResultVO::Wrapper mockBatchDelete(const SalenoteDeleteDTO::Wrapper& dto) {
@@ -70,8 +75,13 @@ private://定义接口执行函数
 	SalenoteAuditResultVO::Wrapper mockBatchUnapprove(const SalenoteAuditDTO::Wrapper& dto) {
 		return std::make_shared<SalenoteAuditResultVO>();
 	}
+
+	// 导入数据
+	StringJsonVO::Wrapper execImportSell(const std::shared_ptr<IncomingRequest>& request);
 };
 
-#include OATPP_CODEGEN_BEGIN(ApiController)
+#undef API_TAG
+
+#include OATPP_CODEGEN_END(ApiController)
 
 #endif

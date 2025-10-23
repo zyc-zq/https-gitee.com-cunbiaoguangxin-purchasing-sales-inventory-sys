@@ -38,6 +38,16 @@ class SalenoteAuditDTO :public oatpp::DTO {
     }
 };
 
+//导入数据
+class SellimportDTO : public oatpp::DTO
+{
+    DTO_INIT(SellimportDTO, DTO);
+    // 商品名称
+    API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("sell.field.name"), true);
+    // 商品id
+    API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.py"), true);
+};
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif 
