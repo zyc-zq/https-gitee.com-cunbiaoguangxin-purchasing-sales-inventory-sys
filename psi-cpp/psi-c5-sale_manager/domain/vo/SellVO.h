@@ -1,4 +1,4 @@
-#pragma once
+ #pragma once
 
 //ÏúÊÛµ¥
 #ifndef _SELLVO_H_
