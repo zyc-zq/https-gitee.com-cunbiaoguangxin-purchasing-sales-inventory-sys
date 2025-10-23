@@ -10,6 +10,12 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * 购销发票详情DTO
+ * <p>
+ * 涉及数据库表：<b>invoice,buy,supplier</b>
+ * </p>
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

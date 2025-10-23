@@ -12,6 +12,9 @@ import java.time.LocalDateTime;
 
 /**
  * 其他支出单数据对象
+ * <p>
+ * 涉及数据库表：<b>oce</b>
+ * </p>
  */
 @Data
 @NoArgsConstructor
