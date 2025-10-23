@@ -1,0 +1,5 @@
+server:
+  port: 18500
+spring:
+  application:
+    name: MONEYTRANSFER

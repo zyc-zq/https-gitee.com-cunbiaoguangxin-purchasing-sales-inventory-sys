@@ -2,6 +2,7 @@ package com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import io.swagger.models.auth.In;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;

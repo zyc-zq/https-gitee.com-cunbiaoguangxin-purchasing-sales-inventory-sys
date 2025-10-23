@@ -2,6 +2,8 @@ package com.zeroone.star.doc;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 
 /**
  * <p>
@@ -12,7 +14,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author 阿伟学长
  * @version 1.0.0
  */
+//psi-j7-supportinfo
+@EnableDiscoveryClient
 @SpringBootApplication
+@EnableFeignClients
 public class DocApplication {
 
     public static void main(String[] args) {
