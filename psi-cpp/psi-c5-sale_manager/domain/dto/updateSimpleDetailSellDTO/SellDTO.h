@@ -5,7 +5,7 @@
 #ifndef _SELLDTO_H_
 #define _SELLDTO_H_
 
-#include "../GlobalInclude.h"
+#include "../../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
@@ -27,7 +27,7 @@ class SellDeleteDTO {};
 // 修改销售单
 class SellUpdateDTO :public oatpp::DTO
 {
-	DTO_INIT(SellUpdateDTO, DTO);
+	DTO_INIT(SellUpdateDTO, oatpp::DTO);
 	//单据编号
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("Sell.field.id"));
 	//交易日期
