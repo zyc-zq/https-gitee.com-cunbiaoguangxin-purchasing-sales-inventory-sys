@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 其他收入单核销详情
+ * 涉及数据表: ice_bill
  */
 @Data
 @ApiModel("其他收入单核销详情")

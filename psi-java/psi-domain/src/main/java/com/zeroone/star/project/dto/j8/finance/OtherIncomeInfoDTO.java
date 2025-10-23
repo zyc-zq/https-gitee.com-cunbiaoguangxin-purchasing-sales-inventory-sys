@@ -9,6 +9,7 @@ import java.util.List;
 
 /**
  * 其他收入单详情信息 (单条明细)
+ * 涉及数据表: ice_info,ice_bill
  */
 @Data
 @ApiModel("其他收入单详情信息")

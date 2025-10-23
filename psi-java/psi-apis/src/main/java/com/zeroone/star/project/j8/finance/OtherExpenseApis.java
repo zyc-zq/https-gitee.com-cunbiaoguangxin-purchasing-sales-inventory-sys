@@ -1,5 +1,6 @@
 package com.zeroone.star.project.j8.finance;
 
+import com.zeroone.star.project.dto.j8.finance.AddOtherExpenseInfoDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDetailDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseImportResultDTO;
@@ -45,10 +46,10 @@ public interface OtherExpenseApis {
     /**
      * 3.新增支出单
      *
-     * @param otherExpense 新增支出单数据
+     * @param dto 新增支出单数据
      * @return 新增支出单结果
      */
-    JsonVO<String> addOtherExpense(OtherExpenseDTO otherExpense);
+    JsonVO<String> addOtherExpense(AddOtherExpenseInfoDTO dto);
 
     /**
      * 4.修改支出单

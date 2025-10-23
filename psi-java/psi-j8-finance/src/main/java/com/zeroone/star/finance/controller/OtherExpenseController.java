@@ -1,5 +1,6 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.project.dto.j8.finance.AddOtherExpenseInfoDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDetailDTO;
 
@@ -62,13 +63,12 @@ public class OtherExpenseController implements OtherExpenseApis {
     /**
      * 3.新增支出单
      *
-     * @param otherExpense 新增支出单数据
+     * @param dto 新增支出单数据
      * @return 新增是否成功
      */
     @PostMapping("/add")
     @ApiOperation("新增支出单")
-    @Override
-    public JsonVO<String> addOtherExpense(@RequestBody OtherExpenseDTO otherExpense) {
+    public JsonVO<String> addOtherExpense(@RequestBody AddOtherExpenseInfoDTO dto) {
         return null;
     }
 
