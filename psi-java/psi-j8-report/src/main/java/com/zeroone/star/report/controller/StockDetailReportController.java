@@ -15,9 +15,15 @@ import java.util.List;
 @RestController
 @RequestMapping("/report/summary")
 @Api(tags = "报表 - 商品收发明细")
-public class SummaryController implements StockDetailReportApis {
+public class StockDetailReportController implements StockDetailReportApis {
 
 
+    /**
+     *
+     * 获取商品收发明细列表
+     * @param query 查询条件
+     * @return null
+     */
 
     @Override
     @GetMapping("/list")
@@ -25,6 +31,12 @@ public class SummaryController implements StockDetailReportApis {
     public JsonVO<List<SummaryVO>> getSummaryList(SummaryQuery query) {
         return null;
     }
+
+    /**
+     *
+     * 导出商品收发明细数据
+     * @return null
+     */
 
     @Override
     @GetMapping("/export")
