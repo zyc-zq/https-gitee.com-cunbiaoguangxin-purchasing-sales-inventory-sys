@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/j5-reportmanagement/purchase-ranking-form")
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 @Api(tags = "采购订单排行")
 =======
 @Api(tags = "采购订单排行表")
@@ -28,16 +29,19 @@ import org.springframework.web.bind.annotation.RestController;
 =======
 @Api(tags = "采购订单排行表")
 >>>>>>> j5
+=======
+@Api(tags = "采购排行表")
+>>>>>>> j5
 public class PurchaseRankingFormController implements PurchaseRankingFormApi {
     @GetMapping()
-    @ApiOperation(value = "查询订单排行表")
+    @ApiOperation(value = "查询采购排行表")
     @Override
     public JsonVO<PageDTO<PurchaseRankingFormDTO>> listPurchaseRankingForm(PurchaseRankingFormQuery query) {
         return null;
     }
 
     @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出采购订单排行表为Excel")
+    @ApiOperation(value = "导出采购排行表为Excel")
     @Override
     public ResponseEntity<byte[]> exportPurchaseRankingFormToExcel(PurchaseRankingFormQuery query) {
         return null;
