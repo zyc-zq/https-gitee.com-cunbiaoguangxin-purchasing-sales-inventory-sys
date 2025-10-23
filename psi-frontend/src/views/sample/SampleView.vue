@@ -74,10 +74,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     .app-icon {
       width: 30px;
       border-radius: 5px;
     }
+
     .app-name {
       color: white;
       font-size: 16px;
@@ -100,6 +102,7 @@
     gap: 10px;
   }
 }
+
 .content-row {
   height: calc(100vh - var(--sample-header-height));
   display: flex;
