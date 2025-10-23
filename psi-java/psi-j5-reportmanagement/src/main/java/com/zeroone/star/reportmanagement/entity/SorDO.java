@@ -1,102 +1,113 @@
-package com.zeroone.star.reportmanagement.entity.fundreport;
+package com.zeroone.star.reportmanagement.entity;
 
-
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 付款单数据对象
- *
- * @author toexpl
- * @since 2025/10/23
+ * 销售订单DO
+ * @author clz
+ * @date 2025/10/22
  */
-
 @Getter
 @Setter
-@TableName("omy")
-public class OmyDO {
+@TableName("sor")
+public class SorDO {
 
     /**
-     * 唯一id
+     * 唯一id（主键）
      */
-    @TableId(value = "id")
+    @TableId(value = "id", type = IdType.NONE)
     private String id;
 
     /**
      * 所属组织
      */
-    @TableId(value = "varchar(32)")
     private String frame;
 
     /**
-     * 供应商
+     * 客户
      */
-    @TableId(value ="varchar(32)")
-    private String supplier;
+    private String customer;
 
     /**
      * 单据时间
      */
-    @TableId(value = "datetime")
     private LocalDateTime time;
 
     /**
      * 单据编号
      */
-    @TableId(value = "varchar(32)")
     private String number;
 
     /**
      * 单据金额
      */
-    @TableId(value = "decimal(16,4)")
     private BigDecimal total;
+
+    /**
+     * 实际金额
+     */
+    private BigDecimal actual;
 
     /**
      * 关联人员
      */
-    @TableId(value = "varchar(32)")
     private String people;
+
+    /**
+     * 到货日期
+     */
+    private LocalDate arrival;
+
+    /**
+     * 物流信息
+     */
+    private String logistics;
 
     /**
      * 单据附件
      */
-    @TableId(value = "text")
     private String file;
 
     /**
      * 备注信息
      */
-    @TableId(value = "varchar(256)")
     private String data;
 
     /**
      * 扩展信息
      */
-    @TableId(value = "text")
     private String more;
 
     /**
-     * 审核状态【0：未审核】【1:已审核】
+     * 审核状态
+     * 枚举值说明：
+     * 0: 未审核
+     * 1: 已审核
      */
-    @TableId(value = "tinyint(1)")
-    private boolean examine;
+    private Integer examine;
 
     /**
-     * 核销状态【0：未核销】【1：部分核销】【2：已核销】
+     * 出库状态
+     * 枚举值说明：
+     * 0: 未出库
+     * 1: 部分出库
+     * 2: 已出库
+     * 3: 关闭
      */
-    @TableId(value = "tinyint(1)")
-    private byte nucleus;
+    private Integer state;
 
     /**
      * 制单人
      */
-    @TableId(value = "varchar(32)")
+    @TableField(value = "user")
     private String user;
-
 }

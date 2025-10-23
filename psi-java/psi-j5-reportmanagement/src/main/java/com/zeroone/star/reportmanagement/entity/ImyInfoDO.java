@@ -1,58 +1,54 @@
-package com.zeroone.star.reportmanagement.entity.fundreport;
+package com.zeroone.star.reportmanagement.entity;
 
-
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import java.math.BigDecimal;
+
 import lombok.Getter;
 import lombok.Setter;
 
-import java.math.BigDecimal;
-
 /**
- * 付款单详细信息数据对象
- *
- * @author toexpl
- * @since 2025/10/23
+ * 收款单详情
+ * @TableName imy_info
  */
-
+@TableName(value ="imy_info")
 @Getter
 @Setter
-@TableName("omy_info")
-public class OmyInfoDO {
-
+public class ImyInfoDO {
     /**
-     * 唯一id
+     * 唯一id（主键）
      */
-    @TableId(value = "id")
+    @TableId("id")
     private String id;
 
     /**
-     * 所属id
+     * 所属ID
      */
-    @TableId(value = "varchar(32)")
+    @TableField("pid")
     private String pid;
 
     /**
      * 结算账户
      */
-    @TableId(value = "varchar(32)")
+    @TableField("pid")
     private String account;
 
     /**
      * 结算金额
      */
-    @TableId(value = "decimal(12,4)")
+    @TableField("money")
     private BigDecimal money;
 
     /**
      * 结算号
      */
-    @TableId(value = "varchar(256)")
+    @TableField("settle")
     private String settle;
 
     /**
      * 备注信息
      */
-    @TableId(value = "varchar(256)")
+    @TableField("data")
     private String data;
 }

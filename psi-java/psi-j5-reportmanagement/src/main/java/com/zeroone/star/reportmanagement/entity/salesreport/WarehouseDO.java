@@ -22,36 +22,29 @@ public class WarehouseDO {
     /**
      * 仓库名称
      */
-    @TableId(value = "name")
     private String name;
     /**
      * 仓库编号
      */
-    @TableId(value = "number")
     private String number;
     /**
      * 所属组织
      */
-    @TableId(value = "frame")
     private String frame;
     /**
      * 联系人员
      */
-    @TableId(value = "contacts")
     private String contacts;
     /**
      * 联系电话
      */
-    @TableId(value = "tel")
     private String tel;
     /**
      * 仓库地址
      */
-    @TableId(value = "add")
     private String add;
     /**
      * 备注信息
      */
-    @TableId(value = "data")
     private String data;
 }
