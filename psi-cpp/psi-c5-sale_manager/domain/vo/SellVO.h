@@ -5,6 +5,7 @@
 #define _SELLVO_H_
 
 #include "../GlobalInclude.h"
+#include "../dto/SellDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 

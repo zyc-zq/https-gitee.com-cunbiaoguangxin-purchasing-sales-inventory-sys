@@ -66,7 +66,6 @@ class SellDetailQuery : public oatpp::DTO
     API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.listid"), true);
 };
 
-
 #include OATPP_CODEGEN_END(DTO)
 
 #endif // !_SELLQUERY_H_
