@@ -13,7 +13,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("cus.tag")
+#define API_TAG ZH_WORDS_GETTER("tag")
 
 class CustomerController : public oatpp::web::server::api::ApiController
 {
@@ -33,7 +33,7 @@ public:
 	// 查询所有客户接口端点
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/cus", queryAllCus, CustomerQuery, executeQueryAll(query));
 private: 
-	// 查询所有客户
+	// ��ѯ���пͻ�
 	CustomerListPageJsonVO::Wrapper executeQueryAll(const CustomerQuery::Wrapper& query);
 	StringJsonVO::Wrapper executeModifyCustomer(const CustomerModifyDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeDeleteCustomer(const List<String>& ids);

@@ -1,8 +1,6 @@
 #ifndef _CustomerDTO_H_
 #define _CustomerDTO_H_
-
 #include "../../GlobalInclude.h"
-#include <oatpp/core/macro/codegen.hpp>
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 

@@ -43,9 +43,6 @@ class FundsPageJsonVO : public JsonVO<FundsPageDTO::Wrapper> {
 };
 
 
-
-#include OATPP_CODEGEN_BEGIN(DTO)
-
 class AccountDetailJsonVO :public JsonVO<AccountDetailDTO::Wrapper>
 {
 	DTO_INIT(AccountDetailJsonVO, JsonVO<AccountDetailDTO::Wrapper>);

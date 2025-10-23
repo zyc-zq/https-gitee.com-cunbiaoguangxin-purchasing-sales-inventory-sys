@@ -41,7 +41,6 @@ class CustomerDetailJsonVO : public JsonVO<CustomerDetailDTO::Wrapper> {
 
 
 
-#include OATPP_CODEGEN_BEGIN(DTO)
 //修改客户JsonVO实体
 class CustomerModifyJsonVO : public JsonVO<CustomerModifyDTO::Wrapper> {
 public:
