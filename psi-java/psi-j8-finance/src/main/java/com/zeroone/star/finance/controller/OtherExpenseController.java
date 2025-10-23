@@ -3,7 +3,9 @@ package com.zeroone.star.finance.controller;
 import com.zeroone.star.project.dto.j8.finance.AddOtherExpenseInfoDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDetailDTO;
-
+import org.apache.http.HttpResponse;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseImportResultDTO;
 import com.zeroone.star.project.j8.finance.OtherExpenseApis;
 import com.zeroone.star.project.query.j8.finance.OtherExpenseQuery;
@@ -125,4 +127,31 @@ public class OtherExpenseController implements OtherExpenseApis {
     public JsonVO<OtherExpenseImportResultDTO> importExpenseData(@RequestParam("file") MultipartFile file) {
         return null;
     }
+
+    /**
+     * 8.导出简表（基础字段）
+     *
+     * @param date
+     * @return 表格
+     */
+    @SneakyThrows
+    @GetMapping(value = "/export", produces = "application/octet-stream")
+    @ApiOperation(value = "导出其它支出单")
+    public ResponseEntity<byte[]> export(String date) {
+        return otherExpenseService.export(date);
+    }
+
+    /**
+     * 9. 导出详表（含明细字段）
+     *
+     * @param date
+     * @return 表格
+     */
+    @SneakyThrows
+    @GetMapping(value = "/exportDetail", produces = "application/pdf")
+    @ApiOperation(value = "导出其它支出单明细")
+    public ResponseEntity<byte[]> exportDetail(String date) {
+        return otherExpenseService.exportDetail(date);
+    }
+
 }

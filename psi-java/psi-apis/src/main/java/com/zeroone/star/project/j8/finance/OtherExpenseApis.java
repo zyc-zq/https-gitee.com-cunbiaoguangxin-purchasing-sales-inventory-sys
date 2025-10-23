@@ -1,5 +1,6 @@
 package com.zeroone.star.project.j8.finance;
 
+import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.j8.finance.AddOtherExpenseInfoDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDetailDTO;
@@ -82,5 +83,21 @@ public interface OtherExpenseApis {
      * @return 导入结果统计信息
      */
     JsonVO<OtherExpenseImportResultDTO> importExpenseData(MultipartFile file);
+
+    /**
+     * 8.导出简表（基础字段）
+     *
+     * @param date
+     * @return 表格
+     */
+    ResponseEntity<byte[]> export(String date);
+
+    /**
+     * 9.导出详表（含明细字段）
+     *
+     * @param date
+     * @return 表格
+     */
+    ResponseEntity<byte[]> exportDetail(String date);
 
 }
