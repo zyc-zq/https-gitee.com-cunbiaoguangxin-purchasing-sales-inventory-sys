@@ -28,6 +28,7 @@ public://定义接口
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Account.query-all.summary"), queryAllAccount, AccountQuery, AccountPageJsonVO::Wrapper, API_TAG);
 	// 定义查询所有用户信息接口端点
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/Account/query-all", queryAllAccount, AccountQuery, executeQueryAll(query));
+
 	// 3.1 导出接口描述 导出全部不分页
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("Account.export.summary"),
