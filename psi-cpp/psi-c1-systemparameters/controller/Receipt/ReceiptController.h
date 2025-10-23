@@ -22,9 +22,9 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
-#include"..\..\domain\dto\Receipt\ReceiptDTO.h"
-#include"..\..\domain\VO\Receipt\ReceiptVO.h"
-#include"..\..\domain\query\Receipt\ReceiptQuery.h"
+#include "domain/dto/Receipt/ReceiptDTO.h"
+#include "domain/vo/Receipt/ReceiptVO.h"
+#include "domain/query/Receipt/ReceiptQuery.h"
 #include OATPP_CODEGEN_BEGIN(ApiController)
 #define API_TAG ZH_WORDS_GETTER("receipt.tag")
 class ReceiptController : public oatpp::web::server::api::ApiController

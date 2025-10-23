@@ -21,7 +21,7 @@
 #define _RECEIPTQUERY_H_
 
 #include "../../GlobalInclude.h"
-#include"..\..\..\..\lib-oatpp\include\domain\query\PageQuery.h"
+#include"../../../../lib-oatpp/include/domain/query/PageQuery.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 //µ•æ›≤È—Ø
 class ReceiptQuery : public PageQuery
