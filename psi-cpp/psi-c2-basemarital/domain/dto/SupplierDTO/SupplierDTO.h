@@ -37,7 +37,15 @@ class SupplierAddDTO : public oatpp::DTO
   API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("supplier.field.contacts"));
 };
 
+class SupplierUpdateDTO : public SupplierAddDTO
+{
+  // 初始化DTO
+  DTO_INIT(SupplierUpdateDTO, SupplierAddDTO)
+    // 供应商id
+  API_DTO_FIELD_DEFAULT(Int32, id, ZH_WORDS_GETTER("supplier.field.id"));
+};
 #include OATPP_CODEGEN_END(DTO)
+
 
 #endif // !_SUPPLIER_DTO_H
 

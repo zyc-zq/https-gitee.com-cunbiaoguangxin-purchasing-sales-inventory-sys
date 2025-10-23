@@ -1,5 +1,6 @@
 supplier:
     field:
+        id: 编号
         name: 名称
         number: 供应商编号
         frame: 所属组织
@@ -13,19 +14,5 @@ supplier:
         contacts: 联系资料
 text:
     addSupplier: 添加供应商
-    updateCustomer: 修改客户信息
-cus:
-    field:
-        id: 编号
-        name: 名称
-        number: 客户编号
-        frame: 所属组织
-        user: 所属用户
-        category: 客户类别
-        grade: 客户等级
-        bank: 开户银行
-        account: 银行账号
-        tax: 纳税号码
-        data: 备注信息
-        contacts: 联系资料
+    updateSuppiler: 修改指定供应商
 tag: 基础资料
