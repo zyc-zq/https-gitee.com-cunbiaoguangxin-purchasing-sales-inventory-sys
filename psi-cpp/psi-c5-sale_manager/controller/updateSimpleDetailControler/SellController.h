@@ -20,13 +20,13 @@ public://定义接口
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/Sell", modifySell, BODY_DTO(SellUpdateDTO::Wrapper, dto), executeModify(dto));
 	
 	//导出简单报表描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sell.query.simple"), exportsample, SellListQuery, void, API_TAG);//2.要导出为excel 3.dto要根据原型图来.
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sell.query.simple"), exportsample, SellListQuery, Void, API_TAG);//2.要导出为excel 3.dto要根据原型图来.
 	//导出简单报表端点
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/simple", exportsample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerysimple(userQuery););
 	
 	//导出详细报表描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sell.query.more"), querymore, SellListQuery, void, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sell.query.more"), querymore, SellListQuery, Void, API_TAG);
 	//导出详细报表端点
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/Detial", querymore, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerymore(userQuery););
