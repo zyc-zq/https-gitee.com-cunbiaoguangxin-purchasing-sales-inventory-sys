@@ -30,30 +30,30 @@ public class OmyInfoDO {
     /**
      * 所属id
      */
-    @TableField(value = "varchar(32)")
+    @TableField(value = "pid")
     private String pid;
 
     /**
      * 结算账户
      */
-    @TableField(value = "varchar(32)")
+    @TableField(value = "account")
     private String account;
 
     /**
      * 结算金额
      */
-    @TableField(value = "decimal(12,4)")
+    @TableField(value = "money")
     private BigDecimal money;
 
     /**
      * 结算号
      */
-    @TableField(value = "varchar(256)")
+    @TableField(value = "settle")
     private String settle;
 
     /**
      * 备注信息
      */
-    @TableField(value = "varchar(256)")
+    @TableField(value = "data")
     private String data;
 }
