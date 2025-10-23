@@ -31,73 +31,73 @@ public class OmyDO {
     /**
      * 所属组织
      */
-    @TableField(value = "varchar(32)")
+    @TableField(value = "frame")
     private String frame;
 
     /**
      * 供应商
      */
-    @TableField(value ="varchar(32)")
+    @TableField(value ="supplier")
     private String supplier;
 
     /**
      * 单据时间
      */
-    @TableField(value = "datetime")
+    @TableField(value = "time")
     private LocalDateTime time;
 
     /**
      * 单据编号
      */
-    @TableField(value = "varchar(32)")
+    @TableField(value = "number")
     private String number;
 
     /**
      * 单据金额
      */
-    @TableField(value = "decimal(16,4)")
+    @TableField(value = "total")
     private BigDecimal total;
 
     /**
      * 关联人员
      */
-    @TableField(value = "varchar(32)")
+    @TableField(value = "people")
     private String people;
 
     /**
      * 单据附件
      */
-    @TableField(value = "text")
+    @TableField(value = "file")
     private String file;
 
     /**
      * 备注信息
      */
-    @TableField(value = "varchar(256)")
+    @TableField(value = "data")
     private String data;
 
     /**
      * 扩展信息
      */
-    @TableField(value = "text")
+    @TableField(value = "more")
     private String more;
 
     /**
      * 审核状态【0：未审核】【1:已审核】
      */
-    @TableField(value = "tinyint(1)")
+    @TableField(value = "examine")
     private boolean examine;
 
     /**
      * 核销状态【0：未核销】【1：部分核销】【2：已核销】
      */
-    @TableField(value = "tinyint(1)")
+    @TableField(value = "nucleus")
     private Integer nucleus;
 
     /**
      * 制单人
      */
-    @TableField(value = "varchar(32)")
+    @TableField(value = "user")
     private String user;
 
 }
