@@ -26,21 +26,23 @@ import java.util.List;
 public interface OtherExpenseApis {
     /**
      * 删除其他的支出单
+     *
      * @param ids 删除其他支出单的ids
-     * @return 删除的结果
+     * @return 删除是否成功, 错误信息
      */
-    JsonVO<List<String>> deleteExpenseForm(List<String> ids);
-
+    JsonVO<String> deleteExpenseForm(List<String> ids);
 
     /**
      * 导入其它支出单数据（Excel/CSV）
+     *
      * @param file 上传的Excel或CSV文件
      * @return 导入结果统计信息
      */
     JsonVO<OtherExpenseImportResultDTO> importExpenseData(MultipartFile file);
 
-    /***
+    /**
      * 获取支出单列表
+     *
      * @param query 查询参数
      * @return 支出单列表
      */
@@ -52,5 +54,5 @@ public interface OtherExpenseApis {
      * @param id 查询ID
      * @return 详情DTO
      */
-    JsonVO<OtherExpenseDetailDTO> getDetailExpenseById(String id);
+    JsonVO<OtherExpenseDetailDTO> getDetailById(String id);
 }
