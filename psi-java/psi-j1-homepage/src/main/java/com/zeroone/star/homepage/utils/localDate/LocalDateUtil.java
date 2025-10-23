@@ -1,6 +1,8 @@
 package com.zeroone.star.homepage.utils.localDate;
 
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.YearMonth;
 
 /**
@@ -14,12 +16,13 @@ public class LocalDateUtil {
 
     public static int countDays(LocalDate from, LocalDate to){
         int days = 0;
-        for (int i = 0; i < to.getMonthValue()-from.getMonthValue(); i++) {
-            LocalDate cur = from.plusMonths(i);
-            YearMonth month = YearMonth.of(cur.getYear(),cur.getMonth());
-            int daysOfMonth = month.lengthOfMonth() - from.getDayOfMonth()+1;
-            days+=daysOfMonth;
+        LocalDate cur = from;
+        while ( cur.isBefore(to)) {
+            YearMonth month = YearMonth.of(cur.getYear(), cur.getMonth());
+            int daysOfMonth = cur.getMonth()==to.getMonth()&&cur.getYear()==to.getYear() ? to.getDayOfMonth()- cur.getDayOfMonth() : month.lengthOfMonth() - from.getDayOfMonth() ;
+            days += daysOfMonth+1;
+            cur = cur.plusMonths(1);
         }
-        return days+to.getDayOfMonth();
+        return days;
     }
 }
