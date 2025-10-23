@@ -19,6 +19,8 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include"import/ImportOrderController.h"
+#include"review/ReviewOrderController.h"
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -40,5 +42,14 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
+
+	// 导入数据接口
+	ROUTER_SIMPLE_BIND(ImportOrderController);
+
+	//审核接口
+	ROUTER_SIMPLE_BIND(ReviewOrderController);
+
 	
 }
+
+

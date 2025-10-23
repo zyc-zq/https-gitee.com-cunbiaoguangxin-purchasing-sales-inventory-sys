@@ -1,0 +1,42 @@
+#pragma once
+
+#ifndef _IMPORTEXCELCONTROLLER_H_
+#define _IMPORTEXCELCONTROLLER_H_
+
+#include "domain/dto/review/ReviewDTO.h"
+#include "domain/vo/BaseJsonVO.h"
+#include "ApiHelper.h"
+
+
+#include OATPP_CODEGEN_BEGIN(ApiController)
+
+#define API_TAG ZH_WORDS_GETTER("reviewRetrunOrder.tags.t1")
+
+
+class ReviewOrderController : public oatpp::web::server::api::ApiController
+{
+	// 定义控制器访问入口
+	API_ACCESS_DECLARE(ReviewOrderController);
+public: // 定义接口
+
+	// 审核/反审核接口描述
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("reviewRetrunOrder.review.summary"), reviewOrder, StringJsonVO::Wrapper, API_TAG);
+	// 审核反审核接口处理
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/review", reviewOrder, BODY_DTO(ReviewDTO::Wrapper, dto), execReviewOrder(dto, authObject->getPayload()));
+
+
+private: // 定义接口执行函数
+
+
+	// 审核/反审核函数实现
+	StringJsonVO::Wrapper execReviewOrder(const ReviewDTO::Wrapper& dto, const PayloadDTO& payload);
+	
+};
+
+
+#undef API_TAG
+
+
+#include OATPP_CODEGEN_END(ApiController)
+
+#endif // !_IMPORTEXCELCONTROLLER_H_
