@@ -1,12 +1,13 @@
-package com.zeroone.star;
+package com.zeroone.star.controller;
 
-import com.zeroone.star.project.j7.sysargs.supportinfo.supportattri.SupAttriApis;
+import com.zeroone.star.project.j7.sysargs.supportinfo.often.OftenApis;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiModel;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 类名：SupAttriController
+ * 类名：OftenController
  * 包名：com.zeroone.star
  * 描述：
  * 作者：hh
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 版本号：V1.0
  */
 @RestController
-@RequestMapping("/attribute")
-@Api(tags="辅助属性")
-public class SupAttriController implements SupAttriApis {
+@RequestMapping("/often")
+@Api(tags = "常用功能")
+public class OftenController implements OftenApis {
 }

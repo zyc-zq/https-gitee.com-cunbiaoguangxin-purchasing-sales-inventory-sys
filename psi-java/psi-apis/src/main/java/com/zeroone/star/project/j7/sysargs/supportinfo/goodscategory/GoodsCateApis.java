@@ -25,7 +25,7 @@ public interface GoodsCateApis {
      * @Param categoryDTO 修改的商品类别对象
      * @return 修改结果
      */
-    JsonVO<String> updateCategory(CategoryDTO addCategoryDTO);
+    JsonVO<String> updateCategory(CategoryDTO categoryDTO);
 
     /**
      * 删除商品类别

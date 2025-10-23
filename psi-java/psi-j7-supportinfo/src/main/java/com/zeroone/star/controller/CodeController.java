@@ -1,4 +1,4 @@
-package com.zeroone.star;
+package com.zeroone.star.controller;
 
 import com.zeroone.star.project.j7.sysargs.supportinfo.codemanage.CodeApis;
 import io.swagger.annotations.Api;

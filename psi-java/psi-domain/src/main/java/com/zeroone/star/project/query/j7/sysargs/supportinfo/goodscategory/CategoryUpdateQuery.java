@@ -23,9 +23,9 @@ import lombok.ToString;
 @ApiModel("商品类别修改参数")
 public class CategoryUpdateQuery {
     @ApiModelProperty(value = "本类别id", example = "0", required = true)
-    private String id;
+    private Integer id;
     @ApiModelProperty(value = "父类别id", example = "0为默认类别", required = true)
-    private String pid;
+    private Integer pid;
 
     /**
      * 类别名称
@@ -37,7 +37,7 @@ public class CategoryUpdateQuery {
      * 排序顺序
      */
     @ApiModelProperty(value = "排序顺序，小号在上", example = "0",required= true)
-    private String sort;
+    private Integer sort;
 
     /**
      * 备注信息
