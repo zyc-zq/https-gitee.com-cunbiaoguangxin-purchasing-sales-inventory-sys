@@ -25,3 +25,18 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> GoodsC
 {
 	return {};
 }
+
+GoodsListPageJsonVO::Wrapper GoodsController::executeQueryAll(const GoodsQuery::Wrapper& query) {
+
+	return {};
+}
+
+
+GoodsDetailJsonVO::Wrapper GoodsController::executeQueryOne(const oatpp::String& id) {
+	
+	return {}; 
+}
+
+GoodsSpecJsonVO::Wrapper GoodsController::executeGetSpecs(const oatpp::String& id) {
+	return {};
+}

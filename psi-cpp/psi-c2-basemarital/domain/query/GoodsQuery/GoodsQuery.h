@@ -52,6 +52,7 @@ class GoodsQuery : public PageQuery
 
 };
 
-#include OATPP_CODEGEN_END(DTO)
 
-#endif // !_GOODSQUERY_H_
+
+#include OATPP_CODEGEN_END(DTO)
+#endif 

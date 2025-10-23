@@ -60,4 +60,5 @@ void Router::initRouter()
 
 	ROUTER_SIMPLE_BIND(FundsController);
 	ROUTER_SIMPLE_BIND(GoodsController);
+	ROUTER_SIMPLE_BIND(GoodsController);
 }
