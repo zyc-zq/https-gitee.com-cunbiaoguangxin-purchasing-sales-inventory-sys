@@ -36,29 +36,6 @@ class PersonnelJsonVO : public StringJsonVO
 	API_DTO_FIELD_DEFAULT(String, data, "");
 };
 
-// 人员修改数据传输模型
-class PersonnelEditDTO : public oatpp::DTO
-{
-	DTO_INIT(PersonnelEditDTO, DTO);
-	// 客户ID
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("per.field.id"));
-	// 人员名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("per.field.name"));
-	// 人员编号
-	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("per.field.number"));
-	// 所属组织
-	API_DTO_FIELD_DEFAULT(String, orgId, ZH_WORDS_GETTER("per.field.frame"));
-	// 人员性别
-	API_DTO_FIELD_DEFAULT(Int8, sex, ZH_WORDS_GETTER("per.field.sex"));
-	// 联系电话
-	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("per.field.tel"));
-	// 联系地址
-	API_DTO_FIELD_DEFAULT(String, add, ZH_WORDS_GETTER("per.field.add"));
-	// 身份证号
-	API_DTO_FIELD_DEFAULT(String, card, ZH_WORDS_GETTER("per.field.card"));
-	// 备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("per.field.data"));
-};
 
 
 /**
