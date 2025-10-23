@@ -1,5 +1,8 @@
 package com.zeroone.star.project.j8.finance;
 
+import cn.hutool.json.JSON;
+import com.zeroone.star.project.vo.JsonVO;
+
 /**
  * 购销费用接口
  * ---------------------------------
@@ -11,4 +14,8 @@ package com.zeroone.star.project.j8.finance;
  * 5. 导出报表数据（Excel/CSV）
  */
 public interface TradeExpense {
+    /**
+     * 导出报表数据
+     */
+    void exportReportData();
 }

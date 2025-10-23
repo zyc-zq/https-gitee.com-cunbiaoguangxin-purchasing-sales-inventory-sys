@@ -1,5 +1,7 @@
 package com.zeroone.star.project.j8.finance;
 
+import com.zeroone.star.project.dto.j8.finance.TradeInvoiceDTO;
+import com.zeroone.star.project.query.j8.finance.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
 /**
@@ -14,12 +16,30 @@ import com.zeroone.star.project.vo.JsonVO;
  */
 public interface TradeInvoiceApis {
     /**
-     * 导出发票数据为 Excel
+     * 1.获取发票列表（支持条件查询 + 分页）
+     *
+     * @param tradeInvoiceQuery 查询参数
+     * @return 发票列表
      */
-    public JsonVO<byte []> exportExcel();
+    JsonVO<List<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
 
     /**
-     * 导出发票数据为 CSV
+     * 2.开票（新增发票数据）
+     *
+     * @param tradeInvoiceDTO 发票数据
+     * @return 新增发票结果
      */
-    public JsonVO<byte []> exportCsv( ) ;
+    JsonVO<String> addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO);
+
+
+    /**
+     * 3.导出发票数据为 Excel
+     */
+    public JsonVO<byte[]> exportExcel();
+
+    /**
+     * 3.导出发票数据为 CSV
+     */
+    public JsonVO<byte[]> exportCsv();
+
 }
