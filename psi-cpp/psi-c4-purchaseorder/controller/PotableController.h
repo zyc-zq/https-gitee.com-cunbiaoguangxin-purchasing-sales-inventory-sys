@@ -20,7 +20,7 @@ public:
 	ENDPOINT_INFO(queryPotable)
 	{
 		//定义接口标题
-		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("potable.potableinfo.summary"));
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("potable.is_buy_summary"));
 		// 定义默认授权参数（可选定义，如果定义了，下面ENDPOINT里面需要加入API_HANDLER_AUTH_PARAME）
 		API_DEF_ADD_AUTH();
 		// 定义响应参数格式
