@@ -23,14 +23,17 @@
 #include "other_income_expense_details_report/OtherIncomeExpenseDetailsReportController.h"
 #include "sales_summary_report/SalesSummaryReportController.h"
 #include "ApiHelper.h"
+
 #include "controller/product_inventory_transactions_report/ProductInventoryTransactionsReportController.h"
 #include "controller/purchase_payments_report/PurchasePaymentsReportController.h"
 
-#include "controller/cash_bank_list/CashBankListController.h"
-#include "controller/procurement_summary_list/ProcurementSummaryListController.h"
 #include"AccountController/AccountController.h"
 #include"Account_PController/Account_PartnersController.h"
 
+
+
+#include "controller/cash_bank_list/CashBankListController.h"
+#include "controller/procurement_summary_list/ProcurementSummaryListController.h"
 
 
 #include "controller/procurement_ranking_report/ProcurementRankingReportController.h"
@@ -45,7 +48,7 @@
 #include "sales_receipts_table/SalesReceiptsTableController.h"
 #include "supplier_statement/SupplierStatementController.h"
 
-// 如果定义了关闭Swagger文档宏
+// 如果定义了关闭Swagger文档�?
 #include "ApiHelper.h"
 #include "account_payable_aging_report\AccountPayableAgingReportController.h"
 #include "inventory_balance_report\InventoryBalanceReportController.h"
@@ -71,11 +74,12 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 
 void Router::initRouter()
 {
-	//#TIP :系统扩展路由定义，写在这个后面
+
+	//#TIP :系统扩展路由定义，写在这个后�?
 	 
-	//采购明细表
+	//采购明细�?
 	ROUTER_SIMPLE_BIND(ProcurementDetailReportController);
-	//客户对账单
+	//客户对账�?
 	ROUTER_SIMPLE_BIND(Cus_StateController);
 	//销售订单跟踪表
 	ROUTER_SIMPLE_BIND(SalesOrderTrackingReportController);
@@ -105,7 +109,10 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(SalesReceiptsTableController);
 	//供应商对账单
 	ROUTER_SIMPLE_BIND(SupplierStatementController);
-	// 绑定用户控制器
+
+	//#TIP :ϵͳ��չ·�ɶ��壬д���������
+	// ���û�������
 	ROUTER_SIMPLE_BIND(AccountController);
 	ROUTER_SIMPLE_BIND(Account_PartnersController);
+
 }
