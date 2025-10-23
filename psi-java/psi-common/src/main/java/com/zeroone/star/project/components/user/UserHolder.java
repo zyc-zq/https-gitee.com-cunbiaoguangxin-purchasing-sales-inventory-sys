@@ -2,7 +2,12 @@ package com.zeroone.star.project.components.user;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.json.JSONObject;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSObject;
+import com.nimbusds.jose.JWSVerifier;
 import com.zeroone.star.project.components.jwt.JwtComponent;
+import com.zeroone.star.project.components.jwt.exception.JwtInvalidException;
+import com.zeroone.star.project.constant.RedisConstant;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -82,5 +87,19 @@ public class UserHolder {
             return null;
         }
         return token.replace("Bearer ", "");
+    }
+
+    /**
+     * 获取刷新令牌的过期时间
+     * */
+    public Long getRefreshTokenExpires(String refreshToken) {
+        Long expires;
+        try {
+            expires = jwtComponent.getTokenExpires(refreshToken);
+        } catch (Exception e) {
+            System.out.println("获取刷新信息出问题, 使用默认时间, 报错信息:" + e);
+            expires = RedisConstant.TOKEN_EXPIRES_SECONDS * 3;
+        }
+        return expires;
     }
 }

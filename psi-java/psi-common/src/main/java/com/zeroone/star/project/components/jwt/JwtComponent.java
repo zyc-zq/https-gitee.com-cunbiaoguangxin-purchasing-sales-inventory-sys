@@ -236,4 +236,26 @@ public class JwtComponent {
         }
         return payloadStr;
     }
+
+    /**
+     * 获取凭证的过期时间
+     * */
+    public Long getTokenExpires(String token) throws Exception {
+        //1 解析Token
+        JWSObject jwsObject = JWSObject.parse(token);
+        //2 获取默认RSA验证器器
+        JWSVerifier jwsVerifier = getDefaultJwsVerifier();
+        if (jwsVerifier == null) {
+            throw new JOSEException("签名验证器初始化失败");
+        }
+        //3 签名验证
+        if (!jwsObject.verify(jwsVerifier)) {
+            throw new JwtInvalidException("token签名不合法！");
+        }
+        //4 获取负载信息
+        String payloadStr = jwsObject.getPayload().toString();
+        JSONObject jsonObject = new JSONObject(payloadStr);
+        //5 返回过期时间
+        return Convert.toLong(jsonObject.get("exp"));
+    }
 }
