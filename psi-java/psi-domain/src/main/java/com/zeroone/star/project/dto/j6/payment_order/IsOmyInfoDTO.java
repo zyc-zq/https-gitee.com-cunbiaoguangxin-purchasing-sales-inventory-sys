@@ -13,10 +13,6 @@ public class IsOmyInfoDTO {
     @ApiModelProperty("id")
     private Integer id;
 
-    @NotBlank(message="所属组织不能为空")
-    @ApiModelProperty(value = "所属组织",example = "默认组织")
-    private Integer pid;
-
     @ApiModelProperty(value = "结算账户",example = "中创资金")
     private Integer account;
 
@@ -31,5 +27,9 @@ public class IsOmyInfoDTO {
     @NotBlank(message="备注信息不能为空")
     @ApiModelProperty(value = "备注信息")
     private String data1;
+
+    /*@NotBlank(message="所属组织不能为空")
+    @ApiModelProperty(value = "所属组织",example = "默认组织")
+    private Integer pid;*/
 
 }

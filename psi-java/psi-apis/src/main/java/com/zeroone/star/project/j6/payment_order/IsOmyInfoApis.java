@@ -3,8 +3,6 @@ package com.zeroone.star.project.j6.payment_order;
 import com.zeroone.star.project.dto.j6.payment_order.IsOmyInfoDTO;
 import com.zeroone.star.project.vo.JsonVO;
 
-import java.util.List;
-
 public interface IsOmyInfoApis {
 
     /**

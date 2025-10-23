@@ -13,7 +13,11 @@ public class IsOmyBillDTO {
     @ApiModelProperty("id")
     private Integer id;
 
-    @NotBlank(message="所属单据不能为空")
+    @NotBlank(message="核销金额不能为空")
+    @ApiModelProperty(value = "核销金额",example = "100")
+    private BigDecimal money;
+
+    /*@NotBlank(message="所属单据不能为空")
     @ApiModelProperty("所属单据")
     private Integer pid;
 
@@ -27,9 +31,7 @@ public class IsOmyBillDTO {
 
     @NotBlank(message="关联时间不能为空")
     @ApiModelProperty(value = "单据时间",example = "2025-04-27")
-    private Integer time;
+    private Integer time;*/
 
-    @NotBlank(message="核销金额不能为空")
-    @ApiModelProperty(value = "核销金额",example = "100")
-    private BigDecimal money;
+
 }
