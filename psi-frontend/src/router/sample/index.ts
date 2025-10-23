@@ -110,6 +110,11 @@ const routes = [
         name: 'stest',
         path: '/sample/test',
         component: () => import('@/views/sample/test/selecttest.vue')
+      },
+      {
+        name: 'smybutton',
+        path: '/sample/mybutton',
+        component: () => import('@/views/sample/mybutton/index.vue')
       }
     ]
   }
