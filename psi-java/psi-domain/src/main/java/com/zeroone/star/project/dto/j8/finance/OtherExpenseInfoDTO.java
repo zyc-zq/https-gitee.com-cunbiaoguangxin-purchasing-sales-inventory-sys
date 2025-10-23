@@ -12,12 +12,15 @@ import java.util.List;
 
 /**
  * 其他支出单详情信息
+ * <p>
+ * 涉及数据库表：<b>oce_info,oce_bill</b>
+ * </p>
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ApiModel("其他支出单详情信息/oce_info")
+@ApiModel("其他支出单详情信息")
 public class OtherExpenseInfoDTO {
 
     @ApiModelProperty(value = "支出单详情信息ID", example = "info01")
