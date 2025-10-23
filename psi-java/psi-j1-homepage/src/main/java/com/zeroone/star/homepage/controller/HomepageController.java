@@ -1,6 +1,15 @@
 package com.zeroone.star.homepage.controller;
 
+
 import com.zeroone.star.project.dto.j1.homepage.*;
+
+import com.zeroone.star.homepage.service.ISreService;
+import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
+import com.zeroone.star.project.dto.j1.homepage.SreCountsDTO;
+import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
+import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
+import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
+
 import com.zeroone.star.project.j1.homepage.HomepageApis;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
@@ -21,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.List;
 
@@ -76,11 +86,15 @@ public class HomepageController implements HomepageApis {
         return null;
     }
 
+    @Resource
+    ISreService iSreService;
+
     @GetMapping("/query-show-Imy")
     @Override
     @ApiOperation(value = "销售退货单")
-    public JsonVO<List<ImyCountsDTO>> querySreCounts(){
-        return null;
+    public JsonVO<List<SreCountsDTO>> querySreCounts(){
+        List<SreCountsDTO> srecounts = iSreService.Srecounts();
+        return JsonVO.success(srecounts);
     }
 
     /**

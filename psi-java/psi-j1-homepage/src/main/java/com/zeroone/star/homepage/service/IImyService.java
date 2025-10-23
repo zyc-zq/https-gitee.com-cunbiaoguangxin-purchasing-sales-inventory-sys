@@ -2,6 +2,9 @@ package com.zeroone.star.homepage.service;
 
 import com.zeroone.star.homepage.entity.Imy;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
+
+import java.util.List;
 
 /**
  * <p>
@@ -12,5 +15,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2025-10-22
  */
 public interface IImyService extends IService<Imy> {
-
+    List<ImyCountsDTO> Imycounts();
 }

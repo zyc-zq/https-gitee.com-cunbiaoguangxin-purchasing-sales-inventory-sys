@@ -2,6 +2,7 @@ package com.zeroone.star.project.j1.homepage;
 
 import com.zeroone.star.project.dto.j1.homepage.*;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
+
 import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
@@ -15,6 +16,12 @@ import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
 
 
 import javax.validation.Valid;
+
+import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
+import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
+
+
 import java.util.List;
 
 /**
@@ -56,7 +63,7 @@ public interface HomepageApis {
      * @author MRME39
      * @return 每天销售退货单 的 列表
      */
-    JsonVO<List<ImyCountsDTO>> querySreCounts();
+    JsonVO<List<SreCountsDTO>> querySreCounts();
     /*
      * 数据统计
      * @author heavydrink
