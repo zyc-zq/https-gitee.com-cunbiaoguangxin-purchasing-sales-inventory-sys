@@ -46,13 +46,10 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
-
-
         <dependency>
             <groupId>com.zeroone.star</groupId>
             <artifactId>psi-domain</artifactId>
         </dependency>
-
 
         <!--数据库相关-->
         <!--mybatis-plus-->
@@ -75,9 +72,6 @@
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
         </dependency>
-
-
-
 
     </dependencies>
     <build>

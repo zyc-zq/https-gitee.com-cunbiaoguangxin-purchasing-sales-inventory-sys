@@ -13,6 +13,4 @@ import org.apache.ibatis.annotations.Mapper;
  * @since 2025-10-23
  */
 @Mapper
-public interface CategoryMapper extends BaseMapper<Category> {
-
-}
+public interface CategoryMapper extends BaseMapper<Category> {}

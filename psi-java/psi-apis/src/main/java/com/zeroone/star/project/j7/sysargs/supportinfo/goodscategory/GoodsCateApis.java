@@ -30,7 +30,7 @@ public interface GoodsCateApis {
      * @Param treeRootId
      * @return 树结构的json格式数据
      */
-    JsonVO<CategoryTreeNodeDTO> queryNameTree(Integer treeRootId);
+    JsonVO<CategoryTreeNodeDTO> queryNameTree(String treeRootId);
 
     /**
      * 根据id查询
