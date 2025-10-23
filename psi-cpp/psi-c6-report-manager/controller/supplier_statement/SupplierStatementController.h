@@ -38,7 +38,7 @@ public:
 		// 定义其他查询参数描述
 		// 供应商、明细状态、单据开始日期、单据结束日期
 		API_DEF_ADD_QUERY_PARAMS(String, "supplier", ZH_WORDS_GETTER("supplier_statement.request.supplier"), "", true);
-		API_DEF_ADD_QUERY_PARAMS(Boolean, "type", ZH_WORDS_GETTER("supplier_statement.request.type"), "0", true);
+		API_DEF_ADD_QUERY_PARAMS(Boolean, "type", ZH_WORDS_GETTER("supplier_statement.request.type"), false, true);
 		API_DEF_ADD_QUERY_PARAMS(String, "startTime", ZH_WORDS_GETTER("supplier_statement.request.startTime"), "2024-10-01", false);
 		API_DEF_ADD_QUERY_PARAMS(String, "endTime", ZH_WORDS_GETTER("supplier_statement.request.endTime"), "2025-10-31", false);
 	}

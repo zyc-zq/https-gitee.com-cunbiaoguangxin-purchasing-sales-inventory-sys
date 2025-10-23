@@ -66,9 +66,9 @@ class SupplierStatementDTO : public oatpp::DTO
 /**
  * ’˚ÃÂ-∑÷“≥
  */
-class SupplierStatementPageDTO : public PageDTO<SupplierStatementDTO::Wrapper>
+class SupplierStatementPageDTO : public PageDTO<SupplierStatementItemDTO::Wrapper>
 {
-	DTO_INIT(SupplierStatementPageDTO, PageDTO<SupplierStatementDTO::Wrapper>);
+	DTO_INIT(SupplierStatementPageDTO, PageDTO<SupplierStatementItemDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)
