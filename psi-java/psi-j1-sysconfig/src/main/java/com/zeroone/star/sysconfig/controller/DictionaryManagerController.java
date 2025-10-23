@@ -41,7 +41,7 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     }
 
     @GetMapping("/dict-queryList")
-    @ApiOperation(value = "获取字典列表")
+    @ApiOperation(value = "获取字典列表（条件+分页）")
     @Override
     public JsonVO<DictDTO> queryList(@Validated @RequestBody DictQuery condition) {
         return null;
