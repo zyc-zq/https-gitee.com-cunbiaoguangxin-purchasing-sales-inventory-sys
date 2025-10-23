@@ -9,7 +9,7 @@
 #include "../domain/vo/ImportDataVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
-#define API_TAG ZH_WORDS_GETTER("file.InData")
+#define API_TAG ZH_WORDS_GETTER("file.tag")
 
 class ImDataController : public oatpp::web::server::api::ApiController
 {

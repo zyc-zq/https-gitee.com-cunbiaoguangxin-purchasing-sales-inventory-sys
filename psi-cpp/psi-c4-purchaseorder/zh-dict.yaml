@@ -1,18 +1,14 @@
 order:
    tag: 采购单-审核与反审核
    examine:
-    summary: 审核采购单(支持批量)
+    summary: 审核/反审核采购单(支持批量)
     ids: 订单ID列表
     status: 审核状态(0-未审核，1-已审核)
-   unexamine:
-    summary: 反审核采购单(支持批量)
-    ids: 订单编号列表
-    state: 审核状态(0-未审核，1-已审核)
 file:
  DeEx: 导出详细报表
  SimEx: 导出简易报表
  InData: 采购单-导入数据
- tag: 文件示例接口
+ tag: 采购单-导入数据
  upload: 
   summary: 单文件上传
  upload-more:
