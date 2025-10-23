@@ -1,5 +1,9 @@
 package com.zeroone.star.project.j8.finance;
 
+import com.zeroone.star.project.dto.j8.finance.OtherIncomeCheckOrUncheckDTO;
+import com.zeroone.star.project.dto.j8.finance.OtherIncomeExportSimpleReportDTO;
+import com.zeroone.star.project.vo.JsonVO;
+
 /**
  * 其它收入单接口
  * ---------------------------------
@@ -15,4 +19,5 @@ package com.zeroone.star.project.j8.finance;
  * 9. 导出详表（含明细字段）
  */
 public interface OtherIncomeApis {
+    JsonVO<OtherIncomeExportSimpleReportDTO> getEasyExcel();
 }

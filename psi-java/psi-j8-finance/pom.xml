@@ -57,7 +57,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>com.zeroone.star.finance.SampleApplication</mainClass>
+                    <mainClass>com.zeroone.star.finance.FinanceApplication</mainClass>
                 </configuration>
             </plugin>
             <plugin>
