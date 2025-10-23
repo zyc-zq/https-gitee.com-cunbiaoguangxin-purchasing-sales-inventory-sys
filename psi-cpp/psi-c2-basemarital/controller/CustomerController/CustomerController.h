@@ -13,7 +13,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("tag")
+#define API_TAG ZH_WORDS_GETTER("cus.tag")
 
 class CustomerController : public oatpp::web::server::api::ApiController
 {
