@@ -3,6 +3,9 @@
 #define _SUPPLIERDTO_H_
 
 #include "../../GlobalInclude.h"
+#include "../../domain/dto/SupplierDTO/SupplierDTO.h"
+#include "../../domain/vo/SupplierVO/SupplierVO.h"
+#include "../../domain/query/SupplierQuery/SupplierQuery.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 //¡–±ÌDTO
 class SupplierListDTO : public oatpp::DTO

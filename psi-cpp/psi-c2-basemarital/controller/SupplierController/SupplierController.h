@@ -24,7 +24,7 @@ public:
 	// 定义获取供应商详细描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("Supplier.detail.list"), querySupplierDetail, SupplierDetailJsonVO::Wrapper, API_TAG);
 	// 定义获取供应商详情接口
-	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/Supplier/detail", queryGoodDetail, QUERY(String, name), executeQueryDetail(name));
+	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/Supplier/detail", querySupperlierDetail, QUERY(String, name), executeQueryDetail(name));
 
 private:
 	//查询所有供应商
