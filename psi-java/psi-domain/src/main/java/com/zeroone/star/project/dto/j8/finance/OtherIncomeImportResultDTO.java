@@ -11,7 +11,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel("其他指支出单导入数据返回对象")
+@ApiModel("其他收入单导入数据返回对象")
 public class OtherIncomeImportResultDTO {
 
     @ApiModelProperty(value = "导入的数据的总条数",example = "6")
