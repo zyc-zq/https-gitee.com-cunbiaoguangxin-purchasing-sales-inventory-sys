@@ -13,6 +13,8 @@
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 #define API_TAG ZH_WORDS_GETTER("saleReturnOrder.tag")
+#define API_TAG_SALE_RETURN ZH_WORDS_GETTER("sale.return.tag")
+
 //需求：需要定义两个GET，一个POST。
 class SaleReturnOrderController : public oatpp::web::server::api::ApiController {
 	API_ACCESS_DECLARE(SaleReturnOrderController);
@@ -173,6 +175,20 @@ public:// 2.定义查询接口
 	// 导入销售退货单数据端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/api/sre/import", importSre, BODY_DTO(SreImportDTO::Wrapper, dto), executeImport(dto));
 
+	// 删除销售退货单
+	//描述
+	ENDPOINT_INFO(delSaleReturn) {
+		API_DEF_ADD_AUTH();
+		info->summary = "Delete Sale Return Orders";
+		info->addTag(API_TAG_SALE_RETURN);
+		info->addResponse<Object<DelSaleReturnResultVO>>(Status::CODE_200, "application/json");
+	}
+	//实现
+	ENDPOINT(API_M_POST, "/api/sale-return/delete", delSaleReturn,
+		BODY_DTO(DelSaleReturnDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+		API_HANDLER_RESP_VO(mockDelSaleReturn(dto));
+	}
+
 private://3.定义接口执行函数
 
 	//3.1退货单分页查询数据
@@ -193,6 +209,8 @@ private://3.定义接口执行函数
 
 	BatchOperationVO::Wrapper executeAudit(const SreAuditDTO::Wrapper& dto);
 	ImportResponseVO::Wrapper executeImport(const SreImportDTO::Wrapper& dto);
+
+	DelSaleReturnResultVO::Wrapper mockDelSaleReturn(const DelSaleReturnDTO::Wrapper& dto);
 };
 
 #include OATPP_CODEGEN_END(ApiController)

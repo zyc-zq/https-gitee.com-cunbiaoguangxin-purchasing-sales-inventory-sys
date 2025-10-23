@@ -42,14 +42,14 @@ class SreAddJsonVO : public StringJsonVO {
 // 基础响应VO
 class BaseResponseVO : public oatpp::DTO {
     DTO_INIT(BaseResponseVO, DTO)
-        DTO_FIELD(Int32, code) = 0;                    // 响应码
+    DTO_FIELD(Int32, code) = 0;                    // 响应码
     DTO_FIELD(String, message) = "";               // 响应消息
 };
 
 // 批量操作响应VO
 class BatchOperationVO : public BaseResponseVO {
     DTO_INIT(BatchOperationVO, BaseResponseVO)
-        DTO_FIELD(Int32, successCount) = 0;            // 成功数量
+    DTO_FIELD(Int32, successCount) = 0;            // 成功数量
     DTO_FIELD(Int32, failureCount) = 0;            // 失败数量
     DTO_FIELD(Vector<String>, failureIds) = {};    // 失败的ID列表
 };
@@ -57,10 +57,23 @@ class BatchOperationVO : public BaseResponseVO {
 // 导入响应VO
 class ImportResponseVO : public BaseResponseVO {
     DTO_INIT(ImportResponseVO, BaseResponseVO)
-        DTO_FIELD(Int32, totalCount) = 0;              // 总记录数
+    DTO_FIELD(Int32, totalCount) = 0;              // 总记录数
     DTO_FIELD(Int32, successCount) = 0;            // 成功数量
     DTO_FIELD(Int32, failureCount) = 0;            // 失败数量
     DTO_FIELD(String, errorFileUrl) = "";          // 错误报告文件URL
+};
+
+// 删除销售退货单结果 VO
+class DelSaleReturnResultVO : public oatpp::DTO {
+    DTO_INIT(DelSaleReturnResultVO, DTO);
+
+    DTO_FIELD(Int32, successCount) = 0;
+    DTO_FIELD(Int32, failureCount) = 0;
+    DTO_FIELD(List<String>, failedReturnIds) = {};
+};
+
+class DelSaleReturnJsonVO : public JsonVO<DelSaleReturnResultVO::Wrapper> {
+    DTO_INIT(DelSaleReturnJsonVO, JsonVO<DelSaleReturnResultVO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

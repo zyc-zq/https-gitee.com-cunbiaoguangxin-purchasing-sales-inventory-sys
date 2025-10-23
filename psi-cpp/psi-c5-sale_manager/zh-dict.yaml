@@ -119,3 +119,8 @@ sell:
   summary: 获取生成销售退货单数据
  modify:
   summary: 导入数据
+saleReturnOrder:
+ tag: 标签1
+sale:
+ return:
+  tag: 标签2

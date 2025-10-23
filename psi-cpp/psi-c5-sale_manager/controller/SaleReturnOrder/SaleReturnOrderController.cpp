@@ -45,3 +45,17 @@ ImportResponseVO::Wrapper SaleReturnOrderController::executeImport(const SreImpo
 BatchOperationVO::Wrapper SaleReturnOrderController::executeAudit(const SreAuditDTO::Wrapper& dto) {
     return {};
 }
+
+DelSaleReturnResultVO::Wrapper SaleReturnOrderController::mockDelSaleReturn(const DelSaleReturnDTO::Wrapper& dto) {
+    auto result = DelSaleReturnResultVO::createShared();
+    if (dto && dto->returnIds && dto->returnIds->size() > 0) {
+        result->successCount = (v_int32)dto->returnIds->size();
+        result->failureCount = 0;
+    }
+    else {
+        result->successCount = 0;
+        result->failureCount = 1;
+        result->failedReturnIds = { "EMPTY_INPUT" };
+    }
+    return result;
+}
