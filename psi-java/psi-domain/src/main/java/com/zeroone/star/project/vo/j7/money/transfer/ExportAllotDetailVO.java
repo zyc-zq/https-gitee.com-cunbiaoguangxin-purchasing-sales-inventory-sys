@@ -1,4 +1,4 @@
-package com.zeroone.star.project.dto.j7.money.transfer;
+package com.zeroone.star.project.vo.j7.money.transfer;
 
 
 import com.alibaba.excel.annotation.ExcelProperty;
@@ -17,7 +17,7 @@ import java.util.Date;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ExportAllotDetailDTO {
+public class ExportAllotDetailVO {
     @ApiModelProperty("单据日期")
     @ExcelProperty(value = "单据日期", index = 0)
     private Date time;

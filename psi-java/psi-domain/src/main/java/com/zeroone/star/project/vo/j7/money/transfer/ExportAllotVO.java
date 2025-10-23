@@ -1,4 +1,4 @@
-package com.zeroone.star.project.dto.j7.money.transfer;
+package com.zeroone.star.project.vo.j7.money.transfer;
 
 import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.annotations.ApiModel;
@@ -16,7 +16,7 @@ import java.util.Date;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ExportAllotDTO {
+public class ExportAllotVO {
     @ApiModelProperty("所属组织")
     @ExcelProperty(value = "所属组织", index = 0)
     private String frameName;
