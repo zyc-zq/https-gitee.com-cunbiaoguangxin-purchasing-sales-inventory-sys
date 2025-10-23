@@ -9,7 +9,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("order.tag")
+#define API_TAG ZH_WORDS_GETTER("order.examine.tag")
 
 class ExamineController : public oatpp::web::server::api::ApiController {
 

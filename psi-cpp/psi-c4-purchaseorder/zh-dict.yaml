@@ -1,41 +1,41 @@
-order:
-   tag: 采购单-审核与反审核
+order:  
    examine:
+    tag: 采购单-审核与反审核
     summary: 审核/反审核采购单(支持批量)
     ids: 订单ID列表
     status: 审核状态(0-未审核，1-已审核)
-file:
- DeEx: 导出详细报表
- SimEx: 导出简易报表
- InData: 采购单-导入数据
- tag: 采购单-导入数据
- upload: 
-  summary: 单文件上传
- upload-more:
-  summary: 多文件上传
- upload-stream:
-  summary: 流上传文件
- editor-upload-image:
-  summary: editor上传图片示例接口
- info:
-  summary: 获取文件信息
- download:
-  summary: 下载文件
- html:
-  summary: HTML静态页面访问
- field:
-  id: 文件编号
-  file: 上传的文件
-  filename: 文件名
-  ft: 文件类型编码
-  ftn: 文件类型名称
-  st: 文件保存类型编码
-  stn: 文件保存类型名称
-  remark: 文件描述
-  path: 文件保存路径
-  status: 文件状态编码
-  suffix: 文件后缀
-  img-url: 图片src
-  img-alt: 图片文字描述
-  img-href: 图片链接地址
+   file:
+    tag: 采购单-导入数据
+    DeEx: 导出详细报表
+    SimEx: 导出简易报表
+    InData: 导入数据
+    upload: 
+     summary: 单文件上传
+    upload-more:
+     summary: 多文件上传
+    upload-stream:
+     summary: 流上传文件
+    editor-upload-image:
+     summary: editor上传图片示例接口
+    info:
+     summary: 获取文件信息
+    download:
+     summary: 下载文件
+    html:
+     summary: HTML静态页面访问
+    field:
+     id: 文件编号
+     file: 上传的文件
+     filename: 文件名
+     ft: 文件类型编码
+     ftn: 文件类型名称
+     st: 文件保存类型编码
+     stn: 文件保存类型名称
+     remark: 文件描述
+     path: 文件保存路径
+     status: 文件状态编码
+     suffix: 文件后缀
+     img-url: 图片src
+     img-alt: 图片文字描述
+     img-href: 图片链接地址
         
