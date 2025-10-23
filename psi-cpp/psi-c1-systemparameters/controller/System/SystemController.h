@@ -49,7 +49,7 @@ public:
 	}
 	// 定义查询配置信息的接口
 	ENDPOINT(API_M_GET, "/getMsg", queryAllSys, API_HANDLER_AUTH_PARAME) {
-		API_DEF_ADD_RSP_JSON(executeQueryAll());
+		API_HANDLER_RESP_VO(executeQueryAll());
 	}
 
 
