@@ -32,7 +32,7 @@ public interface TradeExpense {
      * 导出费用数据（Excel/CSV）
      * @return 报表
      */
-    ResponseEntity<byte[]> exportBillExcel(List<Integer> ids);
+    ResponseEntity<byte[]> exportBillExcel();
 
     /**
      * 获取结算单数据

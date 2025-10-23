@@ -38,7 +38,7 @@ public class BillController implements TradeExpense {
      */
     @GetMapping(value = "/export", produces = "application/octet-stream")
     @ApiOperation("导出Excel")
-    public ResponseEntity<byte[]> exportBillExcel(List<Integer> ids){
+    public ResponseEntity<byte[]> exportBillExcel(){
         return null;
     }
 
