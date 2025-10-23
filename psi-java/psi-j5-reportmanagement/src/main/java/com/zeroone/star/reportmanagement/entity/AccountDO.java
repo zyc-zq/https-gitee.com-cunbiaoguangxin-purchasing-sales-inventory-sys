@@ -1,4 +1,4 @@
-package com.zeroone.star.reportmanagement.entity.fundreport;
+package com.zeroone.star.reportmanagement.entity;
 
 
 import com.baomidou.mybatisplus.annotation.TableField;

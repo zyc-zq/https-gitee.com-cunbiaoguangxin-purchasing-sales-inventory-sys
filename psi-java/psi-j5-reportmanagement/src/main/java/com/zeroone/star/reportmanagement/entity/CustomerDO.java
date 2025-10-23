@@ -1,4 +1,4 @@
-package com.zeroone.star.reportmanagement.entity.salesreport;
+package com.zeroone.star.reportmanagement.entity;
 
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -6,21 +6,21 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * 用户
+ * 客户
  * @author rainsilent
  * @date 2025/10/22
  */
 @Getter
 @Setter
-@TableName("user")
-public class UserDO {
+@TableName("customer")
+public class CustomerDO {
     /**
      * 唯一id
      */
     @TableId(value = "id")
     private String id;
     /**
-     * 用户名称
+     * 客户名称
      */
     private String name;
     /**
@@ -28,41 +28,49 @@ public class UserDO {
      */
     private String py;
     /**
-     * 手机号码
+     * 客户编号
      */
-    private String tel;
+    private String number;
     /**
      * 所属组织
      */
     private String frame;
     /**
-     * 所属角色
-     */
-    private String role;
-    /**
-     * 登陆账号
+     * 所属用户
      */
     private String user;
     /**
-     * 登陆密码
+     * 客户类别
      */
-    private String pwd;
+    private String category;
     /**
-     * 用户头像
+     * 客户等级
      */
-    private String img;
+    private String grade;
     /**
-     * token
+     * 开户银行
      */
-    private String token;
+    private String bank;
     /**
-     * 密钥时效
+     * 银行账号
      */
-    private Integer expire;
+    private String account;
+    /**
+     * 纳税号码
+     */
+    private String tax;
     /**
      * 备注信息
      */
     private String data;
+    /**
+     * 联系资料
+     */
+    private String contacts;
+    /**
+     * 应收款余额
+     */
+    private Double balance;
     /**
      * 拓展信息
      */
