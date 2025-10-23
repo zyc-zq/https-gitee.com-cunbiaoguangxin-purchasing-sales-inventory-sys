@@ -1,5 +1,7 @@
 package com.zeroone.star.project.j8.finance;
 
+import org.springframework.http.ResponseEntity;
+
 /**
  * 其它支出单接口
  * ---------------------------------
@@ -15,4 +17,7 @@ package com.zeroone.star.project.j8.finance;
  * 9. 导出详表（含明细字段）
  */
 public interface OtherExpenseApis {
+     ResponseEntity<byte[]> export(String date);
+
+     ResponseEntity<byte[]> exportDetail(String date);
 }
