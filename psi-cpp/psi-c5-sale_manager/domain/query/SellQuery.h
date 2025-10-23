@@ -11,7 +11,47 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 // 获取销售单列表（条件+分页）
-class SellListQuery : public PageQuery {};
+class SellListQuery : public PageQuery {
+	DTO_INIT(SellListQuery, PageQuery);
+    // 商品名称
+    API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("goods.field.name"), false);
+
+    // 单据编号
+    API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("sell.field.number"), false);
+
+    // 客户名称
+    API_DTO_FIELD_REQUIRE(String, customer, ZH_WORDS_GETTER("sell.field.customer"), false);
+
+    // 销售人员
+    API_DTO_FIELD_REQUIRE(String, people, ZH_WORDS_GETTER("sell.field.people"), false);
+
+    // 搜索开始时间
+    API_DTO_FIELD_REQUIRE(String, begintime, ZH_WORDS_GETTER("sell.field.begintime"), false);
+
+    // 搜索结束时间
+    API_DTO_FIELD_REQUIRE(String, endtime, ZH_WORDS_GETTER("sell.field.endtime"), false);
+
+    // 制单人
+    API_DTO_FIELD_REQUIRE(String, user, ZH_WORDS_GETTER("sell.field.user"), false);
+
+    // 审核状态 [0:未审核|1:已审核]
+    API_DTO_FIELD_REQUIRE(Int32, examine, ZH_WORDS_GETTER("sell.field.examine"), false);
+
+    // 核销状态 [0:未核销|1:部分核销|2:已核销]
+    API_DTO_FIELD_REQUIRE(Int32, nucleus, ZH_WORDS_GETTER("sell.field.nucleus"), false);
+
+    // 费用状态 [0:未结算|1:部分结算|2:已结算|3:无需结算]
+    API_DTO_FIELD_REQUIRE(Int32, cse, ZH_WORDS_GETTER("sell.field.cse"), false);
+
+    // 发票状态 [0:未开票|1:部分开票|2:已开票|3:无需开票]
+    API_DTO_FIELD_REQUIRE(Int32, invoice, ZH_WORDS_GETTER("sell.field.invoice"), false);
+
+    // 核对状态 [0:未核对|1:已核对]
+    API_DTO_FIELD_REQUIRE(Int32, check, ZH_WORDS_GETTER("sell.field.check"), false);
+
+    // 备注信息
+    API_DTO_FIELD_REQUIRE(String, data, ZH_WORDS_GETTER("sell.field.data"), false);
+};
 
 
 #include OATPP_CODEGEN_END(DTO)
