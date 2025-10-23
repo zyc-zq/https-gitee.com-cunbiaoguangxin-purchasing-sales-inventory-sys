@@ -6,3 +6,9 @@ StringJsonVO::Wrapper PurchaseOrderJsController::executeAddJsOrder(const OrderAd
 {
 	return {};
 }
+
+ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper PurchaseOrderJsController::execRemoveJsOrder(const List<String> ids)
+{
+	return {};
+}
+

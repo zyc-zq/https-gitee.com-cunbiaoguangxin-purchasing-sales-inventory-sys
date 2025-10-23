@@ -12,6 +12,7 @@ js:
   people: 关联人员
   logistics: 物流信息
   data: 备注信息
+  delete: 删除采购单
 
 goods:
  id: 商品id
