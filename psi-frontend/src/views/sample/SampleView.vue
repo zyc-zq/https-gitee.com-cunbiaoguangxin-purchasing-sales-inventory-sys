@@ -193,6 +193,10 @@ const menus = reactive([
   {
     path: '/sample/mydialog',
     text: '自定义对话框'
+  },
+  {
+    path: '/sample/test',
+    text: '自定义表格筛选框'
   }
 ])
 </script>
