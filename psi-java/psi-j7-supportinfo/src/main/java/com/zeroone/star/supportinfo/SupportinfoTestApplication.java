@@ -12,7 +12,6 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  * @version 1.0.0
  */
 @SpringBootApplication
-
 public class SupportinfoTestApplication {
     public static void main(String[] args) {
         SpringApplication.run(SupportinfoTestApplication.class, args);

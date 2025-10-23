@@ -22,7 +22,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/often")
 @Api(tags = "常用功能")
-public class OftenController implements OftenApis {
+public class MenuController implements OftenApis {
     @ApiOperation("获取可设置的常用功能")
     @GetMapping("/often/available")
     @Override
