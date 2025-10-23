@@ -1,6 +1,6 @@
-package com.zeroone.star.reportmanagement.entity;
+package com.zeroone.star.reportmanagement.entity.fundreport;
 
-import com.baomidou.mybatisplus.annotation.IdType;
+
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -8,106 +8,96 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 销售订单DO
- * @author clz
- * @date 2025/10/22
+ * 付款单数据对象
+ *
+ * @author toexpl
+ * @since 2025/10/23
  */
+
 @Getter
 @Setter
-@TableName("sor")
-public class SorDO {
+@TableName("omy")
+public class OmyDO {
 
     /**
-     * 唯一id（主键）
+     * 唯一id
      */
-    @TableId(value = "id", type = IdType.NONE)
+    @TableId(value = "id")
     private String id;
 
     /**
      * 所属组织
      */
+    @TableField(value = "frame")
     private String frame;
 
     /**
-     * 客户
+     * 供应商
      */
-    private String customer;
+    @TableField(value ="supplier")
+    private String supplier;
 
     /**
      * 单据时间
      */
+    @TableField(value = "time")
     private LocalDateTime time;
 
     /**
      * 单据编号
      */
+    @TableField(value = "number")
     private String number;
 
     /**
      * 单据金额
      */
+    @TableField(value = "total")
     private BigDecimal total;
-
-    /**
-     * 实际金额
-     */
-    private BigDecimal actual;
 
     /**
      * 关联人员
      */
+    @TableField(value = "people")
     private String people;
-
-    /**
-     * 到货日期
-     */
-    private LocalDate arrival;
-
-    /**
-     * 物流信息
-     */
-    private String logistics;
 
     /**
      * 单据附件
      */
+    @TableField(value = "file")
     private String file;
 
     /**
      * 备注信息
      */
+    @TableField(value = "data")
     private String data;
 
     /**
      * 扩展信息
      */
+    @TableField(value = "more")
     private String more;
 
     /**
-     * 审核状态
-     * 枚举值说明：
-     * 0: 未审核
-     * 1: 已审核
+     * 审核状态【0：未审核】【1:已审核】
      */
-    private Integer examine;
+    @TableField(value = "examine")
+    private boolean examine;
 
     /**
-     * 出库状态
-     * 枚举值说明：
-     * 0: 未出库
-     * 1: 部分出库
-     * 2: 已出库
-     * 3: 关闭
+     * 核销状态【0：未核销】【1：部分核销】【2：已核销】
      */
-    private Integer state;
+    @TableField(value = "nucleus")
+    private Integer nucleus;
 
     /**
      * 制单人
      */
     @TableField(value = "user")
     private String user;
+
 }
