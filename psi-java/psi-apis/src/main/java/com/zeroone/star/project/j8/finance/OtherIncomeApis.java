@@ -1,10 +1,12 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.j8.finance.AddOtherIncomeDTO;
+import com.zeroone.star.project.dto.j8.finance.OtherIncomeCheckOrUncheckDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherIncomeDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherIncomeDetailDTO;
 import com.zeroone.star.project.query.j8.finance.OtherIncomeQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -46,4 +48,26 @@ public interface OtherIncomeApis {
      * @return 新增记录的唯一ID
      */
     JsonVO<String> addIncome(AddOtherIncomeDTO dto);
+
+    /**
+     * 5.审核/反审核收入单（支持批量）
+     *
+     * @return 审核结果
+     */
+    JsonVO<OtherIncomeCheckOrUncheckDTO> ApproveOrRevokeApproval();
+
+    /**
+     * 8.导出其他收入单简单报表Excel
+     *
+     * @return Excel文件流
+     */
+    ResponseEntity<byte[]> exportSimpleReportExcel();
+
+    /**
+     * 9.导出其他收入单详细报表Excel
+     *
+     * @return Excel文件流
+     */
+    ResponseEntity<byte[]> exportDetailedReportExcel();
+
 }
