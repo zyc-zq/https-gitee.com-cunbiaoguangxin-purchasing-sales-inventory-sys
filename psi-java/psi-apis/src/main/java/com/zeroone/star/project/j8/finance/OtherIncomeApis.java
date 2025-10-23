@@ -1,8 +1,10 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.j8.finance.OtherIncomeCheckOrUncheckDTO;
+import com.zeroone.star.project.dto.j8.finance.OtherIncomeExportDetailedReportDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherIncomeExportSimpleReportDTO;
 import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
 
 /**
  * 其它收入单接口
@@ -19,5 +21,29 @@ import com.zeroone.star.project.vo.JsonVO;
  * 9. 导出详表（含明细字段）
  */
 public interface OtherIncomeApis {
-    JsonVO<OtherIncomeExportSimpleReportDTO> getEasyExcel();
+//    JsonVO<OtherIncomeExportSimpleReportDTO> getEasyExcel();
+
+    /**
+     * 导出其他收入单简单报表Excel
+     * @return Excel文件流
+     */
+    ResponseEntity<byte[]> exportSimpleReportExcel();
+
+    /**
+     * 导出其他收入单详细报表Excel
+     * @return Excel文件流
+     */
+    ResponseEntity<byte[]> exportDetailedReportExcel();
+
+    JsonVO<OtherIncomeCheckOrUncheckDTO> ApproveOrRevokeApproval();
+
+//    JsonVO<byte[]> exportSimpleReportExcel();
+//
+//    JsonVO<byte[]> exportDetailedReportExcel();
+
+
+
+
+
+
 }
