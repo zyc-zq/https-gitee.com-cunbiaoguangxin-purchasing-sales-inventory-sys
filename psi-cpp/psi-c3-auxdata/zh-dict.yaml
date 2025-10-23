@@ -1,11 +1,23 @@
-inoutCategory:
+inout-category:
  field:
   name: 收支类别名称
   type: 收支类型
   sort: 类别排序
   data: 备注信息
   id: 编号
- apiTag: 收支类别
+  dto-name: 收支类别名称 (必填, 最大32字符)
+  dto-type: 收支类型 [0:收入:1支出] (必填)
+  dto-sort: 类别排序 (必填)
+  dto-data: 备注信息 (最大256字符)
+  query-name: 收支类别名称 (用于模糊匹配)
+  query-type: 收支类型 [0:收入:1支出] (用于筛选)
+ api-tag: 收支类别
  create: 创建收支类别
  update: 更新收支类别
  delete: 删除收支类别
+ get-names:
+  summary: 获取收支类别名称列表（条件）
+ get-page:
+  summary: 获取收支类别列表（条件+分页）
+ get-by-id:
+  summary: 根据ID查询收支类别详情

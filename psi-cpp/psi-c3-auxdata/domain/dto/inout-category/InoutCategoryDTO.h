@@ -8,63 +8,80 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-/**
- * 收支类别-新增数据传输对象
- */
-class InoutCategoryAddDTO: public oatpp::DTO
+//================================================================================
+// 1. 响应 DTO (Response DTOs) - 用于从服务器返回给前端
+//================================================================================
+
+//简单DTO（id+名称）
+class InoutCategorySimpleDTO : public oatpp::DTO
+{
+	DTO_INIT(InoutCategorySimpleDTO, DTO);
+	// 编号
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("inout-category.field.id"));
+	// 类别名称
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("inout-category.field.name"));
+};
+
+//普通DTO(id+名称+类别+排序)
+class InoutCategoryDTO:public InoutCategorySimpleDTO
+{
+	DTO_INIT(InoutCategoryDTO, InoutCategorySimpleDTO);
+	// 收支类型
+	API_DTO_FIELD_DEFAULT(Int32, type, ZH_WORDS_GETTER("inout-category.field.type"));
+	// 类别排序
+	API_DTO_FIELD_DEFAULT(Int32, sort, ZH_WORDS_GETTER("inout-category.field.sort"));
+};
+
+//详细DTO(id+名称+类别+排序+备注)
+class InoutCategoryDetailDTO : public InoutCategoryDTO
+{
+	DTO_INIT(InoutCategoryDetailDTO, InoutCategoryDTO);
+	// 备注信息
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("inout-category.field.data"));
+};
+
+//分页 DTO
+class InoutCategoryPageDTO : public PageDTO<InoutCategoryDTO::Wrapper>
+{
+	DTO_INIT(InoutCategoryPageDTO, PageDTO<InoutCategoryDTO::Wrapper>);
+};
+
+//================================================================================
+// 2. 请求 DTO (Request DTOs) - 用于前端发送给服务器
+//================================================================================
+
+// 新增 DTO
+class InoutCategoryAddDTO : public oatpp::DTO
 {
 	DTO_INIT(InoutCategoryAddDTO, DTO);
 	// 类别名称
-	DTO_FIELD(String, name);
-	DTO_FIELD_INFO(name) {
-		info->description = ZH_WORDS_GETTER("inoutCategory.field.name");
-	}
+	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("inout-category.field.dto-name"), true);
 	// 收支类型
-	DTO_FIELD(Int32, type);
-	DTO_FIELD_INFO(type) {
-		info->description = ZH_WORDS_GETTER("inoutCategory.field.type");
-	}
+	API_DTO_FIELD_REQUIRE(Int32, type, ZH_WORDS_GETTER("inout-category.field.dto-type"), true);
 	// 类别排序
-	DTO_FIELD(Int32, sort);
-	DTO_FIELD_INFO(sort) {
-		info->description = ZH_WORDS_GETTER("inoutCategory.field.sort");
-	}
+	API_DTO_FIELD_DEFAULT(Int32, sort, ZH_WORDS_GETTER("inout-category.field.dto-sort"));
 	// 备注信息
-	DTO_FIELD(String, data);
-	DTO_FIELD_INFO(data) {
-		info->description = ZH_WORDS_GETTER("inoutCategory.field.data");
-	}
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("inout-category.field.dto-data"));
 	// 关联一个PayloadDTO负载数据对象
 	CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
 };
 
-/**
- * 收支类别-传输修改数据对象
- */
-class InoutCategoryDTO : public InoutCategoryAddDTO
+// 修改 DTO
+class InoutCategoryUpdateDTO : public oatpp::DTO
 {
-	DTO_INIT(InoutCategoryDTO, InoutCategoryAddDTO);
+	DTO_INIT(InoutCategoryUpdateDTO, DTO);
 	// 编号
-	DTO_FIELD(Int32, id);
-	DTO_FIELD_INFO(id) {
-		info->description = ZH_WORDS_GETTER("inoutCategory.field.id");
-	}
-};
-
-/**
- * 收支类别-传输对象
- */
-class InoutCategoryPutDTO : public PageDTO<InoutCategoryDTO::Wrapper>
-{
-	DTO_INIT(InoutCategoryPutDTO, PageDTO<InoutCategoryDTO::Wrapper>);
-};
-
-/**
- * 收支类别-分页传输对象
- */
-class InoutCategoryPageDTO : public PageDTO<InoutCategoryDTO::Wrapper>
-{
-	DTO_INIT(InoutCategoryPageDTO, PageDTO<InoutCategoryDTO::Wrapper>);
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("inout-category.field.dto-id"), true);
+	// 类别名称
+	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("inout-category.field.dto-name"), true);
+	// 收支类型
+	API_DTO_FIELD_REQUIRE(Int32, type, ZH_WORDS_GETTER("inout-category.field.dto-type"), true);
+	// 类别排序
+	API_DTO_FIELD_DEFAULT(Int32, sort, ZH_WORDS_GETTER("inout-category.field.dto-sort"));
+	// 备注信息
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("inout-category.field.dto-data"));
+	// 关联一个PayloadDTO负载数据对象
+	CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
 };
 
 #include OATPP_CODEGEN_END(DTO)

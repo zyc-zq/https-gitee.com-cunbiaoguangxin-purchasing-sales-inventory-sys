@@ -10,18 +10,24 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-/**
- * 收支类别-显示JsonVO，用于响应给客户端的Json对象
- */
-class InoutCategoryJsonVO : public JsonVO<InoutCategoryDTO::Wrapper> {
-	DTO_INIT(InoutCategoryJsonVO, JsonVO<InoutCategoryDTO::Wrapper>);
+//简单列表VO（id+名称）
+class InoutCategorySimpleListVO : public ListJsonVO<InoutCategorySimpleDTO::Wrapper> {
+	DTO_INIT(InoutCategorySimpleListVO, ListJsonVO<InoutCategorySimpleDTO::Wrapper>);
 };
 
-/**
- * 收支类别-分页显示JsonVO，用于响应给客户端的Json对象
- */
-class InoutCategoryPageJsonVO : public JsonVO<InoutCategoryPageDTO::Wrapper> {
-	DTO_INIT(InoutCategoryPageJsonVO, JsonVO<InoutCategoryPageDTO::Wrapper>);
+//普通VO(id+名称+类别+排序)
+class InoutCategoryVO : public JsonVO<InoutCategoryDTO::Wrapper> {
+	DTO_INIT(InoutCategoryVO, JsonVO<InoutCategoryDTO::Wrapper>);
+};
+
+//详细VO(id+名称+类别+排序+备注)
+class InoutCategoryDetailVO : public JsonVO<InoutCategoryDetailDTO::Wrapper> {
+	DTO_INIT(InoutCategoryDetailVO, JsonVO<InoutCategoryDetailDTO::Wrapper>);
+};
+
+//分页VO
+class InoutCategoryPageVO : public JsonVO<InoutCategoryPageDTO::Wrapper> {
+	DTO_INIT(InoutCategoryPageVO, JsonVO<InoutCategoryPageDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

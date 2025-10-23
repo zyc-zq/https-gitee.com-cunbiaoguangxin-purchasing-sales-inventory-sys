@@ -10,21 +10,29 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-/**
- * 收支类别-分页查询对象
- */
-class InoutCategoryQuery : public PageQuery
+//分页查询对象
+class InoutCategoryPageQuery : public PageQuery
 {
-	DTO_INIT(InoutCategoryQuery, PageQuery);
+	DTO_INIT(InoutCategoryPageQuery, PageQuery);
 	// 类别名称
 	DTO_FIELD(String, name);
 	DTO_FIELD_INFO(name) {
-		info->description = ZH_WORDS_GETTER("inoutCategory.field.name");
+		info->description = ZH_WORDS_GETTER("inout-category.field.query-name");
 	}
 	// 收支类型
 	DTO_FIELD(Int32, type);
 	DTO_FIELD_INFO(type) {
-		info->description = ZH_WORDS_GETTER("inoutCategory.field.type");
+		info->description = ZH_WORDS_GETTER("inout-category.field.query-type");
+	}
+};
+
+// 普通查询对象
+class InoutCategoryQuery :public oatpp::DTO {
+	DTO_INIT(InoutCategoryQuery, DTO);
+	//收支类型
+	DTO_FIELD(Int32, type);
+	DTO_FIELD_INFO(type) {
+		info->description = ZH_WORDS_GETTER("inout-category.field.query-type");
 	}
 };
 
