@@ -40,7 +40,7 @@ public://定义接口
 	// 3.2 导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(
 		API_M_GET,
-		"/Acoount/export.xlsx",
+		"/Acoount_Partners/export.xlsx",
 		Account_PartnersXlsx,
 		QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(query, Account_PartnersQuery, queryParams)

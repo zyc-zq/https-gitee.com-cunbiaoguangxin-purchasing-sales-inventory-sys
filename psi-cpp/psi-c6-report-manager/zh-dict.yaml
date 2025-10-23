@@ -3,7 +3,6 @@ Account:
   tag: 应收款明细表接口
   query-all:
     summary: 获取报表（条件+分页）
- 
   field:
     customerName: 客户
     documentType: 单据类型
@@ -14,7 +13,6 @@ Account:
     customerType: 客户类别
     startDate: 单据开始日期
     endDate: 单据结束日期
-
   export:
     summary: 导出报表
 
