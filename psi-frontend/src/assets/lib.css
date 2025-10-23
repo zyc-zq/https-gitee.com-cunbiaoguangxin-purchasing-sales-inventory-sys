@@ -8,7 +8,7 @@
 }
 /* 优化默认分割线边距 */
 .el-divider--horizontal {
-  margin: 10px 0;
+  margin: 10px 0 !important;
 }
 /* 优化弹层组件*/
 .v-modal {
@@ -20,7 +20,11 @@
 .el-dialog {
   display: flex;
   flex-direction: column;
-  margin: 0 auto;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0 !important;
+  padding: 0 !important;
   border-radius: 5px;
   -webkit-background-clip: content;
   border: 6px solid rgba(0, 0, 0, 0.3);
@@ -31,9 +35,9 @@
   background-color: #f8f8f8;
   border-bottom: 1px solid #eee;
 }
-.el-dialog .el-dialog__header .el-dialog__headerbtn {
+/* .el-dialog .el-dialog__header .el-dialog__headerbtn {
   top: 14px;
-}
+} */
 .el-dialog .el-dialog__header .el-dialog__title {
   font-size: 14px;
   line-height: 18px;
@@ -57,7 +61,7 @@
 }
 @media screen and (min-width: 992px) {
   .el-dialog:not(.is-fullscreen) {
-    margin-top: 6vh !important;
+    /* margin-top: 6vh !important; */
     max-height: 88vh;
   }
 }

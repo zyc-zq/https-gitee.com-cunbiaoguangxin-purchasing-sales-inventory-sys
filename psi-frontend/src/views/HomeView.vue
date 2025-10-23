@@ -124,7 +124,9 @@
         </el-tab-pane>
       </el-tabs>
       <!-- 二级路由 -->
-      <router-view />
+      <div class="routerPage">
+        <router-view />
+      </div>
     </div>
   </div>
 </template>
@@ -291,5 +293,11 @@ function handleClose(type: number) {
       padding: calc(var(--el-tabs-header-height) / 2 - 12px) 20px;
     }
   }
+}
+.routerPage {
+  padding: 12px;
+  overflow: auto;
+  box-sizing: border-box;
+  height: calc(100% - 41px);
 }
 </style>
