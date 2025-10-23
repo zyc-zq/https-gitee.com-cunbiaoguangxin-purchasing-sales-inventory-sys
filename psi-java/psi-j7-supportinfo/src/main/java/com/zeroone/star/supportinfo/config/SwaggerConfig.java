@@ -21,7 +21,7 @@ public class SwaggerConfig {
     @Bean
     Docket codeApi() {
 
-         return SwaggerCore.defaultDocketBuilder("示例服务",
+        return SwaggerCore.defaultDocketBuilder("示例服务",
                 "com.zeroone.star.supportinfo.controller", "supportinfo");
     }
 }

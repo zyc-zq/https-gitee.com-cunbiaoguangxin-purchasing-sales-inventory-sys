@@ -2,7 +2,9 @@ package com.zeroone.star.supportinfo;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration;
+
 
 /**
  * <p>
@@ -11,8 +13,13 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  * @author star
  * @version 1.0.0
  */
-@SpringBootApplication
 
+@SpringBootApplication(
+        exclude = {
+                DataSourceAutoConfiguration.class, // 排除数据源自动配置
+                DataSourceTransactionManagerAutoConfiguration.class // 排除数据源事务管理器自动配置
+        }
+)
 public class SupportinfoTestApplication {
     public static void main(String[] args) {
         SpringApplication.run(SupportinfoTestApplication.class, args);
