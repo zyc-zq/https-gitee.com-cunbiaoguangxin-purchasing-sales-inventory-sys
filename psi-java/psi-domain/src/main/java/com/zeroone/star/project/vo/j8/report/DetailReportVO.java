@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @Builder
 @ApiModel(description = "收发明细报表视图对象")
-public class SummaryVO {
+public class DetailReportVO {
     @ApiModelProperty(value = "单据类型", example = "采购订单", required = false)
     private String type;           // 单据类型
 

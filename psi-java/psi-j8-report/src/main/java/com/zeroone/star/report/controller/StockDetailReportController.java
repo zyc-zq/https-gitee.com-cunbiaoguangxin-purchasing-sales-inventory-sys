@@ -1,47 +1,42 @@
 package com.zeroone.star.report.controller;
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.j8.report.StockDetailReportApis;
-import com.zeroone.star.project.query.j8.report.SummaryQuery;
+import com.zeroone.star.project.query.j8.report.DetailReportQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.j8.report.SummaryVO;
+import com.zeroone.star.project.vo.j8.report.DetailReportVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
-@RequestMapping("/report/summary")
+@RequestMapping("/report/detail")
 @Api(tags = "报表 - 商品收发明细")
 public class StockDetailReportController implements StockDetailReportApis {
 
 
     /**
-     *
      * 获取商品收发明细列表
+     *
      * @param query 查询条件
      * @return null
      */
-
-    @Override
     @GetMapping("/list")
     @ApiOperation("获取商品收发明细列表")
-    public JsonVO<List<SummaryVO>> getSummaryList(SummaryQuery query) {
+    public JsonVO<PageDTO<DetailReportVO>> getDetailList(DetailReportQuery query) {
         return null;
     }
 
     /**
-     *
      * 导出商品收发明细数据
+     *
      * @return null
      */
-
-    @Override
     @GetMapping("/export")
     @ApiOperation("导出商品收发明细数据")
-    public JsonVO<String> exportSummaryData() {
+    public JsonVO<String> exportDetailData() {
         return null;
     }
 }
