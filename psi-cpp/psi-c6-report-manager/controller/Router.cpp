@@ -47,19 +47,17 @@
 #include "sales_order_tracking_report/SalesOrderTrackingReportController.h"
 #include "sales_receipts_table/SalesReceiptsTableController.h"
 #include "supplier_statement/SupplierStatementController.h"
-
-// 如果定义了关闭Swagger文档�?
 #include "ApiHelper.h"
 #include "account_payable_aging_report\AccountPayableAgingReportController.h"
 #include "inventory_balance_report\InventoryBalanceReportController.h"
 
-// ��������˹ر�Swagger�ĵ���
+// 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
-// �򻯰󶨿������궨��
+// 简化绑定控制器宏定义
 #define ROUTER_SIMPLE_BIND(__CLASS__) \
 router->addController(__CLASS__::createShared())
 #else
-// �򻯰󶨿������궨��
+// 简化绑定控制器宏定义
 #define ROUTER_SIMPLE_BIND(__CLASS__) \
 BIND_CONTROLLER(docEndpoints, router, __CLASS__)
 #endif
@@ -75,44 +73,47 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 
-	//#TIP :系统扩展路由定义，写在这个后�?
+	//#TIP :系统扩展路由定义，写在这个后面
 	 
-	//采购明细�?
+	//采购明细表
 	ROUTER_SIMPLE_BIND(ProcurementDetailReportController);
-	//客户对账�?
+	//客户对账单
 	ROUTER_SIMPLE_BIND(Cus_StateController);
 	//销售订单跟踪表
 	ROUTER_SIMPLE_BIND(SalesOrderTrackingReportController);
-	//销售明细表
+	//销售明细单
 	ROUTER_SIMPLE_BIND(Sale_DetailController);
 	//销售排行表
 	ROUTER_SIMPLE_BIND(SalesRankingReport);
-	//商品销售汇总表
+	//商品收发汇总
 	ROUTER_SIMPLE_BIND(GoodsSummaryReport);
+	//采购排行表
 	ROUTER_SIMPLE_BIND(ProcurementRankingReportController);
+	//采购订单跟踪表
 	ROUTER_SIMPLE_BIND(ProcurementOrderTrackingController);
-	//销售汇总表
+	//销售订单汇总表
 	ROUTER_SIMPLE_BIND(SalesSummaryReportController);
-
+	//其他收入支出明细表
 	ROUTER_SIMPLE_BIND(OtherIncomeExpenseDetailsReportController);
-	
+	//应付款明细报表
 	ROUTER_SIMPLE_BIND(AccountPayableAgingReportController);
+	//库存余额表
 	ROUTER_SIMPLE_BIND(InventoryBalanceReportController);
-
+	//商品收发明细表
 	ROUTER_SIMPLE_BIND(PurchasePaymentsReportController);
+	//采购付款表
 	ROUTER_SIMPLE_BIND(ProductInventoryTransactionsReportController);
-	
-
+	//现金银行报表
 	ROUTER_SIMPLE_BIND(CashBankListController);
+	//采购汇总表
 	ROUTER_SIMPLE_BIND(ProcurementSummaryListController);
 	//销售收款表
 	ROUTER_SIMPLE_BIND(SalesReceiptsTableController);
 	//供应商对账单
 	ROUTER_SIMPLE_BIND(SupplierStatementController);
-
-	//#TIP :ϵͳ��չ·�ɶ��壬д���������
-	// ���û�������
+	//应收款明细表
 	ROUTER_SIMPLE_BIND(AccountController);
+	//往来单位欠款表
 	ROUTER_SIMPLE_BIND(Account_PartnersController);
 
 }
