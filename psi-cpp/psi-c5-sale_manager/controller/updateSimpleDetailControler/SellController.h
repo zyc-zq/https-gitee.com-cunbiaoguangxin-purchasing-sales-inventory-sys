@@ -3,7 +3,7 @@
 #define _SELLCONTROLLER_H_
 
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/query/SellQuery.h"
+#include "domain/query/updateSimpleDetailQuery/SellQuery.h"
 #include "domain/vo/SellVO.h"
 #include "domain/dto/updateSimpleDetailSellDTO/SellDTO.h"
 
