@@ -2,6 +2,7 @@ package com.zeroone.star.homepage.controller;
 
 
 import com.zeroone.star.homepage.service.IOmyService;
+import com.zeroone.star.homepage.service.IRoomService;
 import com.zeroone.star.project.dto.j1.homepage.*;
 
 import com.zeroone.star.homepage.service.ISreService;
@@ -54,11 +55,15 @@ public class HomepageController implements HomepageApis {
         List<OmyDailyTotalDto> dtos = iOmyService.listOmyDailyTotal(from,to);
         return JsonVO.success(dtos);
     }
+    @Resource
+    IRoomService iRoomService;
     @GetMapping("/data-overview-room")
     @Override
     @ApiOperation(value = "库存数据",produces = "application/json")
     public JsonVO<List<WareHouseRoomDataDto>> queryWareHouseRoomData() {
-        return null;
+        List<WareHouseRoomDataDto> res = iRoomService.listWareHouseRoomData();
+        return JsonVO.success(res);
+
     }
 
 
