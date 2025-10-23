@@ -9,38 +9,34 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-// 获取销售单列表（条件+分页）
-class SellListDTO {};
-
-// 获取指定销售单详情
-class SellDetailDTO {};
-
-// 获取生成销售退货单数据
-class SellGenerateReturnDTO {};
-
-// 新增销售单
-class SellCreateDTO {};
-
 // 删除销售单（支持批量）
-class SellDeleteDTO {};
+class SalenoteDeleteDTO :public oatpp::DTO {
+    DTO_INIT(SalenoteDeleteDTO, DTO);
 
-// 修改销售单
-class SellUpdateDTO {};
-
-// 核对/反核对（支持批量）
-class SellCheckDTO {};
+    // 订单ID列表
+    DTO_FIELD(List<String>, orderIds);
+    DTO_FIELD_INFO(orderIds) {
+        //	info->description = "要删除的订单ID列表";
+        info->required = true;
+    }
+};
 
 // 审核/反审核（支持批量）
-class SellAuditDTO {};
+class SalenoteAuditDTO :public oatpp::DTO {
+    DTO_INIT(SalenoteAuditDTO, DTO);
+    // 订单ID列表
+    DTO_FIELD(List<String>, orderIds);
+    DTO_FIELD_INFO(orderIds) {
+        //    info->description = "要审核/反审核的订单ID列表";
+        info->required = true;
+    }
 
-// 导入数据
-class SellImportDTO {};
-
-// 导出简单报表
-class SellExportSimpleDTO {};
-
-// 导出详细报表
-class SellExportDetailDTO {};
+    // 审核备注（可选）
+    DTO_FIELD(String, SalenoteauditRemark);
+    DTO_FIELD_INFO(SalenoteauditRemark) {
+        //    info->description = "审核备注信息";
+    }
+};
 
 #include OATPP_CODEGEN_END(DTO)
 
