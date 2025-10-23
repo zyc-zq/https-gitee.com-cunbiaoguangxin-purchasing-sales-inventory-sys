@@ -15,7 +15,7 @@ class ProductInventoryTransactionsReportVO : public JsonVO<ProductInventoryTrans
 	DTO_INIT(ProductInventoryTransactionsReportVO, JsonVO<ProductInventoryTransactionsReportDTO::Wrapper>);
 };
 /*
-商品收发明细表分页显示JsonVO，用于响应给客户端的Json对象
+采购付款表分页显示JsonVO，用于响应给客户端的Json对象
 */
 class ProductInventoryTransactionsReportPageVO : public JsonVO<ProductInventoryTransactionsReportPageDTO::Wrapper>
 {
