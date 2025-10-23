@@ -1,6 +1,7 @@
 package com.zeroone.star.homepage.controller;
 
 
+import com.zeroone.star.homepage.service.IOmyService;
 import com.zeroone.star.project.dto.j1.homepage.*;
 
 import com.zeroone.star.homepage.service.ISreService;
@@ -19,6 +20,7 @@ import com.zeroone.star.project.vo.JsonVO;
 
 import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
 import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
+import com.zeroone.star.project.vo.ResultStatus;
 import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
 import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
 
@@ -32,20 +34,26 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
 @RequestMapping("/homepage")
 @Api(tags="首页面板")
 public class HomepageController implements HomepageApis {
+    @Resource
+    IOmyService iOmyService;
     @GetMapping("/data-overview-omy")
     @Override
     @ApiOperation(value = "付款单",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期")
     @ApiImplicitParam(value = "日期范围",required = true)
     public JsonVO<List<OmyDailyTotalDto>> queryOmyTotalDailySum (@RequestBody  OmyDailyTotalQuery query) {
-        return null;
+        if (query==null||query.getFrom()==null||query.getTo()==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数不完整");
+        LocalDate from = query.getFrom(),to = query.getTo();
+        if (from.isAfter(to))return JsonVO.create(null, ResultStatus.FAIL.getCode(),"起始日期不能晚于结束日期");
+        List<OmyDailyTotalDto> dtos = iOmyService.listOmyDailyTotal(from,to);
+        return JsonVO.success(dtos);
     }
-
     @GetMapping("/data-overview-room")
     @Override
     @ApiOperation(value = "库存数据",produces = "application/json")
