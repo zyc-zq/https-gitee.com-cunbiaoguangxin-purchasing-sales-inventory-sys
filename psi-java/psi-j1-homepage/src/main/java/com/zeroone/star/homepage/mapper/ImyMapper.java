@@ -2,17 +2,26 @@ package com.zeroone.star.homepage.mapper;
 
 import com.zeroone.star.homepage.entity.Imy;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 /**
  * <p>
  * 收款单 Mapper 接口
  * </p>
  *
- * @author heavydrink
- * @since 2025-10-22
+ * @author MRME39
+ * @since 2025-10-23
  */
 @Mapper
 public interface ImyMapper extends BaseMapper<Imy> {
-
+    /**
+     * 获取对应表中的审核状态，如果审核状态为已审核就查询出当天的金额
+     * @return
+     */
+    @Select("SELECT sre.time days,sre.actual count FROM sre where sre.examine = 1")
+    List<ImyCountsDTO> ImyCount();
 }
