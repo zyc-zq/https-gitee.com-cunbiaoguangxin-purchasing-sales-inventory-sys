@@ -2,7 +2,7 @@ package com.zeroone.star.reportmanagement.controller.procurementreport;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderTrackingFormDTO;
-import com.zeroone.star.project.j5.procurementreport.ProcurementReportApi;
+import com.zeroone.star.project.j5.procurementreport.PurchaseOrderTrackingFormApi;
 import com.zeroone.star.project.query.j5.procurementreport.PurchaseOrderTrackingFormQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -19,8 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/j5-reportmanagement/purchase-order-tracking-form")
-@Api(tags = "采购订单跟踪")
-public class PurchaseOrderTrackingFormController implements ProcurementReportApi {
+@Api(tags = "采购订单跟踪表")
+public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackingFormApi {
 
     @GetMapping()
     @ApiOperation(value = "查询采购订单跟踪表")
