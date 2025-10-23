@@ -1,5 +1,8 @@
-package com.zeroone.star.project.entity;
+package com.zeroone.star.supportinfo.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,6 +18,7 @@ import java.io.Serializable;
  */
 @Getter
 @Setter
+@Data
 public class Annex implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -22,6 +26,7 @@ public class Annex implements Serializable {
     /**
      * 唯一标识
      */
+    @TableId(value = "id", type = IdType.ASSIGN_UUID)
     private String id;
 
     /**
