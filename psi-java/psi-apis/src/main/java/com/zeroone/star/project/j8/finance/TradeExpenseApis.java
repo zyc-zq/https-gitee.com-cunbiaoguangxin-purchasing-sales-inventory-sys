@@ -21,7 +21,7 @@ import java.util.List;
  * 4. 获取购销费用报表（支持条件查询 + 分页）
  * 5. 导出报表数据（Excel/CSV）
  */
-public interface TradeExpense {
+public interface TradeExpenseApis {
     /**
      * 1. 获取费用列表（支持条件查询 + 分页）
      *

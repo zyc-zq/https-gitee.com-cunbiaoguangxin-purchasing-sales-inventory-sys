@@ -14,6 +14,8 @@ import java.util.List;
 @Data
 @ApiModel("修改其他收入单数据对象")
 public class ReOtherIncomeDTO {
+    @ApiModelProperty(value = "单据ID", example = "123", required = true)
+    private String id;
 
     @ApiModelProperty(value = "所属组织", example = "组织001", required = true)
     private String frame;

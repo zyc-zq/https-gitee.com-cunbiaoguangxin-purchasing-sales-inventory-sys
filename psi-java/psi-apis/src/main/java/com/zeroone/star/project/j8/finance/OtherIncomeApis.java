@@ -1,13 +1,12 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.AddOtherIncomeDTO;
-import com.zeroone.star.project.dto.j8.finance.OtherIncomeCheckOrUncheckDTO;
-import com.zeroone.star.project.dto.j8.finance.OtherIncomeDTO;
-import com.zeroone.star.project.dto.j8.finance.OtherIncomeDetailDTO;
+import com.zeroone.star.project.dto.j8.finance.*;
 import com.zeroone.star.project.query.j8.finance.OtherIncomeQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -51,12 +50,36 @@ public interface OtherIncomeApis {
     JsonVO<String> addIncome(AddOtherIncomeDTO dto);
 
     /**
+     * 4.修改收入单
+     *
+     * @param dto 包含新增收入单所需数据的DTO对象
+     * @return 新增记录的唯一ID
+     */
+    JsonVO<String> addIncome(@RequestBody ReOtherIncomeDTO dto);
+
+    /**
      * 5.审核/反审核收入单（支持批量）
      *
      * @param ids 操作的id集合
      * @return 审核/反审核结果
      */
     JsonVO<OtherIncomeCheckOrUncheckDTO> examineOtherIncome(List<String> ids);
+
+    /**
+     * 6.删除其他支出单（可批量）
+     *
+     * @param ids 删除其他支出单的ids
+     * @return 删除是否成功
+     */
+    JsonVO<String> deleteIncomeForm(List<String> ids);
+
+    /**
+     * 7.通过文件导入数据
+     *
+     * @param file 上传的Excel或CSV文件
+     * @return JsonVO<OtherExpenseImportResultDTO> 上传文件的详情况
+     */
+    JsonVO<OtherIncomeImportResultDTO> importExpenseData(MultipartFile file);
 
     /**
      * 8.导出其他收入单简单报表Excel

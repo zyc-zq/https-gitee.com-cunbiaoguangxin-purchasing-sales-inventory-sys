@@ -5,7 +5,7 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.BillDTO;
 import com.zeroone.star.project.dto.j8.finance.BillInfoDTO;
 import com.zeroone.star.project.dto.j8.finance.TradeExpenseResponseDTO;
-import com.zeroone.star.project.j8.finance.TradeExpense;
+import com.zeroone.star.project.j8.finance.TradeExpenseApis;
 import com.zeroone.star.project.query.j8.finance.BillQuery;
 import com.zeroone.star.project.query.j8.finance.TradeExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -32,7 +32,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/finance/trade/expense")
 @Api(tags = "购销费用接口")
-public class TradeExpenseController implements TradeExpense {
+public class TradeExpenseController implements TradeExpenseApis {
 
     @Resource
     private TradeExpenseService tradeExpenseService;
