@@ -1,38 +1,15 @@
-/*
- Copyright Zero One Star. All rights reserved.
-
- @Author: awei
- @Date: 2022/12/03 14:58:34
-
- Licensed under the Apache License, Version 2.0 (the "License");
- you may not use this file except in compliance with the License.
- You may obtain a copy of the License at
-
-	  https://www.apache.org/licenses/LICENSE-2.0
-
- Unless required by applicable law or agreed to in writing, software
- distributed under the License is distributed on an "AS IS" BASIS,
- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- See the License for the specific language governing permissions and
- limitations under the License.
-*/
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
 #include "ExamineController.h"
 #include "ImDataController.h"
 #include "OrderController.h"
-
 #include"PotableController.h"
 #include"PotableInfoController.h"
 #include"./ ReturnCreateController.h"
-// ��������˹ر�Swagger�ĵ���
-#ifdef CLOSE_SWAGGER_DOC
-// �򻯰󶨿������궨��
-#define ROUTER_SIMPLE_BIND(__CLASS__) \
-router->addController(__CLASS__::createShared())
-#else
-// �򻯰󶨿������궨��
+#include"ExReportDeController.h"
+#include"ExReportSimController.h"
+// 简化绑定控制器宏定义
 #define ROUTER_SIMPLE_BIND(__CLASS__) \
 BIND_CONTROLLER(docEndpoints, router, __CLASS__)
 #endif
@@ -43,6 +20,8 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 	this->router = router;
 }
 
+
+
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
@@ -50,7 +29,8 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(PotableInfoController);
 	ROUTER_SIMPLE_BIND(ReturnCreateController);
 	ROUTER_SIMPLE_BIND(ExamineController);
-
 	ROUTER_SIMPLE_BIND(ImDataController);
 	ROUTER_SIMPLE_BIND(OrderController);
+	ROUTER_SIMPLE_BIND(ExReportDeController);
+	ROUTER_SIMPLE_BIND(ExReportSimController);
 }
