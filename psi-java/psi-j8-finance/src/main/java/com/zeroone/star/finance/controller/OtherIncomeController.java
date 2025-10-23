@@ -1,5 +1,6 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.AddOtherIncomeDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherIncomeCheckOrUncheckDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherIncomeDTO;
@@ -41,7 +42,7 @@ public class OtherIncomeController implements OtherIncomeApis {
      */
     @PostMapping("/list")
     @ApiOperation("获取其它收入单列表")
-    public JsonVO<List<OtherIncomeDTO>> getIncomeList(@RequestBody OtherIncomeQuery query) {
+    public JsonVO<PageDTO<OtherIncomeDTO>> getIncomeList(@RequestBody OtherIncomeQuery query) {
         // TODO: 注入Service，并调用其方法实现查询逻辑（分页、条件查询）
         // 例如: return service.listIncomes(query);
         return null;

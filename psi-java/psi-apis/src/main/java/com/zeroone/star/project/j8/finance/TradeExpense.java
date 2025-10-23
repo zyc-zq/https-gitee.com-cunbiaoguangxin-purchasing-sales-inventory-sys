@@ -1,7 +1,10 @@
 package com.zeroone.star.project.j8.finance;
 
-import cn.hutool.json.JSON;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
+import com.zeroone.star.project.query.j8.tradeexpense.TradeExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
 
 /**
  * 购销费用接口
@@ -15,7 +18,17 @@ import com.zeroone.star.project.vo.JsonVO;
  */
 public interface TradeExpense {
     /**
-     * 5.导出报表数据
+     * 1. 获取费用列表（支持条件查询 + 分页）
+     *
+     * @param query 条件查询对象
+     * @return 查询结果
      */
-    void exportReportData();
+    JsonVO<PageDTO<TradeExpenseResponseDTO>> queryTradeExpensePage(TradeExpenseQuery query);
+
+    /**
+     * 5.导出报表数据
+     *
+     * @return 数据表
+     */
+    ResponseEntity<byte[]> exportReportData();
 }

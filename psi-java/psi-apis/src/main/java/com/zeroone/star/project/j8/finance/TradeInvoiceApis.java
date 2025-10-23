@@ -1,11 +1,10 @@
 package com.zeroone.star.project.j8.finance;
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.TradeInvoiceDTO;
 import com.zeroone.star.project.query.j8.finance.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
-
-import java.util.List;
 
 /**
  * 购销发票接口
@@ -24,7 +23,7 @@ public interface TradeInvoiceApis {
      * @param tradeInvoiceQuery 查询参数
      * @return 发票列表
      */
-    JsonVO<List<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
+    JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
 
     /**
      * 2.开票（新增发票数据）

@@ -1,5 +1,6 @@
 package com.zeroone.star.project.j8.finance;
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.AddOtherIncomeDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherIncomeCheckOrUncheckDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherIncomeDTO;
@@ -31,7 +32,7 @@ public interface OtherIncomeApis {
      * @param query 查询条件对象，包含分页信息、关键字等
      * @return 分页的收入单列表
      */
-    JsonVO<List<OtherIncomeDTO>> getIncomeList(OtherIncomeQuery query);
+    JsonVO<PageDTO<OtherIncomeDTO>> getIncomeList(OtherIncomeQuery query);
 
     /**
      * 2.获取指定收入单详情

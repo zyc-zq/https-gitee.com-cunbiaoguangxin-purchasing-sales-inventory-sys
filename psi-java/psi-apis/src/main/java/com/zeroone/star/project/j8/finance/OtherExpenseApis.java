@@ -1,12 +1,13 @@
 package com.zeroone.star.project.j8.finance;
 
-import org.springframework.http.ResponseEntity;
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.AddOtherExpenseInfoDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDetailDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseImportResultDTO;
 import com.zeroone.star.project.query.j8.finance.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -33,7 +34,7 @@ public interface OtherExpenseApis {
      * @param query 查询参数
      * @return 支出单列表
      */
-    JsonVO<List<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query);
+    JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query);
 
     /**
      * 2.获取支出单详情

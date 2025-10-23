@@ -1,11 +1,10 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.finance.service.impl.otherexpense.OtherExpenseServiceImpl;
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.AddOtherExpenseInfoDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDetailDTO;
-import org.apache.http.HttpResponse;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseImportResultDTO;
 import com.zeroone.star.project.j8.finance.OtherExpenseApis;
 import com.zeroone.star.project.query.j8.finance.OtherExpenseQuery;
@@ -13,9 +12,12 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import lombok.SneakyThrows;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -36,6 +38,9 @@ import java.util.List;
 @RequestMapping("/finance/otherexpense")
 @Api(tags = "资金管理 - 其它支出单")
 public class OtherExpenseController implements OtherExpenseApis {
+    @Resource
+    private OtherExpenseServiceImpl otherExpenseService;
+
     /**
      * 1.获取支出单列表（支持条件 + 分页）
      *
@@ -44,7 +49,7 @@ public class OtherExpenseController implements OtherExpenseApis {
      */
     @PostMapping("/list")
     @ApiOperation("查询其它支出单列表")
-    public JsonVO<List<OtherExpenseDTO>> getExpenseList(@RequestBody OtherExpenseQuery query) {
+    public JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(@RequestBody OtherExpenseQuery query) {
         // TODO: 查询逻辑（分页、条件查询）
         return null;
     }
@@ -82,7 +87,6 @@ public class OtherExpenseController implements OtherExpenseApis {
      */
     @PutMapping("/update")
     @ApiOperation("修改支出单")
-    @Override
     public JsonVO<String> updateOtherExpense(@RequestBody OtherExpenseDTO otherExpense) {
         return null;
     }
@@ -95,7 +99,6 @@ public class OtherExpenseController implements OtherExpenseApis {
      */
     @PostMapping("/examine")
     @ApiOperation("审核/反审核支出单（支持批量）")
-    @Override
     public JsonVO<String> examineOtherExpense(
             @RequestBody
             @ApiParam(value = "支出单id列表", required = true, example = "[\"1\",\"2\"]")
