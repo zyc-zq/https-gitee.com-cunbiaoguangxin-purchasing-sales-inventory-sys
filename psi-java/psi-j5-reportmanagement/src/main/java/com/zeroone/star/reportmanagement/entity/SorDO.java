@@ -1,6 +1,7 @@
 package com.zeroone.star.reportmanagement.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
@@ -107,5 +108,6 @@ public class SorDO {
     /**
      * 制单人
      */
+    @TableField(value = "user")
     private String user;
 }
