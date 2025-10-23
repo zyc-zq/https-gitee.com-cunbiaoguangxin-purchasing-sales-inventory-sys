@@ -49,9 +49,11 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "付款单",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期")
     @ApiImplicitParam(value = "日期范围",required = true)
     public JsonVO<List<OmyDailyTotalDto>> queryOmyTotalDailySum (@RequestBody  OmyDailyTotalQuery query) {
-        if (query==null||query.getFrom()==null||query.getTo()==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数不完整");
+        if (query==null||query.getFrom()==null||query.getTo()==null)
+            return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数不完整");
         LocalDate from = query.getFrom(),to = query.getTo();
-        if (from.isAfter(to))return JsonVO.create(null, ResultStatus.FAIL.getCode(),"起始日期不能晚于结束日期");
+        if (from.isAfter(to))
+            return JsonVO.create(null, ResultStatus.FAIL.getCode(),"起始日期不能晚于结束日期");
         List<OmyDailyTotalDto> dtos = iOmyService.listOmyDailyTotal(from,to);
         return JsonVO.success(dtos);
     }
