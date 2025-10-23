@@ -9,35 +9,35 @@ import java.util.List;
 
 public interface IsOmyApis {
     /**
-     * 新增主表记录和关联信息（自动审核）
+     * 新增付款单(包含主表记录和关联信息表记录（自动审核）)
      * @param addDto 新增数据
      * @return 新增结果
      */
     JsonVO<String> addIsOmyWithInfo(IsOmyWithInfoAddDTO addDto);
 
     /**
-     * 修改主表记录
+     * 修改付款单(修改主表记录)
      * @param dto 修改数据
      * @return 修改结果
      */
     JsonVO<String> modifyIsOmy(IsOmyDTO dto);
 
     /**
-     * 获取主表列表（包含账单表数据）
+     * 获取付款单列表（包含主表和账单表数据）
      * @param condition 查询条件
      * @return 查询结果
      */
     JsonVO<PageDTO<IsOmyWithInfoDTO>> queryAllWithBill(IsOmyQuery condition);
 
     /**
-     * 获取单个主表详情（包含信息表数据）
+     * 获取指定付款单详情（包含主表和信息表数据）
      * @param id 编号
      * @return 查询结果
      */
     JsonVO<IsOmyWithInfoDTO> queryByIdWithInfo(String id);
 
     /**
-     * 删除主表记录(同时删除bill表和info表)
+     * 删除付款单主表记录(同时删除主表，bill表和info表记录)
      * @param ids 要删除数据的编号
      * @return 删除结果
      */
