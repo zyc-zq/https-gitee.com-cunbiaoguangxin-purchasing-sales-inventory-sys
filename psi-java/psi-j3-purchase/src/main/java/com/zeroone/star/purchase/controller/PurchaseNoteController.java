@@ -59,6 +59,11 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     }
 
 
+    @ApiOperation("批量导出采购单详细报表")
+    @GetMapping("/export/detail")
+    public ResponseEntity<byte[]> exportPurchaseNoteDetailReport(@RequestBody List<String> ids) {
+        return null;
+    }
     /**
      * 获取生成采购退货单数据
      * buildBre 生成采购退单 传入一个ID, 返回一个采购退单

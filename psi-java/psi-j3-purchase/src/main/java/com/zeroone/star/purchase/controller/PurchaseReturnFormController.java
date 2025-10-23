@@ -1,6 +1,7 @@
 package com.zeroone.star.purchase.controller;
 
 
+
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
@@ -8,18 +9,19 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnListDTO;
-import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
-import com.zeroone.star.project.vo.JsonVO;
-import io.swagger.annotations.Api;
+
 import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.*;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreInfoDTO;
+import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
+import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 /**
@@ -105,4 +107,35 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
         return null;
     }
 
+
+    @PostMapping("/audit")
+    @ApiOperation(value = "批量审核/反审核")
+    @ApiImplicitParam(name = "id", value = "id", required = true)
+    @Override
+    public JsonVO<String> approve(Long id) {
+        return null;
+    }
+
+    @PostMapping("/import")
+    @ApiOperation(value = "导入数据")
+    @Override
+    public JsonVO<ImportResultVO> importData(@RequestParam("file") MultipartFile file, BreAuditQuery query) {
+        return null;
+    }
+
+    @GetMapping("/bre-export")
+    @ApiOperation(value = "导出简单报表")
+    @ApiImplicitParam(name = "breDTOList", value = "导出采购退货单简单报表列表", required = true)
+    @Override
+    public ResponseEntity<byte[]> exportBre(List<PurchaseReturnBreDTO> purchaseReturnBreDTOList) {
+        return null;
+    }
+
+    @GetMapping("/breInfo-export")
+    @ApiOperation(value = "导出详细报表")
+    @ApiImplicitParam(name = "breInfoDTOList", value = "导出采购退货单详细报表列表", required = true)
+    @Override
+    public ResponseEntity<byte[]> exportBreInfo(List<PurchaseReturnBreInfoDTO> purchaseReturnBreInfoDTOList) {
+        return null;
+    }
 }

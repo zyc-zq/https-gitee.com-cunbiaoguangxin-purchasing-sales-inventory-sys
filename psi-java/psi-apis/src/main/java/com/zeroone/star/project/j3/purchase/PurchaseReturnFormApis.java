@@ -7,6 +7,13 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreInfoDTO;
+import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
+import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 
 /**
@@ -16,6 +23,7 @@ import java.util.List;
  * @Version: 1.0
  */
 public interface PurchaseReturnFormApis {
+
 
     /**
      * 删除采购退货单接口
@@ -63,5 +71,33 @@ public interface PurchaseReturnFormApis {
      */
     JsonVO<Long> savePurchaseReturn(PurchaseReturnAddDTO purchaseReturnAddDTO);
 
+    /**
+     * 批量审核与反审核采购退货单
+     * @param
+     * @return 操作结果
+     */
+    JsonVO<String> approve(Long id);
 
+
+    /**
+     * 批量导入采购退货单
+     * @param file 导入文件
+     * @param query 导入查询参数
+     * @return 导入结果
+     */
+    JsonVO<ImportResultVO> importData(MultipartFile file, BreAuditQuery query);
+
+    /**
+     * 批量导出采购退货单简单报表
+     * @param purchaseReturnBreDTOList 导出采购退货单简单报表列表
+     * @return 采购退货单简单信息
+     */
+    ResponseEntity<byte[]> exportBre(List<PurchaseReturnBreDTO> purchaseReturnBreDTOList);
+
+    /**
+     * 批量导出采购退货单详细报表
+     * @param purchaseReturnBreInfoDTOList 导出采购退货单详细报表列表
+     * @return 采购退货单详细信息
+     */
+    ResponseEntity<byte[]> exportBreInfo(List<PurchaseReturnBreInfoDTO> purchaseReturnBreInfoDTOList);
 }

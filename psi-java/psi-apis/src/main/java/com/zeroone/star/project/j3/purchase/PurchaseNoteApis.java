@@ -9,6 +9,7 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
@@ -54,6 +55,12 @@ public interface PurchaseNoteApis {
     ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(List<String> ids);
 
 
+    /**
+     * 导出采购单详细报表
+     * @param ids
+     * @return
+     */
+    ResponseEntity<byte[]> exportPurchaseNoteDetailReport(@RequestBody List<String> ids);
     /**
      * 获取生成采购退货单数据
      *
