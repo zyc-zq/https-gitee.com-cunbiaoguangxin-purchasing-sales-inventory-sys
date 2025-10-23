@@ -183,3 +183,30 @@ bor_info:
     tat: 税额
     tpt: 价税合计
     data: 备注信息
+js: 
+ buy:
+  add: 新增采购单
+  supplier: 供应商
+  time: 单据时间
+  number: 单据编号
+  total: 单据金额
+  actual: 实际金额
+  money: 实付金额
+  cost: 单据费用
+  account: 结算账户
+  people: 关联人员
+  logistics: 物流信息
+  data: 备注信息
+  delete: 删除采购单
+
+goods:
+ id: 商品id
+ buy: 单价
+ number: 数量
+
+warehouse: 
+ id: 仓库id    
+
+tags:
+ t1: 新增采购单    
+ t2: 删除采购单

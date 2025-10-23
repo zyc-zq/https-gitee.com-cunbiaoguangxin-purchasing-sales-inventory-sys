@@ -9,13 +9,15 @@
 #include"./ ReturnCreateController.h"
 #include"ExReportDeController.h"
 #include"ExReportSimController.h"
-// 如果定义了关闭Swagger文档宏
+#include "PurchaseOrderJsController.h"
+
+// ��������˹ر�Swagger�ĵ���
 #ifdef CLOSE_SWAGGER_DOC
-// 简化绑定控制器宏定义
+// �򻯰󶨿������궨��
 #define ROUTER_SIMPLE_BIND(__CLASS__) \
 router->addController(__CLASS__::createShared())
 #else
-// 简化绑定控制器宏定义
+// �򻯰󶨿������궨��
 #define ROUTER_SIMPLE_BIND(__CLASS__) \
 BIND_CONTROLLER(docEndpoints, router, __CLASS__)
 #endif
@@ -30,7 +32,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 
 void Router::initRouter()
 {
-	//#TIP :系统扩展路由定义，写在这个后面
+	//#TIP :ϵͳ��չ·�ɶ��壬д���������
 	ROUTER_SIMPLE_BIND(PotableController);
 	ROUTER_SIMPLE_BIND(PotableInfoController);
 	ROUTER_SIMPLE_BIND(ReturnCreateController);
@@ -39,4 +41,5 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(OrderController);
 	ROUTER_SIMPLE_BIND(ExReportDeController);
 	ROUTER_SIMPLE_BIND(ExReportSimController);
+	ROUTER_SIMPLE_BIND(PurchaseOrderJsController);
 }
