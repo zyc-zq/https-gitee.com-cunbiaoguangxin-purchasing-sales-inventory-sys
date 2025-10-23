@@ -25,6 +25,11 @@ public:
 	//删除商品（支持批量）
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("good.delete.summary"), removeGood, ListJsonVO<String>::Wrapper, API_TAG);
 	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/good", removeGood, BODY_DTO(List<String>, ids), execRemoveGood(ids));
+	// 3.1 定义导出接口描述
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods.export.summary"), exportGoods, GoodsQuery, Void, API_TAG);
+	// 3.2 定义导出接口处理
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/goods/export", exportGoods, QUERIES(QueryParams, queryParams),
+		API_HANDLER_QUERY_PARAM(userQuery, GoodsQuery, queryParams); return execExportGoods(userQuery););
 
 	// 修改商品接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.modify.summary"), modifyCus, StringJsonVO::Wrapper, API_TAG)
@@ -42,11 +47,13 @@ private:
 	StringJsonVO::Wrapper executeModify(const GoodsDetailDTO::Wrapper& dto);
 	//执行删除商品操作，传入的参数为商品id列表
 	ListJsonVO<String>::Wrapper execRemoveGood(const List<String>& ids);
+	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execExportGoods(const GoodsQuery::Wrapper& query);
 
 	StringJsonVO::Wrapper execUploadOne(const std::shared_ptr<IncomingRequest>& request);
 };
 
 
+#undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)
 
 #endif // _GOODS_CONTROLLER_H_

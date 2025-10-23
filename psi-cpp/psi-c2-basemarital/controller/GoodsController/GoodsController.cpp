@@ -21,3 +21,8 @@ ListJsonVO<String>::Wrapper GoodsController::execRemoveGood(const List<String>& 
 StringJsonVO::Wrapper GoodsController::execUploadOne(const std::shared_ptr<IncomingRequest>& request){
 	return {};
 };
+
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> GoodsController::execExportGoods(const GoodsQuery::Wrapper& query)
+{
+	return {};
+}

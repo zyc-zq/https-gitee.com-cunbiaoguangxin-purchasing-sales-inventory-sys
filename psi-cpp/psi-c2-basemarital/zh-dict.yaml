@@ -1,3 +1,50 @@
+goods:
+ tag: 商品管理
+ query-all:
+  summary: 获取客户列表（条件+分页）
+ query-one:
+  summary: 获取指定客户详情
+ add:
+  summary: 新增客户
+ modify:
+  summary: 修改指定客户
+ delete:
+  summary: 删除指定客户（支持批量）
+ export:
+  summary: 导出数据
+ field:
+  id: ID
+  name: 商品名称
+  number: 商品编号
+  specification_model: 规格型号
+  category: 商品分类
+  brand: 客户品牌
+  goods_unit: 商品单位
+  term: 商品条款
+  type: 商品类型
+  memo: 商品备注
+cus:
+ tag: 客户管理
+ query-all:
+  summary: 获取客户列表（条件+分页）
+ query-one:
+  summary: 获取指定客户详情
+ add:
+  summary: 新增客户
+ modify:
+  summary: 修改指定客户
+ delete:
+  summary: 删除指定客户（支持批量）
+ field:
+  id: ID
+  name: 客户名称
+  number: 客户编号
+  category: 客户类别
+  grade: 客户等级
+  contact_person: 联系人员
+  telephone: 联系电话
+  username: 所属用户
+  memo: 备注信息
 good:
  tag: 商品管理
  delete:
