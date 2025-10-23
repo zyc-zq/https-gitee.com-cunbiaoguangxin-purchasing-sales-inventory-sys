@@ -7,15 +7,15 @@
 #include"domain/dto/sales_income_statement/SalesIncomeStatementDTO.h"
 #include"domain/vo/sales_income_statement/SalesIncomeStatementVO.h"
 #include OATPP_CODEGEN_BEGIN(ApiController)
-#define API_TAG3 ZH_WORDS_GETTER("sales_income_statement.tags.t1")
-#define API_TAG4 ZH_WORDS_GETTER("sales_income_statement.tags.t2")
+#define API_TAG3 ZH_WORDS_GETTER("sales_income_statement.get.summary")
+#define API_TAG4 ZH_WORDS_GETTER("sales_income_statement.get.summary")
 class SalesIncomeStatementController : public oatpp::web::server::api::ApiController
 {
 	API_ACCESS_DECLARE(SalesIncomeStatementController);
 public:
 	ENDPOINT_INFO(querySalesIncomeStatement)
 	{
-		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sales_income_statement.get.summary"));
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sales_income_statement.tags.t1"));
 		API_DEF_ADD_AUTH();
 		API_DEF_ADD_RSP_JSON_WRAPPER(SalesIncomeStatementPageVO);
 		API_DEF_ADD_TAG(API_TAG3);
@@ -23,7 +23,7 @@ public:
 	}
 	ENDPOINT(API_M_GET, "/sales_income_statement", querySalesIncomeStatement, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME)
 	{
-		API_HANDLER_QUERY_PARAM(sdrQuery, SalesIncomeStatementQuery, queryparams);
+		API_HANDLER_QUERY_PARAM(sdrQuery, SalesIncomeStatementQuery, queryParams);
 		API_HANDLER_RESP_VO(execQuerySDR(sdrQuery));
 	}
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(

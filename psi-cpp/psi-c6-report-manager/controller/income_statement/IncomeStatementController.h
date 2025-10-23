@@ -7,15 +7,15 @@
 #include"domain/dto/income_statement/IncomeStatementDTO.h"
 #include"domain/vo/income_statement/IncomeStatementVO.h"
 #include OATPP_CODEGEN_BEGIN(ApiController)
-#define API_TAG1 ZH_WORDS_GETTER("income_statement.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("income_statement.tags.t2")
+#define API_TAG1 ZH_WORDS_GETTER("income_statement.get.summary")
+#define API_TAG2 ZH_WORDS_GETTER("income_statement.get.summary")
 class IncomeStatementController : public oatpp::web::server::api::ApiController
 {
 	API_ACCESS_DECLARE(IncomeStatementController);
 public:
 	ENDPOINT_INFO(queryIncomeStatement)
 	{
-		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("income_statement.get.summary"));
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("income_statement.tags.t1"));
 		API_DEF_ADD_AUTH();
 		API_DEF_ADD_RSP_JSON_WRAPPER(IncomeStatementPageVO);
 		API_DEF_ADD_TAG(API_TAG1);
@@ -23,7 +23,7 @@ public:
 	}
 	ENDPOINT(API_M_GET, "/income_statement", queryIncomeStatement, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME)
 	{
-		API_HANDLER_QUERY_PARAM(sdrQuery, IncomeStatementQuery, queryparams);
+		API_HANDLER_QUERY_PARAM(sdrQuery, IncomeStatementQuery, queryParams);
 		API_HANDLER_RESP_VO(execQuerySDR(sdrQuery));
 	}
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(

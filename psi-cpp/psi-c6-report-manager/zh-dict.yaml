@@ -598,7 +598,7 @@ Account_Partners:
     summary: 导出往来单位欠款表  
 income_statement:
  get:
-  summary: 查询导出
+  summary: 利润表
  tags:
   t1: 查询导出
   t2: xlsx导出
@@ -610,7 +610,7 @@ income_statement:
   end_date: 结束日期
 sales_income_statement:
  get:
-  summary: 查询导出
+  summary: 销售利润表
  tags:
   t1: 查询导出
   t2: xlsx导出
