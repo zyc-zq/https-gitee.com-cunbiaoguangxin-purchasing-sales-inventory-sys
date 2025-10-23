@@ -1,6 +1,8 @@
 package com.zeroone.star.sysconfig.controller;
 
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictAddDTO;
 
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
@@ -11,6 +13,7 @@ import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeNameQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeQury;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sysconfig.service.IDictTypeService;
 import io.swagger.annotations.Api;
 
 import io.swagger.annotations.ApiOperation;
@@ -23,6 +26,8 @@ import java.util.List;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
+
+import javax.annotation.Resource;
 
 @RestController
 @RequestMapping("/dictionary-manager")
@@ -109,18 +114,22 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     public JsonVO<String> deleteDict(String id) {
         return null;
     }
-
+    @Resource
+    IDictTypeService iDictTypeService;
     @GetMapping("/dict-getNames-type")
     @Override
     @ApiOperation(value = "获取字典类型名称列表")
     public JsonVO<List<DictTypeNameQuery>> getDictTypeNameList() {
-        return null;
+        List<DictTypeNameQuery> list =iDictTypeService.getDictTypeNameList();
+        return JsonVO.success(list);
     }
 
     @GetMapping("//dict-queryList-type")
-    @ApiOperation(value = "获取字典类型列表")
+    @ApiOperation(value = "获取字典类型列表(条件+分页)")
     @Override
-    public JsonVO<List<DictTypeQury>> getDictTypeList() {
-        return null;
+
+    public JsonVO<PageDTO<DictTypeDTO>> getDictTypeList( DictTypeQury dictTypeQury) {
+        PageDTO<DictTypeDTO> list=   iDictTypeService.getDictTypeList(dictTypeQury);
+        return JsonVO.success(list);
     }
 }
