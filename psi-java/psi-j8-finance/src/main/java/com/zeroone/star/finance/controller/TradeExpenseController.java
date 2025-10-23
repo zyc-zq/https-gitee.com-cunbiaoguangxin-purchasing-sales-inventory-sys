@@ -2,9 +2,12 @@ package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.service.tradeexpense.TradeExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
+import com.zeroone.star.project.dto.j8.finance.BillDTO;
+import com.zeroone.star.project.dto.j8.finance.BillInfoDTO;
+import com.zeroone.star.project.dto.j8.finance.TradeExpenseResponseDTO;
 import com.zeroone.star.project.j8.finance.TradeExpense;
-import com.zeroone.star.project.query.j8.tradeexpense.TradeExpenseQuery;
+import com.zeroone.star.project.query.j8.finance.BillQuery;
+import com.zeroone.star.project.query.j8.finance.TradeExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * 购销费用接口
@@ -44,6 +48,43 @@ public class TradeExpenseController implements TradeExpense {
     public JsonVO<PageDTO<TradeExpenseResponseDTO>> queryTradeExpensePage(TradeExpenseQuery query) {
         return JsonVO.success(tradeExpenseService.queryTradeExpensePage(query));
     }
+
+    /**
+     * 2.获取结算单数据
+     *
+     * @param ids 操作id集合
+     * @return 结算单数据详情
+     */
+    @GetMapping("/getSettles")
+    @ApiOperation("获取结算单数据")
+    public JsonVO<List<BillInfoDTO>> getSettles(List<Integer> ids) {
+        return null;
+    }
+
+
+    /**
+     * 获取购销费用报表（支持条件查询 + 分页）
+     *
+     * @param query 查询参数
+     * @return 购销费用列表
+     */
+    @GetMapping("/list")
+    @ApiOperation(value = "获取购销费用报表")
+    public JsonVO<PageDTO<BillDTO>> listBill(BillQuery query) {
+        return null;
+    }
+
+    /**
+     * 导出费用数据（Excel/CSV）
+     *
+     * @return 报表
+     */
+    @GetMapping(value = "/export", produces = "application/octet-stream")
+    @ApiOperation("导出Excel")
+    public ResponseEntity<byte[]> exportBillExcel() {
+        return null;
+    }
+
 
     /**
      * 5.导出报表数据

@@ -1,4 +1,4 @@
-package com.zeroone.star.project.query.j8.tradeexpense;
+package com.zeroone.star.project.query.j8.finance;
 
 import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;

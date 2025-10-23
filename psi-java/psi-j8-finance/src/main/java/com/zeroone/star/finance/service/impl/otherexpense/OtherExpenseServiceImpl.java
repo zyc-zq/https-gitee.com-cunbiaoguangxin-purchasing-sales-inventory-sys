@@ -5,17 +5,14 @@ import com.alibaba.fastjson.JSON;
 import com.zeroone.star.finance.service.otherexpense.OtherExpenseService;
 import com.zeroone.star.project.components.easyexcel.*;
 import com.zeroone.star.project.components.pdf.PdfComponent;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OceBillDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
+import com.zeroone.star.project.dto.j8.finance.OceBillDTO;
+import com.zeroone.star.project.dto.j8.finance.OtherExpenseExcelDTO;
 import lombok.SneakyThrows;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.util.ResourceUtils;
 
 import javax.annotation.Resource;
 import java.io.*;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -23,7 +20,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
@@ -67,11 +63,11 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         List<String> files = new ArrayList<>();
         String desktopPath = null;
         //处理数据
-        List<OtherExpenseDetailDTO> otherExpenseDetailDTOs = JSON.parseArray(date, OtherExpenseDetailDTO.class);
-        if (!otherExpenseDetailDTOs.isEmpty()) {
-            for (OtherExpenseDetailDTO otherExpenseDetailDTO : otherExpenseDetailDTOs) {
-                OtherExpenseDetailDTO.ClassInfo classInfo = otherExpenseDetailDTO.getClassInfo();
-                List<OtherExpenseDetailDTO.InfoItem> info = otherExpenseDetailDTO.getInfo();
+        List<OtherExpenseExcelDTO> otherExpenseExcelDTOS = JSON.parseArray(date, OtherExpenseExcelDTO.class);
+        if (!otherExpenseExcelDTOS.isEmpty()) {
+            for (OtherExpenseExcelDTO otherExpenseExcelDTO : otherExpenseExcelDTOS) {
+                OtherExpenseExcelDTO.ClassInfo classInfo = otherExpenseExcelDTO.getClassInfo();
+                List<OtherExpenseExcelDTO.InfoItem> info = otherExpenseExcelDTO.getInfo();
                 //设置模板数据
                 Map<String, Object> datas = new HashMap<>();
                 datas.put("supplier", classInfo.getSupplier());

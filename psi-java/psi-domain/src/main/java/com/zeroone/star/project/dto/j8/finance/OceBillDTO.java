@@ -1,4 +1,4 @@
-package com.zeroone.star.project.dto.j8.finance.otherexpense;
+package com.zeroone.star.project.dto.j8.finance;
 
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -6,9 +6,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
 
 @Data
 public class OceBillDTO implements Serializable {

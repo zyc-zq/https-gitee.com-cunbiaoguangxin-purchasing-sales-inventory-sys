@@ -3,7 +3,7 @@
 <mapper namespace="com.zeroone.star.finance.mapper.tradeexpense.TradeExpenseMapper">
 
     <select id="queryTradeExpensePage"
-            resultType="com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO">
+            resultType="com.zeroone.star.project.dto.j8.finance.TradeExpenseResponseDTO">
         SELECT
         ir.id,
         ir.source as clazz,

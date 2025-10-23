@@ -1,14 +1,13 @@
-package com.zeroone.star.project.dto.j8.finance.otherexpense;
+package com.zeroone.star.project.dto.j8.finance;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.util.List;
-import java.util.Map;
 
 @Data
-public class OtherExpenseDetailDTO {
+public class OtherExpenseExcelDTO {
     /**
      * 主表信息
      */

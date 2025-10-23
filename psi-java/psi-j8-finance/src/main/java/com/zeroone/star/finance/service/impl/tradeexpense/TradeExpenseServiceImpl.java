@@ -3,8 +3,8 @@ package com.zeroone.star.finance.service.impl.tradeexpense;
 import com.zeroone.star.finance.mapper.tradeexpense.TradeExpenseMapper;
 import com.zeroone.star.finance.service.tradeexpense.TradeExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
-import com.zeroone.star.project.query.j8.tradeexpense.TradeExpenseQuery;
+import com.zeroone.star.project.dto.j8.finance.TradeExpenseResponseDTO;
+import com.zeroone.star.project.query.j8.finance.TradeExpenseQuery;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;

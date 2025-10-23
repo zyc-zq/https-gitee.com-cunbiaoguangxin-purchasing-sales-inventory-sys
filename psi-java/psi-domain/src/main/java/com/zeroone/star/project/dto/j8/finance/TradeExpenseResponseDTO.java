@@ -1,4 +1,4 @@
-package com.zeroone.star.project.dto.j8.finance.tradeexpense;
+package com.zeroone.star.project.dto.j8.finance;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
