@@ -24,6 +24,7 @@
 #include "DeleteReturnOrdersController.h" 
 #include "controller/ExportDetailReportController .h"
 #include "controller/ExportSimpleReportController .h"
+#include "ReturnOrderController.h"
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -51,4 +52,5 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(ExportDetailReportController);
 
 	ROUTER_SIMPLE_BIND(ExportSimpleReportController);
+	ROUTER_SIMPLE_BIND(returnorderController);
 }
