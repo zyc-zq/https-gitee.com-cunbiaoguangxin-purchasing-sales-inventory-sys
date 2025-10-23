@@ -1,7 +1,7 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: awei
+ @Author: waterox
  @Date: 2022/12/03 14:58:34
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,6 +28,9 @@
 
 #include "controller/cash_bank_list/CashBankListController.h"
 #include "controller/procurement_summary_list/ProcurementSummaryListController.h"
+#include"AccountController/AccountController.h"
+#include"Account_PController/Account_PartnersController.h"
+
 
 
 #include "controller/procurement_ranking_report/ProcurementRankingReportController.h"
@@ -102,4 +105,7 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(SalesReceiptsTableController);
 	//供应商对账单
 	ROUTER_SIMPLE_BIND(SupplierStatementController);
+	// 绑定用户控制器
+	ROUTER_SIMPLE_BIND(AccountController);
+	ROUTER_SIMPLE_BIND(Account_PartnersController);
 }
