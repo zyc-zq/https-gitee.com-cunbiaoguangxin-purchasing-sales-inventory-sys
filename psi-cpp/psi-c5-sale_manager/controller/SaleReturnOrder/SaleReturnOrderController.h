@@ -163,6 +163,16 @@ public:// 2.定义查询接口
 		API_HANDLER_QUERY_PARAM(userQuery, SreExportDetailQuery, queryParams);
 	return executeExportSreDetail(userQuery);
 		);
+
+	// 审核/反审核销售退货单描述
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sre.audit.summary"), auditSre, BatchOperationVO::Wrapper, API_TAG);
+	// 审核/反审核销售退货单端点
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/api/sre/audit", auditSre, BODY_DTO(SreAuditDTO::Wrapper, dto), executeAudit(dto));
+	// 导入销售退货单数据描述
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sre.import.summary"), importSre, ImportResponseVO::Wrapper, API_TAG);
+	// 导入销售退货单数据端点
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/api/sre/import", importSre, BODY_DTO(SreImportDTO::Wrapper, dto), executeImport(dto));
+
 private://3.定义接口执行函数
 
 	//3.1退货单分页查询数据
@@ -180,6 +190,9 @@ private://3.定义接口执行函数
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportSreSimple(const SreExportSimpleQuery::Wrapper& query);
 
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportSreDetail(const  SreExportDetailQuery::Wrapper& query);
+
+	BatchOperationVO::Wrapper executeAudit(const SreAuditDTO::Wrapper& dto);
+	ImportResponseVO::Wrapper executeImport(const SreImportDTO::Wrapper& dto);
 };
 
 #include OATPP_CODEGEN_END(ApiController)

@@ -51,6 +51,24 @@ class SreDetailQuery : public oatpp::DTO {
 	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.listid"), true);
 };
 
+// 销售退货单更新记录查询
+class UpdateSreQuery : public PageQuery {
+	DTO_INIT(UpdateSreQuery, PageQuery)
+
+		// 这里放置您之前在 SreQuery 中自己负责的代码部分
+		// 例如：
+		DTO_FIELD(String, orderNo) = "";               // 退货单号（模糊查询）
+	DTO_FIELD(String, customerName) = "";          // 客户名称（模糊查询）
+	DTO_FIELD(String, productName) = "";           // 产品名称（模糊查询）
+
+	// 时间范围
+	DTO_FIELD(String, startDate) = "";             // 开始日期（YYYY-MM-DD）
+	DTO_FIELD(String, endDate) = "";               // 结束日期（YYYY-MM-DD）
+
+	// 状态筛选
+	DTO_FIELD(Int32, auditStatus) = -1;            // 审核状态：-1-全部 0-未审核 1-已审核
+};
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif

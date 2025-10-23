@@ -221,6 +221,28 @@ class SreExportDetailDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(Vector<SreInfoItemDTO::Wrapper>, items, ZH_WORDS_GETTER("Sre.field.items"));// 商品明细列表
 };
 
+// 导入数据DTO
+class SreImportDTO : public oatpp::DTO {
+	DTO_INIT(SreImportDTO, DTO);
+	// 文件路径
+	API_DTO_FIELD_DEFAULT(String, filePath, ZH_WORDS_GETTER("Sre.field.filePath"));
+	// 文件名
+	API_DTO_FIELD_DEFAULT(String, fileName, ZH_WORDS_GETTER("Sre.field.fileName"));
+};
+
+// 审核/反审核DTO
+class SreAuditDTO : public oatpp::DTO {
+	DTO_INIT(SreAuditDTO, DTO);
+	// 退货单ID列表
+	API_DTO_FIELD_DEFAULT(Vector<String>, ids, ZH_WORDS_GETTER("Sre.field.ids"));
+	// 审核状态：true-审核 false-反审核
+	API_DTO_FIELD_DEFAULT(Boolean, auditStatus, ZH_WORDS_GETTER("Sre.field.auditStatus"));
+	// 审核备注
+	API_DTO_FIELD_DEFAULT(String, auditRemark, ZH_WORDS_GETTER("Sre.field.auditRemark"));
+};
+
+
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif 

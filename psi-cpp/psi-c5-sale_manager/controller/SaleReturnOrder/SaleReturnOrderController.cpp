@@ -37,3 +37,11 @@ std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SaleReturnOrderC
 std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SaleReturnOrderController::executeExportSreDetail(const SreExportDetailQuery::Wrapper& query) {
     return {};
 }
+
+ImportResponseVO::Wrapper SaleReturnOrderController::executeImport(const SreImportDTO::Wrapper& dto) {
+    return {};
+}
+
+BatchOperationVO::Wrapper SaleReturnOrderController::executeAudit(const SreAuditDTO::Wrapper& dto) {
+    return {};
+}

@@ -38,9 +38,30 @@ class SreAddJsonVO : public StringJsonVO {
 	//退货单id
 	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.listid"), false);
 };
-//导出数据返回文件流
-//导入暂时不返回vo
-//其他接口可复用上面两个接口
+
+// 基础响应VO
+class BaseResponseVO : public oatpp::DTO {
+    DTO_INIT(BaseResponseVO, DTO)
+        DTO_FIELD(Int32, code) = 0;                    // 响应码
+    DTO_FIELD(String, message) = "";               // 响应消息
+};
+
+// 批量操作响应VO
+class BatchOperationVO : public BaseResponseVO {
+    DTO_INIT(BatchOperationVO, BaseResponseVO)
+        DTO_FIELD(Int32, successCount) = 0;            // 成功数量
+    DTO_FIELD(Int32, failureCount) = 0;            // 失败数量
+    DTO_FIELD(Vector<String>, failureIds) = {};    // 失败的ID列表
+};
+
+// 导入响应VO
+class ImportResponseVO : public BaseResponseVO {
+    DTO_INIT(ImportResponseVO, BaseResponseVO)
+        DTO_FIELD(Int32, totalCount) = 0;              // 总记录数
+    DTO_FIELD(Int32, successCount) = 0;            // 成功数量
+    DTO_FIELD(Int32, failureCount) = 0;            // 失败数量
+    DTO_FIELD(String, errorFileUrl) = "";          // 错误报告文件URL
+};
 
 #include OATPP_CODEGEN_END(DTO)
 
