@@ -1,6 +1,6 @@
 package com.zeroone.star.supportinfo.controller;
 
-import com.zeroone.star.controller.service.CategoryService;
+import com.zeroone.star.supportinfo.service.CategoryService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryAddDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
@@ -29,8 +29,8 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/category")
 @Api(tags="商品类别")
 public class GoodsCateController implements GoodsCateApis {
-//    @Autowired
-//    CategoryService categoryService;
+    @Autowired
+    CategoryService categoryService;
 
     @Override
     public JsonVO<CategoryTreeNodeDTO> queryNameTree(Integer treeRootId) {
@@ -47,59 +47,45 @@ public class GoodsCateController implements GoodsCateApis {
         return null;
     }
 
-    @Override
-    public JsonVO<String> addCategory(CategoryAddDTO addCategoryDTO) {
-        return null;
-    }
 
+    @PostMapping
+    @ApiOperation("新增商品类别")
     @Override
-    public JsonVO<String> updateCategory(CategoryDTO categoryDTO) {
-        return null;
+    public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
+        //把dto转换为query
+        CategoryAddQuery categoryAddQuery=new CategoryAddQuery();
+        BeanUtils.copyProperties(addCategoryDTO,categoryAddQuery);
+        if(categoryService.insertCategory(categoryAddQuery)){
+            return JsonVO.success(addCategoryDTO.toString());
+        }else{
+            return JsonVO.fail(addCategoryDTO.toString());
+        }
     }
-
+    @PutMapping
+    @ApiOperation("更新商品类别")
     @Override
-    public JsonVO<String> deleteCategory(String id) {
-        return null;
+    public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO categoryDTO) {
+        CategoryUpdateQuery query=new CategoryUpdateQuery();
+        BeanUtils.copyProperties(categoryDTO,query);
+        if(categoryService.updateCategory(query)){
+            return JsonVO.success(categoryDTO.toString());
+        }else{
+            return JsonVO.fail(categoryDTO.toString());
+        }
     }
-
-//    @PostMapping
-//    @ApiOperation("新增商品类别")
-//    @Override
-//    public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
-//        //把dto转换为query
-//        CategoryAddQuery categoryAddQuery=new CategoryAddQuery();
-//        BeanUtils.copyProperties(addCategoryDTO,categoryAddQuery);
-//        if(categoryService.insertCategory(categoryAddQuery)){
-//            return JsonVO.success(addCategoryDTO.toString());
-//        }else{
-//            return JsonVO.fail(addCategoryDTO.toString());
-//        }
-//    }
-//    @PutMapping
-//    @ApiOperation("更新商品类别")
-//    @Override
-//    public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO categoryDTO) {
-//        CategoryUpdateQuery query=new CategoryUpdateQuery();
-//        BeanUtils.copyProperties(categoryDTO,query);
-//        if(categoryService.updateCategory(query)){
-//            return JsonVO.success(categoryDTO.toString());
-//        }else{
-//            return JsonVO.fail(categoryDTO.toString());
-//        }
-//    }
-//    @DeleteMapping
-//    @ApiOperation("删除商品类别")
-//    @Override
-//    public JsonVO<String> deleteCategory(@RequestParam("id") String id) {
-//        try {
-//            Integer realId = Integer.parseInt(id);
-//            if (categoryService.deleteCategory(realId)) {
-//                return JsonVO.success(id);
-//            } else {
-//                return JsonVO.fail("试图删除此id时失败"+realId);
-//            }
-//        } catch (NumberFormatException e) {
-//            return JsonVO.fail("id格式错误，必须为数字");
-//        }
-//    }
+    @DeleteMapping
+    @ApiOperation("删除商品类别")
+    @Override
+    public JsonVO<String> deleteCategory(@RequestParam("id") String id) {
+        try {
+            Integer realId = Integer.parseInt(id);
+            if (categoryService.deleteCategory(realId)) {
+                return JsonVO.success(id);
+            } else {
+                return JsonVO.fail("试图删除此id时失败"+realId);
+            }
+        } catch (NumberFormatException e) {
+            return JsonVO.fail("id格式错误，必须为数字");
+        }
+    }
 }

@@ -1,10 +1,7 @@
-package com.zeroone.star.controller.service;
+package com.zeroone.star.supportinfo.service;
 
-import com.zeroone.star.mapper.CategoryMapper;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryAddQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryUpdateQuery;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 public interface CategoryService {
 

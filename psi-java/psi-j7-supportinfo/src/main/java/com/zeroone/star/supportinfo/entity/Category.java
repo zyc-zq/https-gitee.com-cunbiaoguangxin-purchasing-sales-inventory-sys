@@ -1,4 +1,4 @@
-package com.zeroone.star.entity;
+package com.zeroone.star.supportinfo.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
@@ -18,12 +18,12 @@ public class Category implements Serializable {
      * 主键ID（整数类型）
      */
     @TableId(type = IdType.AUTO)
-    private Integer id;
+    private String id;
 
     /**
      * 所属类别（父ID，整数类型）
      */
-    private Integer pid;
+    private String pid;
 
     /**
      * 类别名称

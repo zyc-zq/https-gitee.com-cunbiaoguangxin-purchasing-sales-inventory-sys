@@ -1,11 +1,10 @@
-package com.zeroone.star.controller.service.impl;
+package com.zeroone.star.supportinfo.service.impl;
 
-import com.zeroone.star.controller.service.CategoryService;
-import com.zeroone.star.entity.Category;
-import com.zeroone.star.mapper.CategoryMapper;
+import com.zeroone.star.supportinfo.mapper.CategoryMapper;
+import com.zeroone.star.supportinfo.service.CategoryService;
+import com.zeroone.star.supportinfo.entity.Category;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryAddQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryUpdateQuery;
-import io.swagger.annotations.Authorization;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
