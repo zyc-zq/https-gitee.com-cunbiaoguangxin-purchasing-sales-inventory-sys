@@ -1,5 +1,9 @@
 package com.zeroone.star.sysconfig.service;
 
+import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDTO;
+import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDeleteDTO;
+import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
+import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.sysconfig.entity.DictType;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -13,4 +17,9 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IDictTypeService extends IService<DictType> {
 
+    JsonVO<String> addDictType(DictTypeDTO dictTypeDTO);
+
+    JsonVO<String> updateDictType(DictTypeUpdateDTO updateDTO);
+
+    JsonVO<String> deleteDictType(DictTypeDeleteDTO deleteDTO);
 }

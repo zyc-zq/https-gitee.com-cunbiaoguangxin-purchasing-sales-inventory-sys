@@ -11,6 +11,7 @@ import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeNameQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeQury;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sysconfig.service.IDictTypeService;
 import io.swagger.annotations.Api;
 
 import io.swagger.annotations.ApiOperation;
@@ -24,12 +25,16 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
 
+import javax.annotation.Resource;
+
 @RestController
 @RequestMapping("/dictionary-manager")
 @Api(tags="字典管理")
 @Validated
 public class DictionaryManagerController implements DictionaryManagerApis {
 
+    @Resource
+    private IDictTypeService dictTypeService;
 
     @GetMapping("/dict-getNames")
     @ApiOperation(value = "获取字典名称列表")
@@ -59,7 +64,7 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @ApiOperation(value = "新增字典类型", notes = "创建一个新的字典类型，用于管理系统中的字典分类")
     @Override
     public JsonVO<String> addDictType(DictTypeDTO dictTypeDTO) {
-        return null;
+        return dictTypeService.addDictType(dictTypeDTO);
     }
 
     /**
@@ -71,7 +76,7 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @ApiOperation(value = "修改字典类型", notes = "根据ID修改字典类型的名称和备注信息（编码不可修改）")
     @Override
     public JsonVO<String> updateDictType(DictTypeUpdateDTO updateDTO) {
-        return null;
+        return dictTypeService.updateDictType(updateDTO);
     }
 
     /**
@@ -84,7 +89,10 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @ApiOperation(value = "删除字典类型", notes = "根据ID删除字典类型，如果存在关联字典项删除失败")
     @Override
     public JsonVO<String> deleteDictType(DictTypeDeleteDTO deleteDTO) {
-        return null;
+        if(!deleteDTO.getIsDelete()){
+            return JsonVO.fail("取消删除");
+        }
+        return dictTypeService.deleteDictType(deleteDTO);
     }
 
 
