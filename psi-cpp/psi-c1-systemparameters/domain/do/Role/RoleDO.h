@@ -21,19 +21,19 @@
 # define _ROLEDO_H_
 # include "../DoInclude.h"
 /**
- * ÓÃ»§½ÇÉ«DO
+ * ï¿½Ã»ï¿½ï¿½ï¿½É«DO
  */
 class RoleDO :public BaseDO
 {
-	// ½ÇÉ«idÎ¨Ò»±êÊ¶
+	// ï¿½ï¿½É«idÎ¨Ò»ï¿½ï¿½Ê¶
 	MYSQL_SYNTHESIZE(string, id, Id);
-	// ½ÇÉ«Ãû³Æ
+	// ï¿½ï¿½É«ï¿½ï¿½ï¿½ï¿½
 	MYSQL_SYNTHESIZE(string, name, Name);
-	// ½ÇÉ«±¸×¢
+	// ï¿½ï¿½É«ï¿½ï¿½×¢
 	MYSQL_SYNTHESIZE(string, data, Data);
-	//½ÇÉ«Êý¾ÝÈ¨ÏÞ
+	//ï¿½ï¿½É«ï¿½ï¿½ï¿½ï¿½È¨ï¿½ï¿½
 	MYSQL_SYNTHESIZE(string, root, Root);
-	//½ÇÉ«¹¦ÄÜÈ¨ÏÞ
+	//ï¿½ï¿½É«ï¿½ï¿½ï¿½ï¿½È¨ï¿½ï¿½
 	MYSQL_SYNTHESIZE(string, auth, Auth);
 public:
 	RoleDO() : BaseDO("role")
