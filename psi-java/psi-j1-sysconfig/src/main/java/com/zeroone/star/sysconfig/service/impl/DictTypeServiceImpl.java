@@ -54,6 +54,10 @@ public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> i
 
     @Override
     public JsonVO<String> updateDictType(DictTypeUpdateDTO updateDTO) {
+        DictType exist = this.getById(updateDTO.getId());
+        if (exist == null) {
+            return JsonVO.fail("字典类型不存在");
+        }
 
         Boolean nameexist=this.lambdaQuery()
                 .eq(DictType::getName,updateDTO.getName())
@@ -87,7 +91,12 @@ public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> i
             return JsonVO.fail("该字典类型下存在关联字典项，无法删除");
         }
         else {
-
-        return JsonVO.success("删除成功");
+            boolean result = this.removeById(deleteDTO.getId());
+            if(result){
+                return JsonVO.success("删除成功");
+            }
+            else {
+                return  JsonVO.fail("删除失败");
+            }
     }}
 }
