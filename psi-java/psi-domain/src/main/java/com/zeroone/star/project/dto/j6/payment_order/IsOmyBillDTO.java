@@ -2,11 +2,13 @@ package com.zeroone.star.project.dto.j6.payment_order;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
+@Data
 @ApiModel("账单表DTO")
 public class IsOmyBillDTO {
 
