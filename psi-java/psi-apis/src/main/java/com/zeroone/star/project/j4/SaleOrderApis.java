@@ -30,6 +30,11 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.util.List;
 
 /**
  * <p>
@@ -98,4 +103,5 @@ public interface SaleOrderApis {
      * 导出详细报表（通过单据编号筛选）
      */
     ResponseEntity<byte[]>  saleOrderExportDetail(List<String> billno);
+
 }

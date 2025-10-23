@@ -23,6 +23,14 @@ import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.util.List;
 
 /**
  * <p>
@@ -174,6 +182,7 @@ public class SaleOrderController implements SaleOrderApis {
         // 实现逻辑：根据 billNo 查询数据，生成详细报表（CSV或ZIP）
         return null;
     }
+
 
 
 
