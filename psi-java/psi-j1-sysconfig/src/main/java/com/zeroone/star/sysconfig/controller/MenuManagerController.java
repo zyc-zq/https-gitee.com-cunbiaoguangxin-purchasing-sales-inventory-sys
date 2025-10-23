@@ -4,8 +4,10 @@ import com.zeroone.star.project.dto.j1.sysconfig.MenuDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.MenuUpdateDTO;
 import com.zeroone.star.project.j1.sysconfig.MenuManagerApis;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sysconfig.service.MenuService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -18,6 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class MenuManagerController implements MenuManagerApis {
 
+    @Autowired
+    private MenuService menuService;
+
 
     /**
      * 修改指定菜单
@@ -28,7 +33,12 @@ public class MenuManagerController implements MenuManagerApis {
     @ApiOperation(value = "修改指定菜单")
     @Override
     public JsonVO<String> modifyMenu(MenuUpdateDTO dto) {
-        return null;
+        String s = menuService.updateMenu(dto);
+        if (s != null && s.matches("\\d+")) {
+            return JsonVO.success(s);
+        }
+        String errorMsg=(s == null || s.isEmpty())?"操作失败" : s;
+        return JsonVO.fail(errorMsg);
     }
 
     /**
@@ -40,6 +50,10 @@ public class MenuManagerController implements MenuManagerApis {
     @ApiOperation(value = "删除指定菜单")
     @Override
     public JsonVO<String> deleteMenu(MenuDeleteDTO dto) {
-        return null;
+        String s = menuService.deleteMenu(dto);
+        if (s != null) {
+            return JsonVO.success(s);
+        }
+        return JsonVO.fail("操作失败");
     }
 }
