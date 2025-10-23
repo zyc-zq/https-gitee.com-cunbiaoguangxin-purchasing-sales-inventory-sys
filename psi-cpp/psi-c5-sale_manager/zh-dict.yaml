@@ -1,4 +1,10 @@
 saleOrder:
+ queryall:
+  summary: 获取销售订单列表
+ querydetail:
+  summary: 获取指定销售订单详情
+ addsaleorder:
+  summary: 新增销售订单
  field:
   id: ID
   frame: 组织
