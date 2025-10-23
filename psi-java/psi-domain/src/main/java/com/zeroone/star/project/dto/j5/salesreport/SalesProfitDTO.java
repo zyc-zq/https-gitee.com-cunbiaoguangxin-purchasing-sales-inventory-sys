@@ -21,7 +21,7 @@ public class SalesProfitDTO {
     @ApiModelProperty(value = "客户",example = "李四")
     private int customer;
     @ApiModelProperty(value = "单据时间",example = "2025-10-01")
-    private int time;
+    private String time;
     @ApiModelProperty(value = "单据编号", example = "100001")
     private String number;
     @ApiModelProperty(value = "单据金额",example = "0")

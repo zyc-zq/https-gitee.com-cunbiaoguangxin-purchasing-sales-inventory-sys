@@ -1,0 +1,41 @@
+package com.zeroone.star.reportmanagement.controller.salesreport;
+
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j5.salesreport.SalesOrderTrackingFormDTO;
+import com.zeroone.star.project.j5.salesreport.SalesOrderTrackingFormApi;
+import com.zeroone.star.project.query.j5.salesreport.SalesOrderTrackingFormQuery;
+import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+/**
+ * 销售订单跟踪表控制器类
+ *
+ * @author leyu
+ * @date 2025-10-19
+ */
+@Controller
+@RequestMapping("/j5-reportmanagement/sales-order-tracking-form")
+@Api(tags = "销售订单跟踪表")
+public class SalesOrderTrackingFormController implements SalesOrderTrackingFormApi {
+
+    @GetMapping
+    @ResponseBody
+    @ApiOperation(value = "查询销售订单跟踪表")
+    @Override
+    public JsonVO<PageDTO<SalesOrderTrackingFormDTO>> listSalesOrderTrackingForm(SalesOrderTrackingFormQuery query) {
+        return null;
+    }
+
+    @GetMapping(value = "/export", produces = "application/octet-stream")
+    @ApiOperation("导出销售订单跟踪表为Excel")
+    @Override
+    public ResponseEntity<byte[]> exportSalesOrderTrackingFormToExcel(SalesOrderTrackingFormQuery query) {
+        return null;
+    }
+}
