@@ -87,6 +87,7 @@ public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> i
             return JsonVO.fail("该字典类型下存在关联字典项，无法删除");
         }
         else {
+
         return JsonVO.success("删除成功");
     }}
 }
