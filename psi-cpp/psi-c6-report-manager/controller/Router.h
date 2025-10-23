@@ -40,6 +40,7 @@ public:
 	Router(Endpoints* docEndpoints, HttpRouter* router);
 	// ∫ÙΩ–≥ı ºªØ
 	void initRouter();
+
 };
 
 #endif // !_ROUTER_

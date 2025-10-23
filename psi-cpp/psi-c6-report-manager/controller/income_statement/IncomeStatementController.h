@@ -15,7 +15,7 @@ class IncomeStatementController : public oatpp::web::server::api::ApiController
 public:
 	ENDPOINT_INFO(queryIncomeStatement)
 	{
-		API_DEF_ALL_TITLE(ZH_WORDS_GETTER("income_statement.get.summary"));
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("income_statement.get.summary"));
 		API_DEF_ADD_AUTH();
 		API_DEF_ADD_RSP_JSON_WRAPPER(IncomeStatementPageVO);
 		API_DEF_ADD_TAG(API_TAG);
