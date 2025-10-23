@@ -5,19 +5,20 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 @Data
 @ApiModel("账单表DTO")
 public class IsOmyBillDTO {
+    @ApiModelProperty("id")
+    private Integer id;
 
     @NotBlank(message="所属单据不能为空")
     @ApiModelProperty("所属单据")
     private Integer pid;
 
     @NotBlank(message="核销类型不能为空")
-    @ApiModelProperty("核销类型")
+    @ApiModelProperty(value = "核销类型",example = "预收")
     private Integer type;
 
     @NotBlank(message="关联单据不能为空")

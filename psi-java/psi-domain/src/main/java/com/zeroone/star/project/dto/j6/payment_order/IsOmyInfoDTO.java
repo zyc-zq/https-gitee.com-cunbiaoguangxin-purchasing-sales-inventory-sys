@@ -10,6 +10,8 @@ import java.math.BigDecimal;
 @Data
 @ApiModel("信息表DTO")
 public class IsOmyInfoDTO {
+    @ApiModelProperty("id")
+    private Integer id;
 
     @NotBlank(message="所属组织不能为空")
     @ApiModelProperty(value = "所属组织",example = "默认组织")

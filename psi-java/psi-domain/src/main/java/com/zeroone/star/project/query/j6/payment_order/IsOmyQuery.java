@@ -6,7 +6,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import java.math.BigDecimal;
 
 @EqualsAndHashCode(callSuper = false)
 @Data
@@ -35,6 +34,9 @@ public class IsOmyQuery extends PageQuery {
 
     @ApiModelProperty(value = "制单人",example = "管理员")
     private Integer user;
+
+    @ApiModelProperty(value = "结算账户",example = "四川账户")
+    private Integer account;
 
     @ApiModelProperty(value = "备注信息")
     private String data;

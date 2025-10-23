@@ -37,7 +37,7 @@ public interface IsOmyApis {
     JsonVO<IsOmyWithInfoDTO> queryByIdWithInfo(String id);
 
     /**
-     * 删除主表记录
+     * 删除主表记录(同时删除bill表和info表)
      * @param ids 要删除数据的编号
      * @return 删除结果
      */

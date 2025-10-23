@@ -13,7 +13,7 @@ public class IsOmyWithInfoDTO {
     private IsOmyDTO omy;
 
     @ApiModelProperty("关联信息列表")
-    private List<IsOmyInfoDTO> infoss;
+    private List<IsOmyInfoDTO> infos;
 
     @ApiModelProperty("是否可以切换审核状态")
     public boolean getCanToggleExamine(){

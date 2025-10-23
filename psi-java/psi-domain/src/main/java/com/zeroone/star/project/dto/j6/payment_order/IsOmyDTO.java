@@ -10,6 +10,9 @@ import java.math.BigDecimal;
 @Data
 @ApiModel("主表DTO")
 public class IsOmyDTO {
+    @ApiModelProperty("id")
+    private Integer id;
+
     @NotBlank(message="所属组织不能为空")
     @ApiModelProperty(value = "所属组织",example = "默认组织")
     private Integer frame;
@@ -23,7 +26,7 @@ public class IsOmyDTO {
     private Integer time;
 
     @NotBlank(message="单据编号不能为空")
-    @ApiModelProperty(value = "单据编号",example = "FKD2506030235274\n")
+    @ApiModelProperty(value = "单据编号",example = "FKD2506030235274")
     private String number;
 
     @NotBlank(message="单据金额不能为空")
