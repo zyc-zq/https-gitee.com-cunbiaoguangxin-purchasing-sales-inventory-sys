@@ -25,12 +25,16 @@ import org.springframework.web.bind.annotation.RestController;
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 @Api(tags = "采购订单排行")
 =======
 @Api(tags = "采购订单排行表")
 >>>>>>> j5
 =======
 @Api(tags = "采购订单排行表")
+>>>>>>> j5
+=======
+@Api(tags = "采购排行表")
 >>>>>>> j5
 =======
 @Api(tags = "采购排行表")
