@@ -16,16 +16,25 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 /**
- * 其他支出单的controller层
+ * 其它支出单controller层
+ * ---------------------------------
+ * 功能模块：
+ * 1. 获取支出单列表（支持条件查询 + 分页）
+ * 2. 获取指定支出单详情
+ * 3. 新增支出单
+ * 4. 修改支出单
+ * 5. 审核/反审核支出单（支持批量）
+ * 6. 删除支出单（支持批量）
+ * 7. 导入数据（Excel/CSV）
+ * 8. 导出简表（基础字段）
+ * 9. 导出详表（含明细字段）
  */
 @RestController
 @RequestMapping("/finance/otherexpense")
 @Api(tags = "资金管理 - 其它支出单")
 public class OtherExpenseController implements OtherExpenseApis {
-
-
     /**
-     * 获取支出单列表（支持条件 + 分页）
+     * 1.获取支出单列表（支持条件 + 分页）
      *
      * @param query 查询参数
      * @return 其它支出单列表
@@ -39,7 +48,7 @@ public class OtherExpenseController implements OtherExpenseApis {
 
 
     /**
-     * 根据ID获取支出单详情
+     * 2.根据ID获取支出单详情
      *
      * @param id 查询ID
      * @return 支出单详情
@@ -51,7 +60,49 @@ public class OtherExpenseController implements OtherExpenseApis {
     }
 
     /**
-     * 删除其他支出单（可批量）
+     * 3.新增支出单
+     *
+     * @param otherExpense 新增支出单数据
+     * @return 新增是否成功
+     */
+    @PostMapping("/add")
+    @ApiOperation("新增支出单")
+    @Override
+    public JsonVO<String> addOtherExpense(@RequestBody OtherExpenseDTO otherExpense) {
+        return null;
+    }
+
+    /**
+     * 4.修改支出单
+     *
+     * @param otherExpense 修改支出单数据
+     * @return 修改是否成功
+     */
+    @PutMapping("/update")
+    @ApiOperation("修改支出单")
+    @Override
+    public JsonVO<String> updateOtherExpense(@RequestBody OtherExpenseDTO otherExpense) {
+        return null;
+    }
+
+    /**
+     * 5.审核/反审核支出单（支持批量）
+     *
+     * @param ids 支出单id
+     * @return 是否成功
+     */
+    @PostMapping("/examine")
+    @ApiOperation("审核/反审核支出单（支持批量）")
+    @Override
+    public JsonVO<String> examineOtherExpense(
+            @RequestBody
+            @ApiParam(value = "支出单id列表", required = true, example = "[\"1\",\"2\"]")
+            List<String> ids) {
+        return null;
+    }
+
+    /**
+     * 6.删除其他支出单（可批量）
      *
      * @param ids 删除其他支出单的ids
      * @return 删除是否成功
@@ -64,10 +115,10 @@ public class OtherExpenseController implements OtherExpenseApis {
 
 
     /**
-     * 通过文件导入数据
+     * 7.通过文件导入数据
      *
      * @param file 上传的Excel或CSV文件
-     * @return JsonVO<OtherExpenseImportResultDTO> 上传文件的详情况
+     * @return JsonVO<OtherExpenseImportResultDTO> 导入的结果
      */
     @PostMapping("/import")
     @ApiOperation("导入支出单数据(Excel/CSV)")

@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 
 /**
@@ -26,9 +27,6 @@ public class OtherExpenseBillDTO {
     @ApiModelProperty(value = "支出单核销详情ID", example = "bill01")
     private String id;
 
-    @ApiModelProperty(value = "支出类别", example = "学习")
-    private String name;
-
     @ApiModelProperty(value = "核销类型", example = "x1")
     private String type;
 
@@ -36,7 +34,7 @@ public class OtherExpenseBillDTO {
     private String source;
 
     @ApiModelProperty(value = "单据时间", example = "2025-10-21 10:30:00")
-    private String time;
+    private LocalDateTime time;
 
     @ApiModelProperty(value = "核销金额", example = "150.00")
     private BigDecimal money;

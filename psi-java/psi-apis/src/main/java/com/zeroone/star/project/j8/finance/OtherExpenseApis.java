@@ -24,24 +24,9 @@ import java.util.List;
  * 9. 导出详表（含明细字段）
  */
 public interface OtherExpenseApis {
-    /**
-     * 删除其他的支出单
-     *
-     * @param ids 删除其他支出单的ids
-     * @return 删除是否成功, 错误信息
-     */
-    JsonVO<String> deleteExpenseForm(List<String> ids);
 
     /**
-     * 导入其它支出单数据（Excel/CSV）
-     *
-     * @param file 上传的Excel或CSV文件
-     * @return 导入结果统计信息
-     */
-    JsonVO<OtherExpenseImportResultDTO> importExpenseData(MultipartFile file);
-
-    /**
-     * 获取支出单列表
+     * 1.获取支出单列表（支持条件查询 + 分页）
      *
      * @param query 查询参数
      * @return 支出单列表
@@ -49,10 +34,52 @@ public interface OtherExpenseApis {
     JsonVO<List<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query);
 
     /**
-     * 获取支出单详情
+     * 2.获取支出单详情
      *
      * @param id 查询ID
      * @return 详情DTO
      */
     JsonVO<OtherExpenseDetailDTO> getDetailById(String id);
+
+
+    /**
+     * 3.新增支出单
+     *
+     * @param otherExpense 新增支出单数据
+     * @return 新增支出单结果
+     */
+    JsonVO<String> addOtherExpense(OtherExpenseDTO otherExpense);
+
+    /**
+     * 4.修改支出单
+     *
+     * @param otherExpense 修改支出单数据
+     * @return 修改支出单结果
+     */
+    JsonVO<String> updateOtherExpense(OtherExpenseDTO otherExpense);
+
+    /**
+     * 5.审核/反审核支出单（支持批量）
+     *
+     * @param ids 支出单id
+     * @return 审核/反审核支出单结果
+     */
+    JsonVO<String> examineOtherExpense(List<String> ids);
+
+    /**
+     * 6.删除支出单（支持批量）
+     *
+     * @param ids 删除其他支出单的ids
+     * @return 删除是否成功, 错误信息
+     */
+    JsonVO<String> deleteExpenseForm(List<String> ids);
+
+    /**
+     * 7.导入数据（Excel/CSV）
+     *
+     * @param file 上传的Excel或CSV文件
+     * @return 导入结果统计信息
+     */
+    JsonVO<OtherExpenseImportResultDTO> importExpenseData(MultipartFile file);
+
 }

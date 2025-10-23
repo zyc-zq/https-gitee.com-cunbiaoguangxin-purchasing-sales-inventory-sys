@@ -10,10 +10,11 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+
 /**
  * 其他支出单数据对象
  * <p>
- * 涉及数据库表：<b>oce</b>
+ * 涉及数据库表：<b>oce,oce_bill</b>
  * </p>
  */
 @Data
@@ -47,6 +48,10 @@ public class OtherExpenseDTO {
     @ApiModelProperty(value = "实付金额/单据收款", example = "12345.67")
     private BigDecimal money;
 
+    //oce_bill
+    @ApiModelProperty(value = "核销金额", example = "123.33")
+    private BigDecimal writeOffAmount;
+
     @ApiModelProperty(value = "结算账户", example = "CCB001")
     private String account;
 
@@ -65,3 +70,4 @@ public class OtherExpenseDTO {
     @ApiModelProperty(value = "备注信息", example = "备注test")
     private String data;
 }
+
