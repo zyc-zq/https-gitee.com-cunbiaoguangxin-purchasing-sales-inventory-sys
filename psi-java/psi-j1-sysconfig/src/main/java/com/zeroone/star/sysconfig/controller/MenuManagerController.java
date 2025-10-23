@@ -50,6 +50,9 @@ public class MenuManagerController implements MenuManagerApis {
     @ApiOperation(value = "删除指定菜单")
     @Override
     public JsonVO<String> deleteMenu(MenuDeleteDTO dto) {
+        if(dto.getId()==null){
+            return JsonVO.fail("删除id不存在");
+        }
         String s = menuService.deleteMenu(dto);
         if (s != null) {
             return JsonVO.success(s);
