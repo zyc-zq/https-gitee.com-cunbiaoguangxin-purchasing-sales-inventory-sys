@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/j5-reportmanagement/cash-bank-statement")
-@Api(tags = "现金银行")
+@Api(tags = "现金银行报表")
 public class CashBankStatementController implements CashBankStatementApi {
 
 

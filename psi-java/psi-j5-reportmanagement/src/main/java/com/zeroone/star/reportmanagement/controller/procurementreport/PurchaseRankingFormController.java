@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/j5-reportmanagement/purchase-ranking-form")
-@Api(tags = "采购订单排行")
+@Api(tags = "采购订单排行表")
 public class PurchaseRankingFormController implements PurchaseRankingFormApi {
     @GetMapping()
     @ApiOperation(value = "查询订单排行表")
