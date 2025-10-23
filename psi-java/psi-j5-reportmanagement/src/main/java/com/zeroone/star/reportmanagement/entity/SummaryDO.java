@@ -84,7 +84,7 @@ public class SummaryDO {
      * 生产日期
      */
     @TableField("mfd")
-    private LocalDate mfd;
+    private LocalDateTime mfd;
 
     /**
      * 序列号
