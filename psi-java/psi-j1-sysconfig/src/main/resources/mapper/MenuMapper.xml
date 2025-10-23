@@ -3,6 +3,9 @@
 <mapper namespace="com.zeroone.star.sysconfig.mapper.MenuMapper">
 
     <!-- 递归查询所有子节点id（包括直接和间接子节点） -->
+    <update id="setRecursionDepth">
+        SET SESSION cte_max_recursion_depth = 10000;
+    </update>
     <select id="selectAllChildIds" parameterType="java.lang.Integer" resultType="java.lang.Integer">
         WITH RECURSIVE child_menus AS (
             -- 初始查询：直接子节点（pid = 传入的parentId）

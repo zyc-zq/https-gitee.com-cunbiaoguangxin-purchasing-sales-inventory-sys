@@ -64,7 +64,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
         if (allChildIds != null && !allChildIds.isEmpty()) {
             idsToDelete.addAll(allChildIds); // 加入所有子节点
         }
-
+        menuMapper.setRecursionDepth();
         // 4. 批量删除本节点 + 所有子节点
         int deleted = menuMapper.deleteBatchIds(idsToDelete);
 
