@@ -54,9 +54,10 @@ public class MenuManagerController implements MenuManagerApis {
             return JsonVO.fail("删除id不存在");
         }
         String s = menuService.deleteMenu(dto);
-        if (s != null) {
-            return JsonVO.success(s);
+        if (s.matches("\\d+")) {
+            return JsonVO.success("删除成功");
         }
-        return JsonVO.fail("操作失败");
+        String errorMsg=(s != null || !s.isEmpty())?"操作失败" : s;
+        return JsonVO.fail(errorMsg);
     }
 }
