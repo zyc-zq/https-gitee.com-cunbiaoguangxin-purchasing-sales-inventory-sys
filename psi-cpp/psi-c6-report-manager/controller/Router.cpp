@@ -39,11 +39,14 @@
 #include "goods_summary_report/GoodsSummaryReport.h"
 #include "sales_ranking_table/SalesRankingReport.h"
 #include "sales_order_tracking_report/SalesOrderTrackingReportController.h"
+#include "sales_receipts_table/SalesReceiptsTableController.h"
+#include "supplier_statement/SupplierStatementController.h"
 
 // 如果定义了关闭Swagger文档宏
 #include "ApiHelper.h"
 #include "account_payable_aging_report\AccountPayableAgingReportController.h"
 #include "inventory_balance_report\InventoryBalanceReportController.h"
+
 // ��������˹ر�Swagger�ĵ���
 #ifdef CLOSE_SWAGGER_DOC
 // �򻯰󶨿������궨��
@@ -95,4 +98,8 @@ void Router::initRouter()
 
 	ROUTER_SIMPLE_BIND(CashBankListController);
 	ROUTER_SIMPLE_BIND(ProcurementSummaryListController);
+	//销售收款表
+	ROUTER_SIMPLE_BIND(SalesReceiptsTableController);
+	//供应商对账单
+	ROUTER_SIMPLE_BIND(SupplierStatementController);
 }
