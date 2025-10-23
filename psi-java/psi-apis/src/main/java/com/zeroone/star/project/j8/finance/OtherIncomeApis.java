@@ -52,9 +52,10 @@ public interface OtherIncomeApis {
     /**
      * 5.审核/反审核收入单（支持批量）
      *
-     * @return 审核结果
+     * @param ids 操作的id集合
+     * @return 审核/反审核结果
      */
-    JsonVO<OtherIncomeCheckOrUncheckDTO> ApproveOrRevokeApproval();
+    JsonVO<OtherIncomeCheckOrUncheckDTO> examineOtherIncome(List<String> ids);
 
     /**
      * 8.导出其他收入单简单报表Excel
