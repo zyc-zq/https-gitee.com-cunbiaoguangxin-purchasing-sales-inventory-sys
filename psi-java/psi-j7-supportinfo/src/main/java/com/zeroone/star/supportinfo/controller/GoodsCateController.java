@@ -45,7 +45,7 @@ public class GoodsCateController implements GoodsCateApis {
         return  null;
     }
 
-    //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品
+    //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品类别
     @GetMapping("/query-all")
     @ApiOperation(value = "获取商品类别列表")
     @Override
