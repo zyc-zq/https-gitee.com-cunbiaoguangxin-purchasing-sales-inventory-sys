@@ -20,7 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/j5-reportmanagement/purchase-ranking-form")
 <<<<<<< HEAD
+<<<<<<< HEAD
 @Api(tags = "采购订单排行")
+=======
+@Api(tags = "采购订单排行表")
+>>>>>>> j5
 =======
 @Api(tags = "采购订单排行表")
 >>>>>>> j5
