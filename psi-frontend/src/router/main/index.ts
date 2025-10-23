@@ -11,7 +11,7 @@ const routes = [
       {
         path: '/dashboard',
         name: 'Dashboard',
-        component: () => import('@/views/dashboard/Dashboard.vue')
+        component: () => import('@/views/dashboard/HomeDashboard.vue')
       }
     ] as RouteRecordRaw[]
   }
