@@ -23,6 +23,8 @@
 #include "other_income_expense_details_report/OtherIncomeExpenseDetailsReportController.h"
 #include "sales_summary_report/SalesSummaryReportController.h"
 #include "ApiHelper.h"
+#include "income_statement/IncomeStatementController.h"
+#include "sales_income_statement/SalesIncomeStatementController.h"
 
 #include "controller/product_inventory_transactions_report/ProductInventoryTransactionsReportController.h"
 #include "controller/purchase_payments_report/PurchasePaymentsReportController.h"
@@ -51,13 +53,13 @@
 #include "account_payable_aging_report\AccountPayableAgingReportController.h"
 #include "inventory_balance_report\InventoryBalanceReportController.h"
 
-// 如果定义了关闭Swagger文档宏
+// ��������˹ر�Swagger�ĵ���
 #ifdef CLOSE_SWAGGER_DOC
-// 简化绑定控制器宏定义
+// �򻯰󶨿������궨��
 #define ROUTER_SIMPLE_BIND(__CLASS__) \
 router->addController(__CLASS__::createShared())
 #else
-// 简化绑定控制器宏定义
+// �򻯰󶨿������궨��
 #define ROUTER_SIMPLE_BIND(__CLASS__) \
 BIND_CONTROLLER(docEndpoints, router, __CLASS__)
 #endif
@@ -73,7 +75,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 
-	//#TIP :系统扩展路由定义，写在这个后面
+	//#TIP :ϵͳ��չ·�ɶ��壬д���������
 	 
 	//采购明细表
 	ROUTER_SIMPLE_BIND(ProcurementDetailReportController);
@@ -116,4 +118,6 @@ void Router::initRouter()
 	//往来单位欠款表
 	ROUTER_SIMPLE_BIND(Account_PartnersController);
 
+	ROUTER_SIMPLE_BIND(IncomeStatementController);
+	ROUTER_SIMPLE_BIND(SalesIncomeStatementController);
 }

@@ -596,3 +596,45 @@ Account_Partners:
     remarks: 备注信息
   export:
     summary: 导出往来单位欠款表  
+income_statement:
+ get:
+  summary: 查询导出
+ tags:
+  t1: 查询导出
+  t2: xlsx导出
+ field:
+  id: 编号
+  item: 项目
+  amount: 金额
+  start_date: 起始日期
+  end_date: 结束日期
+sales_income_statement:
+ get:
+  summary: 查询导出
+ tags:
+  t1: 查询导出
+  t2: xlsx导出
+ field:
+  id: 编号
+  bill_type: 单据类型
+  belonging_organization: 所属组织
+  customer: 客户
+  bill_time: 单据时间
+  bill_number: 单据编号
+  bill_amount: 单据金额
+  discount_amount: 优惠金额
+  actual_amount: 实际金额
+  cost: 成本
+  gross_profit: 毛利润
+  gross_profit_margin: 毛利率
+  bill_fee: 单据费用
+  net_profit: 净利润
+  net_profit_margin: 净利率
+  write_off_amount: 核销金额
+  write_off_status: 核销状态
+  bill_preparer: 制单人
+  relevant_personnel: 关联人员
+  remark_information: 备注信息
+  start_date: 起始日期
+  end_date: 结束日期
+  show_or_hide_details: 显示或隐藏明细
