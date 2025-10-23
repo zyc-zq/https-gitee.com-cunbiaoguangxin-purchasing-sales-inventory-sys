@@ -1,42 +1,42 @@
-income_statement:
+ï»¿income_statement:
  get:
-  summary: ²éÑ¯µ¼³ö
+  summary: æŸ¥è¯¢å¯¼å‡º
  tags:
-  t1: ²éÑ¯µ¼³ö
-  t2: xlsxµ¼³ö
+  t1: æŸ¥è¯¢å¯¼å‡º
+  t2: xlsxå¯¼å‡º
  field:
-  id: ±àºÅ
-  item: ÏîÄ¿
-  amount: ½ğ¶î
-  start_date: ÆğÊ¼ÈÕÆÚ
-  end_date: ½áÊøÈÕÆÚ
+  id: ç¼–å·
+  item: é¡¹ç›®
+  amount: é‡‘é¢
+  start_date: èµ·å§‹æ—¥æœŸ
+  end_date: ç»“æŸæ—¥æœŸ
 sales_income_statement:
  get:
-  summary: ²éÑ¯µ¼³ö
+  summary: æŸ¥è¯¢å¯¼å‡º
  tags:
-  t1: ²éÑ¯µ¼³ö
-  t2: xlsxµ¼³ö
+  t1: æŸ¥è¯¢å¯¼å‡º
+  t2: xlsxå¯¼å‡º
  field:
-  id: ±àºÅ
-  bill_type: µ¥¾İÀàĞÍ
-  belonging_organization: ËùÊô×éÖ¯
-  customer: ¿Í»§
-  bill_time: µ¥¾İÊ±¼ä
-  bill_number: µ¥¾İ±àºÅ
-  bill_amount: µ¥¾İ½ğ¶î
-  discount_amount: ÓÅ»İ½ğ¶î
-  actual_amount: Êµ¼Ê½ğ¶î
-  cost: ³É±¾
-  gross_profit: Ã«ÀûÈó
-  gross_profit_margin: Ã«ÀûÂÊ
-  bill_fee: µ¥¾İ·ÑÓÃ
-  net_profit: ¾»ÀûÈó
-  net_profit_margin: ¾»ÀûÂÊ
-  write_off_amount: ºËÏú½ğ¶î
-  write_off_status: ºËÏú×´Ì¬
-  bill_preparer: ÖÆµ¥ÈË
-  relevant_personnel: ¹ØÁªÈËÔ±
-  remark_information: ±¸×¢ĞÅÏ¢
-  start_date: ÆğÊ¼ÈÕÆÚ
-  end_date: ½áÊøÈÕÆÚ
-  show_or_hide_details: ÏÔÊ¾»òÒş²ØÃ÷Ï¸
+  id: ç¼–å·
+  bill_type: å•æ®ç±»å‹
+  belonging_organization: æ‰€å±ç»„ç»‡
+  customer: å®¢æˆ·
+  bill_time: å•æ®æ—¶é—´
+  bill_number: å•æ®ç¼–å·
+  bill_amount: å•æ®é‡‘é¢
+  discount_amount: ä¼˜æƒ é‡‘é¢
+  actual_amount: å®é™…é‡‘é¢
+  cost: æˆæœ¬
+  gross_profit: æ¯›åˆ©æ¶¦
+  gross_profit_margin: æ¯›åˆ©ç‡
+  bill_fee: å•æ®è´¹ç”¨
+  net_profit: å‡€åˆ©æ¶¦
+  net_profit_margin: å‡€åˆ©ç‡
+  write_off_amount: æ ¸é”€é‡‘é¢
+  write_off_status: æ ¸é”€çŠ¶æ€
+  bill_preparer: åˆ¶å•äºº
+  relevant_personnel: å…³è”äººå‘˜
+  remark_information: å¤‡æ³¨ä¿¡æ¯
+  start_date: èµ·å§‹æ—¥æœŸ
+  end_date: ç»“æŸæ—¥æœŸ
+  show_or_hide_details: æ˜¾ç¤ºæˆ–éšè—æ˜ç»†

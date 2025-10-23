@@ -23,7 +23,7 @@ public:
 	}
 	ENDPOINT(API_M_GET, "/income_statement", queryIncomeStatement, QUERIES(QueryParams, queryparams), API_HANDLER_AUTH_PARAME)
 	{
-		API_HANDLER_QUERY_PARAM(sdrQuery, IncomeStatementQuery, queryParams);
+		API_HANDLER_QUERY_PARAM(sdrQuery, IncomeStatementQuery, queryparams);
 		API_HANDLER_RESP_VO(execQuerySDR(sdrQuery));
 	}
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
