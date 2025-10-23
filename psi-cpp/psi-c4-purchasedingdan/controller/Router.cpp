@@ -19,6 +19,13 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "ExReportSimController.h"
+#include "ExReportDeController.h"
+#include "ImDataController.h"
+#include "PurchaseDataController .h"
+#include "PurchaseListController.h"
+#include "PurchaseDetailController.h"
+#include "AddDeleteOrderController/AddDeleteOrderController.h"
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -40,5 +47,15 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
-	
+	ROUTER_SIMPLE_BIND(ExReportSimController);
+
+	ROUTER_SIMPLE_BIND(ExReportDeController);
+
+	ROUTER_SIMPLE_BIND(ImDataController);
+	ROUTER_SIMPLE_BIND(PurchaseDataController);
+	ROUTER_SIMPLE_BIND(PurchaseListController);
+	ROUTER_SIMPLE_BIND(PurchaseDetailController);
+
+	// 增删采购订单的控制器
+	docEndpoints->append(router->addController(AddDeleteOrderController::createShared())->getEndpoints());
 }

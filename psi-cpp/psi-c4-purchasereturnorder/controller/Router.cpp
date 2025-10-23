@@ -8,7 +8,7 @@
  you may not use this file except in compliance with the License.
  You may obtain a copy of the License at
 
-	  https://www.apache.org/licenses/LICENSE-2.0
+   https://www.apache.org/licenses/LICENSE-2.0
 
  Unless required by applicable law or agreed to in writing, software
  distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,6 +19,9 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "getreturnController.h"
+#include "AddReturnOrderController.h" // Ensure this header is included for AddReturnOrderController
+#include "DeleteReturnOrdersController.h" 
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -40,5 +43,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
-	
+	ROUTER_SIMPLE_BIND(AddReturnOrderController);
+	ROUTER_SIMPLE_BIND(DeleteReturnOrdersController);
+	ROUTER_SIMPLE_BIND(getreturnController);
 }
