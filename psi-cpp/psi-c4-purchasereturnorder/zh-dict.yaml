@@ -1,3 +1,27 @@
-﻿test:
- summary: 测试接口
- resp: 返回成功
+﻿returnorder:
+  check: 
+    ids: 采购退货单id
+    status: 采购退货单状态
+    summary: 核对/反核对采购退货单
+  modify: 
+    summary: 修改采购退货单
+  detail:
+    id: 编号
+    pid: 所属ID
+    source: 关联详情|BUY
+    goods: 所属商品
+    attr: 辅助属性
+    unit: 单位
+    warehouse: 仓库
+    batch: 批次号
+    mfd: 生产日期
+    price: 单价
+    nums: 数量
+    serial: 序列号
+    discount: 折扣率
+    dsc: 折扣额
+    total: 金额
+    tax: 税率
+    tat: 税额
+    tpt: 价税合计
+    data: 备注信息
