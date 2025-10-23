@@ -20,7 +20,7 @@ public class OtherIncomeExportDetailedReportDTO {
     private String customer;
 
     @ExcelProperty("单据时间")
-    @ApiModelProperty(value = "单据时间",example = "2010-5-25")
+    @ApiModelProperty(value = "单据时间",example = "2010-05-25 12:30:00")
     private LocalDateTime time;//注意：这里数据库表里面填写的是int类型，但是实际上应该是time的数据类型
 
     @ExcelProperty("单据编号")
@@ -55,7 +55,7 @@ public class OtherIncomeExportDetailedReportDTO {
     private BigDecimal bill_money;//原来数据库表中对应的字段名字是money
 
     @ExcelProperty("关联人员")
-    @ApiModelProperty(value = "关联人员",example = "8909")
+    @ApiModelProperty(value = "关联人员",example = "李四")
     private String people;
 
     //还有个备注信息，所以是哪个表的备注信息

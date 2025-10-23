@@ -28,7 +28,7 @@ public class OtherIncomeExportSimpleReportDTO {
     private String customer;
 
     @ExcelProperty("单据时间")
-    @ApiModelProperty(value = "单据时间",example = "2017-9-9")
+    @ApiModelProperty(value = "单据时间",example = "2010-05-25 12:30:00")
     private LocalDateTime time;//注意：这里数据库表里面填写的是int类型，但是实际上应该是time的数据类型
 
     @ExcelProperty("单据编号")
@@ -60,7 +60,7 @@ public class OtherIncomeExportSimpleReportDTO {
 
     @ExcelProperty("关联人员")
     //
-    @ApiModelProperty(value = "关联人员",example = "8909")
+    @ApiModelProperty(value = "关联人员",example = "张三")
     private String people;
 
     @ExcelProperty("审核状态")
@@ -72,7 +72,7 @@ public class OtherIncomeExportSimpleReportDTO {
     private Integer nucleus;
 
     @ExcelProperty("制单人")
-    @ApiModelProperty(value = "制单人",example = "3")
+    @ApiModelProperty(value = "制单人",example = "李四")
     private String user;
 
     @ExcelProperty("备注信息")
