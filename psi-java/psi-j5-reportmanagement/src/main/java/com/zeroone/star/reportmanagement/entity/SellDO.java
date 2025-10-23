@@ -144,7 +144,7 @@ public class SellDO {
     /**
      * 核对状态[0:未核对|1:已核对]
      */
-    @TableField("`check`")
+    @TableField("check")
     private Integer check;
 
     /**
