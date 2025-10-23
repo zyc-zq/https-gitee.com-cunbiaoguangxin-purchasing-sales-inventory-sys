@@ -31,7 +31,7 @@ public class CodeGenerator {
                             // 关键配置：指定mapper.xml输出到resources目录
                             .pathInfo(Collections.singletonMap(
                                     OutputFile.mapperXml,
-                                    "D:/TestGit/ero-one-12psi/psi-java/psi-j7-supportinfo/src/main/resources/com/zeroone/star/moneytransfer/mapper"
+                                    "D:/TestGit/zero-one-12psi/psi-java/psi-j7-moneytransfer/src/main/resources/com/zeroone/star/moneytransfer/mapper"
                             ));
                 })
                 // 3. 策略配置
