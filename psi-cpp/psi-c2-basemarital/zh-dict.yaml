@@ -1,15 +1,15 @@
 goods:
  tag: 商品管理
  query-all:
-  summary: 获取客户列表（条件+分页）
+  summary: 获取商品列表（条件+分页）
  query-one:
-  summary: 获取指定客户详情
+  summary: 获取指定商品详情
  add:
-  summary: 新增客户
+  summary: 新增商品
  modify:
-  summary: 修改指定客户
+  summary: 修改指定商品
  delete:
-  summary: 删除指定客户（支持批量）
+  summary: 删除指定商品（支持批量）
  export:
   summary: 导出数据
  field:
@@ -18,11 +18,22 @@ goods:
   number: 商品编号
   specification_model: 规格型号
   category: 商品分类
-  brand: 客户品牌
   goods_unit: 商品单位
   term: 商品条款
   type: 商品类型
   memo: 商品备注
+  model: 商品型号
+  brand: 商品品牌
+  unit: 商品单位
+  price: 采购价格
+  sale_price: 销售价格
+  bar_code: 商品条码
+  capacity: 库存阈值
+  comment: 备注信息
+  spec: 商品型号
+  code: 商品条码
+  data: 备注信息
+
 cus:
  tag: 客户管理
  query-all:
@@ -45,6 +56,16 @@ cus:
   telephone: 联系电话
   username: 所属用户
   memo: 备注信息
+  py: 拼音信息
+  frame: 所属组织
+  user: 所属用户
+  bank: 开户银行
+  account: 银行账号
+  contacts: 联系资料
+  balance: 应收款余额
+  more: 扩展信息
+
+
 good:
  tag: 商品管理
  delete:
@@ -78,22 +99,7 @@ goods:
  modify:
   summary: 修改指定商品
  field:
-  id: ID
-  name: 商品名称
-  number: 商品编号
-  model: 商品型号
-  category: 商品类别
-  brand: 商品品牌
-  unit: 商品单位
-  price: 采购价格
-  sale_price: 销售价格
-  bar_code: 商品条码
-  capacity: 库存阈值
-  comment: 备注信息
-  spec: 商品型号
-  code: 商品条码
-  type: 商品类型
-  data: 备注信息
+
 
 ware:
  tag: 仓库管理
@@ -169,24 +175,3 @@ sup:
   data: 备注信息
   contacts: 联系资料
 
-cus:
- tag: 客户管理
- modify:
-  summary: 修改指定客户
- delete:
-  summary: 删除指定客户
- field:
-  id: ID
-  name: 客户名称
-  py: 拼音信息
-  number: 客户编号
-  frame: 所属组织
-  user: 所属用户
-  category: 客户类别
-  grade: 客户等级
-  bank: 开户银行
-  account: 银行账号
-  contacts: 联系资料
-  balance: 应收款余额
-  more: 扩展信息
- 

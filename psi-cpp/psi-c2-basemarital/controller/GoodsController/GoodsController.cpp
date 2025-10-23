@@ -11,7 +11,6 @@ StringJsonVO::Wrapper GoodsController::executeModify(const GoodsDetailDTO::Wrapp
 	return StringJsonVO::Wrapper();
 }
 
-#include "GoodsController.h"
 
 ListJsonVO<String>::Wrapper GoodsController::execRemoveGood(const List<String>& ids)
 {

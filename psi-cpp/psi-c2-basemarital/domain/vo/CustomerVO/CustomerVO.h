@@ -39,15 +39,7 @@ class CustomerDetailJsonVO : public JsonVO<CustomerDetailDTO::Wrapper> {
 	DTO_INIT(CustomerDetailJsonVO, JsonVO<CustomerDetailDTO::Wrapper>);
 };
 
-#include OATPP_CODEGEN_END(DTO)
 
-#endif // !_CUSTOMERVO_H_
-#ifndef _CustomerVO_H_
-#define _CustomerVO_H_
-
-#include "../../GlobalInclude.h"
-#include <oatpp/core/macro/codegen.hpp>
-#include "../../dto/CustomerDTO/CustomerDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 //修改客户JsonVO实体
