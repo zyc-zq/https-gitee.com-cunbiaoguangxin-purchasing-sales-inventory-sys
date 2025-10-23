@@ -3,6 +3,7 @@
 #define _SUPPLIERVO_H_
 
 #include "../../GlobalInclude.h"
+#include "../../dto/SupplierDTO/SupplierDTO.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 //显示供应商列表
 class SupplierListJsonVO : public JsonVO< SupplierListDTO::Wrapper>

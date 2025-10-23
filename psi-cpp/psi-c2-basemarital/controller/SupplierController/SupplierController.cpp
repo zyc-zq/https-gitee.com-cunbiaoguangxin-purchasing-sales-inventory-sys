@@ -1,12 +1,12 @@
 #include "stdafx.h"
 #include "SupplierController.h"
 
-SupplierListPageJsonVO::Wrapper executeQuerySupplier(const SupplierQuery::Wrapper& query)
+SupplierListPageJsonVO::Wrapper SupplierController::executeQueryAll(const SupplierQuery::Wrapper& query)
 {
 	return {};
 }
 
-SupplierDetailJsonVO::Wrapper executeQueryDetail(const oatpp::String& name)
+SupplierDetailJsonVO::Wrapper SupplierController::executeQueryDetail(const oatpp::String& name)
 {
 	return {};
 }

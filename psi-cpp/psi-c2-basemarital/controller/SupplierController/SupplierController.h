@@ -17,12 +17,11 @@ class SupplierController : public oatpp::web::server::api::ApiController
 public:
 	//定义查询供应商的接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Supplier.query_all.summary"), queryAllSupplier, SupplierQuery, SupplierListPageJsonVO::Wrapper, API_TAG);
-
 	//定义查询供应商的接口端点
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/Supplier", queryAllSupplier, SupplierQuery, executeQueryAll(query));
 
 	// 定义获取供应商详细描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("Supplier.detail.list"), querySupplierDetail, SupplierDetailJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Supplier.detail.list"), querySupperlierDetail,SupplierQuery, SupplierDetailJsonVO::Wrapper, API_TAG);
 	// 定义获取供应商详情接口
 	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/Supplier/detail", querySupperlierDetail, QUERY(String, name), executeQueryDetail(name));
 
