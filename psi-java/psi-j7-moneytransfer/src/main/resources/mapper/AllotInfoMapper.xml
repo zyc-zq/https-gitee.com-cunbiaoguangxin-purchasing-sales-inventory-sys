@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zeroone.star.mapper.AllotInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.zeroone.star.project.entity.j7.AllotInfo">
+            <id property="id" column="id" />
+            <result property="pid" column="pid" />
+            <result property="account" column="account" />
+            <result property="tat" column="tat" />
+            <result property="money" column="money" />
+            <result property="settle" column="settle" />
+            <result property="data" column="data" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,pid,account,tat,money,settle,
+        data
+    </sql>
+</mapper>
