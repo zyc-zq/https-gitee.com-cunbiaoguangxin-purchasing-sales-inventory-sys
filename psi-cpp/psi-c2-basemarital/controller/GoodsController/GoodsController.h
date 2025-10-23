@@ -34,7 +34,7 @@ public:
 
 	// 定义获取商品选择列表描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.specs.list"), queryGoodSpecs, GoodsSpecJsonVO::Wrapper, API_TAG);
-	// 定义获取商品选择列表端点（修正 Handler 名与路由）
+	// 定义获取商品选择列表端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goods/specs", queryGoodSpecs, QUERY(String, id), executeGetSpecs(id));
 
 
@@ -45,7 +45,7 @@ private:
 	GoodsDetailJsonVO::Wrapper executeQueryOne(const oatpp::String& id);
 	//添加商品
 	StringJsonVO::Wrapper executeAdd(const GoodsAddDTO::Wrapper& dto);
-	// 获取商品规格/型号列表（按商品 id 返回规格集合）
+	// 获取商品规格/型号列表
 	GoodsSpecJsonVO::Wrapper executeGetSpecs(const oatpp::String& id);
 };
 #undef API_TAG
