@@ -1,12 +1,10 @@
 package com.zeroone.star.project.j7.sysargs.supportinfo.attachment;
 
 
-import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AttachmentDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.UpdateDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AttachmentQuery;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.DeleteQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.UpdateQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
  */
 
 public interface AttachApis {
+
 
     /**
      *

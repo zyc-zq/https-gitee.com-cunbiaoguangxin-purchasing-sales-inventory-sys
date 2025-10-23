@@ -24,7 +24,7 @@ import lombok.ToString;
 @ApiModel("商品类别修改参数")
 public class CategoryAddQuery {
     @ApiModelProperty(value = "父类别id", example = "0为默认类别", required = true)
-    private Integer pid;
+    private String pid;
 
     /**
      * 类别名称
@@ -43,5 +43,4 @@ public class CategoryAddQuery {
      */
     @ApiModelProperty(value = "备注信息", example = "一个生活用品")
     private String data;
-
 }

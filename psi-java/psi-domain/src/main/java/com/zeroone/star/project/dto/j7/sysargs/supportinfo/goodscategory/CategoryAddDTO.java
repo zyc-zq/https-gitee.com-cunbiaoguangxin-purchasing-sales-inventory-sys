@@ -26,13 +26,11 @@ import javax.validation.constraints.PositiveOrZero;
 @NoArgsConstructor
 public class CategoryAddDTO {
 
-   @NotBlank(message = "id不能为空")
-   @ApiModelProperty(value = "父类别id", example = "0为默认类别", required = true)
-    private  String id;
     /**
      * 父类别id
      */
     @NotBlank(message = "父类别id不能为空")
+    @Pattern(regexp = "^\\d+$", message = "父类别id必须为非负整数")
     @ApiModelProperty(value = "父类别id", example = "0为默认类别", required = true)
     private String pid;
 
@@ -40,18 +38,17 @@ public class CategoryAddDTO {
      * 类别名称
      */
     @NotBlank(message = "名称不能为空")
+
     @ApiModelProperty(value = "类别名称", example = "生活用品", required = true)
     private String name;
 
     /**
      * 排序顺序
      */
-
-    @PositiveOrZero(message = "sort排序值必须为非负整数")
     @NotNull(message = "排序值不能为空")
-    @ApiModelProperty(value = "排序顺序，小号在上", example = "0",required= true)
+    @PositiveOrZero(message = "排序值必须为非负整数")
+    @ApiModelProperty(value = "排序顺序,小号在上",example = "0",required = true)
     private Integer sort;
-
     /**
      * 备注信息
      */
