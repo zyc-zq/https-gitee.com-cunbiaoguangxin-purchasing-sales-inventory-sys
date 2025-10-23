@@ -2,15 +2,22 @@ package com.zeroone.star.project.dto.j8.finance;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
  * 其他收入单数据对象 (用于列表显示)
+ * 涉及数据表: ice,ice_bill
  */
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 @ApiModel("其他收入单数据对象")
 public class OtherIncomeDTO {
 
@@ -37,6 +44,10 @@ public class OtherIncomeDTO {
 
     @ApiModelProperty(value = "实收金额", example = "8000.00")
     private BigDecimal money;
+
+    //ice_bill
+    @ApiModelProperty(value = "核销金额", example = "7999.99")
+    private BigDecimal writeOffAmount;
 
     @ApiModelProperty(value = "结算账户", example = "ICBC001")
     private String account;

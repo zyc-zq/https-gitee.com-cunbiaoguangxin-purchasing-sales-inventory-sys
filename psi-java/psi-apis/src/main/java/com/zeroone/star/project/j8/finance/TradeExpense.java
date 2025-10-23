@@ -1,4 +1,4 @@
-package com.zeroone.star.project.j8.tradeexpense;
+package com.zeroone.star.project.j8.finance;
 
 /**
  * 购销费用接口

@@ -1,4 +1,4 @@
-package com.zeroone.star.project.j8.otherexpense;
+package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherExpenseDetailDTO;

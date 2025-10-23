@@ -3,7 +3,7 @@ package com.zeroone.star.finance.controller;
 import com.zeroone.star.project.dto.j8.finance.AddOtherIncomeDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherIncomeDTO;
 import com.zeroone.star.project.dto.j8.finance.OtherIncomeDetailDTO;
-import com.zeroone.star.project.j8.otherincome.OtherIncomeApis;
+import com.zeroone.star.project.j8.finance.OtherIncomeApis;
 import com.zeroone.star.project.query.j8.finance.OtherIncomeQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -22,6 +22,7 @@ public class OtherIncomeController implements OtherIncomeApis {
 
     /**
      * 1. 获取收入单列表（支持条件查询 + 分页）
+     *
      * @param query 查询条件对象
      * @return 分页的收入单列表
      */
@@ -36,6 +37,7 @@ public class OtherIncomeController implements OtherIncomeApis {
 
     /**
      * 2. 获取指定收入单详情
+     *
      * @param id 收入单的唯一ID
      * @return 指定ID的收入单详细信息
      */
@@ -50,6 +52,7 @@ public class OtherIncomeController implements OtherIncomeApis {
 
     /**
      * 3. 新增收入单
+     *
      * @param dto 包含新增收入单所需数据的DTO对象
      * @return 新增记录的唯一ID
      */

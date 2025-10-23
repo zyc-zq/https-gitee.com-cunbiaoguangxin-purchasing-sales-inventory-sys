@@ -1,4 +1,4 @@
-package com.zeroone.star.project.j8.tradeinvoice;
+package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.vo.JsonVO;
 

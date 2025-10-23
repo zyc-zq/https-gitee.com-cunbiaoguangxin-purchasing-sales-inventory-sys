@@ -1,4 +1,4 @@
-package com.zeroone.star.project.j8.stockdetailreport;
+package com.zeroone.star.project.j8.report;
 
 /**
  * 商品收发明细报表接口

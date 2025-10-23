@@ -2,7 +2,10 @@ package com.zeroone.star.project.dto.j8.finance;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -10,8 +13,12 @@ import java.util.List;
 
 /**
  * 其他收入单详细信息
+ * 涉及数据表: ice,ice_info,ice_bill
  */
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 @ApiModel("其他收入单详细信息")
 public class OtherIncomeDetailDTO {
 

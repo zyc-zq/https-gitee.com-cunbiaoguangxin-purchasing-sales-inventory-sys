@@ -1,4 +1,4 @@
-package com.zeroone.star.project.j8.stockbalancereport;
+package com.zeroone.star.project.j8.report;
 
 /**
  * 商品库存余额报表接口
