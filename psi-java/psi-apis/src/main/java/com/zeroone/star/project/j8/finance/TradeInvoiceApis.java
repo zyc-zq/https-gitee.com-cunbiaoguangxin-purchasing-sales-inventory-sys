@@ -3,6 +3,9 @@ package com.zeroone.star.project.j8.finance;
 import com.zeroone.star.project.dto.j8.finance.TradeInvoiceDTO;
 import com.zeroone.star.project.query.j8.finance.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
+
+import java.util.List;
 
 /**
  * 购销发票接口
