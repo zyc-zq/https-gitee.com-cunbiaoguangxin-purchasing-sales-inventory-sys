@@ -4,10 +4,16 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeListDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.ExportDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeDetailQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeImgQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j7.sysargs.supportinfo.codemanage.CodeVO;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 
 import java.util.List;
@@ -65,4 +71,13 @@ public interface CodeApis {
      * @return
      */
     JsonVO<String> delete(List<Integer> ids);
+
+    JsonVO<List<CodeVO>> importCode(@RequestParam("path") String path);
+    /**
+     * 导出exlce
+     * @param exportDTO 导出数据
+     * @return
+     */
+
+    JsonVO<String> exportCode(@RequestBody ExportDTO exportDTO);
 }

@@ -41,7 +41,7 @@ public class Code implements Serializable {
      * 条码类型[0:条形码 | 1:二维码]
      */
     @TableField("type")
-    private Boolean type;
+    private Integer type;
 
     /**
      * 备注信息
