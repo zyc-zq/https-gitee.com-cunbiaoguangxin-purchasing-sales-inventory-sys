@@ -225,6 +225,8 @@ const menus = reactive([
   {
     path: '/sample/normaltable',
     text: '报表目录内含表格组件'
+    path: '/sample/test',
+    text: '自定义表格筛选框'
   }
 ])
 </script>

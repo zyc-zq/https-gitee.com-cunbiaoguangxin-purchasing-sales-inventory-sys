@@ -105,6 +105,9 @@ const routes = [
         name: 'snormaltable',
         path: '/sample/normaltable',
         component: () => import('@/views/sample/normalTable/Index.vue')
+        name: 'stest',
+        path: '/sample/test',
+        component: () => import('@/views/sample/test/selecttest.vue')
       }
     ]
   }
