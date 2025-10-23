@@ -3,12 +3,12 @@
 #define _CUSTOMERSERVICE_H
 
 
-#include "domain/dto/CustomerDTO.h"
+#include "domain/dto/CustomerDTO/CustomerDTO.h"
 #include "oatpp/web/mime/multipart/Part.hpp"
 #include"domain/do/CustomerDO.h"
 #include <memory>
-#include"dao/customer/CustomerDAO.h"
-#include"domain/vo/CustomerVO.h"
+#include"dao/CustomerDAO/CustomerDAO.h"
+#include"domain/vo/CustomerVO/CustomerVO.h"
 using namespace oatpp::web::mime::multipart;
 
 /**
@@ -30,7 +30,7 @@ public:
 	 * @param file 联系人Excel文件（可选）
 	 * @return 响应结果
 	 */
-	std::shared_ptr<CustomerUpdateResponseDTO> updateCustomer(const std::shared_ptr<CustomerDTO>& dto, const std::shared_ptr<Part>& file);
+	std::shared_ptr<CustomerUpdateResponseDTO> updateCustomer(const CustomerDTO::Wrapper& dto);
 };
 
 
