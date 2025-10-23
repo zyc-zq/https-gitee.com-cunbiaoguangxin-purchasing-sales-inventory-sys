@@ -30,7 +30,7 @@ public class ImyServiceImpl extends ServiceImpl<ImyMapper, Imy> implements IImyS
 
     /**
      * 从数据库中获取数据并且统计同一天的总和金额
-     * @return
+     * @return 同一天的总和金额
      */
     @Override
     public List<ImyCountsDTO> Imycounts() {

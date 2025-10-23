@@ -20,8 +20,8 @@ import java.util.List;
 public interface SreMapper extends BaseMapper<Sre> {
     /**
      * 获取对应表中的审核状态，如果审核状态为已审核就查询出当天的金额
-     * @return
+     * @return 某一天总和金额
      */
-    @Select("SELECT sre.time days,sre.actual count FROM sre where sre.examine = 1")
+    @Select("SELECT time days,actual count FROM sre where examine = 1")
     List<SreCountsDTO> SreCount();
 }

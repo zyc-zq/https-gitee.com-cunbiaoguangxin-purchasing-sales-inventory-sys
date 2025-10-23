@@ -33,7 +33,7 @@ public class SreServiceImpl extends ServiceImpl<SreMapper, Sre> implements ISreS
 
     /**
      * 从数据库中获取数据并且统计同一天的总和金额
-     * @return
+     * @return 同一天的总和金额
      */
     @Override
     public List<SreCountsDTO> Srecounts() {

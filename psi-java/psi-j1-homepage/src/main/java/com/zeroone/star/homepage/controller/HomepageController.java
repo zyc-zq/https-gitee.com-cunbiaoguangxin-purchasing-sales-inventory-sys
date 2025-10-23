@@ -1,5 +1,6 @@
 package com.zeroone.star.homepage.controller;
 
+import com.zeroone.star.homepage.service.IImyService;
 import com.zeroone.star.homepage.service.ISreService;
 import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
 import com.zeroone.star.project.dto.j1.homepage.SreCountsDTO;
@@ -21,6 +22,7 @@ import com.zeroone.star.project.dto.j1.homepage.PurchaseReturnDailyTotalDTO;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Collections;
 import java.util.List;
 
 @RestController
@@ -67,21 +69,52 @@ public class HomepageController implements HomepageApis {
         return null;
     }
 
+    @Resource
+    IImyService iImyService;
+    /**
+     * 收款单
+     * @author MRME39
+     * @return 响应的数据
+     */
     @GetMapping("/query-show-omy")
     @ApiOperation(value = "收款单")
     @Override
     public JsonVO<List<ImyCountsDTO>> queryimyCounts() {
-        return null;
+        List<ImyCountsDTO> imycounts = iImyService.Imycounts();
+        if(imycounts == null){
+            return JsonVO.fail(Collections.emptyList());
+        }
+        for(ImyCountsDTO dto : imycounts){
+            if (dto.getDays() == null || dto.getCount() == null) {
+                return JsonVO.fail(Collections.emptyList());
+            }
+        }
+        return JsonVO.success(imycounts);
     }
 
     @Resource
     ISreService iSreService;
 
+    /**
+     * 销售退货单
+     * @author MRME39
+     * @return 响应的数据
+     */
     @GetMapping("/query-show-Imy")
     @Override
     @ApiOperation(value = "销售退货单")
     public JsonVO<List<SreCountsDTO>> querySreCounts(){
         List<SreCountsDTO> srecounts = iSreService.Srecounts();
+        // 响应数据校验
+        if (srecounts == null) {
+            return JsonVO.success(Collections.emptyList());
+        }
+        // 验证响应数据的完整性，如果有null就fail
+        for (SreCountsDTO dto : srecounts) {
+            if (dto.getDays() == null || dto.getCount() == null) {
+                return JsonVO.fail(Collections.emptyList());
+            }
+        }
         return JsonVO.success(srecounts);
     }
 
