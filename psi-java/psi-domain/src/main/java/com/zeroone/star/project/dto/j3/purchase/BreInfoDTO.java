@@ -4,17 +4,23 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 /**
  * @Author: 斗气化码
  * @CreateTime: 2025-10-20
- * @Description: 采购退货单导出详细报表参数
+ * @Description: 采购退货单详情参数
  * @Version: 1.0
  */
 @Data
-@ApiModel("采购退货单导出详细报表参数")
-public class DetailPurchaseReturnFormExportDTO {
+@ApiModel("采购退货单详情参数")
+public class BreInfoDTO {
+    @ApiModelProperty(value = "主键", example = "A000001")
+    private String id;
+    @ApiModelProperty(value = "所属ID", example = "G000001")
+    private String pid;
+    @ApiModelProperty(value = "关联详情|BUY")
+    private String source;
     @ApiModelProperty(value = "商品名称", example = "蓝牙耳机")
     private String goods;
     @ApiModelProperty(value = "辅助属性", example = "降噪")
@@ -26,7 +32,7 @@ public class DetailPurchaseReturnFormExportDTO {
     @ApiModelProperty(value = "批次号", example = "XM2025")
     private String batch;
     @ApiModelProperty(value = "生产日期", example = "2024-10-01")
-    private Date mfd;
+    private LocalDateTime mfd;
     @ApiModelProperty(value = "单价", example = "3999.00")
     private double price;
     @ApiModelProperty(value = "数量", example = "10")
