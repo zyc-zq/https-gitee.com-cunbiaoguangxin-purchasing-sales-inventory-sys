@@ -30,7 +30,6 @@ SellAddJsonVO::Wrapper SellController::execSellAddList(const SellCreateDTO::Wrap
 
 
 //模块--慵懒的汪负责
-
 StringJsonVO::Wrapper SellController::executeModify(const SellUpdateDTO::Wrapper& dto) {
     return {};
 }
@@ -40,4 +39,10 @@ std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SellController::
 std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SellController::executequerymore(const  SellListQuery::Wrapper& query) {
 
     return {};
+}
+//截止
+
+SellGenerateReturnDTO::Wrapper SellController::execSellGenerateReturn(const oatpp::String& code)
+{
+    return SellGenerateReturnDTO::Wrapper();
 }

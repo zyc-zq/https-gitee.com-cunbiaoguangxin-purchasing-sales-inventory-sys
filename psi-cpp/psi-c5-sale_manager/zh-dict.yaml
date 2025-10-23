@@ -114,3 +114,8 @@ SreInfoItem:
     total: 金额（单价×数量）
     warehouse: 仓库
     batch: 批次号
+sell:
+ modifySellGenerateReturn:
+  summary: 获取生成销售退货单数据
+ modify:
+  summary: 导入数据

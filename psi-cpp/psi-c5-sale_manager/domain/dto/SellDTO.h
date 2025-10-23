@@ -264,6 +264,33 @@ class SellExportDetailDTO :public SellUpdateDTO {
     API_DTO_FIELD_DEFAULT(String, sellid, ZH_WORDS_GETTER("Sell.field.sellid"));
 };
 
+//// 获取生成销售退货单数据
+//class SellGenerateReturnDTO : public oatpp::DTO {
+//
+//    DTO_INIT(SellGenerateReturnDTO, DTO)
+//    DTO_FIELD(Int32, source);                      // 关联单据|SELL
+//    DTO_FIELD(Int32, frame);                       // 所属组织
+//    DTO_FIELD(Int32, customer);                    // 客户
+//    DTO_FIELD(Int32, time);                        // 单据时间
+//    DTO_FIELD(String, number);                     // 单据编号
+//    DTO_FIELD(Float64, total);                     // 单据金额
+//    DTO_FIELD(Float64, actual);                    // 实际金额
+//    DTO_FIELD(Float64, money);                     // 实付金额
+//    DTO_FIELD(Float64, cost);                      // 单据费用
+//    DTO_FIELD(Int32, account);                     // 结算账户
+//    DTO_FIELD(Int32, people);                      // 关联人员
+//    DTO_FIELD(String, logistics);                  // 物流信息
+//    DTO_FIELD(String, file);                       // 单据附件
+//    DTO_FIELD(String, data);                       // 备注信息
+//    DTO_FIELD(String, more);                       // 扩展信息
+//    DTO_FIELD(Int8, examine);                      // 审核状态[0:未审核|1:已审核]
+//    DTO_FIELD(Int8, nucleus);                      // 核销状态[0:未核销|1:部分核销|2:已核销]
+//    DTO_FIELD(Int8, cse);                          // 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
+//    DTO_FIELD(Int8, invoice);                      // 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
+//    DTO_FIELD(Int8, check);                        // 核对状态[0:未核对|1:已核对]
+//    DTO_FIELD(Int32, user);                        // 制单人
+//};
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif 

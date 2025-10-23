@@ -177,6 +177,11 @@ public:
 		BODY_DTO(SorExportDetailDTO::Wrapper, dto),
 		executeExportDetail(dto)
 	);
+
+	//导入数据，前端解析表格后发给后端
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("Sell.modify.summary"), modifySorImport, Boolean, API_TAG);
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySorImport", modifySorImport, BODY_DTO(SorImportDTO::Wrapper, dto), execSorImport(dto));
+
 private:
 	//获取销售订单列表（条件+分页）执行函数
 	SaleOrderListPageJsonVO::Wrapper executeQueryAllSaleOrder(const SaleOrderListQuery::Wrapper& query);
@@ -197,6 +202,7 @@ private:
 	StringJsonVO::Wrapper executeUpdateSor(const SorUpdateDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeExportSimple(const SorExportSimpleDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeExportDetail(const SorExportDetailDTO::Wrapper& dto);
+	Boolean execSorImport(const SorImportDTO::Wrapper& dto);
 };
 
 #include OATPP_CODEGEN_END(ApiController)

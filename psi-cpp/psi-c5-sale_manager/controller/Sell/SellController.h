@@ -144,6 +144,10 @@ public://定义接口
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/Detial", querymore, QUERIES(QueryParams, queryParams),
 	API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerymore(userQuery););
 
+	//获取生成销售退货单数据,根据单据编号返回
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sell.modifySellGenerateReturn.summary"), modifySellGenerateReturn, SellGenerateReturnDTO::Wrapper, API_TAG);
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySellGenerateReturn/{code}", modifySellGenerateReturn, PATH(String, code), execSellGenerateReturn(code));
+
 private://定义接口执行函数
 	// 模拟执行函数（返回 VO）
 	SalenoteDeleteResultVO::Wrapper mockBatchDelete(const SalenoteDeleteDTO::Wrapper& dto) {
@@ -165,10 +169,11 @@ private://定义接口执行函数
 	SellAddJsonVO::Wrapper execSellAddList(const SellCreateDTO::Wrapper& dto);
 
 	//模块2--慵懒的汪负责
-
 	StringJsonVO::Wrapper executeModify(const SellUpdateDTO::Wrapper& dto);
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executequerysimple(const SellListQuery::Wrapper& query);
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executequerymore(const SellListQuery::Wrapper& query);
+	
+	SellGenerateReturnDTO::Wrapper execSellGenerateReturn(const oatpp::String& code);
 };
 
 #undef API_TAG
