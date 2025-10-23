@@ -5,7 +5,6 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.Attachment
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.UpdateDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.attachment.AttachApis;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AttachmentQuery;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.DeleteQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.UpdateQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -25,7 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/attachment")
 @Api(tags="附件管理")
-public class AttachController implements AttachApis {
+public class AnnexController implements AttachApis {
     @GetMapping("/list")
     @ApiOperation("分页条件查询附件列表")
     public JsonVO<PageDTO<AttachmentDTO>> listByPage(AttachmentQuery query) {

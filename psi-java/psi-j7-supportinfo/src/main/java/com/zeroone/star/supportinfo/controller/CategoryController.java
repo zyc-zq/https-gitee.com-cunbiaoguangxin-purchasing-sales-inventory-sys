@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/category")
 @Api(tags="商品类别")
-public class GoodsCateController implements GoodsCateApis {
+public class CategoryController implements GoodsCateApis {
     @GetMapping("/query-tree")
     @ApiOperation(value = "查询商品类型树")
     @ApiImplicitParam(name = "treeRootId",value = "查询商品树的根节点ID",required = true,example = "0")

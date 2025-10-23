@@ -27,7 +27,7 @@ import javax.validation.constraints.Pattern;
 @RestController
 @RequestMapping("/iet")
 @Api(tags="收支类别")
-public class InandExController implements InandExApis {
+public class IetController implements InandExApis {
     @GetMapping("/query-by-type")
     @ApiOperation(value = "获取收支类别名称列表")
     @Override

@@ -1,4 +1,4 @@
-package com.zeroone.star.moneytransfer.mapper;
+package com.zeroone.star.moneytransfer;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.generator.FastAutoGenerator;

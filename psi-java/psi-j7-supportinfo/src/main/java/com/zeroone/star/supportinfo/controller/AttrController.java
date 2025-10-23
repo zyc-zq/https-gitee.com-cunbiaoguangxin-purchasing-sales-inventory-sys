@@ -24,7 +24,7 @@ import com.zeroone.star.project.dto.PageDTO;
 @RestController
 @RequestMapping("/attribute")
 @Api(tags="辅助属性")
-public class SupAttriController implements SupAttriApis {
+public class AttrController implements SupAttriApis {
     @PostMapping
     @ApiOperation("添加辅助属性")
     @Override
