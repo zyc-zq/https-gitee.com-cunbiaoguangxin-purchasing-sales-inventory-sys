@@ -1,5 +1,11 @@
 package com.zeroone.star.project.j4;
 
+import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
 /**
  * <p>
  * 描述：销售管理-销售单接口
@@ -10,4 +16,17 @@ package com.zeroone.star.project.j4;
  * @version 1.0.0
  */
 public interface SaleFormApis {
+    /**
+     * 导出销售表简单报表
+     */
+    ResponseEntity<byte[]> exportSimpleSaleForm(List<String> ids);
+    /**
+     * 导出销售表详情报表
+     */
+    ResponseEntity<byte[]> exportDetailSaleForm(List<String> ids);
+
+    /**
+     * 导入销售表
+     */
+    JsonVO<String> exportDetailSaleForm(MultipartFile file);
 }

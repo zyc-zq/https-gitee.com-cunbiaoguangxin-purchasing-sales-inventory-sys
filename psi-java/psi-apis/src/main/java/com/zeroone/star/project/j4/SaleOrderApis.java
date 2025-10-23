@@ -31,17 +31,5 @@ public interface SaleOrderApis {
      */
     JsonVO<SaleOrderListDTO> saleOrderDetail(String id);
 
-    /**
-     * 导出销售订单简单报表
-     */
-    ResponseEntity<byte[]> exportSimpleSaleOrders(List<String> ids);
-    /**
-     * 导出销售订单详情报表
-     */
-    ResponseEntity<byte[]> exportDetailSaleOrders(List<String> ids);
 
-    /**
-     * 导入销售订单
-     */
-    JsonVO<String> exportDetailSaleOrders(MultipartFile file);
 }

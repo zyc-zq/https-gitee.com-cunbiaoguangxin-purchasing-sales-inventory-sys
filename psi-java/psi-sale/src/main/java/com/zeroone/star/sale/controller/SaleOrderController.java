@@ -55,29 +55,5 @@ public class SaleOrderController implements SaleOrderApis {
             @ApiParam(value = "销售订单ID") String id) {
         return null;
     }
-    @GetMapping(value = "/export-simple",produces = "application/octet-stream")
-    @ApiOperation(value = "导出销售订单简单报表")
-    @Override
-    public ResponseEntity<byte[]> exportSimpleSaleOrders(
-            @ApiParam(value = "销售订单ID列表",required = true,example = "1,2,3") List<String> ids) {
-        return null;
-    }
-
-    @GetMapping(value = "/export-detail", produces = "application/octet-stream")
-    @ApiOperation(value = "导出销售订单详情报表")
-    @Override
-    public ResponseEntity<byte[]> exportDetailSaleOrders(
-            @ApiParam(value = "销售订单ID列表",required = true,example = "1,2,3") List<String> ids) {
-        return null;
-    }
-
-    @Override
-    @PostMapping(value = "/import" , consumes = "multipart/form-data")
-    @ApiOperation(value = "导入销售订单简单报表")
-    public JsonVO<String> exportDetailSaleOrders(
-            @ApiParam(value = "导入文件excel",required = true) MultipartFile file) {
-        return null;
-    }
-
 
 }
