@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@ApiModel("条码")
+@ApiModel("条码对象")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

@@ -1,6 +1,7 @@
 package com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import io.swagger.annotations.ApiModel;
 import lombok.Data;
 
 /*
@@ -8,6 +9,7 @@ import lombok.Data;
  *Author:kunge
  */
 @Data
+@ApiModel("导入条码响应对象")
 public class ImportCodeDTO {
 
     @ExcelProperty(value = "条码名称",index = 0)

@@ -1,12 +1,14 @@
 package com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import io.swagger.annotations.ApiModel;
 import lombok.Data;
 
 /*
  *描述 ：导出时的excel类
  *Author:kunge
  */
+@ApiModel("导出条码响应对象")
 @Data
 public class ExportCodeDTO {
 

@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
-@ApiModel("转账单详细信息导出模型")
+@ApiModel("转账单信息导出模型")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
