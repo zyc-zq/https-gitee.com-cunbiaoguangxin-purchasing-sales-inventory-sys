@@ -1,6 +1,7 @@
 package com.zeroone.star.reportmanagement.entity.fundreport;
 
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
@@ -30,73 +31,73 @@ public class OmyDO {
     /**
      * 所属组织
      */
-    @TableId(value = "varchar(32)")
+    @TableField(value = "varchar(32)")
     private String frame;
 
     /**
      * 供应商
      */
-    @TableId(value ="varchar(32)")
+    @TableField(value ="varchar(32)")
     private String supplier;
 
     /**
      * 单据时间
      */
-    @TableId(value = "datetime")
+    @TableField(value = "datetime")
     private LocalDateTime time;
 
     /**
      * 单据编号
      */
-    @TableId(value = "varchar(32)")
+    @TableField(value = "varchar(32)")
     private String number;
 
     /**
      * 单据金额
      */
-    @TableId(value = "decimal(16,4)")
+    @TableField(value = "decimal(16,4)")
     private BigDecimal total;
 
     /**
      * 关联人员
      */
-    @TableId(value = "varchar(32)")
+    @TableField(value = "varchar(32)")
     private String people;
 
     /**
      * 单据附件
      */
-    @TableId(value = "text")
+    @TableField(value = "text")
     private String file;
 
     /**
      * 备注信息
      */
-    @TableId(value = "varchar(256)")
+    @TableField(value = "varchar(256)")
     private String data;
 
     /**
      * 扩展信息
      */
-    @TableId(value = "text")
+    @TableField(value = "text")
     private String more;
 
     /**
      * 审核状态【0：未审核】【1:已审核】
      */
-    @TableId(value = "tinyint(1)")
+    @TableField(value = "tinyint(1)")
     private boolean examine;
 
     /**
      * 核销状态【0：未核销】【1：部分核销】【2：已核销】
      */
-    @TableId(value = "tinyint(1)")
-    private byte nucleus;
+    @TableField(value = "tinyint(1)")
+    private Integer nucleus;
 
     /**
      * 制单人
      */
-    @TableId(value = "varchar(32)")
+    @TableField(value = "varchar(32)")
     private String user;
 
 }
