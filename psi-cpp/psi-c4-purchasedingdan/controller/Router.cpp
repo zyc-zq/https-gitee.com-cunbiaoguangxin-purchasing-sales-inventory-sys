@@ -25,7 +25,7 @@
 #include "PurchaseDataController .h"
 #include "PurchaseListController.h"
 #include "PurchaseDetailController.h"
-#include "AddDeleteOrderController/AddDeleteOrderController.h"
+#include "AddDeleteOrderController.h"
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
