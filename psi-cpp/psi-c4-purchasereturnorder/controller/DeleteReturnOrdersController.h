@@ -7,7 +7,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("purchase.return.order.tag")
+#define API_TAG2 ZH_WORDS_GETTER("purchase.return.order.tag2")
 
 /**
  * 采购退货单 - 控制器
@@ -25,7 +25,7 @@ public:
         ZH_WORDS_GETTER("purchase.return.order.delete.summary"),
         deleteReturnOrders,
         StringJsonVO::Wrapper,
-        API_TAG
+        API_TAG2
     );
 
     // 添加采购退货单接口端点
