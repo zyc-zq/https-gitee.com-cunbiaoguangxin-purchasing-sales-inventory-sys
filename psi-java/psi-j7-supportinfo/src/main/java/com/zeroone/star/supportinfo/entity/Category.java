@@ -17,7 +17,7 @@ public class Category implements Serializable {
     /**
      * 主键ID（整数类型）
      */
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private String id;
 
     /**
