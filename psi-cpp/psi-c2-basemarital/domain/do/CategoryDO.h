@@ -24,7 +24,7 @@ public:
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD("pid", "s", pid);
-		MYSQL_ADD_FIELD_NULLABLE("name", "s", name£¬false);
+		MYSQL_ADD_FIELD_NULLABLE("name", "s", name,false);
 		MYSQL_ADD_FIELD("sort", "i", sort);
 		MYSQL_ADD_FIELD("data", "s", data);
 	}
