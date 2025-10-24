@@ -33,7 +33,6 @@
 #include "controller/procurement_summary_list/ProcurementSummaryListController.h"
 #include "controller/procurement_ranking_report/ProcurementRankingReportController.h"
 #include "controller/procurement_order_tracking/ProcurementOrderTrackingController.h"
-
 #include "procurement_detail_report/ProcurementDetailReportController.h"
 #include "customer_statement/Cus_StateController.h"
 #include "sale_detail/Sale_DetailController.h"
