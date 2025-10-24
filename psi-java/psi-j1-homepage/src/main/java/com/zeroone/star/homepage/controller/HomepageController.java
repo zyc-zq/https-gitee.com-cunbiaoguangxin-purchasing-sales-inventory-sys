@@ -43,6 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -90,10 +91,8 @@ public class HomepageController implements HomepageApis {
     @Override
     public JsonVO<DataStatisticsDTO> queryDataStatistics() {
         // 获取日资金收入
-        QueryWrapper<AccountInfo> accountInfoQueryWrapper = new QueryWrapper<AccountInfo>()
-                .eq("time", LocalDate.now());
-        
-
+        BigDecimal dailyIncomeAmount = accountInfoService.getDailyIncome();
+        BigDecimal yesterdayIncomeAmount = accountInfoService.getYesterdayIncome();
         return null;
     }
 
