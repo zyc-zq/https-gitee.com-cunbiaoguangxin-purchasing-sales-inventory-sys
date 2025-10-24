@@ -1,15 +1,12 @@
-ï»¿#pragma once 
+#ifndef GOODSCONTROLLER_H
+#define GOODSCONTROLLER_H
 
-#ifndef _GOODS_CONTROLLER_H_
-#define _GOODS_CONTROLLER_H_
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/GoodsQuery/GoodsQuery.h"
 #include "domain/vo/GoodsVO/GoodsVO.h"
 #include "domain/dto/GoodsDTO/GoodsDTO.h"
-
-//å¼€å§‹æ ‡å¿—
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 #define API_TAG ZH_WORDS_GETTER("goods.tag")
@@ -18,69 +15,42 @@ class GoodsController : public oatpp::web::server::api::ApiController
 { 
 	API_ACCESS_DECLARE(GoodsController);
 public:
-	// æ·»åŠ å•†å“æ¥å£æè¿°
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.add.summary"), addCus, StringJsonVO::Wrapper, API_TAG);
-	// æ·»åŠ å•†å“æ¥å£ç«¯ç‚¹
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goods/add", addCus, BODY_DTO(GoodsAddDTO::Wrapper, dto), executeAdd(dto));
-	//åˆ é™¤å•†å“ï¼ˆæ”¯æŒæ‰¹é‡ï¼‰
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("good.delete.summary"), removeGood, ListJsonVO<String>::Wrapper, API_TAG);
-	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/good/delete", removeGood, BODY_DTO(List<String>, ids), execRemoveGood(ids));
-	// 3.1 å®šä¹‰å¯¼å‡ºæ¥å£æè¿°
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods.export.summary"), exportGoods, GoodsQuery, Void, API_TAG);
-	// 3.2 å®šä¹‰å¯¼å‡ºæ¥å£å¤„ç†
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/goods/export", exportGoods, QUERIES(QueryParams, queryParams),
-		API_HANDLER_QUERY_PARAM(userQuery, GoodsQuery, queryParams); return execExportGoods(userQuery););
-	// å®šä¹‰æŸ¥è¯¢æ‰€æœ‰å•†å“ä¿¡æ¯æ¥å£æè¿°
+	// ¶¨Òå²éÑ¯ËùÓĞÉÌÆ·ĞÅÏ¢½Ó¿ÚÃèÊö
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods.query-all.summary"), queryAllGoods, GoodsQuery, GoodsListPageJsonVO::Wrapper, API_TAG);
-	// å®šä¹‰æŸ¥è¯¢æ‰€æœ‰å•†å“ä¿¡æ¯æ¥å£ç«¯ç‚¹
+	// ¶¨Òå²éÑ¯ËùÓĞÉÌÆ·ĞÅÏ¢½Ó¿Ú¶Ëµã
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/goods", queryAllGoods, GoodsQuery, executeQueryAll(query));
 
-	// å®šä¹‰è·å–å•†å“è¯¦ç»†ä¿¡æ¯æ¥å£æè¿°
+	// ¶¨Òå»ñÈ¡ÉÌÆ·ÏêÏ¸ĞÅÏ¢½Ó¿ÚÃèÊö
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.query-one.summary"), queryOneGood, GoodsDetailJsonVO::Wrapper, API_TAG,
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("goods.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
 	);
-	// å®šä¹‰è·å–å•†å“è¯¦ç»†ä¿¡æ¯æ¥å£ç«¯ç‚¹
+	// ¶¨Òå»ñÈ¡ÉÌÆ·ÏêÏ¸ĞÅÏ¢½Ó¿Ú¶Ëµã
 	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/goods/detail", queryOneGood, QUERY(String, id), executeQueryOne(id));
 
-	// å®šä¹‰æ–°å¢å•†å“ä¿¡æ¯æ¥å£æè¿°
+	// ¶¨ÒåĞÂÔöÉÌÆ·ĞÅÏ¢½Ó¿ÚÃèÊö
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.add.summary"), addGood, StringJsonVO::Wrapper, API_TAG);
-	// å®šä¹‰æ–°å¢å•†å“ä¿¡æ¯æ¥å£ç«¯ç‚¹
+	// ¶¨ÒåĞÂÔöÉÌÆ·ĞÅÏ¢½Ó¿Ú¶Ëµã
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goods ", addGood, BODY_DTO(GoodsAddDTO::Wrapper, dto), executeAdd(dto));
 
-	// å®šä¹‰è·å–å•†å“é€‰æ‹©åˆ—è¡¨æè¿°
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.specs.summary"), queryGoodSpecs, GoodsSpecJsonVO::Wrapper, API_TAG);
-	// å®šä¹‰è·å–å•†å“é€‰æ‹©åˆ—è¡¨ç«¯ç‚¹
+	// ¶¨Òå»ñÈ¡ÉÌÆ·Ñ¡ÔñÁĞ±íÃèÊö
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.specs.list"), queryGoodSpecs, GoodsSpecJsonVO::Wrapper, API_TAG);
+	// ¶¨Òå»ñÈ¡ÉÌÆ·Ñ¡ÔñÁĞ±í¶Ëµã
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goods/specs", queryGoodSpecs, QUERY(String, id), executeGetSpecs(id));
-	// ä¿®æ”¹å•†å“æ¥å£æè¿°
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.modify.summary"), modifyCus, StringJsonVO::Wrapper, API_TAG)
-	// ä¿®æ”¹å•†å“æ¥å£ç«¯ç‚¹
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/goods", modifyCus, BODY_DTO(GoodsDetailDTO::Wrapper, dto), executeModify(dto))
-	//excelæŠ¥è¡¨å¯¼å…¥å•†å“
-	// å®šä¹‰ä¸€ä¸ªå•æ–‡ä»¶ä¸Šä¼ æ¥å£
-	// å®šä¹‰æè¿°
-	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("goodsfile.upload.summary"), uploadFile, FileAddDTO::Wrapper, StringJsonVO::Wrapper, API_TAG);
-	// å®šä¹‰ç«¯ç‚¹
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goodsfile/upload", uploadFile, REQUEST(std::shared_ptr<IncomingRequest>, request), execUploadOne(request));
 
 
 private:
-	StringJsonVO::Wrapper executeModify(const GoodsDetailDTO::Wrapper& dto);
-	//æ‰§è¡Œåˆ é™¤å•†å“æ“ä½œï¼Œä¼ å…¥çš„å‚æ•°ä¸ºå•†å“idåˆ—è¡¨
-	ListJsonVO<String>::Wrapper execRemoveGood(const List<String>& ids);
-	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execExportGoods(const GoodsQuery::Wrapper& query);
-	//æŸ¥è¯¢æ‰€æœ‰å•†å“
+	//²éÑ¯ËùÓĞÉÌÆ·
 	GoodsListPageJsonVO::Wrapper executeQueryAll(const GoodsQuery::Wrapper& query);
-	//è·å–å•†å“è¯¦ç»†ä¿¡æ¯
+	//»ñÈ¡ÉÌÆ·ÏêÏ¸ĞÅÏ¢
 	GoodsDetailJsonVO::Wrapper executeQueryOne(const oatpp::String& id);
-	//æ·»åŠ å•†å“
+	//Ìí¼ÓÉÌÆ·
 	StringJsonVO::Wrapper executeAdd(const GoodsAddDTO::Wrapper& dto);
-	// è·å–å•†å“è§„æ ¼/å‹å·åˆ—è¡¨
+	// »ñÈ¡ÉÌÆ·¹æ¸ñ/ĞÍºÅÁĞ±í
 	GoodsSpecJsonVO::Wrapper executeGetSpecs(const oatpp::String& id);
-	StringJsonVO::Wrapper execUploadOne(const std::shared_ptr<IncomingRequest>& request);
 };
-
-
 #undef API_TAG
-#include OATPP_CODEGEN_END(ApiController)
 
-#endif // _GOODS_CONTROLLER_H_
+#include OATPP_CODEGEN_END(ApiController)
+#endif
+
+

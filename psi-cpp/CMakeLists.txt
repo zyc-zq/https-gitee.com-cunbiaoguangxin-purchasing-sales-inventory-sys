@@ -165,4 +165,3 @@ if(UNIX)
 endif()
 # 在后面添加你的模块
 add_subdirectory("psi-c2-basemarital")
-add_subdirectory("arch-demo")
