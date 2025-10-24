@@ -3,27 +3,13 @@ import type {
   Dict,
   OrgTreeNode,
   PaymentCategory,
-  ProductCategory,
-  ProductListItem,
-  UserListItem,
-  Warehouse,
-  PersonnelListItem,
-  SupplierListItem,
-  AccountListItem,
-  CustomerListItem
+  ProductCategory
 } from '@/apis/common/type'
 import { useHttp } from '@/plugins/http'
 import {
   getOrgTree,
   getPaymentCategories,
-  getProductCategories,
-  getProductList,
-  getUserList,
-  getWarehouseList,
-  getPersonnelList,
-  getSupplierList,
-  getAccountList,
-  getCustomerList
+  getProductCategories
 } from '@/apis/common'
 
 /**
@@ -38,21 +24,7 @@ export const useCommonStore = defineStore('common', {
     /** 收支类别列表 */
     paymentCategories: [] as PaymentCategory[],
     /** 商品类别列表 */
-    productCategories: [] as ProductCategory[],
-    /** 商品列表（用于缓存） */
-    products: [] as ProductListItem[],
-    /** 用户列表（用于缓存） */
-    users: [] as UserListItem[],
-    /** 仓库列表 */
-    warehouses: [] as Warehouse[],
-    /** 人员列表（用于缓存） */
-    personnel: [] as PersonnelListItem[],
-    /** 供应商列表（用于缓存） */
-    suppliers: [] as SupplierListItem[],
-    /** 账户列表（用于缓存） */
-    accounts: [] as AccountListItem[],
-    /** 客户列表（用于缓存） */
-    customers: [] as CustomerListItem[]
+    productCategories: [] as ProductCategory[]
   }),
   getters: {
     /** 通过类型编码获取字典数据 */
@@ -64,21 +36,7 @@ export const useCommonStore = defineStore('common', {
     /** 获取收支类别列表 */
     getPaymentCategories: (state) => state.paymentCategories,
     /** 获取商品类别列表 */
-    getProductCategories: (state) => state.productCategories,
-    /** 获取仓库列表 */
-    getWarehouses: (state) => state.warehouses,
-    /** 获取缓存的商品列表 */
-    getProducts: (state) => state.products,
-    /** 获取缓存的用户列表 */
-    getUsers: (state) => state.users,
-    /** 获取缓存的人员列表 */
-    getPersonnel: (state) => state.personnel,
-    /** 获取缓存的供应商列表 */
-    getSuppliers: (state) => state.suppliers,
-    /** 获取缓存的账户列表 */
-    getAccounts: (state) => state.accounts,
-    /** 获取缓存的客户列表 */
-    getCustomers: (state) => state.customers
+    getProductCategories: (state) => state.productCategories
   },
   actions: {
     /**
@@ -144,115 +102,12 @@ export const useCommonStore = defineStore('common', {
       this.productCategories = data
     },
 
-    /**
-     * 加载商品列表（带分页）
-     * @param params 分页参数和查询条件
-     * @returns 分页结果
-     */
-    async loadProductList(params: { pageIndex: number; pageSize: number; [key: string]: any }) {
-      const result = await getProductList(params)
-      // 缓存数据（可选：将较小的数据量缓存到 store）
-      if (params.pageSize <= 100) {
-        this.products = result.rows
-      }
-      return result
-    },
-
-    /**
-     * 加载用户列表（带分页）
-     * @param params 分页参数和查询条件
-     * @returns 分页结果
-     */
-    async loadUserList(params: { pageIndex: number; pageSize: number; [key: string]: any }) {
-      const result = await getUserList(params)
-      // 缓存数据（可选：将较小的数据量缓存到 store）
-      if (params.pageSize <= 100) {
-        this.users = result.rows
-      }
-      return result
-    },
-
-    /**
-     * 加载仓库列表
-     * @param force 是否强制刷新
-     */
-    async loadWarehouseList(force: boolean = false) {
-      if (this.warehouses.length > 0 && !force) {
-        return
-      }
-      const data = await getWarehouseList()
-      this.warehouses = data
-    },
-
-    /**
-     * 加载人员列表（带分页）
-     * @param params 分页参数和查询条件
-     * @returns 分页结果
-     */
-    async loadPersonnelList(params: { pageIndex: number; pageSize: number; [key: string]: any }) {
-      const result = await getPersonnelList(params)
-      // 缓存数据（可选：将较小的数据量缓存到 store）
-      if (params.pageSize <= 100) {
-        this.personnel = result.rows
-      }
-      return result
-    },
-
-    /**
-     * 加载供应商列表（带分页）
-     * @param params 分页参数和查询条件
-     * @returns 分页结果
-     */
-    async loadSupplierList(params: { pageIndex: number; pageSize: number; [key: string]: any }) {
-      const result = await getSupplierList(params)
-      // 缓存数据（可选：将较小的数据量缓存到 store）
-      if (params.pageSize <= 100) {
-        this.suppliers = result.rows
-      }
-      return result
-    },
-
-    /**
-     * 加载账户列表（带分页）
-     * @param params 分页参数和查询条件
-     * @returns 分页结果
-     */
-    async loadAccountList(params: { pageIndex: number; pageSize: number; [key: string]: any }) {
-      const result = await getAccountList(params)
-      // 缓存数据（可选：将较小的数据量缓存到 store）
-      if (params.pageSize <= 100) {
-        this.accounts = result.rows
-      }
-      return result
-    },
-
-    /**
-     * 加载客户列表（带分页）
-     * @param params 分页参数和查询条件
-     * @returns 分页结果
-     */
-    async loadCustomerList(params: { pageIndex: number; pageSize: number; [key: string]: any }) {
-      const result = await getCustomerList(params)
-      // 缓存数据（可选：将较小的数据量缓存到 store）
-      if (params.pageSize <= 100) {
-        this.customers = result.rows
-      }
-      return result
-    },
-
     /** 重置所有数据 */
     reset() {
       this.dicts = {}
       this.orgTree = []
       this.paymentCategories = []
       this.productCategories = []
-      this.products = []
-      this.users = []
-      this.warehouses = []
-      this.personnel = []
-      this.suppliers = []
-      this.accounts = []
-      this.customers = []
     }
   }
 })
