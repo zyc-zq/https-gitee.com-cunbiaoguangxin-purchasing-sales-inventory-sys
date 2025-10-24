@@ -3,6 +3,7 @@ package com.zeroone.star.project.query.j1.sysconfig;
 import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
 
 /**
  * <p>
@@ -12,7 +13,9 @@ import io.swagger.annotations.ApiModelProperty;
  * @Author: ZGjie20
  * @version: 1.0.0
  */
+@Data
 @ApiModel("字典类型名称查询对象")
+
 public class DictTypeNameQuery  {
     @ApiModelProperty(value = "字典类型名称", example = "fastdfs")
  String name;
