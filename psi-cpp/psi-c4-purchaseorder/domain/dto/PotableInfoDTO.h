@@ -27,7 +27,7 @@ class Potable_InfoDTO :public oatpp::DTO
 	}
 
 	//²Ö¿â
-	DTO_FIELD(Int32, warehouse);
+	DTO_FIELD(String, warehouse);
 	DTO_FIELD_INFO(warehouse) {
 		info->description = ZH_WORDS_GETTER("potable.is_buy_info.warehouse");
 	}

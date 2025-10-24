@@ -16,7 +16,7 @@ class PotableInfoDo :public BaseDO
 
 
 	//²Ö¿â
-	MYSQL_SYNTHESIZE(int, warehouse, Warehouse);
+	MYSQL_SYNTHESIZE(string, warehouse, Warehouse);
 
 	//µ¥¼Û
 	MYSQL_SYNTHESIZE(double, price, Price);
@@ -43,7 +43,7 @@ public:
 		MYSQL_ADD_FIELD("name", "s", name);
 		MYSQL_ADD_FIELD("attr", "s", attr);
 		MYSQL_ADD_FIELD("unit", "s", unit);
-		MYSQL_ADD_FIELD("warehouse", "i", warehouse);
+		MYSQL_ADD_FIELD("warehouse", "s", warehouse);
 		MYSQL_ADD_FIELD("price", "d", price);
 		MYSQL_ADD_FIELD("nums", "d", nums);
 		MYSQL_ADD_FIELD("discount", "d", discount);
