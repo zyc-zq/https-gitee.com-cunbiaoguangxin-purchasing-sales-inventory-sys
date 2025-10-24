@@ -315,12 +315,12 @@
 }
 @media screen and (max-width: 992px) {
   .searchPopover {
-    width: 205px;
+    width: 205px !important;
   }
 }
 @media screen and (min-width: 992px) {
   .searchPopover {
-    width: 410px;
+    width: 410px !important;
   }
 }
 

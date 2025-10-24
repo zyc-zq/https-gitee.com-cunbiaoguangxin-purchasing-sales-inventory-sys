@@ -289,7 +289,7 @@ defineExpose({
 <style lang="scss" scoped>
 .table-container {
   width: 100%;
-  height: calc(100vh - 180px);
+  height: calc(100vh - 205px);
   background-color: #ffffff;
   box-sizing: border-box;
   /* 确保表格容器占满剩余空间 */
@@ -321,7 +321,7 @@ defineExpose({
   height: 100% !important;
 }
 .table-footer {
-  padding: 0.5%;
+  padding: 0 0.5%;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
