@@ -3,7 +3,7 @@
 std::shared_ptr<CustomerAddResponseVO> CustomerService::addCustomer(const CustomerDTO::Wrapper& dto)
 {
 CustomerDO _do;
-ZO_STAR_DOMAIN_DTO_TO_DO(_do,dto,name,name,number,number,frame,frame,user,user,category,category,grade,grade,bank,bank,account,account,tax,tax,data,data);
+ZO_STAR_DOMAIN_DTO_TO_DO(_do,dto,name,name,number,number,frame,frame,user,user,category,category,grade,grade,bank,bank,account,account,tax,tax,data_,data_);
 
 CustomerDAO dao;
 

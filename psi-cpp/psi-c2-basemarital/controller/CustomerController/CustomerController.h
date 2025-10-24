@@ -3,18 +3,16 @@
 #define _CUSTOMERCONTROLLER_H
 
 
+
+#include <ApiHelper.h>
+#include <Macros.h>
+#include "ServerInfo.h"
+#include "domain/vo/BaseJsonVO.h"
+#include "domain/query/CustomerQuery/CustomerQuery.h"
+#include "domain/vo/CustomerVO/CustomerVO.h"
 #include "domain/dto/CustomerDTO/CustomerDTO.h"
 #include "service/CustomerService/CustomerService.h"
 
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/web/mime/multipart/InMemoryDataProvider.hpp"
-#include "oatpp/web/mime/multipart/FileProvider.hpp"
-#include "oatpp/web/mime/multipart/Reader.hpp"
-#include "oatpp/web/mime/multipart/PartList.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
-
-#include"domain/vo/CustomerVO/CustomerVO.h"
 
 using namespace oatpp;
 using namespace oatpp::web;
@@ -41,7 +39,7 @@ public:
 
         API_DEF_ADD_RSP_JSON_WRAPPER(CustomerAddResponseVO);
 
-        API_DEF_ADD_TAG(ZH_WORDS_GETTER("Customer.title"));
+        API_DEF_ADD_TAG(ZH_WORDS_GETTER("Customer.get.title"));
 
         API_DEF_ADD_AUTH();
 
@@ -57,22 +55,8 @@ public:
 
 
     }
-    ENDPOINT("POST", "/api/customer/add", addCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME)
-    {
-
-        CustomerService customerService;
-
-        auto vo = CustomerAddResponseVO::createShared();
-
-        if (!dto->user || !dto->name || !dto->frame || !dto->grade || !dto->number || !dto->category) {
-            vo->init(nullptr, RS_PARAMS_INVALID);
-            return createDtoResponse(Status::CODE_400, vo);
-        }
-
-        vo = customerService.addCustomer(dto);
-        return createDtoResponse(Status::CODE_200, vo);
-
-    }
+    ENDPOINT("POST", "/api/customer/add", addCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
+   
 
     // 修改客户接口
     ENDPOINT_INFO(updateCustomer)
@@ -89,20 +73,8 @@ public:
 
         API_DEF_ADD_AUTH();
     }
-    ENDPOINT("POST", "/api/customer/update", updateCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME)
-    {
-        CustomerService customerService;
-
-        auto vo = CustomerUpdateResponseVO::createShared();
-
-        if (!dto->user || !dto->name || !dto->frame || !dto->grade || !dto->number || !dto->category) {
-            vo->init(nullptr, RS_PARAMS_INVALID);
-            return createDtoResponse(Status::CODE_400, vo);
-        }
-
-        //vo = customerService.updateCustomer(dto);
-        return createDtoResponse(Status::CODE_200, vo);
-    }
+    ENDPOINT("POST", "/api/customer/update", updateCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
+    
 };
 
 #include OATPP_CODEGEN_END(ApiController)

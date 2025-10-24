@@ -29,7 +29,7 @@ public:
 	// 纳税号码
 	MYSQL_SYNTHESIZE(string, tax, tax);
 	// 备注信息
-	MYSQL_SYNTHESIZE(string, data, data);
+	MYSQL_SYNTHESIZE(string, data_, data_);
 	// 联系资料
 	MYSQL_SYNTHESIZE(string, contacts, contacts);
 
@@ -46,7 +46,7 @@ public:
 		MYSQL_ADD_FIELD("bank", "s", bank);
 		MYSQL_ADD_FIELD("account", "s", account);
 		MYSQL_ADD_FIELD("tax", "s", tax);
-		MYSQL_ADD_FIELD("data", "s", data);
+		MYSQL_ADD_FIELD("data", "s", data_);
 		MYSQL_ADD_FIELD_NULLABLE("contacts", "s", contacts, false);
 
 	}

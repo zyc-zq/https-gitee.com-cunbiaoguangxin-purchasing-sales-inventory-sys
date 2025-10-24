@@ -5,7 +5,7 @@ CustomerDO CustomerDAO::selectByCode(const string& customerCode)
 	return CustomerDO();
 }
 
-int CustomerDAO::insert(const CustomerDO& data_)
+int CustomerDAO::insert(const CustomerDO& Data)
 {
 	string sql = "INSERT INTO is_customer(name, number, frame, user, "
 		"category, grade, bank, account, tax, data, contacts ,py,more"
@@ -17,10 +17,10 @@ int CustomerDAO::insert(const CustomerDO& data_)
 
 	SqlSession sqlSession;
 
-#define GET_STR(a) string a = data_.get##a##Ptr() ? data_.get##a() : ""
+#define GET_STR(a) string a = Data.get##a##Ptr() ? Data.get##a() : ""
 
-	string frame_val = std::to_string(data_.getframePtr() ? data_.getframe() : 0);
-	string user_val = std::to_string(data_.getuserPtr() ? data_.getuser() : 0);
+	string frame_val = std::to_string(Data.getframePtr() ? Data.getframe() : 0);
+	string user_val = std::to_string(Data.getuserPtr() ? Data.getuser() : 0);
 
 
 	
@@ -31,19 +31,19 @@ int CustomerDAO::insert(const CustomerDO& data_)
 	GET_STR(bank);
 	GET_STR(account);
 	GET_STR(tax);
-	GET_STR(data);
+	GET_STR(data_);
 	GET_STR(contacts);
 #undef GET_STR
 	// 执行插入操作
 	return sqlSession.executeInsert(sql, "%s%s%s%s%s%s%s%s%s%s%s%s%s", 
 		name, number, frame_val, user_val, 
 		category, grade, bank, account, 
-		tax, data, contacts,std::string(),std::string());
+		tax, data_, contacts,std::string(),std::string());
 
 
 }
 
-int CustomerDAO::update(const CustomerDO& data_)
+int CustomerDAO::update(const CustomerDO& Data)
 {
 
 	stringstream sql;
@@ -53,11 +53,11 @@ int CustomerDAO::update(const CustomerDO& data_)
 
 
 	SqlSession sqlSession;
-#define GET_STR(a) string a = data_.get##a##Ptr() ? data_.get##a() : ""
+#define GET_STR(a) string a = Data.get##a##Ptr() ? Data.get##a() : ""
 
-	string frame_val = std::to_string(data_.getframePtr() ? data_.getframe() : 0);
-	string user_val = std::to_string(data_.getuserPtr() ? data_.getuser() : 0);
-	string id_val = std::to_string(data_.getidPtr() ? data_.getid() : 0);
+	string frame_val = std::to_string(Data.getframePtr() ? Data.getframe() : 0);
+	string user_val = std::to_string(Data.getuserPtr() ? Data.getuser() : 0);
+	string id_val = std::to_string(Data.getidPtr() ? Data.getid() : 0);
 
 
 	GET_STR(name);
@@ -67,7 +67,7 @@ int CustomerDAO::update(const CustomerDO& data_)
 	GET_STR(bank);
 	GET_STR(account);
 	GET_STR(tax);
-	GET_STR(data);
+	GET_STR(data_);
 	GET_STR(contacts);
 #undef GET_STR
 
