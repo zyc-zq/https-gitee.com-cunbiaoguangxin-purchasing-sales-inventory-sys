@@ -69,14 +69,16 @@ public:
 class OrganizationAddDTO : public oatpp::DTO
 {
 	DTO_INIT(OrganizationAddDTO, DTO);
+	////新添组织id
+	//API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("organization.field.id"));
 	//新添组织名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
 	//新添组织排序
 	API_DTO_FIELD_DEFAULT(Int64, sort, ZH_WORDS_GETTER("organization.field.sort"));
 	//新添组织备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
+	API_DTO_FIELD_DEFAULT(String, data_, ZH_WORDS_GETTER("organization.field.data"));
 	//新添所属组织
-	API_DTO_FIELD_DEFAULT(Int64, pid, ZH_WORDS_GETTER("organization.field.pid"));
+	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("organization.field.pid"));
 
 };
 
@@ -88,13 +90,13 @@ class OrganizationDetailDTO : public oatpp::DTO
 {
 	DTO_INIT(OrganizationDetailDTO, DTO);
 	//组织ID
-	API_DTO_FIELD_DEFAULT(Int64, id, ZH_WORDS_GETTER("organization.field.id"));
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("organization.field.id"));
 	//组织名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
 	//组织排序
 	API_DTO_FIELD_DEFAULT(Int64, sort, ZH_WORDS_GETTER("organization.field.sort"));
 	//组织备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
+	API_DTO_FIELD_DEFAULT(String, data_, ZH_WORDS_GETTER("organization.field.data"));
 	//所属组织
 	API_DTO_FIELD(List<OrganizationTreeDTO::Wrapper>, children, ZH_WORDS_GETTER("organization.field.children"), false, {});
 };

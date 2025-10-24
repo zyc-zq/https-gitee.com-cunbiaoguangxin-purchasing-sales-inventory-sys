@@ -18,6 +18,7 @@
 */
 #include "stdafx.h"
 #include "OrganizationController.h"
+#include "../../service/Organization/OrganizationService.h"
 
 // 查询所有组织
 OrganizationListJsonVO::Wrapper OrganizationController::executeQueryAll()
@@ -39,7 +40,35 @@ OrganizationTreeJsonVO::Wrapper OrganizationController::executeQueryTree()
 
 StringJsonVO::Wrapper OrganizationController::execAdd(const OrganizationAddDTO::Wrapper& dto)
 {
-	return{};
+	// 定义返回数据对象
+	auto jvo = StringJsonVO::createShared();
+	// 参数校验
+	// 非空校验
+	if (!dto->pid || !dto->name || !dto->sort )
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+	// 有效值校验
+	if (dto->pid->empty() || dto->name->empty() || dto->sort < 0)
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+	// 定义一个Service
+	OrganizationService service;
+	// 执行数据新增
+	std::string id = service.saveOrganization(dto);
+	if (id != "") {
+		jvo->success(id);
+	}
+	else
+	{
+		jvo->fail("");
+	}
+	// 响应结果
+	return jvo;
+	
 }
 StringJsonVO::Wrapper OrganizationController::execcha(const OrganizationDetailDTO::Wrapper& dto)
 {
@@ -47,7 +76,26 @@ StringJsonVO::Wrapper OrganizationController::execcha(const OrganizationDetailDT
 }
 ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper OrganizationController::execdel(const List<String>& ids)
 {
-	return{};
+	// 定义返回数据对象
+	auto jvo = ListJsonVO<String>::createShared();
+	// 参数校验
+	if (ids->empty())
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+	// 定义一个Service
+	OrganizationService service;
+	// 执行数据删除
+	if (service.removeOrganization(ids)) {
+		jvo->success(ids);
+	}
+	else
+	{
+		jvo->fail(nullptr);
+	}
+	// 响应结果
+	return jvo;
 }
 
 
