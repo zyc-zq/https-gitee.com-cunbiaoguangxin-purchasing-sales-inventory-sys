@@ -7,7 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
@@ -17,9 +17,9 @@ public class FundReceiptListQuery extends PageQuery {
     @ApiModelProperty(value = "客户", example = "阿伟")
     private String customer;
     @ApiModelProperty(value = "单据时间(开始)",example = "2020-01-01")
-    private LocalDateTime beginTime;
+    private LocalDate beginTime;
     @ApiModelProperty(value = "单据时间(结束)",example = "2020-01-01")
-    private LocalDateTime endTime;
+    private LocalDate endTime;
     @ApiModelProperty(value = "单据编号",example = "123456789")
     private String number;
     @ApiModelProperty(value = "关联人员",example = "李四")
