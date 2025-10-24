@@ -49,6 +49,7 @@ class CustomerQuery : public PageQuery
 	API_DTO_FIELD_DEFAULT(String, memo, ZH_WORDS_GETTER("cus.field.memo"));
 };
 
-#include OATPP_CODEGEN_END(DTO)
 
-#endif // !_GOODSQUERY_H_
+
+#include OATPP_CODEGEN_END(DTO)
+#endif // !_CUSTOMER_QUERY

@@ -53,6 +53,12 @@ cus:
  tag: 客户管理
  query-all:
   summary: 获取客户列表（条件+分页）
+ ImportCusfile: 
+  summary: 批量导入客户
+ DownloadTemFile:
+  summary: 下载导入模板
+ DownloadCusFile:
+  summary: 导出客户
  query-one:
   summary: 获取指定客户详情
  add:
@@ -152,6 +158,8 @@ funds:
 
 sup:
  tag: 供应商管理
+ addSupplier: 添加供应商
+ updateSuppiler: 修改指定供应商
  query-all:
   summary: 获取供应商列表（条件+分页）
  query-one:
@@ -166,11 +174,15 @@ sup:
   summary: 导入供应商
  export:
   summary: 导出供应商
+ query_all:
+  summary: 查询供应商
+ detail:
+  list: 获取指定供应商详情
  field:
   id: ID
-  name: 客户名称
-  number: 客户编号
-  category: 客户类别
+  name: 供应商名称
+  number: 供应商编号
+  category: 供应商类别
   rate: 增值税税率
   bank: 开户银行
   account: 银行账号
@@ -180,4 +192,10 @@ sup:
   user: 所属用户
   data: 备注信息
   contacts: 联系资料
+
+fund:
+ delete:
+  summary: 删除账户
+
+
 

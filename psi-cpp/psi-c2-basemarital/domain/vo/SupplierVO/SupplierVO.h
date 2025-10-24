@@ -46,6 +46,26 @@ class SupplierDeleteOJsonVO : public JsonVO<SupplierDTO::Wrapper> {
 	DTO_INIT(SupplierDeleteOJsonVO, JsonVO<SupplierDTO::Wrapper>);
 };
 
+
+//显示供应商列表
+class SupplierListJsonVO : public JsonVO< SupplierListDTO::Wrapper>
+{
+	DTO_INIT(SupplierListJsonVO, JsonVO< SupplierListDTO::Wrapper>);
+};
+
+//分页显示供应商列表
+class SupplierListPageJsonVO : public JsonVO<SupplierListPageDTO::Wrapper>
+{
+	DTO_INIT(SupplierListPageJsonVO, JsonVO<SupplierListPageDTO::Wrapper>);
+};
+
+//供应商详情显示
+class SupplierDetailJsonVO : public JsonVO<SupplierDetailDTO::Wrapper>
+{
+	DTO_INIT(SupplierDetailJsonVO, JsonVO<SupplierDetailDTO::Wrapper>);
+};
+
 #include OATPP_CODEGEN_END(DTO)
 
-#endif // !_CUSTOMERVO_H_
+#endif
+

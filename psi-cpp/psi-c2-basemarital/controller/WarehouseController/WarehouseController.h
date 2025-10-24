@@ -2,6 +2,7 @@
 #define _WAREHOUSECONTROLLER_H_
 
 #include "ApiHelper.h"
+
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/WarehouseQuery/WarehouseQuery.h"
 #include "domain/dto/WarehouseDTO/WarehouseDTO.h"
