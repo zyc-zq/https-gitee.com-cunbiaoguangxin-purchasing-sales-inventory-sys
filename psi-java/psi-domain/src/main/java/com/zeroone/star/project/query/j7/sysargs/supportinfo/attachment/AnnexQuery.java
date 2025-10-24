@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 @ApiOperation("附件查询参数")
-public class AttachmentQuery {
+public class AnnexQuery {
     @ApiModelProperty(value = "文件名")
     private String name;
     @ApiModelProperty(value = "文件类型,对应字典表value")

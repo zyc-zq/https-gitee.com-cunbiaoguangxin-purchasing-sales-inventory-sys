@@ -3,6 +3,7 @@ package com.zeroone.star.supportinfo.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AnnexDTO;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AnnexQuery;
 import com.zeroone.star.supportinfo.entity.Annex;
 import com.zeroone.star.supportinfo.mapper.AnnexMapper;
 import com.zeroone.star.supportinfo.service.IAnnexService;
@@ -32,7 +33,7 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
     private FastdfsClientService dfs;
 
     @Override
-    public PageDTO<AnnexDTO> listByPage(AttachmentQuery query) {
+    public PageDTO<AnnexDTO> listByPage(AnnexQuery query) {
         QueryWrapper<Annex> wrapper = new QueryWrapper<>();
         wrapper.like(query.getFileType()!=null && !query.getFileType().isEmpty(),"file_type", query.getFileType());
         wrapper.like(query.getSaveType()!=null && !query.getSaveType().isEmpty(),"save_type", query.getSaveType());

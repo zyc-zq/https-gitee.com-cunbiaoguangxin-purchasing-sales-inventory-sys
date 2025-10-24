@@ -7,6 +7,7 @@ import com.zeroone.star.project.dto.PageDTO;
 
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AnnexDTO;
 
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AnnexQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AttachmentQuery;
 import com.zeroone.star.supportinfo.entity.Annex;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,7 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
  */
 public interface IAnnexService extends IService<Annex> {
 
-    PageDTO<AnnexDTO> listByPage(AttachmentQuery query);
+    PageDTO<AnnexDTO> listByPage(AnnexQuery query);
 
     void saveAttachment(MultipartFile file, FastDfsFileInfo info, String fileServerUrl);
 }
