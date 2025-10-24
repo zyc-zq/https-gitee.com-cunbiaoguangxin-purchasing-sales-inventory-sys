@@ -1,8 +1,11 @@
 #include "stdafx.h"
 #include "DingdanController.h"
+#include "../service/DingdanService.h"
 
 DingdanListPageJsonVO::Wrapper DingdanController::executeQueryAll(const DingdanQuery::Wrapper& query) {
-	return {};
+	DingdanService us;
+	auto result = us.queryAllDingdan(query);
+	return result;
 }
 
 DingdanDetailJsonVO::Wrapper DingdanController::executeQueryOne(const String& id)

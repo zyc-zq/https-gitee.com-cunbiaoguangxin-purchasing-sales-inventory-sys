@@ -24,9 +24,9 @@ class DingdanListDTO : public oatpp::DTO {
 	// 单据编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("dingdan.field.number"));
 	// 单据金额
-	API_DTO_FIELD_DEFAULT(String, total, ZH_WORDS_GETTER("dingdan.field.total"));
+	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("dingdan.field.total"));
 	// 实际金额
-	API_DTO_FIELD_DEFAULT(String, actual, ZH_WORDS_GETTER("dingdan.field.actual"));
+	API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("dingdan.field.actual"));
 	// 关联人员
 	API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("dingdan.field.people"));
 	// 到货时间
@@ -38,7 +38,7 @@ class DingdanListDTO : public oatpp::DTO {
 	// 备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("dingdan.field.data"));
 	// 扩展信息
-	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("dingdan.field.mores"));
+	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("dingdan.field.more"));
 	// 审核状态
 	API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("dingdan.field.examine"));
 	// 入库状态
@@ -46,6 +46,9 @@ class DingdanListDTO : public oatpp::DTO {
 	// 制单人
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("dingdan.field.user"));
 
+	// 单据附件URL地址
+	API_DTO_FIELD_DEFAULT(String, fileUrl, ZH_WORDS_GETTER("dingdan.field.fileUrl"));
+	
 };	
 
 
@@ -83,7 +86,7 @@ class DingdanDetailDTO : public oatpp::DTO {
 	// 折扣额
 	API_DTO_FIELD_DEFAULT(String, dsc, ZH_WORDS_GETTER("dingdan.detail.dsc"));
 	// 金额
-	API_DTO_FIELD_DEFAULT(String, total, ZH_WORDS_GETTER("dingdan.detail.total"));
+	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("dingdan.detail.total"));
 	// 税率
 	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("dingdan.detail.tax"));
 	// 税额

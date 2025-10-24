@@ -32,6 +32,7 @@ dingdan:
    examine: 审核状态
    state: 入库状态
    user: 制单人
+   fileUrl: 附件地址
   detail:
    id: 编号
    pid: 所属ID
