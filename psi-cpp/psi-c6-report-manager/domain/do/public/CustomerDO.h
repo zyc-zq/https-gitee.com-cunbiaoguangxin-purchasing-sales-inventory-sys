@@ -4,7 +4,7 @@
 #include "../DoInclude.h"
 
 /**
- * 客户信息数据对象
+ * 客户数据对象
  */
 class CustomerDO : public BaseDO
 {

@@ -4,7 +4,7 @@
 #include "../DoInclude.h"
 
 /**
- * 入库单数据对象
+ * 其他入库单数据对象
  */
 class EntryDO : public BaseDO
 {
