@@ -21,6 +21,9 @@ public class SalesRankingTableController implements SalesRankingTableApi {
     @ApiOperation(value = "销售排行报表")
     @Override
     public JsonVO<PageDTO<SalesRankingTableDTO>> listSalesRankingTableDTO(SalesRankingTableQury query) {
+        //查询数据
+
+
         return null;
     }
 
