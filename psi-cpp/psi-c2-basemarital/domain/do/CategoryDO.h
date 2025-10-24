@@ -1,23 +1,23 @@
-#pragma
+ï»¿#pragma
 
 #ifndef _CATEGORYDO_H_
 #define _CATEGORYDO_H_
 #include "DoInclude.h"
 
 /*
-* ÉÌÆ·Àà±ğ´æ´¢Êı¾İ¶ÔÏó
+* å•†å“ç±»åˆ«å­˜å‚¨æ•°æ®å¯¹è±¡
 */
 class CategoryDO : public BaseDO
 {
-	// ÉÌÆ·Àà±ğÎ¨Ò»±êÊ¶
+	// å•†å“ç±»åˆ«å”¯ä¸€æ ‡è¯†
 	MYSQL_SYNTHESIZE(string, id, Id); 
-	// ÉÌÆ·ËùÊôÀà±ğ
+	// å•†å“æ‰€å±ç±»åˆ«
 	MYSQL_SYNTHESIZE(string, pid, Pid);
-	// ÉÌÆ·Àà±ğÃû³Æ
+	// å•†å“ç±»åˆ«åç§°
 	MYSQL_SYNTHESIZE(string, name, Name);
-	// ÉÌÆ·Àà±ğÅÅĞò
+	// å•†å“ç±»åˆ«æ’åº
 	MYSQL_SYNTHESIZE(int, sort, Sort);
-	// ÉÌÆ·Àà±ğ±¸×¢ĞÅÏ¢
+	// å•†å“ç±»åˆ«å¤‡æ³¨ä¿¡æ¯
 	MYSQL_SYNTHESIZE(string, data, Data);
 public:
 	CategoryDO() : BaseDO("category")
@@ -30,7 +30,7 @@ public:
 	}
 };
 
-// ¶¨ÒåÒ»¸öÖÇÄÜÖ¸Õë±ğÃû·½±ãÊ¹ÓÃ
+// å®šä¹‰ä¸€ä¸ªæ™ºèƒ½æŒ‡é’ˆåˆ«åæ–¹ä¾¿ä½¿ç”¨
 typedef std::shared_ptr<CategoryDO> PtrCategoryDO;
 
 #endif
