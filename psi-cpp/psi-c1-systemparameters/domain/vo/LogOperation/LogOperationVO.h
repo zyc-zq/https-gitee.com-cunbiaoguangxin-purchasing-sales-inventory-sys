@@ -6,16 +6,13 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-class LogOperationJsonVO : public JsonVO<LogOperationDTO::Wrapper>
-{
-	DTO_INIT(LogOperationJsonVO, JsonVO<LogOperationDTO::Wrapper>);
-
+class LogOperationJsonVO : public JsonVO<LogOperationResponseDTO::Wrapper> {
+	DTO_INIT(LogOperationJsonVO, JsonVO<LogOperationResponseDTO::Wrapper>);
 };
 
 class LogOperationPageJsonVO : public JsonVO<LogOperationPageDTO::Wrapper>
 {
 	DTO_INIT(LogOperationPageJsonVO, JsonVO<LogOperationPageDTO::Wrapper>);
-
 };
 
 #include OATPP_CODEGEN_END(DTO)

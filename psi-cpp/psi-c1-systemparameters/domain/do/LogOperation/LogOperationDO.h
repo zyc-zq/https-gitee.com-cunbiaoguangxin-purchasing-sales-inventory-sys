@@ -18,7 +18,7 @@ public:
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD("user", "s", user);
-		MYSQL_ADD_FIELD("time", "s", time);
+		MYSQL_ADD_FIELD("time", "d", time);
 		MYSQL_ADD_FIELD("info", "s", info);
 	}
 };
