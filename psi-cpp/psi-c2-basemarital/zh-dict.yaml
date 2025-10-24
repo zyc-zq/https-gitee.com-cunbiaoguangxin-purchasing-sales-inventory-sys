@@ -215,5 +215,5 @@ Customer:
             id: 数据库内自增序号
         get:
             add : 新增客户接口
-            updata: 修改客户接口
+            get: 获取用户详情接口
             title: 客户管理

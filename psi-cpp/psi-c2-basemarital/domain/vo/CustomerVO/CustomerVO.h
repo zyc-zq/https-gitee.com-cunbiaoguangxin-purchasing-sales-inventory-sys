@@ -55,10 +55,12 @@ class CustomerAddResponseVO : public JsonVO<CustomerAddResponseDTO::Wrapper>
 
 };
 
-class CustomerUpdateResponseVO : public JsonVO<CustomerUpdateResponseDTO::Wrapper>
+class CustomerGetResponseVO : public JsonVO<CustomerGetResponseDTO::Wrapper>
 {
-	DTO_INIT(CustomerUpdateResponseVO, JsonVO<CustomerUpdateResponseDTO::Wrapper>);
+	DTO_INIT(CustomerGetResponseVO, JsonVO<CustomerGetResponseDTO::Wrapper>);
+
 };
+
 
 #include OATPP_CODEGEN_END(DTO)
 #endif //_CustomerDTO_H_ 
