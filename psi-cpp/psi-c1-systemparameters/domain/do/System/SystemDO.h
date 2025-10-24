@@ -1,4 +1,4 @@
-#pragma once
+
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -27,19 +27,19 @@
 
 class SystemDO : public BaseDO {
 private:
-    MYSQL_SYNTHESIZE(string, "id", Id);
-    MYSQL_SYNTHESIZE(string, "name", Name);
-    MYSQL_SYNTHESIZE(string, "info", Info);
-    MYSQL_SYNTHESIZE(strinng, "data", Data);
+    MYSQL_SYNTHESIZE(string, id, Id);      // 去掉引号
+    MYSQL_SYNTHESIZE(string, name, Name);
+    MYSQL_SYNTHESIZE(string, info, Info);
+    MYSQL_SYNTHESIZE(string, data, Data);
 public:
     SystemDO() : BaseDO("sys") {
-        MYSQL_ADD_FIELD_PK("id", "s", id);
+        MYSQL_ADD_FIELD_PK("id", "s", id);      // 用小写
         MYSQL_ADD_FIELD("info", "s", info);
         MYSQL_ADD_FIELD("name", "s", name);
         MYSQL_ADD_FIELD("data", "s", data);
     }
 };
 
-
+typedef std::shared_ptr<SystemDO> PtrSystemDO;
 
 #endif // !_SYSTEMDO_H_
