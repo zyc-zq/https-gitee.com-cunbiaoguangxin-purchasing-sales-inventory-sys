@@ -23,7 +23,9 @@ import com.zeroone.star.project.dto.j1.homepage.PurchaseReturnDailyTotalDTO;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/homepage")
@@ -79,17 +81,20 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-show-omy")
     @ApiOperation(value = "收款单")
     @Override
-    public JsonVO<List<ImyCountsDTO>> queryimyCounts() {
+    public JsonVO<Map<String,Object>> queryimyCounts() {
+        Map<String, Object> responseData = new HashMap<>();
         List<ImyCountsDTO> imycounts = iImyService.Imycounts();
         if(imycounts == null){
-            return JsonVO.fail(Collections.emptyList());
+            return JsonVO.fail(responseData);
         }
         for(ImyCountsDTO dto : imycounts){
             if (dto.getDays() == null || dto.getCount() == null) {
-                return JsonVO.fail(Collections.emptyList());
+                return JsonVO.fail(responseData);
             }
         }
-        return JsonVO.success(imycounts);
+        responseData.put("type", "收款单");
+        responseData.put("list", imycounts);
+        return JsonVO.success(responseData);
     }
 
     @Resource
@@ -103,19 +108,22 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-show-Imy")
     @Override
     @ApiOperation(value = "销售退货单")
-    public JsonVO<List<SreCountsDTO>> querySreCounts(){
+    public JsonVO<Map<String,Object>> querySreCounts(){
+        Map<String, Object> responseData = new HashMap<>();
+        responseData.put("type", "销售退货单");
         List<SreCountsDTO> srecounts = iSreService.Srecounts();
         // 响应数据校验
         if (srecounts == null) {
-            return JsonVO.success(Collections.emptyList());
+            return JsonVO.success(responseData);
         }
         // 验证响应数据的完整性，如果有null就fail
         for (SreCountsDTO dto : srecounts) {
             if (dto.getDays() == null || dto.getCount() == null) {
-                return JsonVO.fail(Collections.emptyList());
+                return JsonVO.fail(responseData);
             }
         }
-        return JsonVO.success(srecounts);
+        responseData.put("list", srecounts);
+        return JsonVO.success(responseData);
     }
 
     /**
