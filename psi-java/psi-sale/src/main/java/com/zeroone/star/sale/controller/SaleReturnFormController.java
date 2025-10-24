@@ -107,14 +107,16 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     }
     @PostMapping("/return/check")
     @ApiOperation(value = "核对退货单(支持批量)")
-    public JsonVO salereturncheck(@RequestBody @ApiParam(value = "退货单ID对象",required = true) SaleReturnIdsDTO saleReturnIdsDTO) {
+    public JsonVO<Integer> salereturncheck(@RequestBody @ApiParam(value = "退货单ID对象",required = true) SaleReturnIdsDTO saleReturnIdsDTO) {
         System.out.println(saleReturnIdsDTO.getIds());
+        System.out.println(saleReturnIdsDTO.getStatus());
         return null;
     }
     @PostMapping("/return/examine")
     @ApiOperation(value = "审核退货单(支持批量)")
-    public JsonVO examine(@RequestBody @ApiParam(value = "退货单ID对象",required = true)SaleReturnIdsDTO saleReturnIdsDTO) {
+    public JsonVO<Integer> examine(@RequestBody @ApiParam(value = "退货单ID对象",required = true)SaleReturnIdsDTO saleReturnIdsDTO) {
         System.out.println(saleReturnIdsDTO.getIds());
+        System.out.println(saleReturnIdsDTO.getStatus());
         return null;
     }
 }
