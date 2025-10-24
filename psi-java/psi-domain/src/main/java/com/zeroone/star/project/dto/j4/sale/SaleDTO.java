@@ -15,17 +15,17 @@ import java.util.List;
 @NoArgsConstructor
 @ApiModel("销售单数据对象")
 public class SaleDTO {
-    @ApiModelProperty(value = "主键ID", example = "1", required = true)
-    private Integer id;
+    @ApiModelProperty(value = "主键ID", example = "1")
+    private String id;
 
     @ApiModelProperty(value = "关联单据|SOR", example = "1001")
-    private Integer source;
+    private String source;
 
     @ApiModelProperty(value = "所属组织", example = "2001")
-    private Integer frame;
+    private String frame;
 
     @ApiModelProperty(value = "客户", example = "3001")
-    private Integer customer;
+    private String customer;
 
     @ApiModelProperty(value = "单据时间", example = "2025-10-18 16:30:00")
     private Date time;
@@ -46,10 +46,10 @@ public class SaleDTO {
     private BigDecimal cost;
 
     @ApiModelProperty(value = "结算账户", example = "4001")
-    private Integer account;
+    private String account;
 
     @ApiModelProperty(value = "关联人员", example = "5001")
-    private Integer people;
+    private String people;
 
     @ApiModelProperty(value = "物流信息", example = "物流信息")
     private String logistics;
@@ -64,22 +64,22 @@ public class SaleDTO {
     private String more;
 
     @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]", example = "0")
-    private Byte examine;
+    private Boolean examine;
 
     @ApiModelProperty(value = "核销状态[0:未核销|1:部分核销|2:已核销]", example = "0")
-    private Byte nucleus;
+    private Integer nucleus;
 
     @ApiModelProperty(value = "费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]", example = "0")
-    private Byte cse;
+    private Integer cse;
 
     @ApiModelProperty(value = "发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]", example = "0")
-    private Byte invoice;
+    private Integer invoice;
 
     @ApiModelProperty(value = "核对状态[0:未核对|1:已核对]", example = "0")
-    private Byte check;
+    private Boolean check;
 
     @ApiModelProperty(value = "制单人", example = "6001")
-    private Integer user;
+    private String user;
 
     @ApiModelProperty(value = "销售详情单")
     private List<SaleInfoDTO> items;

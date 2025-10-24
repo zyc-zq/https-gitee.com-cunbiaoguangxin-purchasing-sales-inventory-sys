@@ -14,17 +14,17 @@ import java.util.Date;
 @NoArgsConstructor
 @ApiModel("销售单详情数据对象")
 public class SaleInfoDTO {
-    @ApiModelProperty(value = "主键ID", example = "1", required = true)
-    private Integer id;
+    @ApiModelProperty(value = "主键ID", example = "1")
+    private String id;
 
     @ApiModelProperty(value = "所属销售单ID（外键）", example = "1001", required = true)
-    private Integer pid;
+    private String pid;
 
     @ApiModelProperty(value = "关联详情|SOR", example = "2001")
-    private Integer source;
+    private String source;
 
     @ApiModelProperty(value = "所属商品", example = "3001")
-    private Integer goods;
+    private String goods;
 
     @ApiModelProperty(value = "辅助属性", example = "红色|XL", allowableValues = "length <= 64")
     private String attr;
@@ -33,7 +33,7 @@ public class SaleInfoDTO {
     private String unit;
 
     @ApiModelProperty(value = "仓库", example = "4001")
-    private Integer warehouse;
+    private String warehouse;
 
     @ApiModelProperty(value = "批次号", example = "BATCH20251018", allowableValues = "length <= 32")
     private String batch;
