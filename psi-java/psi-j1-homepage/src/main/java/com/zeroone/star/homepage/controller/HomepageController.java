@@ -1,12 +1,17 @@
 package com.zeroone.star.homepage.controller;
 
 
+
 import com.zeroone.star.homepage.service.IOmyService;
 import com.zeroone.star.homepage.service.IRoomService;
 import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
 import com.zeroone.star.project.dto.j1.homepage.*;
 
+import com.zeroone.star.homepage.service.IImyService;
+
 import com.zeroone.star.homepage.service.ISreService;
+import com.zeroone.star.project.dto.ImyOfJson;
+import com.zeroone.star.project.dto.SreOfJson;
 import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
 import com.zeroone.star.project.dto.j1.homepage.SreCountsDTO;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
@@ -99,22 +104,62 @@ public class HomepageController implements HomepageApis {
     }
 
 
+    @Resource
+    IImyService iImyService;
+    /**
+     * 收款单
+     * @author MRME39
+     * @return 响应的数据
+     */
+
     @GetMapping("/query-show-omy")
     @ApiOperation(value = "收款单")
     @Override
-    public JsonVO<List<ImyCountsDTO>> queryimyCounts() {
-        return null;
+    public JsonVO<ImyOfJson> queryimyCounts() {
+        ImyOfJson responseData = new ImyOfJson();
+        responseData.setType("收款单");
+        List<ImyCountsDTO> imycounts = iImyService.Imycounts();
+        // 响应数据校验
+        if (imycounts == null) {
+            return JsonVO.success(responseData);
+        }
+        // 验证响应数据的完整性，如果有null就fail
+        for (ImyCountsDTO dto : imycounts) {
+            if (dto.getDate() == null || dto.getValue() == null) {
+                return JsonVO.fail(responseData);
+            }
+        }
+        responseData.setList(imycounts);
+        return JsonVO.success(responseData);
     }
 
     @Resource
     ISreService iSreService;
 
+    /**
+     * 销售退货单
+     * @author MRME39
+     * @return 响应的数据
+     */
     @GetMapping("/query-show-Imy")
     @Override
     @ApiOperation(value = "销售退货单")
-    public JsonVO<List<SreCountsDTO>> querySreCounts(){
+    public JsonVO<SreOfJson> querySreCounts(){
+        SreOfJson responseData = new SreOfJson();
+        responseData.setType("销售退货单");
         List<SreCountsDTO> srecounts = iSreService.Srecounts();
-        return JsonVO.success(srecounts);
+        // 响应数据校验
+        if (srecounts == null) {
+            return JsonVO.success(responseData);
+        }
+        // 验证响应数据的完整性，如果有null就fail
+        for (SreCountsDTO dto : srecounts) {
+            if (dto.getDate() == null || dto.getValue() == null) {
+                return JsonVO.fail(responseData);
+            }
+        }
+        responseData.setList(srecounts);
+        return JsonVO.success(responseData);
     }
 
     /**

@@ -33,7 +33,7 @@ public class SreServiceImpl extends ServiceImpl<SreMapper, Sre> implements ISreS
 
     /**
      * 从数据库中获取数据并且统计同一天的总和金额
-     * @return
+     * @return 同一天的总和金额
      */
     @Override
     public List<SreCountsDTO> Srecounts() {
@@ -42,8 +42,8 @@ public class SreServiceImpl extends ServiceImpl<SreMapper, Sre> implements ISreS
         Map<LocalDate, BigDecimal> map = new HashMap<>();
         // 按日期汇总金额
         for(SreCountsDTO x : sreCountsDTOS){
-            LocalDate date = x.getDays();
-            BigDecimal decimal =  x.getCount();
+            LocalDate date = x.getDate();
+            BigDecimal decimal =  x.getValue();
             map.put(date,map.getOrDefault(date,BigDecimal.ZERO).add(decimal));
         }
         // 将Map转换回List<SreCountsDTO>

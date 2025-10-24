@@ -11,8 +11,8 @@ import java.util.List;
  * 收款单 服务类
  * </p>
  *
- * @author heavydrink
- * @since 2025-10-22
+ * @author MRME39
+ * @since 2025-10-23
  */
 public interface IImyService extends IService<Imy> {
     List<ImyCountsDTO> Imycounts();
