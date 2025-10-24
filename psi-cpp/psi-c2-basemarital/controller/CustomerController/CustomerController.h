@@ -28,24 +28,12 @@ public:
 	ENDPOINT_INFO(addCustomer)
 	{
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("Customer.get.add"));
-
 		API_DEF_ADD_RSP_JSON_WRAPPER(CustomerAddResponseVO);
-
 		API_DEF_ADD_TAG(ZH_WORDS_GETTER("Customer.get.title"));
-
 		API_DEF_ADD_AUTH();
 
 		info->addResponse<oatpp::Object<CustomerAddResponseVO>>(Status::CODE_200, "application/json");
-
 		info->addResponse<oatpp::Object<CustomerAddResponseVO>>(Status::CODE_400, "application/json");
-
-
-
-		//info->addConsumes<oatpp::Object<CustomerDTO>>("application/json");
-
-
-
-
 	}
 	ENDPOINT("POST", "/api/customer/add", addCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
 
@@ -54,7 +42,6 @@ public:
 	ENDPOINT_INFO(getCustomerInfo)
 	{
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("Customer.get.get"));
-
 		API_DEF_ADD_RSP_JSON_WRAPPER(CustomerGetResponseVO);
 
 		API_DEF_ADD_TAG(ZH_WORDS_GETTER("Customer.get.title"));
