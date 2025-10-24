@@ -6,6 +6,10 @@ import com.zeroone.star.project.dto.j4.fund.FundReceiptListDTO;
 import com.zeroone.star.project.query.j4.fund.FundReceiptListQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
+import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptDeleteDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptUpdateDTO;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.fund.ImportResultVO;
 import io.swagger.annotations.ApiOperation;
@@ -17,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 
 import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
@@ -76,15 +81,6 @@ public interface FundReceiptFormApis {
     @ApiOperation(value = "导出资金收款单详细报表")
     @GetMapping("/export/detail")
     ResponseEntity<byte[]> exportDetailSaleCollection();
-
-    /**
-     * 导出资金收款单模板
-     * @return 文件字节数组响应
-     */
-    @ApiOperation(value = "导出资金收款单模板",
-            notes = "下载收款单Excel导入模板，包含标准格式和字段说明")
-    @GetMapping("/export/template")
-    ResponseEntity<byte[]> exportReceiptTemplate();
 
     /**
      * 新增收款单
