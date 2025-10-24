@@ -1,0 +1,59 @@
+﻿#ifndef _CUSTOMERDO_H
+#define _CUSTOMERDO_H
+
+#include"Doinclude.h"
+/**
+ * 客户数据对象
+ */
+class CustomerDO : public BaseDO
+{
+public:
+	//自增id
+	MYSQL_SYNTHESIZE(int, id, id);
+	// 客户编号
+	MYSQL_SYNTHESIZE(string, number, number);
+	// 客户名称
+	MYSQL_SYNTHESIZE(string, name, name);
+	// 所属组织
+	MYSQL_SYNTHESIZE(int, frame, frame);
+	// 所属用户群
+	MYSQL_SYNTHESIZE(int, user, user);
+	// 客户类别
+	MYSQL_SYNTHESIZE(string, category, category);
+	// 客户等级
+	MYSQL_SYNTHESIZE(string, grade, grade);
+	// 开户银行
+	MYSQL_SYNTHESIZE(string, bank, bank);
+	// 银行账号
+	MYSQL_SYNTHESIZE(string, account, account);
+	// 纳税号码
+	MYSQL_SYNTHESIZE(string, tax, tax);
+	// 备注信息
+	MYSQL_SYNTHESIZE(string, data_, data_);
+	// 联系资料
+	MYSQL_SYNTHESIZE(string, contacts, contacts);
+
+
+public:
+	CustomerDO() :BaseDO("Customer") {
+		MYSQL_ADD_FIELD_NULLABLE("id", "i", id, false);
+		MYSQL_ADD_FIELD_PK("number", "s", number);
+		MYSQL_ADD_FIELD_NULLABLE("name", "s", name, false);
+		MYSQL_ADD_FIELD_NULLABLE("frame", "i", frame, false);
+		MYSQL_ADD_FIELD_NULLABLE("user", "i", user, false);
+		MYSQL_ADD_FIELD_NULLABLE("category", "s", category, false);
+		MYSQL_ADD_FIELD_NULLABLE("grade", "s", grade, false);
+		MYSQL_ADD_FIELD("bank", "s", bank);
+		MYSQL_ADD_FIELD("account", "s", account);
+		MYSQL_ADD_FIELD("tax", "s", tax);
+		MYSQL_ADD_FIELD("data", "s", data_);
+		MYSQL_ADD_FIELD_NULLABLE("contacts", "s", contacts, false);
+
+	}
+};
+
+typedef std::shared_ptr<CustomerDO> CustomerDOPtr;
+
+
+
+#endif // !_CUSTOMERDO_H
