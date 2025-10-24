@@ -13,7 +13,7 @@ import java.util.List;
 @ApiModel("用户已设置的常用功能数据对象")
 public class UserOftenDTO {
     @ApiModelProperty(value = "用户ID", example = "1001")
-    private Integer userId;
+    private String userId;
 
     @ApiModelProperty(value = "用户标记的常用功能菜单列表", example = "[{\"id\":1,\"name\":\"系统参数\"}]")
     private List<MenuDTO> oftenMenus;

@@ -89,6 +89,9 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         queryWrapper.isNotNull("time").eq("time",query.getTime());
         queryWrapper.eq(!StringUtils.isEmpty(query.getNumber()),"number",query.getNumber());
         Allot allot= getBaseMapper().selectOne(queryWrapper);
+        if (allot==null){
+            return  null;
+        }
         String pid=allot.getId();
         AllotInfo allotInfo=allotInfoMapper.selectById(pid);
         return msAllotInfoMapper.allotInfoToAllotInfoDto(allotInfo);

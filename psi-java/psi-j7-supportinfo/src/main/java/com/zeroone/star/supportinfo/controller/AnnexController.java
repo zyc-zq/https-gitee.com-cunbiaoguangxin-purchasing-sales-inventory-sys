@@ -1,10 +1,10 @@
 package com.zeroone.star.supportinfo.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AttachmentDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AnnexDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.UpdateDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.attachment.AttachApis;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AttachmentQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AnnexQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.UpdateQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -27,7 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class AnnexController implements AttachApis {
     @GetMapping("/list")
     @ApiOperation("分页条件查询附件列表")
-    public JsonVO<PageDTO<AttachmentDTO>> listByPage(AttachmentQuery query) {
+    public JsonVO<PageDTO<AnnexDTO>> listByPage(AnnexQuery query) {
         return null;
     }
 

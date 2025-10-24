@@ -2,9 +2,9 @@ package com.zeroone.star.project.j7.sysargs.supportinfo.attachment;
 
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AttachmentDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AnnexDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.UpdateDTO;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AttachmentQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AnnexQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.UpdateQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,7 +28,7 @@ public interface AttachApis {
      * @param query
      * @return
      */
-    JsonVO<PageDTO<AttachmentDTO>> listByPage(AttachmentQuery query);
+    JsonVO<PageDTO<AnnexDTO>> listByPage(AnnexQuery query);
 
     /**
      *

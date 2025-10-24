@@ -17,6 +17,6 @@ import lombok.Data;
 public class AllotInfoDTO extends AddAllotDTO{
 //    is_allot_info
     @ApiModelProperty(value = "关联人员",example ="关联人员id")
-    private Integer people;
+    private String people;
 
 }
