@@ -1,7 +1,7 @@
 package com.zeroone.star.project.j1.homepage;
 
-import com.zeroone.star.project.ImyOfJson;
-import com.zeroone.star.project.SreOfJson;
+import com.zeroone.star.project.dto.ImyOfJson;
+import com.zeroone.star.project.dto.SreOfJson;
 import com.zeroone.star.project.dto.j1.homepage.*;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -9,7 +9,6 @@ import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * <p>
