@@ -1,10 +1,13 @@
 package com.zeroone.star.homepage.controller;
 
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.conditions.query.QueryChainWrapper;
+import com.zeroone.star.homepage.entity.AccountInfo;
 import com.zeroone.star.homepage.entity.Often;
 import com.zeroone.star.homepage.service.IOmyService;
 import com.zeroone.star.homepage.service.IRoomService;
+import com.zeroone.star.homepage.service.impl.AccountInfoServiceImpl;
 import com.zeroone.star.homepage.service.impl.MenuServiceImpl;
 import com.zeroone.star.homepage.service.impl.OftenServiceImpl;
 import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
@@ -75,7 +78,8 @@ public class HomepageController implements HomepageApis {
 
     }
 
-
+    @Resource
+    private AccountInfoServiceImpl accountInfoService;
     /**
      * 数据统计
      * @author heavydrink
@@ -85,13 +89,18 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "数据统计")
     @Override
     public JsonVO<DataStatisticsDTO> queryDataStatistics() {
+        // 获取日资金收入
+        QueryWrapper<AccountInfo> accountInfoQueryWrapper = new QueryWrapper<>()
+                .lambda()
+                .eq()
+
+                ;
+
         return null;
     }
 
     @Resource
     private OftenServiceImpl oftenService;
-    @Resource
-    private MenuServiceImpl menuService;
 
     /**
      * 常用功能
