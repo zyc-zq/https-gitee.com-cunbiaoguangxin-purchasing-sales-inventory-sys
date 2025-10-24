@@ -6,7 +6,3 @@ StringJsonVO::Wrapper ExamineController::execExamine(const ExamineDTO::Wrapper& 
 	return {};
 }
 
-StringJsonVO::Wrapper ExamineController::execUnexamine(const ExamineDTO::Wrapper& dto)
-{
-	return {};
-}
