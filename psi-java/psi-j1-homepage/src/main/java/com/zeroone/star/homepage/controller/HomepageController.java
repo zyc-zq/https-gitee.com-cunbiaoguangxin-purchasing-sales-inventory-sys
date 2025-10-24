@@ -83,6 +83,7 @@ public class HomepageController implements HomepageApis {
     @Override
     public JsonVO<Map<String,Object>> queryimyCounts() {
         Map<String, Object> responseData = new HashMap<>();
+        responseData.put("type", "收款单");
         List<ImyCountsDTO> imycounts = iImyService.Imycounts();
         if(imycounts == null){
             return JsonVO.fail(responseData);
@@ -92,7 +93,6 @@ public class HomepageController implements HomepageApis {
                 return JsonVO.fail(responseData);
             }
         }
-        responseData.put("type", "收款单");
         responseData.put("list", imycounts);
         return JsonVO.success(responseData);
     }
