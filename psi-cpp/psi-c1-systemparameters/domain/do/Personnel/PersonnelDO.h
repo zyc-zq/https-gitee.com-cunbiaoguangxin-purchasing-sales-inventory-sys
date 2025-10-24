@@ -37,7 +37,7 @@ class PersonnelFileDO :public BaseDO
 	// 人员所属组织
 	MYSQL_SYNTHESIZE(string, frame, Frame);
 	// 人员性别
-	MYSQL_SYNTHESIZE(int, sex, Sex);
+	MYSQL_SYNTHESIZE(int8_t, sex, Sex);
 	// 联系电话
 	MYSQL_SYNTHESIZE(string, tel, Tel);
 	// 联系地址
@@ -45,7 +45,7 @@ class PersonnelFileDO :public BaseDO
 	// 身份证号
 	MYSQL_SYNTHESIZE(string, card, Card);
 	// 备注信息
-	MYSQL_SYNTHESIZE(string, data, Date);
+	MYSQL_SYNTHESIZE(string, data, Data);
 	// 扩展信息
 	MYSQL_SYNTHESIZE(string, more, More);
 public:

@@ -58,7 +58,6 @@ public:
 };
 
 
-
 #include OATPP_CODEGEN_END(DTO)
 
 #endif // !_ORGANIZATIONVO_H_

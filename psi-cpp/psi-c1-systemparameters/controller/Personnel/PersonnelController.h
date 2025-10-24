@@ -78,8 +78,8 @@ public:
         API_DEF_ADD_RSP_JSON(Void);
     }
     // 定义导出数据接口处理
-    ENDPOINT(API_M_POST, "/personnel/export", exportPeople, BODY_DTO(List<String>, ids), API_HANDLER_AUTH_PARAME) {
-        return execExportPeople(ids);
+    ENDPOINT(API_M_POST, "/personnel/export", exportPeople, BODY_DTO(PersonnelExportReqDTO::Wrapper, req), API_HANDLER_AUTH_PARAME) {
+        return execExportPeople(req->ids);
     }
 
     // 定义导入数据接口描述

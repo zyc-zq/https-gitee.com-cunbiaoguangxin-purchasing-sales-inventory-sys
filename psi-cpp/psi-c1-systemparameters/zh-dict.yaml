@@ -7,7 +7,7 @@ role:
   summary: 获取角色名称列表（条件）
  get-function-permissions:
   summary: 获取功能权限列表
- tag: 角色接口实例
+ tag: 用户角色
  query-all:
   summary: 获取角色列表（条件+分页）
  add-role:
@@ -38,8 +38,8 @@ psi:
 # 日志系统
 log:
  tag:
-  t1: 日志接口
-  t2: 日志接口
+  t1: 操作日志
+  t2: 操作日志
  get:
   summary: 分页查询日志数据
  post:
@@ -69,11 +69,11 @@ sys:
  query: 
   getMsg: 获取配置信息
   putMsg: 保存配置信息
- tag: 系统设置接口
+ tag: 系统设置
 
 # 组织机构
 organization:
- tag: 组织机构
+ tag: 组织结构
  query-all:
   summary: 获取组织列表
  query-one:
@@ -92,7 +92,7 @@ organization:
   name: 组织名称
   sort: 组织排序
   data: 备注信息
-  children: 子组织
+  children: 组织结构
  #tag: 组织管理
  #query-all:
  # summary: 获取组织列表
@@ -123,7 +123,7 @@ per:
   summary: 获取人员列表（条件+分页）
  query-one:
   summary: 获取指定人员详情
- tag: 人员管理接口
+ tag: 人员管理
  add-per:
   summary: 新增人员
  mod-per: 
@@ -141,7 +141,7 @@ per:
 #人员管理
 personnel:
  tags:
-  t1: 人员管理接口
+  t1: 人员管理
  delete:
   summary: 删除指定人员（支持批量）
  import:
@@ -150,6 +150,7 @@ personnel:
   summary: 导出数据
  file:
   name: 上传的文件
+  ids: 删除人员的编号
  field:
   id: ID
   name: 人员名称
@@ -167,7 +168,7 @@ personnel:
 
 # 用户管理
 user:
- tag: 用户管理接口
+ tag: 用户管理
  query-all: 
   summary: 获取用户列表
  query-one:
@@ -299,7 +300,7 @@ file:
 
 # 单据编号
 receipt:
- tag: 单据编号接口
+ tag: 单据编号
  query-all:
   summary: 查询所有单据编号记录
  add-number:
@@ -411,7 +412,7 @@ receipt:
 #  cha: 修改客户接口
 #  del: 删除客户接口
 period:
- tag: 结账管理接口
+ tag: 结账管理
  get:
   summary: 获取结账列表
  delete:

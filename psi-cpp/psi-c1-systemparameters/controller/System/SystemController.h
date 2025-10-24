@@ -48,7 +48,9 @@ public:
 		API_DEF_ADD_TAG(API_TAG);
 	}
 	// 定义查询配置信息的接口
-    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/system/getMsg", queryAllSys, SystemQuery, executeQueryAll(query));
+	ENDPOINT(API_M_GET, "/getMsg", queryAllSys, API_HANDLER_AUTH_PARAME) {
+		API_HANDLER_RESP_VO(executeQueryAll());
+	}
 
 
 	// 定义保存配置信息的接口
@@ -57,7 +59,7 @@ public:
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/system/putMsg", modifyAllSys, BODY_DTO(List<SystemDetailDTO::Wrapper>, dto), executeModifyAll(dto));
     
 private: // 定义接口执行函数
-	SystemRespJsonVO::Wrapper executeQueryAll(const SystemQuery::Wrapper& query);
+	SystemRespJsonVO::Wrapper executeQueryAll();
 	Int32JsonVO::Wrapper executeModifyAll(const List<SystemDetailDTO::Wrapper>& dto);
 };
 

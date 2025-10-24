@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "./SystemController.h"
 
-SystemRespJsonVO::Wrapper SystemController::executeQueryAll(const SystemQuery::Wrapper& query) {
+SystemRespJsonVO::Wrapper SystemController::executeQueryAll() {
 
 	return {};
 }

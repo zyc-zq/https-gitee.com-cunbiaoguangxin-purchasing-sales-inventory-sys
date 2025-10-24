@@ -57,6 +57,12 @@ class OrganizationTreeDTO : public oatpp::DTO, public TreeNode
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
 	//子组织
 	API_DTO_FIELD(List<OrganizationTreeDTO::Wrapper>, children, ZH_WORDS_GETTER("organization.field.children"), false, {});
+
+public:
+	void addChild(shared_ptr<TreeNode> child) override
+	{
+		children->push_back(Wrapper(dynamic_pointer_cast<OrganizationTreeDTO>(child), Wrapper::Class::getType()));
+	}
 };
 
 //新增组织
@@ -70,7 +76,7 @@ class OrganizationAddDTO : public oatpp::DTO
 	//新添组织备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
 	//新添所属组织
-	API_DTO_FIELD(List<OrganizationTreeDTO::Wrapper>, pid, ZH_WORDS_GETTER("organization.field.pid"), false, {});
+	API_DTO_FIELD_DEFAULT(Int64, pid, ZH_WORDS_GETTER("organization.field.pid"));
 
 };
 
@@ -78,41 +84,20 @@ class OrganizationAddDTO : public oatpp::DTO
 /*
 * 组织详情数据传输模型
 */
-class OrganizationDetailDTO : public OrganizationAddDTO
+class OrganizationDetailDTO : public oatpp::DTO
 {
-	DTO_INIT(OrganizationDetailDTO, OrganizationAddDTO);
+	DTO_INIT(OrganizationDetailDTO, DTO);
 	//组织ID
 	API_DTO_FIELD_DEFAULT(Int64, id, ZH_WORDS_GETTER("organization.field.id"));
+	//组织名称
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
+	//组织排序
+	API_DTO_FIELD_DEFAULT(Int64, sort, ZH_WORDS_GETTER("organization.field.sort"));
+	//组织备注信息
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
+	//所属组织
+	API_DTO_FIELD(List<OrganizationTreeDTO::Wrapper>, children, ZH_WORDS_GETTER("organization.field.children"), false, {});
 };
-
-
-
-////新增组织
-//class OrganizationAddDTO : public oatpp::DTO
-//{
-//    DTO_INIT(OrganizationAddDTO, DTO);
-//    //新添组织id
-//    //API_DTO_FIELD_DEFAULT(Int8, id, ZH_WORDS_GETTER("organization.field.id"));
-//    //新添组织名称
-//    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
-//    //新添组织所属组织
-//    API_DTO_FIELD_DEFAULT(Int8, pid, ZH_WORDS_GETTER("organization.field.pid"));
-//    //新添组织排序
-//    API_DTO_FIELD_DEFAULT(Int8, sort, ZH_WORDS_GETTER("organization.field.sort"));
-//    //新添组织备注信息
-//    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
-//};
-
-///*
-//* 组织详情数据传输模型
-//*/
-//class OrganizationDetailDTO : public OrganizationAddDTO
-//{
-//    DTO_INIT(OrganizationDetailDTO, OrganizationAddDTO);
-//    //组织ID
-//    API_DTO_FIELD_DEFAULT(Int8, id, ZH_WORDS_GETTER("organization.field.id"));
-//};
-
 
 
 #include OATPP_CODEGEN_END(DTO)
