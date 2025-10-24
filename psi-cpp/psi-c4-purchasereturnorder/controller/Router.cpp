@@ -25,6 +25,8 @@
 #include "controller/ExportDetailReportController .h"
 #include "controller/ExportSimpleReportController .h"
 #include "ReturnOrderController.h"
+#include "ImportOrderController.h"
+#include "ReviewOrderController.h"
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -53,4 +55,14 @@ void Router::initRouter()
 
 	ROUTER_SIMPLE_BIND(ExportSimpleReportController);
 	ROUTER_SIMPLE_BIND(returnorderController);
+
+	// 导入数据接口
+	ROUTER_SIMPLE_BIND(ImportOrderController);
+
+	//审核接口
+	ROUTER_SIMPLE_BIND(ReviewOrderController);
+
+	
 }
+
+

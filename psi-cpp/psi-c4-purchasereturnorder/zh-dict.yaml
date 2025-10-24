@@ -244,3 +244,24 @@ xin:
       operator: "操作人"
       force: "强制删除"
       time: "删除时间"
+reviewRetrunOrder:
+ tags: 
+  t1: 审核/反审核采购退货单
+ review:
+  summary: 审核/反审核（支持批量）
+ field:
+  OrderId: 单据编号，多个单据之间用逗号隔开，必填
+  ReviewerId: 审核人ID，必填
+  Remark: 审核备注，选填
+import_order:
+ tags: 
+  t1: 导入数据
+ import_one:
+  summary: 导入单个数据
+file:
+ field:
+  filename: 文件名
+  ft: 文件类型编码
+  st: 文件存储类型编码
+  remark: 备注
+  file: 文件数据（内容）
