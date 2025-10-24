@@ -5,12 +5,6 @@
     <select id="getDailyIncome" resultType="BigDecimal">
         SELECT SUM(money)
         FROM account_info
-        WHERE direction = 1 AND DATE(time) = CURDATE()
-    </select>
-
-    <select id="getYesterdayIncome" resultType="BigDecimal">
-        SELECT SUM(money)
-        FROM account_info
-        WHERE direction = 1 AND DATE(time) = CURDATE()
+        WHERE direction = 1 AND DATE(time) = #{todayDate}
     </select>
 </mapper>

@@ -10,6 +10,7 @@ import com.zeroone.star.homepage.service.IRoomService;
 import com.zeroone.star.homepage.service.impl.AccountInfoServiceImpl;
 import com.zeroone.star.homepage.service.impl.MenuServiceImpl;
 import com.zeroone.star.homepage.service.impl.OftenServiceImpl;
+import com.zeroone.star.homepage.service.impl.SellInfoServiceImpl;
 import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
 import com.zeroone.star.project.dto.j1.homepage.*;
 
@@ -79,8 +80,10 @@ public class HomepageController implements HomepageApis {
 
     }
 
+
+
     @Resource
-    private AccountInfoServiceImpl accountInfoService;
+    private SellInfoServiceImpl sellInfoService;
     /**
      * 数据统计
      * @author heavydrink
@@ -90,10 +93,12 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "数据统计")
     @Override
     public JsonVO<DataStatisticsDTO> queryDataStatistics() {
-        // 获取日资金收入
-        BigDecimal dailyIncomeAmount = accountInfoService.getDailyIncome();
-        BigDecimal yesterdayIncomeAmount = accountInfoService.getYesterdayIncome();
-        return null;
+        try{
+            DataStatisticsDTO dataStatisticsDTO = sellInfoService.getDataStatisticsDTO();
+            return JsonVO.success(dataStatisticsDTO);
+        }catch (Exception e){
+            return JsonVO.create(null, ResultStatus.FAIL.getCode(), e.getMessage());
+        }
     }
 
     @Resource

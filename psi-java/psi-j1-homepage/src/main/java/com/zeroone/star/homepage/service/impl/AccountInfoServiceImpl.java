@@ -21,16 +21,7 @@ import java.math.BigDecimal;
 @Service
 public class AccountInfoServiceImpl extends ServiceImpl<AccountInfoMapper, AccountInfo> implements IAccountInfoService {
 
-    @Resource
-    private AccountInfoMapper accountInfoMapper;
-    @Override
-    public BigDecimal getDailyIncome() {
-        return accountInfoMapper.getDailyIncome();
-    }
 
-    @Override
-    public BigDecimal getYesterdayIncome() {
-        return accountInfoMapper.getYestodayIncome();
-    }
+
 
 }

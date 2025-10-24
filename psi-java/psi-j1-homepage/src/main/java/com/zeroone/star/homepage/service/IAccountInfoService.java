@@ -16,15 +16,4 @@ import java.math.BigDecimal;
  * @since 2025-10-22
  */
 public interface IAccountInfoService extends IService<AccountInfo> {
-    /**
-     * 获取日资金收入
-     * @return
-     */
-    BigDecimal getDailyIncome();
-
-    /**
-     * 获取昨日资金收入
-     * @return
-     */
-    BigDecimal getYesterdayIncome();
 }
