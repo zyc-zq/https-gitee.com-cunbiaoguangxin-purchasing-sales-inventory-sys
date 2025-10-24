@@ -14,8 +14,12 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @ApiModel("销售单列表数据对象")
 public class SaleListDTO {
+
     @ApiModelProperty(value = "销售单id", example = "1")
     private String id;
+
+    @ApiModelProperty(value = "关联单据", example = "SOR001")
+    private String source;
 
     @ApiModelProperty(value = "所属组织", example = "01星球")
     private String frame;
@@ -38,11 +42,26 @@ public class SaleListDTO {
     @ApiModelProperty(value = "实收金额", example = "3500.00")
     private BigDecimal money;
 
+    @ApiModelProperty(value = "单据费用", example = "100.00")
+    private BigDecimal cost;
+
+    @ApiModelProperty(value = "结算账户", example = "现金账户")
+    private String account;
+
     @ApiModelProperty(value = "关联人员", example = "李四")
     private String people;
 
     @ApiModelProperty(value = "物流信息", example = "顺丰快递")
     private String logistics;
+
+    @ApiModelProperty(value = "单据附件", example = "attachment.pdf")
+    private String file;
+
+    @ApiModelProperty(value = "备注信息", example = "重要客户")
+    private String data;
+
+    @ApiModelProperty(value = "扩展信息", example = "扩展信息")
+    private String more;
 
     @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]", example = "1")
     private Integer examine;
@@ -55,6 +74,9 @@ public class SaleListDTO {
 
     @ApiModelProperty(value = "发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]", example = "1")
     private Integer invoice;
+
+    @ApiModelProperty(value = "核对状态[0:未核对|1:已核对]", example = "1")
+    private Integer check;
 
     @ApiModelProperty(value = "制单人", example = "王五")
     private String user;
