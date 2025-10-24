@@ -92,7 +92,7 @@ organization:
   name: 组织名称
   sort: 组织排序
   data: 备注信息
-  children: 子组织
+  children: 组织结构
  #tag: 组织管理
  #query-all:
  # summary: 获取组织列表
