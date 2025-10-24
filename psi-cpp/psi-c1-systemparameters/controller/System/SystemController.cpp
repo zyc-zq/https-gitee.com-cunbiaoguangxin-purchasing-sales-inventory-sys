@@ -19,11 +19,26 @@
 #include "stdafx.h"
 #include "./SystemController.h"
 
-SystemRespJsonVO::Wrapper SystemController::executeQueryAll() {
-
-	return {};
+SystemJsonVO::Wrapper SystemController::executeQueryAll() {
+	SystemService systemService;
+	auto responseVO = SystemJsonVO::createShared();
+	auto result = systemService.listAll();
+	responseVO->success(result);
+	return responseVO;
 }
-Int32JsonVO::Wrapper SystemController::executeModifyAll(const List<SystemDetailDTO::Wrapper>& dto) {
-
-	return {};
+BooleanJsonVO::Wrapper SystemController::executeModifyAll(const Vector<SystemDTO::Wrapper>& dto) {
+	SystemService systemService;
+	auto responseVO = BooleanJsonVO::createShared();
+	// 检查参数是否为空
+	if (dto->empty()) {
+		responseVO->init(nullptr, RS_PARAMS_INVALID);
+		return responseVO;
+	}
+	if (systemService.updateById(dto)) {
+		responseVO->success(oatpp::Boolean(true));
+	}
+	else {
+		responseVO->fail(oatpp::Boolean(false));
+	}
+	return responseVO;
 }

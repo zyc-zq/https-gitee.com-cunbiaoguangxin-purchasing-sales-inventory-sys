@@ -29,8 +29,8 @@
 
 
 // 查询时的模型
-class SystemRespJsonVO : public JsonVO<oatpp::Vector<oatpp::Object<SystemDetailDTO>>> {
-    DTO_INIT(SystemRespJsonVO, JsonVO<oatpp::Vector<oatpp::Object<SystemDetailDTO>>>);
+class SystemJsonVO : public JsonVO<oatpp::Vector<oatpp::Object<SystemDTO>>> {
+    DTO_INIT(SystemJsonVO, JsonVO<oatpp::Vector<oatpp::Object<SystemDTO>>>);
     
 };
 

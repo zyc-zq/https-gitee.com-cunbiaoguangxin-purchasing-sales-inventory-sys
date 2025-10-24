@@ -23,19 +23,18 @@
 #include "Mapper.h"
 #include "domain/do/System/SystemDO.h"
 
-class SystemMapper : public Mapper<SystemDO>
-{
+
+class SystemMapper : public Mapper<PtrSystemDO> {
 public:
-    void mapResult(SystemDO& target, uint64_t rowIndex) override
-    {
-        target.setId(sqlSession->getId(rowIndex, 0));
-        target.setName(sqlSession->getString(rowIndex, 1));
-        target.setSex(sqlSession->getString(rowIndex, 2));
-        target.setAge(sqlSession->getInt(rowIndex, 3));
+    PtrSystemDO mapper(ResultSet* resultSet)  const override  {
+        PtrSystemDO sysDO = std::make_shared<SystemDO>();
+        sysDO->setId(resultSet->getString("id"));
+        sysDO->setInfo(resultSet->getString("info"));
+        sysDO->setName(resultSet->getString("name"));
+        sysDO->setRemark(resultSet->getString("data"));
+        return sysDO;
     }
 };
-
-
 
 
 #endif // !_SYSTEMMAPPER_H_

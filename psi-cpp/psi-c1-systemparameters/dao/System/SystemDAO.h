@@ -23,6 +23,7 @@
 #include "BaseDAO.h"
 #include "domain/dto/System/SystemDTO.h"
 #include "domain/DO/System/SystemDO.h"
+#include "domain/query/System/SystemQuery.h"
 
 class SystemDAO : public BaseDAO {
 private:
@@ -31,7 +32,9 @@ public:
     // 统计数据条数
     uint64_t count();
     // 获取数据库的所有字段
-    std::list<SystemDO> selectAllSys();
+    list<PtrSystemDO> selectAllSys();
+    // 通过id来修改字段
+    oatpp::Boolean updateById(const list<PtrSystemDO>& data);
 };
 
 #endif // !_SYSTEMDAO_H_
