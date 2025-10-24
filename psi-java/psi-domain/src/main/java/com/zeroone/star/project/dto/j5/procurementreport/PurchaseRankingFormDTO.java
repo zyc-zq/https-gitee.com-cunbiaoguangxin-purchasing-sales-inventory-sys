@@ -8,12 +8,12 @@ import java.math.BigDecimal;
 
 
 /**
- * 采购订单跟踪表对象
+ * 采购排行表对象
  * @author impovo123
  * @date 2025/10/20
  */
 @Data
-@ApiModel("采购订单排行表数据对象")
+@ApiModel("采购排行表数据对象")
 public class PurchaseRankingFormDTO {
     @ApiModelProperty(value = "商品名称", example = "联想笔记本电脑")
     private String goodsName;

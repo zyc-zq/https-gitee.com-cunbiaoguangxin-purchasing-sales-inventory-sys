@@ -1,6 +1,7 @@
-package com.zeroone.star.reportmanagement.entity.fundreport;
+package com.zeroone.star.reportmanagement.entity;
 
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
@@ -30,43 +31,43 @@ public class AccountDO {
     /**
      * 账户名称
      */
-    @TableId(value = "name")
+    @TableField(value = "name")
     private String name;
 
     /**
      * 账户编号
      */
-    @TableId(value = "number")
+    @TableField(value = "number")
     private String number;
 
     /**
      * 所属组织
      */
-    @TableId(value = "frame")
+    @TableField(value = "frame")
     private String frame;
 
     /**
      * 余额日期
      */
-    @TableId(value = "time")
+    @TableField(value = "time")
     private LocalDateTime time;
 
     /**
      * 期初日期
      */
-    @TableId(value = "initial")
+    @TableField(value = "initial")
     private BigDecimal initial;
 
     /**
      * 账户余额
      */
-    @TableId(value = "balance")
+    @TableField(value = "balance")
     private BigDecimal balance;
 
     /**
      * 备注信息
      */
-    @TableId(value = "data")
+    @TableField(value = "data")
     private String data;
 
 }

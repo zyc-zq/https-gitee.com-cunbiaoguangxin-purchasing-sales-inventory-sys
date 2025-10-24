@@ -1,6 +1,7 @@
-package com.zeroone.star.reportmanagement.entity.fundreport;
+package com.zeroone.star.reportmanagement.entity;
 
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
@@ -29,30 +30,30 @@ public class OmyInfoDO {
     /**
      * 所属id
      */
-    @TableId(value = "varchar(32)")
+    @TableField(value = "pid")
     private String pid;
 
     /**
      * 结算账户
      */
-    @TableId(value = "varchar(32)")
+    @TableField(value = "account")
     private String account;
 
     /**
      * 结算金额
      */
-    @TableId(value = "decimal(12,4)")
+    @TableField(value = "money")
     private BigDecimal money;
 
     /**
      * 结算号
      */
-    @TableId(value = "varchar(256)")
+    @TableField(value = "settle")
     private String settle;
 
     /**
      * 备注信息
      */
-    @TableId(value = "varchar(256)")
+    @TableField(value = "data")
     private String data;
 }
