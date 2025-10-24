@@ -57,17 +57,17 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Custom
 
 // 修改客户接口
 
-std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> CustomerController::updateCustomer(const CustomerDTO::Wrapper& dto, const std::shared_ptr<CustomerAuthorizeObject>& authObject)
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> CustomerController::getCustomerInfo(const CustomerGetDTO::Wrapper& dto, const std::shared_ptr<CustomerAuthorizeObject>& authObject)
 {
-    CustomerService customerService;
+    //CustomerService customerService;
 
-    auto vo = CustomerUpdateResponseVO::createShared();
+    auto vo = CustomerGetResponseVO::createShared();
 
-    if (!dto->user || !dto->name || !dto->frame || !dto->grade || !dto->number || !dto->category) {
-        vo->init(nullptr, RS_PARAMS_INVALID);
-        return createDtoResponse(Status::CODE_400, vo);
-    }
+    //if (!dto->user || !dto->name || !dto->frame || !dto->grade || !dto->number || !dto->category) {
+    //    vo->init(nullptr, RS_PARAMS_INVALID);
+    //    return createDtoResponse(Status::CODE_400, vo);
+    //}
 
-    //vo = customerService.updateCustomer(dto);
+    ////vo = customerService.updateCustomer(dto);
     return createDtoResponse(Status::CODE_200, vo);
 }

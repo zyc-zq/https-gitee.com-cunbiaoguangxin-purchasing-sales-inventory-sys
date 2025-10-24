@@ -51,21 +51,21 @@ public:
 
 
 	// 修改客户接口
-	ENDPOINT_INFO(updateCustomer)
+	ENDPOINT_INFO(getCustomerInfo)
 	{
-		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("Customer.get.updata"));
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("Customer.get.get"));
 
-		API_DEF_ADD_RSP_JSON_WRAPPER(CustomerUpdateResponseVO);
+		API_DEF_ADD_RSP_JSON_WRAPPER(CustomerGetResponseVO);
 
 		API_DEF_ADD_TAG(ZH_WORDS_GETTER("Customer.get.title"));
 
-		info->addResponse<oatpp::Object<CustomerUpdateResponseVO>>(Status::CODE_200, "application/json");
+		info->addResponse<oatpp::Object<CustomerGetResponseVO>>(Status::CODE_200, "application/json");
 
 		//info->addConsumes<oatpp::Object<CustomerDTO>>("application/json");
 
 		API_DEF_ADD_AUTH();
 	}
-	ENDPOINT("POST", "/api/customer/update", updateCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
+	ENDPOINT("GET", "/api/customer/get", getCustomerInfo, BODY_DTO(CustomerGetDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
 
 
 	//�����޸Ŀͻ��ӿ�����
