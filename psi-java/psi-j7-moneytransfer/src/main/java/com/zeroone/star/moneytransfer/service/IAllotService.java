@@ -4,15 +4,10 @@ import com.zeroone.star.moneytransfer.entity.Allot;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotDetailDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
+import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
-import com.zeroone.star.project.vo.JsonVO;
-import io.swagger.annotations.ApiOperation;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 /**
  * <p>
@@ -42,9 +37,9 @@ public interface IAllotService extends IService<Allot> {
 
     /**
      * 获取转账单详情
-     * @param id 转账单id
+     * @param query 查询条件
      * @return
      */
-    AllotDetailDTO getAllotdetail(String id) ;
+    AllotInfoDTO getAllotdetail(AllotDetailQuery query);
 
 }

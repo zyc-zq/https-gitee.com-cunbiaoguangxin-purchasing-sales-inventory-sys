@@ -1,5 +1,6 @@
 package com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment;
 
+import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,6 +21,7 @@ import java.time.LocalDateTime;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@ApiModel("更新附件响应对象")
 public class UpdateDTO implements Serializable {
 
 

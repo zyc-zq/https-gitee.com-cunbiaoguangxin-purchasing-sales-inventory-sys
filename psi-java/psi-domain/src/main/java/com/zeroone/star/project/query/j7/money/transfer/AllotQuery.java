@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 /**
  * 类名：AllotQuery
  * 包名：com.zeroone.star.project.query.j7.money.transfer
@@ -22,7 +24,7 @@ public class AllotQuery extends PageQuery {
     @ApiModelProperty(value = "资金账户",example = "10")
     private Integer account;
     @ApiModelProperty(value = "单据日期",example = "2025-10-14")
-    private String time;
+    private LocalDateTime time;
     @ApiModelProperty(value = "余额日期",example = "2025-10-26")
     private  String leaveTime;
     @ApiModelProperty(value = "制单人",example ="1")
