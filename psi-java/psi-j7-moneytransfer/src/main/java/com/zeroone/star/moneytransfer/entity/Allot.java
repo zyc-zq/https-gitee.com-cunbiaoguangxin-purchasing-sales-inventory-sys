@@ -79,7 +79,7 @@ public class Allot implements Serializable {
      * 审核状态[0:未审核|1:已审核]
      */
     @TableField("examine")
-    private Boolean examine;
+    private Integer examine;
 
     /**
      * 制单人

@@ -5,7 +5,7 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportA
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.UpdateAttriDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.supportattri.SupAttriApis;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.SupportAttriQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.AttrQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -49,7 +49,7 @@ public class AttrController implements SupAttriApis {
     @GetMapping("/record")
     @ApiOperation("获取辅助属性列表")
     @Override
-    public JsonVO<PageDTO<SupportAttriDTO>> querySupportAttri(SupportAttriQuery query) {
+    public JsonVO<PageDTO<SupportAttriDTO>> querySupportAttri(AttrQuery query) {
         return null;
     }
     @GetMapping("/get")

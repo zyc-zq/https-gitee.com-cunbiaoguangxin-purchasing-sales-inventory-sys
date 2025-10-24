@@ -13,7 +13,7 @@ import javax.validation.constraints.NotBlank;
 @ToString
 @Data
 @ApiModel("收支类别修改参数")
-public class InandexUpdateQuery {
+public class IetUpdateQuery {
     /**
      * 类别名称
      */

@@ -1,60 +1,40 @@
 package com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 
-import java.io.Serializable;
+import javax.validation.constraints.NotNull;
+import java.time.LocalDateTime;
 
-/**
- * <p>
- * 附件
- * </p>
- *
- * @author kai
- * @since 2025-10-23
- */
-@Getter
-@Setter
 @Data
-public class AnnexDTO implements Serializable {
-
-    private static final long serialVersionUID = 1L;
-
-    /**
-     * 唯一标识
-     */
+@ApiModel("附件信息")
+public class AnnexDTO {
+    @NotNull(message = "id不能为空")
+    @ApiModelProperty(value = "附件ID", example = "1001")
     private String id;
 
-    /**
-     * 文件名称
-     */
-    private String name;
+    @ApiModelProperty(value = "文件名", example = "20251021.docx")
+    private String fileName;
 
-    /**
-     * 文件类型，值对应字典表value
-     */
+    @ApiModelProperty(value = "文件类型", example = "docx")
     private String fileType;
 
-    /**
-     * 文件存储方式，值对应字典表value
-     */
-    private String saveType;
+    @ApiModelProperty(value = "文件大小", example = "102400")
+    private Long fileSize;
 
-    /**
-     * 文件存储路径，不要将服务器域名和端口存储到数据库
-     */
-    private String savePath;
+    @ApiModelProperty(value = "文件存储地址", example = "/upload/files/202510/1001.docx")
+    private String fileUrl;
 
-    /**
-     * 备注
-     */
+    @ApiModelProperty(value = "文件存储组名", example = "202510_files")
+    private String groupName;
+
+    @ApiModelProperty(value = "上传用户名", example = "xx")
+    private String uploadUser;
+
+    @ApiModelProperty(value = "上传时间", example = "2025-10-21")
+    private LocalDateTime uploadTime;
+
+    @ApiModelProperty(value = "备注", example = "信息")
     private String remark;
-
-    /**
-     * 数据状态 0 未使用 1使用中
-     */
-    private Integer status;
-
-
 }

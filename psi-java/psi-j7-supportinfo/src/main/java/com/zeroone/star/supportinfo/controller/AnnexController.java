@@ -9,7 +9,7 @@ import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
 import com.zeroone.star.project.dto.PageDTO;
 
 import com.zeroone.star.project.j7.sysargs.supportinfo.attachment.AttachApis;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AttachmentQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AnnexQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
@@ -25,6 +25,8 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.Resource;
 
 /**
+ * 类名：AnnexController
+
  * <p>
  * 附件 前端控制器
  * </p>

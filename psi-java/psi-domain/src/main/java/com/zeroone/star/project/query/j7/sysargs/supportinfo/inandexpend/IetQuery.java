@@ -7,7 +7,7 @@ import lombok.Data;
 
 @Data
 @ApiModel("收支类别分页查询类别")
-public class InandexQuery extends PageQuery {
+public class IetQuery extends PageQuery {
     @ApiModelProperty(value = "类别名称", example = "销售收入")
     private String name;
     @ApiModelProperty(value = "收支类型", example = "收支类型")

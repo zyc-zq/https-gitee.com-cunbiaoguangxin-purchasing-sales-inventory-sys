@@ -2,9 +2,7 @@ package com.zeroone.star.project.dto.j7.money.transfer;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import io.swagger.models.auth.In;
 import lombok.Data;
-import net.sf.jsqlparser.statement.create.table.Index;
 
 /**
  * 类名：AllotDetailDTO
@@ -16,9 +14,9 @@ import net.sf.jsqlparser.statement.create.table.Index;
  */
 @Data
 @ApiModel("转账单详情数据对象")
-public class AllotDetailDTO extends AddAllotDTO{
+public class AllotInfoDTO extends AddAllotDTO{
 //    is_allot_info
     @ApiModelProperty(value = "关联人员",example ="关联人员id")
-    private Integer people;
+    private String people;
 
 }

@@ -1,23 +1,25 @@
 package com.zeroone.star.moneytransfer.controller;
 
+import com.zeroone.star.moneytransfer.service.IAllotService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotDetailDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
 import com.zeroone.star.project.j7.money.transfer.AllotApis;
+import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -32,6 +34,8 @@ import java.util.List;
 @RequestMapping("/allot")
 @Api(tags = "转账单")
 public class AllotController implements AllotApis {
+    @Autowired
+    IAllotService allotService;
 
     @PostMapping("/import")
     @ApiOperation(value = "导入转账报表")
@@ -58,21 +62,22 @@ public class AllotController implements AllotApis {
     @ApiOperation("转账单列表")
     @Override
     public JsonVO<PageDTO<AllotListDTO>> allotList(AllotQuery query) {
-        return null;
+        return JsonVO.success(allotService.listAllot(query));
     }
 
     @PostMapping
     @ApiOperation("新增转账单")
     @Override
-    public JsonVO<String> add(@Validated @RequestBody AddAllotDTO allotDTO) {
-        return null;
+    public JsonVO<String> addAllot(@Validated @RequestBody AddAllotDTO allotDTO) {
+        return JsonVO.success(allotService.saveAllot(allotDTO));
     }
 
     @GetMapping("/detail")
     @ApiOperation(("获取转账单详情"))
     @Override
-    public JsonVO<AllotDetailDTO> detail(String id) {
-        return null;
+    public JsonVO<AllotInfoDTO> queryDetail(AllotDetailQuery query) {
+
+        return JsonVO.success(allotService.getAllotdetail(query));
     }
 
     @DeleteMapping("/deletelist")

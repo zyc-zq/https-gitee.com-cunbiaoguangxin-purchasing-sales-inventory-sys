@@ -4,6 +4,9 @@ import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDateTime;
 
 /**
  * 类名：AllotQuery
@@ -22,9 +25,11 @@ public class AllotQuery extends PageQuery {
     @ApiModelProperty(value = "资金账户",example = "10")
     private Integer account;
     @ApiModelProperty(value = "单据日期",example = "2025-10-14")
-    private String time;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDateTime time;
     @ApiModelProperty(value = "余额日期",example = "2025-10-26")
-    private  String leaveTime;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private  LocalDateTime leaveTime;
     @ApiModelProperty(value = "制单人",example ="1")
     private  Integer user;
     @ApiModelProperty(value = "审核状态",example = "1")
