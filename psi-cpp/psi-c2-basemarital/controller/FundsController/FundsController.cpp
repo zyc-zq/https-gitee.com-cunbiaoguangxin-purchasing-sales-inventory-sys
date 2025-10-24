@@ -18,3 +18,8 @@ FundsPageJsonVO::Wrapper FundsController::execQueryFunds(const FundsQuery::Wrapp
 {
 	return FundsPageJsonVO::Wrapper();
 }
+
+ListJsonVO<String>::Wrapper FundsController::execRemoveFund(const List<String>& ids)
+{
+	return {};
+}
