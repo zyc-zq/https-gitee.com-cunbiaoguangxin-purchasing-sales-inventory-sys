@@ -1,5 +1,6 @@
 package com.zeroone.star.project.dto.j4.sale;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -39,6 +40,7 @@ public class SaleInfoDTO {
     private String batch;
 
     @ApiModelProperty(value = "生产日期", example = "2025-10-18")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date mfd;
 
     @ApiModelProperty(value = "单价", example = "99.9999")
