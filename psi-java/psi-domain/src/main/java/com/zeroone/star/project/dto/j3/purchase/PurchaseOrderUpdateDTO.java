@@ -6,8 +6,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,44 +42,51 @@ public class PurchaseOrderUpdateDTO {
     /**
      * 供应商
      */
+    @NotBlank(message = "供应商不能为空")
     @ApiModelProperty(value = "供应商", example = "1", required = true)
     private String supplier;
 
     /**
      * 单据时间
      */
-    @ApiModelProperty(value = "单据时间", example = "2025-10-18", required = true)
-    private LocalDateTime date;
+    @NotNull(message = "单据时间不能为空")
+    @ApiModelProperty(value = "单据时间", example = "2025-10-18T10:00:00", required = true)
+    private LocalDateTime time;
 
     /**
      * 单据编号
      */
+    @NotBlank(message = "单据编号不能为空")
     @ApiModelProperty(value = "单据编号", example = "1", required = true)
     private String number;
 
     /**
      * 单据金额
      */
+    @NotNull(message = "单据金额不能为空")
     @ApiModelProperty(value = "单据金额", example = "10.0", required = true)
     private BigDecimal total;
 
     /**
      * 实际金额
      */
+    @NotNull(message = "实际金额不能为空")
     @ApiModelProperty(value = "实际金额", example = "10.0", required = true)
     private BigDecimal actual;
 
     /**
      * 关联人员
      */
+    @NotBlank(message = "关联人员不能为空")
     @ApiModelProperty(value = "关联人员", example = "1", required = true)
     private String people;
 
     /**
      * 到货时间
      */
-    @ApiModelProperty(value = "到货时间", example = "2025-10-18", required = true)
-    private LocalDate arrival;
+    @NotNull(message = "到货时间不能为空")
+    @ApiModelProperty(value = "到货时间", example = "2025-10-18T10:00:00", required = true)
+    private LocalDateTime arrival;
 
     /**
      * 物流信息
@@ -100,6 +109,7 @@ public class PurchaseOrderUpdateDTO {
     /**
      * 采购订单详情
      */
+    @Valid
     @ApiModelProperty(value = "采购订单详情")
     private List<PurchaseOrderInfoDTO> purchaseOrderInfoDTOList = new ArrayList<>();
 
