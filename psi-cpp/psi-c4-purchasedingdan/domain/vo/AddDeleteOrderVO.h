@@ -11,10 +11,10 @@ class AddOrderJsonVO : public JsonVO<AddOrderDTO::Wrapper>
 	DTO_INIT(AddOrderJsonVO, JsonVO<AddOrderDTO::Wrapper>);
 };
 
-class DeleteOrderJsonVO : public JsonVO<DeleteOrderDTO::Wrapper>
+/*class DeleteOrderJsonVO : public JsonVO<DeleteOrderDTO::Wrapper>
 {
 	DTO_INIT(DeleteOrderJsonVO, JsonVO<DeleteOrderDTO::Wrapper>);
-};
+}*/;
 
 
 #include OATPP_CODEGEN_END(DTO)

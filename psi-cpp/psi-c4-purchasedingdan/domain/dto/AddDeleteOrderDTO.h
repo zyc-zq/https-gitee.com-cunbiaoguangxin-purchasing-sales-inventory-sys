@@ -40,16 +40,13 @@ public:
 		info->description = ZH_WORDS_GETTER("purchasedingdan.add.field.total");
 		info->required = true;
 	};
-};
-class DeleteOrderDTO : public AddOrderDTO {
-	DTO_INIT(DeleteOrderDTO, AddOrderDTO);
+
 	DTO_FIELD(Int64, actual);
 	DTO_FIELD_INFO(actual) {
 		info->description = ZH_WORDS_GETTER("purchasedingdan.add.field.actual");
 		info->required = true;
 	};
 
-public:
 	DTO_FIELD(String, people);
 	DTO_FIELD_INFO(people) {
 		info->description = ZH_WORDS_GETTER("purchasedingdan.add.field.people");
