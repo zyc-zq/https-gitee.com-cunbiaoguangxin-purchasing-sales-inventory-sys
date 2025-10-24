@@ -9,6 +9,7 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseNoteApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.ResultStatus;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
@@ -66,15 +67,19 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     }
     /**
      * 获取生成采购退货单数据
-     * buildBre 生成采购退单 传入一个ID, 返回一个采购退单
+     * buildBre 生成采购退单 传入一个ID, 返回一个采购退单详细信息
      *
      * @param buyId 采购单id
      * @return BreDTO 返回生成采购退货单数据
+     * @author TWTW
      */
     @Override
     @ApiOperation("获取生成采购退货单数据")
     @PostMapping("/getBuildBre")
     public JsonVO<PurchaseNoteBuildDTO> getBuildBre(String buyId) {
+        if(buyId.isEmpty()){
+            return JsonVO.create(null,  9999, "请选择要导入的采购单");
+        }
         return null;
     }
     /***
@@ -90,12 +95,24 @@ public class PurchaseNoteController implements PurchaseNoteApis {
 
     /**
      * 新增采购单
+     *
+     * @param purchaseNoteAddDTO 采购单参数
      * @return String
+     * @author TWTW
      */
     @Override
     @ApiOperation("新增采购单")
     @PostMapping("/add")
     public JsonVO<String> addPurchase(@RequestBody PurchaseNoteAddDTO purchaseNoteAddDTO){
+        if(purchaseNoteAddDTO == null){
+            return JsonVO.fail("请输入参数");
+        }
+        if(purchaseNoteAddDTO.getPurchaseNoteInfoDTOS().isEmpty()){
+            return JsonVO.fail("请输入采购单明细");
+        }
+        if(purchaseNoteAddDTO.getPurchaseNoteBuyDTO() == null){
+            return JsonVO.fail("请输入采购单信息");
+        }
         return JsonVO.success("");
     }
 
@@ -104,11 +121,15 @@ public class PurchaseNoteController implements PurchaseNoteApis {
      *
      * @param ids 采购单id
      * @return String
+     * @author TWTW
      */
     @Override
     @ApiOperation("删除采购单（支持批量）")
     @PostMapping("/delete")
     public JsonVO<String> deletePurchase(@RequestBody List<String> ids) {
+        if(ids.isEmpty()){
+            return JsonVO.fail("请选择要删除的采购单");
+        }
         return null;
     }
     /**

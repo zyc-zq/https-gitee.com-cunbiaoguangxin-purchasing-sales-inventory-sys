@@ -74,7 +74,7 @@ public interface PurchaseNoteApis {
      * @param purchaseNoteAddDTO 采购单参数
      * @return String
      */
-    JsonVO<String> addPurchase( PurchaseNoteAddDTO purchaseNoteAddDTO);
+    JsonVO<String> addPurchase(@RequestBody PurchaseNoteAddDTO purchaseNoteAddDTO);
 
     /**
      * 删除采购单（支持批量）
@@ -82,7 +82,7 @@ public interface PurchaseNoteApis {
      * @param ids 采购单id
      * @return Strign
      */
-    JsonVO<String> deletePurchase(List<String> ids);
+    JsonVO<String> deletePurchase(@RequestBody List<String> ids);
 
 
     /***
