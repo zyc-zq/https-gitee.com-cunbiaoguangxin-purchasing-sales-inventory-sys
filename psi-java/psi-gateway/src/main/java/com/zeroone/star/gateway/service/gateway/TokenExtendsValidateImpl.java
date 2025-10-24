@@ -27,6 +27,6 @@ public class TokenExtendsValidateImpl implements TokenExtendsValidate {
         String tokenStatus = (String) redisTemplate.opsForValue().get(
                 RedisConstant.LOGOUT_TOKEN_PREFIX + token
         );
-        return RedisConstant.TOKEN_STATUS_ACTIVE.equals(tokenStatus);
+        return !RedisConstant.TOKEN_STATUS_ACTIVE.equals(tokenStatus);
     }
 }

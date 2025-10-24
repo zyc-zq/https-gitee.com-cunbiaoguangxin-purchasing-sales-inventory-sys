@@ -25,13 +25,9 @@ public interface RedisConstant {
      * */
     String TOKEN_STATUS_ACTIVE = "ACTIVE";
 
-    /**
-     * 凭证黑名单状态
-     * */
-    String TOKEN_STATUS_INVALID= "INVALID";
 
     /**
-     * 凭证黑名单时间
+     * 刷新凭证的过期时间(3天)
      * */
-    Long TOKEN_EXPIRES_SECONDS = 1440L * 60;
+    Long TOKEN_EXPIRES_SECONDS = 1440L * 60 * 3;
 }

@@ -1,6 +1,7 @@
 package com.zeroone.star.project.j1.sysconfig;
 
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictAddDTO;
 
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
@@ -31,17 +32,17 @@ public interface DictionaryManagerApis {
 
     /**
      * 获取字典名称列表
-     * @param type_name 字典类型名称
+     * @param typeId 字典类型唯一标识
      * @return 查询结果
      */
-    public JsonVO<List<DictNamesDTO>> getDictNameList(String type_name);
+    public JsonVO<List<DictNamesDTO>> getDictNameList(String typeId);
 
     /**
      * 获取字典列表(条件+分页)
      * @param condition 查询条件
      * @return 查询结果
      */
-    public JsonVO<DictDTO> queryList(DictQuery condition);
+    public JsonVO<PageDTO<DictDTO>> queryList(DictQuery condition);
 
     /**
      * 增加字典

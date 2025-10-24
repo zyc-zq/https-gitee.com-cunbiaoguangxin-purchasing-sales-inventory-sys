@@ -1,6 +1,8 @@
 package com.zeroone.star.sysconfig.controller;
 
 
+import cn.hutool.db.Page;
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictAddDTO;
 
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
@@ -11,6 +13,7 @@ import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeNameQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeQury;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sysconfig.service.IDictService;
 import io.swagger.annotations.Api;
 
 import io.swagger.annotations.ApiOperation;
@@ -24,30 +27,32 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
 
+import javax.annotation.Resource;
+
 @RestController
 @RequestMapping("/dictionary-manager")
 @Api(tags="字典管理")
 @Validated
 public class DictionaryManagerController implements DictionaryManagerApis {
 
+    @Resource
+    IDictService dictService;
 
     @GetMapping("/dict-getNames")
     @ApiOperation(value = "获取字典名称列表")
     @Override
     public JsonVO<List<DictNamesDTO>> getDictNameList(
-            @ApiParam(value = "字典类型名称", required = true, example = "文件存储类型")
-            String type_name) {
-        return null;
+            @ApiParam(value = "字典类型唯一标识", required = true, example = "f42afd7d846248528fe72d62c01e9d1e")
+            String typeId) {
+        return JsonVO.success(dictService.selectByTid(typeId));
     }
 
     @GetMapping("/dict-queryList")
     @ApiOperation(value = "获取字典列表（条件+分页）")
     @Override
-    public JsonVO<DictDTO> queryList(@Validated @RequestBody DictQuery condition) {
-        return null;
+    public JsonVO<PageDTO<DictDTO>> queryList(@Validated DictQuery condition) {
+        return JsonVO.success(dictService.selectByCondition(condition));
     }
-
-
 
     /**
      * 新增字典类型

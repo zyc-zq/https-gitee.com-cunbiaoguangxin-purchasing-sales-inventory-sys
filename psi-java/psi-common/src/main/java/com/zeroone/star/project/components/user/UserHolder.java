@@ -98,7 +98,7 @@ public class UserHolder {
             expires = jwtComponent.getTokenExpires(refreshToken);
         } catch (Exception e) {
             System.out.println("获取刷新信息出问题, 使用默认时间, 报错信息:" + e);
-            expires = RedisConstant.TOKEN_EXPIRES_SECONDS * 3;
+            expires = RedisConstant.TOKEN_EXPIRES_SECONDS;
         }
         return expires;
     }
