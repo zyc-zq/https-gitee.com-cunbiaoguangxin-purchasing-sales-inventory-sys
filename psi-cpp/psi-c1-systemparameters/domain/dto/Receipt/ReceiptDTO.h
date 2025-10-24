@@ -29,11 +29,17 @@
 class ReceiptgetDTO : public oatpp::DTO
 {
     DTO_INIT(ReceiptgetDTO, DTO);
+    
     //单据类型
-    API_DTO_FIELD_DEFAULT(String, NumberType, ZH_WORDS_GETTER("receipt.field.NumberType"));
+    API_DTO_FIELD_DEFAULT(String, numberType, ZH_WORDS_GETTER("receipt.field.NumberType"));
+   
     //单据编号
     API_DTO_FIELD_DEFAULT(Int32, number, ZH_WORDS_GETTER("receipt.field.number"));
+
+    //单据创建时间
+    API_DTO_FIELD_DEFAULT(String, create_time, ZH_WORDS_GETTER("receipt.field.Create_time"));
 };
+
 /**
 * 单据查询分页数据传输模型
 */

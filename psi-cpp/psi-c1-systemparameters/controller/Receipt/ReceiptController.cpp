@@ -29,7 +29,7 @@ StringJsonVO::Wrapper ReceiptController::executeAddNumber(const ReceiptAddNumber
 	return {};
 }
 
-ListJsonVO<String>::Wrapper ReceiptController::execRemove(const List<String>& number)
+ListJsonVO<String>::Wrapper ReceiptController::execRemove(const ReceiptgetDTO::Wrapper& dto)
 {
 	return {};
 }

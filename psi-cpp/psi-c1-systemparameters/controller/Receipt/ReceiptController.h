@@ -34,7 +34,7 @@ class ReceiptController : public oatpp::web::server::api::ApiController
 public://定义接口
     // 定义查询所有单据信息接口描述
     API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("receipt.query-all.summary"), queryAllDocument, ReceiptQuery, ReceiptPageJsonVO::Wrapper, API_TAG);
-    // 查询所有单据信息接口端点
+    // 查询所有单据信息，分页显示接口端点
     API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/numberType/query-all", queryAllDocument, ReceiptQuery, executeQueryAll(query));
 
     //定义新增单据编号接口描述
@@ -45,7 +45,7 @@ public://定义接口
     //定义删除单据编号接口描述
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("receipt.delete-number.summary"), RemoveReceiptNumber, ListJsonVO<String>::Wrapper, API_TAG);
     //删除单据编号接口端点
-    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/numberType/removenumber",RemoveReceiptNumber, BODY_DTO(List<String>, number), execRemove(number));
+    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/numberType/removenumber",RemoveReceiptNumber, BODY_DTO(ReceiptgetDTO::Wrapper, dto), execRemove(dto));
 
 private: // 定义接口执行函数
     //查询所有单据信息
@@ -55,7 +55,7 @@ private: // 定义接口执行函数
     StringJsonVO::Wrapper executeAddNumber(const ReceiptAddNumberDTO::Wrapper& dto);
 
     //删除单据编号
-    ListJsonVO<String>::Wrapper execRemove(const List<String>&number);
+    ListJsonVO<String>::Wrapper execRemove(const ReceiptgetDTO::Wrapper &dto);
 };
 #undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)

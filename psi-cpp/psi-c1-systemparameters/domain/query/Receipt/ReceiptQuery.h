@@ -27,7 +27,7 @@
 class ReceiptQuery : public PageQuery
 {
     DTO_INIT(ReceiptQuery, PageQuery);
-    //单据类型
+    //单据类型查询条件
     API_DTO_FIELD_DEFAULT(String, NumberType, ZH_WORDS_GETTER("receipt.field.NumberType"));
 };
 

@@ -28,7 +28,7 @@ public:
 	* BaseDO("Number")    指定数据库表名
 	*/
 
-	numberDO() : BaseDO(Number)
+	numberDO() : BaseDO("Number")
 	{
 		//配置主键字段
 		MYSQL_ADD_FIELD_PK("id", "ll", id);
