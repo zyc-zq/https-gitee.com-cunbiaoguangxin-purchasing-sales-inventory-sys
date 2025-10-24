@@ -1,6 +1,9 @@
 package com.zeroone.star.supportinfo.entity;
 
 import java.io.Serializable;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,6 +17,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
+@TableName("category")
 public class Category implements Serializable {
 
     private static final long serialVersionUID = 1L;

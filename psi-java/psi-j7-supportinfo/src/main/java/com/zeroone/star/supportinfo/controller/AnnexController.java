@@ -43,7 +43,8 @@ public class AnnexController implements AttachApis {
     private IAnnexService annexService;
     @Resource
     private FastDfsClientComponent dfs;
-    @Value("${fastdfs.nginx.servers}")
+
+    @Value("${fastdfs.nginx-servers}")
     private String fileServerUrl;
 
     @GetMapping("/list")
@@ -72,7 +73,7 @@ public class AnnexController implements AttachApis {
     @ApiModelProperty(value = "上传附件")
     @Override
     public JsonVO<String> uploadAttachment(MultipartFile file) {
-        //获取文件后缀名
+//        获取文件后缀名
         String filename = file.getOriginalFilename();
         assert filename != null;
         String extName = filename.substring(filename.lastIndexOf(".")+1);
@@ -83,6 +84,8 @@ public class AnnexController implements AttachApis {
             return JsonVO.success(dfs.fetchUrl(info,fileServerUrl,true));
         }
         return JsonVO.fail("上传失败");
+
     }
+
 }
 
