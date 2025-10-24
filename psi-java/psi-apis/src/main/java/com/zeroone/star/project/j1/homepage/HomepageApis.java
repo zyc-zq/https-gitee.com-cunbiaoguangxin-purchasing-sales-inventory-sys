@@ -20,6 +20,8 @@ import javax.validation.Valid;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
+import com.zeroone.star.project.vo.j1.homepage.OmyTotalVo;
+import com.zeroone.star.project.vo.j1.homepage.WareHouseRoomVo;
 
 
 import java.util.List;
@@ -40,14 +42,14 @@ public interface HomepageApis {
      * @return 每天付款单金额 的 列表
      * Fantasy-hv
      */
-    JsonVO<List<OmyDailyTotalDto>> queryOmyTotalDailySum(OmyDailyTotalQuery query);
+    JsonVO<OmyTotalVo> queryOmyTotalDailySum(OmyDailyTotalQuery query);
 
     /**
      * 首页-数据概览-库存数据 查询接口
      * Fantasy-hv
      * @return 各仓库库存信息的列表
      */
-    JsonVO<List<WareHouseRoomDataDto>> queryWareHouseRoomData();
+    JsonVO<WareHouseRoomVo> queryWareHouseRoomData();
 
     /**
      * 首页-数据概览-收款单

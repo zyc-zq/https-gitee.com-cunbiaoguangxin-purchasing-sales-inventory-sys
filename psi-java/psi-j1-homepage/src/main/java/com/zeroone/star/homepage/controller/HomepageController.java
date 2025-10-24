@@ -25,6 +25,8 @@ import com.zeroone.star.project.vo.ResultStatus;
 import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
 import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
 
+import com.zeroone.star.project.vo.j1.homepage.OmyTotalVo;
+import com.zeroone.star.project.vo.j1.homepage.WareHouseRoomVo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
@@ -47,8 +49,8 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/data-overview-omy")
     @Override
     @ApiOperation(value = "付款单",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期,最多查询最近1年数据")
-    @ApiImplicitParam(value = "日期范围",required = true)
-    public JsonVO<List<OmyDailyTotalDto>> queryOmyTotalDailySum (@RequestBody  OmyDailyTotalQuery query) {
+//    @ApiImplicitParam(value = "日期范围",required = true)
+    public JsonVO<OmyTotalVo> queryOmyTotalDailySum (OmyDailyTotalQuery query) {
         //解析-校验
         if (query==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数不完整");
         LocalDate from = LocalDateUtil.parse(query.getFrom()),to = LocalDateUtil.parse(query.getTo());
@@ -57,16 +59,17 @@ public class HomepageController implements HomepageApis {
         if (to.isAfter(LocalDate.now()))to = LocalDate.now();
         if (from.isBefore(LocalDate.now().minusYears(1)))from = LocalDate.now().minusYears(1);
         List<OmyDailyTotalDto> dtos = iOmyService.listOmyDailyTotal(from,to);
-        return JsonVO.success(dtos);
+        OmyTotalVo vo = new OmyTotalVo("付款单",dtos);
+        return JsonVO.success(vo);
     }
     @Resource
     IRoomService iRoomService;
     @GetMapping("/data-overview-room")
     @Override
     @ApiOperation(value = "库存数据",produces = "application/json")
-    public JsonVO<List<WareHouseRoomDataDto>> queryWareHouseRoomData() {
+    public JsonVO<WareHouseRoomVo> queryWareHouseRoomData() {
         List<WareHouseRoomDataDto> res = iRoomService.listWareHouseRoomData();
-        return JsonVO.success(res);
+        return JsonVO.success(new WareHouseRoomVo(res));
 
     }
 
