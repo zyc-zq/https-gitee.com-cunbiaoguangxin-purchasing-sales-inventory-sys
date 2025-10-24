@@ -1,7 +1,7 @@
 #pragma once
 
-#ifndef _SAMPLE_DTO_
-#define _SAMPLE_DTO_
+#ifndef _REVIEWRETRUN_DTO_
+#define _REVIEWRETRUN_DTO_
 #include "../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
