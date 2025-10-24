@@ -43,7 +43,7 @@ public class TradeExpenseController implements TradeExpenseApis {
      * @param query 条件查询对象
      * @return 查询结果
      */
-    @GetMapping(value = "/qurey/page")
+    @GetMapping(value = "/query/page")
     @ApiOperation(value = "查询购销费用分页列表")
     public JsonVO<PageDTO<TradeExpenseResponseDTO>> queryTradeExpensePage(TradeExpenseQuery query) {
         return JsonVO.success(tradeExpenseService.queryTradeExpensePage(query));

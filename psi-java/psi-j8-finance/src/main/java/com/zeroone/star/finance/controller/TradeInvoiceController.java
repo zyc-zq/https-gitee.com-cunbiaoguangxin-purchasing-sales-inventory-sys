@@ -8,6 +8,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -59,7 +60,6 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @param
      * @return JsonVO<byte [ ]> 报表下载的路径
      */
-    @Override
     @ApiOperation("导出购销发票（Excel）")
     @GetMapping(value = "/export/excel", produces = "application/octet-stream")
     public JsonVO<byte[]> exportExcel() {
@@ -72,10 +72,21 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @param
      * @return JsonVO<byte [ ]> 报表下载的路径
      */
-    @Override
     @ApiOperation("导出购销发票（CSV）")
     @GetMapping(value = "/export/CSV", produces = "application/octet-stream")
     public JsonVO<byte[]> exportCsv() {
+        return null;
+    }
+
+    /**
+     * 5.导出购销发票报表
+     *
+     * @return
+     */
+    @GetMapping("/export/report")
+    @ApiOperation("导出购销发票报表")
+    //TODO ()里面参数的Query等待写查询的人给的补充
+    public ResponseEntity<byte[]> exportInvoiceReportExcel() {
         return null;
     }
 }

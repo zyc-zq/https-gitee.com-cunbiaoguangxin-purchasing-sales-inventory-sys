@@ -5,6 +5,7 @@ import com.zeroone.star.project.dto.j8.finance.TradeInvoiceDTO;
 import com.zeroone.star.project.query.j8.finance.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
+import org.springframework.http.ResponseEntity;
 
 /**
  * 购销发票接口
@@ -37,11 +38,17 @@ public interface TradeInvoiceApis {
     /**
      * 3.导出发票数据为 Excel
      */
-    public JsonVO<byte[]> exportExcel();
+    JsonVO<byte[]> exportExcel();
 
     /**
      * 3.导出发票数据为 CSV
      */
-    public JsonVO<byte[]> exportCsv();
+    JsonVO<byte[]> exportCsv();
 
+    /**
+     * 5.导出发票报表数据
+     *
+     * @return 报表
+     */
+    ResponseEntity<byte[]> exportInvoiceReportExcel();
 }
