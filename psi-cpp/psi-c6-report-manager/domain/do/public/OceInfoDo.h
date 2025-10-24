@@ -33,6 +33,6 @@ public:
 	}
 };
 
-// 为OceDO对象指针设定一个别名
+// 为OceInfoDO对象指针设定一个别名
 typedef std::shared_ptr<OceInfoDO> PtrOceInfoDO;
 #endif // !_OCEINFO_DO_#pragma once

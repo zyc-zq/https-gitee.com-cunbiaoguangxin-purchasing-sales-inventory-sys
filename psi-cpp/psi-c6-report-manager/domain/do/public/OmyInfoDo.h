@@ -33,6 +33,6 @@ public:
 	}
 };
 
-// 为OmyDO对象指针设定一个别名
+// 为OmyInfoDO对象指针设定一个别名
 typedef std::shared_ptr<OmyInfoDO> PtrOmyInfoDO;
 #endif // !_OMYINFO_DO_#pragma once

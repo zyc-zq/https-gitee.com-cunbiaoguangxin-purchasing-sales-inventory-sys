@@ -41,7 +41,7 @@ class OceDO : public BaseDO
 	// 制单人
 	MYSQL_SYNTHESIZE(string, user, User);
 public:
-	OmyDO() : BaseDO("omy")
+	OceDO() : BaseDO("oce")
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD("frame", "s", frame);
@@ -62,6 +62,6 @@ public:
 	}
 };
 
-// 为OmyDO对象指针设定一个别名
+// 为OceDO对象指针设定一个别名
 typedef std::shared_ptr<OceDO> PtrOceDO;
 #endif // !_Oce_DO_#pragma once
