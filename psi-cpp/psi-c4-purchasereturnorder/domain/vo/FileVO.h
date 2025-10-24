@@ -2,8 +2,8 @@
 #ifndef _FILEVO_H_
 #define _FILEVO_H_
 
-#include "../../GlobalInclude.h"
-#include "../../dto/file/FileDTO.h"
+#include "../GlobalInclude.h"
+#include "../dto/FileDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 

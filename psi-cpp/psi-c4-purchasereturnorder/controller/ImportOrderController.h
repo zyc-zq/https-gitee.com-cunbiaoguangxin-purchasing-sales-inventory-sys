@@ -6,7 +6,7 @@
 #include "domain/vo/BaseJsonVO.h"
 #include "ApiHelper.h"
 #include "ServerInfo.h"
-#include "domain/vo/file/FileVO.h"
+#include "domain/vo/FileVO.h"
 
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
