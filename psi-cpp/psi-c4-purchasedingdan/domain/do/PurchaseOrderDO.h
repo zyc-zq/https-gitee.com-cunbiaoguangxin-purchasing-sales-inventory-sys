@@ -25,7 +25,7 @@ class PurchaseOrderDO : public BaseDO {
 
 public:
 	PurchaseOrderDO() : BaseDO("jfsdi") {
-		MYSQL_ADD_FIELD("id",		 "s", id);
+		MYSQL_ADD_FIELD_PK("id",		 "s", id);
 		MYSQL_ADD_FIELD("source",	 "i", source);
 		MYSQL_ADD_FIELD("frame",	 "i", frame);
 		MYSQL_ADD_FIELD("supplier",  "i", supplier);
@@ -33,15 +33,16 @@ public:
         MYSQL_ADD_FIELD("number",    "i", number);
         MYSQL_ADD_FIELD("total",     "i", total);
         MYSQL_ADD_FIELD("actual",    "i", actual);
-        MYSQL_ADD_FIELD("people",    "i", people);
-        MYSQL_ADD_FIELD("arrival",   "s", arrival);
-        MYSQL_ADD_FIELD("logistics", "s", logistics);
+        MYSQL_ADD_FIELD_NULLABLE("people",    "i", people);
+        MYSQL_ADD_FIELD_NULLABLE("arrival",   "s", arrival);
+        MYSQL_ADD_FIELD_NULLABLE("logistics", "s", logistics);
         MYSQL_ADD_FIELD("file",      "s", file);
-        MYSQL_ADD_FIELD("data",      "i", data);
+        MYSQL_ADD_FIELD_NULLABLE("data",      "i", data);
         MYSQL_ADD_FIELD("more",      "s", more);
         MYSQL_ADD_FIELD("examine",   "i", examine);
         MYSQL_ADD_FIELD("state",     "i", state);
         MYSQL_ADD_FIELD("user",      "s", user);
+
 	}
 
 };
