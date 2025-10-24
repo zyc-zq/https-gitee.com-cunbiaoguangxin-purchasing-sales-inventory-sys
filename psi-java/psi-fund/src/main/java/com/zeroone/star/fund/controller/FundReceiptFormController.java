@@ -29,7 +29,16 @@ public class FundReceiptFormController implements FundReceiptFormApis {
     @ApiOperation(value = "新增收款单")
     @Override
     public JsonVO<String> addReceipt(@RequestBody ReceiptAddDTO receiptAddDTO) {
-        return null;
+        if(receiptAddDTO== null){
+            return JsonVO.fail("请求参数不能为空");
+        }
+        try {
+            fundReceiptService.addReceipt(receiptAddDTO);
+            // 3. 返回成功结果
+            return JsonVO.success("收款单创建成功");
+        }catch (Exception e){
+            return JsonVO.fail("创建收款单失败");
+        }
     }
 
     @PutMapping("/{id}")
@@ -41,7 +50,6 @@ public class FundReceiptFormController implements FundReceiptFormApis {
         }
         return null;
     }
-
 
     @PatchMapping("/audit")
     @ApiOperation(value = "审核收款单")
