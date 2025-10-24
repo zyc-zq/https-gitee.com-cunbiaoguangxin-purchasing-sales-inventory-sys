@@ -110,7 +110,7 @@ public class VerificationSheetController implements VerificationSheetApis {
         return null;
     }
     @PostMapping("/export-billInfo")
-    @ApiOperation("导出简单报表")
+    @ApiOperation("导出详细报表")
     @Override
     public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<VerificationSheetBillInfoDTO> billInfoDTOList) {
         return null;
@@ -135,7 +135,7 @@ public class VerificationSheetController implements VerificationSheetApis {
 
 
     @PostMapping("/export-bill")
-    @ApiOperation("导出详细报表")
+    @ApiOperation("导出简单报表")
     @Override
     public ResponseEntity<byte[]> exportBill(@RequestBody List<VerificationSheetBillDetailDTO> billDTOList) {
         return null;
