@@ -60,7 +60,7 @@ public class SaleOrderController implements SaleOrderApis {
      * 上传销售订单CSV文件并导入数据
      */
     @PostMapping("/saleOrderImport")
-    @ApiOperation(value="上传销售订单CSV文件并导入数据")
+    @ApiOperation(value="导入数据")
     @Override
     public JsonVO<SaleOrderImportDTO> saleOrderImport(
             @ApiParam(value = "销售订单CSV文件", required = true)
