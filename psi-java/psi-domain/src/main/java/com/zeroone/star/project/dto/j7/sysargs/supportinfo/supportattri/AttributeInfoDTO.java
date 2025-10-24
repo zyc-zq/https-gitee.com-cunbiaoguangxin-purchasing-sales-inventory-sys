@@ -14,11 +14,9 @@ import lombok.Data;
  */
 @Data
 @ApiModel("属性内容")
-public class SupportAttriInfoDTO {
+public class AttributeInfoDTO {
     @ApiModelProperty(value = "ID", example = "1")
     private String id;
-    @ApiModelProperty(value = "所属属性", example = "1")
-    private String pid;
     @ApiModelProperty(value = "属性名称", example = "纯白色")
     private String name;
 }

@@ -1,11 +1,11 @@
 package com.zeroone.star.project.j7.sysargs.supportinfo.supportattri;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriAddDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.SupportAttriDetailDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.UpdateAttriDTO;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.AttrQuery;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AddAttributeDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDetailDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.UpdateAttributeDTO;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.AttributeQuery;
 import com.zeroone.star.project.vo.JsonVO;
 /** 包名：com.zeroone.star.project.j7.sysargs.supportinfo.supportattri
  * 描述：辅助属性接口
@@ -21,7 +21,7 @@ public interface SupAttriApis{
      *
      *
      * */
-    JsonVO<String> addSupportAttri(SupportAttriAddDTO supportAttriAddDTO);
+    JsonVO<String> addSupportAttri(AddAttributeDTO supportAttriAddDTO);
 
     /**
      * 删除辅助属性
@@ -38,24 +38,24 @@ public interface SupAttriApis{
      *
      * */
 
-    JsonVO<String> updateSupportAttri(UpdateAttriDTO updateAttriDTO);
+    JsonVO<String> updateSupportAttri(UpdateAttributeDTO updateAttributeDTO);
 
     /**
      * 获取辅助属性列表
      */
-    JsonVO<PageDTO<SupportAttriDTO>> querySupportAttri(AttrQuery query);
+    JsonVO<PageDTO<AttributeDTO>> querySupportAttri(AttributeQuery query);
 
     /**
      * 获取指定属性详情
      * @param id
      * @return
      */
-    JsonVO<SupportAttriDetailDTO> querySupportAttriDetail(String id);
+    JsonVO<AttributeDetailDTO> querySupportAttriDetail(String id);
 
     /**
      * 获取属性名与属性内容列表
      */
-    JsonVO<PageDTO<SupportAttriDetailDTO>> querySupportAttriList();
+    JsonVO<PageDTO<AttributeDetailDTO>> querySupportAttriList();
 
 
 }

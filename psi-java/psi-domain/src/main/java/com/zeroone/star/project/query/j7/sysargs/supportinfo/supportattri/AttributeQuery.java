@@ -13,7 +13,7 @@ import lombok.Data;
  */
 @Data
 @ApiModel("辅助属性查询参数")
-public class AttrQuery {
+public class AttributeQuery {
     @ApiModelProperty(value = "属性", example = "颜色")
     private String name;
     @ApiModelProperty(value = "备注属性", example = "服饰颜色")

@@ -20,11 +20,11 @@ import java.util.List;
  */
 @Mapper
 public interface AnnexMapper extends BaseMapper<Annex> {
-    AnnexMapper INSTANCE = Mappers.getMapper(AnnexMapper.class);
+//    AnnexMapper INSTANCE = Mappers.getMapper(AnnexMapper.class);
 
     // 单个对象转换
-    AnnexDTO toDTO(Annex annex);
-
-    // 列表转换
-    List<AnnexDTO> toDTOList(List<Annex> annexList);
+//    AnnexDTO toDTO(Annex annex);
+//
+//    // 列表转换
+//    List<AnnexDTO> toDTOList(List<Annex> annexList);
 }

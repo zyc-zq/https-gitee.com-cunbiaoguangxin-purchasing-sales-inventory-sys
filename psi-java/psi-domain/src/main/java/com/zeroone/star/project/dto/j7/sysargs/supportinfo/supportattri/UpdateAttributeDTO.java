@@ -13,7 +13,7 @@ import lombok.Data;
 
 @Data
 @ApiModel("辅助属性详情对象")
-public class UpdateAttriDTO extends SupportAttriAddDTO {
+public class UpdateAttributeDTO extends AddAttributeDTO {
 
     @ApiModelProperty(value="id",example="1")
     private  String id;

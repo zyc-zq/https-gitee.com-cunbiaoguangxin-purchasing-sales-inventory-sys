@@ -12,7 +12,7 @@ import lombok.Data;
  */
 @Data
 @ApiModel("添加辅助属性参数")
-public class SupportAttriAddDTO {
+public class AddAttributeDTO {
 
     @ApiModelProperty(value = "属性id",example = "2")
     private String id;

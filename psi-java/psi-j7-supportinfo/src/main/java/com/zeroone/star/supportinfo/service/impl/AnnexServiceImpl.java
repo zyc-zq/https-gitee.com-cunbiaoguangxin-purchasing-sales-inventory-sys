@@ -11,7 +11,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
 import com.zeroone.star.project.dto.PageDTO;
 
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AttachmentQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AnnexQuery;
 import io.github.bluemiaomiao.service.FastdfsClientService;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -42,13 +42,14 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
         wrapper.eq(query.getStatus()!=null, "status", query.getStatus());
         Page<Annex> page=new Page<>(query.getPageIndex(), query.getPageSize());
         Page<Annex> entityPage=page(page, wrapper);
-        //实体类转换为DTO
-        List<AnnexDTO> dtoList=AnnexMapper.INSTANCE.toDTOList(entityPage.getRecords());
-        //封装pageDTO
-        Page<AnnexDTO> dto = new Page<>(query.getPageIndex(), query.getPageSize());
-        dto.setTotal(entityPage.getTotal());
-        dto.setRecords(dtoList);
-        return PageDTO.create(dto);
+//        //实体类转换为DTO
+//        List<AnnexDTO> dtoList=AnnexMapper.INSTANCE.toDTOList(entityPage.getRecords());
+//        //封装pageDTO
+//        Page<AnnexDTO> dto = new Page<>(query.getPageIndex(), query.getPageSize());
+//        dto.setTotal(entityPage.getTotal());
+//        dto.setRecords(dtoList);
+//        return PageDTO.create(dto);
+        return null;
     }
 
 

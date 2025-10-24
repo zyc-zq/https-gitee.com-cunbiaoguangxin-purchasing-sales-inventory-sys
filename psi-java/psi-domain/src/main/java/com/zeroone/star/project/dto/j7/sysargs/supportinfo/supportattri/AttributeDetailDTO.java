@@ -15,7 +15,7 @@ import java.util.List;
  */
 @Data
 @ApiModel("辅助属性详情数据")
-public class SupportAttriDetailDTO extends SupportAttriDTO {
+public class AttributeDetailDTO extends AttributeDTO {
     @ApiModelProperty(value = "属性内容", example = "{name : \"炭灰色\"}")
-    List<SupportAttriInfoDTO> content;
+    List<AttributeInfoDTO> content;
 }
