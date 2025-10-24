@@ -50,8 +50,8 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/data-overview-omy")
     @Override
     @ApiOperation(value = "付款单",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期,最多查询最近1年数据")
-    @ApiImplicitParam(value = "日期范围",required = true)
-    public JsonVO<OmyTotalVo> queryOmyTotalDailySum ( @RequestBody OmyDailyTotalQuery query) {
+//    @ApiImplicitParam(value = "日期范围",required = true)
+    public JsonVO<OmyTotalVo> queryOmyTotalDailySum (OmyDailyTotalQuery query) {
         //解析-校验
         if (query==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数不完整");
         LocalDate from = LocalDateUtil.parse(query.getFrom()),to = LocalDateUtil.parse(query.getTo());
