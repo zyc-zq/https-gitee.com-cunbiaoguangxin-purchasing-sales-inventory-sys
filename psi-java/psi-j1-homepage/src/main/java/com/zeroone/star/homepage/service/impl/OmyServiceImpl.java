@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,9 +30,11 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, Omy> implements IOmyS
     @Override
     public List<OmyDailyTotalDto> listOmyDailyTotal(LocalDate from, LocalDate to) {
         // 查询数据
+        LocalDateTime source = LocalDateTime.of(from, LocalTime.MIN);
+        LocalDateTime dest = LocalDateTime.of(to,LocalTime.MAX);
         QueryWrapper<Omy> wrapper = new QueryWrapper<>();
         wrapper.select("time,SUM(total) AS total")
-                .between("time",from,to)
+                .between("time", source,dest)
                 .eq("examine",1)
                 .groupBy("time");
         List<Omy> omys =  getBaseMapper().selectList(wrapper);
