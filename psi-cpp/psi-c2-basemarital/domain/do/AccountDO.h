@@ -1,8 +1,8 @@
 #ifndef  ACCOUNT_H
 #define ACCOUNT_H
-#include "DoInclude.h"
+#include "../DoInclude.h"
 
-class AccountDO :public  BaseDO 
+class AccountDO :public  BaseDO
 {
 	//’Àªßid
 	MYSQL_SYNTHESIZE(string, id, Id);
