@@ -78,11 +78,10 @@ public class GoodsCateController implements GoodsCateApis {
     @Override
     public JsonVO<String> deleteCategory(@RequestParam("id") String id) {
         try {
-            Integer realId = Integer.parseInt(id);
-            if (categoryService.deleteCategory(realId)) {
+            if (categoryService.deleteCategory(id)) {
                 return JsonVO.success(id);
             } else {
-                return JsonVO.fail("试图删除此id时失败"+realId);
+                return JsonVO.fail("试图删除此id时失败"+id);
             }
         } catch (NumberFormatException e) {
             return JsonVO.fail("id格式错误，必须为数字");

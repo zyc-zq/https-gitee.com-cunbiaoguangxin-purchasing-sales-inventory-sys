@@ -12,5 +12,5 @@ public interface CategoryService extends IService<Category> {
     public boolean updateCategory(CategoryUpdateQuery query);
     public boolean insertCategory(CategoryAddQuery categoryAddQuery);
 
-    public boolean deleteCategory(Integer id);
+    public boolean deleteCategory(String id);
 }

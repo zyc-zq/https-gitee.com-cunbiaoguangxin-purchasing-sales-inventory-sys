@@ -1,6 +1,7 @@
 package com.zeroone.star.supportinfo.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.supportinfo.exception.ResourceNotFoundException;
 import com.zeroone.star.supportinfo.mapper.CategoryMapper;
 import com.zeroone.star.supportinfo.service.CategoryService;
 import com.zeroone.star.supportinfo.entity.Category;
@@ -16,19 +17,27 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper,Category> im
     public boolean updateCategory(CategoryUpdateQuery query) {
         Category category = new Category();
         BeanUtils.copyProperties(query, category);
-
-        return this.updateById(category);
+        boolean success = this.updateById(category);
+        if (!success && category.getId() != null) {
+            throw new ResourceNotFoundException("修改失败：ID为" + category.getId() + "的类别不存在");
+        }
+        return success;
     }
 
     @Override
     public boolean insertCategory(CategoryAddQuery query) {
         Category category = new Category();
         BeanUtils.copyProperties(query, category);
+
         return this.save(category);
     }
 
     @Override
-    public boolean deleteCategory(Integer id) {
+    public boolean deleteCategory(String id) {
+        Category category = this.getById(id);
+        if (category == null && id != null) {
+            throw new ResourceNotFoundException("查询失败：ID为" + id + "的类别不存在");
+        }
         return this.removeById(id);
     }
 }
