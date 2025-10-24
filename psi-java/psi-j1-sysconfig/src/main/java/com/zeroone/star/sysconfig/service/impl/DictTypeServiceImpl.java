@@ -13,6 +13,7 @@ import com.zeroone.star.sysconfig.mapper.DictMapper;
 import com.zeroone.star.sysconfig.mapper.DictTypeMapper;
 import com.zeroone.star.sysconfig.service.IDictTypeService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -32,6 +33,8 @@ import java.util.List;
 public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> implements IDictTypeService {
     @Resource
     DictMapper dictMapper;
+    @Autowired
+    private DictTypeMapper dictTypeMapper;
 
     @Override
     public PageDTO<DictTypeDTO> getDictTypeList(DictTypeQury dictTypeQury) {
@@ -54,10 +57,10 @@ public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> i
 
     @Override
     public List<DictTypeNameQuery> getDictTypeNameList() {
-     List<Dict> list= dictMapper.selectList(null);
+     List<DictType> list= dictTypeMapper.selectList(null);
      if(list==null){return new ArrayList<>();}
      List<DictTypeNameQuery> l=new ArrayList<>();
-     for(Dict dd:list){
+     for(DictType dd:list){
          DictTypeNameQuery d=new DictTypeNameQuery();
          d.setName(dd.getName());
          l.add(d);
