@@ -39,8 +39,8 @@ public class ImyServiceImpl extends ServiceImpl<ImyMapper, Imy> implements IImyS
         Map<LocalDate, BigDecimal> map = new HashMap<>();
         // 按日期汇总金额
         for(ImyCountsDTO x : imyCountsDTOS){
-            LocalDate date = x.getDays();
-            BigDecimal decimal =  x.getCount();
+            LocalDate date = x.getDate();
+            BigDecimal decimal =  x.getValue();
             map.put(date,map.getOrDefault(date,BigDecimal.ZERO).add(decimal));
         }
         // 将Map转换回List<SreCountsDTO>

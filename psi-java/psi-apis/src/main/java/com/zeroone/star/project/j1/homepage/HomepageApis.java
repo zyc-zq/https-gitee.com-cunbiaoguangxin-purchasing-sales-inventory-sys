@@ -1,5 +1,7 @@
 package com.zeroone.star.project.j1.homepage;
 
+import com.zeroone.star.project.ImyOfJson;
+import com.zeroone.star.project.SreOfJson;
 import com.zeroone.star.project.dto.j1.homepage.*;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -40,7 +42,7 @@ public interface HomepageApis {
      * @author MRME39
      * @return 每天收款单金额 的 列表
      */
-    JsonVO<Map<String,Object>> queryimyCounts();
+    JsonVO<ImyOfJson> queryimyCounts();
 
     /**
      * 首页-数据概览-销售退货单
@@ -48,7 +50,7 @@ public interface HomepageApis {
      * @author MRME39
      * @return 每天销售退货单 的 列表
      */
-    JsonVO<Map<String,Object>> querySreCounts();
+    JsonVO<SreOfJson> querySreCounts();
     /*
      * 数据统计
      * @author heavydrink
