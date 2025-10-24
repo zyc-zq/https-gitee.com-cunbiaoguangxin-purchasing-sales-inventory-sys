@@ -3,6 +3,7 @@ package com.zeroone.star.homepage.controller;
 
 import com.zeroone.star.homepage.service.IOmyService;
 import com.zeroone.star.homepage.service.IRoomService;
+import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
 import com.zeroone.star.project.dto.j1.homepage.*;
 
 import com.zeroone.star.homepage.service.ISreService;
@@ -46,12 +47,16 @@ public class HomepageController implements HomepageApis {
     IOmyService iOmyService;
     @GetMapping("/data-overview-omy")
     @Override
-    @ApiOperation(value = "付款单",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期")
+    @ApiOperation(value = "付款单",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期,最多查询最近1年数据")
     @ApiImplicitParam(value = "日期范围",required = true)
     public JsonVO<List<OmyDailyTotalDto>> queryOmyTotalDailySum (@RequestBody  OmyDailyTotalQuery query) {
-        if (query==null||query.getFrom()==null||query.getTo()==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数不完整");
-        LocalDate from = query.getFrom(),to = query.getTo();
+        //解析-校验
+        if (query==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数不完整");
+        LocalDate from = LocalDateUtil.parse(query.getFrom()),to = LocalDateUtil.parse(query.getTo());
+        if (from==null||to==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数错误");
         if (from.isAfter(to))return JsonVO.create(null, ResultStatus.FAIL.getCode(),"起始日期不能晚于结束日期");
+        if (to.isAfter(LocalDate.now()))to = LocalDate.now();
+        if (from.isBefore(LocalDate.now().minusYears(1)))from = LocalDate.now().minusYears(1);
         List<OmyDailyTotalDto> dtos = iOmyService.listOmyDailyTotal(from,to);
         return JsonVO.success(dtos);
     }
