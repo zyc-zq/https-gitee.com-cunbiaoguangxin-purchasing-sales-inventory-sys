@@ -84,6 +84,15 @@ ZH_WORDS:
           delete:
             summary: "删除指定采购退货单（支持批量）"
             description: "删除单个或多个采购退货单"
+purchase:
+  return:
+    order:
+      tag: 新增采购退货单
+      tag2: 删除采购退货单
+      add:
+        summary: 新增采购退货单
+      delete:
+        summary: 删除采购退货单
 
   # 状态枚举值说明
   status:
@@ -205,3 +214,33 @@ returnorder:
     tat: 税额
     tpt: 价税合计
     data: 备注信息
+xin:
+  bre:
+    id: 主键ID
+    source: 关联单据（如采购单）
+    frame: 所属组织
+    supplier: 供应商
+    time: 单据时间
+    number: 单据编号
+    total: 单据金额
+    actual: 实际金额
+    money: 实收金额
+    cost: 单据费用
+    account: 结算账户
+    people: 关联人员
+    logistics: 物流信息（JSON字符串）
+    file: 单据附件（JSON字符串）
+    data: 备注信息
+    more: 扩展信息（JSON字符串）
+    examine: 审核状态 [0:未审核|1:已审核]
+    nucleus: 核销状态 [0:未核销|1:部分核销|2:已核销]
+    cse: 费用状态 [0:未结算|1:部分结算|2:已结算|3:无需结算]
+    invoice: 发票状态 [0:未开票|1:部分开票|2:已开票|3:无需开具]
+    check: 核对状态 [0:未核对|1:已核对]
+    user: 制单人
+    delete:
+      ids: "删除ID列表"
+      reason: "删除原因"
+      operator: "操作人"
+      force: "强制删除"
+      time: "删除时间"
