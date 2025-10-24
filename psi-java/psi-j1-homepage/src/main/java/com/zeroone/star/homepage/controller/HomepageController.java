@@ -90,10 +90,9 @@ public class HomepageController implements HomepageApis {
     @Override
     public JsonVO<DataStatisticsDTO> queryDataStatistics() {
         // 获取日资金收入
-        QueryWrapper<AccountInfo> accountInfoQueryWrapper = new QueryWrapper<>().lambda()
-                .eq(AccountInfo::getTime)
-
-                ;
+        QueryWrapper<AccountInfo> accountInfoQueryWrapper = new QueryWrapper<AccountInfo>()
+                .eq("time", LocalDate.now());
+        
 
         return null;
     }
