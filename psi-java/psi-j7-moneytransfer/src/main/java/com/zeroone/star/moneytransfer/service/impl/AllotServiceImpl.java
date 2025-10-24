@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import javax.annotation.Resource;
+
 /**
  * <p>
  * 转账单 服务实现类
@@ -28,8 +30,10 @@ import org.springframework.util.StringUtils;
  */
 @Service
 public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements IAllotService {
-     @Autowired
+     @Resource
      MsAllotMapper msAllotMapper;
+     @Resource
+     MsAllotInfoMapper msAllotInfoMapper;
 
     @Autowired
     AllotInfoMapper allotInfoMapper;
@@ -87,6 +91,6 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         Allot allot= getBaseMapper().selectOne(queryWrapper);
         String pid=allot.getId();
         AllotInfo allotInfo=allotInfoMapper.selectById(pid);
-        return msAllotMapper.allotInfoToAllotInfoDto(allotInfo);
+        return msAllotInfoMapper.allotInfoToAllotInfoDto(allotInfo);
     }
 }

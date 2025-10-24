@@ -25,5 +25,5 @@ public interface MsAllotMapper {
 
     Allot addAllotDtoToAllot(AddAllotDTO addAllotDTO);
 
-    AllotInfoDTO allotInfoToAllotInfoDto(AllotInfo allotInfo);
+
 }
