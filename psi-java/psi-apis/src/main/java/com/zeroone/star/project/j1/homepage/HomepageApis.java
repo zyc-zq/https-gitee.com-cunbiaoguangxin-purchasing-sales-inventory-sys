@@ -85,7 +85,7 @@ public interface HomepageApis {
      * @param query
      * @return
      */
-    JsonVO<List<SalesDailyTotalDTO>> querySalesDailyTotal(SalesDailyTotalQuery query);
+    JsonVO<List<SalesDailyTotalResponseDTO>> querySalesDailyTotal(SalesDailyTotalQuery query);
 
     /**
      * 首页-数据概览-采购退货单数据 查询接口
@@ -93,7 +93,7 @@ public interface HomepageApis {
      * @param query
      * @return
      */
-    JsonVO<List<PurchaseReturnDailyTotalDTO>> queryPurchaseReturnDailyTotal(PurchaseReturnDailyTotalQuery query);
+    JsonVO<List<PurchaseReturnDailyTotalResponseDTO>> queryPurchaseReturnDailyTotal(PurchaseReturnDailyTotalQuery query);
 
     /**
      * 首页-数据概览-采购单数据 查询接口

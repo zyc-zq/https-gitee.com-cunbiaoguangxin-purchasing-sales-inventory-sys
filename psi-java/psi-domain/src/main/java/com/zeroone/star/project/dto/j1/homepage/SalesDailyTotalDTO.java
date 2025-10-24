@@ -24,12 +24,12 @@ public class SalesDailyTotalDTO {
     /**
      * 统计的日期
      */
-    @ApiModelProperty(value = "日期")
+    @ApiModelProperty(value = "日期",example = "2025-09-24")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate day;
+    private LocalDate date;
     /**
     当日所有销售单单的总金额
      */
-    @ApiModelProperty(value = "当日所有销售单总金额")
-    private BigDecimal total;
+    @ApiModelProperty(value = "当日所有销售单总金额", example = "1000.00")
+    private BigDecimal value;
 }

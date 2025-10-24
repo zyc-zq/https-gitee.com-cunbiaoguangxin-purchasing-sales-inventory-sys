@@ -14,7 +14,6 @@ import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
 import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
 
 import com.zeroone.star.project.j1.homepage.HomepageApis;
-import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
@@ -117,15 +116,16 @@ public class HomepageController implements HomepageApis {
 
     /**
      * 获取 数据概览 销售单统计表 数据
-     * @author Altolia
+     *
      * @param query
      * @return
+     * @author Altolia
      */
 
     @GetMapping("/query-overview-sales")
     @ApiOperation(value = "销售单")
     @Override
-    public JsonVO<List<SalesDailyTotalDTO>> querySalesDailyTotal(@Valid SalesDailyTotalQuery query) {
+    public JsonVO<List<SalesDailyTotalResponseDTO>> querySalesDailyTotal(@Valid SalesDailyTotalQuery query) {
         return null;
     }
 
@@ -144,14 +144,15 @@ public class HomepageController implements HomepageApis {
 
     /**
      * 获取 数据概览 采购退货单统计表 数据
-     * @author Altolia
+     *
      * @param query
      * @return
+     * @author Altolia
      */
     @GetMapping("/query-overview-purchase-return")
     @ApiOperation(value = "采购退货单")
     @Override
-    public JsonVO<List<PurchaseReturnDailyTotalDTO>> queryPurchaseReturnDailyTotal(@Valid PurchaseReturnDailyTotalQuery query) {
+    public JsonVO<List<PurchaseReturnDailyTotalResponseDTO>> queryPurchaseReturnDailyTotal(@Valid PurchaseReturnDailyTotalQuery query) {
         return null;
     }
 
