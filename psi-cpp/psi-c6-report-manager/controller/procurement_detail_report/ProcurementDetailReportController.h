@@ -2,6 +2,8 @@
 #ifndef _SAMPLE_CONTROLLER1_
 #define _SAMPLE_CONTROLLER1_
 
+//YoAke
+
 /*
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/sample/SampleQuery.h"
