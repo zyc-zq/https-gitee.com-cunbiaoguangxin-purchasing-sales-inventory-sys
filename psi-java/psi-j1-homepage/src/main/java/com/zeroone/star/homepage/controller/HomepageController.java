@@ -1,8 +1,12 @@
 package com.zeroone.star.homepage.controller;
 
 
+import com.baomidou.mybatisplus.extension.conditions.query.QueryChainWrapper;
+import com.zeroone.star.homepage.entity.Often;
 import com.zeroone.star.homepage.service.IOmyService;
 import com.zeroone.star.homepage.service.IRoomService;
+import com.zeroone.star.homepage.service.impl.MenuServiceImpl;
+import com.zeroone.star.homepage.service.impl.OftenServiceImpl;
 import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
 import com.zeroone.star.project.dto.j1.homepage.*;
 
@@ -84,6 +88,11 @@ public class HomepageController implements HomepageApis {
         return null;
     }
 
+    @Resource
+    private OftenServiceImpl oftenService;
+    @Resource
+    private MenuServiceImpl menuService;
+
     /**
      * 常用功能
      * @author heavydrink
@@ -93,7 +102,12 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "常用功能")
     @Override
     public JsonVO<List<CommonMenuDTO>> queryCommonMenus() {
-        return null;
+        try{
+            List<CommonMenuDTO> commonMenus = oftenService.getCommonMenus();
+            return JsonVO.success(commonMenus);
+        }catch (Exception e){
+            return JsonVO.create(null, ResultStatus.FAIL.getCode(), e.getMessage());
+        }
     }
 
 
