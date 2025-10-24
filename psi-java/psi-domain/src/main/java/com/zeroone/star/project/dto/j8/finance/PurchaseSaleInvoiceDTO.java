@@ -23,7 +23,7 @@ public class PurchaseSaleInvoiceDTO {
     @ApiModelProperty(value = "所属组织", example="##")
     private String frame;
     // 往来单位
-    @ApiModelProperty(value = "往来单位", example="##")                    //
+    @ApiModelProperty(value = "往来单位", example="##")                    //自定义
     private String businessUnit;
     // 单据时间
     @ApiModelProperty(value = "单据时间", example="2025-10-22 ")
@@ -38,10 +38,10 @@ public class PurchaseSaleInvoiceDTO {
     @ApiModelProperty(value = "单据金额", example="8000")
     private Double total;
     // 已开票金额
-    @ApiModelProperty(value = "已开票金额", example="30000")             //
+    @ApiModelProperty(value = "已开票金额", example="30000")             //自定义
     private Double invoicedAmount;
     // 未开票金额
-    @ApiModelProperty(value = "未开票金额", example="50000")                 //
+    @ApiModelProperty(value = "未开票金额", example="50000")                 //自定义
     private Double uninvoicedAmount;
     //开票金额
     @ApiModelProperty(value = "开票金额", example="100000")

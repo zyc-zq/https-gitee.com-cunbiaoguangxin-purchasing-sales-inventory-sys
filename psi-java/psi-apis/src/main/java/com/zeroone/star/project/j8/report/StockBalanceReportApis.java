@@ -3,7 +3,7 @@ package com.zeroone.star.project.j8.report;
 import com.zeroone.star.project.dto.PageDTO;
 
 import com.zeroone.star.project.dto.j8.report.ProductStockDTO;
-import com.zeroone.star.project.query.j8.report.ProductStockBalanceQueryDTO;
+import com.zeroone.star.project.query.j8.report.ProductStockBalanceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -34,7 +34,20 @@ public interface StockBalanceReportApis {
      * @return 产品库存分页数据传输对象
      * autor:冯烨
      */
-        JsonVO<PageDTO<ProductStockDTO>>  getProductStocksByCondition(ProductStockBalanceQueryDTO queryDTO);
+        JsonVO<PageDTO<ProductStockDTO>>  getProductStocksByCondition(ProductStockBalanceQuery queryDTO);
+
+
+    /**
+     * 导出产品库存数据为 CSV
+     * @param file 导出
+     * @return 包含 CSV 数据的响应视图对象
+     * autor:冯烨
+     */
+    JsonVO< StockBalanceReportApis> exportProductStocksToCsv(MultipartFile file);
+
+
+
+
 
 
 
@@ -46,13 +59,11 @@ public interface StockBalanceReportApis {
      */
              //    ResponseEntity<byte[]> exportProductStocksToExcel();
 
-    /**
-     * 导出产品库存数据为 CSV
-     * @param file 导出
-     * @return 包含 CSV 数据的响应视图对象
-     * autor:冯烨
-     */
-           JsonVO< StockBalanceReportApis> exportProductStocksToCsv(MultipartFile file);
+
+
+
+
+
 
     /**
      * 导入其它支出单数据（Excel/CSV）
@@ -74,9 +85,9 @@ public interface StockBalanceReportApis {
      * @return 操作结果的响应视图对象，可包含是否成功等信息
      * autor: 冯烨
      */
-    JsonVO<Boolean> updateProductStock(ProductStockDTO productStockDTO);
+    /*JsonVO<Boolean> updateProductStock(ProductStockDTO productStockDTO);
 
-
+*/
 
     /**
      * 删除产品库存
@@ -84,8 +95,8 @@ public interface StockBalanceReportApis {
      * @return 操作结果的响应视图对象，可包含是否成功等信息
      * autor: 冯烨
      */
-    JsonVO<Boolean> deleteProductStock(Long id);
-
+  /*  JsonVO<Boolean> deleteProductStock(Long id);
+*/
 
 
 }

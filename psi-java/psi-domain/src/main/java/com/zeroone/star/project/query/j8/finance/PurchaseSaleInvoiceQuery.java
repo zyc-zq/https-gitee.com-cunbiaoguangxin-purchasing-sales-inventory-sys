@@ -1,5 +1,6 @@
 package com.zeroone.star.project.query.j8.finance;
 
+import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -10,7 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class PurchaseSaleInvoiceQueryDTO {
+public class PurchaseSaleInvoiceQuery extends PageQuery {
 
 
     // 供应商
@@ -22,16 +23,21 @@ public class PurchaseSaleInvoiceQueryDTO {
     // 单据编号
     @ApiModelProperty(value = "单据编号",example="123452345")
     private String documentNumber;
-    // 发票状态（如未开票等）
-    @ApiModelProperty(value = "发票状态（如未开票等）",example="未开发票")
-    private String invoiceStatus;
+    // 单据类型
+
+    @ApiModelProperty(value = "单据类型", example="##")
+    private String type;
+
     // 开始时间
     @ApiModelProperty(value = "开始时间",example="2025-09-01")
     private String startTime;
-    // 结束时
+    // 结束时间
     @ApiModelProperty(value = "结束时间",example="2025-10-22")
     private String endTime;
-    // 单据类
-    @ApiModelProperty(value = "单据类",example="其他")
-    private String documentType;
+    // 发票号码
+    @ApiModelProperty(value = "发票号码",example="其他")
+    private String Number;                                    //自定义
+    // 发票抬头
+    @ApiModelProperty(value = "发票抬头",example="其他")
+    private String invoiceTitle;                             //自定义
 }

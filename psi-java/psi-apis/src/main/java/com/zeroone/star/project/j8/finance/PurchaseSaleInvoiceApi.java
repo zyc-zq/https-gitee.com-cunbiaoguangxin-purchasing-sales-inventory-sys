@@ -1,7 +1,7 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.j8.finance.PurchaseSaleInvoiceDTO;
-import com.zeroone.star.project.query.j8.finance.PurchaseSaleInvoiceQueryDTO;
+import com.zeroone.star.project.query.j8.finance.PurchaseSaleInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,15 +17,8 @@ import java.util.List;
  */
 public interface PurchaseSaleInvoiceApi {
 
-    /**
-     * 获取所有发票
-     * @return 查询购销发票列表
-     */
-    @GetMapping("/purchaseSaleInvoices")
-    JsonVO<List<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(
-            @RequestParam(required = false) String documentType,
-            @RequestParam(required = false) String organization,
-            @RequestParam(required = false) String businessUnit);
+
+
 
 
     /**
@@ -33,9 +26,7 @@ public interface PurchaseSaleInvoiceApi {
      * @return 查询购销发票列表
      * autor：冯烨
      */
-   JsonVO<List<PurchaseSaleInvoiceDTO>>queryPurchaseSaleInvoices(PurchaseSaleInvoiceQueryDTO queryDTO);
-
-
+    JsonVO<List<PurchaseSaleInvoiceDTO>>queryPurchaseSaleInvoices(PurchaseSaleInvoiceQuery queryDTO);
 
 
 
@@ -45,10 +36,10 @@ public interface PurchaseSaleInvoiceApi {
      * @return 新增购销发票
      * autor：冯烨
      */
-    @PostMapping("/purchaseSaleInvoices")
+   /* @PostMapping("/purchaseSaleInvoices")
     PurchaseSaleInvoiceDTO addPurchaseSaleInvoice(@RequestBody PurchaseSaleInvoiceDTO dto);
 
-
+*/
     /**
      * 查询购销发票
      * @return 根据单据编号查询购销发票
@@ -63,9 +54,9 @@ public interface PurchaseSaleInvoiceApi {
     //     * @return 根据单据编号修改购销发票
     //     * autor：冯烨
     //     *//*
-    @PutMapping("/purchaseSaleInvoices/{id}")
+  /*  @PutMapping("/purchaseSaleInvoices/{id}")
     JsonVO<Boolean> updatePurchaseSaleInvoice(@PathVariable Long number, @RequestBody PurchaseSaleInvoiceDTO invoiceDTO);
-
+*/
 
 
 
@@ -76,9 +67,9 @@ public interface PurchaseSaleInvoiceApi {
  * @return 根据单据编号删除发票
  * autor：冯烨
  */
-    @DeleteMapping("/purchaseSaleInvoices/{id}")
+   /* @DeleteMapping("/purchaseSaleInvoices/{id}")
     JsonVO<Boolean> deletePurchaseSaleInvoice(@PathVariable Long number);
-
+*/
 
 
 

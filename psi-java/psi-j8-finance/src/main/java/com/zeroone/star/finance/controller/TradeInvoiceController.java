@@ -1,5 +1,6 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.project.dto.j8.finance.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.j8.finance.TradeInvoiceApis;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -9,12 +10,19 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 
 @RestController
 @RequestMapping("/finance/invoice")
 @Api(tags = "购销发票导出接口")
 @RequiredArgsConstructor
 public class TradeInvoiceController implements TradeInvoiceApis {
+
+    @Override
+    public JsonVO<List<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(String documentType, String organization, String businessUnit) {
+        return null;
+    }
 
     /**
      * 导出的购销的发票为excel

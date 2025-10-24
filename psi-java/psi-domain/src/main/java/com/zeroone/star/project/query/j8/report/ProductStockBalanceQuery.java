@@ -1,6 +1,7 @@
 package com.zeroone.star.project.query.j8.report;
 
 
+import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -22,7 +23,7 @@ import java.util.Date;
 @AllArgsConstructor
 @Builder
 @ApiModel("商品库存余额查询")
-public class ProductStockBalanceQueryDTO {
+public class ProductStockBalanceQuery extends PageQuery {
     // 商品名称
     @ApiModelProperty(value = "商品名称",example="小刀")
     private String productName;

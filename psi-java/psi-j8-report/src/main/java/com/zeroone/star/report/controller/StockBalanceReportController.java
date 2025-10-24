@@ -3,7 +3,7 @@ package com.zeroone.star.report.controller;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.report.ProductStockDTO;
 import com.zeroone.star.project.j8.report.StockBalanceReportApis;
-import com.zeroone.star.project.query.j8.report.ProductStockBalanceQueryDTO;
+import com.zeroone.star.project.query.j8.report.ProductStockBalanceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 
@@ -21,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/stock")
 @Api(tags = "库存余额管理")
-public class ProductStockController implements StockBalanceReportApis {
+public class StockBalanceReportController implements StockBalanceReportApis {
     @Override
     @ApiOperation("获取全部")
     @GetMapping("/all")
@@ -32,7 +32,15 @@ public class ProductStockController implements StockBalanceReportApis {
     @Override
     @ApiOperation("查询库存余额")
     @GetMapping("select")
-    public JsonVO<PageDTO<ProductStockDTO>> getProductStocksByCondition(@RequestBody ProductStockBalanceQueryDTO queryDTO) {
+    public JsonVO<PageDTO<ProductStockDTO>> getProductStocksByCondition(@RequestBody ProductStockBalanceQuery queryDTO) {
+        return null;
+    }
+
+
+    @Override
+    @ApiOperation("导出excel格式")
+    @GetMapping("export/excel")
+    public JsonVO<StockBalanceReportApis> exportProductStocksToCsv(MultipartFile file) {
         return null;
     }
 
@@ -44,15 +52,10 @@ public class ProductStockController implements StockBalanceReportApis {
     }*/
 
 
-    @Override
-    @ApiOperation("导出excel格式")
-    @GetMapping("export/excel")
-    public JsonVO<StockBalanceReportApis> exportProductStocksToCsv(MultipartFile file) {
-        return null;
-    }
 
 
 
+/*
 
     @Override
     @ApiOperation("修改")
@@ -60,13 +63,14 @@ public class ProductStockController implements StockBalanceReportApis {
     public JsonVO<Boolean> updateProductStock(@RequestBody ProductStockDTO productStockDTO) {
         return null;
     }
+*/
 
-    @Override
+  /*  @Override
     @ApiOperation("删除")
     @DeleteMapping ("delete")
     public JsonVO<Boolean> deleteProductStock(@PathVariable Long id) {
         return null;
-    }
+    }*/
     /*@Override
     @ApiOperation("导出csv格式")
     @GetMapping("/export/csv")

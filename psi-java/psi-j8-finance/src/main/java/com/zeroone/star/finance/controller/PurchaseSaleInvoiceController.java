@@ -2,7 +2,7 @@ package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.project.dto.j8.finance.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.j8.finance.PurchaseSaleInvoiceApi;
-import com.zeroone.star.project.query.j8.finance.PurchaseSaleInvoiceQueryDTO;
+import com.zeroone.star.project.query.j8.finance.PurchaseSaleInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -17,21 +17,46 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/stock")
-@Api(tags = "获取购销发票报表")
+@Api(tags = "查询购销发票报表")
 public class PurchaseSaleInvoiceController implements PurchaseSaleInvoiceApi {
+
     @Override
+    @ApiOperation("条件查询")
+    @GetMapping("/query")
+    public JsonVO<List<PurchaseSaleInvoiceDTO>> queryPurchaseSaleInvoices(PurchaseSaleInvoiceQuery queryDTO) {
+        return null;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     /* @Override
     @ApiOperation("获取全部")
     @GetMapping("/all")
     public JsonVO<List<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(String type, String frame, String businessUnit) {
         return null;
     }
+*/
 
-    @Override
-    @ApiOperation("条件查询")
-    @GetMapping("/query")
-    public JsonVO<List<PurchaseSaleInvoiceDTO>> queryPurchaseSaleInvoices(PurchaseSaleInvoiceQueryDTO queryDTO) {
-        return null;
-    }
+
+
+    /*
 
     @Override
     @ApiOperation("新增")
@@ -39,21 +64,21 @@ public class PurchaseSaleInvoiceController implements PurchaseSaleInvoiceApi {
     public PurchaseSaleInvoiceDTO addPurchaseSaleInvoice(PurchaseSaleInvoiceDTO dto) {
         return null;
     }
-
-    @Override
+*/
+  /*  @Override
     @ApiOperation("修改")
     @PutMapping("updata")
     public JsonVO<Boolean> updatePurchaseSaleInvoice(Long number, PurchaseSaleInvoiceDTO invoiceDTO) {
         return null;
     }
-
-    @Override
+*/
+  /*  @Override
     @ApiOperation("删除")
     @DeleteMapping("delete")
     public JsonVO<Boolean> deletePurchaseSaleInvoice(Long number) {
         return null;
     }
-
+*/
    /* @Override
     @ApiOperation("获取全部")
     @GetMapping("/")
