@@ -29,4 +29,6 @@ public class ReceiptAddDTO {
     private List<ReceiptSettlementDetailDTO> more;
     @ApiModelProperty(value = "创建人id",example = "1")
     private Integer user;
+    @ApiModelProperty(value = "所属组织", example = "0")
+    private String frame;
 }

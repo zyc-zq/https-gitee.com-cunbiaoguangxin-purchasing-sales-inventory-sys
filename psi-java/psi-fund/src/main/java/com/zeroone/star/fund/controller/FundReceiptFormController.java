@@ -1,5 +1,6 @@
 package com.zeroone.star.fund.controller;
 
+import com.zeroone.star.fund.service.FundReceiptService;
 import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptDeleteDTO;
@@ -8,6 +9,7 @@ import com.zeroone.star.project.j4.FundReceiptFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +27,11 @@ import java.util.List;
 @RequestMapping("/fund/receipt")
 @Api(tags = "收款单")
 public class FundReceiptFormController implements FundReceiptFormApis {
+    @Autowired
+    private FundReceiptService fundReceiptService;
+
+
+
     @PostMapping()
     @ApiOperation(value = "新增收款单")
     @Override
