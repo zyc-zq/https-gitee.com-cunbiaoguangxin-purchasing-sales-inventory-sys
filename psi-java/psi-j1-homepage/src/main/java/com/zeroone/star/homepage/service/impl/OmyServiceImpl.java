@@ -29,9 +29,10 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, Omy> implements IOmyS
     public List<OmyDailyTotalDto> listOmyDailyTotal(LocalDate from, LocalDate to) {
         // 查询数据
         QueryWrapper<Omy> wrapper = new QueryWrapper<>();
-        wrapper.select("time,SUM(time) AS time")
+        wrapper.select("time,SUM(total) AS total")
                 .between("time",from,to)
-                .eq("examine",1);
+                .eq("examine",1)
+                .groupBy("time");
         List<Omy> omys =  getBaseMapper().selectList(wrapper);
         // 数据统计
         int nums = LocalDateUtil.countDays(from,to);
