@@ -1,6 +1,5 @@
 package com.zeroone.star.homepage.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.zeroone.star.homepage.entity.Omy;
 import com.zeroone.star.homepage.mapper.OmyMapper;
@@ -48,7 +47,7 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, Omy> implements IOmyS
         omys.forEach(omy -> {
             int index = LocalDateUtil.countDays(from,omy.getTime().toLocalDate())-1;
             OmyDailyTotalDto dto = result.get(index);
-            dto.setTotal(dto.getTotal().add(omy.getTotal()));
+            dto.setValue(dto.getValue().add(omy.getTotal()));
         });
         return result;
     }
