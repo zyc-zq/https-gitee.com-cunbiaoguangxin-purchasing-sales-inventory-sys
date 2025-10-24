@@ -15,4 +15,6 @@ import java.util.List;
 public class SaleReturnIdsDTO {
     @ApiModelProperty(value = "退货单id集合",required = true)
     private List<Integer> ids;
+    @ApiModelProperty(value = "数字状态，1表示核对或审核,0表示反核对或反审核",required = true)
+    private Integer status;
 }
