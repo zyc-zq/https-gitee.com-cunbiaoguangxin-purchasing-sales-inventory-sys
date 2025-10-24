@@ -7,7 +7,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
 import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
 import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
-import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
+import com.zeroone.star.project.vo.j1.homepage.BalanceVO;
 
 import java.util.List;
 
@@ -55,7 +55,7 @@ public interface HomepageApis {
      * @author: Duuuuuu
      * @return
      */
-    JsonVO<BalanceSumVO> queryBalanceSum();
+    JsonVO<List<BalanceVO>> queryBalanceSum();
 
     /**
      * 资金数据

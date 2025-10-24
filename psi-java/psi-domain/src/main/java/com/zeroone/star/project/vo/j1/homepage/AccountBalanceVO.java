@@ -13,6 +13,6 @@ public class AccountBalanceVO {
     @ApiModelProperty(value = "账户名称")
     private String name;
     @ApiModelProperty(value = "账户余额")
-    private Double Balance;
+    private Double value;
 
 }

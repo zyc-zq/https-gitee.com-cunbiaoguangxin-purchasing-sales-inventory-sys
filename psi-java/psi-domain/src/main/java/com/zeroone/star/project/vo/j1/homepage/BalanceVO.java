@@ -1,0 +1,18 @@
+package com.zeroone.star.project.vo.j1.homepage;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.experimental.Accessors;
+
+@Data
+@Accessors(chain = true)
+@ApiModel(value = "BalanceVo", description = "余额数据")
+public class BalanceVO {
+    @ApiModelProperty(value = "资产名称")
+    private String label;
+    @ApiModelProperty(value = "资产数据")
+    private String value;
+    @ApiModelProperty(value = "跳转路径")
+    private String to;
+}
