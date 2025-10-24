@@ -1,6 +1,7 @@
 package com.zeroone.star.homepage.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.zeroone.star.homepage.entity.Omy;
 import com.zeroone.star.homepage.mapper.OmyMapper;
 import com.zeroone.star.homepage.service.IOmyService;
@@ -27,8 +28,10 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, Omy> implements IOmyS
     @Override
     public List<OmyDailyTotalDto> listOmyDailyTotal(LocalDate from, LocalDate to) {
         // 查询数据
-        LambdaQueryWrapper<Omy> wrapper = new LambdaQueryWrapper<>();
-        wrapper.between(Omy::getTime,from,to);
+        QueryWrapper<Omy> wrapper = new QueryWrapper<>();
+        wrapper.select("time,SUM(time) AS time")
+                .between("time",from,to)
+                .eq("examine",1);
         List<Omy> omys =  getBaseMapper().selectList(wrapper);
         // 数据统计
         int nums = LocalDateUtil.countDays(from,to);
@@ -37,7 +40,7 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, Omy> implements IOmyS
             LocalDate date = from.plusDays(i);
             result.add(new OmyDailyTotalDto(date,BigDecimal.ZERO));
         }
-        omys.stream().filter(Omy::getExamine).forEach(omy -> {
+        omys.forEach(omy -> {
             int index = LocalDateUtil.countDays(from,omy.getTime().toLocalDate())-1;
             OmyDailyTotalDto dto = result.get(index);
             dto.setTotal(dto.getTotal().add(omy.getTotal()));
