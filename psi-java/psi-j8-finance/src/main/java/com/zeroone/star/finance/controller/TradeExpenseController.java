@@ -31,7 +31,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/finance/trade/expense")
-@Api(tags = "购销费用接口")
+@Api(tags = "资金管理 - 购销费用接口")
 public class TradeExpenseController implements TradeExpenseApis {
 
     @Resource
