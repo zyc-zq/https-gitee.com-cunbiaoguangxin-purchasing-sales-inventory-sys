@@ -25,13 +25,25 @@ import com.zeroone.star.project.vo.JsonVO;
  * 版本号：V1.0
  */
 public interface GoodsCateApis {
-    //获取商品名称树
-    JsonVO<CategoryTreeNodeDTO> queryNameTree(Integer treeRootId);
+    /**
+     * 获取商品名称树
+     * @Param treeRootId
+     * @return 树结构的json格式数据
+     */
+    JsonVO<CategoryTreeNodeDTO> queryNameTree(String treeRootId);
 
-    //获取指定类别详情
+    /**
+     * 根据id查询
+     * @Param id商品id
+     * @return 查询结果（单条）
+     */
     JsonVO<CategoryDTO> queryById(String id);
 
-    //条件查询
+    /**
+     * 条件查询（按名称模糊查询）
+     * @Param 查询条件（商品名称）
+     * @return 查询结果的分页数据
+     */
     JsonVO<PageDTO<CategoryDTO>> queryAll(CategoryQuery condition);
 
     /**

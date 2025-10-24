@@ -1,6 +1,8 @@
 package com.zeroone.star.supportinfo.controller;
 
 import com.zeroone.star.project.j7.sysargs.supportinfo.goodscategory.GoodsCateApis;
+import com.zeroone.star.supportinfo.service.ICategoryService;
+import com.zeroone.star.supportinfo.service.impl.MsCategoryMapper;
 import io.swagger.annotations.Api;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,6 +19,8 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
+
 /**
  * 类名：GoodCateController
  * 包名：com.zeroone.star
@@ -29,28 +33,39 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/category")
 @Api(tags="商品类别")
 public class CategoryController implements GoodsCateApis {
+
+    @Resource
+    ICategoryService service;
+
+    @Resource
+    MsCategoryMapper ms;
+
     @GetMapping("/query-tree")
     @ApiOperation(value = "查询商品类型树")
     @ApiImplicitParam(name = "treeRootId",value = "查询商品树的根节点ID",required = true,example = "0")
     @Override
-    public JsonVO<CategoryTreeNodeDTO> queryNameTree(@RequestParam("id") Integer treeRootId) {
-        return null;
+    public JsonVO<CategoryTreeNodeDTO> queryNameTree(@RequestParam("treeRootId") String treeRootId) {
+        CategoryTreeNodeDTO root=service.getNameTree(treeRootId);
+        System.out.println(root);
+        return JsonVO.success(root);
     }
 
     @GetMapping("/query-by-id")
     @ApiOperation(value = "获取商品类别详情")
     @ApiImplicitParam(name = "id",value = "查询单个商品id",required = true,example = "1")
     @Override
-    public JsonVO<CategoryDTO> queryById(@RequestParam("id") String id) {
-        return  null;
+
+    public JsonVO<CategoryDTO> queryById(@RequestParam("id") String id){
+        return  JsonVO.success(service.getById(id));
     }
 
-    //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品
+  
+    //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品类别
     @GetMapping("/query-all")
     @ApiOperation(value = "获取商品类别列表")
     @Override
     public JsonVO<PageDTO<CategoryDTO>> queryAll(CategoryQuery condition) {
-        return null;
+        return JsonVO.success(service.listAll(condition));
     }
 
     @PostMapping

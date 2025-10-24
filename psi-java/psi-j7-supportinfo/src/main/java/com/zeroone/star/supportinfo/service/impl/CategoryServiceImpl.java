@@ -1,20 +1,78 @@
 package com.zeroone.star.supportinfo.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryTreeNodeDTO;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryQuery;
 import com.zeroone.star.supportinfo.entity.Category;
 import com.zeroone.star.supportinfo.mapper.CategoryMapper;
 import com.zeroone.star.supportinfo.service.ICategoryService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
  * 商品类别 服务实现类
  * </p>
  *
- * @author hh
- * @since 2025-10-24
+ * @author null
+ * @since 2025-10-23
  */
 @Service
 public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> implements ICategoryService {
+    @Resource
+    MsCategoryMapper ms;
 
+    @Override
+    public CategoryDTO getById(String id) {
+        Category category=baseMapper.selectById(id);
+        if(category!=null){
+            return ms.categoryToCategoryDto(category);
+        }
+        return null;
+    }
+
+    @Override
+    public PageDTO<CategoryDTO> listAll(CategoryQuery query) {
+        // 构建分页查询对象
+        Page<Category> page = new Page<>(query.getPageIndex(), query.getPageSize());
+        QueryWrapper<Category> queryWrapper=new QueryWrapper<>();
+        queryWrapper.like(!StringUtils.isEmpty(query.getName()), "name", query.getName());
+        queryWrapper.orderBy(true,false,"sort");
+        // 分页查询s
+        Page<Category> pageRes = baseMapper.selectPage(page, queryWrapper);
+        return PageDTO.create(pageRes,ms::categoryToCategoryDto);
+    }
+
+    @Override
+    public CategoryTreeNodeDTO getNameTree(String id) {
+        Category root=baseMapper.selectById(id);
+        CategoryTreeNodeDTO result=ms.categoryToCategoryTreeNodeDTO(root);
+        buildChildren(result,id);
+        return result;
+    }
+
+    //构建子树
+    private void buildChildren(CategoryTreeNodeDTO parent,String parentId) {
+        if(parent==null){
+            return;
+        }
+        Map<String, Object> params = new HashMap<>();
+        params.put("pid", parentId);  // 查找该节点的所有子节点
+        List<Category> children = baseMapper.selectByMap(params);
+
+        for (Category child : children) {
+            CategoryTreeNodeDTO childDTO=ms.categoryToCategoryTreeNodeDTO(child);
+            parent.addChild(childDTO); // 将子节点添加到父节点
+            buildChildren(childDTO,child.getId());  // 递归构建子节点的子树
+        }
+    }
 }

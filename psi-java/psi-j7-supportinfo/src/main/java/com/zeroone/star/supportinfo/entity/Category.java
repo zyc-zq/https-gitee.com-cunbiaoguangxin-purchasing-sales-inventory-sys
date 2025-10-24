@@ -1,8 +1,5 @@
 package com.zeroone.star.supportinfo.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,41 +9,39 @@ import lombok.Setter;
  * 商品类别
  * </p>
  *
- * @author hh
- * @since 2025-10-24
+ * @author null
+ * @since 2025-10-23
  */
 @Getter
 @Setter
-@TableName("category")
 public class Category implements Serializable {
 
     private static final long serialVersionUID = 1L;
-
-    @TableId("id")
+	 @TableId("id")
     private String id;
 
     /**
      * 所属类别
      */
-    @TableField("pid")
+	@TableField("pid")
     private String pid;
 
     /**
      * 类别名称
      */
-    @TableField("name")
+	 @TableField("name")
     private String name;
 
     /**
      * 类别排序
      */
-    @TableField("sort")
+	@TableField("sort")
     private Integer sort;
 
     /**
      * 备注信息
      */
-    @TableField("data")
+	@TableField("data")
     private String data;
 
 
