@@ -9,6 +9,7 @@ class LogOperationAddDTO :public oatpp::DTO
 	DTO_INIT(LogOperationAddDTO, DTO);
 	API_DTO_FIELD_REQUIRE(String, user, ZH_WORDS_GETTER("log.field.user"),true);
 	API_DTO_FIELD_REQUIRE(String, info, ZH_WORDS_GETTER("log.field.info"),true);
+	CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
 };
 
 class LogOperationDTO :public LogOperationAddDTO

@@ -18,18 +18,57 @@
 */
 #include "stdafx.h"                                           
 #include "LogOperationController.h"
+#include "../../service/LogOperation/LogOperationService.h"
 
 LogOperationPageJsonVO::Wrapper LogOperationController::execQueryLog(const LogOperationQuery::Wrapper& query)
 {
-	return {};
+	//定义返回对象
+	auto vo = LogOperationPageJsonVO::createShared();
+	//执行
+	LogOperationService service;
+	auto result = service.listAll(query);
+	//检验
+	vo->success(result);
+	//响应结果
+	return vo;
 }
 
 StringJsonVO::Wrapper LogOperationController::execAddLog(const LogOperationAddDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-	return {};
+	//定义返回对象
+	auto vo = LogOperationPageJsonVO::createShared();
+	//执行
+	LogOperationService service;
+	dto->setPayload(&payload);
+	auto operationTime = service.saveData(dto);
+	//检验
+	if (operationTime != "")
+	{
+		vo->success(operationTime);
+	}
+	else
+	{
+		vo->fail("");
+	}
+	//响应结果
+	return vo;
 }
 
-StringJsonVO::Wrapper LogOperationController::execDeleteAllLogs(const PayloadDTO& payload)
+StringJsonVO::Wrapper LogOperationController::execDeleteAllLogs()
 {
-	return {};
+	//定义返回对象
+	auto vo = LogOperationPageJsonVO::createShared();
+	//执行
+	LogOperationService service;
+	auto result = service.deleteAll();
+	//检验
+	if (result)
+	{
+		vo->success("");
+	}
+	else {
+		vo->fail("");
+	}
+	//响应结果
+	return vo;
 }

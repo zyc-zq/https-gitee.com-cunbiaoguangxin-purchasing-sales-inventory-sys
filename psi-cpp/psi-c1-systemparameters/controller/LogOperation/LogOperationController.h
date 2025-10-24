@@ -84,7 +84,7 @@ public:
     // 定义清空接口处理
     ENDPOINT(API_M_DEL, "/log/delete-all", deleteAllLogs, API_HANDLER_AUTH_PARAME)
     {
-        API_HANDLER_RESP_VO(execDeleteAllLogs(authObject->getPayload()));
+        API_HANDLER_RESP_VO(execDeleteAllLogs());
     }
     
 private: // 定义接口执行函数
@@ -93,7 +93,7 @@ private: // 定义接口执行函数
     //新增执行函数
     StringJsonVO::Wrapper execAddLog(const LogOperationAddDTO::Wrapper& dto, const PayloadDTO& payload);
     //清空执行函数
-    StringJsonVO::Wrapper execDeleteAllLogs(const PayloadDTO& payload);
+    StringJsonVO::Wrapper execDeleteAllLogs();
 };
 
 #undef API_TAG
