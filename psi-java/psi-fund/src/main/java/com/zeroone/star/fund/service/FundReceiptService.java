@@ -1,0 +1,20 @@
+package com.zeroone.star.fund.service;
+
+import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
+
+/**
+ * <p>
+ * 描述：资金管理-收款单服务接口
+ * </p>
+ * <p>版权：&copy;01星球</p>
+ * <p>地址：01星球总部</p>
+ * @author ikun
+ * @version 1.0.0
+ */
+public interface FundReceiptService {
+    /**
+     * 新增收款单
+     * @param receiptAddDTO 收款单数据传输对象
+     */
+    void addReceipt(ReceiptAddDTO receiptAddDTO);
+}

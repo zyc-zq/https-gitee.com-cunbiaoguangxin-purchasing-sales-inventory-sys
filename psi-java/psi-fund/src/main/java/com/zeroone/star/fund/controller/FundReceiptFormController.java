@@ -1,5 +1,6 @@
 package com.zeroone.star.fund.controller;
 
+import com.zeroone.star.fund.service.FundReceiptService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.fund.FundReceiptDetailDTO;
 import com.zeroone.star.project.dto.j4.fund.FundReceiptListDTO;
@@ -27,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -44,6 +46,11 @@ import java.util.List;
 @RequestMapping("/fund/receipt")
 @Api(tags = "收款单")
 public class FundReceiptFormController implements FundReceiptFormApis {
+    @Autowired
+    private FundReceiptService fundReceiptService;
+
+
+
     /**
      * 获取收款单列表（条件+分页）
      */
@@ -81,7 +88,18 @@ public class FundReceiptFormController implements FundReceiptFormApis {
     @ApiOperation(value = "新增收款单")
     @Override
     public JsonVO<String> addReceipt(@RequestBody ReceiptAddDTO receiptAddDTO) {
-        return null;
+        if(receiptAddDTO== null){
+            return JsonVO.fail("请求参数不能为空");
+        }
+        try {
+            fundReceiptService.addReceipt(receiptAddDTO);
+            // 3. 返回成功结果
+            return JsonVO.success("收款单创建成功");
+        }catch (Exception e){
+            // 拼接异常信息（保留原始提示 + 具体异常原因）
+            String errorMsg = "创建收款单失败：" + (e.getMessage() != null ? e.getMessage() : "未知错误");
+            return JsonVO.fail(errorMsg);
+        }
     }
 
     @PutMapping("/{id}")

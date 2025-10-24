@@ -6,18 +6,18 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 
-/**
- * 收款单结算明细DTO（界面表格中每行的“结算账户、金额、结算号、备注”）
- */
 @Data
 @ApiModel("收款单结算明细DTO")
 public class ReceiptSettlementDetailDTO {
     @ApiModelProperty(value = "结账用户",example = "1")
-    private Integer account;
+    private String account;
+    
     @ApiModelProperty(value = "金额",example = "1")
     private BigDecimal amount;
+    
     @ApiModelProperty(value = "结算号",example = "1")
     private String settle;
+    
     @ApiModelProperty(value = "备注",example = "1")
     private String data;
 }
