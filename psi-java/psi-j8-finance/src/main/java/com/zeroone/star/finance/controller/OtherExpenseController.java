@@ -2,12 +2,9 @@ package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.service.impl.otherexpense.OtherExpenseServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.AddOtherExpenseInfoDTO;
-import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
-import com.zeroone.star.project.dto.j8.finance.OtherExpenseDetailDTO;
-import com.zeroone.star.project.dto.j8.finance.OtherExpenseImportResultDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.*;
 import com.zeroone.star.project.j8.finance.OtherExpenseApis;
-import com.zeroone.star.project.query.j8.finance.OtherExpenseQuery;
+import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -75,7 +72,7 @@ public class OtherExpenseController implements OtherExpenseApis {
      */
     @PostMapping("/add")
     @ApiOperation("新增支出单")
-    public JsonVO<String> addOtherExpense(@RequestBody AddOtherExpenseInfoDTO dto) {
+    public JsonVO<String> addOtherExpense(@RequestBody AddOtherExpenseDTO dto) {
         return null;
     }
 

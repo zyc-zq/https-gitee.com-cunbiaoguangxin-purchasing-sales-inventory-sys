@@ -1,10 +1,11 @@
 package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.PurchaseSaleInvoiceDTO;
-import com.zeroone.star.project.dto.j8.finance.TradeInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import com.zeroone.star.project.j8.finance.TradeInvoiceApis;
-import com.zeroone.star.project.query.j8.finance.TradeInvoiceQuery;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import io.swagger.annotations.Api;
@@ -84,14 +85,11 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     /**
      * 4. 获取购销发票报表（支持条件查询 + 分页）
      *
-     * @param documentType
-     * @param organization
-     * @param businessUnit
-     * @return
+     * @param query@return
      */
     @GetMapping("/list/report")
     @ApiOperation("获取发票列表")
-    public JsonVO<List<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(String documentType, String organization, String businessUnit) {
+    public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query) {
         return null;
     }
 

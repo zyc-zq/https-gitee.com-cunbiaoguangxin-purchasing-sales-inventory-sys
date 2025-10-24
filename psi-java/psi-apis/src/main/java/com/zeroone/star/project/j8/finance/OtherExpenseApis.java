@@ -1,11 +1,11 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.AddOtherExpenseInfoDTO;
-import com.zeroone.star.project.dto.j8.finance.OtherExpenseDTO;
-import com.zeroone.star.project.dto.j8.finance.OtherExpenseDetailDTO;
-import com.zeroone.star.project.dto.j8.finance.OtherExpenseImportResultDTO;
-import com.zeroone.star.project.query.j8.finance.OtherExpenseQuery;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.AddOtherExpenseDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseImportResultDTO;
+import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,7 +51,7 @@ public interface OtherExpenseApis {
      * @param dto 新增支出单数据
      * @return 新增支出单结果
      */
-    JsonVO<String> addOtherExpense(AddOtherExpenseInfoDTO dto);
+    JsonVO<String> addOtherExpense(AddOtherExpenseDTO dto);
 
     /**
      * 4.修改支出单

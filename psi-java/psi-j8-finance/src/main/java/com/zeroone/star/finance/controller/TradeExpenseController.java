@@ -2,12 +2,12 @@ package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.service.tradeexpense.TradeExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.BillDTO;
-import com.zeroone.star.project.dto.j8.finance.BillInfoDTO;
-import com.zeroone.star.project.dto.j8.finance.TradeExpenseResponseDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.BillDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.BillInfoDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
 import com.zeroone.star.project.j8.finance.TradeExpenseApis;
-import com.zeroone.star.project.query.j8.finance.BillQuery;
-import com.zeroone.star.project.query.j8.finance.TradeExpenseQuery;
+import com.zeroone.star.project.query.j8.finance.tradeexpense.BillQuery;
+import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -79,7 +79,7 @@ public class TradeExpenseController implements TradeExpenseApis {
      *
      * @return 报表
      */
-    @GetMapping(value = "/export", produces = "application/octet-stream")
+    @GetMapping(value = "/export/expense", produces = "application/octet-stream")
     @ApiOperation("导出Excel")
     public ResponseEntity<byte[]> exportBillExcel() {
         return null;
@@ -91,7 +91,7 @@ public class TradeExpenseController implements TradeExpenseApis {
      *
      * @return 报表
      */
-    @GetMapping("/export")
+    @GetMapping("/export/report")
     @ApiOperation("导出报表数据")
     public ResponseEntity<byte[]> exportReportData() {
         // TODO: 导出报表数据逻辑

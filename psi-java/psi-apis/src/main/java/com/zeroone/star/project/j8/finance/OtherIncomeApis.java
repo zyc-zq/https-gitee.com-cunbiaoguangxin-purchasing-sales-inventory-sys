@@ -1,8 +1,8 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.*;
-import com.zeroone.star.project.query.j8.finance.OtherIncomeQuery;
+import com.zeroone.star.project.dto.j8.finance.otherincome.*;
+import com.zeroone.star.project.query.j8.finance.otherincome.OtherIncomeQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;

@@ -1,9 +1,9 @@
 package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.*;
+import com.zeroone.star.project.dto.j8.finance.otherincome.*;
 import com.zeroone.star.project.j8.finance.OtherIncomeApis;
-import com.zeroone.star.project.query.j8.finance.OtherIncomeQuery;
+import com.zeroone.star.project.query.j8.finance.otherincome.OtherIncomeQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

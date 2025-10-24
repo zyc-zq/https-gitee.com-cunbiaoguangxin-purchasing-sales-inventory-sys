@@ -1,16 +1,13 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.PurchaseSaleInvoiceDTO;
-import com.zeroone.star.project.dto.j8.finance.TradeInvoiceDTO;
-import com.zeroone.star.project.query.j8.finance.TradeInvoiceQuery;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
-import java.util.List;
 
 /**
  * 购销发票接口
@@ -53,12 +50,10 @@ public interface TradeInvoiceApis {
     /**
      * 4.获取购销发票报表
      *
+     * @param query 条件查询
      * @return 获取购销发票报表
      */
-    JsonVO<List<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(
-            @RequestParam(required = false) String documentType,
-            @RequestParam(required = false) String organization,
-            @RequestParam(required = false) String businessUnit);
+    JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query);
 
     /**
      * 5.导出发票报表数据

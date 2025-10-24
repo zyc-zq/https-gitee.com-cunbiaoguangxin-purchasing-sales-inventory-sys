@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/report/summary")
-@Api(tags = "报表-商品收发汇总表")
+@Api(tags = "报表 - 商品收发汇总表")
 public class StockSummaryReportController implements StockSummaryReportApis {
 
     /**
