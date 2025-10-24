@@ -182,6 +182,10 @@ sup:
   contacts: 联系资料
 
 supplier:
+    query_all:
+        summary: 查询供应商
+    detail:
+        list: 获取指定供应商详情
     field:
         id: 编号
         name: 名称
@@ -198,3 +202,4 @@ supplier:
 text:
     addSupplier: 添加供应商
     updateSuppiler: 修改指定供应商
+    

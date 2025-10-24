@@ -52,5 +52,7 @@ class SupQuery : public PageQuery
 	
 };
 
+
 #include OATPP_CODEGEN_END(DTO)
+
 #endif
