@@ -14,7 +14,7 @@ import java.util.Date;
 @NoArgsConstructor
 @ApiModel("销售单详情数据对象")
 public class SaleInfoDTO {
-    @ApiModelProperty(value = "主键ID", example = "1", required = true)
+    @ApiModelProperty(value = "主键ID", example = "1")
     private String id;
 
     @ApiModelProperty(value = "所属销售单ID（外键）", example = "1001", required = true)

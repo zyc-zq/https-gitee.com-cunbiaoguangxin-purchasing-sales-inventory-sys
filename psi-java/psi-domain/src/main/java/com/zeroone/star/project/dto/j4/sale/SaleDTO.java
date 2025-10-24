@@ -15,7 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @ApiModel("销售单数据对象")
 public class SaleDTO {
-    @ApiModelProperty(value = "主键ID", example = "1", required = true)
+    @ApiModelProperty(value = "主键ID", example = "1")
     private String id;
 
     @ApiModelProperty(value = "关联单据|SOR", example = "1001")
