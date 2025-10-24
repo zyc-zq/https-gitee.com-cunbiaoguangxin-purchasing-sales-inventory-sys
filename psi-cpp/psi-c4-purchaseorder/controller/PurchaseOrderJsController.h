@@ -5,9 +5,6 @@
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
 #include "../domain/dto/PurchaseOrderJsDTO.h"
-//#include "domain/query/sample/SampleQuery.h"
-//#include "domain/dto/sample/SampleDTO.h"
-//#include "domain/vo/sample/SampleVO.h"
 
 // 0 定义API控制器使用宏
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen

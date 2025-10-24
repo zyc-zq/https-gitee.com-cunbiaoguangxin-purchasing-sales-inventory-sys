@@ -1,7 +1,7 @@
 #pragma once
 #ifndef _POTABLE_DO_
 #define _POTABLE_DO_
-#include "./DoInclude.h"
+#include "DoInclude.h"
 
 //采购单数据库实体类
 class PotableDo :public BaseDO
