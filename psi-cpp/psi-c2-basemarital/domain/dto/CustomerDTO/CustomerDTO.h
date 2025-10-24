@@ -38,6 +38,32 @@ class CustomerAddDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, peopledata, ZH_WORDS_GETTER("cus.field.peopledata"));
 };
 
+/**
+ * 添加文件表单数据@快乐五香蛋
+ */
+class FileAddFormDTO : public oatpp::DTO
+{
+	DTO_INIT(FileAddFormDTO, DTO);
+	// 文件名
+	API_DTO_FIELD_DEFAULT(String, filename, ZH_WORDS_GETTER("file.field.filename"));
+	// 文件类型编码
+	API_DTO_FIELD_REQUIRE(String, fileType, ZH_WORDS_GETTER("file.field.ft"), true);
+	// 文件存储类型编码
+	API_DTO_FIELD_REQUIRE(String, saveType, ZH_WORDS_GETTER("file.field.st"), true);
+	// 备注
+	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("file.field.remark"));
+};
+
+
+/**
+ * 添加文件数据模型@快乐五香蛋
+ */
+class FileAddDTO : public FileAddFormDTO
+{
+	DTO_INIT(FileAddDTO, FileAddFormDTO);
+	// 文件数据
+	API_DTO_FIELD_REQUIRE(oatpp::swagger::Binary, file, ZH_WORDS_GETTER("file.field.file"), true);
+};
 
 
 

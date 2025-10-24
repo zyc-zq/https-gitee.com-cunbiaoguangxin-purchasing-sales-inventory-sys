@@ -1,0 +1,14 @@
+cus:  
+ ImportCusfile: 
+  summary: 批量导入客户-快乐五香蛋
+ DownloadTemFile:
+  summary: 下载导入模板-快乐五香蛋
+ DownloadCusFile:
+  summary: 导出客户-快乐五香蛋
+
+fund:
+ delete:
+  summary: 删除账户
+
+
+
