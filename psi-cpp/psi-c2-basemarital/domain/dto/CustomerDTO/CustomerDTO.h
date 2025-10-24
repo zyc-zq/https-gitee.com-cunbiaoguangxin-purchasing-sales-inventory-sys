@@ -1,82 +1,82 @@
-#ifndef _CustomerDTO_H_
+ï»¿#ifndef _CustomerDTO_H_
 #define _CustomerDTO_H_
 #include "../../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-//ĞŞ¸Ä¿Í»§Êı¾İ¶¨Òå
+//ä¿®æ”¹å®¢æˆ·æ•°æ®å®šä¹‰
 class CustomerModifyDTO : public oatpp::DTO {
 public:
     DTO_INIT(CustomerModifyDTO, DTO);
     //ID
     API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("cus.field.id"));
 
-    //¿Í»§Ãû³Æ
+    //å®¢æˆ·åç§°
     API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("cus.field.name"));
 
-    //Æ´ÒôĞÅÏ¢
+    //æ‹¼éŸ³ä¿¡æ¯
     API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("cus.field.py"));
 
-    //¿Í»§±àºÅ
+    //å®¢æˆ·ç¼–å·
     API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("cus.field.number"));
 
-    //ËùÊô×éÖ¯
+    //æ‰€å±ç»„ç»‡
     API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("cus.field.frame"));
 
-    //ËùÊôÓÃ»§
+    //æ‰€å±ç”¨æˆ·
     API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("cus.field.user"));
 
-    //¿Í»§Àà±ğ
+    //å®¢æˆ·ç±»åˆ«
     API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("cus.field.category"));
 
-    //¿Í»§µÈ¼¶
+    //å®¢æˆ·ç­‰çº§
     API_DTO_FIELD_DEFAULT(String, grade, ZH_WORDS_GETTER("cus.field.grade"));
 
-    //¿ª»§ÒøĞĞ
+    //å¼€æˆ·é“¶è¡Œ
     API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("cus.field.bank"));
 
-    //ÒøĞĞÕËºÅ
+    //é“¶è¡Œè´¦å·
     API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("cus.field.account"));
 
-    //ÁªÏµ×ÊÁÏ
+    //è”ç³»èµ„æ–™
     API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("cus.field.contacts"));
 
-    //Ó¦ÊÕ¿îÓà¶î
+    //åº”æ”¶æ¬¾ä½™é¢
     API_DTO_FIELD_DEFAULT(Float64, balance, ZH_WORDS_GETTER("cus.field.balance"));
 
-    //À©Õ¹ĞÅÏ¢
+    //æ‰©å±•ä¿¡æ¯
     API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("cus.field.more"));
 
 };
 
 /**
- * ¿Í»§ÁĞ±íÊı¾İ´«ÊäÄ£ĞÍ
+ * å®¢æˆ·åˆ—è¡¨æ•°æ®ä¼ è¾“æ¨¡å‹
  */
 class CustomerListDTO : public oatpp::DTO
 {
 	DTO_INIT(CustomerListDTO, DTO);
-	// ¿Í»§ID
+	// å®¢æˆ·ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("cus.field.id"));
-	// ¿Í»§Ãû³Æ
+	// å®¢æˆ·åç§°
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("cus.field.name"));
-	// ¿Í»§±àºÅ
+	// å®¢æˆ·ç¼–å·
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("cus.field.number"));
-	// ¿Í»§Àà±ğ
+	// å®¢æˆ·ç±»åˆ«
 	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("cus.field.category"));
-	// ¿Í»§µÈ¼¶
+	// å®¢æˆ·ç­‰çº§
 	API_DTO_FIELD_DEFAULT(String, grade, ZH_WORDS_GETTER("cus.field.grade"));
-	// ÁªÏµÈËÔ±
+	// è”ç³»äººå‘˜
 	API_DTO_FIELD_DEFAULT(String, contact_person, ZH_WORDS_GETTER("cus.field.contact_person"));
-	// ÁªÏµµç»°
+	// è”ç³»ç”µè¯
 	API_DTO_FIELD_DEFAULT(String, telephone, ZH_WORDS_GETTER("cus.field.telephone"));
-	// ËùÊôÓÃ»§
+	// æ‰€å±ç”¨æˆ·
 	API_DTO_FIELD_DEFAULT(String, username, ZH_WORDS_GETTER("cus.field.username"));
-	// ±¸×¢ĞÅÏ¢
+	// å¤‡æ³¨ä¿¡æ¯
 	API_DTO_FIELD_DEFAULT(String, memo, ZH_WORDS_GETTER("cus.field.memo"));
 };
 
 /**
- * ¿Í»§ÁĞ±í·ÖÒ³Êı¾İ´«ÊäÄ£ĞÍ
+ * å®¢æˆ·åˆ—è¡¨åˆ†é¡µæ•°æ®ä¼ è¾“æ¨¡å‹
  */
 class CustomerListPageDTO : public PageDTO<CustomerListDTO::Wrapper>
 {
@@ -88,63 +88,63 @@ class CustomerListPageDTO : public PageDTO<CustomerListDTO::Wrapper>
 
 
 /**
- * ĞÂÔö¿Í»§´«ÊäÄ£ĞÍ,@¿ìÀÖÎåÏãµ°
+ * æ–°å¢å®¢æˆ·ä¼ è¾“æ¨¡å‹,@å¿«ä¹äº”é¦™è›‹
  */
 class CustomerAddDTO : public oatpp::DTO
 {
 	DTO_INIT(CustomerAddDTO, DTO);
-	/// ¿Í»§Ãû³Æ
+	/// å®¢æˆ·åç§°
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("cus.field.name"));
-	/// ¿Í»§±àºÅ
+	/// å®¢æˆ·ç¼–å·
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("cus.field.number"));
-	//ËùÊô×éÖ¯
+	//æ‰€å±ç»„ç»‡
 	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("cus.field.frame"));
-	/// ¿Í»§Àà±ğ
+	/// å®¢æˆ·ç±»åˆ«
 	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("cus.field.category"));
-	//¿Í»§µÈ¼¶
+	//å®¢æˆ·ç­‰çº§
 	API_DTO_FIELD_DEFAULT(String, grade, ZH_WORDS_GETTER("cus.field.grade"));
-	//¿ª»§ÒøĞĞ
+	//å¼€æˆ·é“¶è¡Œ
 	API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("cus.field.bank"));
-	//ÒøĞĞÕËºÅ
+	//é“¶è¡Œè´¦å·
 	API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("cus.field.account"));
-	//ÄÉË°ºÅÂë
+	//çº³ç¨å·ç 
 	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("cus.field.tax"));
-	//±¸×¢ĞÅÏ¢
+	//å¤‡æ³¨ä¿¡æ¯
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("cus.field.data"));
-	//ÁªÏµÈËÔ±
+	//è”ç³»äººå‘˜
 	API_DTO_FIELD_DEFAULT(String, contactname, ZH_WORDS_GETTER("cus.field.contactname"));
-	//ÁªÏµºÅÂë
+	//è”ç³»å·ç 
 	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("cus.field.tel"));
-	//ÁªÏµµØÖ·
+	//è”ç³»åœ°å€
 	API_DTO_FIELD_DEFAULT(String, add, ZH_WORDS_GETTER("cus.field.add"));
-	//±¸×¢ĞÅÏ¢
+	//å¤‡æ³¨ä¿¡æ¯
 	API_DTO_FIELD_DEFAULT(String, peopledata, ZH_WORDS_GETTER("cus.field.peopledata"));
 };
 
 
 /**
- * ¿Í»§ÏêÇéÊı¾İ´«ÊäÄ£ĞÍ
+ * å®¢æˆ·è¯¦æƒ…æ•°æ®ä¼ è¾“æ¨¡å‹
  */
 class CustomerDetailDTO : public CustomerAddDTO
 {
 	DTO_INIT(CustomerDetailDTO, CustomerAddDTO);
-	// ¿Í»§ID
+	// å®¢æˆ·ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("cus.field.id"));
 };
 
 /**
- * Ìí¼ÓÎÄ¼ş±íµ¥Êı¾İ@¿ìÀÖÎåÏãµ°
+ * æ·»åŠ æ–‡ä»¶è¡¨å•æ•°æ®@å¿«ä¹äº”é¦™è›‹
  */
 class CusFileAddFormDTO : public oatpp::DTO
 {
 	DTO_INIT(CusFileAddFormDTO, DTO);
-	// ÎÄ¼şÃû
+	// æ–‡ä»¶å
 	API_DTO_FIELD_DEFAULT(String, filename, ZH_WORDS_GETTER("file.field.filename"));
-	// ÎÄ¼şÀàĞÍ±àÂë
+	// æ–‡ä»¶ç±»å‹ç¼–ç 
 	API_DTO_FIELD_REQUIRE(String, fileType, ZH_WORDS_GETTER("file.field.ft"), true);
-	// ÎÄ¼ş´æ´¢ÀàĞÍ±àÂë
+	// æ–‡ä»¶å­˜å‚¨ç±»å‹ç¼–ç 
 	API_DTO_FIELD_REQUIRE(String, saveType, ZH_WORDS_GETTER("file.field.st"), true);
-	// ±¸×¢
+	// å¤‡æ³¨
 	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("file.field.remark"));
 };
 
@@ -152,16 +152,82 @@ class CusFileAddFormDTO : public oatpp::DTO
 
 
 /**
- * Ìí¼ÓÎÄ¼şÊı¾İÄ£ĞÍ@¿ìÀÖÎåÏãµ°
+ * æ·»åŠ æ–‡ä»¶æ•°æ®æ¨¡å‹@å¿«ä¹äº”é¦™è›‹
  */
 class CusFileAddDTO : public CusFileAddFormDTO
 {
 	DTO_INIT(CusFileAddDTO, CusFileAddFormDTO);
-	// ÎÄ¼şÊı¾İ
+	// æ–‡ä»¶æ•°æ®
 	API_DTO_FIELD_REQUIRE(oatpp::swagger::Binary, file, ZH_WORDS_GETTER("file.field.file"), true);
 };
 
 
+/**
+* å®¢æˆ·DTO - ç”¨äºæ¥å£æ•°æ®ä¼ è¾“
+*/
+class CustomerDTO : public oatpp::DTO
+{
+	DTO_INIT(CustomerDTO, DTO);
+	//è‡ªå¢åºå·(å¯é€‰)
+	API_DTO_FIELD_DEFAULT(oatpp::Int32, id, ZH_WORDS_GETTER("Customer.field.id"));
+	// å®¢æˆ·ç¼–å·  
+	API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("Customer.field.number"), true);
+	// å®¢æˆ·åç§°  
+	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("Customer.field.name"), true);
+	// æ‰€å±ç»„ç»‡  
+	API_DTO_FIELD_REQUIRE(oatpp::Int32, frame, ZH_WORDS_GETTER("Customer.field.frame"), true);
+	// æ‰€å±ç”¨æˆ·ç¾¤  
+	API_DTO_FIELD_REQUIRE(oatpp::Int32, user, ZH_WORDS_GETTER("Customer.field.user"), true);
+	// å®¢æˆ·ç±»åˆ«
+	API_DTO_FIELD_REQUIRE(String, category, ZH_WORDS_GETTER("Customer.field.category"), true);
+	// å®¢æˆ·ç­‰çº§  
+	API_DTO_FIELD_REQUIRE(String, grade, ZH_WORDS_GETTER("Customer.field.grade"), true);
+	// å¼€æˆ·é“¶è¡Œï¼ˆå¯é€‰ï¼‰  
+	API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("Customer.field.bank"));
+	// é“¶è¡Œè´¦å·ï¼ˆå¯é€‰ï¼‰  
+	API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("Customer.field.account"));
+	// çº³ç¨å·ç ï¼ˆå¯é€‰ï¼‰  
+	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("Customer.field.tax"));
+	// å¤‡æ³¨ä¿¡æ¯ï¼ˆå¯é€‰ï¼‰  
+	API_DTO_FIELD_DEFAULT(String, data_, ZH_WORDS_GETTER("Customer.field.data"));
+	// è”ç³»èµ„æ–™ï¼ˆå¯é€‰ï¼ŒJSONæ ¼å¼å­—ç¬¦ä¸²ï¼‰  
+	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("Customer.field.contacts"));
 
-#include OATPP_CODEGEN_END(DTO)
+
+};
+
+/**
+* å®¢æˆ·æ–°å¢å“åº”DTO
+*/
+class CustomerAddResponseDTO : public oatpp::DTO
+{
+	DTO_INIT(CustomerAddResponseDTO, DTO);
+
+	DTO_FIELD(Int32, Id);
+	DTO_FIELD_INFO(Id) {
+		info->description = ZH_WORDS_GETTER("Customer.field.id");
+		info->required = true;
+	}
+
+	//// æ˜¯å¦æˆåŠŸ  
+	//DTO_FIELD(Boolean, success);  
+	//// æ¶ˆæ¯  
+	//DTO_FIELD(String, message);  
+};
+
+/**
+* å®¢æˆ·ä¿®æ”¹å“åº”DTO
+*/
+class CustomerUpdateResponseDTO : public oatpp::DTO
+{
+	DTO_INIT(CustomerUpdateResponseDTO, DTO);
+
+	//// æ˜¯å¦æˆåŠŸ  
+	//DTO_FIELD(Boolean, success);  
+	//// æ¶ˆæ¯  
+	//DTO_FIELD(String, message);  
+};
+
+#include OATPP_CODEGEN_END(DTO)  
 #endif // !_CUSTOMER_DTO
+

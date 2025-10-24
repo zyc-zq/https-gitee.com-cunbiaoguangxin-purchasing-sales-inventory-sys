@@ -1,4 +1,4 @@
-#ifndef _CustomerController_H_
+﻿#ifndef _CustomerController_H_
 #define _CustomerController_H_
 
 #include <ApiHelper.h>
@@ -8,11 +8,15 @@
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/CustomerQuery/CustomerQuery.h"
 #include "domain/vo/CustomerVO/CustomerVO.h"
+#include "domain/dto/CustomerDTO/CustomerDTO.h"
+#include "service/CustomerService/CustomerService.h"
 
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 #define API_TAG ZH_WORDS_GETTER("cus.tag")
-
+/**
+ * 客户管理控制器
+ */
 
 class CustomerController : public oatpp::web::server::api::ApiController 
 {
@@ -20,6 +24,50 @@ class CustomerController : public oatpp::web::server::api::ApiController
 	//定义控制器访问接口
 	API_ACCESS_DECLARE(CustomerController);
 public:
+	// 新增客户接口
+	ENDPOINT_INFO(addCustomer)
+	{
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("Customer.get.add"));
+
+		API_DEF_ADD_RSP_JSON_WRAPPER(CustomerAddResponseVO);
+
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("Customer.get.title"));
+
+		API_DEF_ADD_AUTH();
+
+		info->addResponse<oatpp::Object<CustomerAddResponseVO>>(Status::CODE_200, "application/json");
+
+		info->addResponse<oatpp::Object<CustomerAddResponseVO>>(Status::CODE_400, "application/json");
+
+
+
+		//info->addConsumes<oatpp::Object<CustomerDTO>>("application/json");
+
+
+
+
+	}
+	ENDPOINT("POST", "/api/customer/add", addCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
+
+
+	// 修改客户接口
+	ENDPOINT_INFO(updateCustomer)
+	{
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("Customer.get.updata"));
+
+		API_DEF_ADD_RSP_JSON_WRAPPER(CustomerUpdateResponseVO);
+
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("Customer.get.title"));
+
+		info->addResponse<oatpp::Object<CustomerUpdateResponseVO>>(Status::CODE_200, "application/json");
+
+		//info->addConsumes<oatpp::Object<CustomerDTO>>("application/json");
+
+		API_DEF_ADD_AUTH();
+	}
+	ENDPOINT("POST", "/api/customer/update", updateCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
+
+
 	//�����޸Ŀͻ��ӿ�����
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("cus.modify.summary"),modifyCustomer,StringJsonVO::Wrapper,API_TAG);
 	//�����޸Ŀͻ��ӿڶ˵�
@@ -63,7 +111,16 @@ private: //定义接口执行函数@快乐五香蛋
 	StringJsonVO::Wrapper executeModifyCustomer(const CustomerModifyDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeDeleteCustomer(const List<String>& ids);
 };
-#undef API_TAG
 
-#include OATPP_CODEGEN_END(ApiController) //End Codegen
-#endif //_CustomerController_H_ 
+  
+#undef API_TAG
+   
+    
+
+
+#include OATPP_CODEGEN_END(ApiController)
+
+
+#endif
+
+

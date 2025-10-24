@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -26,14 +26,14 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
- * ¿Í»§ÁĞ±í·ÖÒ³ÏÔÊ¾JsonVO£¬ÓÃÓÚÏìÓ¦¸ø¿Í»§¶ËµÄJson¶ÔÏó
+ * å®¢æˆ·åˆ—è¡¨åˆ†é¡µæ˜¾ç¤ºJsonVOï¼Œç”¨äºå“åº”ç»™å®¢æˆ·ç«¯çš„Jsonå¯¹è±¡
  */
 class CustomerListPageJsonVO : public JsonVO<CustomerListPageDTO::Wrapper> {
 	DTO_INIT(CustomerListPageJsonVO, JsonVO<CustomerListPageDTO::Wrapper>);
 };
 
 /**
- * ¿Í»§ÏêÇéÏÔÊ¾JsonVO£¬ÓÃÓÚÏìÓ¦¸ø¿Í»§¶ËµÄJson¶ÔÏó
+ * å®¢æˆ·è¯¦æƒ…æ˜¾ç¤ºJsonVOï¼Œç”¨äºå“åº”ç»™å®¢æˆ·ç«¯çš„Jsonå¯¹è±¡
  */
 class CustomerDetailJsonVO : public JsonVO<CustomerDetailDTO::Wrapper> {
 	DTO_INIT(CustomerDetailJsonVO, JsonVO<CustomerDetailDTO::Wrapper>);
@@ -41,11 +41,23 @@ class CustomerDetailJsonVO : public JsonVO<CustomerDetailDTO::Wrapper> {
 
 
 
-//ĞŞ¸Ä¿Í»§JsonVOÊµÌå
+//ä¿®æ”¹å®¢æˆ·JsonVOå®ä½“
 class CustomerModifyJsonVO : public JsonVO<CustomerModifyDTO::Wrapper> {
 public:
     DTO_INIT(CustomerModifyJsonVO, JsonVO<CustomerModifyDTO::Wrapper>);
 
+};
+
+
+class CustomerAddResponseVO : public JsonVO<CustomerAddResponseDTO::Wrapper>
+{
+	DTO_INIT(CustomerAddResponseVO, JsonVO<CustomerAddResponseDTO::Wrapper>);
+
+};
+
+class CustomerUpdateResponseVO : public JsonVO<CustomerUpdateResponseDTO::Wrapper>
+{
+	DTO_INIT(CustomerUpdateResponseVO, JsonVO<CustomerUpdateResponseDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)
