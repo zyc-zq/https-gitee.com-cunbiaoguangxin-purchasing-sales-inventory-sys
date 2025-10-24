@@ -44,7 +44,9 @@ public class FundReceiptFormController implements FundReceiptFormApis {
             // 3. 返回成功结果
             return JsonVO.success("收款单创建成功");
         }catch (Exception e){
-            return JsonVO.fail("创建收款单失败");
+            // 拼接异常信息（保留原始提示 + 具体异常原因）
+            String errorMsg = "创建收款单失败：" + (e.getMessage() != null ? e.getMessage() : "未知错误");
+            return JsonVO.fail(errorMsg);
         }
     }
 
