@@ -59,15 +59,5 @@ public class FundReceiptFormController implements FundReceiptFormApis {
         return null;
     }
 
-    /**
-     * 导出资金收款单模板
-     * @return 文件字节数组响应
-     */
-    @GetMapping("/export/template")
-    @ApiOperation(value = "导出资金收款单模板",
-            notes = "下载收款单Excel导入模板，包含标准格式和字段说明")
-    public ResponseEntity<byte[]> exportReceiptTemplate() {
-        return null;
-    }
 
 }
