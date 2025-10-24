@@ -1,6 +1,7 @@
 package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j8.finance.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.TradeInvoiceDTO;
 import com.zeroone.star.project.j8.finance.TradeInvoiceApis;
 import com.zeroone.star.project.query.j8.finance.TradeInvoiceQuery;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 购销发票controller
@@ -34,7 +37,7 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @param tradeInvoiceQuery 查询参数
      * @return 发票列表
      */
-    @GetMapping("/list")
+    @GetMapping("/list/invoice")
     @ApiOperation("获取发票列表")
     public JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
         //TODO 获取发票列表逻辑
@@ -75,6 +78,20 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     @ApiOperation("导出购销发票（CSV）")
     @GetMapping(value = "/export/CSV", produces = "application/octet-stream")
     public JsonVO<byte[]> exportCsv() {
+        return null;
+    }
+
+    /**
+     * 4. 获取购销发票报表（支持条件查询 + 分页）
+     *
+     * @param documentType
+     * @param organization
+     * @param businessUnit
+     * @return
+     */
+    @GetMapping("/list/report")
+    @ApiOperation("获取发票列表")
+    public JsonVO<List<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(String documentType, String organization, String businessUnit) {
         return null;
     }
 
