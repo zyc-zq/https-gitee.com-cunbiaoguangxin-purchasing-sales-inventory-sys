@@ -14,7 +14,6 @@ public class PurchaseReturnDailyTotalResponseDTO {
     private String type = "采购退货单";
 
     @ApiModelProperty(value = "采购退货单统计列表")
-
     private List<PurchaseReturnDailyTotalDTO> list;
 
     public PurchaseReturnDailyTotalResponseDTO() {
