@@ -18,27 +18,87 @@
 */
 #include "stdafx.h"
 #include "RoleController.h"
+#include "../../service/Role/RoleService.h"
 
-//RoleListPageJsonVO::Wrapper RoleController::executeQueryALL(const RoleQuery::Wrapper& query)
-//{
-	//return {};
-//}
 
-// 新增角色实现
-RoleListPageJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& dto)
-{
+//增加角色
+StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload)
+{   
+	auto jvo = StringJsonVO::createShared();
 
-	return{};
+	//参数校验
+	if (!dto->name || !dto->data || !dto->root || !dto->auth) {
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+
+	if (dto->name->empty() || dto->data->empty() || dto->root->empty() || dto->auth->empty()) {
+
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+
+	RoleService  service;
+	// 执行数据新增
+	dto->setPayload(&payload);
+	std::string id = service.saveData(dto);
+	if (id != "") {
+		jvo->success(id);
+	}
+	else
+	{
+		jvo->fail("");
+	}
+	//响应结果
+	return jvo;
+
 }
-// 删除角色
-ListJsonVO<String>::Wrapper RoleController::execRemoveRole(const List<String>& ids) {
-	
-	return {};
 
+//删除角色
+ListJsonVO<String>::Wrapper RoleController::execRemoveRole(const List<String>& ids)
+{
+	// 定义返回数据对象
+	auto jvo = ListJsonVO<String>::createShared();
+	// 参数校验
+	if (ids->empty())
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+	RoleService service;
+	// 执行数据删除
+	if (service.removeData(ids)) {
+		jvo->success(ids);
+	}
+	else
+	{
+		jvo->fail(nullptr);
+	}
+	// 响应结果
+	return jvo;
 }
 
-// 修改角色
-StringJsonVO::Wrapper RoleController::execModifyRole(const RoleAddDTO::Wrapper& dto)
+//修改角色
+StringJsonVO::Wrapper RoleController::execModifyRole(const RoleListDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-	return {};
+	// 定义返回数据对象
+	auto jvo = StringJsonVO::createShared();
+	// 参数校验
+	if (!dto->id)
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+	RoleService service;
+	// 执行数据修改
+	dto->setPayload(&payload);
+	if (service.updateData(dto)) {
+		jvo->success(dto->id);
+	}
+	else
+	{
+		jvo->fail(dto->id);
+	}
+	// 响应结果
+	return jvo;
 }

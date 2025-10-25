@@ -1,7 +1,12 @@
+# 用户角色
 role:
- tag: 角色接口实例
+ query-role:
+  summary: 获取角色名称列表（条件）
+ get-function-permissions:
+  summary: 获取功能权限列表
+ tag: 用户角色
  query-all:
-  summary: 获取用户信息
+  summary: 获取角色列表（条件+分页）
  add-role:
   summary: 新增角色
  delete:
@@ -12,4 +17,15 @@ role:
   id: 角色编号
   name: 角色名称
   data: 角色备注   
- 
+  summary: 获取角色名称列表（条件+分页）
+ query-detail:
+  summary: 获取指定角色详情
+ field:
+  id: 角色唯一标识
+  name: 角色名称
+  data: 角色备注
+  root: 角色功能权限
+  auth: 角色数据权限
+psi:
+   lisi: 李四
+   wu: 无
