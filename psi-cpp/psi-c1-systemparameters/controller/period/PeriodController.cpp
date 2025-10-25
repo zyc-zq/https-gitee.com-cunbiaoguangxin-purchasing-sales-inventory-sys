@@ -18,8 +18,86 @@ PeriodJsonVO::Wrapper PeriodController::execSavePeriod(const SavePeriodDTO::Wrap
 		resVO->init("", RS_PARAMS_INVALID);	// 上传参数异常
 		return resVO;
 	}
-	// 检查日期是否合法
-	// ....暂未实现
+    // 检查日期是否合法（格式：YYYY-MM-DD）
+    // 1. 格式校验：长度、分隔符位置
+    if (checkData.length() != 10) {
+        PeriodJsonVO::Wrapper resVO = PeriodJsonVO::createShared();
+        resVO->init("", RS_PARAMS_INVALID);	// 格式长度错误
+        return resVO;
+    }
+    if (checkData[4] != '-' || checkData[7] != '-') {
+        PeriodJsonVO::Wrapper resVO = PeriodJsonVO::createShared();
+        resVO->init("", RS_PARAMS_INVALID);	// 分隔符位置错误
+        return resVO;
+    }
+
+    // 2. 提取年、月、日字符串并校验是否为纯数字
+    string yearStr = checkData.substr(0, 4);   // 年份部分（0-3索引）
+    string monthStr = checkData.substr(5, 2);  // 月份部分（5-6索引）
+    string dayStr = checkData.substr(8, 2);    // 日期部分（8-9索引）
+
+    // 工具函数：检查字符串是否全为数字
+    auto isAllDigits = [](const string& s) {
+        for (char c : s) {
+            if (!isdigit(c)) return false;
+        }
+        return true;
+        };
+    if (!isAllDigits(yearStr) || !isAllDigits(monthStr) || !isAllDigits(dayStr)) {
+        PeriodJsonVO::Wrapper resVO = PeriodJsonVO::createShared();
+        resVO->init("", RS_PARAMS_INVALID);	// 包含非数字字符
+        return resVO;
+    }
+
+    // 3. 转换为整数并校验范围
+    int year, month, day;
+    try {
+        year = stoi(yearStr);
+        month = stoi(monthStr);
+        day = stoi(dayStr);
+    }
+    catch (...) {
+        // 转换失败（如数字超出int范围）
+        PeriodJsonVO::Wrapper resVO = PeriodJsonVO::createShared();
+        resVO->init("", RS_PARAMS_INVALID);
+        return resVO;
+    }
+
+    // 校验年、月的基本范围
+    if (year < 1 || month < 1 || month > 12) {
+        PeriodJsonVO::Wrapper resVO = PeriodJsonVO::createShared();
+        resVO->init("", RS_PARAMS_INVALID);	// 年或月超出有效范围
+        return resVO;
+    }
+
+    // 4. 校验日期是否符合当月天数（考虑闰年）
+    int maxDay;
+    switch (month) {
+    case 1: case 3: case 5: case 7: case 8: case 10: case 12:
+        maxDay = 31;  // 大月31天
+        break;
+    case 4: case 6: case 9: case 11:
+        maxDay = 30;  // 小月30天
+        break;
+    case 2:  // 2月需判断闰年
+        if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) {
+            maxDay = 29;  // 闰年29天
+        }
+        else {
+            maxDay = 28;  // 平年28天
+        }
+        break;
+    default:
+        maxDay = 0;  // 不会执行（已校验month范围）
+    }
+
+    if (day < 1 || day > maxDay) {
+        PeriodJsonVO::Wrapper resVO = PeriodJsonVO::createShared();
+        resVO->init("", RS_PARAMS_INVALID);	// 日期超出当月最大天数
+        return resVO;
+    }
+
+    // 所有校验通过，日期合法
 
 	PeriodService service;
 	bool saveSuccess = service.savePeriod(dto, payload);
