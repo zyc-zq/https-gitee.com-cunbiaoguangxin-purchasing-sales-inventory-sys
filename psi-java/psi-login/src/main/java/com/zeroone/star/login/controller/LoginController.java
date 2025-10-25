@@ -91,17 +91,11 @@ public class LoginController implements LoginApis {
 
         // TODO:未实现认证成功后如何实现注销凭证（如记录凭证到内存数据库）
         Oauth2TokenDTO tokenDTO = BeanUtil.toBean(oauth2Token, Oauth2TokenDTO.class);
-        //缓存两个token到白名单
+        //缓存token到白名单
         redisTemplate.opsForValue().set(
                 RedisConstant.LOGOUT_TOKEN_PREFIX + tokenDTO.getToken(),
                 RedisConstant.TOKEN_STATUS_ACTIVE,
                 oauth2Token.getExpiresIn(),
-                TimeUnit.SECONDS
-        );
-        redisTemplate.opsForValue().set(
-                RedisConstant.LOGOUT_TOKEN_PREFIX + tokenDTO.getRefreshToken(),
-                RedisConstant.TOKEN_STATUS_ACTIVE,
-                userHolder.getRefreshTokenExpires(tokenDTO.getRefreshToken()),
                 TimeUnit.SECONDS
         );
 

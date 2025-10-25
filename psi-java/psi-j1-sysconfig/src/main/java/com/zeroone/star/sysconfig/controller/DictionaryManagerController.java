@@ -28,6 +28,7 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 
 @RestController
 @RequestMapping("/dictionary-manager")
@@ -42,6 +43,7 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @ApiOperation(value = "获取字典名称列表")
     @Override
     public JsonVO<List<DictNamesDTO>> getDictNameList(
+            @NotBlank
             @ApiParam(value = "字典类型唯一标识", required = true, example = "f42afd7d846248528fe72d62c01e9d1e")
             String typeId) {
         return JsonVO.success(dictService.selectByTid(typeId));

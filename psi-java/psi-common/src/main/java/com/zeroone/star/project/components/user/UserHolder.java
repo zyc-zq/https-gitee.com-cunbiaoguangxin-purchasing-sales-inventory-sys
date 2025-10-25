@@ -89,17 +89,4 @@ public class UserHolder {
         return token.replace("Bearer ", "");
     }
 
-    /**
-     * 获取刷新令牌的过期时间
-     * */
-    public Long getRefreshTokenExpires(String refreshToken) {
-        Long expires;
-        try {
-            expires = jwtComponent.getTokenExpires(refreshToken);
-        } catch (Exception e) {
-            System.out.println("获取刷新信息出问题, 使用默认时间, 报错信息:" + e);
-            expires = RedisConstant.TOKEN_EXPIRES_SECONDS;
-        }
-        return expires;
-    }
 }

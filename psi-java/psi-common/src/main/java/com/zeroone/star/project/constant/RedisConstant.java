@@ -24,10 +24,4 @@ public interface RedisConstant {
      * 凭证白名单状态
      * */
     String TOKEN_STATUS_ACTIVE = "ACTIVE";
-
-
-    /**
-     * 刷新凭证的过期时间(3天)
-     * */
-    Long TOKEN_EXPIRES_SECONDS = 1440L * 60 * 3;
 }
