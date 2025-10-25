@@ -27,7 +27,17 @@
 #include "FastDfsClient.h"
 
 #include "domain/dto/Personnel/PersonnelDTO.h"
+#include <regex>
 
+#define SET_VO_FAIL(vo, err_code, err_msg) { \
+  (vo)->code = (err_code); \
+  (vo)->message = (err_msg); \
+  (vo)->data = ""; \
+}
+
+// 默认值定义
+#define DEFAULT_ORG_ID "DEFAULT_ORG"
+#define DEFAULT_SEX "女"
 
 PersonnelListPageJsonVO::Wrapper PersonnelController::executeQueryAll(const PersonnelQuery::Wrapper& query)
 {
@@ -44,7 +54,104 @@ PersonnelDetailJsonVO::Wrapper PersonnelController::executeQueryOne(const String
 // 定义并空实现
 PersonnelJsonVO::Wrapper PersonnelController::executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto)
 {
-	return {};
+	PersonnelService service;
+	auto pvo = PersonnelJsonVO::createShared();
+
+	// ---------- 1. 校验必填字段 ----------
+	if (!dto || !dto->name || dto->name->empty() ||
+		!dto->number || dto->number->empty())
+	{
+		SET_VO_FAIL(pvo, 9999, "必填字段缺失：姓名、编号");
+		return pvo;
+	}
+
+	// ---------- 2. 设置默认组织 ----------
+	oatpp::String orgId = dto->orgId;
+	if (!orgId || orgId->empty())
+	{
+		orgId = DEFAULT_ORG_ID;
+	}
+
+	// ---------- 3. 设置默认性别 ----------
+	oatpp::String sex = dto->sex;
+	if (!sex || sex->empty())
+	{
+		sex = DEFAULT_SEX;
+	}
+
+	// ---------- 4. 性别校验 ----------
+	if (sex != "男" && sex != "女")
+	{
+		SET_VO_FAIL(pvo, 9999, "性别字段仅允许为“男”或“女”");
+		return pvo;
+	}
+
+	// ---------- 5. 编号唯一性 ----------
+	if (service.checkNumberExists(dto->number))
+	{
+		SET_VO_FAIL(pvo, 9999, "人员编号已存在");
+		return pvo;
+	}
+
+	// ---------- 6. 组织存在性 ----------
+	if (!service.checkFrameExists(orgId))
+	{
+		SET_VO_FAIL(pvo, 9999, "所属组织不存在");
+		return pvo;
+	}
+
+	// ---------- 7. 联系电话 ----------
+	if (dto->tel && !dto->tel->empty())
+	{
+		try
+		{
+			int telNum = std::stoi(dto->tel->c_str());
+			if (telNum <= 0)
+			{
+				SET_VO_FAIL(pvo, 9999, "联系电话必须为正整数");
+				return pvo;
+			}
+		}
+		catch (...)
+		{
+			SET_VO_FAIL(pvo, 9999, "联系电话格式错误");
+			return pvo;
+		}
+	}
+
+	// ---------- 8. 身份证 ----------
+	if (dto->card && !dto->card->empty())
+	{
+		std::regex idRegex("^[0-9]{17}[0-9Xx]{1}$");
+		std::string cardStr = dto->card->c_str();
+		if (!std::regex_match(cardStr, idRegex))
+		{
+			SET_VO_FAIL(pvo, 9999, "身份证号格式错误：前17位为数字，最后一位可为数字或X");
+			return pvo;
+		}
+	}
+
+	// ---------- 9. 地址与备注 ----------
+	if (dto->add && dto->add->size() > 255)
+	{
+		SET_VO_FAIL(pvo, 9999, "联系地址长度超限");
+		return pvo;
+	}
+	if (dto->data && dto->data->size() > 512)
+	{
+		SET_VO_FAIL(pvo, 9999, "备注长度超限");
+		return pvo;
+	}
+
+	// ---------- 10. 调用 Service 层添加 ----------
+	// 注意：传入默认补全后的 orgId 与 sex
+	auto id = service.addPersonnel(dto);
+
+	pvo->code = 10000;
+	pvo->message = "操作成功";
+	pvo->data = id;
+
+	return pvo;
 }
 
 
