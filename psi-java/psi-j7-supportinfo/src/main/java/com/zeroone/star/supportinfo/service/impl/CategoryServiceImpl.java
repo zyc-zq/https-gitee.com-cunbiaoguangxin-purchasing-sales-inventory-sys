@@ -1,5 +1,6 @@
 package com.zeroone.star.supportinfo.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -8,29 +9,75 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.Categor
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryQuery;
 import com.zeroone.star.supportinfo.exception.ResourceNotFoundException;
 import com.zeroone.star.supportinfo.mapper.CategoryMapper;
-import com.zeroone.star.supportinfo.service.CategoryService;
+
 import com.zeroone.star.supportinfo.entity.Category;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryAddQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryUpdateQuery;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryAddQuery;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryUpdateQuery;
+
 
 import com.zeroone.star.supportinfo.service.ICategoryService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
+public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> implements ICategoryService {
+
+    @Resource
+    MsCategoryMapper ms;
+
     @Override
     public CategoryDTO getById(String id) {
- }
- @Override
-    public PageDTO<CategoryDTO> listAll(CategoryQuery query) {
+        Category category=baseMapper.selectById(id);
+        if(category!=null){
+            return ms.categoryToCategoryDto(category);
+        }
         return null;
     }
-   
- @Override
-}
+
+    @Override
+    public PageDTO<CategoryDTO> listAll(CategoryQuery query) {
+        // 构建分页查询对象
+        Page<Category> page = new Page<>(query.getPageIndex(), query.getPageSize());
+        QueryWrapper<Category> queryWrapper=new QueryWrapper<>();
+        queryWrapper.like(!StringUtils.isEmpty(query.getName()), "name", query.getName());
+        queryWrapper.orderBy(true,false,"sort");
+        // 分页查询s
+        Page<Category> pageRes = baseMapper.selectPage(page, queryWrapper);
+        return PageDTO.create(pageRes,ms::categoryToCategoryDto);
+    }
+
+    @Override
+    public CategoryTreeNodeDTO getNameTree(String id) {
+        Category root=baseMapper.selectById(id);
+        CategoryTreeNodeDTO result=ms.categoryToCategoryTreeNodeDTO(root);
+        buildChildren(result,id);
+        return result;
+    }
+
+    //构建子树
+    private void buildChildren(CategoryTreeNodeDTO parent,String parentId) {
+        if(parent==null){
+            return;
+        }
+        Map<String, Object> params = new HashMap<>();
+        params.put("pid", parentId);  // 查找该节点的所有子节点
+        List<Category> children = baseMapper.selectByMap(params);
+
+        for (Category child : children) {
+            CategoryTreeNodeDTO childDTO=ms.categoryToCategoryTreeNodeDTO(child);
+            parent.addChild(childDTO); // 将子节点添加到父节点
+            buildChildren(childDTO,child.getId());  // 递归构建子节点的子树
+        }
+    }
+
+    @Override
     public boolean updateCategory(CategoryUpdateQuery query) {
         Category category = new Category();
         BeanUtils.copyProperties(query, category);
@@ -41,7 +88,6 @@ import org.springframework.stereotype.Service;
         return success;
     }
 
-}
     @Override
     public boolean insertCategory(CategoryAddQuery query) {
         Category category = new Category();
@@ -49,7 +95,7 @@ import org.springframework.stereotype.Service;
 
         return this.save(category);
     }
-}
+
     @Override
     public boolean deleteCategory(String id) {
         Category category = super.getById(id);
@@ -58,3 +104,4 @@ import org.springframework.stereotype.Service;
         }
         return this.removeById(id);
     }
+}

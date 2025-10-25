@@ -21,6 +21,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
+
 /**
  * 类名：CategoryController
  * 包名：com.zeroone.star
@@ -34,24 +36,39 @@ import org.springframework.web.bind.annotation.*;
 @Api(tags="商品类别")
 public class CategoryController implements GoodsCateApis {
 
-   
-    @Autowired
+
+
+    @Resource
     ICategoryService categoryService;
 
-
+    @GetMapping("/query-tree")
+    @ApiOperation(value = "查询商品类型树")
+    @ApiImplicitParam(name = "treeRootId",value = "查询商品树的根节点ID",required = true,example = "0")
     @Override
+    public JsonVO<CategoryTreeNodeDTO> queryNameTree(@RequestParam("treeRootId") String treeRootId) {
         CategoryTreeNodeDTO root=categoryService.getNameTree(treeRootId);
- 
+        System.out.println(root);
+        return JsonVO.success(root);
+    }
 
+    @GetMapping("/query-by-id")
+    @ApiOperation(value = "获取商品类别详情")
+    @ApiImplicitParam(name = "id",value = "查询单个商品id",required = true,example = "1")
     @Override
+
+    public JsonVO<CategoryDTO> queryById(@RequestParam("id") String id){
         return  JsonVO.success(categoryService.getById(id));
     }
 
-    @ApiOperation(value = "获取商品类别列表")    @Override
+
+    //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品类别
+    @GetMapping("/query-all")
+    @ApiOperation(value = "获取商品类别列表")
+    @Override
     public JsonVO<PageDTO<CategoryDTO>> queryAll(CategoryQuery condition) {
+        return JsonVO.success(categoryService.listAll(condition));
     }
 
-    
 
     @PostMapping("/add")
     @ApiOperation("新增商品类别")
@@ -70,7 +87,6 @@ public class CategoryController implements GoodsCateApis {
     @PutMapping("/update")
     @ApiOperation("更新商品类别")
     @Override
-  
     public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO categoryDTO) {
         CategoryUpdateQuery query=new CategoryUpdateQuery();
         BeanUtils.copyProperties(categoryDTO,query);

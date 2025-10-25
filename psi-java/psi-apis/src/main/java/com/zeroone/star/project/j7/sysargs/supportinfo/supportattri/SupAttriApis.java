@@ -5,6 +5,7 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AddAttri
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.UpdateAttributeDTO;
+import com.zeroone.star.project.query.PageQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.AttributeQuery;
 import com.zeroone.star.project.vo.JsonVO;
 /** 包名：com.zeroone.star.project.j7.sysargs.supportinfo.supportattri
@@ -55,7 +56,7 @@ public interface SupAttriApis{
     /**
      * 获取属性名与属性内容列表
      */
-    JsonVO<PageDTO<AttributeDetailDTO>> querySupportAttriList();
+    JsonVO<PageDTO<AttributeDetailDTO>> querySupportAttriList(PageQuery query);
 
 
 }

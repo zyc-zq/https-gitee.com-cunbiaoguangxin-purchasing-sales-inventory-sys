@@ -2,7 +2,12 @@ package com.zeroone.star.supportinfo.mapper;
 
 import com.zeroone.star.supportinfo.entity.Attribute;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zeroone.star.supportinfo.entity.AttributeInfo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 /**
  * <p>
@@ -14,5 +19,6 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface AttributeMapper extends BaseMapper<Attribute> {
-
+    @Select("SELECT id, name FROM attribute_info WHERE pid = #{pid}")
+    List<AttributeInfo> selectContentByPid(@Param("pid") String pid);
 }

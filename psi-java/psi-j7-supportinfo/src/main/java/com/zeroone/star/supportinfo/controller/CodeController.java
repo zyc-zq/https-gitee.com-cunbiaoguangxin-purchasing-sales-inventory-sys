@@ -1,5 +1,6 @@
 package com.zeroone.star.supportinfo.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.ExtendPageDTO;
 import com.zeroone.star.project.dto.PageDTO;
@@ -10,9 +11,11 @@ import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeDeta
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeImgQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.ResultStatus;
 import com.zeroone.star.project.vo.j7.sysargs.supportinfo.codemanage.CodeVO;
 import com.zeroone.star.supportinfo.entity.Code;
 import com.zeroone.star.supportinfo.service.ICodeService;
+import com.zeroone.star.supportinfo.service.impl.CodeStructMapper;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -22,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 类名：CodeController
@@ -35,6 +39,11 @@ import java.util.List;
 @RequestMapping("/code")
 @Api(tags = "条码管理")
 public class CodeController implements CodeApis {
+
+
+    @Resource
+    private CodeStructMapper codeStructMapper;
+
     /**
      *
      * @param codeTO
@@ -68,34 +77,114 @@ public class CodeController implements CodeApis {
         return null;
     }
 
-    @GetMapping("/get-code-list")
+
+
+
+    @GetMapping("/getCodeList")
     @ApiOperation(value = "获取条码列表")
     @Override
     public JsonVO<PageDTO<CodeListDTO>> getCodeList(CodeFormQuery query) {
-        // 创建空的分页数据，不包含具体业务数据
-        List<CodeListDTO> emptyList = new ArrayList<>();
-        ExtendPageDTO<CodeListDTO> pageDTO = new ExtendPageDTO<>(emptyList, query.getPageIndex(), query.getPageSize(), 0);
-        return JsonVO.success(pageDTO);
+        try {
+            // 参数校验
+            if (query == null) {
+                return JsonVO.create(null, ResultStatus.PARAMS_INVALID);
+            }
 
+            // 调用服务层获取条码列表（服务层会处理分页参数校验）
+            Page<Code> pageResult = codeService.queryCodeList(query);
+
+            // 获取实际的记录列表
+            List<Code> records = pageResult.getRecords();
+
+            // 检查记录列表是否为空
+            if (records == null) {
+                records = new ArrayList<>();
+            }
+
+            // 使用MapStruct转换数据
+            List<CodeListDTO> codeListDtos = records.stream()
+                    .map(codeStructMapper::toCodeListDTO)
+                    .collect(Collectors.toList());
+
+            // 确保总记录数不为0 - 使用records.size()作为备选方案
+            long totalRecords = pageResult.getTotal();
+            if (totalRecords <= 0 && !records.isEmpty()) {
+                totalRecords = records.size();
+            }
+
+            // 创建ExtendPageDTO时使用正确的long类型参数
+            ExtendPageDTO<CodeListDTO> pageDTO = new ExtendPageDTO<>(
+                    // 数据列表
+                    codeListDtos,
+                    // 当前页码（使用pageResult中的值）
+                    pageResult.getCurrent(),
+                    // 每页大小（使用pageResult中的值，确保与实际查询一致）
+                    pageResult.getSize(),
+                    // 总记录数
+                    totalRecords
+            );
+
+            return JsonVO.success(pageDTO);
+        } catch (Exception e) {
+            return JsonVO.create(null, ResultStatus.SERVER_ERROR);
+        }
     }
 
-    @GetMapping("/get-code-detail")
+    @GetMapping("/getCodeDetail")
     @ApiOperation(value = "获取指定条码详情")
     @Override
     public JsonVO<CodeDetailDTO> getCodeDetail(CodeDetailQuery query) {
-        // 返回成功响应，不包含具体业务数据
-        return JsonVO.success(null);
+        try {
+            // 参数校验
+            if (query == null || query.getId() == null || query.getId().trim().isEmpty()) {
+                return JsonVO.create(null, ResultStatus.PARAMS_INVALID);
+            }
 
+            // 调用服务层获取条码详情
+            Code code = codeService.getCodeById(query.getId());
+
+            // 检查是否找到条码
+            if (code == null) {
+                return JsonVO.create(null, ResultStatus.FAIL);
+            }
+
+            // 使用MapStruct转换为DTO
+            CodeDetailDTO codeDetailDTO = codeStructMapper.toCodeDetailDTO(code);
+
+            // 检查转换结果
+            if (codeDetailDTO == null) {
+                return JsonVO.create(null, ResultStatus.SERVER_ERROR);
+            }
+
+            // 返回成功响应
+            return JsonVO.success(codeDetailDTO);
+        } catch (Exception e) {
+            return JsonVO.create(null, ResultStatus.SERVER_ERROR);
+        }
     }
 
-    @GetMapping("/get-code-image")
+    @GetMapping("/getCodeImage")
     @ApiOperation(value = "获取指定条码图片")
     @Override
     public JsonVO<String> getCodeImage(CodeImgQuery query) {
-        String base64ImageExample = "mock-base64-image-data-for-code-" + query.getId();
-        return JsonVO.success(base64ImageExample);
-    }
+        try {
+            // 参数校验
+            if (query == null || query.getId() == null || query.getId().trim().isEmpty()) {
+                return JsonVO.create(null, ResultStatus.PARAMS_INVALID);
+            }
 
+            // 直接使用默认值300x300，只传入id参数
+            String base64Image = codeService.generateCodeImage(query.getId(), 300, 300);
+
+            return JsonVO.success(base64Image);
+        } catch (RuntimeException e) {
+            // 处理服务层抛出的业务异常
+            return JsonVO.create(null, ResultStatus.FAIL);
+        } catch (Exception e) {
+            // 处理其他未预期异常
+            return JsonVO.create(null, ResultStatus.SERVER_ERROR);
+        }
+    }
     @Resource
     private EasyExcelComponent excle;
     @Resource

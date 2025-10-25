@@ -73,8 +73,12 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         queryWrapper.like(!StringUtils.isEmpty(query.getData()),"data",query.getData());
         // 分页查询
         Page<Allot> pageRes = baseMapper.selectPage(page, queryWrapper);
-        return PageDTO.create(pageRes, msAllotMapper::allotToAllotListDto);
 
+//        pageRes.setRecords()
+//
+//        msAllotMapper.allotToAllotListDto()
+//        return PageDTO.create(pageRes, );
+            return  null;
     }
 
     @Override

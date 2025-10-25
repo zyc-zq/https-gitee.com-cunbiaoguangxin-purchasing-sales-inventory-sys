@@ -20,7 +20,7 @@ public class AttributeDTO {
     @ApiModelProperty(value = "属性名称", example = "颜色")
     private String name;
     @ApiModelProperty(value = "属性排序", example = "1")
-    private String sort;
+    private Integer sort;
     @ApiModelProperty(value = "备注属性", example = "服饰颜色")
     private String data;
 }
