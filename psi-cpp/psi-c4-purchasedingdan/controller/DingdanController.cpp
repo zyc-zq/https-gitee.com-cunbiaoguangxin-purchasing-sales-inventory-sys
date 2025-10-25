@@ -2,16 +2,16 @@
 #include "DingdanController.h"
 #include "../service/DingdanService.h"
 
-DingdanListPageJsonVO::Wrapper DingdanController::executeQueryAll(const DingdanQuery::Wrapper& query) {
-	DingdanService service;
-	auto result = service.queryAllDingdan(query);
-	return result;
-}
-
-DingdanDetailJsonVO::Wrapper DingdanController::executeQueryOne(const String& id)
-{
-	return {};
-}
+//DingdanListPageJsonVO::Wrapper DingdanController::executeQueryAll(const DingdanQuery::Wrapper& query) {
+//	DingdanService service;
+//	auto result = service.queryAllDingdan(query);
+//	return result;
+//}
+//
+//DingdanDetailJsonVO::Wrapper DingdanController::executeQueryOne(const String& id)
+//{
+//	return {};
+//}
 
 StringJsonVO::Wrapper DingdanController::executeModifyDingdan(const DingdanDetailDTO::Wrapper& dto, const PayloadDTO& payload)
 {

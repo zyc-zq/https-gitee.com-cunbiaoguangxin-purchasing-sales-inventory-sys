@@ -17,17 +17,17 @@ class DingdanController : public oatpp::web::server::api::ApiController {
 	// 定义控制器访问接口
 	API_ACCESS_DECLARE(DingdanController);
 public: // 定义接口
-	// 定义查询所有订单接口描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("dingdan.query-all.summary"), queryAllDingdan, DingdanQuery, DingdanListPageJsonVO::Wrapper, API_TAG);
-	// 定义查询所有订单接口端点
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/dingdan", queryAllDingdan, DingdanQuery, executeQueryAll(query));
+	//// 定义查询所有订单接口描述
+	//API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("dingdan.query-all.summary"), queryAllDingdan, DingdanQuery, DingdanListPageJsonVO::Wrapper, API_TAG);
+	//// 定义查询所有订单接口端点
+	//API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/dingdan", queryAllDingdan, DingdanQuery, executeQueryAll(query));
 
-	// 定义获取订单详细信息接口描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("dingdan.query-one.summary"), queryOneDingdan, DingdanDetailJsonVO::Wrapper, API_TAG,
-		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("dingdan.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
-	);
-	// 定义获取订单详细信息接口端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/dingdan/detail", queryOneDingdan, QUERY(String, id), executeQueryOne(id));
+	//// 定义获取订单详细信息接口描述
+	//API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("dingdan.query-one.summary"), queryOneDingdan, DingdanDetailJsonVO::Wrapper, API_TAG,
+	//	API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("dingdan.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
+	//);
+	//// 定义获取订单详细信息接口端点
+	//API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/dingdan/detail", queryOneDingdan, QUERY(String, id), executeQueryOne(id));
 
 	// 添加订单
 	/*API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("dingdan.add-user.summary"), addDingdan, StringJsonVO::Wrapper, API_TAG);*/

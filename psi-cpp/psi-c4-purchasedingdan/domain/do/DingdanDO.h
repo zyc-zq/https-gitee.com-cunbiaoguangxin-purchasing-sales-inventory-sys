@@ -142,7 +142,7 @@ class LogDO : public BaseDO {
 		MYSQL_ADD_FIELD("create_by", "s", id);
 		MYSQL_ADD_FIELD("create_time", "s", time);
 		MYSQL_ADD_FIELD("update_by", "s", user);
-		MYSQL_ADD_FIELD("update_time", "s", info);
+		MYSQL_ADD_FIELD("update_info", "s", info);
 	}
 };
 
