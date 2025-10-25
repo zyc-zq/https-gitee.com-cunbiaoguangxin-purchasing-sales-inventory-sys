@@ -1,15 +1,23 @@
 package com.zeroone.star.supportinfo.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryTreeNodeDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryQuery;
+import com.zeroone.star.supportinfo.exception.ResourceNotFoundException;
+import com.zeroone.star.supportinfo.mapper.CategoryMapper;
+import com.zeroone.star.supportinfo.service.CategoryService;
 import com.zeroone.star.supportinfo.entity.Category;
 import com.zeroone.star.supportinfo.mapper.CategoryMapper;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryAddQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryUpdateQuery;
+
 import com.zeroone.star.supportinfo.service.ICategoryService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -27,20 +35,17 @@ import java.util.Map;
  * @since 2025-10-23
  */
 @Service
-public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> implements ICategoryService {
-    @Resource
-    MsCategoryMapper ms;
-
+public class CategoryServiceImpl extends ServiceImpl<CategoryMapper,Category> implements ICategoryService {
+     @Resource
+	 MsCategoryMapper ms;
     @Override
     public CategoryDTO getById(String id) {
         Category category=baseMapper.selectById(id);
         if(category!=null){
             return ms.categoryToCategoryDto(category);
         }
-        return null;
-    }
-
-    @Override
+ }
+ @Override
     public PageDTO<CategoryDTO> listAll(CategoryQuery query) {
         // 构建分页查询对象
         Page<Category> page = new Page<>(query.getPageIndex(), query.getPageSize());
@@ -51,8 +56,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         Page<Category> pageRes = baseMapper.selectPage(page, queryWrapper);
         return PageDTO.create(pageRes,ms::categoryToCategoryDto);
     }
-
-    @Override
+ @Override
     public CategoryTreeNodeDTO getNameTree(String id) {
         Category root=baseMapper.selectById(id);
         CategoryTreeNodeDTO result=ms.categoryToCategoryTreeNodeDTO(root);
@@ -74,5 +78,32 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
             parent.addChild(childDTO); // 将子节点添加到父节点
             buildChildren(childDTO,child.getId());  // 递归构建子节点的子树
         }
+    }
+    @Override
+    public boolean updateCategory(CategoryUpdateQuery query) {
+        Category category = new Category();
+        BeanUtils.copyProperties(query, category);
+        boolean success = this.updateById(category);
+        if (!success && category.getId() != null) {
+            throw new ResourceNotFoundException("修改失败：ID为" + category.getId() + "的类别不存在");
+        }
+        return success;
+    }
+
+    @Override
+    public boolean insertCategory(CategoryAddQuery query) {
+        Category category = new Category();
+        BeanUtils.copyProperties(query, category);
+
+        return this.save(category);
+    }
+
+    @Override
+    public boolean deleteCategory(String id) {
+        Category category = super.getById(id);
+        if (category == null && id != null) {
+            throw new ResourceNotFoundException("查询失败：ID为" + id + "的类别不存在");
+        }
+        return this.removeById(id);
     }
 }
