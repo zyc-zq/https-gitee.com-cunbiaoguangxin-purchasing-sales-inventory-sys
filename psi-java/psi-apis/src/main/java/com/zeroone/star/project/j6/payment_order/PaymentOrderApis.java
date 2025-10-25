@@ -34,7 +34,7 @@ public interface PaymentOrderApis {
      * @param condition 查询条件
      * @return 查询结果
      */
-    JsonVO<PageDTO<OmyWithInfoDTO>> queryAllWithBill(OmyQuery condition);
+    JsonVO<PageDTO<OmyWithBillDTO>> queryAllWithBill(OmyQuery condition);
 
     /**
      * 获取指定付款单详情（包含主表和信息表数据）
@@ -55,6 +55,6 @@ public interface PaymentOrderApis {
      * @param id 主表ID
      * @return 操作结果
      */
-    JsonVO<String> toggleExamineStatus(String id);
+    JsonVO<String> modifyExamineStatus(String id);
 
 }

@@ -5,16 +5,15 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 @Data
 @ApiModel("账单表DTO")
 public class OmyBillDTO {
-    @NotBlank(message="id不能为空")
     @ApiModelProperty("id")
     private String id;
 
-    @NotBlank(message="核销金额不能为空")
     @ApiModelProperty(value = "核销金额",example = "100")
     private BigDecimal money;
 

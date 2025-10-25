@@ -5,8 +5,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 
 @EqualsAndHashCode(callSuper = false)
@@ -16,11 +17,13 @@ public class OmyQuery extends PageQuery {
     @ApiModelProperty(value = "供应商",example = "中创集团")
     private String supplier;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @ApiModelProperty(value = "开始日期",example = "2025-10-22")
-    private LocalDateTime startTime;
+    private LocalDate startTime;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @ApiModelProperty(value = "结束日期",example = "2025-10-22")
-    private LocalDateTime endTime;
+    private LocalDate endTime;
 
     @ApiModelProperty(value = "单据编号",example = "FKD2510222349471")
     private String number;
@@ -29,10 +32,10 @@ public class OmyQuery extends PageQuery {
     private String people;
 
     @ApiModelProperty(value = "审核状态",example = "已审核")
-    private int examine;
+    private Integer examine;
 
     @ApiModelProperty(value = "核销状态",example = "未核销")
-    private int nucleus;
+    private Integer nucleus;
 
     @ApiModelProperty(value = "制单人",example = "管理员")
     private String user;
