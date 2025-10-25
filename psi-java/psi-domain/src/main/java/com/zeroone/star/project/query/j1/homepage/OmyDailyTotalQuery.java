@@ -13,7 +13,7 @@ import java.time.LocalDate;
 @ApiModel(description = "首页-数据概览-付款单板块的统计时间范围")
 public class OmyDailyTotalQuery {
     @ApiModelProperty(required = true, notes = "指定从哪一天开始统计", example = "2025-10-10")
-    LocalDate from;
+    String  from;
     @ApiModelProperty( required = true, notes = "指定统计到哪一天", example = "2025-10-13")
-    LocalDate to;
+    String  to;
 }

@@ -1,6 +1,7 @@
 package com.zeroone.star.project.j1.sysconfig;
 
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictAddDTO;
 
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
@@ -102,6 +103,6 @@ public interface DictionaryManagerApis {
      * @return 查询结果
       * @author ZGjie20
      */
-    public JsonVO<List<DictTypeQury>> getDictTypeList();
+    public JsonVO<PageDTO<DictTypeDTO>> getDictTypeList(DictTypeQury dictTypeQury);
 
 }

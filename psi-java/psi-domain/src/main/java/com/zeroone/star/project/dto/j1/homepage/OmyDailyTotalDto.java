@@ -16,10 +16,10 @@ public class OmyDailyTotalDto {
      * 统计的日期
      */
     @ApiModelProperty(value = "日期",example = "2025-10-10")
-    LocalDate day;
+    LocalDate date;
     /**
     当日所有付款单的总金额
      */
     @ApiModelProperty(value = "当日所有付款单总金额", example = "103.2")
-    BigDecimal total;
+    BigDecimal value;
 }

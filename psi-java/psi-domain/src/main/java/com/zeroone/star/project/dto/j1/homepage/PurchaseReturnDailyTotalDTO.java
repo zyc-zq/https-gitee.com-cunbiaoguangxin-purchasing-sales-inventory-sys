@@ -19,17 +19,17 @@ import java.time.LocalDate;
  */
 @Data
 @AllArgsConstructor
-@ApiModel(description = "首页-数据概览-销售单统计模型")
+@ApiModel(description = "首页-数据概览-采购退货单统计模型")
 public class PurchaseReturnDailyTotalDTO {
     /**
      * 统计的日期
      */
-    @ApiModelProperty(value = "日期")
+    @ApiModelProperty(value = "日期" ,example = "2025-09-24")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate day;
+    private LocalDate date;
     /**
     当日所有销售单单的总金额
      */
-    @ApiModelProperty(value = "当日所有采购退货单总金额")
-    private BigDecimal total;
+    @ApiModelProperty(value = "当日所有采购退货单总金额", example = "1000.00")
+    private BigDecimal value;
 }
