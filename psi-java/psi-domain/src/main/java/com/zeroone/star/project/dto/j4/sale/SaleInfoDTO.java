@@ -40,7 +40,7 @@ public class SaleInfoDTO {
     private String batch;
 
     @ApiModelProperty(value = "生产日期", example = "2025-10-18")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private Date mfd;
 
     @ApiModelProperty(value = "单价", example = "99.9999")
