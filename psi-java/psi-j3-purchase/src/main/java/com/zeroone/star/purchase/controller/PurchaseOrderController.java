@@ -9,6 +9,7 @@ import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +18,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 
 
 /**
@@ -28,6 +33,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("purchase-order")
 @Api(tags = "采购管理-采购订单")
+@Validated
 public class PurchaseOrderController implements PurchaseOrderApis {
 
 
@@ -73,30 +79,32 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @GetMapping("list")
     @ApiOperation("获取采购订单列表(条件+分页)")
     @Override
-    public JsonVO<PageDTO<PurchaseOrderListDTO>> listPurchaseOrders(PurchaseOrderQuery query) {
+    public JsonVO<PageDTO<PurchaseOrderListDTO>> listPurchaseOrders(@Validated PurchaseOrderQuery query) {
         return null;
     }
 
     @GetMapping("/detail")
     @ApiOperation("获取指定采购订单详情")
     @Override
-    public JsonVO<PurchaseOrderDetailDTO> getDetailPurchaseOrder(String id) {
+    public JsonVO<PurchaseOrderDetailDTO> getDetailPurchaseOrder(@NotBlank(message = "采购订单ID不能为空") String id) {
         return null;
     }
 
     @GetMapping("/generate-purchaseData")
     @ApiOperation("获取生成采购单数据")
     @Override
-    public JsonVO<PurchaseNoteGenerateDataDTO> generatePurchaseData(PurchaseNoteGenerateDataDTO dto) {
+    public JsonVO<PurchaseNoteGenerateDataDTO> generatePurchaseData(@Validated PurchaseNoteGenerateDataDTO dto) {
         return null;
     }
 
     @PutMapping("/audit")
     @ApiOperation("审核/反审核(支持批量)")
     @Override
-    public JsonVO<String> batchApprovePurchaseOrders(@RequestBody List<Long> parm) {
+    public JsonVO<String> batchApprovePurchaseOrders(@RequestBody @NotEmpty(message = "审核ID列表不能为空")
+        List<@NotNull(message = "ID不能为null") Long> parm) {
         return null;
     }
+
     @PostMapping("/import-bor")
     @ApiOperation("导入数据")
     @Override
