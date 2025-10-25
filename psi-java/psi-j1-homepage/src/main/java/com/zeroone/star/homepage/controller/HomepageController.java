@@ -30,7 +30,6 @@ import com.zeroone.star.project.vo.ResultStatus;
 import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
 import com.zeroone.star.project.vo.j1.homepage.BalanceVO;
 import com.zeroone.star.project.vo.j1.homepage.ListVO;
-import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
 
 import com.zeroone.star.project.vo.j1.homepage.OmyTotalVo;
 import com.zeroone.star.project.vo.j1.homepage.WareHouseRoomVo;
@@ -179,18 +178,7 @@ public class HomepageController implements HomepageApis {
         return null;
     }
 
-    /**
-     * 资产数据
-     * @author Duuuuuu
-     * @return 响应的数据
-     */
-    @GetMapping("/query-balance/sum")
-    @ApiOperation("资产数据")
-    @Override
-    public JsonVO<BalanceSumVO> queryBalanceSum() {
 
-        return null;
-    }
 
     /**
      * 获取 数据概览 采购退货单统计表 数据
@@ -238,5 +226,16 @@ public class HomepageController implements HomepageApis {
     public JsonVO<ListVO<AccountBalanceVO>> queryAccountBalance() {
         return null;
     }
+    /**
+     * 资产数据
+     * @author Duuuuuu
+     * @return 响应的数据
+     */
+    @GetMapping("/query-balance/sum")
+    @ApiOperation("资产数据")
+    @Override
+    public JsonVO<ListVO<BalanceVO>> queryBalanceSum() {
 
+        return null;
+    }
 }
