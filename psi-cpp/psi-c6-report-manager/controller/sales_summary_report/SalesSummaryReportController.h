@@ -14,7 +14,7 @@
 #define API_TAG2 ZH_WORDS_GETTER("sales_summary_report.tags.t1")
 
 /*
-销售明细表控制器,有两个接口：获取报表（条件+分页）、导出数据
+销售汇总表控制器,有两个接口：获取报表（条件+分页）、导出数据
 */
 class SalesSummaryReportController : public oatpp::web::server::api::ApiController
 {
@@ -64,7 +64,9 @@ public:
 	)
 
 private:
+	//获取报表
 	SalesSummaryReportPageVO::Wrapper execQuerySSR(const SalesSummaryReportQuery::Wrapper& query);
+	//导出数据
 	std::shared_ptr<OutgoingResponse> execQuerySSRX(const SalesSummaryReportQuery::Wrapper& query);
 };
 
