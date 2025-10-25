@@ -45,19 +45,11 @@ class UserAddDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, img, ZH_WORDS_GETTER("user.field.img"));
 	//备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("user.field.data"));
-<<<<<<< HEAD
-	//备注信息
-	API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("user.field.py"));
-
-	/*API_DTO_FIELD_DEFAULT(Int32, code, 10000);
-	API_DTO_FIELD_DEFAULT(String, message, "");
-	API_DTO_FIELD_DEFAULT(String, data, "");*/
-=======
 	//拼音信息
 	API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("user.field.py"));
 	//扩展信息
 	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("user.field.more"));
->>>>>>> 3667d169b41e2fece362e4fd8cc2516a1e4a8102
+
 };
 //修改用户
 class UserModDTO : public UserAddDTO

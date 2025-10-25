@@ -1,29 +1,17 @@
 spring:
   datasource:
-<<<<<<< HEAD
-    url: jdbc:mysql://192.168.43.251:3306/zo_psi?useUnicode=true&useSSL=false&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: root
-    password: 1963666595
-    druid:
-     max-active: 5
-  redis:
-    host: 192.168.43.9
-=======
     url: jdbc:mysql://127.0.0.1:3306/zo_psi?useUnicode=true&useSSL=false&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
-    password: 123456
+    password: 1963666595
 
     druid:
      max-active: 5
   redis:
     host: 192.168.217.128
->>>>>>> 3667d169b41e2fece362e4fd8cc2516a1e4a8102
+
     port: 6379
     password: 
   data:
     mongodb:
-<<<<<<< HEAD
-      uri: mongodb://awei:123456@192.168.43.9:27017/firstDb
-=======
       uri: mongodb://awei:123456@192.168.217.128:27017/firstDb
->>>>>>> 3667d169b41e2fece362e4fd8cc2516a1e4a8102
+

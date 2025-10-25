@@ -22,25 +22,32 @@
 #include "dao/user/UserDAO.h"
 #include "NacosClient.h"
 #include "Macros.h"
+using namespace oatpp;
+bool UserService::checkUserExists(const String& user) {
+	return true;
+}
+bool UserService::checkTelExists(const String& user)  {
+	return true;
+}
+bool UserService::checkFrameExists(const String& user) {
+	return true;
+}
+bool UserService::checkIdExists(const String& id) {
+	return true;
+}
+String UserService::getUserIdByUser(const String& user)  {
+	return "";
+}
+String UserService::addUser(const UserAddDTO::Wrapper& dto) {
+	return "";
+}
+bool UserService::modUser(const UserAddDTO::Wrapper& dto) {
+	return "";
+}
+bool UserService::delUser(const String& id) {
+	return "";
+}
 
-bool UserService::checkUserExists(const String& user) const {
-	return true;
-}
-bool UserService::checkTelExists(const String& user) const {
-	return true;
-}
-bool UserService::checkFrameExists(const String& user) const {
-	return true;
-}
-bool UserService::checkIdExists(const String& id)const {
-	return true;
-}
-String UserService::getUserIdByUser(const String& user) const {
-	return {};
-}
-String UserService::addUser(const UserAddDTO::Wrapper& dto)const {
-	return {};
-}
 std::string UserService::getDfsServerAddrssUrl()
 {
 	/** 定义一个Nacos客户端对象，用于获取配置 */
