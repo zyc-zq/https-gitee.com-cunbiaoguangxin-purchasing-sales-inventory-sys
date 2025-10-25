@@ -1,0 +1,21 @@
+package com.zeroone.star.sale.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderDTO;
+import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
+import com.zeroone.star.sale.entity.SaleOrder;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+@Mapper
+public interface SaleOrderMapper extends BaseMapper<SaleOrder> {
+
+    /**
+     * 查询销售订单分页数据
+     * @param page 分页参数（必须传入，MP 才会分页）
+     * @param query 查询条件
+     * @return 分页结果（IPage）
+     */
+    Page<SaleOrderDTO> list(Page<SaleOrderDTO> page, @Param("query") SaleOrderQuery query);
+}

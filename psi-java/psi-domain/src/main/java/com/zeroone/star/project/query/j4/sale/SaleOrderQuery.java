@@ -31,7 +31,7 @@ public class SaleOrderQuery extends PageQuery {
     private String customer;
     @ApiModelProperty(value = "单据时间",example = "2020-01-01")
     private LocalDateTime time;
-    @ApiModelProperty(value = "单据编号",example = "123456789")
+    @ApiModelProperty(value = "单据编号",example = "XS123456789")
     private String number;
     @ApiModelProperty(value = "单据金额",example = "36.0")
     private BigDecimal total;
@@ -41,9 +41,9 @@ public class SaleOrderQuery extends PageQuery {
     private String people;
     @ApiModelProperty(value = "到货日期",example = "2020-01-01")
     private LocalDateTime arrival;
-    @ApiModelProperty(value = "物流信息",example = "物流信息")
+    @ApiModelProperty(value = "物流信息",example = "XS123456789")
     private String logistics;
-    @ApiModelProperty(value = "单据附件",example = "单据附件")
+    @ApiModelProperty(value = "单据附件",example = "picture.png")
     private String file;
     @ApiModelProperty(value = "备注信息",example = "备注信息")
     private String data;
