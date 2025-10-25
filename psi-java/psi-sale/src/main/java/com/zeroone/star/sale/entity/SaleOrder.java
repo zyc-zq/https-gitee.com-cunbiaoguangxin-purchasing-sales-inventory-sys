@@ -1,5 +1,6 @@
 package com.zeroone.star.sale.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @ApiModel("销售订单数据对象")
+@TableName("sor")
 public class SaleOrder {
     @ApiModelProperty(value = "销售订单id",example = "1")
     private String id;
