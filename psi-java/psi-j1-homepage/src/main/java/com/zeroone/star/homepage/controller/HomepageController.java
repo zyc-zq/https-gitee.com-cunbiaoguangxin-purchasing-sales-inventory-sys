@@ -9,6 +9,7 @@ import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
 import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
 import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
 import com.zeroone.star.project.vo.j1.homepage.BalanceVO;
+import com.zeroone.star.project.vo.j1.homepage.ListVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
@@ -67,7 +68,7 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-balance/sum")
     @ApiOperation("资产数据")
     @Override
-    public JsonVO<List<BalanceVO>> queryBalanceSum() {
+    public JsonVO<ListVO<BalanceVO>> queryBalanceSum() {
         return null;
     }
 
@@ -79,7 +80,7 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-balance/account")
     @Override
     @ApiOperation("资金数据")
-    public JsonVO<List<AccountBalanceVO>> queryAccountBalance() {
+    public JsonVO<ListVO<AccountBalanceVO>> queryAccountBalance() {
         return null;
     }
 }
