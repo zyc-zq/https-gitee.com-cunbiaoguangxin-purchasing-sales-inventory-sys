@@ -10,10 +10,15 @@ dingdan:
    summary: 审核采购订单(支持批量)	
    ids: 订单编号列表
    state: 审核状态(0-未审核，1-已审核)
-  unexamine:
-   summary: 反审核采购订单(支持批量)
-   ids: 订单编号列表
-   state: 审核状态(0-未审核，1-已审核)
+   errmsg1: 以下订单已入库或已关闭，无法反审核：
+   detail:
+   actionDesc1: 审核
+   successMsg1: 审核成功
+   failMsg1: 审核失败"
+   actionDesc2: 反审核
+   successMsg2: 反审核成功
+   failMsg2: 反审核失败
+   nothing: 没有可反审核的订单
   field:
    id: 订单编号
    source: 关联单据

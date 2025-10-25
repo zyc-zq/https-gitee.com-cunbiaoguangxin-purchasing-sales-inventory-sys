@@ -26,6 +26,19 @@
 
 #ifndef LINUX
 
+// 添加基础C++标准库头文件
+#include <string>
+#include <memory>
+#include <list>
+#include <vector>
+#include <iostream>
+#include <sstream>
+#include <map>
+#include <set>
+#include <functional>
+#include <ios>
+#include <stdarg.h>
+
 // 添加要在此处预编译的标头
 #include "OatppMacros.h"
 

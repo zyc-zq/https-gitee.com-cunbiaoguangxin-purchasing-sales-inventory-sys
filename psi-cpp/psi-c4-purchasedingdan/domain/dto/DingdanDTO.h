@@ -3,6 +3,9 @@
 #define _DINGDANDTO_H_
 #include "../GlobalInclude.h"
 
+//// 前向声明
+//class PayloadDTO;
+
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
@@ -45,9 +48,6 @@ class DingdanListDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(Int32, state, ZH_WORDS_GETTER("dingdan.field.state"));
 	// 制单人
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("dingdan.field.user"));
-
-	// 单据附件URL地址
-	API_DTO_FIELD_DEFAULT(String, fileUrl, ZH_WORDS_GETTER("dingdan.field.fileUrl"));
 	
 };	
 
@@ -78,26 +78,28 @@ class DingdanDetailDTO : public oatpp::DTO {
 	// 仓库
 	API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("dingdan.detail.warehouse"));
 	// 单价
-	API_DTO_FIELD_DEFAULT(String, price, ZH_WORDS_GETTER("dingdan.detail.price"));
+	API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("dingdan.detail.price"));
 	// 数量
-	API_DTO_FIELD_DEFAULT(String, nums, ZH_WORDS_GETTER("dingdan.detail.nums"));
+	API_DTO_FIELD_DEFAULT(Float64, nums, ZH_WORDS_GETTER("dingdan.detail.nums"));
 	// 折扣率
-	API_DTO_FIELD_DEFAULT(String, discount, ZH_WORDS_GETTER("dingdan.detail.discount"));
+	API_DTO_FIELD_DEFAULT(Float64, discount, ZH_WORDS_GETTER("dingdan.detail.discount"));
 	// 折扣额
-	API_DTO_FIELD_DEFAULT(String, dsc, ZH_WORDS_GETTER("dingdan.detail.dsc"));
+	API_DTO_FIELD_DEFAULT(Float64, dsc, ZH_WORDS_GETTER("dingdan.detail.dsc"));
 	// 金额
 	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("dingdan.detail.total"));
 	// 税率
-	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("dingdan.detail.tax"));
+	API_DTO_FIELD_DEFAULT(Float64, tax, ZH_WORDS_GETTER("dingdan.detail.tax"));
 	// 税额
-	API_DTO_FIELD_DEFAULT(String, tat, ZH_WORDS_GETTER("dingdan.detail.tat"));
+	API_DTO_FIELD_DEFAULT(Float64, tat, ZH_WORDS_GETTER("dingdan.detail.tat"));
 	// 价税合计
-	API_DTO_FIELD_DEFAULT(String, tpt, ZH_WORDS_GETTER("dingdan.detail.tpt"));
+	API_DTO_FIELD_DEFAULT(Float64, tpt, ZH_WORDS_GETTER("dingdan.detail.tpt"));
 	// 备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("dingdan.detail.data"));
 	// 入库数量
-	API_DTO_FIELD_DEFAULT(String, handle, ZH_WORDS_GETTER("dingdan.detail.handle"));
+	API_DTO_FIELD_DEFAULT(Float64, handle, ZH_WORDS_GETTER("dingdan.detail.handle"));
 
+	// 关联一个PayloadDTO负载数据对象
+	CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
 };
 
 

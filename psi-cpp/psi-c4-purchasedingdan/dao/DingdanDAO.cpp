@@ -119,30 +119,31 @@ PtrDingdanDO DingdanDAO::selectById(std::string id)
 	return sqlSession->executeQueryOne<PtrDingdanDO>(sql, DingdanMapper(), "%s", id);
 }
 
-bool DingdanDAO::update(const DingdanDO& obj)
-{
-	string sql = "UPDATE bor SET source=?,frame=?,supplier=?,time=?,number=?,total=?,actual=?,people=?,arrival=?,logistics=?,file=?,data=?,more=?,examine=?,state=?,user=? WHERE id=?";
-	SqlParams params;
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getSource());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getFrame());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getSupplier());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getTime());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getNumber());
-	SQLPARAMS_PUSH(params, "d", double, obj.getTotal());
-	SQLPARAMS_PUSH(params, "d", double, obj.getActual());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getPeople());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getArrival());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getLogistics());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getFile());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getData());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getMore());
-	SQLPARAMS_PUSH(params, "i", int, obj.getExamine());
-	SQLPARAMS_PUSH(params, "i", int, obj.getState());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getUser());
-	SQLPARAMS_PUSH(params, "s", std::string, obj.getId());
-
-	return sqlSession->executeUpdate(sql, params) > 0;
-}
+//bool DingdanDAO::updateDetail(const DingdanDetailDO& obj)
+//{
+//	string sql = "UPDATE bor_info SET pid=?,goods=?,attr=?,unit=?,warehouse=?,price=?,nums=?,discount=?,dsc=?,total=?,tax=?,tat=?,tpt=?,data=?,handle=?,update_by=?,update_time=? WHERE id=?";
+//	SqlParams params;
+//	SQLPARAMS_PUSH(params, "s", std::string, obj.getPid());
+//	SQLPARAMS_PUSH(params, "s", std::string, obj.getGoods());
+//	SQLPARAMS_PUSH(params, "s", std::string, obj.getAttr());
+//	SQLPARAMS_PUSH(params, "s", std::string, obj.getUnit());
+//	SQLPARAMS_PUSH(params, "s", std::string, obj.getWarehouse());
+//	SQLPARAMS_PUSH(params, "d", double, obj.getPrice());
+//	SQLPARAMS_PUSH(params, "d", double, obj.getNums());
+//	SQLPARAMS_PUSH(params, "d", double, obj.getDiscount());
+//	SQLPARAMS_PUSH(params, "d", double, obj.getDsc());
+//	SQLPARAMS_PUSH(params, "d", double, obj.getTotal());
+//	SQLPARAMS_PUSH(params, "d", double, obj.getTax());
+//	SQLPARAMS_PUSH(params, "d", double, obj.getTat());
+//	SQLPARAMS_PUSH(params, "d", double, obj.getTpt());
+//	SQLPARAMS_PUSH(params, "s", std::string, obj.getData());
+//	SQLPARAMS_PUSH(params, "d", double, obj.getHandle());
+//	SQLPARAMS_PUSH(params, "s", std::string, obj.getUpdateBy());
+//	SQLPARAMS_PUSH(params, "s", std::string, obj.getUpdateTime());
+//	SQLPARAMS_PUSH(params, "s", std::string, obj.getId());
+//
+//	return sqlSession->executeUpdate(sql, params) > 0;
+//}
 
 bool DingdanDAO::batchUpdateExamineStatus(const oatpp::List<oatpp::String>& ids, int examineStatus)
 {

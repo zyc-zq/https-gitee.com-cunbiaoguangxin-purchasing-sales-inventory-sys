@@ -3,8 +3,8 @@
 #include "../service/DingdanService.h"
 
 DingdanListPageJsonVO::Wrapper DingdanController::executeQueryAll(const DingdanQuery::Wrapper& query) {
-	DingdanService us;
-	auto result = us.queryAllDingdan(query);
+	DingdanService service;
+	auto result = service.queryAllDingdan(query);
 	return result;
 }
 
@@ -13,17 +13,46 @@ DingdanDetailJsonVO::Wrapper DingdanController::executeQueryOne(const String& id
 	return {};
 }
 
-StringJsonVO::Wrapper DingdanController::executeModifyDingdan(const DingdanDetailDTO::Wrapper& dto)
+StringJsonVO::Wrapper DingdanController::executeModifyDingdan(const DingdanDetailDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-	return {};
+	// 定义返回对象
+	auto jvo = StringJsonVO::createShared();
+	// 参数校验
+	if (!dto->id)
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+	// 调用服务层修改订单
+	DingdanService service;
+	// 执行修改
+	dto->setPayload(&payload);
+	if (service.modifyDingdan(dto)) {
+		jvo->success(dto->id);
+	}
+	else
+	{
+		jvo->fail(dto->id);
+	}
+
+	return jvo;
 }
 
-StringJsonVO::Wrapper DingdanController::execExamine(const DingdanExamineDTO::Wrapper& dto)
+StringJsonVO::Wrapper DingdanController::execExamine(const DingdanExamineDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-	return {};
-}
+	// 定义返回对象
+	auto jvo = StringJsonVO::createShared();
 
-StringJsonVO::Wrapper DingdanController::execUnexamine(const DingdanExamineDTO::Wrapper& dto)
-{
-	return {};
+	// 参数校验
+	if (!dto->ids || dto->ids->size() == 0) {
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+
+	// 设置payload信息到DTO
+	dto->setPayload(&payload);
+
+	// 调用Service执行审核
+	DingdanService service;
+	return service.examineDingdan(dto);
 }

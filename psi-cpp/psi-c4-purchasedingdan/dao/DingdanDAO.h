@@ -26,8 +26,8 @@ public:
 	// 根据ID查询订单详情
 	PtrDingdanDO selectById(std::string id);
 
-	// 更新订单
-	bool update(const DingdanDO& obj);
+	//// 更新订单详情
+	//bool updateDetail(const DingdanDetailDO& obj);
 
 	// 批量审核状态更新
 	bool batchUpdateExamineStatus(const oatpp::List<oatpp::String>& ids, int examineStatus);

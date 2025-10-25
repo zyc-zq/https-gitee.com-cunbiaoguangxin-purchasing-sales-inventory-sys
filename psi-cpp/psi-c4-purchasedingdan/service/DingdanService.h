@@ -25,14 +25,10 @@ public:
 	DingdanDetailJsonVO::Wrapper queryOneDingdan(const String& id);
 
 	// 修改订单
-	StringJsonVO::Wrapper modifyDingdan(const DingdanDetailDTO::Wrapper& dto);
+	bool modifyDingdan(const DingdanDetailDTO::Wrapper& dto);
 
-	// 审核订单
+	// 审核和反审核订单
 	StringJsonVO::Wrapper examineDingdan(const DingdanExamineDTO::Wrapper& dto);
-
-	// 反审核订单
-	StringJsonVO::Wrapper unexamineDingdan(const DingdanExamineDTO::Wrapper& dto);
-
 };
 
 
