@@ -51,6 +51,17 @@ public:
     //定义修改接口处理
     API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/role/modify-role", modifyRole, BODY_DTO(RoleListDTO::Wrapper, dto), execModifyRole(dto, authObject->getPayload()));
 
+    // 定义获取角色列表接口描述
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.list.summary"), getRoleList, RoleListQuery, RoleNameListJsonVO::Wrapper, API_TAG);
+    // 定义获取角色列表接口处理
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/role/list", getRoleList, RoleListQuery, execGetRoleList(query));
+    
+    // 定义获取角色功能权限数据接口描述
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.permission.summary"), getRolePermission, RoleFunctionPermissionsJsonVO::Wrapper, API_TAG,
+        API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "", false);
+    );
+    // 定义获取角色功能权限数据接口处理
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/role/permission", getRolePermission, QUERY(String, id), execGetRolePermission(id));
 private: // 定义接口执行函数
 
     
@@ -62,6 +73,12 @@ private: // 定义接口执行函数
     
     //修改角色
     StringJsonVO::Wrapper execModifyRole(const RoleListDTO::Wrapper& dto, const PayloadDTO& payload);
+
+    // 获取角色列表
+    RoleNameListJsonVO::Wrapper execGetRoleList(const RoleListQuery::Wrapper& query);
+
+    // 获取角色功能权限数据
+    RoleFunctionPermissionsJsonVO::Wrapper execGetRolePermission(const String& id);
 
 };
 #undef API_TAG

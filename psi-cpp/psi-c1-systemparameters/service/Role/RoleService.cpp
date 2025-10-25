@@ -7,33 +7,33 @@
 
 
 
-// 保存数据
+// 淇濆瓨鏁版嵁
 std::string RoleService::saveData(const RoleAddDTO::Wrapper& dto)
 {
-	//组装DO数据
+	//缁勮?匘O鏁版嵁
 	RoleDO data_;
 	ZO_STAR_DOMAIN_DTO_TO_DO(data_, dto, Name, name, Data, data, Root, root, Auth, auth);
-	// 生成ID
+	// 鐢熸垚ID
 	UuidFacade uf;
 	data_.setId(uf.genUuid());
-	// 执行数据添加
+	// 鎵ц?屾暟鎹?娣诲姞
 	RoleDAO dao;
 	return dao.insert(data_) == 1 ? data_.getId() : "";
 }
 
 
-// 修改数据
+// 淇?鏀规暟鎹?
 bool RoleService::updateData(const RoleListDTO::Wrapper& dto)
 {
-	// 组装DO数据
+	// 缁勮?匘O鏁版嵁
 	RoleDO data_;
 	ZO_STAR_DOMAIN_DTO_TO_DO(data_, dto, Name, name, Data, data, Root, root, Auth, auth, Id, id);
-	// 执行数据修改
+	// 鎵ц?屾暟鎹?淇?鏀?
 	RoleDAO dao;
 	return dao.update(data_) == 1;
 }
 
-// 通过ID删除数据
+// 閫氳繃ID鍒犻櫎鏁版嵁
 bool RoleService::removeData(const oatpp::List<oatpp::String>& ids)
 {
 	RoleDAO dao;
