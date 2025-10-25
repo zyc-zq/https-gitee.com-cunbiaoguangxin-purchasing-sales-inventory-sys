@@ -30,6 +30,13 @@ class LogOperationResponseDTO :public oatpp::DTO
 	API_DTO_FIELD_REQUIRE(String, operationTime, ZH_WORDS_GETTER("log.field.time"),true);
 };
 
+class LogOperationResultDTO :public oatpp::DTO
+{
+	DTO_INIT(LogOperationResultDTO, DTO);
+	API_DTO_FIELD_REQUIRE(String, operationTime, ZH_WORDS_GETTER("log.field.time"), true);
+	API_DTO_FIELD_REQUIRE(String, clearedCount, ZH_WORDS_GETTER("log.delete.clearedcount"), true);
+};
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif // !_LOGOPERATION_DTO_

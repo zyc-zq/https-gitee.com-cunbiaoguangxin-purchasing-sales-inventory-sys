@@ -8,7 +8,7 @@
 
 class LogOperationDAO :public BaseDAO
 {
-
+	inline std::string queryConditionBuilder(const LogOperationQuery::Wrapper& query, SqlParams& params);
 public:
 	// 统计数据条数
 	uint64_t count(const LogOperationQuery::Wrapper& query);

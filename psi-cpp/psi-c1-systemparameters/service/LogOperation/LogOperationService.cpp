@@ -1,7 +1,8 @@
 #include "stdafx.h"
 #include "LogOperationService.h"
 #include "../../dao/LogOperation/LogOperationDAO.h"
-
+#include "id/UuidFacade.h"
+#include "SimpleDateTimeFormat.h"
 
 LogOperationPageDTO::Wrapper LogOperationService::listAll(const LogOperationQuery::Wrapper& query)
 {
@@ -27,21 +28,38 @@ LogOperationPageDTO::Wrapper LogOperationService::listAll(const LogOperationQuer
 		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub, id, Id, user, User,time, Time, info, Info);
 		pages->addData(dto);
 	}
-
 	return pages;
 }
 
 std::string LogOperationService::saveData(const LogOperationAddDTO::Wrapper& dto)
 {
+	//定义保存的对象
 	LogOperationDO data;
+	//获取数据
 	ZO_STAR_DOMAIN_DTO_TO_DO(data, dto, User, user, Info, info);
-	
-	return std::string();
+	//获取时间
+	std::string operationTime = SimpleDateTimeFormat::format();
+	UuidFacade uf;
+	data.setId(uf.genUuid());
+	data.setUser(dto->user);
+	data.setTime(operationTime);
+	data.setInfo(dto->info);
+	//执行
+	LogOperationDAO dao;
+	return dao.insert(data) == 1 ? operationTime : "";
 }
 
-bool LogOperationService::deleteAll()
+LogOperationResultDTO::Wrapper LogOperationService::deleteAll()
 {
+	auto dto = LogOperationResultDTO::createShared();
+	//获取时间
+	std::string operationTime = SimpleDateTimeFormat::format();
+
 	LogOperationDAO dao;
-	dao.removeAll();
-	return true;
+	int affectedRows = dao.removeAll();
+	
+	dto->operationTime = operationTime;
+
+	dto->clearedCount = std::to_string(affectedRows);
+	return dto;
 }

@@ -29,7 +29,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("log.tag.t1")
+#define API_TAG1 ZH_WORDS_GETTER("log.tag.t1")
 
 class LogOperationController : public oatpp::web::server::api::ApiController
 {
@@ -45,7 +45,7 @@ public:
         // 定义响应参数格式
         API_DEF_ADD_RSP_JSON_WRAPPER(LogOperationPageJsonVO);
         // 定义标签
-        API_DEF_ADD_TAG(API_TAG);
+        API_DEF_ADD_TAG(API_TAG1);
         // 定义分页查询参数描述
         API_DEF_ADD_PAGE_PARAMS();
         // 定义其他查询参数描述
@@ -66,10 +66,10 @@ public:
         API_DEF_ADD_TITLE(ZH_WORDS_GETTER("log.post.summary"));
         API_DEF_ADD_AUTH();
         API_DEF_ADD_RSP_JSON_WRAPPER(StringJsonVO);
-        API_DEF_ADD_TAG(API_TAG);
+        API_DEF_ADD_TAG(API_TAG1);
     }
     // 定义新增接口处理
-    ENDPOINT(API_M_POST, "/log/add-log", addLog, BODY_DTO(LogOperationAddDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME)
+    ENDPOINT(API_M_POST, "/log/logs", addLog, BODY_DTO(LogOperationAddDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME)
     {
         API_HANDLER_RESP_VO(execAddLog(dto, authObject->getPayload()));
     }
@@ -79,24 +79,25 @@ public:
         API_DEF_ADD_TITLE(ZH_WORDS_GETTER("log.delete.summary"));
         API_DEF_ADD_AUTH();
         API_DEF_ADD_RSP_JSON_WRAPPER(StringJsonVO);
-        API_DEF_ADD_TAG(API_TAG);
+        API_DEF_ADD_TAG(API_TAG1);
     }
     // 定义清空接口处理
-    ENDPOINT(API_M_DEL, "/log/delete-all", deleteAllLogs, API_HANDLER_AUTH_PARAME)
+    ENDPOINT(API_M_DEL, "/log/clear", deleteAllLogs, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME)
     {
-        API_HANDLER_RESP_VO(execDeleteAllLogs());
+        std::string confirm = queryParams.get("confirm");
+        API_HANDLER_RESP_VO(execClear(authObject->getPayload() ,confirm));
     }
     
 private: // 定义接口执行函数
     //查询执行函数
     LogOperationPageJsonVO::Wrapper execQueryLog(const LogOperationQuery::Wrapper& query);
     //新增执行函数
-    StringJsonVO::Wrapper execAddLog(const LogOperationAddDTO::Wrapper& dto, const PayloadDTO& payload);
+    LogOperationResponseJsonVO::Wrapper execAddLog(const LogOperationAddDTO::Wrapper& dto, const PayloadDTO& payload);
     //清空执行函数
-    StringJsonVO::Wrapper execDeleteAllLogs();
+    LogOperationResultJsonVO::Wrapper execClear(const PayloadDTO& payload,const std::string& confirm);
 };
 
-#undef API_TAG
+#undef API_TAG1
 
 #include OATPP_CODEGEN_END(ApiController)
 

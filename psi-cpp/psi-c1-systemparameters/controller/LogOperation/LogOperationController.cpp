@@ -19,6 +19,7 @@
 #include "stdafx.h"                                           
 #include "LogOperationController.h"
 #include "../../service/LogOperation/LogOperationService.h"
+#include "SimpleDateTimeFormat.h"
 
 LogOperationPageJsonVO::Wrapper LogOperationController::execQueryLog(const LogOperationQuery::Wrapper& query)
 {
@@ -33,10 +34,10 @@ LogOperationPageJsonVO::Wrapper LogOperationController::execQueryLog(const LogOp
 	return vo;
 }
 
-StringJsonVO::Wrapper LogOperationController::execAddLog(const LogOperationAddDTO::Wrapper& dto, const PayloadDTO& payload)
+LogOperationResponseJsonVO::Wrapper LogOperationController::execAddLog(const LogOperationAddDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 	//定义返回对象
-	auto vo = LogOperationPageJsonVO::createShared();
+	auto vo = LogOperationResponseJsonVO::createShared();
 	//执行
 	LogOperationService service;
 	dto->setPayload(&payload);
@@ -54,17 +55,28 @@ StringJsonVO::Wrapper LogOperationController::execAddLog(const LogOperationAddDT
 	return vo;
 }
 
-StringJsonVO::Wrapper LogOperationController::execDeleteAllLogs()
+LogOperationResultJsonVO::Wrapper LogOperationController::execClear(const PayloadDTO& payload,const std::string& confirm)
 {
 	//定义返回对象
-	auto vo = LogOperationPageJsonVO::createShared();
+	auto vo = LogOperationResponseJsonVO::createShared();
+	//校验 confirm 必需参数
+	if (confirm != "true") {  // 确保 confirm 为 true
+		vo->fail("");
+		return vo;
+	}
+
+	//管理员权限控制
+	if (payload.getUsername() != "admin") {
+		vo->fail("");
+		return vo;
+	}
 	//执行
 	LogOperationService service;
 	auto result = service.deleteAll();
 	//检验
-	if (result)
+	if (result->clearedCount!="-1")
 	{
-		vo->success("");
+		vo->success(result);
 	}
 	else {
 		vo->fail("");

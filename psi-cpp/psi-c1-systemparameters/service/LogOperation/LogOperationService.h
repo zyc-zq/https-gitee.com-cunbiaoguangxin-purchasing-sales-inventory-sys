@@ -13,7 +13,7 @@ public:
 	//保存新增数据
 	std::string saveData(const LogOperationAddDTO::Wrapper& dto);
 	//清空数据
-	bool deleteAll();
+	LogOperationResultDTO::Wrapper deleteAll();
 };
 
 

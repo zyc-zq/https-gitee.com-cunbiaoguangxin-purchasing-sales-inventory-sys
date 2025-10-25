@@ -1,5 +1,14 @@
 #include "LogOperationDAO.h"
 
+inline std::string LogOperationDAO::queryConditionBuilder(const LogOperationQuery::Wrapper& query, SqlParams& params)
+{
+	/*stringstream sqlCondition;
+	sqlCondition << " WHERE 1=1";*/
+	
+
+	return std::string();
+}
+
 uint64_t LogOperationDAO::count(const LogOperationQuery::Wrapper& query)
 {
 	return 0;
