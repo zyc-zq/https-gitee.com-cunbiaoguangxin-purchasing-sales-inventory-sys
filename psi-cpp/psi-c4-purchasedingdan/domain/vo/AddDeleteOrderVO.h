@@ -6,10 +6,16 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-class AddOrderJsonVO : public JsonVO<AddOrderDTO::Wrapper>
+class AddOrderJsonVO : public JsonVO<string>
 {
-	DTO_INIT(AddOrderJsonVO, JsonVO<AddOrderDTO::Wrapper>);
+	DTO_INIT(AddOrderJsonVO, JsonVO<string>);
 };
+
+//class AddOrderJsonVO : public JsonVO<AddOrderDTO::Wrapper>
+//{
+	//DTO_INIT(AddOrderJsonVO, JsonVO<AddOrderDTO::Wrapper>);
+//};
+
 
 /*class DeleteOrderJsonVO : public JsonVO<DeleteOrderDTO::Wrapper>
 {
