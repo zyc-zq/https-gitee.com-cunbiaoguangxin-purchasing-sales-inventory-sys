@@ -31,7 +31,7 @@ LogOperationPageDTO::Wrapper LogOperationService::listAll(const LogOperationQuer
 	return pages;
 }
 
-std::string LogOperationService::saveData(const LogOperationAddDTO::Wrapper& dto)
+LogOperationResponseDTO::Wrapper LogOperationService::saveData(const LogOperationAddDTO::Wrapper& dto)
 {
 	//定义保存的对象
 	LogOperationDO data;
@@ -46,7 +46,16 @@ std::string LogOperationService::saveData(const LogOperationAddDTO::Wrapper& dto
 	data.setInfo(dto->info);
 	//执行
 	LogOperationDAO dao;
-	return dao.insert(data) == 1 ? operationTime : "";
+	auto result = LogOperationResponseDTO::createShared();
+	if (dao.insert(data) == 1)
+	{
+		result->operationTime = operationTime;
+	}
+	else {
+		result->operationTime = "";
+	}
+
+	return result;
 }
 
 LogOperationResultDTO::Wrapper LogOperationService::deleteAll()

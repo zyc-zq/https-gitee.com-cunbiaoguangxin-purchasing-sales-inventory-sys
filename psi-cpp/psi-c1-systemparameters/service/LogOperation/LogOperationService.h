@@ -11,7 +11,7 @@ public:
 	//分页查询数据
 	LogOperationPageDTO::Wrapper listAll(const LogOperationQuery::Wrapper& query);
 	//保存新增数据
-	std::string saveData(const LogOperationAddDTO::Wrapper& dto);
+	LogOperationResponseDTO::Wrapper saveData(const LogOperationAddDTO::Wrapper& dto);
 	//清空数据
 	LogOperationResultDTO::Wrapper deleteAll();
 };
