@@ -1,4 +1,4 @@
-#ifndef _WAREHOUSECONTROLLER_H_
+﻿#ifndef _WAREHOUSECONTROLLER_H_
 #define _WAREHOUSECONTROLLER_H_
 
 #include "ApiHelper.h"

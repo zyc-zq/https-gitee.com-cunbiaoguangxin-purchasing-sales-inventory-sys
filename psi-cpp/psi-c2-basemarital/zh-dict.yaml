@@ -1,4 +1,4 @@
-goods:
+﻿goods:
  tag: 商品管理
  query-all:
   summary: 获取商品列表（条件+分页）
@@ -199,3 +199,21 @@ fund:
 
 
 
+Customer:
+        field:
+            name: 客户名称
+            number: 客户编号
+            frame : 所属组织
+            user :  所属用户
+            category : 客户类别
+            grade : 客户等级
+            bank : 开户银行
+            account : 银行账号
+            tax : 税号账户
+            data : 备注信息
+            contacts: 联系资料
+            id: 数据库内自增序号
+        get:
+            add : 新增客户接口
+            get: 获取用户详情接口
+            title: 客户管理

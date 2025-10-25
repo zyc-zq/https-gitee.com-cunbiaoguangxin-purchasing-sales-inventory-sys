@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "CustomerController/CustomerController.h"
 #include"FundsController/FundsController.h"
 #include "GoodsController/GoodsController.h"
 #include "controller/SupplierController/SupplierController.h"

@@ -37,7 +37,7 @@ public:
 		MYSQL_ADD_FIELD("money", "d", money);
 	}
 
- };
+};
 // 给account_infoDO智能指针设定一个别名方便使用
 typedef std::shared_ptr<AccountInfoDO> PtrAccountInfoDO;
 
