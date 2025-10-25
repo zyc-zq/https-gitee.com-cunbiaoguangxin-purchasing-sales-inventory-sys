@@ -22,6 +22,8 @@
 
 #include "../../GlobalInclude.h"
 #include "../../dto/Personnel/PersonnelDTO.h"
+#include "../../dto/Personnel/PersonnelImportReportDTO.h"
+#include "../../dto/Personnel/PersonnelDeleteDTO.h"
 using namespace oatpp;
 #include OATPP_CODEGEN_BEGIN(DTO)
 
@@ -52,7 +54,19 @@ class PersonnelDetailJsonVO : public JsonVO<PersonnelDetailDTO::Wrapper> {
 	DTO_INIT(PersonnelDetailJsonVO, JsonVO<PersonnelDetailDTO::Wrapper>);
 };
 
+/**
+ * 导入人员数据结果显示JsonVO，用于响应给客户端的Json对象
+ */
+class PersonnelImportJsonVO : public JsonVO<PeopleImportReportDTO::Wrapper> {
+	DTO_INIT(PersonnelImportJsonVO, JsonVO<PeopleImportReportDTO::Wrapper>);
+};
 
+/**
+ * 批量删除人员数据结果显示JsonVO，用于响应给客户端的Json对象
+ */
+class PersonnelDeleteJsonVO : public JsonVO<PeopleDeleteReportDTO::Wrapper> {
+	DTO_INIT(PersonnelDeleteJsonVO, JsonVO<PeopleDeleteReportDTO::Wrapper>);
+};
 
 //class PersonnelAddJsonVO : public StringJsonVO
 //{

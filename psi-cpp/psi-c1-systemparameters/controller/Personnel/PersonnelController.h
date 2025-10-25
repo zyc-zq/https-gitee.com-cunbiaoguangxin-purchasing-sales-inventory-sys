@@ -66,9 +66,9 @@ public:
     API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/per/detail", queryOnePer, QUERY(String, id), executeQueryOne(id));
 
     // 定义删除指定人员（支持批量）接口描述
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("personnel.delete.summary"), removePeople, ListJsonVO<String>::Wrapper, API_TAG);
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("personnel.delete.summary"), removePeople, PersonnelDeleteJsonVO::Wrapper, API_TAG);
     // 定义删除指定人员（支持批量）接口处理
-    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/personnel/delete", removePeople, BODY_DTO(List<String>, ids), execRemovePeople(ids));
+    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/personnel/delete", removePeople, QUERY(String, ids,"ids"), execRemovePeople(ids));
 
     // 定义导出数据接口描述
     ENDPOINT_INFO(exportPeople) {
@@ -83,17 +83,17 @@ public:
     }
 
     // 定义导入数据接口描述
-    API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("personnel.import.summary"), importPeople, PersonnelExeclAddDTO::Wrapper, StringJsonVO::Wrapper, API_TAG);
+    API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("personnel.import.summary"), importPeople, PersonnelExeclAddDTO::Wrapper, PersonnelImportJsonVO::Wrapper, API_TAG);
     // 定义导入数据处理端点
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/personnel/import", importPeople, REQUEST(std::shared_ptr<IncomingRequest>, request), execImportPeople(request));
 
 private:
-    // 定义接口执行函数
-    ListJsonVO<String>::Wrapper execRemovePeople(const List<String>& ids);
+    // 定义批量删除接口执行函数
+    PersonnelDeleteJsonVO::Wrapper execRemovePeople(const String& ids);
     // 导出数据
     std::shared_ptr<OutgoingResponse> execExportPeople(const List<String>& ids);
     // 导入数据
-    StringJsonVO::Wrapper execImportPeople(std::shared_ptr<IncomingRequest> request);
+    PersonnelImportJsonVO::Wrapper execImportPeople(std::shared_ptr<IncomingRequest> request);
 
 
     // 执行添加人员操作

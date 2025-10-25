@@ -144,25 +144,45 @@ personnel:
   t1: 人员管理
  delete:
   summary: 删除指定人员（支持批量）
+  personId: 删除人员id
+  success: 删除是否成功
+  message: 删除信息
+  total: 删除条数
+  succnt: 删除成功条数
+  failed: 删除失败条数
+  details: 具体删除信息
+  ids: 删除人员的编号
  import:
   summary: 导入数据
  export:
   summary: 导出数据
  file:
   name: 上传的文件
-  ids: 删除人员的编号
+  ids: 导出人员的编号
  field:
   id: ID
   name: 人员名称
   py: 拼音信息
   number: 人员编号
   frame: 所属组织
-  sex: 人员性别
+  sex: 人员性别（男：1 女：0）
   tel: 联系电话
   add: 联系地址
   card: 身份证号
   data: 备注信息
   more: 扩展信息
+ error:
+  row: 错误行
+  field: 错误参数
+  value: 错误值
+  message: 错误信息
+ report:
+  total: 导入条数
+  success: 成功条数
+  failed: 失败条数
+  errors: 具体错误信息
+
+  
 
 
 

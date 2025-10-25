@@ -2,27 +2,55 @@
 #include "PersonnelService.h"
 #include "dao/Personnel/PersonnelDAO.h"
 
-bool PersonnelService::removePeopleByIds(const oatpp::List<oatpp::String>& ids)
+PeopleDeleteReportDTO::Wrapper PersonnelService::removePeopleByIds(const oatpp::List<oatpp::String>& ids)
 {
 	PersonnelDAO dao;
-	int deleteCnt = 0;
+	auto result = PeopleDeleteReportDTO::createShared();
+	result->total = ids->size();
+	result->succnt = 0;
+	result->failed = 0;
+	result->details = oatpp::List<PeopleDeleteDetailDTO::Wrapper>::createShared();
+
 	for (auto id : *ids.get()) {
-		if (dao.deleteById(id)) {
-			deleteCnt++;
+		auto detail = PeopleDeleteDetailDTO::createShared();
+		detail->personId = id;
+		try {
+			bool ok = dao.deleteById(id);
+			if (ok) {
+				detail->success = true;
+				detail->message = u8"删除成功";
+				result->succnt = result->succnt + 1;
+			}
+			else {
+				detail->success = false;
+				detail->message = u8"删除失败";
+				result->failed = result->failed + 1;
+			}
 		}
+		catch (const std::exception& e) {
+			detail->success = false;
+			string s = u8"存在关联数据，无法删除：";
+			s += e.what();
+			detail->message = s;
+			result->failed = result->failed + 1;
+		}
+		result->details->push_back(detail);
 	}
-	return deleteCnt == ids->size();
+	return result;
 }
 
-std::pair<int, int> PersonnelService::importPeopleFromExcel(const oatpp::List<PersonnelImportDTO::Wrapper>& dtolist)
+PeopleImportReportDTO::Wrapper PersonnelService::importPeopleFromExcel(const oatpp::List<PersonnelImportDTO::Wrapper>& dtolist)
 {
 	//返回第一个参数为成功的条数 第二个参数为失败的条数
 	int successCnt = 0;
 	int failCnt = 0;
-	
+	std::vector<PeopleImportErrorDTO::Wrapper> errorList;
 	UuidFacade uf;
 	PersonnelDAO dao;
+
+	int rowIndex = 1;
 	for (auto dto : *dtolist) {
+		rowIndex++;
 		PersonnelFileDO da;
 
 		//生成唯一标识
@@ -30,11 +58,37 @@ std::pair<int, int> PersonnelService::importPeopleFromExcel(const oatpp::List<Pe
 		da.setId(id);
 	
 		ZO_STAR_DOMAIN_DTO_TO_DO(da, dto, Name, name, Py, py, Number, number, Frame, frame, Sex, sex, Tel, tel, Add, add, Card, card, Data, data, More, more);
-		bool success=dao.insert(da);
-		if (success) successCnt++;
-		else failCnt++;
+		try {
+			bool success=dao.insert(da);
+			if (success) successCnt++;
+			else {
+				failCnt++;
+				auto err = PeopleImportErrorDTO::createShared();
+				err->row = rowIndex;
+				err->field = "dato";
+				err->value = dto->name;// 如何判断哪个参数出错
+				err->message = "insert failed";
+				errorList.push_back(err);
+			}
+		}
+		catch (std::exception& e) {
+			failCnt++;
+			auto err = PeopleImportErrorDTO::createShared();
+			err->row = rowIndex;
+			err->field = "dato";
+			err->value = dto->name;// 如何判断哪个参数出错
+			err->message = e.what();
+			errorList.push_back(err);
+		}
 	}
-	return std::pair<int, int>(successCnt,failCnt);
+	auto report= PeopleImportReportDTO::createShared();
+	report->total = successCnt + failCnt;
+	report->success = successCnt;
+	report->failed = failCnt;
+	for (auto& e : errorList) {
+		report->errors->push_back(e);
+	}
+	return report;
 }
 
 

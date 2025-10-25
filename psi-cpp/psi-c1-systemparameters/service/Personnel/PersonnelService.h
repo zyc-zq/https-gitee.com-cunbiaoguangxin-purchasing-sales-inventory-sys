@@ -16,6 +16,8 @@
 #define _PERSONNEL_SERVICE_
 #include "domain/GlobalInclude.h"
 #include "domain/dto/Personnel/PersonnelDTO.h"
+#include "domain/dto/Personnel/PersonnelImportReportDTO.h"
+#include "domain/dto/Personnel/PersonnelDeleteDTO.h"
 
 /**
  * 人员管理服务实现
@@ -24,9 +26,9 @@ class PersonnelService
 {
 public:
 	// 通过ID批量删除数据
-	bool removePeopleByIds(const oatpp::List<oatpp::String>& ids);
+	PeopleDeleteReportDTO::Wrapper removePeopleByIds(const oatpp::List<oatpp::String>& ids);
 	// 导入文件数据 返回第一个参数为成功的条数 第二个参数为失败的条数
-	std::pair<int, int> importPeopleFromExcel(const oatpp::List<PersonnelImportDTO::Wrapper>& dtolist);
+	PeopleImportReportDTO::Wrapper importPeopleFromExcel(const oatpp::List<PersonnelImportDTO::Wrapper>& dtolist);
 	// 导出文件数据
 	oatpp::List<PersonnelExportDTO::Wrapper> exportPeopleToExcel(const oatpp::List<oatpp::String>& ids);
 };
