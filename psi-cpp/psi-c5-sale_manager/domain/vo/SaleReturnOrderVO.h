@@ -27,7 +27,7 @@ class SreDetailJsonVO : public SreListJsonVO {
 	DTO_INIT(SreDetailJsonVO, SreListJsonVO);
 
 	//退货单商品信息
-	API_DTO_FIELD_REQUIRE(List<Object<SingleInfoJsonVO>>, infos, ZH_WORDS_GETTER("sre.field.infos"), false);
+	API_DTO_FIELD_REQUIRE(List<Object<SingleInfoJsonVO>>, infos, ZH_WORDS_GETTER("saleReturnOrder.field.outgoods"), false);
 };
 
 // 获取指定销售退货单详情
@@ -36,7 +36,7 @@ class SreAddJsonVO : public StringJsonVO {
 	DTO_INIT(SreAddJsonVO, StringJsonVO);
 
 	//退货单id
-	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.listid"), false);
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("saleReturnOrder.field.listid"), false);
 };
 
 // 基础响应VO

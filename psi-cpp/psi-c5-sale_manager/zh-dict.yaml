@@ -102,6 +102,8 @@ saleReturnOrder:
   begintime: 开始检索的时间
   endtime: 结束检索的时间
   items: 商品明细列表
+  ingoods: 传入的单条商品信息
+  outgoods: 传出的单条商品信息
 
 #销售单部分
 sell:

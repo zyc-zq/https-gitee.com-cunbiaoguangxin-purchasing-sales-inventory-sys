@@ -22,7 +22,7 @@ class SaleReturnOrderController : public oatpp::web::server::api::ApiController 
 	// 1.1获取退货单列表
 	ENDPOINT_INFO(querySreList) {
 		//定义接口标题
-		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.get.list"));
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("summary.saleReturnOrder.queryall"));
 		//定义默认授权参数
 		API_DEF_ADD_AUTH();
 		//定义响应格式
@@ -35,35 +35,35 @@ class SaleReturnOrderController : public oatpp::web::server::api::ApiController 
 		//商品名称
 		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("goods.field.name"), "knife", false);
 		//单据编号
-		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("sre.field.number"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("saleReturnOrder.field.number"), "", false);
 		//客户
-		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sre.field.customer"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("saleReturnOrder.field.customer"), "", false);
 		//关联人员
-		API_DEF_ADD_QUERY_PARAMS(String, "people", ZH_WORDS_GETTER("sre.field.people"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "people", ZH_WORDS_GETTER("saleReturnOrder.field.people"), "", false);
 		//搜索开始时间
-		API_DEF_ADD_QUERY_PARAMS(String, "begintime", ZH_WORDS_GETTER("sre.field.begintime"), "2020-01-01", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "begintime", ZH_WORDS_GETTER("saleReturnOrder.field.begintime"), "2020-01-01", false);
 		//搜索结束时间
-		API_DEF_ADD_QUERY_PARAMS(String, "endtime", ZH_WORDS_GETTER("sre.field.endtime"), "2030-01-01", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "endtime", ZH_WORDS_GETTER("saleReturnOrder.field.endtime"), "2030-01-01", false);
 		//制单人
-		API_DEF_ADD_QUERY_PARAMS(String, "user", ZH_WORDS_GETTER("sre.field.user"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "user", ZH_WORDS_GETTER("saleReturnOrder.field.user"), "", false);
 		//审核状态[0:未审核|1:已审核]
-		API_DEF_ADD_QUERY_PARAMS(Int8, "examine", ZH_WORDS_GETTER("sre.field.examine"), , false);
+		API_DEF_ADD_QUERY_PARAMS(Int8, "examine", ZH_WORDS_GETTER("saleReturnOrder.field.examine"), , false);
 		//核销状态[0:未核销|1:部分核销|2:已核销]
-		API_DEF_ADD_QUERY_PARAMS(Int8, "nucleus", ZH_WORDS_GETTER("sre.field.nucleus"), , false);
+		API_DEF_ADD_QUERY_PARAMS(Int8, "nucleus", ZH_WORDS_GETTER("saleReturnOrder.field.nucleus"), , false);
 		//费用状态[0:未结算|1:部分解释|2:已结算|3:无需结算]
-		API_DEF_ADD_QUERY_PARAMS(Int8, "cse", ZH_WORDS_GETTER("sre.field.cse"), , false);
+		API_DEF_ADD_QUERY_PARAMS(Int8, "cse", ZH_WORDS_GETTER("saleReturnOrder.field.cse"), , false);
 		//发票状态[0:未开票|1:部分开票|2:已开票|3:无需开票]
-		API_DEF_ADD_QUERY_PARAMS(Int8, "invoice", ZH_WORDS_GETTER("sre.field.invoice"), , false);
+		API_DEF_ADD_QUERY_PARAMS(Int8, "invoice", ZH_WORDS_GETTER("saleReturnOrder.field.invoice"), , false);
 		//核对状态[0:未核对|1:已核对]
-		API_DEF_ADD_QUERY_PARAMS(Int8, "check", ZH_WORDS_GETTER("sre.field.check"), , false);
+		API_DEF_ADD_QUERY_PARAMS(Int8, "check", ZH_WORDS_GETTER("saleReturnOrder.field.check"), , false);
 		//备注信息
-		API_DEF_ADD_QUERY_PARAMS(String, "data", ZH_WORDS_GETTER("sre.field.data"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "data", ZH_WORDS_GETTER("saleReturnOrder.field.data"), "", false);
 	}
 
 	// 1.2获取退货单详情
 	ENDPOINT_INFO(querySreDetail) {
 		// 定义接口标题
-		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.get.detail"));
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("summary.saleReturnOrder.querydetail"));
 		// 定义默认授权参数
 		API_DEF_ADD_AUTH();
 		// 定义响应参数格式
@@ -71,13 +71,13 @@ class SaleReturnOrderController : public oatpp::web::server::api::ApiController 
 		// 定义标签
 		API_DEF_ADD_TAG(API_TAG_SALE_RETURN);
 		// 定义查询参数-退货单id-listid
-		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("sre.field.listid"), "N", true);
+		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("saleReturnOrder.field.listid"), "N", true);
 	}
 
 	// 1.3新增退货单
 	ENDPOINT_INFO(sreAddList) {
 		// 定义接口标题
-		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sre.post.detail"));
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("summary.saleReturnOrder.addsalereturnorder"));
 		// 定义默认授权参数
 		API_DEF_ADD_AUTH();
 		// 定义响应参数格式
