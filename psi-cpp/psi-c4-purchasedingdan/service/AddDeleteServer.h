@@ -9,9 +9,7 @@ class AddDeleteServer {
 
 public:
 	std::string saveData(const AddOrderDTO::Wrapper& dto);
-
-
-
+	// AddOrderDTO::Wrapper saveData(const AddOrderDTO::Wrapper& dto);
 
 
 

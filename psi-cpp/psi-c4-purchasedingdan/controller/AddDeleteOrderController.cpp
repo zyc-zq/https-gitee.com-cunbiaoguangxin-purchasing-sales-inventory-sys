@@ -4,10 +4,12 @@
 #include "service/AddDeleteServer.h"
 #include "domain/vo/AddDeleteOrderVO.h"
 
-AddOrderJsonVO::Wrapper AddDeleteOrderController::execAddOrder(const AddOrderDTO::Wrapper& dto)
+StringJsonVO::Wrapper AddDeleteOrderController::execAddOrder(const AddOrderDTO::Wrapper& dto)
+// AddOrderJsonVO::Wrapper AddDeleteOrderController::execAddOrder(const AddOrderDTO::Wrapper& dto)
 {
     AddDeleteServer ads;
-    auto jvo = AddOrderJsonVO::createShared();
+    // auto jvo = AddOrderJsonVO::createShared();
+    auto jvo = StringJsonVO::createShared();
     auto id = ads.saveData(dto);
     if (id == "") {
         jvo->fail(id);
@@ -15,7 +17,10 @@ AddOrderJsonVO::Wrapper AddDeleteOrderController::execAddOrder(const AddOrderDTO
     else {
         jvo->success(id);
     }
+
     return jvo;
+
+    // return {};
 }
 
 ListJsonVO<String>::Wrapper AddDeleteOrderController::execDeleteOrder(const List<String>& dto)

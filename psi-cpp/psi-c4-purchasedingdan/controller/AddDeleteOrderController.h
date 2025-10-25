@@ -45,7 +45,8 @@ public:
         return createResponse(Status::CODE_200, "Hello World!");
     }
 private:
-    AddOrderJsonVO::Wrapper execAddOrder(const AddOrderDTO::Wrapper& dto);
+    // AddOrderJsonVO::Wrapper execAddOrder(const AddOrderDTO::Wrapper& dto);
+    StringJsonVO::Wrapper execAddOrder(const AddOrderDTO::Wrapper& dto);
     ListJsonVO<String>::Wrapper execDeleteOrder(const List<String>& ids);
 };
 #include OATPP_CODEGEN_END(ApiController) ///< End ApiController codegen section
