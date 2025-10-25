@@ -2,6 +2,7 @@ package com.zeroone.star.supportinfo.config;
 
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.ResultStatus;
+import com.zeroone.star.supportinfo.exception.ResourceNotFoundException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
@@ -29,6 +30,7 @@ import java.util.stream.StreamSupport;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
     /**
      * 系统通用异常处理
      * @param e 异常类型
@@ -94,4 +96,17 @@ public class GlobalExceptionHandler {
         }
         return JsonVO.create("[" + field + "]" + msg, ResultStatus.PARAMS_INVALID);
     }
+    /**
+     * 新增：资源不存在异常处理（如ID不存在）
+     * @param e 自定义业务异常
+     * @return 标准化响应（用404相关状态码更合理）
+     */
+    @ExceptionHandler(value = ResourceNotFoundException.class)
+    public JsonVO<String> resourceNotFoundHandler(ResourceNotFoundException e) {
+        // 若你的 ResultStatus 中有 NOT_FOUND（404）状态，优先用这个；没有就用 PARAMS_INVALID 或自定义
+        return JsonVO.create(e.getMessage(), ResultStatus.FAIL);
+        // 临时替代方案（如果没有 NOT_FOUND）：
+        // return JsonVO.create(e.getMessage(), ResultStatus.PARAMS_INVALID);
+    }
+
 }

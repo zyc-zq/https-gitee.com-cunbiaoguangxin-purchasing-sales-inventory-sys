@@ -1,8 +1,2 @@
 server:
   port: 18501
-spring:
-  application:
-    name: SUPPOTINFO
-fastdfs:
-  tracker_servers: 192.168.247.129:22122
-  nginx-servers: 192.168.247.129:8888

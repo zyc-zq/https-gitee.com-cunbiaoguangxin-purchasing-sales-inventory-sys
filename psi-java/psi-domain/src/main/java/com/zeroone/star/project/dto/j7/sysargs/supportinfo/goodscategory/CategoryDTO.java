@@ -64,4 +64,3 @@ public class CategoryDTO {
     private String data;
 
 }
-

@@ -1,31 +1,33 @@
 package com.zeroone.star.supportinfo.entity;
 
-import java.io.Serializable;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
+
 /**
- * <p>
- * 商品类别
- * </p>
- *
- * @author null
- * @since 2025-10-23
+ * 商品类别实体类
+ * 对应数据库表：category
  */
+@Data
 @Getter
 @Setter
 @TableName("category")
 public class Category implements Serializable {
 
     private static final long serialVersionUID = 1L;
-	 @TableId("id")
+
+    /**
+     * 主键ID（整数类型）
+     */
+    @TableId(type = IdType.ASSIGN_ID)
     private String id;
 
     /**
-     * 所属类别
+     * 所属类别（父ID，string类型）
      */
 	@TableField("pid")
     private String pid;
@@ -33,7 +35,9 @@ public class Category implements Serializable {
     /**
      * 类别名称
      */
-	 @TableField("name")
+
+
+    @TableField("name")
     private String name;
 
     /**
@@ -45,8 +49,10 @@ public class Category implements Serializable {
     /**
      * 备注信息
      */
+
 	@TableField("data")
     private String data;
 
 
 }
+

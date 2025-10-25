@@ -56,4 +56,3 @@ public class CategoryAddDTO {
     private String data;
 
 }
-
