@@ -48,12 +48,46 @@
           <span>{{ item.text }}</span>
         </template>
         <el-menu-item-group>
-          <el-menu-item v-for="i in item.children" :key="i.id" :index="i.href">
-            <el-icon>
-              <component :is="i.icon" />
-            </el-icon>
-            {{ i.text }}
-          </el-menu-item>
+          <!-- 处理二级菜单项 -->
+          <template v-for="i in item.children" :key="i.id">
+            <!-- 如果有三级子菜单，渲染为 sub-menu -->
+            <el-sub-menu v-if="i.children && i.children.length > 0" :index="i.id + 'submenu'">
+              <template #title>
+                <el-icon>
+                  <component :is="i.icon" />
+                </el-icon>
+                <span>{{ i.text }}</span>
+              </template>
+              <!-- 三级菜单项 -->
+              <el-menu-item v-for="j in i.children" :key="j.id" :index="j.href">
+                <el-icon>
+                  <component :is="j.icon" />
+                </el-icon>
+                {{ j.text }}
+              </el-menu-item>
+            </el-sub-menu>
+            <!-- 如果没有子菜单，直接渲染为 menu-item -->
+            <el-menu-item v-else :index="i.href" class="menu-item-with-report">
+              <div class="menu-item-content">
+                <div class="menu-item-left">
+                  <el-icon>
+                    <component :is="i.icon" />
+                  </el-icon>
+                  <span>{{ i.text }}</span>
+                </div>
+                <el-button
+                  v-if="i.hasReport"
+                  class="report-btn"
+                  type="primary"
+                  size="small"
+                  text
+                  @click.stop="openReport(i)"
+                >
+                  报表
+                </el-button>
+              </div>
+            </el-menu-item>
+          </template>
         </el-menu-item-group>
       </el-sub-menu>
     </el-menu>
@@ -205,6 +239,20 @@ function handleClose(type: number) {
       break
   }
 }
+
+/** 打开报表页面 */
+function openReport(menuItem: any) {
+  // 构建报表路径，例如：/purchase-order -> /purchase-order-report
+  const reportPath = menuItem.href + '-report'
+  const reportLabel = menuItem.text + '报表'
+  
+  // 添加到标签页
+  tabstore.addTab({ path: reportPath, label: reportLabel })
+  // 设置为活跃标签页
+  tabstore.setActiveIndex(reportPath)
+  // 路由跳转
+  router.push({ path: reportPath })
+}
 </script>
 
 <style>
@@ -299,5 +347,38 @@ function handleClose(type: number) {
   overflow: auto;
   box-sizing: border-box;
   height: calc(100% - 41px);
+}
+
+/* 菜单项报表按钮样式 */
+.menu-item-with-report {
+  padding: 0 !important;
+}
+
+.menu-item-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-left: 40px;
+  padding-right: 10px;
+}
+
+.menu-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.report-btn {
+  font-size: 12px;
+  padding: 2px 8px;
+  height: 24px;
+  margin-left: 8px;
+  opacity: 0.8;
+}
+
+.report-btn:hover {
+  opacity: 1;
 }
 </style>

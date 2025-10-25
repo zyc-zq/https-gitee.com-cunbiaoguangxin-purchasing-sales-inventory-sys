@@ -1,0 +1,136 @@
+/*
+ * @Description: 资金管理的路由
+ */
+const routes = [
+  {
+    path: '/receipt-order',
+    name: 'ReceiptOrder',
+    meta: {
+      label: '收款单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/payment-order',
+    name: 'PaymentOrder',
+    meta: {
+      label: '付款单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/writeoff-order',
+    name: 'WriteoffOrder',
+    meta: {
+      label: '核销单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/transfer-account',
+    name: 'TransferAccount',
+    meta: {
+      label: '转账单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/other-income',
+    name: 'OtherIncome',
+    meta: {
+      label: '其它收入单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/other-expense',
+    name: 'OtherExpense',
+    meta: {
+      label: '其它支出单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/purchase-sales-cost',
+    name: 'PurchaseSalesCost',
+    meta: {
+      label: '购销费用'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/purchase-sales-invoice',
+    name: 'PurchaseSalesInvoice',
+    meta: {
+      label: '购销发票'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/receipt-order-report',
+    name: 'ReceiptOrderReport',
+    meta: {
+      label: '收款单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/payment-order-report',
+    name: 'PaymentOrderReport',
+    meta: {
+      label: '付款单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/writeoff-order-report',
+    name: 'WriteoffOrderReport',
+    meta: {
+      label: '核销单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/transfer-account-report',
+    name: 'TransferAccountReport',
+    meta: {
+      label: '转账单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/other-income-report',
+    name: 'OtherIncomeReport',
+    meta: {
+      label: '其它收入单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/other-expense-report',
+    name: 'OtherExpenseReport',
+    meta: {
+      label: '其它支出单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/purchase-sales-cost-report',
+    name: 'PurchaseSalesCostReport',
+    meta: {
+      label: '购销费用报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/purchase-sales-invoice-report',
+    name: 'PurchaseSalesInvoiceReport',
+    meta: {
+      label: '购销发票报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  }
+]
+
+export default routes
+

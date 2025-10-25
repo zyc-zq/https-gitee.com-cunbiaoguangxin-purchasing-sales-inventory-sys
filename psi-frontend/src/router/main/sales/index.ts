@@ -1,0 +1,56 @@
+/*
+ * @Description: 销售管理的路由
+ */
+const routes = [
+  {
+    path: '/sales-booking',
+    name: 'SalesBooking',
+    meta: {
+      label: '销售订单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/sales-booking-report',
+    name: 'SalesBookingReport',
+    meta: {
+      label: '销售订单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/sales-order',
+    name: 'SalesOrder',
+    meta: {
+      label: '销售单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/sales-order-report',
+    name: 'SalesOrderReport',
+    meta: {
+      label: '销售单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/sales-return',
+    name: 'SalesReturn',
+    meta: {
+      label: '销售退货单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/sales-return-report',
+    name: 'SalesReturnReport',
+    meta: {
+      label: '销售退货单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  }
+]
+
+export default routes
+
