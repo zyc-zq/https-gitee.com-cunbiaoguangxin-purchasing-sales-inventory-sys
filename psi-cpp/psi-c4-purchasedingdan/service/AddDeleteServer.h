@@ -2,7 +2,7 @@
 #ifndef _ADDDELETESERVER_H_
 #define _ADDDELETESERVER_H_
 
-
+#include "domain/DTO/AddDeleteOrderDTO.h"
 
 
 class AddDeleteServer {
