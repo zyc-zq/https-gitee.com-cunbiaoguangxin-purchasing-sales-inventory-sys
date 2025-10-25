@@ -44,13 +44,20 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         Page<Allot> page = new Page<>(query.getPageIndex(), query.getPageSize());
         // 构建查询条件对象
         QueryWrapper<Allot> queryWrapper = new QueryWrapper<>();
+        QueryWrapper<AllotInfo> queryWrapper1=new QueryWrapper<>();
         //查询条件
 
         //单据编号
         queryWrapper.like(!StringUtils.isEmpty(query.getNumber()),"number",query.getNumber());
 
         //资金账户
-        queryWrapper.eq(!StringUtils.isEmpty(query.getAccount()),"account",query.getAccount());
+        //根据allotinfo找到账户对应的pid从而定位到allot的id
+        queryWrapper1.eq(!StringUtils.isEmpty(query.getAccount()),"account",query.getAccount());
+        AllotInfo allotInfo=allotInfoMapper.selectOne(queryWrapper1);
+        if(allotInfo!=null){
+            queryWrapper.eq("id",allotInfo.getPid());
+        }
+
         //开始日期--没有找到开始日期
 
 
