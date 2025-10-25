@@ -12,8 +12,8 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("saleReturnOrder.tag")
-#define API_TAG_SALE_RETURN ZH_WORDS_GETTER("sale.return.tag")
+//#define API_TAG ZH_WORDS_GETTER("saleReturnOrder.tag")
+#define API_TAG_SALE_RETURN ZH_WORDS_GETTER("saleReturnOrder.tag")
 
 //需求：需要定义两个GET，一个POST。
 class SaleReturnOrderController : public oatpp::web::server::api::ApiController {
@@ -28,7 +28,7 @@ class SaleReturnOrderController : public oatpp::web::server::api::ApiController 
 		//定义响应格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(SreListJsonVO);
 		//定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(API_TAG_SALE_RETURN);
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 		//定义其他查询参数描述
@@ -69,7 +69,7 @@ class SaleReturnOrderController : public oatpp::web::server::api::ApiController 
 		// 定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(SreDetailJsonVO);
 		// 定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(API_TAG_SALE_RETURN);
 		// 定义查询参数-退货单id-listid
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("sre.field.listid"), "N", true);
 	}
@@ -83,7 +83,7 @@ class SaleReturnOrderController : public oatpp::web::server::api::ApiController 
 		// 定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(SreAddJsonVO);
 		// 定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(API_TAG_SALE_RETURN);
 	}
 
 public:// 2.定义查询接口
@@ -116,7 +116,7 @@ public:// 2.定义查询接口
 		ZH_WORDS_GETTER("Sre.update.summary"),  // 多语言标题：“修改销售退货单”
 		updateSre,                               // 端点函数唯一标识
 		StringJsonVO::Wrapper,                   // 返回值类型：操作结果提示
-		API_TAG                                  // 模块标签
+		API_TAG_SALE_RETURN                                 // 模块标签
 	);
 	// 端点绑定（请求方法、路径、参数、执行逻辑）
 	API_HANDLER_ENDPOINT_AUTH(
@@ -134,7 +134,7 @@ public:// 2.定义查询接口
 		exportSreSimple,                               // 端点函数唯一标识
 		SreExportSimpleQuery,                          // 查询参数 DTO 类型
 		ListJsonVO<SreExportSimpleQuery::Wrapper>::Wrapper,  // 返回值类型：简单报表列表
-		API_TAG                                      // 模块标签
+		API_TAG_SALE_RETURN                                      // 模块标签
 	);
 	// 端点绑定（请求方法、路径、参数、执行逻辑）
 	API_HANDLER_ENDPOINT_OPTION_AUTH(
@@ -153,7 +153,7 @@ public:// 2.定义查询接口
 		exportSreDetail,                               // 端点函数唯一标识
 		SreExportDetailQuery,                          // 查询参数 DTO 类型
 		ListJsonVO<SreExportDetailQuery::Wrapper>::Wrapper,  // 返回值类型：详细报表列表
-		API_TAG                                      // 模块标签
+		API_TAG_SALE_RETURN                                      // 模块标签
 	);
 	// 端点绑定（请求方法、路径、参数、执行逻辑）
 	API_HANDLER_ENDPOINT_OPTION_AUTH(
@@ -167,11 +167,11 @@ public:// 2.定义查询接口
 		);
 
 	// 审核/反审核销售退货单描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sre.audit.summary"), auditSre, BatchOperationVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sre.audit.summary"), auditSre, BatchOperationVO::Wrapper, API_TAG_SALE_RETURN);
 	// 审核/反审核销售退货单端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/api/sre/audit", auditSre, BODY_DTO(SreAuditDTO::Wrapper, dto), executeAudit(dto));
 	// 导入销售退货单数据描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sre.import.summary"), importSre, ImportResponseVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sre.import.summary"), importSre, ImportResponseVO::Wrapper, API_TAG_SALE_RETURN);
 	// 导入销售退货单数据端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/api/sre/import", importSre, BODY_DTO(SreImportDTO::Wrapper, dto), executeImport(dto));
 
@@ -212,6 +212,8 @@ private://3.定义接口执行函数
 
 	DelSaleReturnResultVO::Wrapper mockDelSaleReturn(const DelSaleReturnDTO::Wrapper& dto);
 };
+
+#undef API_TAG_SALE_RETURN
 
 #include OATPP_CODEGEN_END(ApiController)
 

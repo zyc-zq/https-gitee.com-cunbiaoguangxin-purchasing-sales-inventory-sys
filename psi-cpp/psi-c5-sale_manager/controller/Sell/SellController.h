@@ -14,7 +14,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("sell.tag")
+#define API_TAG_SELL ZH_WORDS_GETTER("sell.tag")
 
 class SellController : public oatpp::web::server::api::ApiController {
 	API_ACCESS_DECLARE(SellController);
@@ -23,7 +23,7 @@ public://定义接口
 	ENDPOINT_INFO(batchDelete) {
 		API_DEF_ADD_AUTH();
 		info->summary = "Batch Delete Sales slip";
-		info->addTag(API_TAG);
+		info->addTag(API_TAG_SELL);
 		info->addResponse<Object<SalenoteDeleteResultVO>>(Status::CODE_200, "application/json");
 	}
 	// 批量删除销售单 - 接口实现
@@ -37,7 +37,7 @@ public://定义接口
 	ENDPOINT_INFO(batchApprove) {
 		API_DEF_ADD_AUTH();
 		info->summary = "Batch audit Sales slip";
-		info->addTag(API_TAG);
+		info->addTag(API_TAG_SELL);
 		info->addResponse<Object<SalenoteAuditResultVO>>(Status::CODE_200, "application/json");
 	}
 	ENDPOINT(API_M_POST, "/api/sales-note/batch-approve", batchApprove,
@@ -49,7 +49,7 @@ public://定义接口
 	ENDPOINT_INFO(batchUnapprove) {
 		API_DEF_ADD_AUTH();
 		info->summary = "De-approve sales silp in batch";
-		info->addTag(API_TAG);
+		info->addTag(API_TAG_SELL);
 		info->addResponse<Object<SalenoteAuditResultVO>>(Status::CODE_200, "application/json");
 	}
 	ENDPOINT(API_M_POST, "/api/sales-note/batch-unapprove", batchUnapprove,
@@ -58,7 +58,7 @@ public://定义接口
 	}
 
 	// 定义导入数据接口描述
-	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("sell.import.summary"), importSell, SellimportDTO::Wrapper, StringJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("sell.import.summary"), importSell, SellimportDTO::Wrapper, StringJsonVO::Wrapper, API_TAG_SELL);
 	// 定义导入数据处理端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sell", importSell, REQUEST(shared_ptr<IncomingRequest>, request), execImportSell(request));
 
@@ -68,7 +68,7 @@ public://定义接口
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sell.get.list"));
 		API_DEF_ADD_AUTH();
 		API_DEF_ADD_RSP_JSON_WRAPPER(SellListJsonVO);
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(API_TAG_SELL);
 		// API_DEF_ADD_PAGE_PARAMS();
 
 		// 查询条件参数
@@ -92,7 +92,7 @@ public://定义接口
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sell.get.detail"));
 		API_DEF_ADD_AUTH();
 		API_DEF_ADD_RSP_JSON_WRAPPER(SellDetailJsonVO);
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(API_TAG_SELL);
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("sell.field.listid"), "N", true);
 	}
 
@@ -101,7 +101,7 @@ public://定义接口
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sell.post.detail"));
 		API_DEF_ADD_AUTH();
 		API_DEF_ADD_RSP_JSON_WRAPPER(SellAddJsonVO);
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(API_TAG_SELL);
 	}
 
 	// 查询销售单列表
@@ -128,24 +128,24 @@ public://定义接口
 	//模块2--慵懒的汪负责
 
 	//修改销售单描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("Sell.modify.summary"), modifySell, StringJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("Sell.modify.summary"), modifySell, StringJsonVO::Wrapper, API_TAG_SELL);
 	//修改销售单端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/Sell", modifySell, BODY_DTO(SellUpdateDTO::Wrapper, dto), executeModify(dto));
 
 	//导出简单报表描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sell.query.simple"), exportsample, SellListQuery, Void, API_TAG);//2.要导出为excel 3.dto要根据原型图来.
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sell.query.simple"), exportsample, SellListQuery, Void, API_TAG_SELL);//2.要导出为excel 3.dto要根据原型图来.
 	//导出简单报表端点
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/simple", exportsample, QUERIES(QueryParams, queryParams),
 	API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerysimple(userQuery););
 
 	//导出详细报表描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sell.query.more"), querymore, SellListQuery, Void, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sell.query.more"), querymore, SellListQuery, Void, API_TAG_SELL);
 	//导出详细报表端点
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/Detial", querymore, QUERIES(QueryParams, queryParams),
 	API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerymore(userQuery););
 
 	//获取生成销售退货单数据,根据单据编号返回
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sell.modifySellGenerateReturn.summary"), modifySellGenerateReturn, SellGenerateReturnDTO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sell.modifySellGenerateReturn.summary"), modifySellGenerateReturn, SellGenerateReturnDTO::Wrapper, API_TAG_SELL);
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySellGenerateReturn/{code}", modifySellGenerateReturn, PATH(String, code), execSellGenerateReturn(code));
 
 private://定义接口执行函数
@@ -176,7 +176,7 @@ private://定义接口执行函数
 	SellGenerateReturnDTO::Wrapper execSellGenerateReturn(const oatpp::String& code);
 };
 
-#undef API_TAG
+#undef API_TAG_SELL
 
 #include OATPP_CODEGEN_END(ApiController)
 

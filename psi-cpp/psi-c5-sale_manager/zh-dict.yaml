@@ -1,10 +1,43 @@
+# 接口描述部分
+summary:
+ saleOrder:
+  queryall: 获取销售订单列表
+  querydetail: 获取指定销售订单详情
+  addsaleorder: 新增销售订单
+  addSO_by_sale: 获取生成销售单数据
+  addPO_by_sale: 获取生成采购订单数据
+  delsaleorder: 删除销售订单（支持批量）
+  modifysaleorder: 修改销售订单
+  reviewandcounter: 审核/反审核（支持批量）
+  import: 导入数据
+  exportsimple: 导出简单报表
+  exportdetail: 导出详细报表
+ saleReturnOrder:
+  queryall: 获取销售退货单列表（条件+分页）
+  querydetail: 获取指定销售退货单详情
+  addsalereturnorder: 新增销售退货单
+  delsalereturnorder: 删除销售退货单（支持批量）
+  modifysalereturnorder: 修改销售退货单
+  reviewandcounter: 审核/反审核（支持批量）
+  import: 导入数据
+  exportsimple: 导出简单报表
+  exportdetail: 导出详细报表
+
+ sell:
+  queryall: 获取销售单列表
+  querydetail: 获取指定销售单详情
+  modifySellGenerateReturn: 获取生成销售退货单数据
+  addsell: 新增销售单
+  delsell: 删除销售单（支持批量）
+  modify: 修改销售单
+  reviewandcounter: 审核/反审核（支持批量）
+  import: 导入数据
+  exportsimple: 导出简单报表
+  exportdetail: 导出详细报表
+
+# 销售订单部分
 saleOrder:
- queryall:
-  summary: 获取销售订单列表
- querydetail:
-  summary: 获取指定销售订单详情
- addsaleorder:
-  summary: 新增销售订单
+ tag: 销售订单
  field:
   id: ID
   frame: 组织
@@ -23,24 +56,12 @@ saleOrder:
   state: 出库状态[0:未出库|1:部分出库|2:已出库|3:关闭]
   user: 制单人
   docno: 单据编号
- update:
-  summary: 更新销售订单
-PO:
- field:
-   goods: 零一影音
-   source: 123
-   attr: 成都
-   unit: 箱
-   warehouse: 一仓
-   price: 69
-   nums: 1
-   discount: 0.5
-   tax: 0.2
-   data: 114514
 export:
  simple: 导出简易报表
  detail: 导出详细报表
-sre:
+#退货单部分
+saleReturnOrder:
+ tag: 销售退货单
  field:
   listid: 退货单id
   singleid: 单条商品信息id
@@ -72,55 +93,58 @@ sre:
   handle: 出库数量
   begintime: 开始检索的时间
   endtime: 结束检索的时间
- get:
-  detail: 获取退货单详情
-  list: 获取退货单列表
- post:
-  detail: 新增退货单 
+  items: 商品明细列表
+
+#销售单部分
+sell:
+ tag: 销售单
+ fileld:
+  id: ID
+  source: 关联单据|SOR
+  frame: 组织
+  customer: 客户
+  time: 单据时间
+  number: 单据编号
+  total: 单据金额
+  actual: 实际金额
+  people: 关联人员
+  cost: 单据费用
+  account: 结算账户
+  logistics: 物流信息
+  file: 单据附件
+  data: 备注信息
+  more: 扩展信息
+  examine: 审核状态[0:未审核|1:已审核]
+  nucleus: 核销状态[0:未核销|1:部分核销|2:已核销]
+  cse: 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
+  invoice: 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
+  check: 核对状态[0:未核对|1:已核对]
+  user: 制单人
+#商品部分
 goods:
  field:
-  id: 商品编号
+  id: 商品id
   name: 商品名称
-  attr: 辅助属性
-  unit: 单位
-  warehouse: 仓库
-  price: 单价
-  nums: 数量
-  discount: 折扣率
-  dsc: 折扣额
-Sre:
-  update:
-    summary: 修改销售退货单
-  export:
-    simple:
-      summary: 导出销售退货单简单报表
-    detail:
-      summary: 导出销售退货单详细报表
-  field:
-    id: 退货单ID
-    number: 单据编号
-    customer: 客户
-    time: 单据时间
-    total: 单据总金额
-    examine: 审核状态
-    data: 备注信息
-    items: 商品明细列表
-SreInfoItem:
-  field:
-    goods: 所属商品
-    unit: 单位
-    price: 单价
-    nums: 数量
-    total: 金额（单价×数量）
-    warehouse: 仓库
-    batch: 批次号
-sell:
- modifySellGenerateReturn:
-  summary: 获取生成销售退货单数据
- modify:
-  summary: 导入数据
-saleReturnOrder:
- tag: 标签1
-sale:
- return:
-  tag: 标签2
+  py: 拼音信息
+  number: 商品编号
+  spec: 规格型号
+  category: 商品类别
+  brand: 商品品牌
+  unit: 商品单位[*:常规单位|-1:多单位]
+  buy: 采购价格
+  sell: 销售价格
+  code: 商品条码
+  location: 商品货位
+  stock: 库存阈值
+  type: 产品类型[0:常规商品|1:服务商品]
+  data: 备注信息
+  imgs: 商品图像
+  details: 图文详情
+  units: 多单位配置
+  strategy: 折扣策略
+  serial: 序列产品[0:关闭|1:启用]
+  batch: 批次产品[0:关闭|1:启用]
+  validity: 有效期[0:关闭|1:启用]
+  protect: 保质期
+  threshold: 预警阀值
+  more: 扩展信息
