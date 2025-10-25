@@ -18,6 +18,7 @@ import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
 
 
+import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
@@ -54,14 +55,14 @@ public class PurchaseNoteController implements PurchaseNoteApis {
 
     @ApiOperation("批量导出采购单简易报表")
     @GetMapping("/export/simple")
-    public ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(@RequestBody List<String> ids) {
+    public ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(@RequestBody @NotEmpty(message = "采购单ID列表不能为空")List<String> ids) {
         return null;
     }
 
 
     @ApiOperation("批量导出采购单详细报表")
     @GetMapping("/export/detail")
-    public ResponseEntity<byte[]> exportPurchaseNoteDetailReport(@RequestBody List<String> ids) {
+    public ResponseEntity<byte[]> exportPurchaseNoteDetailReport(@RequestBody @NotEmpty(message = "采购单ID列表不能为空")List<String> ids) {
         return null;
     }
     /**
