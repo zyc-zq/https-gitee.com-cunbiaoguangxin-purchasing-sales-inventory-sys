@@ -13,7 +13,7 @@ const routes = [
     meta: {
       label: '字典管理'
     },
-    component: () => import('@/views/sysmanage/dictionary/Dictionary.vue')
+    component: () => import('@/views/sysmanage/dictionary/Index.vue')
   },
   {
     path: '/sysmanage/import',
