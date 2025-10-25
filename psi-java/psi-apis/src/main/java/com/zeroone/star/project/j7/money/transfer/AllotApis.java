@@ -2,14 +2,14 @@ package com.zeroone.star.project.j7.money.transfer;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotDetailDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
+import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
-import springfox.documentation.spring.web.json.Json;
 
 import java.util.List;
 /**
@@ -33,13 +33,13 @@ public interface AllotApis {
      * @param allotDTO
      * @return
      */
-    JsonVO<String>add(AddAllotDTO allotDTO);
+    JsonVO<String> addAllot(AddAllotDTO allotDTO);
     /**
      * 获取转账单详情
-     * @param id
+     * @param query --查询条件
      * @return
      */
-    JsonVO<AllotDetailDTO> detail(String id);
+    JsonVO<AllotInfoDTO> queryDetail(AllotDetailQuery query);
     /**
      *
      * @param file excel表

@@ -13,7 +13,7 @@ import java.util.List;
 @ApiModel("保存用户常用功能的请求数据对象")
 public class SaveOftenReqDTO {
     @ApiModelProperty(value = "用户ID", example = "1001", required = true)
-    private Integer userId;
+    private String userId;
 
     @ApiModelProperty(value = "选中的菜单ID列表", example = "[1,2,3]", required = true)
     private List<Integer> menuIds;

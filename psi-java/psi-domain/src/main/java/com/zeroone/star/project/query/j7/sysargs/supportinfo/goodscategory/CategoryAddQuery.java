@@ -43,5 +43,4 @@ public class CategoryAddQuery {
      */
     @ApiModelProperty(value = "备注信息", example = "一个生活用品")
     private String data;
-
 }

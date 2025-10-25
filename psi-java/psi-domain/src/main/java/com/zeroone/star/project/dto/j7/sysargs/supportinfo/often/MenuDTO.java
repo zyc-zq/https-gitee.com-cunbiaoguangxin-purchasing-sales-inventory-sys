@@ -11,10 +11,10 @@ import lombok.Data;
 @ApiModel("菜单列表数据对象")
 public class MenuDTO {
     @ApiModelProperty(value = "菜单ID", example = "1")
-    private Integer id;
+    private String id;
 
     @ApiModelProperty(value = "父级菜单ID", example = "0")
-    private Integer pid;
+    private String pid;
 
     @ApiModelProperty(value = "菜单名称", example = "系统参数")
     private String name;

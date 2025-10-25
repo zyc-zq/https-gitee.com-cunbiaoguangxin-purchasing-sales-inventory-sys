@@ -1,12 +1,10 @@
 package com.zeroone.star.project.j7.sysargs.supportinfo.inandexpend;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.InandexDetailDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.InandexListDTO;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.InandexQuery;
-import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.InandexDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.InandexAddDTO;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.InandexUpdateQuery;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDetailDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetListDTO;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetQuery;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetAddDTO;
 import com.zeroone.star.project.vo.JsonVO;
 
 import java.util.List;
@@ -33,28 +31,28 @@ public interface InandExApis {
      * @param query 查询参数
      * @return
      */
-    JsonVO<PageDTO<InandexListDTO>> listInandex(InandexQuery query);
+    JsonVO<PageDTO<IetListDTO>> listInandex(IetQuery query);
     /**
      * 查询类别详情
      * @param id
      * @return
      */
-    JsonVO<InandexDetailDTO> getInandexDetail(String id);
+    JsonVO<IetDetailDTO> getInandexDetail(String id);
 
     /**
      *
      * 新增收支类别
-     * @param  inandexAddDTO 查询参数——收支类型
+     * @param  ietAddDTO 查询参数——收支类型
      * @return 类别名称列表
      */
-    JsonVO<String> addInandex(InandexAddDTO inandexAddDTO);
+    JsonVO<String> addInandex(IetAddDTO ietAddDTO);
 
     /**
      * 修改指定类别
-     * @param inandexDTO 查询参数
+     * @param ietDTO 查询参数
      * @return
      */
-    JsonVO<String> updateInandex(InandexDTO inandexDTO);
+    JsonVO<String> updateInandex(IetDTO ietDTO);
 
     /**
      * 删除指定类别

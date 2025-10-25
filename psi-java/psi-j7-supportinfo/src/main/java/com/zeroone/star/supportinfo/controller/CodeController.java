@@ -1,21 +1,25 @@
 package com.zeroone.star.supportinfo.controller;
 
+import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.ExtendPageDTO;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDetailDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeListDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.*;
 
 import com.zeroone.star.project.j7.sysargs.supportinfo.codemanage.CodeApis;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeDetailQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeImgQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j7.sysargs.supportinfo.codemanage.CodeVO;
+import com.zeroone.star.supportinfo.entity.Code;
+import com.zeroone.star.supportinfo.service.ICodeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -90,6 +94,51 @@ public class CodeController implements CodeApis {
     public JsonVO<String> getCodeImage(CodeImgQuery query) {
         String base64ImageExample = "mock-base64-image-data-for-code-" + query.getId();
         return JsonVO.success(base64ImageExample);
+    }
+
+    @Resource
+    private EasyExcelComponent excle;
+    @Resource
+    private ICodeService codeService;
+
+
+    /**
+     * 导入数据
+     * @param path 导入数据的路径
+     * @return
+     */
+    @ApiOperation("导入数据")
+    @PostMapping("/import")
+    public JsonVO<List<CodeVO>> importCode(@RequestParam("path") String path){
+//        解析excle问题
+        List<ImportCodeDTO> importCodes = excle.parseExcel(path, ImportCodeDTO.class);
+        List<CodeVO> iCodes = new ArrayList<>();
+        List<Code> codes=new ArrayList<>();
+        for (ImportCodeDTO importCod:importCodes){
+            CodeVO isCode = new CodeVO();
+            BeanUtils.copyProperties(importCod,isCode);
+            isCode.setType(importCod.getType().equals("二维码")?1:0);
+            iCodes.add(isCode);
+
+            Code code = new Code();
+            BeanUtils.copyProperties(importCod,code);
+            code.setType(importCod.getType().equals("二维码")?1:0);
+            codes.add(code);
+        }
+        codeService.saveBatch(codes);
+
+        return JsonVO.success(iCodes);
+    }
+    /**
+     * 导出exlce
+     * @param exportDTO 导出数据
+     * @return
+     */
+    @ApiOperation("导出数据")
+    @PostMapping("/export")
+    public JsonVO<String> exportCode(@RequestBody ExportDTO exportDTO){
+        excle.generateExcel(exportDTO.getPath(),"import", ExportCodeDTO.class, exportDTO.getCodeList());
+        return JsonVO.success("true");
     }
 
 }

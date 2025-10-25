@@ -6,6 +6,7 @@ import lombok.Data;
 
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
 
 /**
  * 类名：AddAllotDTO
@@ -22,13 +23,13 @@ public class AddAllotDTO {
     @ApiModelProperty(value = "转账单id",example = "1", required = true)
     private String id;
     @ApiModelProperty(value = "转出账户",example = "转出账户id",required = true)
-    private Integer account;
+    private String  account;
     @ApiModelProperty(value = "转入账户",example = "转入账户id",required = true)
-    private Integer tat;
+    private String tat;
     @ApiModelProperty(value = "结算金额",example = "200",required = true)
     @NotNull(message = "金额不能为空")  // 非空校验
     @DecimalMin(value ="0.01", message = "金额必须大于 0")  // 数值范围校验
-    private  Double money;
+    private BigDecimal money;
     @ApiModelProperty(value = "结算号",example = "Jssssxxx",required = true)
     private  String settle;
     @ApiModelProperty(value = "备注信息",example = "测试转账")

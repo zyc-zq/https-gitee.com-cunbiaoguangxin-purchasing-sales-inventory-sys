@@ -9,8 +9,5 @@ public interface CategoryService extends IService<Category> {
 
 
     // 更新类别：Query 转 Entity 后调用 updateById
-    public boolean updateCategory(CategoryUpdateQuery query);
-    public boolean insertCategory(CategoryAddQuery categoryAddQuery);
 
-    public boolean deleteCategory(String id);
 }

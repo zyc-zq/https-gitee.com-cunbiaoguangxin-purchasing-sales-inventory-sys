@@ -6,13 +6,13 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@ApiModel("条码")
+@ApiModel("条码对象")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class CodeDTO {
     @ApiModelProperty(value = "条码id",example = "条码id")
-    private Integer id;
+    private String id;
     @ApiModelProperty(value = "条码名词",example = "条码名称")
     private String name;
     @ApiModelProperty(value = "条码内容",example = "条码内容")

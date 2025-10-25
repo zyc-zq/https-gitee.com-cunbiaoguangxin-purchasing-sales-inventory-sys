@@ -26,6 +26,7 @@ import javax.validation.constraints.PositiveOrZero;
 @NoArgsConstructor
 public class CategoryDTO {
 
+
     /**
      * 本类别id
      */

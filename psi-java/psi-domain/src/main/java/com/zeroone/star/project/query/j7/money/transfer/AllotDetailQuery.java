@@ -3,6 +3,9 @@ package com.zeroone.star.project.query.j7.money.transfer;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDateTime;
 
 /**
  * 类名：AllotDetailQuery
@@ -16,7 +19,8 @@ import lombok.Data;
 @ApiModel("获取指定转账单详情")
 public class AllotDetailQuery {
     @ApiModelProperty(value = "单据日期",example = "2025-09-24")
-    private String time;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDateTime time;
     @ApiModelProperty(value = "单据编号",example = "0001")
     private String number;
 

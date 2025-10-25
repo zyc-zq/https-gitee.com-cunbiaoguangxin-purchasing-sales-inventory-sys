@@ -1,6 +1,8 @@
 package com.zeroone.star.supportinfo.controller;
 
+
 import com.zeroone.star.supportinfo.service.CategoryService;
+
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryAddDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
@@ -10,6 +12,7 @@ import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.Categ
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryUpdateQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.supportinfo.service.ICategoryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.BeanUtils;
@@ -29,11 +32,13 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/category")
 @Api(tags="商品类别")
 public class CategoryController implements GoodsCateApis {
+
     @Autowired
-    CategoryService categoryService;
+    ICategoryService categoryService;
+
 
     @Override
-    public JsonVO<CategoryTreeNodeDTO> queryNameTree(Integer treeRootId) {
+    public JsonVO<CategoryTreeNodeDTO> queryNameTree(String treeRootId) {
         return null;
     }
 
@@ -86,5 +91,6 @@ public class CategoryController implements GoodsCateApis {
         } catch (NumberFormatException e) {
             return JsonVO.fail("id格式错误，必须为数字");
         }
+
     }
 }

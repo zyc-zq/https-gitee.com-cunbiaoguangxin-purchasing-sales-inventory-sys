@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * 类名：AllotListDTO
@@ -26,12 +28,12 @@ public class AllotListDTO {
     @ApiModelProperty(value = "单据编号",example = "0001")
     private String number;
     @ApiModelProperty(value = "单据金额",example = "1600.00")
-    private Double money;
+    private BigDecimal money;
     @ApiModelProperty(value = "单据日期",example = "2025-10-14")
-    private String time;
+    private LocalDateTime time;
     @ApiModelProperty(value = "审核状态",example = "1")
     private Integer examine;
     @ApiModelProperty(value = "关联人员",example ="关联人员id")
-    private Integer people;
+    private String people;
 
 }
