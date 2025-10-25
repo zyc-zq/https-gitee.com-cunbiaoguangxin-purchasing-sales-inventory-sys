@@ -47,7 +47,8 @@ public class HomepageController implements HomepageApis {
 //    @ApiImplicitParam(value = "日期范围",required = true)
     public JsonVO<OmyTotalVo> queryOmyTotalDailySum (@RequestParam("from") String from,@RequestParam("to") String to, @RequestParam("type") String type) {
         //解析-校验
-        LocalDate fromDate = LocalDateUtil.parse(from),toDate = LocalDateUtil.parse(to);
+        LocalDate fromDate =from==null? LocalDate.now().minusMonths(1):LocalDateUtil.parse(from);
+        LocalDate toDate = to==null?LocalDate.now():LocalDateUtil.parse(to);
         if (fromDate==null||toDate==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数错误");
         if (fromDate.isAfter(toDate))return JsonVO.create(null, ResultStatus.FAIL.getCode(),"起始日期不能晚于结束日期");
         if (toDate.isAfter(LocalDate.now()))toDate = LocalDate.now();
