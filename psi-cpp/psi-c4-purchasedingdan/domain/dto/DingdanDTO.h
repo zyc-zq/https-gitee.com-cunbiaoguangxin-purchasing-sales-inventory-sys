@@ -6,93 +6,93 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
- * é‡‡è´­è®¢å•åˆ—è¡¨æ•°æ®ä¼ è¾“æ¨¡å‹
+ * ²É¹º¶©µ¥ÁĞ±íÊı¾İ´«ÊäÄ£ĞÍ
  */
 class DingdanListDTO : public oatpp::DTO {
 	DTO_INIT(DingdanListDTO, DTO);
 
 	// ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("dingdan.field.id"));
-	// å…³è”å•æ®
+	// ¹ØÁªµ¥¾İ
 	API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("dingdan.field.source"));
-	// æ‰€å±ç»„ç»‡
+	// ËùÊô×éÖ¯
 	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("dingdan.field.frame"));
-	// ä¾›åº”å•†
+	// ¹©Ó¦ÉÌ
 	API_DTO_FIELD_DEFAULT(String, supplier, ZH_WORDS_GETTER("dingdan.field.supplier"));
-	// å•æ®æ—¶é—´
+	// µ¥¾İÊ±¼ä
 	API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("dingdan.field.time"));
-	// å•æ®ç¼–å·
+	// µ¥¾İ±àºÅ
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("dingdan.field.number"));
-	// å•æ®é‡‘é¢
+	// µ¥¾İ½ğ¶î
 	API_DTO_FIELD_DEFAULT(String, total, ZH_WORDS_GETTER("dingdan.field.total"));
-	// å®é™…é‡‘é¢
+	// Êµ¼Ê½ğ¶î
 	API_DTO_FIELD_DEFAULT(String, actual, ZH_WORDS_GETTER("dingdan.field.actual"));
-	// å…³è”äººå‘˜
+	// ¹ØÁªÈËÔ±
 	API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("dingdan.field.people"));
-	// åˆ°è´§æ—¶é—´
+	// µ½»õÊ±¼ä
 	API_DTO_FIELD_DEFAULT(String, arrival, ZH_WORDS_GETTER("dingdan.field.arrival"));
-	// ç‰©æµä¿¡æ¯
+	// ÎïÁ÷ĞÅÏ¢
 	API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("dingdan.field.logistics"));
-	// å•æ®é™„ä»¶
+	// µ¥¾İ¸½¼ş
 	API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("dingdan.field.file"));
-	// å¤‡æ³¨ä¿¡æ¯
+	// ±¸×¢ĞÅÏ¢
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("dingdan.field.data"));
-	// æ‰©å±•ä¿¡æ¯
+	// À©Õ¹ĞÅÏ¢
 	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("dingdan.field.mores"));
-	// å®¡æ ¸çŠ¶æ€
+	// ÉóºË×´Ì¬
 	API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("dingdan.field.examine"));
-	// å…¥åº“çŠ¶æ€
+	// Èë¿â×´Ì¬
 	API_DTO_FIELD_DEFAULT(Int32, state, ZH_WORDS_GETTER("dingdan.field.state"));
-	// åˆ¶å•äºº
+	// ÖÆµ¥ÈË
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("dingdan.field.user"));
 
 };	
 
 
 /**
- * é‡‡è´­è®¢å•åˆ—è¡¨åˆ†é¡µæ•°æ®ä¼ è¾“æ¨¡å‹
+ * ²É¹º¶©µ¥ÁĞ±í·ÖÒ³Êı¾İ´«ÊäÄ£ĞÍ
  */
 class DingdanListPageDTO : public PageDTO<DingdanListDTO::Wrapper> {
 	DTO_INIT(DingdanListPageDTO, PageDTO<DingdanListDTO::Wrapper>);
 };
 
 /**
- * é‡‡è´­è®¢å•è¯¦æƒ…æ•°æ®ä¼ è¾“æ¨¡å‹
+ * ²É¹º¶©µ¥ÏêÇéÊı¾İ´«ÊäÄ£ĞÍ
  */
 class DingdanDetailDTO : public oatpp::DTO {
 	DTO_INIT(DingdanDetailDTO, DTO);
 
 	// ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("dingdan.detail.id"));
-	// æ‰€å±ID
+	// ËùÊôID
 	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("dingdan.detail.pid"));
-	// æ‰€å±å•†å“
+	// ËùÊôÉÌÆ·
 	API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("dingdan.detail.goods"));
-	// è¾…åŠ©å±æ€§
+	// ¸¨ÖúÊôĞÔ
 	API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("dingdan.detail.attr"));
-	// å•ä½
+	// µ¥Î»
 	API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("dingdan.detail.unit"));
-	// ä»“åº“
+	// ²Ö¿â
 	API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("dingdan.detail.warehouse"));
-	// å•ä»·
+	// µ¥¼Û
 	API_DTO_FIELD_DEFAULT(String, price, ZH_WORDS_GETTER("dingdan.detail.price"));
-	// æ•°é‡
+	// ÊıÁ¿
 	API_DTO_FIELD_DEFAULT(String, nums, ZH_WORDS_GETTER("dingdan.detail.nums"));
-	// æŠ˜æ‰£ç‡
+	// ÕÛ¿ÛÂÊ
 	API_DTO_FIELD_DEFAULT(String, discount, ZH_WORDS_GETTER("dingdan.detail.discount"));
-	// æŠ˜æ‰£é¢
+	// ÕÛ¿Û¶î
 	API_DTO_FIELD_DEFAULT(String, dsc, ZH_WORDS_GETTER("dingdan.detail.dsc"));
-	// é‡‘é¢
+	// ½ğ¶î
 	API_DTO_FIELD_DEFAULT(String, total, ZH_WORDS_GETTER("dingdan.detail.total"));
-	// ç¨ç‡
+	// Ë°ÂÊ
 	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("dingdan.detail.tax"));
-	// ç¨é¢
+	// Ë°¶î
 	API_DTO_FIELD_DEFAULT(String, tat, ZH_WORDS_GETTER("dingdan.detail.tat"));
-	// ä»·ç¨åˆè®¡
+	// ¼ÛË°ºÏ¼Æ
 	API_DTO_FIELD_DEFAULT(String, tpt, ZH_WORDS_GETTER("dingdan.detail.tpt"));
-	// å¤‡æ³¨ä¿¡æ¯
+	// ±¸×¢ĞÅÏ¢
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("dingdan.detail.data"));
-	// å…¥åº“æ•°é‡
+	// Èë¿âÊıÁ¿
 	API_DTO_FIELD_DEFAULT(String, handle, ZH_WORDS_GETTER("dingdan.detail.handle"));
 
 };
