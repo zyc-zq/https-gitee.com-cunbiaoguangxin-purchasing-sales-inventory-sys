@@ -14,7 +14,7 @@ class BuyDO : public BaseDO {
 	// 关联单据
 	MYSQL_SYNTHESIZE (string, source, Source);
 	// 所属组织
-	MYSQL_SYNTHESIZE (string, frame, Frame);
+	MYSQL_SYNTHESIZE (string, frame, Frame); 
 	// 供应商
 	MYSQL_SYNTHESIZE (string, supplier, Supplier);
 	// 单据时间
@@ -22,13 +22,13 @@ class BuyDO : public BaseDO {
 	// 单据编号
 	MYSQL_SYNTHESIZE (string, number, Number);
 	// 单据金额
-	MYSQL_SYNTHESIZE (string, total, Total);
+	MYSQL_SYNTHESIZE (double, total, Total);
 	// 实际金额
-	MYSQL_SYNTHESIZE (string, actual, Actual);
+	MYSQL_SYNTHESIZE (double, actual, Actual);
 	// 实付金额
-	MYSQL_SYNTHESIZE (string, money, Money);
+	MYSQL_SYNTHESIZE (double, money, Money);
 	// 单据费用
-	MYSQL_SYNTHESIZE (string, cost, Cost);
+	MYSQL_SYNTHESIZE (double, cost, Cost);
 	// 结算账户
 	MYSQL_SYNTHESIZE (string, account, Account);
 	// 关联人员
@@ -63,10 +63,10 @@ public:
 		MYSQL_ADD_FIELD("supplier", "s", supplier);
 		MYSQL_ADD_FIELD("time", "s", time);
 		MYSQL_ADD_FIELD("number", "s", number);
-		MYSQL_ADD_FIELD("total", "s", total);
-		MYSQL_ADD_FIELD("actual", "s", actual);
-		MYSQL_ADD_FIELD("money", "s", money);
-		MYSQL_ADD_FIELD("cost", "s", cost);
+		MYSQL_ADD_FIELD("total", "d", total);
+		MYSQL_ADD_FIELD("actual", "d", actual);
+		MYSQL_ADD_FIELD("money", "d", money);
+		MYSQL_ADD_FIELD("cost", "d", cost);
 		MYSQL_ADD_FIELD("account", "s", account);
 		MYSQL_ADD_FIELD("people", "s", people);
 		MYSQL_ADD_FIELD("logistics", "s", logistics);
