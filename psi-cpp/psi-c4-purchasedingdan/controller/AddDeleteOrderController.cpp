@@ -1,8 +1,18 @@
 #include "AddDeleteOrderController.h"
+#include "service/AddDeleteServer.h"
 
 AddOrderJsonVO::Wrapper AddDeleteOrderController::execAddOrder(const AddOrderDTO::Wrapper& dto)
 {
-    return {};
+    AddDeleteServer ads;
+    auto jvo = AddOrderJsonVO::createShared();
+    auto id = ads.saveData(dto);
+    if (id == "") {
+        //jvo.
+    }
+    else {
+        //jvo.success(id);
+    }
+    return jvo;
 }
 
 ListJsonVO<String>::Wrapper AddDeleteOrderController::execDeleteOrder(const List<String>& dto)
