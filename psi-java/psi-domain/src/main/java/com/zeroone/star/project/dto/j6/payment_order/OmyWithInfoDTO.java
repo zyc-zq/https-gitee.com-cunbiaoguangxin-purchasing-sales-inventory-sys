@@ -4,7 +4,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.util.List;
 
 
 @Data
@@ -13,8 +12,8 @@ public class OmyWithInfoDTO {
     @ApiModelProperty("主表信息")
     private OmyDTO omy;
 
-    @ApiModelProperty("关联信息列表")
-    private List<OmyInfoDTO> infos;
+    @ApiModelProperty("关联信息")
+    private OmyInfoDTO info;
 
     @ApiModelProperty("是否可以切换审核状态")
     public boolean getCanModifyExamine(){
