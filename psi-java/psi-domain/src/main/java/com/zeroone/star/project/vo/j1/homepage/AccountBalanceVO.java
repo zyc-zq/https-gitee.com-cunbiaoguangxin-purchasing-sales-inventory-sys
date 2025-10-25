@@ -10,9 +10,9 @@ import lombok.experimental.Accessors;
 @ApiModel(value = "AccountBalanceVO", description = "返回账户数据")
 public class AccountBalanceVO {
 
-    @ApiModelProperty(value = "账户名称")
+    @ApiModelProperty(value = "账户名称",example = "测试账户")
     private String name;
-    @ApiModelProperty(value = "账户余额")
-    private Double Balance;
+    @ApiModelProperty(value = "账户余额",example = "-1200")
+    private Double value;
 
 }
