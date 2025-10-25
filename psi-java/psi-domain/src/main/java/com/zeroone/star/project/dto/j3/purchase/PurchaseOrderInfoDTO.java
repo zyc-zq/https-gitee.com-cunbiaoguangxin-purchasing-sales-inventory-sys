@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.poi.hpsf.Decimal;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 /**
@@ -25,32 +27,37 @@ public class PurchaseOrderInfoDTO {
     /**
      * 所属商品
      */
+    @NotBlank(message = "所属商品不能为空")
     @ApiModelProperty(value = "所属商品", example = "1", required = true)
     private String goods;
 
     /**
      *  单位
      */
+    @NotBlank(message = "单位不能为空")
     @ApiModelProperty(value = "单位", example = "kg", required = true)
     private String unit;
 
     /**
      * 仓库
      */
+    @NotBlank(message = "仓库不能为空")
     @ApiModelProperty(value = "仓库", example = "1", required = true)
     private String warehouse;
 
     /**
      * 单价
      */
+    @NotNull(message = "单价不能为空")
     @ApiModelProperty(value = "单价", example = "10.0", required = true)
     private BigDecimal price;
 
     /**
      * 数量
      */
+    @NotNull(message = "数量不能为空")
     @ApiModelProperty(value = "数量", example = "1.0", required = true)
-    private Decimal nums;
+    private BigDecimal nums;
 
     /**
      * 折扣率
@@ -67,8 +74,9 @@ public class PurchaseOrderInfoDTO {
     /**
      * 金额
      */
+    @NotNull(message = "金额不能为空")
     @ApiModelProperty(value = "金额", example = "10.0", required = true)
-    private Decimal total;
+    private BigDecimal total;
 
     /**
      * 税率
@@ -85,6 +93,7 @@ public class PurchaseOrderInfoDTO {
     /**
      * 价税合计
      */
+    @NotNull(message = "价税合计不能为空")
     @ApiModelProperty(value = "价税合计", example = "10.0", required = true)
     private BigDecimal tpt;
 
@@ -93,6 +102,4 @@ public class PurchaseOrderInfoDTO {
      */
     @ApiModelProperty(value = "备注信息", example = "无")
     private String data;
-
-
 }

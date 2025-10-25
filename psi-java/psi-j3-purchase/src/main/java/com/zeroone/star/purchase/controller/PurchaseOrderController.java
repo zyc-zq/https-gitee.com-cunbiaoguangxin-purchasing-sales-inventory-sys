@@ -19,9 +19,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
 
 
 /**
@@ -44,7 +44,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
      */
     @PostMapping("add")
     @ApiOperation("新增采购订单")
-    public JsonVO<String> addPurchaseOrder(@RequestBody PurchaseOrderAddDTO purchaseOrderAddDTO) {
+    public JsonVO<String> addPurchaseOrder(@Validated @RequestBody PurchaseOrderAddDTO purchaseOrderAddDTO) {
         return null;
     }
 
@@ -55,7 +55,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
      */
     @ApiOperation("修改采购订单")
     @PutMapping("update")
-    public JsonVO<String> updatePurchaseOrder(@RequestBody PurchaseOrderUpdateDTO purchaseOrderUpdateDTO) {
+    public JsonVO<String> updatePurchaseOrder(@Validated @RequestBody PurchaseOrderUpdateDTO purchaseOrderUpdateDTO) {
         return null;
     }
 
