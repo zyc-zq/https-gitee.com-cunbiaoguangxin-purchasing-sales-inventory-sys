@@ -4,8 +4,11 @@ import cn.hutool.core.bean.BeanUtil;
 import com.zeroone.cloud.oauth2.entity.Oauth2Token;
 import com.zeroone.star.login.service.IMenuService;
 import com.zeroone.star.login.service.OauthService;
+import com.zeroone.star.project.components.jwt.JwtComponent;
+import com.zeroone.star.project.components.jwt.exception.JwtExpiredException;
 import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
+import com.zeroone.star.project.constant.RedisConstant;
 import com.zeroone.star.project.dto.login.LoginDTO;
 import com.zeroone.star.project.dto.login.Oauth2TokenDTO;
 import com.zeroone.star.project.dto.login.RefreshTokenDTO;
@@ -16,7 +19,9 @@ import com.zeroone.star.project.vo.login.LoginVO;
 import com.zeroone.star.project.vo.login.MenuTreeVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +31,7 @@ import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * <p>
@@ -48,6 +54,10 @@ public class LoginController implements LoginApis {
     String clientId;
     @Value("${zo.cloud.starter.oauth2.mgr-password}")
     String clientPassword;
+    @Resource
+    RedisTemplate redisTemplate;
+    @Autowired
+    private JwtComponent jwtComponent;
 
     @ApiOperation(value = "授权登录")
     @PostMapping("auth-login")
@@ -79,8 +89,13 @@ public class LoginController implements LoginApis {
     @PostMapping("refresh-token")
     @Override
     public JsonVO<Oauth2TokenDTO> refreshToken(RefreshTokenDTO refreshTokenDTO) {
-        // TODO:未实现注销凭证验证
-
+        // 注销凭证验证
+        try {
+            jwtComponent.defaultRsaVerify(refreshTokenDTO.getToken());
+        }catch (Exception e){
+            if (!(e instanceof JwtExpiredException))
+                return JsonVO.create(null, ResultStatus.FAIL.getCode(),e.getMessage());
+        }
         // 刷新凭证
         Map<String, String> params = new HashMap<>(4);
         params.put("grant_type", "refresh_token");
@@ -88,18 +103,20 @@ public class LoginController implements LoginApis {
         params.put("client_secret", clientPassword);
         params.put("refresh_token", refreshTokenDTO.getRefreshToken());
         Oauth2Token oauth2Token = oAuthService.postAccessToken(params);
-
         // 刷新失败
         if (oauth2Token.getErrorMsg() != null) {
             return JsonVO.create(null, ResultStatus.FAIL.getCode(), oauth2Token.getErrorMsg());
         }
-
-        // TODO:未实现刷新成功后如何刷新注销凭证（如删除与更新内存数据库）
-
+        // 刷新注销凭证（如删除与更新内存数据库）,更新accessToken
+        redisTemplate.opsForValue().getOperations()
+                .delete(RedisConstant.LOGOUT_TOKEN_PREFIX+refreshTokenDTO.getToken());
+        redisTemplate.opsForValue().set(
+                RedisConstant.LOGOUT_TOKEN_PREFIX+oauth2Token.getToken()
+                ,RedisConstant.TOKEN_STATUS_ACTIVE,
+                oauth2Token.getExpiresIn(), TimeUnit.SECONDS);
         // 响应刷新成功数据
         return JsonVO.success(BeanUtil.toBean(oauth2Token, Oauth2TokenDTO.class));
     }
-
     @ApiOperation(value = "获取当前用户")
     @GetMapping("current-user")
     @Override
