@@ -31,7 +31,7 @@ public class FundReceiptListQuery extends PageQuery {
     @ApiModelProperty(value = "核销状态", example = "0")
     private Integer nucleus;
     @ApiModelProperty(value = "结算账户", example = "10086")
-    private Integer account;
+    private String account;
     @ApiModelProperty(value = "备注信息", example = "无")
     private String data;
 }

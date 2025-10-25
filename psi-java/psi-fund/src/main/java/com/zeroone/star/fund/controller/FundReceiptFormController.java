@@ -1,7 +1,6 @@
 package com.zeroone.star.fund.controller;
 
-import com.zeroone.star.fund.service.IImyInfoService;
-import com.zeroone.star.fund.service.IImyService;
+import com.zeroone.star.fund.service.FundReceiptFormService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.fund.FundReceiptDetailDTO;
 import com.zeroone.star.project.dto.j4.fund.FundReceiptListDTO;
@@ -45,9 +44,8 @@ import java.util.List;
 @Validated
 public class FundReceiptFormController implements FundReceiptFormApis {
     @Autowired
-    private IImyService imyService;
-    @Autowired
-    private IImyInfoService imyInfoService;
+    private FundReceiptFormService fundReceiptFormService;
+
     /**
      * 获取收款单列表（条件+分页）
      */
@@ -56,7 +54,7 @@ public class FundReceiptFormController implements FundReceiptFormApis {
     @Override
     public JsonVO<PageDTO<FundReceiptListDTO>> fundReceiptList(
             @ApiParam(value = "查询参数") @RequestBody FundReceiptListQuery query) {
-        return imyService.pageList(query);
+        return fundReceiptFormService.pageList(query);
     }
 
     /**
@@ -67,7 +65,7 @@ public class FundReceiptFormController implements FundReceiptFormApis {
     @Override
     public JsonVO<FundReceiptDetailDTO> fundReceiptDetail(
            @NotNull @RequestParam("id") @ApiParam(value = "收款单ID") String id) {
-        return imyInfoService.selectFundReceiptDetail(id);
+        return fundReceiptFormService.selectFundReceiptDetail(id);
     }
     /**
      * 导入资金收款单数据
