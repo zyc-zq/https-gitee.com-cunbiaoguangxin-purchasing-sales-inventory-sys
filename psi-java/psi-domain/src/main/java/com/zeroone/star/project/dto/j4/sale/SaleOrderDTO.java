@@ -12,8 +12,8 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel("销售订单列表数据对象")
-public class SaleOrderListDTO {
+@ApiModel("销售订单数据对象")
+public class SaleOrderDTO {
     @ApiModelProperty(value = "销售订单id",example = "1")
     private String id;
     @ApiModelProperty(value = "所属组织",example = "01星球")

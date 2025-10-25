@@ -13,6 +13,7 @@ import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.query.j4.sale.SaleQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -50,12 +51,12 @@ public interface SaleOrderApis {
     /**
      * 获取销售订单列表（条件+分页）
      */
-    JsonVO<PageDTO<SaleOrderListDTO>> saleOrdersList(SaleOrderQuery query);
+    JsonVO<PageDTO<SaleOrderDTO>> saleOrdersList(SaleOrderQuery query);
 
     /**
      * 获取指定销售订单详情
      */
-    JsonVO<SaleOrderListDTO> saleOrderDetail(String id);
+    JsonVO<SaleOrderDTO> saleOrderDetail(String id);
 
     /**
      * 获取生成销售单数据
