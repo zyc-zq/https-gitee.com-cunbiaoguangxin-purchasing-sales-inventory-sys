@@ -13,8 +13,8 @@ public class SalesSummaryQuery extends PageQuery {
     @ApiModelProperty(value = "商品名称",example = "小刀")
     private String productName;
 
-    @ApiModelProperty(value = "仓库名称",example = "a仓")
-    private String warehouseName;
+    @ApiModelProperty(value = "仓库id",example = "1")
+    private Integer warehouseId;
 
     @ApiModelProperty(value = "开始时间",example = "2025-10-21")
     private LocalDateTime startDate;
