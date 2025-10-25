@@ -3,7 +3,7 @@
 <mapper namespace="com.zeroone.star.finance.mapper.tradeexpense.TradeExpenseMapper">
 
     <select id="queryTradeExpensePage"
-            resultType="com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO">
+            resultType="com.zeroone.star.finance.entity.TradeExpenseDO">
         SELECT
         ir.id,
         ir.source as clazz,
@@ -50,10 +50,10 @@
             </if>
 
             <!-- 按时间区间过滤 -->
-            <if test="startDate != null and startDate != ''">
+            <if test="startDate != null">
                 AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &gt;= #{startDate}
             </if>
-            <if test="endDate != null and endDate != ''">
+            <if test="endDate != null'">
                 AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &lt;= #{endDate}
             </if>
 
