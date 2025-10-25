@@ -58,4 +58,56 @@
         </where>
             order by sor.time desc
     </select>
+    <select id="selectAllWithCondition"
+            resultType="com.zeroone.star.project.dto.j5.salesreport.SalesOrderTrackingFormDTO">
+        select sor.frame,
+        sor.customer,
+        sor.time,
+        sor.number,
+        goods.name AS goods,
+        sor_info.attr,
+        sor_info.warehouse,
+        sor_info.unit,
+        sor_info.price,
+        sor_info.nums,
+        sor_info.total,
+        sor.state,
+        sor_info.nums - sor_info.handle AS unstockedQuantity,
+        (sor_info.nums - sor_info.handle) * sor_info.price AS unstockedAmount,
+        sor.arrival,
+        sor.data from sor
+        left join sor_info on sor_info.pid = sor.id
+        left join goods on goods.id = sor_info.goods
+
+        <where>
+            <if test="customer != null and customer != ''">
+                AND sor.customer LIKE CONCAT('%', #{customer}, '%')
+            </if>
+            <if test="goods != null and goods != ''">
+                AND goods.name LIKE CONCAT('%', #{goods}, '%')
+            </if>
+            <if test="number != null and number != ''">
+                AND sor.number = #{number}
+            </if>
+            <if test="state != null">
+                AND sor.state = #{state}
+            </if>
+            <if test="begintime != null and begintime != ''">
+                AND sor.time &gt;= #{begintime}
+            </if>
+            <if test="endtime != null and endtime != ''">
+                AND sor.time &lt;= #{endtime}
+            </if>
+            <if test="beginarrival != null and beginarrival != ''">
+                AND sor.arrival &gt;= #{beginarrival}
+            </if>
+            <if test="endarrival != null and endarrival != ''">
+                AND sor.arrival &lt;= #{endarrival}
+            </if>
+            <if test="warehouse != null and warehouse != ''">
+                AND sor_info.warehouse = #{warehouse}
+            </if>
+        </where>
+        order by sor.time desc
+    </select>
 </mapper>
