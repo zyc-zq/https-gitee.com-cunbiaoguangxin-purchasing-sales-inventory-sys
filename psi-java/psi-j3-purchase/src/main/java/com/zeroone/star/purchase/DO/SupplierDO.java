@@ -1,4 +1,4 @@
-package com.zeroone.star.purchase.DO.j3.purchase;
+package com.zeroone.star.purchase.DO;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;

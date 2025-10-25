@@ -1,4 +1,4 @@
-package com.zeroone.star.purchase.DO.j3.purchase;
+package com.zeroone.star.purchase.DO;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -8,19 +8,20 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
  * @Author 唐怀瑟
- * @Data 2025/10/24 23:16
+ * @Data 2025/10/24 23:09
  * @PackageName: com.zeroone.star.purchase.DO
- * @CLASSNAME: WarehouseDO
- * @Description: 仓库
+ * @CLASSNAME: sreBillDO
+ * @Description: 销售退货单核销详情
  * @Version 1.0
  */
 @Getter
 @Setter
-public class WarehouseDO implements Serializable {
+public class SreBillDO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -31,39 +32,29 @@ public class WarehouseDO implements Serializable {
     private String id;
 
     /**
-     * 仓库名称
+     * 所属单据
      */
-    private String name;
+    private String pid;
 
     /**
-     * 仓库编号
+     * 核销类型
      */
-    private String number;
+    private String type;
 
     /**
-     * 所属组织
+     * 关联单据
      */
-    private String frame = "0";
+    private String source;
 
     /**
-     * 联系人员
+     * 单据时间
      */
-    private String contacts;
+    private LocalDateTime time;
 
     /**
-     * 联系电话
+     * 核销金额
      */
-    private String tel;
-
-    /**
-     * 仓库地址
-     */
-    private String add;
-
-    /**
-     * 备注信息
-     */
-    private String data;
+    private BigDecimal money;
 
     /**
      * 创建人
