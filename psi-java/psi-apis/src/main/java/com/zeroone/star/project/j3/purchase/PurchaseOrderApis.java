@@ -10,8 +10,6 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderDetailDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import java.util.List;
-
-import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderBorDTO;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -91,8 +89,8 @@ public interface PurchaseOrderApis {
 
     /**
      * 导出简单报表
-     * @param purchaseOrderBorDTOList
+     * @param
      * @return
      */
-    ResponseEntity<byte[]> exportBor(List<PurchaseOrderBorDTO> purchaseOrderBorDTOList);
+    ResponseEntity<byte[]> exportBor(List<String> ids);
 }

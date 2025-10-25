@@ -116,7 +116,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @PostMapping("/export-bor")
     @ApiOperation("导出简单报表")
     @Override
-    public ResponseEntity<byte[]> exportBor(@RequestBody List<PurchaseOrderBorDTO> borDTOList) {
+    public ResponseEntity<byte[]> exportBor(@RequestBody @NotEmpty(message = "采购订单ID列表不能为空") List<String> pid) {
         return null;
     }
 }

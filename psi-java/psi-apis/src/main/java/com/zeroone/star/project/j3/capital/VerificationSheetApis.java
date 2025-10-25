@@ -98,12 +98,12 @@ public interface VerificationSheetApis {
      * @param
      * @return
      */
-    public ResponseEntity<byte[]> exportBill(List<VerificationSheetBillDetailDTO> verificationSheetBillDetailDTOList);
+    public ResponseEntity<byte[]> exportBill(List<String> ids);
     /**
      * 导出详细报表
      *
      * @param
      * @return
      */
-    public ResponseEntity<byte[]> exportBillInfo(List<VerificationSheetBillInfoDTO> verificationSheetBillInfoDTOList);
+    public ResponseEntity<byte[]> exportBillInfo(List<String> ids);
 }

@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
 
+import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
@@ -110,9 +111,9 @@ public class VerificationSheetController implements VerificationSheetApis {
         return null;
     }
     @PostMapping("/export-billInfo")
-    @ApiOperation("导出简单报表")
+    @ApiOperation("导出详细报表")
     @Override
-    public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<VerificationSheetBillInfoDTO> billInfoDTOList) {
+    public ResponseEntity<byte[]> exportBillInfo(@RequestBody @NotEmpty(message = "核销单ID列表不能为空") List<String> ids) {
         return null;
     }
 
@@ -135,9 +136,9 @@ public class VerificationSheetController implements VerificationSheetApis {
 
 
     @PostMapping("/export-bill")
-    @ApiOperation("导出详细报表")
+    @ApiOperation("导出简单报表")
     @Override
-    public ResponseEntity<byte[]> exportBill(@RequestBody List<VerificationSheetBillDetailDTO> billDTOList) {
+    public ResponseEntity<byte[]> exportBill(@RequestBody @NotEmpty(message = "核销单ID列表不能为空") List<String> ids) {
         return null;
     }
 }
