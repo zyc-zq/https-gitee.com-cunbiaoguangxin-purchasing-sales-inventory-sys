@@ -1,12 +1,30 @@
 package com.zeroone.star.project.j1.homepage;
 
-import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
+import com.zeroone.star.project.dto.ImyOfJson;
+import com.zeroone.star.project.dto.SreOfJson;
+import com.zeroone.star.project.dto.j1.homepage.*;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
-import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
-import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
+
+import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
+
+import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
+import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
+
 import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
 import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
+import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
+import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
+
+
+import javax.validation.Valid;
+
+import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
+import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
+import com.zeroone.star.project.vo.j1.homepage.OmyTotalVo;
+import com.zeroone.star.project.vo.j1.homepage.WareHouseRoomVo;
+
 
 import java.util.List;
 
@@ -26,14 +44,14 @@ public interface HomepageApis {
      * @return 每天付款单金额 的 列表
      * Fantasy-hv
      */
-    JsonVO<List<OmyDailyTotalDto>> queryOmyTotalDailySum(OmyDailyTotalQuery query);
+    JsonVO<OmyTotalVo> queryOmyTotalDailySum(OmyDailyTotalQuery query);
 
     /**
      * 首页-数据概览-库存数据 查询接口
      * Fantasy-hv
      * @return 各仓库库存信息的列表
      */
-    JsonVO<List<WareHouseRoomDataDto>> queryWareHouseRoomData();
+    JsonVO<WareHouseRoomVo> queryWareHouseRoomData();
 
     /**
      * 首页-数据概览-收款单
@@ -41,7 +59,7 @@ public interface HomepageApis {
      * @author MRME39
      * @return 每天收款单金额 的 列表
      */
-    JsonVO<List<ImyCountsDTO>> queryimyCounts();
+    JsonVO<ImyOfJson> queryimyCounts();
 
     /**
      * 首页-数据概览-销售退货单
@@ -49,7 +67,7 @@ public interface HomepageApis {
      * @author MRME39
      * @return 每天销售退货单 的 列表
      */
-    JsonVO<List<ImyCountsDTO>> querySreCounts();
+    JsonVO<SreOfJson> querySreCounts();
     /*
      * 数据统计
      * @author heavydrink
@@ -63,4 +81,49 @@ public interface HomepageApis {
      * @return 封装好的数据
      */
     JsonVO<List<CommonMenuDTO>> queryCommonMenus();
+
+    /**
+
+     * 首页-数据概览-销售单数据 查询接口
+     * @author Altolia
+     * @param query
+     * @return
+     */
+    JsonVO<List<SalesDailyTotalResponseDTO>> querySalesDailyTotal(SalesDailyTotalQuery query);
+
+    /**
+     * 首页-数据概览-采购退货单数据 查询接口
+     * @author Altolia
+     * @param query
+     * @return
+     */
+    JsonVO<List<PurchaseReturnDailyTotalResponseDTO>> queryPurchaseReturnDailyTotal(PurchaseReturnDailyTotalQuery query);
+
+    /**
+     * 首页-数据概览-采购单数据 查询接口
+     * @author Altolia
+     * @param query
+     * @return
+     */
+    JsonVO<List<PurchaseDailyTotalQueryDTO>> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query);
+
+    /**
+     * 首页-数据概览-汇总信息数据 查询接口
+     */
+    JsonVO<TotalSummaryDTO> querySummaryInfo();
+
+    /*
+     * 资产数据
+     * @author: Duuuuuu
+     * @return
+     */
+    JsonVO<BalanceSumVO> queryBalanceSum();
+
+    /**
+     * 资金数据
+     * @auther Duuuuuu
+     * @return
+     */
+    JsonVO<List<AccountBalanceVO>> queryAccountBalance();
+
 }

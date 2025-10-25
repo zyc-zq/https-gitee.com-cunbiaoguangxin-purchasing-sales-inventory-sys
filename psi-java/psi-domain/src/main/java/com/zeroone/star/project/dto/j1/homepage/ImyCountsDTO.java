@@ -16,10 +16,10 @@ public class ImyCountsDTO {
      * 统计展示的日期
      */
     @ApiModelProperty(value = "日期",example = "2025-10-18")
-    LocalDate days;
+    LocalDate date;
     /**
      每日所有收款的总金额
      */
     @ApiModelProperty(value = "每日所有收款的总金额",example = "114514.00000")
-    BigDecimal count;
+    BigDecimal value;
 }
