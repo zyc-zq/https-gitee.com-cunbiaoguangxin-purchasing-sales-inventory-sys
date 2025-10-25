@@ -37,7 +37,7 @@ public:
 		data->setName(resultSet->getString(2));
 		data->setData(resultSet->getString(3));
 		data->setRoot(resultSet->getString(4));
-		data->getAuth(resultSet->getString(5));
+		data->setAuth(resultSet->getString(5)); 
 		return data;
 	}
 };
