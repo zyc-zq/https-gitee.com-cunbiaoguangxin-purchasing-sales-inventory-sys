@@ -24,7 +24,6 @@ public class LoginVO {
     @ApiModelProperty(value = "用户名", example = "admin")
     private String username;
 
-
     @ApiModelProperty(value = "用户角色列表", example = "['ADMIN','MANAGER']")
     private List<String> roles;
 
