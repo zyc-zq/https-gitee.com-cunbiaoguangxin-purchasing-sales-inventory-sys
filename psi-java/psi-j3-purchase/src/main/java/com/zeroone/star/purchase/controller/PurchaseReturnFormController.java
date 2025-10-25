@@ -7,6 +7,7 @@ import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import com.zeroone.star.project.dto.PageDTO;
@@ -22,6 +23,8 @@ import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
 import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
@@ -41,7 +44,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      * */
     @DeleteMapping("/delete")
     @ApiOperation(value = "删除采购退货单 (支持批量)")
-    public JsonVO<Integer> deletePurchaseReturnForm(@RequestBody List<String> pid){
+    public JsonVO<Integer> deletePurchaseReturnForm(@RequestBody @NotEmpty(message = "采购退货单ID列表不能为空") List<String> pid){
         return null;
     }
     /**
@@ -51,7 +54,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     * */
     @PutMapping("/update")
     @ApiOperation(value = "修改采购退货单")
-    public JsonVO<Integer> updatePurchaseReturnForm(@RequestBody PurchaseUpdateDTO purchaseUpdateDTO){
+    public JsonVO<Integer> updatePurchaseReturnForm(@Validated @RequestBody PurchaseUpdateDTO purchaseUpdateDTO){
         return null;
     }
     /**
@@ -60,7 +63,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      * */
     @ApiOperation(value = "核对/反核对 (支持批量)")
     @PostMapping("/checkout")
-    public JsonVO<Integer> checkOut(@RequestBody List<String> pid){
+    public JsonVO<Integer> checkOut(@RequestBody @NotEmpty(message = "核对ID列表不能为空") List<String> pid){
         return null;
     }
 

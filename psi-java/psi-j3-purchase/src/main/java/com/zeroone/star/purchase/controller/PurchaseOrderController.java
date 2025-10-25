@@ -101,7 +101,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @ApiOperation("审核/反审核(支持批量)")
     @Override
     public JsonVO<String> batchApprovePurchaseOrders(@RequestBody @NotEmpty(message = "审核ID列表不能为空")
-        List<@NotNull(message = "ID不能为null") Long> parm) {
+        List<Long> parm) {
         return null;
     }
 
