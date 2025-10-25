@@ -1,8 +1,17 @@
 #include "SalesSummaryReportController.h"
 
+//如果参数合法，返回分页查询的vo，否则返回上传参数异常
 SalesSummaryReportPageVO::Wrapper SalesSummaryReportController::execQuerySSR(const SalesSummaryReportQuery::Wrapper& query)
 {
 	auto pageVo = SalesSummaryReportPageVO::createShared();
+
+	// 参数校验
+	// 非空校验
+	if (!query->according)
+	{
+		pageVo->init(nullptr, RS_PARAMS_INVALID);
+		return pageVo;
+	}
 	return pageVo;
 }
 
