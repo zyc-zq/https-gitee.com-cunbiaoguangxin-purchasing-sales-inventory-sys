@@ -72,14 +72,16 @@ public interface PurchaseReturnFormApis {
     JsonVO<Long> savePurchaseReturn(PurchaseReturnAddDTO purchaseReturnAddDTO);
 
     /**
+     * @author 斗气化码
      * 批量审核与反审核采购退货单
-     * @param
+     * @param ids 待审核采购退货单id
      * @return 操作结果
      */
-    JsonVO<String> approve(Long id);
+    JsonVO<String> approve(List<Long> ids);
 
 
     /**
+     * @author 斗气化码
      * 批量导入采购退货单
      * @param file 导入文件
      * @param query 导入查询参数
@@ -88,6 +90,7 @@ public interface PurchaseReturnFormApis {
     JsonVO<ImportResultVO> importData(MultipartFile file, BreAuditQuery query);
 
     /**
+     * @author 斗气化码
      * 批量导出采购退货单简单报表
      * @param purchaseReturnBreDTOList 导出采购退货单简单报表列表
      * @return 采购退货单简单信息
@@ -95,6 +98,7 @@ public interface PurchaseReturnFormApis {
     ResponseEntity<byte[]> exportBre(List<PurchaseReturnBreDTO> purchaseReturnBreDTOList);
 
     /**
+     * @author 斗气化码
      * 批量导出采购退货单详细报表
      * @param purchaseReturnBreInfoDTOList 导出采购退货单详细报表列表
      * @return 采购退货单详细信息
