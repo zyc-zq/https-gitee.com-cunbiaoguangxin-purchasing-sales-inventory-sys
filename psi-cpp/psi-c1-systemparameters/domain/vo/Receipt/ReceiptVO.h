@@ -21,7 +21,7 @@
 #define _RECEIPTVO_H
 
 #include "../../GlobalInclude.h"
-#include"..\..\dto\Receipt\ReceiptDTO.h"
+#include"../../dto/Receipt/ReceiptDTO.h"
 
 
 #include OATPP_CODEGEN_BEGIN(DTO)

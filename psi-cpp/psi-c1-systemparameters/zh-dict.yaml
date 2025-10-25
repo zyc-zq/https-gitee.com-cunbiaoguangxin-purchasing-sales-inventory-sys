@@ -190,8 +190,9 @@ user:
   tel: 手机号码
   data: 备注信息
   idCard: 身份证号码
-  avatar: 头像编号
-  avatarUrl: 头像地址
+  img: 头像
+  imgUrl: 头像地址
+  py: 拼音信息
   addresses: 收货地址
   menuname: 菜单名称
   menuicon: 图标名称

@@ -31,24 +31,48 @@ class UserDO : public BaseDO
 	// 用户ID
 	MYSQL_SYNTHESIZE(string, id, Id);
 	// 用户昵称
-	MYSQL_SYNTHESIZE(string, nickname, Nickname);
-	// 用户年龄
-	MYSQL_SYNTHESIZE(int, age, Age);
-	// 用户身份证号
-	MYSQL_SYNTHESIZE(string, idCard, IdCard);
-	// 用户头像
-	MYSQL_SYNTHESIZE(string, avatar, Avatar);
+	MYSQL_SYNTHESIZE(string, name, Name);
+	// 拼音
+	MYSQL_SYNTHESIZE(string, py, Py);
+	// 电话号码
+	MYSQL_SYNTHESIZE(string, tel, Tel);
+	//所属组织
+	MYSQL_SYNTHESIZE(string, frame, Frame);
+	//角色
+	MYSQL_SYNTHESIZE(string, role, Role);
+	//账号
+	MYSQL_SYNTHESIZE(string, user, User);
+	//密码
+	MYSQL_SYNTHESIZE(string, pwd, Pwd);
+	//头像
+	MYSQL_SYNTHESIZE(string, img, Img);
+	//密钥
+	MYSQL_SYNTHESIZE(string, token, Token);
+	//密钥时效
+	MYSQL_SYNTHESIZE(string, expire, Expire);
+	// 备注
+	MYSQL_SYNTHESIZE(string, data, Data);
+	//扩展信息
+	MYSQL_SYNTHESIZE(string, more, More);
 
 	// 关联一个文件实体，存储头像文件信息
 	CC_SYNTHESIZE(PtrFileDO, file, File);
 public:
-	UserDO() : BaseDO("is_user")
+	UserDO() : BaseDO("user")
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
-		MYSQL_ADD_FIELD("nickname", "s", nickname);
-		MYSQL_ADD_FIELD("age", "i", age);
-		MYSQL_ADD_FIELD("id_card", "i", idCard);
-		MYSQL_ADD_FIELD("avatar", "s", avatar);
+		MYSQL_ADD_FIELD("name", "s", name);
+		MYSQL_ADD_FIELD("py", "s", py);
+		MYSQL_ADD_FIELD("tel", "s", tel);
+		MYSQL_ADD_FIELD("frame", "s", frame);
+		MYSQL_ADD_FIELD("role", "s", role);
+		MYSQL_ADD_FIELD("user", "s", user);
+		MYSQL_ADD_FIELD("pwd", "s", pwd);
+		MYSQL_ADD_FIELD("img", "s", img);
+		MYSQL_ADD_FIELD("token", "s", token);
+		MYSQL_ADD_FIELD("expire", "s", expire);
+		MYSQL_ADD_FIELD("data", "s", data);
+		MYSQL_ADD_FIELD("more", "s", more);
 	}
 };
 
