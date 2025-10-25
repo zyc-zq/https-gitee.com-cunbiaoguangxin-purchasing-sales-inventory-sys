@@ -2,8 +2,17 @@
 
 OtherIncomeExpenseDetailsReportPageVO::Wrapper OtherIncomeExpenseDetailsReportController::execQueryOIEDR(const OtherIncomeExpenseDetailsReportQuery::Wrapper& query)
 {
-	auto pageVo = OtherIncomeExpenseDetailsReportPageVO::createShared();
-	return pageVo;
+	// 定义返回数据对象
+	auto pageVO = OtherIncomeExpenseDetailsReportPageVO::createShared();
+	// 参数校验,假设校验的是查询时单据类型不能为空
+	if (!query->type)
+	{
+		pageVO->init(nullptr, RS_PARAMS_INVALID);
+		return pageVO;
+	}
+
+	// 响应结果
+	return pageVO;
 }
 
 std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> OtherIncomeExpenseDetailsReportController::execQueryOIEDRX(const OtherIncomeExpenseDetailsReportQuery::Wrapper& query)
