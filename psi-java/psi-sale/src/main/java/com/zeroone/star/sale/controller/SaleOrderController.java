@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 
 import javax.annotation.Resource;
@@ -47,11 +48,11 @@ public class SaleOrderController implements SaleOrderApis {
     /**
      * 获取销售订单列表（条件+分页）
      */
-    @GetMapping("/saleOrdersList")
+    @PostMapping("/saleOrdersList")
     @ApiOperation(value = "获取销售订单列表（条件+分页）")
     @Override
     public JsonVO<PageDTO<SaleOrderListDTO>> saleOrdersList(
-            @ApiParam(value = "查询参数") SaleOrderQuery query) {
+            @ApiParam(value = "查询参数") @RequestBody SaleOrderQuery query) {
         return saleOrderService.page(query);
     }
 
