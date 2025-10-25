@@ -18,10 +18,10 @@ public class PurchaseDailyTotalQueryDTO {
      */
     @ApiModelProperty(value = "日期")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate day;
+    private LocalDate date;
     /**
      当日所有销售单单的总金额
      */
     @ApiModelProperty(value = "当日所有采购单总金额")
-    private BigDecimal total;
+    private BigDecimal value;
 }
