@@ -21,31 +21,12 @@
 #include "service/user/UserService.h"
 #include "UserController.h"
 
-UserListPageJsonVO::Wrapper UserController::executeQueryAll(const UserQuery::Wrapper& query)
 UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dto)
-
-
 {
 	return {};
 }
 
-UserDetailJsonVO::Wrapper UserController::executeQueryOne(const String& id)
 UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dto)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 {
 	return {};
 }
