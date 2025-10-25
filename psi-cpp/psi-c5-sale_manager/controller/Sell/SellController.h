@@ -22,7 +22,7 @@ public://定义接口
 	// 批量删除销售单 - 接口描述
 	ENDPOINT_INFO(batchDelete) {
 		API_DEF_ADD_AUTH();
-		info->summary = "Batch Delete Sales slip";
+		info->summary = ZH_WORDS_GETTER("summary.sell.delsell");
 		info->addTag(API_TAG_SELL);
 		info->addResponse<Object<SalenoteDeleteResultVO>>(Status::CODE_200, "application/json");
 	}
@@ -36,7 +36,7 @@ public://定义接口
 	// 批量审核销订单
 	ENDPOINT_INFO(batchApprove) {
 		API_DEF_ADD_AUTH();
-		info->summary = "Batch audit Sales slip";
+		info->summary = ZH_WORDS_GETTER("summary.sell.review");
 		info->addTag(API_TAG_SELL);
 		info->addResponse<Object<SalenoteAuditResultVO>>(Status::CODE_200, "application/json");
 	}
@@ -48,7 +48,7 @@ public://定义接口
 	// 批量反审核销售单
 	ENDPOINT_INFO(batchUnapprove) {
 		API_DEF_ADD_AUTH();
-		info->summary = "De-approve sales silp in batch";
+		info->summary = ZH_WORDS_GETTER("summary.sell.counterreview");
 		info->addTag(API_TAG_SELL);
 		info->addResponse<Object<SalenoteAuditResultVO>>(Status::CODE_200, "application/json");
 	}
