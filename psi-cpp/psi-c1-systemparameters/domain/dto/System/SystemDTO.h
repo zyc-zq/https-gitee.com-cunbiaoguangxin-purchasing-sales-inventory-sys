@@ -1,3 +1,33 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #pragma once
 /*
  Copyright Zero One Star. All rights reserved.
@@ -45,4 +75,3 @@ class SystemDTO : public oatpp::DTO
 #include OATPP_CODEGEN_END(DTO)
 
 #endif // !_SYSTEMDTO_H_
-

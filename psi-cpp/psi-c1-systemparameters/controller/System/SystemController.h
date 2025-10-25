@@ -22,6 +22,9 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
+
+
+
 #include "domain/query/System/SystemQuery.h"
 #include "domain/vo/System/SystemVO.h"
 #include "domain/dto/System/SystemDTO.h"
@@ -38,6 +41,13 @@ class SystemController : public oatpp::web::server::api::ApiController
     // 定义控制器访问入口
     API_ACCESS_DECLARE(SystemController);
 public:
+
+
+
+
+
+
+
     // 定义查询配置信息的接口描述
 	ENDPOINT_INFO(queryAllSys) {
 		// 定义接口标题
@@ -54,12 +64,15 @@ public:
 	}
 
 
+
 	// 定义保存配置信息的接口
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sys.query.putMsg"), modifyAllSys, BooleanJsonVO::Wrapper, API_TAG);
 	// 定义保存配置信息的几口处理
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/system/putMsg", modifyAllSys, BODY_DTO(Vector<SystemDTO::Wrapper>, dto), executeModifyAll(dto));
     
 private: // 定义接口执行函数
+
+
 	SystemJsonVO::Wrapper executeQueryAll();
 	BooleanJsonVO::Wrapper executeModifyAll(const Vector<SystemDTO::Wrapper>& dto);
 };
