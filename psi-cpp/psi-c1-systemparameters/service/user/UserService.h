@@ -12,22 +12,12 @@ using namespace oatpp;
 class UserService 
 {
 public:
-	UserService(){}
-	bool checkUserExists(const String& user) const{
-		return true;
-	}
-	bool checkTelExists(const String& user) const{
-		return true;
-	}
-	bool checkFrameExists(const String& user) const{
-		return true; 
-	}
-	bool checkIdExists(const String& id)const {
-		return true;
-	}
-	String getUserIdByUser(const String& user) const {
-		return {};
-	}
-
+	UserService();
+	bool checkUserExists(const String& user) const;
+	bool checkTelExists(const String& user) const;
+	bool checkFrameExists(const String& user) const;
+	bool checkIdExists(const String& id)const;
+	String getUserIdByUser(const String& user) const;
+	String addUser(const UserAddDTO::Wrapper& dto)const;
 };
 #endif //_USERSERVICE_H_

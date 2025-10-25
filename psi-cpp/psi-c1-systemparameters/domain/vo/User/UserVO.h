@@ -17,6 +17,11 @@ class UserListPageJsonVO : public JsonVO<UserListPageDTO::Wrapper>
 class UserJsonVO : public JsonVO<UserDTO::Wrapper>
 {
 	DTO_INIT(UserJsonVO, JsonVO<UserDTO::Wrapper>);
+	//状态码、响应信息、返回数据
+	API_DTO_FIELD_DEFAULT(Int32, code, "code");
+	API_DTO_FIELD_DEFAULT(String, message, "message");
+	API_DTO_FIELD_DEFAULT(String, data, "data");
+
 };
 
 class UserDetailJsonVO : public JsonVO<UserDetailDTO::Wrapper>
@@ -28,23 +33,6 @@ class UserPageJsonVO : public JsonVO<UserPageDTO::Wrapper>
 {
 	DTO_INIT(UserPageJsonVO, JsonVO<UserPageDTO::Wrapper>);
 };
-
-
-//class UserAddJsonVO : public StringJsonVO
-//{
-//	DTO_INIT(UserAddJsonVO, StringJsonVO);
-//
-//};
-//
-//class UserModJsonVO : public UserAddJsonVO
-//{
-//	DTO_INIT(UserModJsonVO, UserAddJsonVO);
-//};
-//
-//class UserDelJsonVO : public UserAddJsonVO
-//{
-//	DTO_INIT(UserDelJsonVO, UserAddJsonVO);
-//};
 
 
 #include OATPP_CODEGEN_END(DTO)
