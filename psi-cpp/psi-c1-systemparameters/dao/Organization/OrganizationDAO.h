@@ -31,7 +31,7 @@ class OrganizationDAO : public BaseDAO
 {
 public:
 	//增添组织结构
-	int insertOrganization(const OrganizationDO& data);
+	bool insertOrganization(const OrganizationDO& OrganizationDO);
 	//修改组织结构
 	int updataOrganization(const OrganizationDO& data);
 	//删除组织结构
