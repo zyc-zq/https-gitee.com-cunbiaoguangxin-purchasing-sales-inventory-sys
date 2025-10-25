@@ -12,6 +12,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
+
 import javax.annotation.Resource;
 import java.util.List;
 
@@ -77,6 +78,5 @@ public class AccountController implements AccountApis {
     public JsonVO<List<FrameDTO>> getFrames() {
         return null;
     }
-
 
 }

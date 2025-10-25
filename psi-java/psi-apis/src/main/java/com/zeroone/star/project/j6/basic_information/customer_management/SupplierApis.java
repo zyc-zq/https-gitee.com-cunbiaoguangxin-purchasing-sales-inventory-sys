@@ -40,4 +40,6 @@ public interface SupplierApis {
      * @return 删除结果
      */
     JsonVO<String> deleteSupplier(List<Integer> ids);
+
+
 }
