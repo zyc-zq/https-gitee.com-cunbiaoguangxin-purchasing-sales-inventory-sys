@@ -45,16 +45,16 @@ class OrganizationDO :public BaseDO
 	//解决：将字段名改为非 data，例如 info、content、remark。
 
 	// 备注信息
-	MYSQL_SYNTHESIZE(string, data_, Data);
+	MYSQL_SYNTHESIZE(string, remark, Data);
 	// MYSQL_SYNTHESIZE(string, data, Data);
 public:
-	OrganizationDO() : BaseDO("organizaion")
+	OrganizationDO() : BaseDO("frame")
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD("pid", "s", pid);
 		MYSQL_ADD_FIELD_NULLABLE("name", "s", name, false);
 		MYSQL_ADD_FIELD("sort", "i", sort);
-		MYSQL_ADD_FIELD("data", "s", data_);
+		MYSQL_ADD_FIELD("data", "s", remark);
 		// MYSQL_ADD_FIELD("data", "s", data);
 	}
 };

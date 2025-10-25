@@ -59,15 +59,15 @@ public: //定义接口
     API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/organization/tree", queryOrganizationTree, executeQueryTree());
 
     //添加组织接口描述
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.add"), addOrganization, StringJsonVO::Wrapper, API_TAG);
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.add"), addOrganization, StringJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
     //添加组织接口端点
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/org", addOrganization, BODY_DTO(OrganizationAddDTO::Wrapper, dto), execAdd(dto));
     //修改组织接口描述
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.cha"), chaOrganization, StringJsonVO::Wrapper, API_TAG);
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.cha"), chaOrganization, StringJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
     ////修改组织接口端点
     API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/org", chaOrganization, BODY_DTO(OrganizationDetailDTO::Wrapper, dto), execcha(dto));
     ////删除组织接口描述
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.del"), delOrganization, ListJsonVO<String>::Wrapper, API_TAG);
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.del"), delOrganization, ListJsonVO<String>::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
     ////删除组织接口端点
     API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/org", delOrganization, BODY_DTO(List<String>, ids), execdel(ids));
 
