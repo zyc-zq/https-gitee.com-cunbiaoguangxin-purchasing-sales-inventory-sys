@@ -2,12 +2,10 @@
 #define _WAREHOUSECONTROLLER_H_
 
 #include "ApiHelper.h"
-
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/WarehouseQuery/WarehouseQuery.h"
 #include "domain/dto/WarehouseDTO/WarehouseDTO.h"
 #include "domain/vo/WarehouseVO/WarehouseVO.h"
-
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -19,7 +17,7 @@ class WarehouseController : public oatpp::web::server::api::ApiController
 	API_ACCESS_DECLARE(WarehouseController);
 
 public:
-	// 3.1 �����ѯ�ֿ��б��ӿ�����
+	// 3.1 获取仓库列表（条件+分页）
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("ware.get.summary"), 
 		queryWarehouse,
@@ -27,7 +25,7 @@ public:
 		WareListPageJsonVO::Wrapper, 
 		API_TAG
 	);
-	// 3.2 �����ѯ��ѯ�ֿ��б��ӿڴ���
+	// 3.2获取仓库列表（条件+分页）
 	API_HANDLER_ENDPOINT_QUERY_AUTH(
 		API_M_GET, 
 		"/ware/query", 
@@ -36,14 +34,14 @@ public:
 		executequeryWare(query)
 	);
 
-	// 3.1 �����ȡ�ֿ������б��ӿ�����
+	// 3.1 获取仓库名称列表
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.get.name.summary"),
 		queryWarename,
 		WareNameListJsonVO::Wrapper, 
 		API_TAG
 	);
-	// 3.2 �����ȡ�ֿ������б��ӿڴ���
+	// 3.2 获取仓库名称列表
 	API_HANDLER_ENDPOINT_NOPARAM_AUTH(
 		API_M_GET, 
 		"/ware/getname", 
@@ -52,15 +50,15 @@ public:
 	);
 
 
-	// ��ȡ�ֿ���ϸ��Ϣ�ӿ�����
+	// 获取指定仓库详情
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.query-detail.summary"),
 		queryWarehouseDetail,
-		WarehouseDetailJsonVO::Wrapper, // Ҫ����������Ϣ���Ա��޸Ľӿ�
+		WarehouseDetailJsonVO::Wrapper, 
 		API_TAG,
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("ware.field.id"), "1001", true);
 	);
-	// ��ȡ�ֿ���ϸ��Ϣ�ӿڶ˵�
+	// 获取指定仓库详情
 	API_HANDLER_ENDPOINT_AUTH(
 		API_M_GET,
 		"/ware/detail",
@@ -69,14 +67,14 @@ public:
 		executeQueryDetail(id) 
 	);
 	
-	// ���Ӳֿ�ӿ�����
+	//添加仓库
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.add.summary"),
 		addWare,
-		WarehouseDetailJsonVO::Wrapper, // ����֮����Ҫ��idһ�𷵻أ�������detail��vo
+		WarehouseDetailJsonVO::Wrapper,
 		API_TAG
 	);
-	// ���Ӳֿ�ӿڶ˵�
+	//添加仓库
 	API_HANDLER_ENDPOINT_AUTH(
 		API_M_POST,
 		"/ware/add",
@@ -85,33 +83,31 @@ public:
 		executeAdd(dto)
 	);
 
-	/*		�޸Ĳֿ���Ϣ		*/
-	// 3.1 �����޸Ľӿ�����
+	//修改仓库
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.update.summary"), 
 		update, 
-		//StringJsonVO::Wrapper, 
-		WarehouseDetailJsonVO::Wrapper, // ����Ҳ��Ҫ��idһ������
+		StringJsonVO::Wrapper, 
+		//WarehouseDetailJsonVO::Wrapper, 
 		API_TAG
 	);
-	// 3.2 �����޸Ľӿڴ���
+	// 修改仓库
 	API_HANDLER_ENDPOINT_AUTH(
 		API_M_PUT, 
 		"/ware/update", 
 		update, 
-		BODY_DTO(WarehouseDetailDTO::Wrapper, dto),  //��Ҫ��id�Լ�Ҫ�޸ĵ���Ϣ������ȥ
+		BODY_DTO(WarehouseDetailDTO::Wrapper, dto),  
 		execUpdate(dto, authObject->getPayload())
 	);
 
-	/*		ɾ���ֿ���Ϣ		*/
-	// 3.1 ����ɾ���ӿ�����
+	//删除仓库
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.remove.summary"), 
 		remove,
 		StringJsonVO::Wrapper,
 		API_TAG
 	);
-	// 3.2 ����ɾ���ӿڴ���
+	//删除仓库
 	API_HANDLER_ENDPOINT_AUTH(
 		API_M_DEL, 
 		"/ware/remove",
@@ -120,20 +116,18 @@ public:
 		execRemove(ids)
 	);
 
-private: // ����ӿ�ִ�к���
-	// ��ȡ�ֿ��б�������+��ҳ��
+private: 
+	//获取仓库列表（条件+分页
 	WareListPageJsonVO::Wrapper executequeryWare(const WarehouseQuery::Wrapper& query);
-	//��ȡ�ֿ������б�
+	//获取仓库名称列表
 	WareNameListJsonVO::Wrapper executeWarename();
-
-	// ��ȡ�ֿ�����
+	//获取指定仓库详情
 	WarehouseDetailJsonVO::Wrapper executeQueryDetail(const string& id);
-	// ���Ӳֿ�
+	//添加仓库
 	WarehouseDetailJsonVO::Wrapper executeAdd(const WarehouseAddDTO::Wrapper& dto);
-
-	// 3.3 ��ʾ�޸�����
+	//修改仓库
 	WarehouseDetailJsonVO::Wrapper execUpdate(const WarehouseDetailDTO::Wrapper& dto, const PayloadDTO& payload);
-	// 3.3 ��ʾɾ������
+	//删除仓库
 	StringJsonVO::Wrapper execRemove(const String& ids);
 };
 

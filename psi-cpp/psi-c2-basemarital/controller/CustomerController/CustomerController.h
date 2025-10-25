@@ -35,52 +35,54 @@ public:
 		info->addResponse<oatpp::Object<CustomerAddResponseVO>>(Status::CODE_200, "application/json");
 		info->addResponse<oatpp::Object<CustomerAddResponseVO>>(Status::CODE_400, "application/json");
 	}
-	ENDPOINT("POST", "/api/customer/add", addCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
+	ENDPOINT("POST", "customer/add", addCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
 
 
-	// 修改客户接口
+	//获取客户详情
 	ENDPOINT_INFO(getCustomerInfo)
 	{
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("Customer.get.get"));
 		API_DEF_ADD_RSP_JSON_WRAPPER(CustomerGetResponseVO);
-
 		API_DEF_ADD_TAG(ZH_WORDS_GETTER("Customer.get.title"));
-
 		info->addResponse<oatpp::Object<CustomerGetResponseVO>>(Status::CODE_200, "application/json");
-
-		//info->addConsumes<oatpp::Object<CustomerDTO>>("application/json");
-
 		API_DEF_ADD_AUTH();
 	}
-	ENDPOINT("GET", "/api/customer/get", getCustomerInfo, BODY_DTO(CustomerGetDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
+	ENDPOINT("GET", "customer/get", getCustomerInfo, BODY_DTO(CustomerGetDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
 
 
-	//�����޸Ŀͻ��ӿ�����
+	//修改
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("cus.modify.summary"),modifyCustomer,StringJsonVO::Wrapper,API_TAG);
-	//�����޸Ŀͻ��ӿڶ˵�
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sys/modify-customer", modifyCustomer, BODY_DTO(CustomerModifyDTO::Wrapper,dto),executeModifyCustomer(dto));
+	//修改
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/cus/modify-customer", modifyCustomer, BODY_DTO(CustomerModifyDTO::Wrapper,dto),executeModifyCustomer(dto));
+
 
 	//  定义导入客户列表文件接口描述，用于批量增加客户@快乐五香蛋
 	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("cus.ImportCusfile.summary"), uploadFile, CusFileAddDTO::Wrapper, StringJsonVO::Wrapper, API_TAG);
 	//  定义导入文件接口描述@快乐五香蛋
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/cus/cusManager/upload", uploadFile, REQUEST(std::shared_ptr<IncomingRequest>, request), execUploadOne(request));
 
+
 	//  定义下载接口描述,用于下载客户导入文件模板@快乐五香蛋
 	API_DEF_ENDPOINT_INFO(
 		ZH_WORDS_GETTER("cus.DownloadTemFile.summary"), downloadFile, Void, API_TAG,
-		API_DEF_ADD_QUERY_PARAMS(String, "filename", ZH_WORDS_GETTER("cus.DownloadTemFile.summary"),"file/test.xlsx", true);
+		API_DEF_ADD_QUERY_PARAMS(String, "filename", ZH_WORDS_GETTER("cus.DownloadTemFile.summary"), ZH_WORDS_GETTER("cus.DownloadFileName.summary"), true);
 	);
 	//  定义下载接口处理@快乐五香蛋
 	API_HANDLER_ENDPOINT_OPTION(API_M_GET, "/cus/cusManager/DownloadTemFile", downloadFile, QUERY(String, filename), return execDownloadFile(filename););
 
-	//����ɾ���ͻ��ӿ�����
+
+	//删除
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("cus.delete.summary"),deleteCustomer,StringJsonVO::Wrapper,API_TAG);
-	//����ɾ���ͻ��ӿڶ˵�
-	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/sys/delete-customer", deleteCustomer,BODY_DTO(List<String>,ids), executeDeleteCustomer(ids));
+	//删除
+	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/cus/delete-customer", deleteCustomer,BODY_DTO(List<String>,ids), executeDeleteCustomer(ids));
+
+
 	// 查询所有客户接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("cus.query-all.summary"), queryAllCus, CustomerQuery, CustomerListPageJsonVO::Wrapper, API_TAG);
 	// 查询所有客户接口端点
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/cus", queryAllCus, CustomerQuery, executeQueryAll(query));
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/cus/queryall", queryAllCus, CustomerQuery, executeQueryAll(query));
+
+
 	// 定义导出文件接口描述@快乐五香蛋
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("cus.DownloadCusFile.summary"), exportFile, CustomerQuery, Void, API_TAG);
 	 // 定义导出文件接口@快乐五香蛋
@@ -94,20 +96,15 @@ private: //定义接口执行函数@快乐五香蛋
 	std::shared_ptr<OutgoingResponse> execDownloadFile(const String& filename);
 	//演示导出数据@快乐五香蛋
 	std::shared_ptr<OutgoingResponse> execExportSample(const CustomerQuery::Wrapper& query);
+	// 查询所有客户接口端点
 	CustomerListPageJsonVO::Wrapper executeQueryAll(const CustomerQuery::Wrapper& query);
+	//修改
 	StringJsonVO::Wrapper executeModifyCustomer(const CustomerModifyDTO::Wrapper& dto);
+	//删除
 	StringJsonVO::Wrapper executeDeleteCustomer(const List<String>& ids);
 };
-
   
 #undef API_TAG
    
-    
-
-
 #include OATPP_CODEGEN_END(ApiController)
-
-
 #endif
-
-
