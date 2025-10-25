@@ -2,7 +2,7 @@ package com.zeroone.star.sale.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.zeroone.star.project.dto.j4.sale.SaleOrderDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.sale.entity.SaleOrder;
 import org.apache.ibatis.annotations.Mapper;
@@ -17,5 +17,5 @@ public interface SaleOrderMapper extends BaseMapper<SaleOrder> {
      * @param query 查询条件
      * @return 分页结果（IPage）
      */
-    Page<SaleOrderDTO> list(Page<SaleOrderDTO> page, @Param("query") SaleOrderQuery query);
+    Page<SaleOrderListDTO> list(Page<SaleOrderListDTO> page, @Param("query") SaleOrderQuery query);
 }

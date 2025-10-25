@@ -2,7 +2,7 @@ package com.zeroone.star.sale.service.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j4.sale.SaleOrderDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.sale.mapper.SaleOrderMapper;
@@ -18,15 +18,15 @@ public class SaleOrderServiceImpl implements SaleOrderService {
     private SaleOrderMapper saleOrderMapper;
 
     @Override
-    public JsonVO<PageDTO<SaleOrderDTO>> page(SaleOrderQuery query) {
+    public JsonVO<PageDTO<SaleOrderListDTO>> page(SaleOrderQuery query) {
         // 防止非法分页参数
         long pageIndex = query.getPageIndex() < 1 ? 1 : query.getPageIndex();
         long pageSize = query.getPageSize() < 1 ? 10 : query.getPageSize(); // 默认10条
-        Page<SaleOrderDTO> mpPage = new Page<>(pageIndex, pageSize);
+        Page<SaleOrderListDTO> mpPage = new Page<>(pageIndex, pageSize);
 
-        Page<SaleOrderDTO> resultPage = saleOrderMapper.list(mpPage, query);
+        Page<SaleOrderListDTO> resultPage = saleOrderMapper.list(mpPage, query);
 
-        PageDTO<SaleOrderDTO> pageDTO = PageDTO.create(resultPage);
+        PageDTO<SaleOrderListDTO> pageDTO = PageDTO.create(resultPage);
 
         return JsonVO.success(pageDTO);
     }

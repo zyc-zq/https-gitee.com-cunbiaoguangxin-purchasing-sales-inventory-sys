@@ -1,7 +1,7 @@
 package com.zeroone.star.sale.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j4.sale.SaleOrderDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.j4.SaleOrderApis;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -39,7 +39,7 @@ public class SaleOrderController implements SaleOrderApis {
     @GetMapping("/saleOrdersList")
     @ApiOperation(value = "获取销售订单列表（条件+分页）")
     @Override
-    public JsonVO<PageDTO<SaleOrderDTO>> saleOrdersList(
+    public JsonVO<PageDTO<SaleOrderListDTO>> saleOrdersList(
             @ApiParam(value = "查询参数") SaleOrderQuery query) {
         return saleOrderService.page(query);
     }
@@ -50,7 +50,7 @@ public class SaleOrderController implements SaleOrderApis {
     @GetMapping("/saleOrderDetail")
     @ApiOperation(value = "获取销售订单详情")
     @Override
-    public JsonVO<SaleOrderDTO> saleOrderDetail(
+    public JsonVO<SaleOrderListDTO> saleOrderDetail(
             @ApiParam(value = "销售订单ID") String pid) {
         return null;
     }
