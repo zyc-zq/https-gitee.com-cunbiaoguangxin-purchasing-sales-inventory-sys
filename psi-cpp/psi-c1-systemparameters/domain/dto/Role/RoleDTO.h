@@ -47,7 +47,7 @@ class RoleListPageDTO :public PageDTO<RoleListDTO::Wrapper>
 class RoleDetailDTO : public RoleAddDTO {
     DTO_INIT(RoleDetailDTO, RoleAddDTO)
         // ½ÇÉ«ID
-        API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("common.field.id"));
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("common.field.id"));
 };
 
 /**

@@ -150,6 +150,7 @@ personnel:
   summary: 导出数据
  file:
   name: 上传的文件
+  ids: 删除人员的编号
  field:
   id: ID
   name: 人员名称
