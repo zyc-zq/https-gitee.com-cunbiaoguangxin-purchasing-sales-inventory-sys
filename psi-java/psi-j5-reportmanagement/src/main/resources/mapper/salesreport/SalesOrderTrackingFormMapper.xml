@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zeroone.star.reportmanagement.mapper.salesreport.SalesOrderTrackingFormMapper">
+
+
+    <select id="selectSalesOrderTracking"
+            resultType="com.zeroone.star.project.dto.j5.salesreport.SalesOrderTrackingFormDTO">
+        select sor.frame,
+               sor.customer,
+               sor.time,
+               sor.number,
+               goods.name AS goods,
+               sor_info.attr,
+               sor_info.warehouse,
+               sor_info.unit,
+               sor_info.price,
+               sor_info.nums,
+               sor_info.total,
+               sor.state,
+               sor_info.nums - sor_info.handle AS unstockedQuantity,
+               (sor_info.nums - sor_info.handle) * sor_info.price AS unstockedAmount,
+               sor.arrival,
+               sor.data from sor
+            left join sor_info on sor_info.pid = sor.id
+            left join goods on goods.id = sor_info.goods
+
+        <where>
+            <if test="query.customer != null and query.customer != ''">
+                AND sor.customer LIKE CONCAT('%', #{query.customer}, '%')
+            </if>
+            <if test="query.goods != null and query.goods != ''">
+                AND goods.name LIKE CONCAT('%', #{query.goods}, '%')
+            </if>
+            <if test="query.number != null and query.number != ''">
+                AND sor.number = #{query.number}
+            </if>
+            <if test="query.state != null">
+                AND sor.state = #{query.state}
+            </if>
+            <if test="query.begintime != null and query.begintime != ''">
+                AND sor.time &gt;= #{query.begintime}
+            </if>
+            <if test="query.endtime != null and query.endtime != ''">
+                AND sor.time &lt;= #{query.endtime}
+            </if>
+            <if test="query.beginarrival != null and query.beginarrival != ''">
+                AND sor.arrival &gt;= #{query.beginarrival}
+            </if>
+            <if test="query.endarrival != null and query.endarrival != ''">
+                AND sor.arrival &lt;= #{query.endarrival}
+            </if>
+            <if test="query.warehouse != null and query.warehouse != ''">
+                AND sor_info.warehouse = #{query.warehouse}
+            </if>
+        </where>
+            order by sor.time desc
+    </select>
+</mapper>
