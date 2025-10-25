@@ -56,5 +56,20 @@
             </if>
         </where>
     </select>
+    <select id="getByQuery" resultType="com.zeroone.star.sale.entity.SaleOrder">
+        select id
+        from sor
+        <where>
+            <if test="customer != null">
+                and customer = #{customer}
+            </if>
+            <if test="time != null">
+                and time = #{time}
+            </if>
+            <if test="number != null">
+                and number = #{number}
+            </if>
+        </where>
+    </select>
 
 </mapper>

@@ -8,6 +8,8 @@ import com.zeroone.star.sale.entity.SaleOrder;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 @Mapper
 public interface SaleOrderMapper extends BaseMapper<SaleOrder> {
 
@@ -18,4 +20,11 @@ public interface SaleOrderMapper extends BaseMapper<SaleOrder> {
      * @return 分页结果（IPage）
      */
     Page<SaleOrderListDTO> list(Page<SaleOrderListDTO> page, @Param("query") SaleOrderQuery query);
+
+    /**
+     * 根据查询条件查询销售订单
+     * @param saleOrder 查询条件
+     * @return 销售订单列表
+     */
+    List<SaleOrder> getByQuery(SaleOrder saleOrder);
 }
