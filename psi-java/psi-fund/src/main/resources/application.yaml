@@ -27,17 +27,6 @@ spring:
       max-pool-prepared-statement-per-connection-size: 20
       connection-init-sqls: SET NAMES utf8mb4 COLLATE utf8mb4_0900_ai_ci;
       filters: stat
-  cloud:
-    nacos:
-      discovery:
-        timeout: 5000
-        heart-beat-timeout: 5000
-        heart-beat-interval: 1000
-        register-enabled: true
-        server-addr: 192.168.88.130:8848
-        namespace: psi_dev
-        username: nacos
-        password: nacos
 
 seata:
   tx-service-group: tx-business
