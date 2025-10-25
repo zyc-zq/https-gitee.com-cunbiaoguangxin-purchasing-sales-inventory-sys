@@ -5,28 +5,27 @@
     <select id="selectPurchaseOrderTrackingForm"
             resultType="com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderTrackingFormDTO">
         SELECT
-        -- bor table (主表)
+        -- bor
         b.frame AS frame,
-        b.supplier AS supplier,         -- 供应商ID
-        s.name AS supplierName,         -- 供应商名称 (来自 JOIN)
+        b.supplier AS supplier,
+        s.name AS supplierName,
         b.time AS time,
         b.number AS number,
         b.state AS state,
         b.arrival AS arrival,
 
-        -- bor_info table (详情表)
-        bi.goods AS goods,              -- 商品ID
-        g.name AS goodsName,            -- 商品名称 (来自 JOIN)
+        -- bor_info
+        bi.goods AS goods,
+        g.name AS goodsName,
         bi.attr AS attr,
-        bi.warehouse AS warehouse,      -- 仓库ID
-        w.name AS warehouseName,        -- 仓库名称 (来自 JOIN)
+        bi.warehouse AS warehouse,
+        w.name AS warehouseName,
         bi.unit AS unit,
         bi.price AS price,
         bi.nums AS nums,
         bi.total AS total,
         bi.data AS itemRemark,
 
-        -- Calculated fields (计算字段)
         (bi.nums - bi.handle) AS unstockedQuantity,
         (bi.nums - bi.handle) * bi.price AS unstockedAmount
 
