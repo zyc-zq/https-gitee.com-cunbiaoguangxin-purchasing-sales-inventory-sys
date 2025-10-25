@@ -92,7 +92,7 @@ organization:
   name: 组织名称
   sort: 组织排序
   data: 备注信息
-  children: 子组织
+  children: 组织结构
  #tag: 组织管理
  #query-all:
  # summary: 获取组织列表
@@ -150,6 +150,7 @@ personnel:
   summary: 导出数据
  file:
   name: 上传的文件
+  ids: 删除人员的编号
  field:
   id: ID
   name: 人员名称

@@ -21,7 +21,7 @@
 #define _USERDO_H_
 
 #include "../DoInclude.h"
-#include "../file/FileDO.h"
+#include "../File/FileDO.h"
 
 /**
  * 测试用户数据实体
@@ -30,35 +30,34 @@ class UserDO : public BaseDO
 {
 	// 用户ID
 	MYSQL_SYNTHESIZE(string, id, Id);
-	// 用户昵称
+	// 用户名称
 	MYSQL_SYNTHESIZE(string, name, Name);
-	// 拼音
+	// 拼音信息
 	MYSQL_SYNTHESIZE(string, py, Py);
-	// 电话号码
+	// 手机号码
 	MYSQL_SYNTHESIZE(string, tel, Tel);
-	//所属组织
+	// 所属组织
 	MYSQL_SYNTHESIZE(string, frame, Frame);
-	//角色
+	// 所属角色
 	MYSQL_SYNTHESIZE(string, role, Role);
-	//账号
+	// 登陆账号
 	MYSQL_SYNTHESIZE(string, user, User);
-	//密码
+	// 登陆密码
 	MYSQL_SYNTHESIZE(string, pwd, Pwd);
-	//头像
+	// 用户头像
 	MYSQL_SYNTHESIZE(string, img, Img);
-	//密钥
+	// 秘钥信息
 	MYSQL_SYNTHESIZE(string, token, Token);
-	//密钥时效
-	MYSQL_SYNTHESIZE(string, expire, Expire);
-	// 备注
+	// 秘钥时效
+	MYSQL_SYNTHESIZE(int, expire, Expire);
+	// 备注信息
 	MYSQL_SYNTHESIZE(string, data, Data);
-	//扩展信息
+	// 扩展信息
 	MYSQL_SYNTHESIZE(string, more, More);
-
 	// 关联一个文件实体，存储头像文件信息
 	CC_SYNTHESIZE(PtrFileDO, file, File);
 public:
-	UserDO() : BaseDO("user")
+	UserDO() : BaseDO("user") 
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD("name", "s", name);
@@ -70,7 +69,7 @@ public:
 		MYSQL_ADD_FIELD("pwd", "s", pwd);
 		MYSQL_ADD_FIELD("img", "s", img);
 		MYSQL_ADD_FIELD("token", "s", token);
-		MYSQL_ADD_FIELD("expire", "s", expire);
+		MYSQL_ADD_FIELD("expire", "i", expire);
 		MYSQL_ADD_FIELD("data", "s", data);
 		MYSQL_ADD_FIELD("more", "s", more);
 	}

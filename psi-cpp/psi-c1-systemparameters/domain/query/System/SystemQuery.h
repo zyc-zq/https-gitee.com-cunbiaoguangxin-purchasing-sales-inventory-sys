@@ -25,17 +25,7 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-class SystemQuery : public PageQuery
-{
-    DTO_INIT(SystemQuery, PageQuery);
-
-    API_DTO_FIELD_DEFAULT(String, id, "id");
-    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("sys.field.name"));
-    API_DTO_FIELD_DEFAULT(String, info, ZH_WORDS_GETTER("sys.field.info"));
-    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sys.field.data"));
-
-};
-
+ 
 #include OATPP_CODEGEN_END(DTO)
 
 #endif // !_SYSTEMQUERY_H_

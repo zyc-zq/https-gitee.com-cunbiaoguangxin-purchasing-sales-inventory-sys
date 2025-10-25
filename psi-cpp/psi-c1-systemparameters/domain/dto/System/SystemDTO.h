@@ -1,3 +1,33 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #pragma once
 /*
  Copyright Zero One Star. All rights reserved.
@@ -28,13 +58,13 @@
 
 
 // 定义获取时的传输模型
-class SystemDetailDTO : public oatpp::DTO
+class SystemDTO : public oatpp::DTO
 {
-    DTO_INIT(SystemDetailDTO, DTO);
+    DTO_INIT(SystemDTO, DTO);
     API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("sys.field.id"));
     API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("sys.field.name"));
     API_DTO_FIELD_DEFAULT(String, info, ZH_WORDS_GETTER("sys.field.info"));
-    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sys.field.data"));
+    API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("sys.field.data"));
 
 };
 
@@ -45,4 +75,3 @@ class SystemDetailDTO : public oatpp::DTO
 #include OATPP_CODEGEN_END(DTO)
 
 #endif // !_SYSTEMDTO_H_
-
