@@ -54,11 +54,13 @@ cus:
  query-all:
   summary: 获取客户列表（条件+分页）
  ImportCusfile: 
-  summary: 批量导入客户
+  summary: 批量导入客户-快乐五香蛋
  DownloadTemFile:
-  summary: 下载导入模板
+  summary: 下载导入模板-快乐五香蛋
+ DownloadFileName:
+  summary: file/客户导入模板.xlsx
  DownloadCusFile:
-  summary: 导出客户
+  summary: 导出客户-快乐五香蛋
  query-one:
   summary: 获取指定客户详情
  add:
@@ -195,7 +197,7 @@ sup:
 
 fund:
  delete:
-  summary: 删除账户
+  summary: 删除账户-快乐五香蛋
 
 
 

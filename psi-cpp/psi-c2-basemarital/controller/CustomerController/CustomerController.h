@@ -68,7 +68,7 @@ public:
 	//  定义下载接口描述,用于下载客户导入文件模板@快乐五香蛋
 	API_DEF_ENDPOINT_INFO(
 		ZH_WORDS_GETTER("cus.DownloadTemFile.summary"), downloadFile, Void, API_TAG,
-		API_DEF_ADD_QUERY_PARAMS(String, "filename", ZH_WORDS_GETTER("cus.DownloadTemFile.summary"),"file/test.xlsx", true);
+		API_DEF_ADD_QUERY_PARAMS(String, "filename", ZH_WORDS_GETTER("cus.DownloadTemFile.summary"), ZH_WORDS_GETTER("cus.DownloadFileName.summary"), true);
 	);
 	//  定义下载接口处理@快乐五香蛋
 	API_HANDLER_ENDPOINT_OPTION(API_M_GET, "/cus/cusManager/DownloadTemFile", downloadFile, QUERY(String, filename), return execDownloadFile(filename););
