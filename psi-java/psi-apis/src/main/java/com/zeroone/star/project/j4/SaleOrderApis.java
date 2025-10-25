@@ -1,9 +1,13 @@
 package com.zeroone.star.project.j4;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderInfoDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -24,6 +28,6 @@ public interface SaleOrderApis {
     /**
      * 获取指定销售订单详情
      */
-    JsonVO<SaleOrderListDTO> saleOrderDetail(String id);
+    JsonVO<List<List<SaleOrderInfoDTO>>>  saleOrderDetail(String customer, LocalDateTime time, String number);
 
 }

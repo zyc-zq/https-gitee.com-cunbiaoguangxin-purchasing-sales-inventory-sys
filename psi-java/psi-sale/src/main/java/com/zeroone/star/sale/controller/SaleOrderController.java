@@ -1,10 +1,12 @@
 package com.zeroone.star.sale.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderInfoDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.j4.SaleOrderApis;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sale.service.SaleOrderInfoService;
 import com.zeroone.star.sale.service.SaleOrderService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -13,6 +15,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -31,6 +35,9 @@ public class SaleOrderController implements SaleOrderApis {
     @Resource
     private SaleOrderService saleOrderService;
 
+    @Resource
+    private SaleOrderInfoService saleOrderInfoService;
+
     /**
      * 获取销售订单列表（条件+分页）
      */
@@ -43,13 +50,17 @@ public class SaleOrderController implements SaleOrderApis {
     }
 
     /**
-     * 获取销售订单详情
+     * 获取指定销售订单详情
      */
-    @GetMapping("/saleOrderDetail")
-    @ApiOperation(value = "获取销售订单详情")
+    @GetMapping("/saleOrderInfo")
+    @ApiOperation(value = "获取指定销售订单详情")
     @Override
-    public JsonVO<SaleOrderListDTO> saleOrderDetail(
-            @ApiParam(value = "销售订单ID") String pid) {
-        return null;
+    public JsonVO<List<List<SaleOrderInfoDTO>>> saleOrderDetail(
+            @ApiParam(value = "客户")String customer,
+            @ApiParam(value = "单据日期")LocalDateTime time,
+            @ApiParam(value = "单据编号")String number) {
+        return saleOrderInfoService.getByQuery(customer, time, number);
     }
+
+
 }
