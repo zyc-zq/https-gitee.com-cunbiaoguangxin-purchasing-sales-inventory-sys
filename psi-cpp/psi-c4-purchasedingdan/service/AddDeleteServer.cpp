@@ -8,7 +8,6 @@
 #include "Macros.h"
 
 std::string AddDeleteServer::saveData(const AddOrderDTO::Wrapper &dto) {
-// AddOrderDTO::Wrapper AddDeleteServer::saveData(const AddOrderDTO::Wrapper &dto) {
     UuidFacade uf;
     auto id = uf.genUuid();
 
