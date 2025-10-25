@@ -43,6 +43,7 @@ public interface PurchaseNoteApis {
 
     /**
      * 导入采购单
+     * @author: 小阳
      * @param excelFile excel文件
      * @return
      */
@@ -50,13 +51,15 @@ public interface PurchaseNoteApis {
 
     /**
      * 导出采购单简易报表
+     * @author: 小阳
      * @param ids 采购单id
      */
-    ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(List<String> ids);
+    ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(@RequestBody List<String> ids);
 
 
     /**
      * 导出采购单详细报表
+     * @author: 小阳
      * @param ids
      * @return
      */
