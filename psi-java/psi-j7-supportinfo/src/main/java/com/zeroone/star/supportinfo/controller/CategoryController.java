@@ -18,7 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * 类名：GoodCateController
+ * 类名：CategoryController
  * 包名：com.zeroone.star
  * 描述：
  * 作者：hh
@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/category")
 @Api(tags="商品类别")
-public class GoodsCateController implements GoodsCateApis {
+public class CategoryController implements GoodsCateApis {
     @Autowired
     CategoryService categoryService;
 
@@ -48,7 +48,7 @@ public class GoodsCateController implements GoodsCateApis {
     }
 
 
-    @PostMapping
+    @PostMapping("/add")
     @ApiOperation("新增商品类别")
     @Override
     public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
@@ -61,7 +61,7 @@ public class GoodsCateController implements GoodsCateApis {
             return JsonVO.fail(addCategoryDTO.toString());
         }
     }
-    @PutMapping
+    @PutMapping("/update")
     @ApiOperation("更新商品类别")
     @Override
     public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO categoryDTO) {
@@ -73,7 +73,7 @@ public class GoodsCateController implements GoodsCateApis {
             return JsonVO.fail(categoryDTO.toString());
         }
     }
-    @DeleteMapping
+    @DeleteMapping("/delete")
     @ApiOperation("删除商品类别")
     @Override
     public JsonVO<String> deleteCategory(@RequestParam("id") String id) {
