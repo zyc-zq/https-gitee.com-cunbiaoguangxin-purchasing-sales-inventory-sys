@@ -8,6 +8,7 @@ import com.zeroone.star.project.dto.j6.basic_information.fund_account.SaveAccoun
 import com.zeroone.star.project.query.j6.basic_information.fund_account.AccountQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
+
 import java.util.List;
 
 /**
@@ -60,4 +61,6 @@ public interface AccountApis {
      * @return
      */
     JsonVO<List<FrameDTO>> getFrames();
+
+
 }

@@ -3,6 +3,9 @@ package com.zeroone.star.project.j6.basic_information.customer_management;
 import com.zeroone.star.project.dto.j6.basic_information.customer_management.CustomerAddDTO;
 import com.zeroone.star.project.dto.j6.basic_information.customer_management.CustomerDTO;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j6.basic_information.customer_management.CustomerVO;
+
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -38,4 +41,5 @@ public interface CustomerAPis {
      * @return 删除结果
      */
     JsonVO<String> deleteCustomer(List<Integer> ids);
+
 }

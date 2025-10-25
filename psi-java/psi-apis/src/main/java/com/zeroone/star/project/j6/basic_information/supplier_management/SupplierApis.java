@@ -6,10 +6,8 @@ import com.zeroone.star.project.dto.j6.basic_information.supplier_management.Sup
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.querySupplierDto;
 import com.zeroone.star.project.query.j6.basic_information.supplier_management.supplierListQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.j6.basic_information.supplier_management.ExportResultVO;
 import com.zeroone.star.project.vo.j6.basic_information.supplier_management.ImportResultVO;
 import org.springframework.web.multipart.MultipartFile;
-
 
 import java.util.List;
 
@@ -50,21 +48,24 @@ public interface SupplierApis {
      */
     JsonVO<String> deleteSupplier(List<Integer> ids);
 
-
     /**
      * 导入供应商数据
-     * @param file 导入的文件（支持Excel等格式）
+     * @param file Excel文件
      * @return 导入结果
      */
-    JsonVO<ImportResultVO> importSuppliers(MultipartFile file);
+    JsonVO<ImportResultVO> importSuppliers(MultipartFile file,String url);
 
     /**
      * 导出供应商数据
-     * @param ids 要导出的供应商ID列表（为空则导出全部）
-     * @param exportFields 导出字段列表（为空则导出所有字段）
-     * @return 导出文件下载信息
+     * @param query 查询条件
+     * @return 导出文件的URL
      */
-    JsonVO<ExportResultVO> exportSuppliers(List<Integer> ids, List<String> exportFields);
+    JsonVO<String> exportSuppliers(supplierListQuery query);
 
+    /**
+     * 下载导入模板
+     * @return 模板文件的URL
+     */
+    JsonVO<String> downloadTemplate();
 
 }
