@@ -89,13 +89,25 @@ class SupplierListPageDTO : public PageDTO< SupplierListDTO::Wrapper>
 
 };
 
-
-
-
 //供应商详情获取
 class SupplierDetailDTO : SupplierAddDTO
 {
 	DTO_INIT(SupplierDetailDTO, SupplierAddDTO);
+};
+
+class SupFileAddDTO : public oatpp::DTO
+{
+	DTO_INIT(SupFileAddDTO, DTO);
+	// 文件名
+	API_DTO_FIELD_DEFAULT(String, filename, ZH_WORDS_GETTER("sup.field.filename"));
+	// 文件类型编码
+	API_DTO_FIELD_REQUIRE(String, fileType, ZH_WORDS_GETTER("sup.field.ft"), true);
+	// 文件存储类型编码
+	API_DTO_FIELD_REQUIRE(String, saveType, ZH_WORDS_GETTER("sup.field.st"), true);
+	// 备注
+	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("sup.field.remark"));
+	//数据
+	API_DTO_FIELD_REQUIRE(oatpp::swagger::Binary, file, ZH_WORDS_GETTER("sup.field.file"), true);
 };
 
 #include OATPP_CODEGEN_END(DTO)

@@ -192,6 +192,15 @@ sup:
   user: 所属用户
   data: 备注信息
   contacts: 联系资料
+  filename: 文件名
+  ft: 文件类型编码
+  st: 文件存储类型编码
+  remark: 备注
+  file: 文件数据
+  path: 文件存储路径
+  status: 数据状态
+  ftn: 文件类型名称
+  stn: 文件存储类型名称
 
 fund:
  delete:
