@@ -80,9 +80,9 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-show-omy")
     @ApiOperation(value = "收款单")
     @Override
-    public JsonVO<ImyOfJson> queryimyCounts() {
+    public JsonVO<ImyOfJson> queryimyCounts(String type) {
         ImyOfJson responseData = new ImyOfJson();
-        responseData.setType("收款单");
+        responseData.setType(type);
         List<ImyCountsDTO> imycounts = iImyService.Imycounts();
         // 响应数据校验
         if (imycounts == null) {
@@ -109,9 +109,9 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-show-Imy")
     @Override
     @ApiOperation(value = "销售退货单")
-    public JsonVO<SreOfJson> querySreCounts(){
+    public JsonVO<SreOfJson> querySreCounts(String type){
         SreOfJson responseData = new SreOfJson();
-        responseData.setType("销售退货单");
+        responseData.setType(type);
         List<SreCountsDTO> srecounts = iSreService.Srecounts();
         // 响应数据校验
         if (srecounts == null) {

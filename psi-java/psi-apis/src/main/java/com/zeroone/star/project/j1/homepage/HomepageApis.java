@@ -41,7 +41,7 @@ public interface HomepageApis {
      * @author MRME39
      * @return 每天收款单金额 的 列表
      */
-    JsonVO<ImyOfJson> queryimyCounts();
+    JsonVO<ImyOfJson> queryimyCounts(String type);
 
     /**
      * 首页-数据概览-销售退货单
@@ -49,7 +49,7 @@ public interface HomepageApis {
      * @author MRME39
      * @return 每天销售退货单 的 列表
      */
-    JsonVO<SreOfJson> querySreCounts();
+    JsonVO<SreOfJson> querySreCounts(String type);
     /*
      * 数据统计
      * @author heavydrink
