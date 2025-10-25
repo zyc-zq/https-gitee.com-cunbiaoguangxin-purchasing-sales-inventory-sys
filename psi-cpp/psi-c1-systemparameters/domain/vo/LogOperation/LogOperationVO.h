@@ -6,7 +6,6 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-
 class LogOperationPageJsonVO : public JsonVO<LogOperationPageDTO::Wrapper>
 {
 	DTO_INIT(LogOperationPageJsonVO, JsonVO<LogOperationPageDTO::Wrapper>);

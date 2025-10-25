@@ -1,4 +1,3 @@
-
 #ifndef _LOGOPERATION_DAO_
 #define _LOGOPERATION_DAO_
 

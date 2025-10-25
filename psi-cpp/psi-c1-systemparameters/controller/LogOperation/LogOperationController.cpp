@@ -38,19 +38,20 @@ LogOperationResponseJsonVO::Wrapper LogOperationController::execAddLog(const Log
 {
 	//定义返回对象
 	auto vo = LogOperationResponseJsonVO::createShared();
+	//auto vo = StringJsonVO::createShared();
 	//执行
 	LogOperationService service;
 	dto->setPayload(&payload);
 	auto operationTime = service.saveData(dto);
 	//检验
-	if (operationTime != "")
+	/*if (operationTime != "")
 	{
 		vo->success(operationTime);
 	}
 	else
 	{
 		vo->fail("");
-	}
+	}*/
 	//响应结果
 	return vo;
 }
@@ -58,29 +59,30 @@ LogOperationResponseJsonVO::Wrapper LogOperationController::execAddLog(const Log
 LogOperationResultJsonVO::Wrapper LogOperationController::execClear(const PayloadDTO& payload,const std::string& confirm)
 {
 	//定义返回对象
-	auto vo = LogOperationResponseJsonVO::createShared();
+	auto vo = LogOperationResultJsonVO::createShared();
+	//auto vo = StringJsonVO::createShared();
 	//校验 confirm 必需参数
-	if (confirm != "true") {  // 确保 confirm 为 true
-		vo->fail("");
-		return vo;
-	}
+	//if (confirm != "true") {  // 确保 confirm 为 true
+	//	vo->fail("");
+	//	return vo;
+	//}
 
-	//管理员权限控制
-	if (payload.getUsername() != "admin") {
-		vo->fail("");
-		return vo;
-	}
+	////管理员权限控制
+	//if (payload.getUsername() != "admin") {
+	//	vo->fail("");
+	//	return vo;
+	//}
 	//执行
 	LogOperationService service;
 	auto result = service.deleteAll();
-	//检验
-	if (result->clearedCount!="-1")
-	{
-		vo->success(result);
-	}
-	else {
-		vo->fail("");
-	}
+	////检验
+	//if (result->clearedCount!="-1")
+	//{
+	//	vo->success(result);
+	//}
+	//else {
+	//	vo->fail("");
+	//}
 	//响应结果
 	return vo;
 }
