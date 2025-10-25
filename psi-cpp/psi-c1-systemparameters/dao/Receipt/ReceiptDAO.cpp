@@ -2,7 +2,7 @@
 #include "ReceiptMapper.h"
 
 //查询总记录数
-uint64_t ReceiptDAO::count(const ReceiptQuery::Wrapper &query)
+int ReceiptDAO::count(const ReceiptQuery::Wrapper &query)
 {
 	//创建sql参数（用于参数查询，防止sql注入）
 	SqlParams params;
@@ -15,7 +15,8 @@ uint64_t ReceiptDAO::count(const ReceiptQuery::Wrapper &query)
 	sql += queryConditionBuilder(query, params);
 
 	//执行sql语句
-	auto result = sqlSession->executeQueryOne<int>(sql, params);
+	CountMapper mapper;
+	auto result = sqlSession->executeQueryOne<int>(sql,mapper,params);// 问题在这
 	if (result)
 	{
 		return result;

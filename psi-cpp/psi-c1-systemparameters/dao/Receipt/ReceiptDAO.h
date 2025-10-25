@@ -11,7 +11,7 @@ class ReceiptDAO : public BaseDAO
 {
 public:
 	//查询总记录数√
-	uint64_t count(const ReceiptQuery::Wrapper &query);
+	int count(const ReceiptQuery::Wrapper &query);
 
 	//分页查询√
 	std::list<numberDO> selectWithPage(const ReceiptQuery::Wrapper& query);
