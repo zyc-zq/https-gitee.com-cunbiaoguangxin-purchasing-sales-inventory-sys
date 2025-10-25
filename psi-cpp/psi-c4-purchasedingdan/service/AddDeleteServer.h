@@ -11,22 +11,7 @@ public:
 	std::string saveData(const AddOrderDTO::Wrapper& dto);
 	// AddOrderDTO::Wrapper saveData(const AddOrderDTO::Wrapper& dto);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool deleteData(const oatpp::List<oatpp::String> &ids);
 
 };
 

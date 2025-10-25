@@ -37,3 +37,17 @@ std::string AddDeleteServer::saveData(const AddOrderDTO::Wrapper &dto) {
     }
     return "";
 }
+
+bool deleteData(const oatpp::List<oatpp::String> &ids) {
+    list<string> Ids;
+    for (auto id : *ids.get()) {
+        Ids.push_back(id);
+    }
+
+    AddDeleteDAO adao;
+    int rows = adao.deleteByIds<PurchaseDingDanDO>(Ids);
+    if (rows == ids->size()) {
+        return true;
+    }
+    return false;
+}
