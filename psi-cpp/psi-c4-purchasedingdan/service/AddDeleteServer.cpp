@@ -9,31 +9,31 @@
 
 std::string AddDeleteServer::saveData(const AddOrderDTO::Wrapper &dto) {
 // AddOrderDTO::Wrapper AddDeleteServer::saveData(const AddOrderDTO::Wrapper &dto) {
-    // UuidFacade uf;
-    // auto id = uf.genUuid();
-    //
-    // PurchaseDingDanDO pdo;
-    // pdo.setId(id);
+    UuidFacade uf;
+    auto id = uf.genUuid();
 
-    // ZO_STAR_DOMAIN_DTO_TO_DO(pdo, dto,
-    //     Id, id,
-    //     Supplier, supplier,
-    //     Time, time,
-    //     Number, number,
-    //     Total, total,
-    //     Actual, actual,
-    //     People, people,
-    //     Arrival, arrival,
-    //     Logistics, logistics,
-    //     File, file,
-    //     Data, data,
-    //     Examine, examine,
-    //     State, state,
-    //     User, user);
-    //
-    // AddDeleteDAO adao;
-    // if (adao.insert(pdo)) {
-    //     return id;
-    // }
+    PurchaseDingDanDO pdo;
+    pdo.setId(id);
+
+    ZO_STAR_DOMAIN_DTO_TO_DO(pdo, dto,
+        Id, id,
+        Supplier, supplier,
+        Time, time,
+        Number, number,
+        Total, total,
+        Actual, actual,
+        People, people,
+        Arrival, arrival,
+        Logistics, logistics,
+        File, file,
+        Data, data,
+        Examine, examine,
+        State, state,
+        User, user);
+
+    AddDeleteDAO adao;
+    if (adao.insert(pdo)) {
+        return id;
+    }
     return "";
 }
