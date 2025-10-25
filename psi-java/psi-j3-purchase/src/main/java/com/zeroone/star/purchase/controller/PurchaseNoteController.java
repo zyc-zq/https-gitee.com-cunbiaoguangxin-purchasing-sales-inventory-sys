@@ -18,6 +18,7 @@ import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
 
 
+import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -81,10 +82,10 @@ public class PurchaseNoteController implements PurchaseNoteApis {
      * 修改采购单
      * @return 采购单表
      */
-    @PostMapping("revise")
+    @PostMapping("/revise")
     @ApiOperation(value = "修改采购单")
     @Override
-    public JsonVO<RevisePurchaseDTO> revisePurchase(@RequestBody RevisePurchaseDTO revisePurchaseDTO) {
+    public JsonVO<RevisePurchaseDTO> revisePurchase(@Valid @RequestBody RevisePurchaseDTO revisePurchaseDTO) {
         return null;
     }
 
@@ -115,7 +116,7 @@ public class PurchaseNoteController implements PurchaseNoteApis {
      * 核对反核对（可以批量）
      * @return 核销详情
      */
-    @PutMapping("verification")
+    @PutMapping("/verification")
     @ApiOperation(value = "核对/反核对(支持批量)")
     @Override
     public JsonVO<WriteOffDetailDTO> verification(@RequestBody List<String> ids) {
@@ -126,7 +127,7 @@ public class PurchaseNoteController implements PurchaseNoteApis {
      * 审核反审核（可以批量）
      * @return 审核详情
      */
-    @PutMapping("audit")
+    @PutMapping("/audit")
     @ApiOperation(value = "审核/反审核(支持批量)")
     @Override
     public JsonVO<WriteOffDetailDTO> audit(@RequestBody List<String> ids) {
