@@ -303,24 +303,26 @@
 
 /* 搜索区域样式 */
 .searchFrom .el-form-item {
-  margin: 2px;
+  margin: 2px !important;
 }
 /* 限制搜索区域组件宽度 */
-.searchFrom .el-input,
-.searchFrom .el-input__inner {
-  width: 200px;
+.searchFrom .el-input {
+  width: 200px !important;
+}
+.searchFrom .el-input__wrapper {
+  padding: 0 15px !important;
 }
 .searchFrom .searchBtn {
-  float: right;
+  float: right !important;
 }
 @media screen and (max-width: 992px) {
   .searchPopover {
-    width: 205px !important;
+    width: 229px !important; /* 增加了左右padding的长度 */
   }
 }
 @media screen and (min-width: 992px) {
   .searchPopover {
-    width: 410px !important;
+    width: 434px !important; /* 增加了左右padding的长度 */
   }
 }
 

@@ -146,14 +146,11 @@ const tablePageData = ref<PageDTO<MenuItem>>({
 
 // 表格列配置
 const tableColumns = ref<MyTableColumn[]>([
-  { prop: 'name', label: '菜单名称', width: '220px', align: 'left' },
-  { prop: 'key', label: '菜单标识', width: '120px', align: 'center' },
-  { prop: 'extension.model', label: '菜单模式', width: '120px', align: 'center' },
-  { prop: 'extension.type', label: '菜单类型', width: '120px', align: 'center' },
-  { prop: 'resource', label: '菜单地址', width: '160px', align: 'center' },
-  { prop: 'sort', label: '菜单排序', width: '90px', align: 'center' },
-  { prop: 'data', label: '备注信息', width: '160px', align: 'center' },
-  { prop: 'operate', label: '相关操作', width: '160px', align: 'center' }
+  { prop: 'name', label: '字典名称', 'min-width': '220px', align: 'left' },
+  { prop: 'type_name', label: '字典类型名称', 'min-width': '120px', align: 'center' },
+  { prop: 'value', label: '字典值', 'min-width': '160px', align: 'center' },
+  { prop: 'remark', label: '描述', 'min-width': '220px', align: 'center' },
+  { prop: 'operate', label: '相关操作', 'min-width': '160px', align: 'center' }
 ])
 
 // 表格操作按钮配置

@@ -1,3 +1,11 @@
+<!--
+ * @Author: f1-duanhong 1271736670@qq.com
+ * @Date: 2025-10-24 13:30:12
+ * @LastEditors: f1-duanhong 1271736670@qq.com
+ * @LastEditTime: 2025-10-24 17:25:19
+ * @FilePath: \psi-frontend\src\views\sysmanage\dictionary\SearchPopover.vue
+ * @Description: 系统配置-字典管理-搜索弹出框组件
+-->
 <template>
   <el-popover
     ref="searchPopover"
@@ -12,33 +20,25 @@
     </template>
     <el-form class="searchFrom" ref="searchFrom" inline>
       <el-form-item>
-        <el-input placeholder="请输入菜单名称" v-model="searchForm.name" clearable></el-input>
+        <el-input
+          placeholder="请输入字典名称"
+          v-model="searchForm.name"
+          clearable
+        />
       </el-form-item>
       <el-form-item>
-        <el-input placeholder="请输入菜单标识" v-model="searchForm.key" clearable></el-input>
+        <el-input
+          placeholder="请输入字典类型名称"
+          v-model="searchForm.type_name"
+          clearable
+        />
       </el-form-item>
       <el-form-item>
-        <el-input placeholder="请输入菜单地址" v-model="searchForm.resource" clearable></el-input>
-      </el-form-item>
-      <el-form-item>
-        <el-select v-model="searchForm.model" placeholder="请选择菜单模式" clearable>
-          <el-option label="目录" :value="0"></el-option>
-          <el-option label="菜单" :value="1"></el-option>
-          <el-option label="按钮" :value="2"></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-select v-model="searchForm.type" placeholder="请选择菜单类型" clearable>
-          <el-option label="系统菜单" :value="0"></el-option>
-          <el-option label="业务菜单" :value="1"></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-select v-model="searchForm.state" placeholder="查询类型">
-          <el-option label="常规库存" :value="0"></el-option>
-          <el-option label="非零库存" :value="1"></el-option>
-          <el-option label="预警库存" :value="2"></el-option>
-        </el-select>
+        <el-input
+          placeholder="请输入字典值"
+          v-model="searchForm.value"
+          clearable
+        />
       </el-form-item>
       <el-divider></el-divider>
       <el-button class="searchBtn" @click="handleSearch">
@@ -54,11 +54,8 @@ import { ref, watch } from 'vue'
 // 定义接口
 export interface SearchForm {
   name: string
-  key: string
-  resource: string
-  model: number | null
-  type: number | null
-  state: number
+  type_name: string
+  value: string
 }
 
 // 定义组件属性
@@ -80,18 +77,15 @@ const emit = defineEmits<Emits>()
 // 本地搜索表单数据
 const searchForm = ref<SearchForm>({ ...props.modelValue })
 
-// 监听父组件传递的值变化
+// 只监听父组件到子组件的单向数据流
 watch(() => props.modelValue, (newValue) => {
   searchForm.value = { ...newValue }
 }, { deep: true })
 
-// 监听本地表单变化，同步到父组件
-watch(searchForm, (newValue) => {
-  emit('update:modelValue', { ...newValue })
-}, { deep: true })
-
 // 搜索方法
 const handleSearch = (): void => {
+  // 搜索时一次性提交数据
+  emit('update:modelValue', { ...searchForm.value })
   emit('search')
 }
 

@@ -89,7 +89,7 @@
         class="tablePagination"
         size="small"
         layout="prev, pager, next, jumper, sizes, total"
-        :page-sizes="[10, 20, 50, 100]"
+        :page-sizes="[20, 30, 60, 90, 150, 300]"
         :total="tabdata.total"
         :current-page="tabdata.pageIndex"
         :page-size="tabdata.pageSize"
