@@ -20,7 +20,7 @@ public class FundReceiptListDTO {
     private String frame;
     @ApiModelProperty(value = "客户名称", example = "阿伟")
     private String customer;
-    @ApiModelProperty(value = "单据时间",example = "2020-01-01")
+    @ApiModelProperty(value = "单据时间",example = "2020-01-01 22:00:00")
     private LocalDateTime time;
     @ApiModelProperty(value = "单据编号", example = "001")
     private String number;
@@ -35,7 +35,7 @@ public class FundReceiptListDTO {
     @ApiModelProperty(value = "核销状态", example = "0")
     private Integer nucleus;
     @ApiModelProperty(value = "制单人名称", example = "阿伟")
-    private Integer user;
+    private String user;
     @ApiModelProperty(value = "备注信息", example = "无")
     private String data;
 }

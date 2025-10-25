@@ -41,7 +41,7 @@
             <if test="query.nucleus != null">
                 and i.nucleus = #{query.nucleus}
             </if>
-            <if test="query.account != null">
+            <if test="query.account != null &amp;&amp; query.account != '' ">
                 and ii.account = #{query.data}
             </if>
             <if test="query.data != null &amp;&amp; query.data != '' ">
