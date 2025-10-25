@@ -2,9 +2,9 @@
 #ifndef _ADDDELETEDAO_H_
 #define _ADDDELETEDAO_H_
 
+#include "BaseDAO.h"
 
-
-class AddDeleteDAO {
+class AddDeleteDAO :public BaseDAO{
 
 };
 
