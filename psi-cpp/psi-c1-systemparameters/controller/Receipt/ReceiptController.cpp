@@ -18,3 +18,18 @@
 */
 #include "stdafx.h"
 #include "ReceiptController.h"
+
+ReceiptPageJsonVO::Wrapper ReceiptController::executeQueryAll(const ReceiptQuery::Wrapper& ReceiptgetDTO)
+{
+	return {};
+}
+
+StringJsonVO::Wrapper ReceiptController::executeAddNumber(const ReceiptAddNumberDTO::Wrapper& dto)
+{
+	return {};
+}
+
+ListJsonVO<String>::Wrapper ReceiptController::execRemove(const List<String>& number)
+{
+	return {};
+}

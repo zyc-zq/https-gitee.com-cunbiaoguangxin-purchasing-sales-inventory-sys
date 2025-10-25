@@ -18,3 +18,46 @@
 */
 #include "stdafx.h"
 #include "PersonnelController.h"
+
+
+
+PersonnelListPageJsonVO::Wrapper PersonnelController::executeQueryAll(const PersonnelQuery::Wrapper& query)
+{
+	return{};
+}
+
+PersonnelDetailJsonVO::Wrapper PersonnelController::executeQueryOne(const String& id)
+{
+	return {};
+}
+
+
+
+// 定义并空实现
+PersonnelJsonVO::Wrapper PersonnelController::executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto)
+{
+	return {};
+}
+
+
+PersonnelJsonVO::Wrapper PersonnelController::executeModPersonnel(const PersonnelEditDTO::Wrapper& dto)
+{
+	return {};
+}
+
+
+ListJsonVO<String>::Wrapper PersonnelController::execRemovePeople(const List<String>& ids)
+{
+	return {};
+}
+
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> PersonnelController::execExportPeople(const List<String>& ids)
+{
+	auto response = createResponse(Status::CODE_200, "hello");
+	return response;
+}
+
+StringJsonVO::Wrapper PersonnelController::execImportPeople(std::shared_ptr<IncomingRequest> request)
+{
+	return {};
+}

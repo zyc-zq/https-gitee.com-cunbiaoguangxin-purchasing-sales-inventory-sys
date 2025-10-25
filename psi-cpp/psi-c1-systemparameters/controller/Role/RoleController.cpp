@@ -18,3 +18,59 @@
 */
 #include "stdafx.h"
 #include "RoleController.h"
+
+
+
+
+// 查询所有角色
+RoleListPageJsonVO::Wrapper RoleController::executeQueryRole(const RoleQuery::Wrapper& query)
+{
+	return {};
+}
+
+// 获取角色功能权限数据
+RoleFunctionPermissionsJsonVO::Wrapper RoleController::executeQueryRoleFunctionPermissions(const String& id)
+{
+	return {};
+}
+
+//RoleListPageJsonVO::Wrapper RoleController::executeQueryALL(const RoleQuery::Wrapper& query)
+//{
+	//return {};
+//}
+// 新增角色实现
+RoleListPageJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload)
+{
+
+	return{};
+}
+// 删除角色
+ListJsonVO<String>::Wrapper RoleController::execRemoveRole(const List<String>& ids) {
+
+	return {};
+
+}
+
+// 修改角色
+StringJsonVO::Wrapper RoleController::execModifyRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload)
+{
+	return {};
+}
+
+
+RoleListPageJsonVO::Wrapper RoleController::executeQueryALL(const RoleQuery::Wrapper& query)
+{
+	return {};
+}
+RoleDetailJsonVO::Wrapper RoleController::executeQueryDetail(const String& id)
+{
+	return {};
+}
+
+
+
+
+
+
+
+
