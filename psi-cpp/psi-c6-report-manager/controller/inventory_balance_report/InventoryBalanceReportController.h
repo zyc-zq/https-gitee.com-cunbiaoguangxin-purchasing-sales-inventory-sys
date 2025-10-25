@@ -11,7 +11,7 @@
 #define API_TAG2 ZH_WORDS_GETTER("inventory_balance_report.tags.t1")
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
-
+//商品库存余额报表
 class InventoryBalanceReportController : public oatpp::web::server::api::ApiController
 {
     // 定义控制器访问入口
