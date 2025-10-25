@@ -41,6 +41,6 @@ public class OmyWithInfoAddDTO {
     private String data;
 
     @ApiModelProperty(value = "付款单明细信息")
-    private List<OmyInfoAddDTO> infos;
+    private OmyInfoAddDTO info;
 
 }
