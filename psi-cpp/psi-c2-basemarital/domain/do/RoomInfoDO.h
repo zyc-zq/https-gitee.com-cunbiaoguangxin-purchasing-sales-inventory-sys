@@ -4,7 +4,7 @@
 
 class RoomInfoDO :public BaseDO
 {
-	//id
+	//room_info_id
 	MYSQL_SYNTHESIZE(int, id, RoomInfoId);
 	//À˘ Ù≤÷¥¢
 	MYSQL_SYNTHESIZE(int, pid, RoomInfoPid);
