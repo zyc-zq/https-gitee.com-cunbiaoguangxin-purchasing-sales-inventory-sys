@@ -8,20 +8,25 @@ summary:
   addPO_by_sale: 获取生成采购订单数据
   delsaleorder: 删除销售订单（支持批量）
   modifysaleorder: 修改销售订单
-  reviewandcounter: 审核/反审核（支持批量）
+  review: 审核（支持批量）
   import: 导入数据
   exportsimple: 导出简单报表
   exportdetail: 导出详细报表
+  counterreview: 反审核（支持批量）
+
  saleReturnOrder:
   queryall: 获取销售退货单列表（条件+分页）
   querydetail: 获取指定销售退货单详情
   addsalereturnorder: 新增销售退货单
   delsalereturnorder: 删除销售退货单（支持批量）
   modifysalereturnorder: 修改销售退货单
-  reviewandcounter: 审核/反审核（支持批量）
+  review: 审核（支持批量）
   import: 导入数据
   exportsimple: 导出简单报表
   exportdetail: 导出详细报表
+  counterreview: 反审核（支持批量）
+
+
 
  sell:
   queryall: 获取销售单列表
@@ -30,10 +35,13 @@ summary:
   addsell: 新增销售单
   delsell: 删除销售单（支持批量）
   modify: 修改销售单
-  reviewandcounter: 审核/反审核（支持批量）
+  review: 审核（支持批量）
   import: 导入数据
   exportsimple: 导出简单报表
   exportdetail: 导出详细报表
+  counterreview: 反审核（支持批量）
+
+
 
 # 销售订单部分
 saleOrder:

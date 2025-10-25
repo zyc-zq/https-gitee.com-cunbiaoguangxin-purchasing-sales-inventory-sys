@@ -97,7 +97,7 @@ public:
 	// 批量删除销售订单 - 描述
 	ENDPOINT_INFO(batchDelete) {
 		API_DEF_ADD_AUTH();
-		info->summary = "Batch Delete Sales Orders";
+		info->summary = ZH_WORDS_GETTER("summary.saleOrder.delsaleorder");
 		info->addTag(API_TAG_SALE_ORDER);
 		info->addResponse<Object<SorDeleteResultVO>>(Status::CODE_200, "application/json");
 	}
@@ -111,7 +111,7 @@ public:
 	// 批量审核销售订单
 	ENDPOINT_INFO(batchApprove) {
 		API_DEF_ADD_AUTH();
-		//info->summary = "批量审核销售订单";
+		info->summary = ZH_WORDS_GETTER("summary.saleOrder.review");
 		info->addTag(API_TAG_SALE_ORDER);
 		info->addResponse<Object<SorAuditResultVO>>(Status::CODE_200, "application/json");
 	}
@@ -123,7 +123,7 @@ public:
 	// 批量反审核销售订单
 	ENDPOINT_INFO(batchUnapprove) {
 		API_DEF_ADD_AUTH();
-		//info->summary = "批量反审核销售订单";
+		info->summary = ZH_WORDS_GETTER("summary.saleOrder.counterreview");
 		info->addTag(API_TAG_SALE_ORDER);
 		info->addResponse<Object<SorAuditResultVO>>(Status::CODE_200, "application/json");
 	}
