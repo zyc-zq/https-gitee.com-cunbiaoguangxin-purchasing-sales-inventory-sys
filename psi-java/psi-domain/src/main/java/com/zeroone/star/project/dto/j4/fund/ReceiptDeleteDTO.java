@@ -11,5 +11,5 @@ import java.util.List;
 @Data
 public class ReceiptDeleteDTO {
     @ApiModelProperty(value = "收款单id列表",example = "1")
-    private List<Integer> receiptIds;
+    private List<String> receiptIds;
 }
