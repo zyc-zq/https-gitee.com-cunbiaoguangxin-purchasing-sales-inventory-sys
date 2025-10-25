@@ -36,7 +36,7 @@ class OrganizationDO :public BaseDO
 	// 组织排序
 	MYSQL_SYNTHESIZE(int, sort, Sort);
 	// 备注信息
-	MYSQL_SYNTHESIZE(string, data, Data);
+	MYSQL_SYNTHESIZE(string, deata, Data);
 public:
 	OrganizationDO() : BaseDO("organizaion")
 	{
@@ -44,7 +44,7 @@ public:
 		MYSQL_ADD_FIELD("pid", "s", pid);
 		MYSQL_ADD_FIELD_NULLABLE("name", "s", name, false);
 		MYSQL_ADD_FIELD("sort", "i", sort);
-		MYSQL_ADD_FIELD("data", "s", data);
+		MYSQL_ADD_FIELD("data", "s", deata);
 	}
 };
 

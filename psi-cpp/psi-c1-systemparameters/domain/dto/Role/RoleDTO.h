@@ -29,7 +29,6 @@ class RoleAddDTO : public  oatpp::DTO
 
 };
 
-
 // 角色数据传输对象
 class RoleListDTO : public RoleAddDTO {
     DTO_INIT(RoleListDTO, RoleAddDTO)
@@ -48,10 +47,8 @@ class RoleListPageDTO :public PageDTO<RoleListDTO::Wrapper>
 class RoleDetailDTO : public RoleAddDTO {
     DTO_INIT(RoleDetailDTO, RoleAddDTO)
         // 角色ID
-    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("common.field.id"));
+        API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("common.field.id"));
 };
-
-
 
 /**
  * 获取角色功能权限数据传输模型
