@@ -17,9 +17,9 @@ import javax.validation.constraints.NotBlank;
 @Data
 @ApiModel("字典增加数据对象")
 public class DictAddDTO {
-    @ApiModelProperty(value = "字典类型名称", example = "文件存储方式", required = true)
-    @NotBlank(message = "字典类型名称不能为空")
-    String type_name;
+    @ApiModelProperty(value = "所属字典类型", example = "f42afd7d846248528fe72d62c01e9d1e", required = true)
+    @NotBlank(message = "所属字典类型不能为空")
+    String tid;
 
     @ApiModelProperty(value = "字典名称", example = "fastdfs", required = true)
     @NotBlank(message = "字典名称不能为空")
