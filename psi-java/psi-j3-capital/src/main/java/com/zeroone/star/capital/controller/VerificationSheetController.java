@@ -10,6 +10,7 @@ import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
 import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
 
+import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
@@ -70,7 +72,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/get")
     @ApiOperation(value = "获取核销单详情")
     @Override
-    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(String id) {
+    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(@NotEmpty(message = "核销单id不能为空") String id) {
         return null;
     }
 
@@ -82,7 +84,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/save")
     @ApiOperation(value = "新增核销单")
     @Override
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@RequestBody VerificationSheetAddDTO verificationSheetAddDTO) {
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@Validated @RequestBody VerificationSheetAddDTO verificationSheetAddDTO) {
         return null;
     }
     /**
@@ -93,7 +95,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/update")
     @ApiOperation(value = "修改核销单")
     @Override
-    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@Validated @RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
         return null;}
     /**
      * 获取待核销单列表
