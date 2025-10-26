@@ -7,6 +7,7 @@ import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import com.zeroone.star.project.dto.PageDTO;
@@ -115,9 +116,9 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      */
     @PostMapping("/approve")
     @ApiOperation(value = "批量审核/反审核")
-    @ApiImplicitParam(name = "id", value = "待审核采购退货单id", required = true)
+    @ApiImplicitParam(name = "ids", value = "待审核采购退货单id", required = true)
     @Override
-    public JsonVO<String> approve(List<Long> ids) {
+    public JsonVO<String> approve(@Validated List<Long> ids) {
         return null;
     }
 
