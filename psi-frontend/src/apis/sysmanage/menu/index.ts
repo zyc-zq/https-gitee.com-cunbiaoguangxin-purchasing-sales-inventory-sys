@@ -8,6 +8,8 @@
  * @Description: 系统配置-菜单管理相关接口
  */
 
+import { useHttp } from '@/plugins/http'
+
 /**
  * 菜单新增数据对象
  */
@@ -314,13 +316,14 @@ const mockMenuDetail = {
  */
 export function getMenuList() {
   // 开发环境使用模拟数据，生产环境使用真实接口
-  if (process.env.NODE_ENV === 'development') {
+  if (import.meta.env.DEV) {
     return Promise.resolve({
       code: 200,
       message: 'success',
       data: mockMenuList
     });
   }
+  const http = useHttp();
   return http.get('/menu-manager/query-menuList');
 }
 
@@ -329,13 +332,14 @@ export function getMenuList() {
  */
 export function getMenuTree() {
   // 开发环境使用模拟数据，生产环境使用真实接口
-  if (process.env.NODE_ENV === 'development') {
+  if (import.meta.env.DEV) {
     return Promise.resolve({
       code: 200,
       message: 'success',
       data: mockMenuTree
     });
   }
+  const http = useHttp();
   return http.get('/menu-manager/query-menuTree');
 }
 
@@ -345,7 +349,7 @@ export function getMenuTree() {
  */
 export function addMenu(params: Request) {
   // 开发环境使用模拟数据，生产环境使用真实接口
-  if (process.env.NODE_ENV === 'development') {
+  if (import.meta.env.DEV) {
     console.log('新增菜单参数:', params);
     return Promise.resolve({
       code: 200,
@@ -353,6 +357,7 @@ export function addMenu(params: Request) {
       data: null
     });
   }
+  const http = useHttp();
   return http.post('/menu-manager/add-menu', params);
 }
 
@@ -362,7 +367,7 @@ export function addMenu(params: Request) {
  */
 export function getMenuDetail(id: number) {
   // 开发环境使用模拟数据，生产环境使用真实接口
-  if (process.env.NODE_ENV === 'development') {
+  if (import.meta.env.DEV) {
     const menu = mockMenuList.find(item => item.id === id) || mockMenuDetail;
     return Promise.resolve({
       code: 200,
@@ -370,6 +375,7 @@ export function getMenuDetail(id: number) {
       data: menu
     });
   }
+  const http = useHttp();
   return http.get(`/menu-manager/get-by-id/${id}`);
 }
 
@@ -380,7 +386,7 @@ export function getMenuDetail(id: number) {
  */
 export function updateMenu(id: number, params: Request) {
   // 开发环境使用模拟数据，生产环境使用真实接口
-  if (process.env.NODE_ENV === 'development') {
+  if (import.meta.env.DEV) {
     console.log(`修改菜单 ${id} 参数:`, params);
     return Promise.resolve({
       code: 200,
@@ -388,6 +394,7 @@ export function updateMenu(id: number, params: Request) {
       data: null
     });
   }
+  const http = useHttp();
   return http.put(`/menu-manager/modify-menu/${id}`, params);
 }
 
@@ -397,7 +404,7 @@ export function updateMenu(id: number, params: Request) {
  */
 export function deleteMenu(id: number) {
   // 开发环境使用模拟数据，生产环境使用真实接口
-  if (process.env.NODE_ENV === 'development') {
+  if (import.meta.env.DEV) {
     console.log(`删除菜单: ${id}`);
     return Promise.resolve({
       code: 200,
@@ -405,5 +412,6 @@ export function deleteMenu(id: number) {
       data: null
     });
   }
+  const http = useHttp();
   return http.delete(`/menu-manager/delete-menu/${id}`);
 }

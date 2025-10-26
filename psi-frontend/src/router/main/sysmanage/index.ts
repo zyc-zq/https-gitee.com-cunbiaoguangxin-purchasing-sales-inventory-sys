@@ -163,24 +163,6 @@ const routes = [
   },
   // 其他
   {
-    path: '/dict-manage',
-    name: 'DictManage',
-    meta: {
-      label: '字典管理'
-    },
-    component: () => import('@/views/status/404.vue')
-  },
-  {
-    path: '/import-template',
-    name: 'ImportTemplate',
-    meta: {
-      label: '导入模板'
-    },
-    component: () => import('@/views/status/404.vue')
-  },
-  {
-    path: '/menu-manage',
-    name: 'MenuManage',
     path: '/sysmanage/dictionary',
     name: 'DICTIONARY',
     meta: {
@@ -198,11 +180,11 @@ const routes = [
   },
   {
     path: '/sysmanage/menu',
-    name: 'menu',
+    name: 'MenuManage',
     meta: {
       label: '菜单管理'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/sysmanage/menu/Menu.vue')
   },
   {
     path: '/advanced-settings',

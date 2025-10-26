@@ -23,19 +23,19 @@ export const useUserStore = defineStore('user', {
             id: 'sysmanage-1',
             text: '字典管理',
             icon: 'IconBook',
-            href: '/dict-manage'
+            href: '/sysmanage/dictionary'
           },
           {
             id: 'sysmanage-2',
             text: '导入模板',
             icon: 'IconUpload',
-            href: '/import-template'
+            href: '/sysmanage/import'
           },
           {
             id: 'sysmanage-3',
             text: '菜单管理',
             icon: 'IconMenu',
-            href: '/menu-manage'
+            href: '/sysmanage/menu'
           }
         ]
       },
