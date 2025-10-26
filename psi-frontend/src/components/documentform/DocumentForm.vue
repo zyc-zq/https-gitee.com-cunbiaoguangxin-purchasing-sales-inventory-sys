@@ -339,17 +339,18 @@ const supplierMore = computed(() => {
 .root-container {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 20px;
-  background-color: #f5f7fa;
-  min-height: 100vh;
+  gap: 0; /* 去掉内部间隔 */
+  padding: 0;
+  background-color: transparent;
 }
 
 .form-section {
   background-color: white;
-  border-radius: 8px;
+  border-radius: 0 0 8px 8px; /* 只保留底部圆角，与上面的表格形成一体 */
   padding: 20px;
+  padding-top: 10px; /* 减少顶部内边距 */
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-top: 1px solid #e4e7ed; /* 添加顶部分隔线 */
 }
 
 /* 顶部标题与按钮已移除 */

@@ -8,7 +8,7 @@ const routes = [
     meta: {
       label: '采购订单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/purchase/booking/PurchaseBook.vue')
   },
   {
     path: '/purchase-booking-report',

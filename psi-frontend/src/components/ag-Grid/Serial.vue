@@ -14,7 +14,7 @@
 	 */
 	import { ref, computed, onMounted, nextTick } from 'vue'
 	import { ElMessage } from 'element-plus'
-	import Snu from "@/components/dialog/Snu"
+	import Snu from "@/components/dialog/Snu.vue"
 
 	// ag-Grid 传入的参数对象
 	const props = defineProps({ params: { type: Object, required: true } })
