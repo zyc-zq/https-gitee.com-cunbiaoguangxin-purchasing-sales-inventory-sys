@@ -92,7 +92,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     @GetMapping("/detail")
     @ApiOperation(value = "获取采购退货单详情")
     @ApiImplicitParam(name= "id",value = "采购退货单id",required = true,example = "1111212121212")
-    public JsonVO<List<PurchaseReturnDetailDTO>> getPurchaseReturnDetail(String id) {
+    public JsonVO<List<PurchaseReturnDetailDTO>> getPurchaseReturnDetail(@NotEmpty(message = "采购退货单id不能为空") String id) {
         return null;
     }
 
@@ -106,7 +106,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     @Override
     @PostMapping("/add")
     @ApiOperation(value = "新增采购退货单")
-    public JsonVO<Long> savePurchaseReturn(@RequestBody PurchaseReturnAddDTO purchaseReturnAddDTO) {
+    public JsonVO<Long> savePurchaseReturn(@Validated @RequestBody PurchaseReturnAddDTO purchaseReturnAddDTO) {
         return null;
     }
 
