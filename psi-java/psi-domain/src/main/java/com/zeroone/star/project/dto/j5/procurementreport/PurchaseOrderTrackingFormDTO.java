@@ -52,7 +52,7 @@ public class PurchaseOrderTrackingFormDTO {
     private LocalDate arrival;
 
     @ApiModelProperty(value = "备注信息")
-    private String itemRemark; // 确保有这个
+    private String itemRemark;
     @ApiModelProperty(value = "供应商名称")
     private String supplierName;
     @ApiModelProperty(value = "商品名称")
