@@ -1,6 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.sale.mapper.SaleOrderMapper">
+    <!-- 结果映射：数据库字段 → DTO 字段 -->
+    <resultMap id="saleResultMap" type="com.zeroone.star.project.dto.j4.sale.SaleOrderGenerateDTO"> <!-- 替换为 SellDTO 实际包路径 -->
+        <id column="id" property="id"/>
+        <result column="source" property="source"/>
+        <result column="frame" property="frame"/>
+        <result column="customer" property="customer"/>
+        <result column="time" property="time"/>
+        <result column="number" property="number"/>
+        <result column="total" property="total"/>
+        <result column="actual" property="actual"/>
+        <result column="money" property="money"/>
+        <result column="cost" property="cost"/>
+        <result column="account" property="account"/>
+        <result column="people" property="people"/>
+        <result column="logistics" property="logistics"/>
+        <result column="file" property="file"/>
+        <result column="data" property="data"/>
+        <result column="more" property="more"/>
+        <result column="examine" property="examine"/>
+        <result column="nucleus" property="nucleus"/>
+        <result column="cse" property="cse"/>
+        <result column="invoice" property="invoice"/>
+        <result column="check" property="check"/>
+        <result column="user" property="user"/>
+    </resultMap>
+
+    <!-- 结果映射：数据库表 buy 字段 → PurchaseOrderGenerateDTO 属性 -->
+    <resultMap id="PurchaseResultMap" type="com.zeroone.star.project.dto.j4.purchase.PurchaseOrderGenerateDTO">
+        <!-- 主键映射 -->
+        <id column="id" property="id"/>
+        <!-- 普通字段映射（严格对应数据库表 buy 的字段） -->
+        <result column="source" property="source"/>
+        <result column="frame" property="frame"/>
+        <result column="supplier" property="supplier"/>
+        <result column="time" property="time"/>
+        <result column="number" property="number"/>
+        <result column="total" property="total"/>
+        <result column="actual" property="actual"/>
+        <result column="money" property="money"/>
+        <result column="cost" property="cost"/>
+        <result column="account" property="account"/>
+        <result column="people" property="people"/>
+        <result column="logistics" property="logistics"/>
+        <result column="file" property="file"/>
+        <result column="data" property="data"/>
+        <result column="more" property="more"/>
+        <result column="examine" property="examine"/>
+        <result column="nucleus" property="nucleus"/>
+        <result column="cse" property="cse"/>
+        <result column="invoice" property="invoice"/>
+        <result column="check" property="check"/>
+        <result column="user" property="user"/>
+    </resultMap>
 
     <select id="list" resultType="com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO">
         select id , frame , customer , time , number , total , actual , people , arrival , logistics , file , data , more , examine , state , user
@@ -55,6 +108,28 @@
                 and user = #{query.user}
             </if>
         </where>
+    </select>
+
+    <!-- 根据 ID 查询销售单 -->
+    <select id="selectSaleById" resultMap="saleResultMap">
+        SELECT
+            id, source, frame, customer, time, number,
+            total, actual, money, cost, account, people,
+            logistics, file, data, more, examine, nucleus,
+            cse, invoice, `check`, `user`
+        FROM sell
+        WHERE id = #{saleId}
+    </select>
+
+    <!-- 根据 ID 查询采购单 -->
+    <select id="selectPurchaseById" resultMap="PurchaseResultMap">
+        SELECT
+            id, source, frame, supplier, time, number,
+            total, actual, money, cost, account, people,
+            logistics, file, data, more, examine, nucleus,
+            cse, invoice, `check`, `user`
+        FROM buy
+        WHERE id = #{purchaseId}
     </select>
 
 </mapper>
