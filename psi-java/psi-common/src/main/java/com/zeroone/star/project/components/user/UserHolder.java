@@ -52,7 +52,7 @@ public class UserHolder {
         JSONObject userJsonObject = new JSONObject(userStr);
 
         // HARD_CODE 在没有办法使用token时候可以修改这里的代码伪造用户信息，注意伪造用户代码不要提交到仓库中
-       /* userJsonObject = new JSONObject();
+        /*userJsonObject = new JSONObject();
         userJsonObject.putOnce("id", 1);
         userJsonObject.putOnce("user_name", "王麻子");
         ArrayList<Object> roles = new ArrayList<>();
