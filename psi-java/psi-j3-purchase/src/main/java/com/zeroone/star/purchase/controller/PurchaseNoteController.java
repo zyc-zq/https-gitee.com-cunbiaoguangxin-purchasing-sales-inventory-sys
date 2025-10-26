@@ -9,7 +9,6 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseNoteApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.ResultStatus;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
-
-
 import javax.validation.constraints.NotEmpty;
+import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -71,7 +69,7 @@ public class PurchaseNoteController implements PurchaseNoteApis {
      * 获取生成采购退货单数据
      * buildBre 生成采购退单 传入一个ID, 返回一个采购退单详细信息
      *
-     * @param  采购单id
+     * @param
      * @return BreDTO 返回生成采购退货单数据
      * @author TWTW
      */
@@ -85,10 +83,10 @@ public class PurchaseNoteController implements PurchaseNoteApis {
      * 修改采购单
      * @return 采购单表
      */
-    @PostMapping("revise")
+    @PostMapping("/revise")
     @ApiOperation(value = "修改采购单")
     @Override
-    public JsonVO<RevisePurchaseDTO> revisePurchase(@RequestBody RevisePurchaseDTO revisePurchaseDTO) {
+    public JsonVO<RevisePurchaseDTO> revisePurchase(@Valid @RequestBody RevisePurchaseDTO revisePurchaseDTO) {
         return null;
     }
 
@@ -116,17 +114,17 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     @Override
     @ApiOperation("删除采购单（支持批量）")
     @PostMapping("/delete")
-    public JsonVO<String> deletePurchase(@RequestBody @NotEmpty(message = "核对ID列表不能为空") List<String> ids) {
+    public JsonVO<String> deletePurchase(@RequestBody @NotEmpty(message = "采购单ID列表不能为空") List<String> ids) {
         return null;
     }
     /**
      * 核对反核对（可以批量）
      * @return 核销详情
      */
-    @PutMapping("verification")
+    @PutMapping("/verification")
     @ApiOperation(value = "核对/反核对(支持批量)")
     @Override
-    public JsonVO<WriteOffDetailDTO> verification(@RequestBody List<String> ids) {
+    public JsonVO<WriteOffDetailDTO> verification(@RequestBody  @NotEmpty(message = "核对ID列表不能为空")List<String> ids) {
         return null;
     }
 
@@ -134,10 +132,10 @@ public class PurchaseNoteController implements PurchaseNoteApis {
      * 审核反审核（可以批量）
      * @return 审核详情
      */
-    @PutMapping("audit")
+    @PutMapping("/audit")
     @ApiOperation(value = "审核/反审核(支持批量)")
     @Override
-    public JsonVO<WriteOffDetailDTO> audit(@RequestBody List<String> ids) {
+    public JsonVO<WriteOffDetailDTO> audit(@RequestBody  @NotEmpty(message = "审核ID列表不能为空")List<String> ids) {
         return null;
     }
 }
