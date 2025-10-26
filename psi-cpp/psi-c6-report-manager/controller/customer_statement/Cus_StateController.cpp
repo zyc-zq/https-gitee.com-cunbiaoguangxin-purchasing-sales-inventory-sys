@@ -7,6 +7,20 @@
 
 Cus_State_AllpageJsonVO::Wrapper Cus_StateController::Cus_StateexecQueryAll(const Cus_StateQuery::Wrapper& query)
 {
+    //参数校验
+    auto jvo = StringJsonVO::createShared();
+    //非空校验
+    if (!query->name || !query->is_detail)
+    {
+        jvo->init(nullptr, RS_PARAMS_INVALID);
+        return jvo;
+    }
+    //有效值校验
+    if (query->name->empty())
+    {
+        jvo->init(nullptr, RS_PARAMS_INVALID);
+        return jvo;
+    }
 	return {};
 }
 
