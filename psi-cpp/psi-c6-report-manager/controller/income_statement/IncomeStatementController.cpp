@@ -1,8 +1,13 @@
 #include "IncomeStatementController.h"
 IncomeStatementPageVO::Wrapper IncomeStatementController::execQuerySDR(const IncomeStatementQuery::Wrapper& query)
 {
-	auto pageVo = IncomeStatementPageVO::createShared();
-	return pageVo;
+	auto jvo = IncomeStatementPageVO::createShared();
+	if (query->end_date || query->start_date)
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+	return jvo;
 }
 std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> IncomeStatementController::execQuerySDRX(const IncomeStatementQuery::Wrapper& query)
 {
