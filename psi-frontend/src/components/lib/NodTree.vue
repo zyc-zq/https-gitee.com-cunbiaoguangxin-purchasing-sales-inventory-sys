@@ -3,7 +3,10 @@
 		<template #reference>
 			<el-input v-model="label" :placeholder="placeholder" @keydown="inputEvent" readonly>
 				<template #suffix>
-					<i :class="['el-input__icon',label!=''?'el-icon-circle-close':'el-icon-arrow-down']" @click.stop="delModel"></i>
+					<i
+            :class="['el-input__icon',label!=''?'el-icon-circle-close':'el-icon-arrow-down']"
+            @click.stop="delModel"
+          ></i>
 				</template>
 			</el-input>
 		</template>
@@ -24,8 +27,9 @@
 		
 	</el-popover>
 </template>
-<script setup>
-import { ref, computed, watch, onMounted, getCurrentInstance } from 'vue'
+
+<script setup lang="ts">
+import { ref, computed, watch, onMounted, getCurrentInstance, nextTick } from 'vue'
 
 const props = defineProps({
 	value: {
@@ -84,9 +88,13 @@ const init = () => {
 			checked.value = props.value
 		}
 		//设置展开项
-		for (let item of checkbox.value ? checkeds.value : [checked.value]) {
-			let find = flatTree.value.find(obj => obj.id == item) //匹配数据
-			(find != undefined && find.hasOwnProperty('pid')) && expanded.value.push(find.pid)
+		const items = checkbox.value ? checkeds.value : [checked.value]
+		for (let item of items) {
+			// 使用不同的变量名，避免与循环变量冲突
+			const foundItem = flatTree.value.find(obj => obj.id == item) //匹配数据
+			if (foundItem != undefined && foundItem.hasOwnProperty('pid')) {
+				expanded.value.push(foundItem.pid)
+			}
 		}
 	}
 }
@@ -94,9 +102,13 @@ const init = () => {
 // 设置文本信息
 const setInput = () => {
 	let text = []
-	for (let item of checkbox.value ? checkeds.value : [checked.value]) {
-		let find = flatTree.value.find(obj => obj.id == item) //匹配数据
-		find == undefined || text.push(find.name)
+	const items = checkbox.value ? checkeds.value : [checked.value]
+	for (let item of items) {
+		// 使用不同的变量名
+		const foundItem = flatTree.value.find(obj => obj.id == item) //匹配数据
+		if (foundItem != undefined) {
+			text.push(foundItem.name)
+		}
 	}
 	label.value = text.join(',') //赋值数据
 }
@@ -160,15 +172,28 @@ watch(checkeds, () => {
 	setInput()
 }, { deep: true })
 
+// 监听 treeData 变化，确保数据准备好后再初始化
+watch(() => props.treeData, () => {
+	nextTick(() => {
+		init()
+		setInput()
+	})
+}, { deep: true })
+
 onMounted(() => {
-	init()
+	// 使用 nextTick 确保所有计算属性都已初始化
+	nextTick(() => {
+		init()
+		setInput()
+	})
 })
 </script>
+
 <style scoped>
-	.nodTree{
-		display: inline-block;
-	}
-	.el-tree{
-		width: 193px;
-	}
+.nodTree{
+  display: inline-block;
+}
+:deep(.el-tree) {
+  width: 193px !important;
+}
 </style>

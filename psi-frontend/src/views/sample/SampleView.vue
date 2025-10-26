@@ -229,6 +229,10 @@ const menus = reactive([
   {
     path: '/sample/test',
     text: '自定义表格筛选框'
+  },
+  {
+    path: '/sample/mybutton',
+    text: 'MyButton按钮组件'
   }
 ])
 </script>

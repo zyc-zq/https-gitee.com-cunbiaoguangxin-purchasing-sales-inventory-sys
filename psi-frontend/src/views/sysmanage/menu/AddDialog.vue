@@ -19,6 +19,7 @@
             v-model:value="form.pid"
             :tree-data="treeData"
             placeholder="请选择所属菜单"
+            trigger="click"
           />
         </el-form-item>
         <el-form-item label="菜单模式">
@@ -60,7 +61,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, computed, watch, type Ref } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import NodTree from '@/components/lib/NodTree.vue'
 import type { MenuItem } from '@/apis/sysmanage/menu/type'

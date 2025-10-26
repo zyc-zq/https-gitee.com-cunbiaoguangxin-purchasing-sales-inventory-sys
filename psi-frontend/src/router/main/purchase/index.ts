@@ -1,0 +1,56 @@
+/*
+ * @Description: 采购管理的路由
+ */
+const routes = [
+  {
+    path: '/purchase-booking',
+    name: 'PurchaseBooking',
+    meta: {
+      label: '采购订单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/purchase-booking-report',
+    name: 'PurchaseBookingReport',
+    meta: {
+      label: '采购订单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/purchase-order',
+    name: 'PurchaseOrder',
+    meta: {
+      label: '采购单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/purchase-order-report',
+    name: 'PurchaseOrderReport',
+    meta: {
+      label: '采购单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/purchase-return',
+    name: 'PurchaseReturn',
+    meta: {
+      label: '采购退货单'
+    },
+    component: () => import('@/views/status/404.vue')
+  },
+  {
+    path: '/purchase-return-report',
+    name: 'PurchaseReturnReport',
+    meta: {
+      label: '采购退货单报表'
+    },
+    component: () => import('@/views/status/404.vue')
+  }
+]
+
+export default routes
+

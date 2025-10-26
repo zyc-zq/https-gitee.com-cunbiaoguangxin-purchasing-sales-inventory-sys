@@ -1,20 +1,42 @@
 import { defineStore } from 'pinia'
-import type { Dict } from '@/apis/common/type'
+import type {
+  Dict,
+  OrgTreeNode,
+  PaymentCategory,
+  ProductCategory
+} from '@/apis/common/type'
 import { useHttp } from '@/plugins/http'
+import {
+  getOrgTree,
+  getPaymentCategories,
+  getProductCategories
+} from '@/apis/common'
 
 /**
- * 存放通用数据，如字典数据
+ * 存放通用数据，如字典数据、组织结构、类别等
  */
 export const useCommonStore = defineStore('common', {
   state: () => ({
     /** 字典数据 */
-    dicts: {} as Record<string, Dict>
+    dicts: {} as Record<string, Dict>,
+    /** 组织结构树 */
+    orgTree: [] as OrgTreeNode[],
+    /** 收支类别列表 */
+    paymentCategories: [] as PaymentCategory[],
+    /** 商品类别列表 */
+    productCategories: [] as ProductCategory[]
   }),
   getters: {
     /** 通过类型编码获取字典数据 */
     getDicts: (state) => {
       return (code: string) => state.dicts[code]
-    }
+    },
+    /** 获取组织结构树 */
+    getOrgTree: (state) => state.orgTree,
+    /** 获取收支类别列表 */
+    getPaymentCategories: (state) => state.paymentCategories,
+    /** 获取商品类别列表 */
+    getProductCategories: (state) => state.productCategories
   },
   actions: {
     /**
@@ -39,9 +61,53 @@ export const useCommonStore = defineStore('common', {
     remDict(code: string) {
       delete this.dicts[code]
     },
-    /** 重置数据 */
+
+    /**
+     * 加载组织结构树
+     * @param force 是否强制刷新
+     */
+    async loadOrgTree(force: boolean = false) {
+      if (this.orgTree.length > 0 && !force) {
+        return
+      }
+      const data = await getOrgTree()
+      this.orgTree = data
+    },
+
+    /**
+     * 加载收支类别列表
+     * @param params 查询条件
+     * @param force 是否强制刷新
+     */
+    async loadPaymentCategories(
+      params?: { type?: 'income' | 'expense'; keyword?: string },
+      force: boolean = false
+    ) {
+      if (this.paymentCategories.length > 0 && !force) {
+        return
+      }
+      const data = await getPaymentCategories(params)
+      this.paymentCategories = data
+    },
+
+    /**
+     * 加载商品类别列表
+     * @param force 是否强制刷新
+     */
+    async loadProductCategories(force: boolean = false) {
+      if (this.productCategories.length > 0 && !force) {
+        return
+      }
+      const data = await getProductCategories()
+      this.productCategories = data
+    },
+
+    /** 重置所有数据 */
     reset() {
       this.dicts = {}
+      this.orgTree = []
+      this.paymentCategories = []
+      this.productCategories = []
     }
   }
 })
