@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.constraints.NotNull;
 
 import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
@@ -48,7 +49,7 @@ public interface FundReceiptFormApis {
      * @param id
      * @return
      */
-    JsonVO<FundReceiptDetailDTO> fundReceiptDetail(String id);
+    JsonVO<FundReceiptDetailDTO> fundReceiptDetail(@NotNull String id);
 
     /**
      * 导入资金收款单数据

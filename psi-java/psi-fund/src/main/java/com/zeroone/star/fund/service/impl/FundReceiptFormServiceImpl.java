@@ -41,7 +41,16 @@ public class FundReceiptFormServiceImpl implements FundReceiptFormService {
     @Override
     public JsonVO<PageDTO<FundReceiptListDTO>> pageList(FundReceiptListQuery query) {
         IPage<FundReceiptListDTO> page = new Page<>(query.getPageIndex(), query.getPageSize());
-        PageDTO<FundReceiptListDTO> res = imyMapper.listAll(page, query);
+        IPage<FundReceiptListDTO> resultPage = imyMapper.listAll(page, query);
+        // 转换为PageDTO（根据实际结构调整）
+        PageDTO<FundReceiptListDTO> res = new PageDTO<>(
+                  resultPage.getCurrent(),
+                resultPage.getSize(),
+                resultPage.getTotal(),
+                resultPage.getPages(),
+                resultPage.getRecords()
+        );
+
         return JsonVO.success(res);
     }
 }
