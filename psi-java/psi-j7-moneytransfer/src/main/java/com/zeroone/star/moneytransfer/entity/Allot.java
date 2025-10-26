@@ -1,10 +1,10 @@
 package com.zeroone.star.moneytransfer.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,7 +24,7 @@ public class Allot implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId("id")
+    @TableId(value = "id",type = IdType.ASSIGN_ID)
     private String id;
 
     /**
@@ -36,8 +36,8 @@ public class Allot implements Serializable {
     /**
      * 单据时间
      */
-    @TableField("time")
-    private LocalDateTime time;
+    @TableField(value = "time", fill = FieldFill.INSERT)
+    private LocalDate time;
 
     /**
      * 单据编号

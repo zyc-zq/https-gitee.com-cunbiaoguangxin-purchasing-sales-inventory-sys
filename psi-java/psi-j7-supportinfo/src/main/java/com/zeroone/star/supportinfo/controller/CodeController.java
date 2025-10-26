@@ -21,6 +21,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
+import springfox.documentation.spring.web.json.Json;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -40,19 +41,25 @@ import java.util.stream.Collectors;
 @Api(tags = "条码管理")
 public class CodeController implements CodeApis {
 
+    @Resource
+    ICodeService codeService;
+
+    @Resource
+    private EasyExcelComponent excle;
 
     @Resource
     private CodeStructMapper codeStructMapper;
 
     /**
      *
-     * @param codeTO
+     * @param codeDTO
      * @return
      */
     @ApiOperation("新增条码")
     @PostMapping("/add")
-    public JsonVO<String> add(@RequestBody CodeDTO codeTO) {
-        return null;
+    public JsonVO<String> addCode(@RequestBody CodeDTO codeDTO) {
+
+        return JsonVO.success(codeService.saveCode(codeDTO));
     }
 
     /**
@@ -62,8 +69,9 @@ public class CodeController implements CodeApis {
      */
     @ApiOperation(("更改条码"))
     @PutMapping ("/update")
-    public JsonVO<String> update(@RequestBody CodeDTO codeTO) {
-        return null;
+    public JsonVO<String> modifyCode(@RequestBody CodeDTO codeTO) {
+
+        return JsonVO.success( codeService.updateCode(codeTO));
     }
 
     /**
@@ -73,8 +81,12 @@ public class CodeController implements CodeApis {
      */
     @ApiOperation("删除条码")
     @DeleteMapping ("/delete")
-    public JsonVO<String> delete(@ApiParam (value = "条码id", required = true,example = "1,2,3") @RequestParam List<Integer> ids) {
-        return null;
+    public JsonVO<List<String>> removeCodes(@ApiParam(
+            value = "条码id列表（多个ID用逗号分隔）",
+            required = true,
+            example = "64f2a3b4c5d6e7f8a9b0,74f2a3b4c5d6e7f8a9b0,84f2a3b4c5d6e7f8a9b0"
+    ) @RequestParam List<String> ids) {
+        return JsonVO.success(codeService.removeCodes(ids));
     }
 
 
@@ -185,10 +197,7 @@ public class CodeController implements CodeApis {
             return JsonVO.create(null, ResultStatus.SERVER_ERROR);
         }
     }
-    @Resource
-    private EasyExcelComponent excle;
-    @Resource
-    private ICodeService codeService;
+
 
 
     /**

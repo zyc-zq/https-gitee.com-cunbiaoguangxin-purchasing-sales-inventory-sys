@@ -8,17 +8,24 @@ import com.zeroone.star.moneytransfer.mapper.AllotInfoMapper;
 import com.zeroone.star.moneytransfer.mapper.AllotMapper;
 import com.zeroone.star.moneytransfer.service.IAllotService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.project.dto.DataTransCallBack;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDetailDTO;
 import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
+import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * <p>
@@ -34,16 +41,21 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
      MsAllotMapper msAllotMapper;
      @Resource
      MsAllotInfoMapper msAllotInfoMapper;
+    @Resource
+    AllotMapper allotMapper;
 
-    @Autowired
+    @Resource
     AllotInfoMapper allotInfoMapper;
 
+    @SneakyThrows
     @Override
     public PageDTO<AllotListDTO> listAllot(AllotQuery query) {
+        //要联合frame,people,user，alloInfo查询
         // 构建分页查询对象
         Page<Allot> page = new Page<>(query.getPageIndex(), query.getPageSize());
         // 构建查询条件对象
         QueryWrapper<Allot> queryWrapper = new QueryWrapper<>();
+
         QueryWrapper<AllotInfo> queryWrapper1=new QueryWrapper<>();
         //查询条件
 
@@ -52,40 +64,71 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
 
         //资金账户
         //根据allotinfo找到账户对应的pid从而定位到allot的id
-        queryWrapper1.eq(!StringUtils.isEmpty(query.getAccount()),"account",query.getAccount());
-        AllotInfo allotInfo=allotInfoMapper.selectOne(queryWrapper1);
-        if(allotInfo!=null){
-            queryWrapper.eq("id",allotInfo.getPid());
+        //可能是转出账户也可能是转入账户
+        if(!StringUtils.isEmpty(query.getAccount())){
+            queryWrapper1.eq("account",query.getAccount()).or()
+                    .eq("tat",query.getAccount());
+            List<AllotInfo> allotInfoList=allotInfoMapper.selectList(queryWrapper1);
+            Set<String> pids=new HashSet<>();//去重
+            if(allotInfoList.size()!=0){
+                for(AllotInfo allotInfo:allotInfoList){
+                    pids.add(allotInfo.getPid());
+                }
+                if(pids.size()!=0){
+                    queryWrapper.in("id",pids);
+                }
+            }
         }
 
-        //开始日期--没有找到开始日期
 
 
-        //结束日期
-        queryWrapper.isNotNull("time").le("time",query.getTime());
+        if (query.getTime() != null) {
+            queryWrapper.ge("time", query.getTime());
+        }
+
+// 结束时间：如果endTime不为null，才添加 time <= endTime
+        if (query.getLeaveTime() != null) {
+            queryWrapper.le("time", query.getLeaveTime());
+        }
         //制单人
         queryWrapper.eq(!StringUtils.isEmpty(query.getUser()),"user",query.getUser());
         //审核状态
-        queryWrapper.eq("examine",query.getExamine());
+        queryWrapper.eq(query.getExamine()!=null,"examine",query.getExamine());
         //制单人
         queryWrapper.eq(!StringUtils.isEmpty(query.getPeople()),"people",query.getPeople());
         //备注信息
         queryWrapper.like(!StringUtils.isEmpty(query.getData()),"data",query.getData());
         // 分页查询
-        Page<Allot> pageRes = baseMapper.selectPage(page, queryWrapper);
+        Page<Allot> allotPage = baseMapper.selectPage(page, queryWrapper);
 
-//        pageRes.setRecords()
-//
-//        msAllotMapper.allotToAllotListDto()
-//        return PageDTO.create(pageRes, );
-            return  null;
+        //因为涉及联表返回值不能直接映射
+
+        List<Allot> allotList=allotPage.getRecords();
+        List<AllotListDTO> dtoList=new ArrayList<>();
+        for(Allot allot:allotList){
+            //先把对应字段转换了
+            AllotListDTO dto=msAllotMapper.allotToAllotListDto(allot);
+            dto.setFrame(allotMapper.getFrameName(allot));
+            dto.setPeople(allotMapper.getPeopleName(allot));
+            dtoList.add(dto);
+        }
+        Page<AllotListDTO> pageRes = new Page<>(query.getPageIndex(), query.getPageSize());
+        pageRes.setTotal(dtoList.size());
+        pageRes.setRecords(dtoList);
+        return PageDTO.create(pageRes);
+
     }
+
 
     @Override
     public String saveAllot(AddAllotDTO allotDTO) {
-        //转为allot
+        //根据addAllot信息（字段较少），生成完整的allot
+        //需要自己生成time,user，number
+        //新增包含allot表和allotinfo表的变化
         Allot allot=msAllotMapper.addAllotDtoToAllot(allotDTO);
-        //生成id
+        //生成单据编号，
+        //
+
         baseMapper.insert(allot);
 
         //返回id
@@ -94,17 +137,36 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
 
     @Override
     public AllotInfoDTO getAllotdetail(AllotDetailQuery query) {
+        if(query==null){
+            System.out.println("查询条件为空，返回null");
+            return null;
+        }
         //获取账单详情--AllotInfo表
         //根据单据编号找到唯一账单id---对应allot_info中的pid
         QueryWrapper<Allot> queryWrapper=new QueryWrapper<>();
-        queryWrapper.isNotNull("time").eq("time",query.getTime());
+        if(query.getTime()!=null){
+            queryWrapper.eq("time",query.getTime());
+        }
+
         queryWrapper.eq(!StringUtils.isEmpty(query.getNumber()),"number",query.getNumber());
-        Allot allot= getBaseMapper().selectOne(queryWrapper);
+        Allot allot= baseMapper.selectOne(queryWrapper);
         if (allot==null){
             return  null;
         }
         String pid=allot.getId();
-        AllotInfo allotInfo=allotInfoMapper.selectById(pid);
-        return msAllotInfoMapper.allotInfoToAllotInfoDto(allotInfo);
+        QueryWrapper<AllotInfo> q2=new QueryWrapper<>();
+        System.out.println("转账单id"+pid);
+        q2.eq(!StringUtils.isEmpty(pid),"pid",pid);
+        AllotInfo allotInfo=allotInfoMapper.selectOne(q2);
+        if(allotInfo==null){
+            return null;
+        }
+        AllotInfoDTO allotInfoDTO=msAllotInfoMapper.allotInfoToAllotInfoDto(allotInfo);
+
+        allotInfoDTO.setAccount(allotInfoMapper.getAccountName(allotInfo));
+        allotInfoDTO.setTat(allotInfoMapper.getTatName(allotInfo));
+
+        return allotInfoDTO;
+        //处理转出，转入账户
     }
 }

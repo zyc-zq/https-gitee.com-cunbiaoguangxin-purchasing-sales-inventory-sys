@@ -11,13 +11,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CodeDTO {
-    @ApiModelProperty(value = "条码id",example = "条码id")
+    @ApiModelProperty(value = "条码id",example = "1")
     private String id;
     @ApiModelProperty(value = "条码名词",example = "条码名称")
     private String name;
     @ApiModelProperty(value = "条码内容",example = "条码内容")
     private String info;
-    @ApiModelProperty(value = "条码类型 [0:条形码 | 1:二维码]",example = "条形码")
+    @ApiModelProperty(value = "条码类型 [0:条形码 | 1:二维码]",example = "1")
     private Integer type;
     @ApiModelProperty(value = "备注信息",example = "备注")
     private String data;

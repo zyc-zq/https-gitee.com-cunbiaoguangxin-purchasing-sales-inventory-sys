@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -18,10 +19,9 @@ import java.time.LocalDateTime;
 @Data
 @ApiModel("获取指定转账单详情")
 public class AllotDetailQuery {
-    @ApiModelProperty(value = "单据日期",example = "2025-09-24")
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDateTime time;
-    @ApiModelProperty(value = "单据编号",example = "0001")
+    @ApiModelProperty(value = "单据日期",example = "2025-09-24",required = true)
+    private LocalDate time;
+    @ApiModelProperty(value = "单据编号",example = "0001",required = true)
     private String number;
 
 }

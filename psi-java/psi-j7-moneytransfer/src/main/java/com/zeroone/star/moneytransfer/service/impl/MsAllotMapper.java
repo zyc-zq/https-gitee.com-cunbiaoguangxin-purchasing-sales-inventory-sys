@@ -3,11 +3,14 @@ package com.zeroone.star.moneytransfer.service.impl;
 
 import com.zeroone.star.moneytransfer.entity.Allot;
 import com.zeroone.star.moneytransfer.entity.AllotInfo;
+import com.zeroone.star.moneytransfer.mapper.AllotMapper;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.Named;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 类名：MsAllotMapper
@@ -19,7 +22,9 @@ import org.mapstruct.Named;
  */
 @Mapper(componentModel = "spring")
 public interface MsAllotMapper {
-    @Named("")
+
+
+
 
     AllotListDTO allotToAllotListDto(Allot allot);
 
