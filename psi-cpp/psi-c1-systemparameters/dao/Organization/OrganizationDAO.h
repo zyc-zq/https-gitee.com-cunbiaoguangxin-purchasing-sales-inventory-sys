@@ -25,24 +25,24 @@
 #include "domain/query/Organization/OrganizationQuery.h"
 
 /*
-* 组织数据访问对象
+* 锟斤拷织锟斤拷锟捷凤拷锟绞讹拷锟斤拷
 */
 class OrganizationDAO : public BaseDAO
 {
 public:
-    //获取所有组织
+    //锟斤拷取锟斤拷锟斤拷锟斤拷织
     std::list<PtrOrganizationDO> selectAll();
-    //获取组织详情
+    //锟斤拷取锟斤拷织锟斤拷锟斤拷
     PtrOrganizationDO selectById(const string& id);
-    //获取所有组织名称
+    //锟斤拷取锟斤拷锟斤拷锟斤拷织锟斤拷锟斤拷
     std::list<PtrOrganizationDO> selectChildren();
-    //增添组织结构
+    //锟斤拷锟斤拷锟斤拷织锟结构
     bool insertOrganization(const OrganizationDO& OrganizationDO);
-    //修改组织结构
+    //锟睫革拷锟斤拷织锟结构
     int updataOrganization(const OrganizationDO& data);
-    //删除组织结构
+    //删锟斤拷锟斤拷织锟结构
     int removeOrganization(const std::string& id);
 };
 
 
-#endif 
+#endif

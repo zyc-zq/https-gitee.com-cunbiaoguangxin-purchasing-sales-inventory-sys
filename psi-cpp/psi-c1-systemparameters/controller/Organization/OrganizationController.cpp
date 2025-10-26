@@ -19,29 +19,30 @@
 #include "stdafx.h"
 #include "OrganizationController.h"
 #include "../../service/Organization/OrganizationService.h"
+#include "domain/vo/BaseJsonVO.h"
 
-// ²éÑ¯ËùÓÐ×éÖ¯
+// ï¿½ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¯
 OrganizationListJsonVO::Wrapper OrganizationController::executeQueryAll()
 {
-	// ¶¨ÒåÒ»¸öJsonVO¶ÔÏó
+	// ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½JsonVOï¿½ï¿½ï¿½ï¿½
 	auto vo = OrganizationListJsonVO::createShared();
-	// µ÷ÓÃ×éÖ¯·þÎñ
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¯ï¿½ï¿½ï¿½ï¿½
 	OrganizationService ms;
 	auto menu = ms.listOrganization();
 	if (menu)
 		vo->success(ms.listOrganization());
 	else
 		vo->fail({});
-	// ÏìÓ¦½á¹û
+	// ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½
 	return vo;
 }
 
-// »ñÈ¡×éÖ¯ÏêÏ¸ÐÅÏ¢
+// ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½ï¿½Ï¸ï¿½ï¿½Ï¢
 OrganizationDetailJsonVO::Wrapper OrganizationController::executeQueryOne(const String& id)
 {
-	//¶¨ÒåÒ»¸öJsonVO¶ÔÏó
+	//ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½JsonVOï¿½ï¿½ï¿½ï¿½
 	auto vo = OrganizationDetailJsonVO::createShared();
-	//µ÷ÓÃ×éÖ¯·ÃÎÊ
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¯ï¿½ï¿½ï¿½ï¿½
 	OrganizationService ms;
 	auto result = ms.DatailOrganization(id);
 	if (result)
@@ -52,42 +53,39 @@ OrganizationDetailJsonVO::Wrapper OrganizationController::executeQueryOne(const 
 	return vo;
 }
 
-//»ñÈ¡×éÖ¯½á¹¹Ê÷
+//ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½á¹¹ï¿½ï¿½
 OrganizationTreeJsonVO::Wrapper OrganizationController::executeQueryTree()
 {
-	// ¶¨ÒåÒ»¸öJsonVO¶ÔÏó
+	// ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½JsonVOï¿½ï¿½ï¿½ï¿½
 	auto vo = OrganizationTreeJsonVO::createShared();
-	// µ÷ÓÃ×éÖ¯·þÎñ
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¯ï¿½ï¿½ï¿½ï¿½
 	OrganizationService ms;
 	auto menu = ms.treeOrganization();
 	if (menu)
 		vo->success(ms.treeOrganization());
 	else
 		vo->fail({});
-	// ÏìÓ¦½á¹û
+	// ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½
 	return vo;
 }
 
 StringJsonVO::Wrapper OrganizationController::execAdd(const OrganizationAddDTO::Wrapper& dto)
 {
-	// ¶¨Òå·µ»ØÊý¾Ý¶ÔÏó
+	
 	auto jvo = StringJsonVO::createShared();
-	// ²ÎÊýÐ£Ñé
-	// ·Ç¿ÕÐ£Ñé
+	
 	if (!dto->pid || !dto->name || !dto->sort )
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
-	// ÓÐÐ§ÖµÐ£Ñé
 	if (dto->pid->empty() || dto->name->empty() || dto->sort < 0)
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
-	// ¶¨ÒåÒ»¸öService
 	OrganizationService service;
-	// Ö´ÐÐÊý¾ÝÐÂÔö
+
 	std::string id = service.saveOrganization(dto);
 	if (id != "") {
 		jvo->success(id);
@@ -96,23 +94,23 @@ StringJsonVO::Wrapper OrganizationController::execAdd(const OrganizationAddDTO::
 	{
 		jvo->fail("");
 	}
-	// ÏìÓ¦½á¹û
+
 	return jvo;
 	
 }
 StringJsonVO::Wrapper OrganizationController::execcha(const OrganizationDetailDTO::Wrapper& dto)
 {
-	// ¶¨Òå·µ»ØÊý¾Ý¶ÔÏó
+	
 	auto jvo = StringJsonVO::createShared();
-	// ²ÎÊýÐ£Ñé
+
 	if (!dto->id)
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
-	// ¶¨ÒåÒ»¸öService
+
 	OrganizationService service;
-	// Ö´ÐÐÊý¾ÝÐÞ¸Ä
+
 	if (service.updataOrganization(dto)) {
 		jvo->success(dto->id);
 	}
@@ -120,31 +118,40 @@ StringJsonVO::Wrapper OrganizationController::execcha(const OrganizationDetailDT
 	{
 		jvo->fail(dto->id);
 	}
-	// ÏìÓ¦½á¹û
+	
 	return jvo;
 }
-ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper OrganizationController::execdel(const List<String>& ids)
+BooleanJsonVO::Wrapper OrganizationController::execdel(const String& id)
 {
-	// ¶¨Òå·µ»ØÊý¾Ý¶ÔÏó
-	auto jvo = ListJsonVO<String>::createShared();
-	// ²ÎÊýÐ£Ñé
-	if (ids->empty())
-	{
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		return jvo;
-	}
-	// ¶¨ÒåÒ»¸öService
-	OrganizationService service;
-	// Ö´ÐÐÊý¾ÝÉ¾³ý
-	if (service.removeOrganization(ids)) {
-		jvo->success(ids);
-	}
-	else
-	{
-		jvo->fail(nullptr);
-	}
-	// ÏìÓ¦½á¹û
-	return jvo;
+    auto jvo = BooleanJsonVO::createShared();
+    
+    if (id->empty())
+    {
+        jvo->init(nullptr, RS_PARAMS_INVALID);
+        jvo->message = "Organization ID cannot be empty";
+        return jvo;
+    }
+    
+    OrganizationService service;
+    
+    try {
+        int result = service.removeOrganization(id);
+        if (result == 1) {
+            jvo->init(true, RS_SUCCESS);
+            jvo->message = "Delete successful";
+        } else if (result == 2) {
+            jvo->init(false, RS_FAIL);
+            jvo->message = "Cannot delete because there are sub-organizations";
+        } else {
+            jvo->init(false, RS_FAIL);
+            jvo->message = "Organization does not exist";
+        }
+    } catch (const std::exception& e) {
+        jvo->init(false, RS_SERVER_ERROR);
+        jvo->message = "Delete failed: " + std::string(e.what());
+    }
+    // è¿”å›žç»“æžœ
+    return jvo;
 }
 
 

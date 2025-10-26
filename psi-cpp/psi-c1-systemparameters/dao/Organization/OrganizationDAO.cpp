@@ -21,7 +21,7 @@
 #include "OrganizationMapper.h"
 #include "OrganizationDAO.h"
 
-//»ñÈ¡Êý¾Ý¿âÊý¾Ý²¢Ó³Éäµ½DoÖÐ
+//ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ý¿ï¿½ï¿½ï¿½ï¿½Ý²ï¿½Ó³ï¿½äµ½Doï¿½ï¿½
 std::list<PtrOrganizationDO> OrganizationDAO::selectAll()
 {
     string sql = "select id,pid,name,sort,data from frame ORDER BY sort ASC;";
@@ -47,7 +47,7 @@ bool OrganizationDAO::insertOrganization(const OrganizationDO& organizationDO)
     }
     
     char sqlBuffer[1024] = { 0 };
-    string sqlTemplate = "INSERT INTO `frame` (`id`,`pid`,`name`,`sort`,`data`) VALUES(`%s`,`%s`,`%s`,`%d`,`%s`)";
+    string sqlTemplate = "INSERT INTO `frame` (`id`,`pid`,`name`,`sort`,`data`) VALUES('%s','%s','%s',%d,'%s')";
     snprintf(
         sqlBuffer,
         sizeof(sqlBuffer),

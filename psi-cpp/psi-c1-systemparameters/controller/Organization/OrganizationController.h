@@ -26,6 +26,7 @@
 #include "domain/vo/Organization/OrganizationVO.h"
 #include "domain/dto/Organization/OrganizationDTO.h"
 #include "domain/do/Organization/OrganizationDO.h"
+#include "domain/vo/BaseJsonVO.h"
 
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
@@ -36,55 +37,55 @@
 
 class OrganizationController : public oatpp::web::server::api::ApiController
 {
-    // ¶¨Òå¿ØÖÆÆ÷·ÃÎÊÈë¿Ú
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     API_ACCESS_DECLARE(OrganizationController);
 
-public: //¶¨Òå½Ó¿Ú
+public: //ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½
 
-    // »ñÈ¡×éÖ¯ÁÐ±í½Ó¿ÚÃèÊö
+    // ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½Ð±ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("organization.query-all.summary"), queryAllorganization, OrganizationListJsonVO::Wrapper, API_TAG);
-    // »ñÈ¡×éÖ¯ÁÐ±í½Ó¿Ú¶Ëµã
+    // ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½Ð±ï¿½ï¿½Ó¿Ú¶Ëµï¿½
     API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/organization", queryAllorganization, executeQueryAll());
 
-    // »ñÈ¡×éÖ¯ÏêÏ¸ÐÅÏ¢½Ó¿ÚÃèÊö 
+    // ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½ï¿½Ï¸ï¿½ï¿½Ï¢ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½ 
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("organization.query-one.summary"), queryOneOrganization, OrganizationDetailJsonVO::Wrapper, API_TAG,
         API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("cus.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
     );
-    // »ñÈ¡×éÖ¯ÏêÏ¸ÐÅÏ¢½Ó¿Ú¶Ëµã
+    // ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½ï¿½Ï¸ï¿½ï¿½Ï¢ï¿½Ó¿Ú¶Ëµï¿½
     API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/organization/detail", queryOneOrganization, QUERY(String, id), executeQueryOne(id));
 
-    //»ñÈ¡×éÖ¯½á¹¹Ê÷½Ó¿ÚÃèÊö
+    //ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½á¹¹ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("organization.query-tree.summary"), queryOrganizationTree, OrganizationTreeJsonVO::Wrapper, API_TAG);
-    //»ñÈ¡×éÖ¯½á¹¹Ê÷½Ó¿Ú¶Ë¿Ú
+    //ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½á¹¹ï¿½ï¿½ï¿½Ó¿Ú¶Ë¿ï¿½
     API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/organization/tree", queryOrganizationTree, executeQueryTree());
 
-    //Ìí¼Ó×éÖ¯½Ó¿ÚÃèÊö
+    //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¯ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.add"), addOrganization, StringJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
-    //Ìí¼Ó×éÖ¯½Ó¿Ú¶Ëµã
+    //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¯ï¿½Ó¿Ú¶Ëµï¿½
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/org", addOrganization, BODY_DTO(OrganizationAddDTO::Wrapper, dto), execAdd(dto));
-    //ÐÞ¸Ä×éÖ¯½Ó¿ÚÃèÊö
+    //ï¿½Þ¸ï¿½ï¿½ï¿½Ö¯ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.cha"), chaOrganization, StringJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
-    ////ÐÞ¸Ä×éÖ¯½Ó¿Ú¶Ëµã
+    ////ï¿½Þ¸ï¿½ï¿½ï¿½Ö¯ï¿½Ó¿Ú¶Ëµï¿½
     API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/org", chaOrganization, BODY_DTO(OrganizationDetailDTO::Wrapper, dto), execcha(dto));
-    ////É¾³ý×éÖ¯½Ó¿ÚÃèÊö
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.del"), delOrganization, ListJsonVO<String>::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
-    ////É¾³ý×éÖ¯½Ó¿Ú¶Ëµã
-    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/org", delOrganization, BODY_DTO(List<String>, ids), execdel(ids));
+    ////É¾ï¿½ï¿½ï¿½ï¿½Ö¯ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.del"), delOrganization, BooleanJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
+    ////É¾ï¿½ï¿½ï¿½ï¿½Ö¯ï¿½Ó¿Ú¶Ëµï¿½
+    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/org/{id}", delOrganization, PATH(String, id), execdel(id));
 
-private: // ¶¨Òå½Ó¿ÚÖ´ÐÐº¯Êý
+private: // ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½Ö´ï¿½Ðºï¿½ï¿½ï¿½
 
-    //Ìí¼Ó×éÖ¯
+    //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¯
     StringJsonVO::Wrapper execAdd(const OrganizationAddDTO::Wrapper& dto);
-    //ÐÞ¸Ä×éÖ¯
+    //ï¿½Þ¸ï¿½ï¿½ï¿½Ö¯
     StringJsonVO::Wrapper execcha(const OrganizationDetailDTO::Wrapper& dto);
-    //É¾³ý×éÖ¯
-    ListJsonVO<String>::Wrapper execdel(const List<String>& ids);
+    //É¾ï¿½ï¿½ï¿½ï¿½Ö¯
+    BooleanJsonVO::Wrapper execdel(const String& id);
 
-   // »ñÈ¡ËùÓÐ×éÖ¯
+   // ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¯
     OrganizationListJsonVO::Wrapper executeQueryAll();
-    // »ñÈ¡×éÖ¯ÏêÏ¸ÐÅÏ¢
+    // ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½ï¿½Ï¸ï¿½ï¿½Ï¢
     OrganizationDetailJsonVO::Wrapper executeQueryOne(const String& id);
-    //»ñÈ¡×éÖ¯½á¹¹Ê÷
+    //ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½á¹¹ï¿½ï¿½
     OrganizationTreeJsonVO::Wrapper executeQueryTree();
 
 };
