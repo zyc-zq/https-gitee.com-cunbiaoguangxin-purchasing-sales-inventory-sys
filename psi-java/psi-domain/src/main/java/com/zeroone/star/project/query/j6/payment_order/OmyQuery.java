@@ -1,0 +1,48 @@
+package com.zeroone.star.project.query.j6.payment_order;
+
+import com.zeroone.star.project.query.PageQuery;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.time.LocalDateTime;
+
+
+@EqualsAndHashCode(callSuper = false)
+@Data
+@ApiModel("主表查询条件")
+public class OmyQuery extends PageQuery {
+    @ApiModelProperty(value = "供应商",example = "中创集团")
+    private String supplier;
+
+    @ApiModelProperty(value = "开始日期",example = "2025-10-22")
+    private LocalDateTime startTime;
+
+    @ApiModelProperty(value = "结束日期",example = "2025-10-22")
+    private LocalDateTime endTime;
+
+    @ApiModelProperty(value = "单据编号",example = "FKD2510222349471")
+    private String number;
+
+    @ApiModelProperty(value = "关联人员",example = "张三")
+    private String people;
+
+    @ApiModelProperty(value = "审核状态",example = "已审核")
+    private int examine;
+
+    @ApiModelProperty(value = "核销状态",example = "未核销")
+    private int nucleus;
+
+    @ApiModelProperty(value = "制单人",example = "管理员")
+    private String user;
+
+    @ApiModelProperty(value = "结算账户",example = "四川账户")
+    private String account;
+
+    @ApiModelProperty(value = "备注信息")
+    private String data;
+
+
+
+}

@@ -1,8 +1,6 @@
 package com.zeroone.star.basic_information.config;
 
 
-import com.zeroone.star.project.config.swagger.SwaggerCore;
-import org.jcp.xml.dsig.internal.dom.DOMKeyInfo;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
