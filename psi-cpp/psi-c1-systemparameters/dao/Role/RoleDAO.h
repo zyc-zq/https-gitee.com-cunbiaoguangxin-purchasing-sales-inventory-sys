@@ -8,7 +8,7 @@
 #include "../../domain/query/Role/RoleQuery.h"
 
 /**
- * 示例表数据库操作实现
+ * 角色表数据库操作实现
  */
 class RoleDAO : public BaseDAO
 {
@@ -17,24 +17,26 @@ private:
 	// Method:      queryConditionBuilder
 	// FullName:    SampleDAO::queryConditionBuilder
 	// Access:      private 
-	// Returns:     std::string 返回条件SQL语句，即WHERE部分的语句
-	// Parameter:   const SampleQuery::Wrapper& query 查询数据对象
-	// Parameter:   SqlParams& params 存放查询数据的参数对象
-	// Description: 查询条件构建器，根据SampleQuery对象动态构建查询条件相关参数
+	// Returns:     std::string 拼接查询 SQL 条件，不含 WHERE 关键字
+	// Parameter:   const SampleQuery::Wrapper& query 查询参数对象
+	// Parameter:   SqlParams& params 存储查询参数的条件集合
+	// Description: 根据 RoleQuery 参数动态构建查询条件并返回
 	//************************************
 	inline std::string queryConditionBuilder(const RoleQuery::Wrapper& query, SqlParams& params);
 public:
-	// 统计数据条数
+	// 统计记录总数
 	uint64_t count(const RoleQuery::Wrapper& query);
 	// 分页查询数据
 	std::list<RoleDO> selectWithPage(const RoleQuery::Wrapper& query);
-	// 通过姓名查询数据
+	// 通过名称查询数据
 	std::list<RoleDO> selectByName(const string& name);
-	// 通过ID查询数据
+	// 通过 ID 查询数据
 	PtrRoleDO selectById(std::string id);
-	// 分页查询角色列表（根据名称和备注过滤）
+	// 分页查询角色列表，支持名称和描述查询
 	std::list<RoleDO> selectRole(const RoleQuery::Wrapper& query);
-	// 根据ID查询角色详情
+	// 根据 ID 查询角色详情
 	PtrRoleDO selectByIdtwo(std::string id);
+	// 根据 keyword 查询角色列表
+	std::list<RoleDO> selectByKeyword(const string& keyword);
 };
 #endif // !_SAMPLE_DAO_

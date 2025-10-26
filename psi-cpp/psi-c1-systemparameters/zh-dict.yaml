@@ -23,13 +23,6 @@ role:
   id: 角色编号
   name: 角色名称
   data: 角色备注
-  # 伞 一定要保留keyword
-  keyword: （可选）搜索关键词
-  type: 节点类型
-  operations: 操作项列表
-  checked: 是否选中
-  children: 子节点
-  permissionTree: 功能权限树
 # tag: 角色查询
 # query-all: 
   summary: 获取角色名称列表（条件+分页）
@@ -41,6 +34,14 @@ role:
   data: 角色备注
   root: 角色功能权限
   auth: 角色数据权限
+  # 伞 一定要保留keyword
+  keyword: （可选）搜索关键词
+  type: 节点类型
+  operations: 操作项列表
+  checked: 是否选中
+  children: 子节点
+  permissionTree: 功能权限树
+  roleNameList: 角色名称列表
 psi:
    lisi: 李四
    wu: 无
