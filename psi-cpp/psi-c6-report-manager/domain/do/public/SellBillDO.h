@@ -24,5 +24,6 @@ public:
         MYSQL_ADD_FIELD("write_off", "i", writeOff); // ºËÏú×´Ì¬
     }
 };
-
+};
+typedef std::shared_ptr<SellBillDO> PtrSellBillDO;
 #endif // SELL_BILL_DO_H

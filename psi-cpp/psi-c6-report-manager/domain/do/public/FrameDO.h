@@ -18,5 +18,5 @@ public:
         MYSQL_ADD_FIELD("name", "s", name);  // 组织名称展示
     }
 };
-
+typedef std::shared_ptr<FrameDO> PtrFrameDO;
 #endif // FRAME_DO_H

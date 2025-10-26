@@ -45,5 +45,5 @@ public:
         MYSQL_ADD_FIELD("data", "s", data);
     }
 };
-
+typedef std::shared_ptr<SellDO> PtrSellDO;
 #endif // SELL_DO_H

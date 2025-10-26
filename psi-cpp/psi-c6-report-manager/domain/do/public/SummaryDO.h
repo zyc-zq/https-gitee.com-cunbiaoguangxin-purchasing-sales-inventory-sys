@@ -24,5 +24,5 @@ public:
         MYSQL_ADD_FIELD("bct", "d", bct);        // 核心总成本字段
     }
 };
-
+typedef std::shared_ptr<SummaryDO> PtrSummaryDO;
 #endif // SUMMARY_DO_H

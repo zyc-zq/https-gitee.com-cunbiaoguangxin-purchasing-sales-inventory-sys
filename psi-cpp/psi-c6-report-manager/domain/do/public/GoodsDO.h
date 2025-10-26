@@ -24,5 +24,5 @@ public:
         MYSQL_ADD_FIELD("unit", "s", unit);  // µ¥Î»
     }
 };
-
+typedef std::shared_ptr<GoodsDO> PtrGoodsDO;
 #endif // GOODS_DO_H

@@ -42,5 +42,5 @@ public:
         MYSQL_ADD_FIELD("examine", "i", examine);       // ÉóºË×´Ì¬É¸Ñ¡
     }
 };
-
+typedef std::shared_ptr<SreDO> PtrSreDO;
 #endif // SRE_DO_H

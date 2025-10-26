@@ -36,5 +36,5 @@ public:
         MYSQL_ADD_FIELD("total", "d", total);      // ÉÌÆ·½ð¶î
     }
 };
-
+typedef std::shared_ptr<SellInfoDO> PtrSellInfoDO;
 #endif // SELL_INFO_DO_H

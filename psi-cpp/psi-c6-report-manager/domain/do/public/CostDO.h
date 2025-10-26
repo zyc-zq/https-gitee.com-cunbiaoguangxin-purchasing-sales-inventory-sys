@@ -24,5 +24,5 @@ public:
         MYSQL_ADD_FIELD("money", "d", money);               // ·ÑÓÃ½ð¶î
     }
 };
-
+typedef std::shared_ptr<CostDO> PtrCostDO;
 #endif // COST_DO_H
