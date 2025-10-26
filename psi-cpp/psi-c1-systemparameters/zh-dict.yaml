@@ -46,6 +46,7 @@ log:
   summary: 新增日志数据
  delete:
   summary: 清空日志数据
+  clearedcount: 删除条数
  example:
   user: 管理员
   info: 登入成功

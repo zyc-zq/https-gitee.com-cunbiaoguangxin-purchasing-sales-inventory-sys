@@ -3,7 +3,7 @@
 #define _LOGOPERATION_DO_
 #include"../DoInclude.h"
 
-class LogOperatationDO :public BaseDO
+class LogOperationDO :public BaseDO
 {
 	//编号
 	MYSQL_SYNTHESIZE(string, id, Id);
@@ -14,16 +14,16 @@ class LogOperatationDO :public BaseDO
 	//操作内容
 	MYSQL_SYNTHESIZE(string, info, Info);
 public:
-	LogOperatationDO() :BaseDO("log")
+	LogOperationDO() :BaseDO("log")
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD("user", "s", user);
-		MYSQL_ADD_FIELD("time", "s", time);
+		MYSQL_ADD_FIELD("time", "d", time);
 		MYSQL_ADD_FIELD("info", "s", info);
 	}
 };
 //指针别名
-using PtrLogOperationDO = std::shared_ptr<LogOperatationDO>;
+using PtrLogOperationDO = std::shared_ptr<LogOperationDO>;
 
 #endif // !_LOGOPERATION_DO_
 
