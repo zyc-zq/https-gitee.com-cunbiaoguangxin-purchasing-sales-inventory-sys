@@ -86,7 +86,7 @@ const routes = [
     meta: {
       label: '收支类别'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/assistantdate/IncomeCategory.vue')
   },
   {
     path: '/product-category',
@@ -94,15 +94,15 @@ const routes = [
     meta: {
       label: '商品类别'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/assistantdate/ProductCategory.vue')
   },
   {
     path: '/memo-manage',
     name: 'MemoManage',
     meta: {
-      label: '备忘管理'
+      label: '条码管理'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/assistantdate/BarcodeManage.vue')
   },
   {
     path: '/auxiliary-property',
@@ -110,15 +110,15 @@ const routes = [
     meta: {
       label: '辅助属性'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/assistantdate/AssistantAttribute.vue')
   },
   {
     path: '/attachment-manage',
     name: 'AttachmentManage',
     meta: {
-      label: '附件管理'
+      label: '常用功能'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/assistantdate/CommonFunction.vue')
   },
   // 基础资料
   {

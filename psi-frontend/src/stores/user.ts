@@ -63,7 +63,7 @@ export const useUserStore = defineStore('user', {
               },
               {
                 id: 'sysparams-auxiliary-3',
-                text: '备忘管理',
+                text: '条码管理',
                 icon: 'IconDocument',
                 href: '/memo-manage'
               },
@@ -75,7 +75,7 @@ export const useUserStore = defineStore('user', {
               },
               {
                 id: 'sysparams-auxiliary-5',
-                text: '附件管理',
+                text: '常用功能',
                 icon: 'IconDocument',
                 href: '/attachment-manage'
               }

@@ -76,7 +76,7 @@
                   <span>{{ i.text }}</span>
                 </div>
                 <el-button
-                  v-if="i.hasReport"
+                 
                   class="report-btn"
                   type="primary"
                   size="small"
