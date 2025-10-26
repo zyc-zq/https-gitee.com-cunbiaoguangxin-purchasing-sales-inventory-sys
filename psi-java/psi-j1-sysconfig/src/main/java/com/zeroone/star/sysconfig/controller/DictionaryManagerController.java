@@ -13,11 +13,14 @@ import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeNameQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeQury;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sysconfig.entity.Dict;
 import com.zeroone.star.sysconfig.service.IDictTypeService;
+import com.zeroone.star.sysconfig.service.impl.DictServiceImpl;
 import io.swagger.annotations.Api;
 
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.beans.BeanUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,7 +37,8 @@ import javax.annotation.Resource;
 @Api(tags="字典管理")
 @Validated
 public class DictionaryManagerController implements DictionaryManagerApis {
-
+    @Resource
+    DictServiceImpl dictServiceImpl;
     @Resource
     private IDictTypeService dictTypeService;
 
@@ -97,28 +101,43 @@ public class DictionaryManagerController implements DictionaryManagerApis {
         return dictTypeService.deleteDictType(deleteDTO);
     }
 
-
-
-    @GetMapping("/dict-add")
+    @PostMapping
     @ApiOperation(value = "增加字典")
     @Override
-    public JsonVO<String> addDict(DictAddDTO dict) {
-        return null;
+    public JsonVO<String> addDict(@RequestBody DictAddDTO dictAddDTO) {
+        Dict dict = new Dict();
+        //DTO -> 实体
+        BeanUtils.copyProperties(dictAddDTO, dict);
+        if( dictServiceImpl.save(dict)){
+            return JsonVO.success("新增成功");
+        }
+        return JsonVO.fail("新增失败");
     }
 
-    @GetMapping("/dict-update")
+    @PutMapping
     @ApiOperation(value = "修改字典")
     @Override
-    public JsonVO<String> updateDict(DictUpdateDTO dict) {
-        return null;
+    public JsonVO<String> updateDict(DictUpdateDTO dictUpdateDTO) {
+        Dict dict = new Dict();
+        //DTO -> 实体
+        BeanUtils.copyProperties(dictUpdateDTO, dict);
+        if(dictServiceImpl.updateById(dict)){
+            return JsonVO.success("修改成功");
+        }
+        return JsonVO.fail("修改失败");
     }
 
-    @GetMapping("/dict-delete")
+    @DeleteMapping("/{dictId}")
     @ApiOperation(value = "删除字典")
     @Override
-    public JsonVO<String> deleteDict(String id) {
-        return null;
+    public JsonVO<String> deleteDict(@PathVariable("dictId") String dictId) {
+        if(dictServiceImpl.removeById(dictId)){
+            return JsonVO.success("删除成功");
+        }
+        return  JsonVO.fail("删除失败");
     }
+
+
     @Resource
     IDictTypeService iDictTypeService;
     @GetMapping("/dict-getNames-type")
