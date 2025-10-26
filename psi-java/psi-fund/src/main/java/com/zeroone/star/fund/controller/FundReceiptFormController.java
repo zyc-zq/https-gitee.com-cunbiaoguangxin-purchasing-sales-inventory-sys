@@ -50,7 +50,7 @@ public class FundReceiptFormController implements FundReceiptFormApis {
      * 获取收款单列表（条件+分页）
      */
     @PostMapping("/fundReceiptList")
-    @ApiOperation(value = "获取销售订单列表（条件+分页）")
+    @ApiOperation(value = "获取收款单列表（条件+分页）")
     @Override
     public JsonVO<PageDTO<FundReceiptListDTO>> fundReceiptList(
             @ApiParam(value = "查询参数") @RequestBody FundReceiptListQuery query) {
@@ -61,7 +61,7 @@ public class FundReceiptFormController implements FundReceiptFormApis {
      * 获取收款单详情
      */
     @PostMapping("/fundReceiptDetail")
-    @ApiOperation(value = "获取销售订单详情")
+    @ApiOperation(value = "获取收款单详情")
     @Override
     public JsonVO<FundReceiptDetailDTO> fundReceiptDetail(
            @NotNull @RequestParam("id") @ApiParam(value = "收款单ID") String id) {
