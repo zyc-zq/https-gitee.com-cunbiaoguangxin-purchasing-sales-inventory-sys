@@ -27,11 +27,16 @@ public class UserDTO {
      */
     private String username;
     /**
-     * 是否启用
+     * 是否启用（废除-）
      */
-    private Byte isEnabled;
+   // private Byte isEnabled;
     /**
      * 用户拥有角色列表
      */
     private List<String> roles;
+
+    /*
+    * 用户头像
+    * */
+    private String avatar;
 }
