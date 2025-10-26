@@ -1,5 +1,6 @@
 package com.zeroone.star.supportinfo.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AnnexDTO;
@@ -42,14 +43,13 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
         wrapper.eq(query.getStatus()!=null, "status", query.getStatus());
         Page<Annex> page=new Page<>(query.getPageIndex(), query.getPageSize());
         Page<Annex> entityPage=page(page, wrapper);
-//        //实体类转换为DTO
-//        List<AnnexDTO> dtoList=AnnexMapper.INSTANCE.toDTOList(entityPage.getRecords());
-//        //封装pageDTO
-//        Page<AnnexDTO> dto = new Page<>(query.getPageIndex(), query.getPageSize());
-//        dto.setTotal(entityPage.getTotal());
-//        dto.setRecords(dtoList);
-//        return PageDTO.create(dto);
-        return null;
+        //实体类转换为DTO
+        List<AnnexDTO> dtoList= BeanUtil.copyToList(entityPage.getRecords(), AnnexDTO.class);
+        //封装pageDTO
+        Page<AnnexDTO> dto = new Page<>(query.getPageIndex(), query.getPageSize());
+        dto.setTotal(entityPage.getTotal());
+        dto.setRecords(dtoList);
+        return PageDTO.create(dto);
     }
 
 

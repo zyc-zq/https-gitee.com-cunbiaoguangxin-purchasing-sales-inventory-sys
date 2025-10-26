@@ -26,7 +26,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/often")
 @Api(tags = "常用功能")
-public class MenuController implements OftenApis {
+public class OftenController implements OftenApis {
     @Resource
     private IMenuService menuService;
 

@@ -1,18 +1,18 @@
 package com.zeroone.star.supportinfo.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDetailDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeInfoDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.*;
 import com.zeroone.star.project.query.PageQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.AttributeQuery;
 import com.zeroone.star.supportinfo.entity.Attribute;
 import com.zeroone.star.supportinfo.entity.AttributeInfo;
 import com.zeroone.star.supportinfo.mapper.AttributeMapper;
 import com.zeroone.star.supportinfo.service.IAttributeService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -100,5 +100,65 @@ public class AttributeServiceImpl extends ServiceImpl<AttributeMapper, Attribute
         pageRes.setRecords(details);
 
         return PageDTO.create(pageRes);
+    }
+
+    @Override
+    public boolean saveAttribute(AddAttributeDTO addAttributeDTO) {
+        // 插入辅助属性[基础]表
+        Attribute attribute = new Attribute();
+        attribute.setId(addAttributeDTO.getId());
+        attribute.setName(addAttributeDTO.getName());
+        attribute.setSort(addAttributeDTO.getSort());
+        attribute.setData(addAttributeDTO.getData());
+        int res = baseMapper.insert(attribute);
+
+        // 插入属性详情表
+        List<AttributeInfo> infos = addAttributeDTO.getContent().stream()
+                .map(content -> {
+                    AttributeInfo info = new AttributeInfo();
+                    info.setId(IdUtil.simpleUUID());
+                    info.setName(content.getName());
+                    info.setPid(attribute.getId());
+                    return info;
+                })
+                .collect(Collectors.toList());
+        baseMapper.insertBatchAttributeInfo(infos);
+
+        return res > 0;
+    }
+
+    @Override
+    public boolean removeSupportAttri(String id) {
+        baseMapper.deleteContentByPid(id);
+        int res = baseMapper.deleteById(id);
+        return res > 0;
+    }
+
+    @Override
+    public boolean updateSupportAttri(UpdateAttributeDTO updateAttributeDTO) {
+        // 1. 主表更新
+        Attribute attribute = new Attribute();
+        attribute.setId(updateAttributeDTO.getId());
+        attribute.setData(updateAttributeDTO.getData());
+        attribute.setSort(updateAttributeDTO.getSort());
+        attribute.setName(updateAttributeDTO.getName());
+        int res = baseMapper.updateById(attribute);
+
+        // 2. 子表先删后插
+        baseMapper.deleteContentByPid(attribute.getId());
+        if (CollUtil.isNotEmpty(updateAttributeDTO.getContent())) {
+            List<AttributeInfo> infos = updateAttributeDTO.getContent()
+                    .stream()
+                    .map(content -> {
+                        AttributeInfo info = new AttributeInfo();
+                        info.setId(IdUtil.simpleUUID());
+                        info.setPid(attribute.getId());
+                        info.setName(content.getName());
+                        return info;
+                    })
+                    .collect(Collectors.toList());
+            baseMapper.insertBatchAttributeInfo(infos);
+        }
+        return res > 0;
     }
 }

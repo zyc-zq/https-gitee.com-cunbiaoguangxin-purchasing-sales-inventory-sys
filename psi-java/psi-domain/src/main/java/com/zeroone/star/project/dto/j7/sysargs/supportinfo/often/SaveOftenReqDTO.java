@@ -4,6 +4,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -12,9 +14,11 @@ import java.util.List;
 @Data
 @ApiModel("保存用户常用功能的请求数据对象")
 public class SaveOftenReqDTO {
+    @NotNull(message = "用户ID不能为空")
     @ApiModelProperty(value = "用户ID", example = "1001", required = true)
     private String userId;
 
-    @ApiModelProperty(value = "选中的菜单ID列表", example = "[1,2,3]", required = true)
-    private List<Integer> menuIds;
+    @NotEmpty(message = "菜单 key 列表不能为空")
+    @ApiModelProperty(value = "选中的菜单 key 列表", example = "[\"home\",\"base\"]", required = true)
+    private List<String> menuKeys;
 }

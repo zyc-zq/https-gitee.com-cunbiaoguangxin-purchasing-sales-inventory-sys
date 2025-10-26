@@ -2,6 +2,7 @@ package com.zeroone.star.moneytransfer.mapper;
 
 import com.zeroone.star.moneytransfer.entity.AllotInfo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zeroone.star.moneytransfer.entity.User;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -33,4 +34,26 @@ public interface AllotInfoMapper extends BaseMapper<AllotInfo> {
     List<String> getAccountStringList();
 
 
+    /**
+     * 根据账户查询转账单详情
+     * @param account 账户 这是对账户表的查询
+     * @return 转账单详情
+     */
+    Boolean selectByAccount (String account);
+
+    /**
+     *
+     * @param name 关联人员名称 这是对人员表的查询
+     * @return
+     */
+    Boolean selectByName(String name);
+
+    /**
+     *  根据单据编号查询
+     * @param number
+     * @return
+     */
+    String selectByNumber(String number);
+
+    User selectUserById(String id);
 }

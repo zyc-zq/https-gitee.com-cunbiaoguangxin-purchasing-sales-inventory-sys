@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryAddDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryTreeNodeDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryQuery;
@@ -77,10 +78,11 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         }
     }
 
+
     @Override
-    public boolean updateCategory(CategoryUpdateQuery query) {
+    public boolean updateCategory(CategoryDTO categoryDTO) {
         Category category = new Category();
-        BeanUtils.copyProperties(query, category);
+        BeanUtils.copyProperties(categoryDTO, category);
         boolean success = this.updateById(category);
         if (!success && category.getId() != null) {
             throw new ResourceNotFoundException("修改失败：ID为" + category.getId() + "的类别不存在");
@@ -88,10 +90,11 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         return success;
     }
 
+
     @Override
-    public boolean insertCategory(CategoryAddQuery query) {
+    public boolean insertCategory(CategoryAddDTO categoryAddDTO) {
         Category category = new Category();
-        BeanUtils.copyProperties(query, category);
+        BeanUtils.copyProperties(categoryAddDTO, category);
 
         return this.save(category);
     }

@@ -53,11 +53,14 @@ public class ImportAllotDTO {
     @ExcelProperty(value = "转入账户名称", index = 6)
     private String inName;
 
+    @ApiModelProperty(value = "结算余额", example = "100.00")
+    @ExcelProperty(value = "结算余额", index = 7)
+    private BigDecimal money;
     @ApiModelProperty(value = "结算号", example = "JS2xxx")
-    @ExcelProperty(value = "结算号", index = 7)
+    @ExcelProperty(value = "结算号", index = 8)
     private String settle;
 
     @ApiModelProperty(value = "备注信息", example = "信息")
-    @ExcelProperty(value = "详细备注信息", index = 8)
+    @ExcelProperty(value = "详细备注信息", index = 9)
     private String remark;
 }

@@ -4,14 +4,17 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AddAttri
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.UpdateAttributeDTO;
-import com.zeroone.star.project.j7.sysargs.supportinfo.supportattri.SupAttriApis;
+import com.zeroone.star.project.j7.sysargs.supportinfo.supportattri.AttributeApis;
 import com.zeroone.star.project.query.PageQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.AttributeQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.supportinfo.entity.Attribute;
 import com.zeroone.star.supportinfo.service.IAttributeService;
+import com.zeroone.star.supportinfo.service.impl.MsAttributeMapper;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.*;
 import com.zeroone.star.project.dto.PageDTO;
 
@@ -28,7 +31,7 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/attribute")
 @Api(tags="辅助属性")
-public class AttributeController implements SupAttriApis {
+public class AttributeController implements AttributeApis {
 
     @Resource
     IAttributeService service;
@@ -36,22 +39,32 @@ public class AttributeController implements SupAttriApis {
     @PostMapping
     @ApiOperation("添加辅助属性")
     @Override
-    public JsonVO<String> addSupportAttri(@RequestBody AddAttributeDTO supportAttriAddDTO) {
-        return null;
+    public JsonVO<String> addSupportAttri(@RequestBody AddAttributeDTO addAttributeDTO) {
+        if (service.saveAttribute(addAttributeDTO)) {
+            return JsonVO.success(addAttributeDTO.getId());
+        }
+        return JsonVO.fail("添加失败");
     }
 
     @DeleteMapping
     @ApiOperation("删除辅助属性")
+    @ApiImplicitParam(name = "id", value = "删除指定属性id", required = true, example = "1")
     @Override
-    public JsonVO<String> deleteSupportAttri(String id) {
-        return null;
+    public JsonVO<String> removeSupportAttri(String id) {
+        if (service.removeSupportAttri(id)) {
+            return JsonVO.success(id);
+        }
+        return JsonVO.fail("删除失败");
     }
 
     @PutMapping
     @ApiOperation("修改辅助属性")
     @Override
-    public JsonVO<String> updateSupportAttri(@RequestBody UpdateAttributeDTO updateAttributeDTO) {
-        return null;
+    public JsonVO<String> modifySupportAttri(@RequestBody UpdateAttributeDTO updateAttributeDTO) {
+        if (service.updateSupportAttri(updateAttributeDTO)) {
+            return JsonVO.success(updateAttributeDTO.getId());
+        }
+        return JsonVO.fail("修改失败");
     }
 
 

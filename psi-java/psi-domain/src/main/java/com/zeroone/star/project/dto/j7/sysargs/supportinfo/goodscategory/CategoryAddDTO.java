@@ -31,7 +31,7 @@ public class CategoryAddDTO {
      */
     @NotBlank(message = "父类别id不能为空")
     @Pattern(regexp = "^\\d+$", message = "父类别id必须为非负整数")
-    @ApiModelProperty(value = "父类别id", example = "0为默认类别", required = true)
+    @ApiModelProperty(value = "父类别id", example = "0", required = true)
     private String pid;
 
     /**

@@ -48,7 +48,7 @@ public class AnnexController implements AttachApis {
     private String fileServerUrl;
 
     @GetMapping("/list")
-    @ApiModelProperty(value = "分页条件查询附件列表")
+    @ApiOperation(value = "分页条件查询附件列表")
     @Override
     public JsonVO<PageDTO<AnnexDTO>> listByPage(AnnexQuery query) {
         return JsonVO.success(annexService.listByPage(query));
@@ -70,7 +70,7 @@ public class AnnexController implements AttachApis {
 
     @SneakyThrows
     @PostMapping("/add")
-    @ApiModelProperty(value = "上传附件")
+    @ApiOperation(value = "上传附件")
     @Override
     public JsonVO<String> uploadAttachment(MultipartFile file) {
 //        获取文件后缀名

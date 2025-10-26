@@ -16,6 +16,13 @@ import java.util.List;
 @Data
 @ApiModel("辅助属性详情数据")
 public class AttributeDetailDTO extends AttributeDTO {
-    @ApiModelProperty(value = "属性内容", example = "{name : \"炭灰色\"}")
+    @ApiModelProperty(value = "属性内容", example = "[\n" +
+            "    {\n" +
+            "      \"name\": \"经典黑\"\n" +
+            "    },\n" +
+            "    {\n" +
+            "      \"name\": \"经典白\"\n" +
+            "    }\n" +
+            "  ]")
     List<AttributeInfoDTO> content;
 }

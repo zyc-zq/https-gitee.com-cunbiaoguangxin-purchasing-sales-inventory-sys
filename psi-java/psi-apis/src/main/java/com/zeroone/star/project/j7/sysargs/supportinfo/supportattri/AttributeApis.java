@@ -14,7 +14,7 @@ import com.zeroone.star.project.vo.JsonVO;
  * 创建日期：2025/10/18
  * 版本号：V1.0
  */
-public interface SupAttriApis{
+public interface AttributeApis {
     /**
      * 增加辅助属性
      *
@@ -30,7 +30,7 @@ public interface SupAttriApis{
      * @Param 辅助属性ID
      *
      * */
-    JsonVO<String> deleteSupportAttri(String id);
+    JsonVO<String> removeSupportAttri(String id);
 
     /**
      * 修改辅助属性
@@ -39,7 +39,7 @@ public interface SupAttriApis{
      *
      * */
 
-    JsonVO<String> updateSupportAttri(UpdateAttributeDTO updateAttributeDTO);
+    JsonVO<String> modifySupportAttri(UpdateAttributeDTO updateAttributeDTO);
 
     /**
      * 获取辅助属性列表
@@ -57,6 +57,4 @@ public interface SupAttriApis{
      * 获取属性名与属性内容列表
      */
     JsonVO<PageDTO<AttributeDetailDTO>> querySupportAttriList(PageQuery query);
-
-
 }

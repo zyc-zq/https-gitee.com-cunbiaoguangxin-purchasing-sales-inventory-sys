@@ -1,5 +1,7 @@
 package com.zeroone.star.moneytransfer.controller;
 
+import cn.hutool.core.date.DateTime;
+import com.zeroone.star.moneytransfer.service.IAllotExportImportService;
 import com.zeroone.star.moneytransfer.service.IAllotService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
@@ -14,12 +16,15 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -37,26 +42,40 @@ public class AllotController implements AllotApis {
     @Autowired
     IAllotService allotService;
 
+    @Resource
+    private IAllotExportImportService allotExportImportService;
     @PostMapping("/import")
     @ApiOperation(value = "导入转账报表")
     public JsonVO<Object> importAllot(@ApiParam(value = "上传的文件", required = true) @RequestPart("file") MultipartFile  file) {
-
+        try {
+            allotExportImportService.importAllot(file);
+        }catch (Exception e){
+            return JsonVO.fail("导入失败");
+        }
         return JsonVO.success("导入成功");
     }
 
     @GetMapping("/export/detail")
     @ApiOperation(value = "导出转账单详情报表")
-    public ResponseEntity<byte[]> exportAllotDetail( @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<Integer> ids) {
-        return new ResponseEntity<>(null,HttpStatus.OK);
+    public ResponseEntity<byte[]> exportAllotDetail( @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
+        byte[] bytes = allotExportImportService.exportAllotDetail(ids);
+        HttpHeaders headers= new HttpHeaders();
+        ResponseEntity<byte[]> res;
+        String filename = "detail-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+        headers.setContentDispositionFormData("attachment", filename);
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        res= new ResponseEntity<>(bytes, headers, HttpStatus.CREATED);
+        return res;
     }
 
 
     @GetMapping("/export")
     @ApiOperation(value = "导出简略转账单报表")
-    public ResponseEntity<byte[]> exportAllot(@ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<Integer> ids) {
+    public ResponseEntity<byte[]> exportAllot(@ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
 
         return new ResponseEntity<>(null,HttpStatus.OK);
     }
+
 
     @GetMapping
     @ApiOperation("转账单列表")

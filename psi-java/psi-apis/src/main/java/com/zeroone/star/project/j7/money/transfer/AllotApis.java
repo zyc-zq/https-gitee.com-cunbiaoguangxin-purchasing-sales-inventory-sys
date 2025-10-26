@@ -51,13 +51,13 @@ public interface AllotApis {
      * @param ids
      * @return
      */
-     ResponseEntity<byte[]> exportAllot(List<Integer> ids);
+     ResponseEntity<byte[]> exportAllot(List<String> ids);
     /**
      *
      * @param ids
      * @return
      */
-     ResponseEntity<byte[]> exportAllotDetail(List<Integer> ids);
+     ResponseEntity<byte[]> exportAllotDetail(List<String> ids);
 
     /**
      * 批量删除

@@ -1,6 +1,7 @@
 package com.zeroone.star.supportinfo.service;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryAddDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryTreeNodeDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryAddQuery;
@@ -22,8 +23,8 @@ public interface ICategoryService extends IService<Category> {
     CategoryDTO getById(String id);
     PageDTO<CategoryDTO> listAll(CategoryQuery query);
 
-    boolean updateCategory(CategoryUpdateQuery query);
-     boolean insertCategory(CategoryAddQuery categoryAddQuery);
+    boolean updateCategory(CategoryDTO categoryDTO);
+    boolean insertCategory(CategoryAddDTO categoryAddDTO);
 
     boolean deleteCategory(String id);
 }

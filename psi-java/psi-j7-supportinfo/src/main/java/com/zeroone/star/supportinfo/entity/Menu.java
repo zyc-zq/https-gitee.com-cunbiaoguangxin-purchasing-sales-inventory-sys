@@ -23,7 +23,7 @@ public class Menu implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId(value = "id",type = IdType.ASSIGN_ID)
+    @TableId("id")
     private String id;
 
     /**
@@ -41,7 +41,7 @@ public class Menu implements Serializable {
     /**
      * 菜单标识
      */
-    @TableField("key")
+    @TableField("`key`")
     private String key;
 
     /**
@@ -83,8 +83,9 @@ public class Menu implements Serializable {
     /**
      * 备注信息
      */
-    @TableField("data")
+    @TableField("`data`")
     private String data;
+
 
 
 }

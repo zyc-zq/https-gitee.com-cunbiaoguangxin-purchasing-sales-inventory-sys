@@ -30,4 +30,6 @@ public interface AllotMapper extends BaseMapper<Allot> {
 
     @Select("select name from people")
    List<String> getPeopleList();
+
+    String insertBackId(Allot allot);
 }

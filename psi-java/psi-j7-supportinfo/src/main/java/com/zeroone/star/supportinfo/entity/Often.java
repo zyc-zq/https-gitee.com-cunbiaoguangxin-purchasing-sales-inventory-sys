@@ -14,7 +14,7 @@ public class Often implements Serializable {
     /**
      * 主键ID
      */
-    @TableId(value = "id", type =IdType.ASSIGN_ID)
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private String id;
 
     /**
@@ -32,6 +32,6 @@ public class Often implements Serializable {
     /**
      * 功能标识
      */
-    @TableField("key")
+    @TableField("`key`")
     private String key;
 }

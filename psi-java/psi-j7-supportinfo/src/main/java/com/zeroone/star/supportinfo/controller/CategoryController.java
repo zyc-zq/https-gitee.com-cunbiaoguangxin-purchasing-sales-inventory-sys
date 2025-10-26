@@ -66,15 +66,16 @@ public class CategoryController implements GoodsCateApis {
     }
 
 
+
     @PostMapping("/add")
     @ApiOperation("新增商品类别")
     @Override
     public JsonVO<String> addCategory(@Validated @RequestBody CategoryAddDTO addCategoryDTO) {
-        
+
         //把dto转换为query
         CategoryAddQuery categoryAddQuery=new CategoryAddQuery();
-        BeanUtils.copyProperties(addCategoryDTO,categoryAddQuery);
-        if(categoryService.insertCategory(categoryAddQuery)){
+
+        if(categoryService.insertCategory(addCategoryDTO)){
             return JsonVO.success(addCategoryDTO.toString());
         }else{
             return JsonVO.fail(addCategoryDTO.toString());
@@ -86,13 +87,14 @@ public class CategoryController implements GoodsCateApis {
     public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO categoryDTO) {
         CategoryUpdateQuery query=new CategoryUpdateQuery();
         BeanUtils.copyProperties(categoryDTO,query);
-        if(categoryService.updateCategory(query)){
+        if(categoryService.updateCategory(categoryDTO)){
             return JsonVO.success(categoryDTO.toString());
         }else{
             return JsonVO.fail(categoryDTO.toString());
         }
     }
-   
+
+
     @DeleteMapping("/delete")
     @ApiOperation("删除商品类别")
     @Override
