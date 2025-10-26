@@ -9,7 +9,7 @@
 class SreDO :public BaseDO
 {
 	// 销售退货单唯一标识
-	MYSQL_SYNTHESIZE(string, id, Id);
+    MYSQL_SYNTHESIZE(string, id, Id);
 	// 关联销售单ID（SELL，关联sell.id）
 	MYSQL_SYNTHESIZE(string, source, Source);
 	// 所属组织
@@ -18,16 +18,16 @@ class SreDO :public BaseDO
 	MYSQL_SYNTHESIZE(string, customer, Customer);
 	// 退货单时间
 	MYSQL_SYNTHESIZE(string, time, Time);
-	// 退货单编号
-	MYSQL_SYNTHESIZE(string, number, Number);
+    // 退货单编号
+    MYSQL_SYNTHESIZE(string, number, Number);
 	// 单据金额（退货商品总金额，不含税）
-	MYSQL_SYNTHESIZE(double, total, Total);
+    MYSQL_SYNTHESIZE(double, total, Total);
 	// 实际金额（扣减折扣后应退金额）
-	MYSQL_SYNTHESIZE(double, actual, Actual);
+    MYSQL_SYNTHESIZE(double, actual, Actual);
 	// 实付金额（实际退给客户的金额）
 	MYSQL_SYNTHESIZE(double, money, Money);
 	// 单据费用（退货物流费、手续费等）
-	MYSQL_SYNTHESIZE(double, cost, Cost);
+    MYSQL_SYNTHESIZE(double, cost, Cost);
 	// 结算账户ID（退款账户）
 	MYSQL_SYNTHESIZE(string, account, Account);
 	// 关联人员ID（如销售员、售后对接人）
@@ -41,7 +41,7 @@ class SreDO :public BaseDO
 	// 扩展信息（JSON格式）
 	MYSQL_SYNTHESIZE(string, more, More);
 	// 审核状态[0:未审核|1:已审核]
-	MYSQL_SYNTHESIZE(int, examine, Examine);
+    MYSQL_SYNTHESIZE(int, examine, Examine);
 	// 核销状态[0:未核销|1:部分核销|2:已核销]（退款核销）
 	MYSQL_SYNTHESIZE(int, nucleus, Nucleus);
 	// 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]（退货费用）
@@ -54,9 +54,9 @@ class SreDO :public BaseDO
 	MYSQL_SYNTHESIZE(string, user, User);
 public:
 	SreDO("sre") : BaseDO("sre")
-	{
+    {
 		// 主键字段（非空+主键）
-		MYSQL_ADD_FIELD_PK("id", "s", id);
+        MYSQL_ADD_FIELD_PK("id", "s", id);
 		// 建表时 NOT NULL 的字段（__NULL_ABLE__=false）
 		MYSQL_ADD_FIELD_NULLABLE("frame", "s", frame, false);
 		MYSQL_ADD_FIELD_NULLABLE("customer", "s", customer, false);
@@ -80,7 +80,7 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("file", "s", file, true);
 		MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
 		MYSQL_ADD_FIELD_NULLABLE("more", "s", more, true);
-	}
+    }
 };
 
 // 定义一个智能指针别名方便使用

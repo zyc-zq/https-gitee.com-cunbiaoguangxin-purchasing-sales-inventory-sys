@@ -9,25 +9,25 @@
 class SellDO :public BaseDO
 {
 	// 销售单唯一标识
-	MYSQL_SYNTHESIZE(string, id, Id);
+    MYSQL_SYNTHESIZE(string, id, Id);
 	// 关联单据（SOR）
 	MYSQL_SYNTHESIZE(string, source, Source);
 	// 所属组织
 	MYSQL_SYNTHESIZE(string, frame, Frame);
-	// 客户ID
+    // 客户ID
 	MYSQL_SYNTHESIZE(string, customer, Customer);
 	// 单据时间
 	MYSQL_SYNTHESIZE(string, time, Time);
-	// 单据编号
-	MYSQL_SYNTHESIZE(string, number, Number);
+    // 单据编号
+    MYSQL_SYNTHESIZE(string, number, Number);
 	// 单据金额（未扣减折扣、税费前）
-	MYSQL_SYNTHESIZE(double, total, Total);
+    MYSQL_SYNTHESIZE(double, total, Total);
 	// 实际金额（扣减折扣后）
-	MYSQL_SYNTHESIZE(double, actual, Actual);
+    MYSQL_SYNTHESIZE(double, actual, Actual);
 	// 实收金额（客户实际支付）
 	MYSQL_SYNTHESIZE(double, money, Money);
 	// 单据费用（额外费用如运费、手续费）
-	MYSQL_SYNTHESIZE(double, cost, Cost);
+    MYSQL_SYNTHESIZE(double, cost, Cost);
 	// 结算账户ID
 	MYSQL_SYNTHESIZE(string, account, Account);
 	// 关联人员ID（如销售员）
@@ -36,8 +36,8 @@ class SellDO :public BaseDO
 	MYSQL_SYNTHESIZE(string, logistics, Logistics);
 	// 单据附件（附件ID列表）
 	MYSQL_SYNTHESIZE(string, file, File);
-	// 备注信息
-	MYSQL_SYNTHESIZE(string, data, Data);
+    // 备注信息
+    MYSQL_SYNTHESIZE(string, data, Data);
 	// 扩展信息（JSON格式）
 	MYSQL_SYNTHESIZE(string, more, More);
 	// 审核状态[0:未审核|1:已审核]
@@ -55,9 +55,9 @@ class SellDO :public BaseDO
 
 public:
 	SellDO("sell") : BaseDO("sell")
-	{
+    {
 		// 主键字段（非空+主键）
-		MYSQL_ADD_FIELD_PK("id", "s", id);
+        MYSQL_ADD_FIELD_PK("id", "s", id);
 		// 建表时 NOT NULL 的字段（__NULL_ABLE__=false）
 		MYSQL_ADD_FIELD_NULLABLE("frame", "s", frame, false);
 		MYSQL_ADD_FIELD_NULLABLE("customer", "s", customer, false);
@@ -81,7 +81,7 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("file", "s", file, true);
 		MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
 		MYSQL_ADD_FIELD_NULLABLE("more", "s", more, true);
-	}
+    }
 };
 
 // 定义一个智能指针别名方便使用

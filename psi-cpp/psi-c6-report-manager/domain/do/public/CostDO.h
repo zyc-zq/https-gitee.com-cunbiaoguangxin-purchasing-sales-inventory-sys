@@ -1,9 +1,9 @@
-﻿#pragma once 
+﻿#pragma once
 #include"../DoInclude.h"
 class CostDO :BaseDO
 {
 	//唯一标识
-	MYSQL_SYNTHESIZE(string, id, Id);
+    MYSQL_SYNTHESIZE(string, id, Id);
 	//单据类型
 	MYSQL_SYNTHESIZE(string, type, Type);
 	//所属类
@@ -22,7 +22,7 @@ class CostDO :BaseDO
 	MYSQL_SYNTHESIZE(int, state, State);
 public:
 	CostDO() :BaseDO("Cost")
-	{
+    {
 		MYSQL_ADD_FIELD_PK("id", "s", Id);
 		MYSQL_ADD_FIELD("type", "s", Type);
 		MYSQL_ADD_FIELD("class", "s", Class);
@@ -32,7 +32,7 @@ public:
 		MYSQL_ADD_FIELD("data", "s", Data);
 		MYSQL_ADD_FIELD("settle", "d", Settle);
 		MYSQL_ADD_FIELD("state", "i", State);
-	}
+    }
 };
 
 typedef std::shared_ptr<CostDO> PtrCostDO;

@@ -1,4 +1,6 @@
 #pragma once
+#ifndef GOODS_DO_H
+#define GOODS_DO_H
 
 #ifndef _GOODS_DO_
 #define _GOODS_DO_

@@ -27,11 +27,11 @@
 class SummaryDO : public BaseDO
 {
 	// 唯一标识
-	MYSQL_SYNTHESIZE(string, id, Id);
+    MYSQL_SYNTHESIZE(string, id, Id);
 	// 仓储详情
 	MYSQL_SYNTHESIZE(string, pid, Pid);
 	// 单据类型
-	MYSQL_SYNTHESIZE(string, type, Type);
+    MYSQL_SYNTHESIZE(string, type, Type);
 	// 所属单据
 	MYSQL_SYNTHESIZE(string, class, Class);
 	// 所属详情
@@ -59,7 +59,7 @@ class SummaryDO : public BaseDO
 	// 单位成本
 	MYSQL_SYNTHESIZE(double, uct, Uct);
 	// 基础成本
-	MYSQL_SYNTHESIZE(double, bct, Bct);
+    MYSQL_SYNTHESIZE(double, bct, Bct);
 	// 结存组
 	MYSQL_SYNTHESIZE(string, exist, Exist);
 	// 结余组
@@ -67,9 +67,9 @@ class SummaryDO : public BaseDO
 	// 先进先出
 	MYSQL_SYNTHESIZE(double, handle, Handle);
 public:
-	SummaryDO() : BaseDO("summary")
-	{
-		MYSQL_ADD_FIELD_PK("id", "s", id);
+    SummaryDO() : BaseDO("summary")
+    {
+        MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD("pid", "s", pid);
 		MYSQL_ADD_FIELD("type", "s", type);
 		MYSQL_ADD_FIELD("class", "s", class);
@@ -89,7 +89,7 @@ public:
 		MYSQL_ADD_FIELD("exist", "s", exist);
 		MYSQL_ADD_FIELD("balance", "s", balance);
 		MYSQL_ADD_FIELD("handle", "d", handle);
-	}
+    }
 };
 
 // 给SummaryDO智能指针设定一个别名方便使用
