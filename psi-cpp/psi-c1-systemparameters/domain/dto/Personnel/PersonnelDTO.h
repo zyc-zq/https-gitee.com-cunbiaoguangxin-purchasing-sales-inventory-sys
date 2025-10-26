@@ -163,7 +163,12 @@ class PersonnelEditDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("per.field.data"));
 };
 
-
+// 文件导出请求数据对象
+class PersonnelExportReqDTO :public oatpp::DTO {
+	DTO_INIT(PersonnelExportReqDTO, oatpp::DTO);
+	//删除人员编号数组
+	API_DTO_FIELD_REQUIRE(oatpp::List<oatpp::String>, ids, ZH_WORDS_GETTER("personnel.file.ids"),true);
+};
 
 #include OATPP_CODEGEN_END(DTO)
 

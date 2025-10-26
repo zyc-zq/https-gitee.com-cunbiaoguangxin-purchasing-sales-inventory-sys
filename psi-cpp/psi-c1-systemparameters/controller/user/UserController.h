@@ -25,6 +25,7 @@
 #include "domain/query/user/UserQuery.h"
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/vo/User/UserVO.h"
+
 using namespace oatpp;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)

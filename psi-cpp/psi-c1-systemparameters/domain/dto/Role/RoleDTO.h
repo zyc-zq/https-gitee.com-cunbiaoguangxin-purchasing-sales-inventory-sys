@@ -29,7 +29,6 @@ class RoleAddDTO : public  oatpp::DTO
 
 };
 
-
 // 角色数据传输对象
 class RoleListDTO : public RoleAddDTO {
     DTO_INIT(RoleListDTO, RoleAddDTO)
@@ -51,7 +50,37 @@ class RoleDetailDTO : public RoleAddDTO {
     API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("common.field.id"));
 };
 
+/**
+ * 权限操作项数据传输模型
+*/
+class PermissionOperationDTO : public oatpp::DTO
+{
+    DTO_INIT(PermissionOperationDTO, DTO);
+    // 操作项列表
+    API_DTO_FIELD_DEFAULT(List<String>, operations, ZH_WORDS_GETTER("role.field.operations"));
+    // 是否选中
+    API_DTO_FIELD_DEFAULT(Boolean, checked, ZH_WORDS_GETTER("role.field.checked"));
+};
 
+/**
+ * 权限树节点数据传输模型
+*/
+class PermissionTreeNodeDTO : public oatpp::DTO
+{
+    DTO_INIT(PermissionTreeNodeDTO, DTO);
+    // 节点ID
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.id"));
+    // 节点名称
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.name"));
+    // 节点类型
+    API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("role.field.type"));
+    // 操作项列表
+    API_DTO_FIELD_DEFAULT(List<String>, operations, ZH_WORDS_GETTER("role.field.operations"));
+    // 是否选中
+    API_DTO_FIELD_DEFAULT(Boolean, checked, ZH_WORDS_GETTER("role.field.checked"));
+    // 子节点
+    API_DTO_FIELD_DEFAULT(List<PermissionTreeNodeDTO::Wrapper>, children, ZH_WORDS_GETTER("role.field.children"));
+};
 
 /**
  * 获取角色功能权限数据传输模型
@@ -59,8 +88,28 @@ class RoleDetailDTO : public RoleAddDTO {
 class RoleFunctionPermissionsDTO : public oatpp::DTO
 {
     DTO_INIT(RoleFunctionPermissionsDTO, DTO);
-    // 功能数据
-    API_DTO_FIELD_DEFAULT(String, root, ZH_WORDS_GETTER("role.field.root"));
+    // 权限树
+    API_DTO_FIELD_DEFAULT(List<PermissionTreeNodeDTO::Wrapper>, permissionTree, ZH_WORDS_GETTER("role.field.permissionTree"));
+};
+
+/**伞 一定要保留这个
+ * 获取角色名称列表（条件）的数据传输模型，返回时要用
+ */
+class RoleNameListDTO : public oatpp::DTO
+{
+    DTO_INIT(RoleNameListDTO, DTO);
+    // 角色ID
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.id"));
+    // 角色名称
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.name"));
+};
+/**伞 一定要保留这个
+ * 获取角色名称分页列表（条件）的数据传输模型，返回时要用
+ */
+class RoleNameListPageDTO :public PageDTO<RoleNameListDTO::Wrapper>
+{
+    DTO_INIT(RoleNameListPageDTO, PageDTO<RoleNameListDTO::Wrapper>)
+
 };
 
 #include OATPP_CODEGEN_END(DTO)

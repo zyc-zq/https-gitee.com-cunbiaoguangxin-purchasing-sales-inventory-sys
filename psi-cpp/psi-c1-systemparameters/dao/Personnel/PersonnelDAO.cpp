@@ -1,0 +1,42 @@
+#include "stdafx.h"
+#include "PersonnelDAO.h"
+#include "PersonnelMapper.h"
+#include "id/UuidFacade.h"
+
+bool PersonnelDAO::insert(const PersonnelFileDO& one)
+{
+    SqlSession session;
+    std::string sql = R"(
+        INSERT INTO people
+        (`id`,`name`, `py`, `number`, `frame`, `sex`, `tel`, `add`, `card`, `data`, `more`)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    )";
+    
+    // 构造参数列表
+    SqlParams params;
+    SQLPARAMS_PUSH(params, "s", std::string, one.getId());
+    SQLPARAMS_PUSH(params, "s", std::string, one.getName());
+    SQLPARAMS_PUSH(params, "s", std::string, one.getPy());
+    SQLPARAMS_PUSH(params, "s", std::string, one.getNumber());
+    SQLPARAMS_PUSH(params, "s", std::string, one.getFrame());
+    SQLPARAMS_PUSH(params, "i", int, static_cast<int>(one.getSex()));
+    SQLPARAMS_PUSH(params, "s", std::string, one.getTel());
+    SQLPARAMS_PUSH(params, "s", std::string, one.getAdd());
+    SQLPARAMS_PUSH(params, "s", std::string, one.getCard());
+    SQLPARAMS_PUSH(params, "s", std::string, one.getData());
+    SQLPARAMS_PUSH(params, "s", std::string, one.getMore());
+    int result = session.executeUpdate(sql, params);
+    return result > 0;
+}
+
+PtrPersonnelFileDO PersonnelDAO::selectById(const string& id)
+{
+	string sql = "SELECT * FROM people WHERE `id`=?";
+	return sqlSession->executeQueryOne<PtrPersonnelFileDO>(sql, PtrPersonnelFileMapper(), "%s", id);
+}
+
+bool PersonnelDAO::deleteById(const string& id)
+{
+	string sql = "DELETE FROM people WHERE `id`=?";
+	return sqlSession->executeUpdate(sql, "%s", id);
+}

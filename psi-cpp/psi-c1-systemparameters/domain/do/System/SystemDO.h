@@ -1,4 +1,36 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -30,13 +62,13 @@ private:
     MYSQL_SYNTHESIZE(string, id, Id);      // 去掉引号
     MYSQL_SYNTHESIZE(string, name, Name);
     MYSQL_SYNTHESIZE(string, info, Info);
-    MYSQL_SYNTHESIZE(string, data, Data);
+    MYSQL_SYNTHESIZE(string, remark, Remark);
 public:
     SystemDO() : BaseDO("sys") {
         MYSQL_ADD_FIELD_PK("id", "s", id);      // 用小写
         MYSQL_ADD_FIELD("info", "s", info);
         MYSQL_ADD_FIELD("name", "s", name);
-        MYSQL_ADD_FIELD("data", "s", data);
+        MYSQL_ADD_FIELD("data", "s", remark);
     }
 };
 

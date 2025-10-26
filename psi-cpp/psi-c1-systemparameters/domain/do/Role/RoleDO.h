@@ -21,26 +21,28 @@
 # define _ROLEDO_H_
 # include "../DoInclude.h"
 /**
- * 锟矫伙拷锟斤拷色DO
+ * 系统角色数据对象（DO）
  */
 class RoleDO :public BaseDO
 {
-	// 锟斤拷色id唯一锟斤拷识
+
+	// 角色 id 唯一标识
 	MYSQL_SYNTHESIZE(string, id, Id);
-	// 锟斤拷色锟斤拷锟斤拷
+	// 角色名称
 	MYSQL_SYNTHESIZE(string, name, Name);
-	// 锟斤拷色锟斤拷注
-	MYSQL_SYNTHESIZE(string, data, Data);
-	//锟斤拷色锟斤拷锟斤拷权锟斤拷
+	// 角色备注
+	MYSQL_SYNTHESIZE(string, data_, Data);
+	// 角色是否有根权限
 	MYSQL_SYNTHESIZE(string, root, Root);
-	//锟斤拷色锟斤拷锟斤拷权锟斤拷
+	// 角色拥有的权限
 	MYSQL_SYNTHESIZE(string, auth, Auth);
 public:
 	RoleDO() : BaseDO("role")
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD_NULLABLE("name", "s", name, false);
-		MYSQL_ADD_FIELD("data", "s", data);
+		// MYSQL_ADD_FIELD("data", "s", data);
+		MYSQL_ADD_FIELD("data", "s", data_);
 		MYSQL_ADD_FIELD("root", "s", root);
 		MYSQL_ADD_FIELD("auth", "s", auth);
 	}

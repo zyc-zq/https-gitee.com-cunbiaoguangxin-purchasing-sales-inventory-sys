@@ -7,9 +7,11 @@ spring:
     druid:
      max-active: 5
   redis:
-    host: 192.168.220.128
+    host: 192.168.217.128
+
     port: 6379
-    password: 01star
+    password: 
   data:
     mongodb:
-      uri: mongodb://awei:123456@192.168.220.128:27017/firstDb
+      uri: mongodb://awei:123456@192.168.217.128:27017/firstDb
+
