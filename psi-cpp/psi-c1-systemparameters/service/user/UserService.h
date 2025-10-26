@@ -31,12 +31,21 @@ private:
 	// 获取文件服务器地址
 	inline string getDfsServerAddrssUrl();
 public:
+	UserService(){}
 	// 查询所有用户
 	UserPageDTO::Wrapper listAll(const UserQuery::Wrapper& query);
 	// 添加用户
 	std::string saveUser(const UserAddDTO::Wrapper& dto);
 	// 获取用户详情
 	UserDetailDTO::Wrapper getUserDetail(const oatpp::String& id);
+	bool checkUserExists(const oatpp::String& user);
+	bool checkTelExists(const oatpp::String& user);
+	bool checkFrameExists(const oatpp::String& user);
+	bool checkIdExists(const oatpp::String& id);
+	oatpp::String getUserIdByUser(const oatpp::String& user);
+	oatpp::String addUser(const UserAddDTO::Wrapper& dto);
+	bool modUser(const UserAddDTO::Wrapper& dto);
+	bool delUser(const oatpp::String& id);
 };
 
 #endif // !_USERSERVICE_H_

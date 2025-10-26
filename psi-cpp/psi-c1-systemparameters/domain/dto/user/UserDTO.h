@@ -49,6 +49,7 @@ class UserAddDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("user.field.py"));
 	//扩展信息
 	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("user.field.more"));
+
 };
 //修改用户
 class UserModDTO : public UserAddDTO
@@ -56,7 +57,6 @@ class UserModDTO : public UserAddDTO
 	DTO_INIT(UserModDTO, UserAddDTO);
 	//客户ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
-
 };
 //删除用户--略
 
