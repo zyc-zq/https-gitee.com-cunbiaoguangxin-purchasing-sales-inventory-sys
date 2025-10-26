@@ -3,6 +3,9 @@ package com.zeroone.star.moneytransfer.mapper;
 import com.zeroone.star.moneytransfer.entity.AllotInfo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
+
+import java.math.BigDecimal;
 
 
 /**
@@ -15,5 +18,6 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface AllotInfoMapper extends BaseMapper<AllotInfo> {
-
+    @Select("select money from allot_info where pid=#{pid}")
+    BigDecimal getMoney(String pid);
 }

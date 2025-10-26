@@ -2,7 +2,9 @@ package com.zeroone.star.project.dto.j7.money.transfer;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotBlank;
 import java.math.BigDecimal;
@@ -18,17 +20,19 @@ import java.time.LocalDateTime;
  */
 @Data
 @ApiModel("转账单列表数据对象")
+@NoArgsConstructor
+@AllArgsConstructor
 public class AllotListDTO {
     //is_allot,is_allot_info
     @NotBlank(message = "id不能为空")
     @ApiModelProperty(value = "转账单id",example = "1")
     private String id;
-    @ApiModelProperty(value = "所属组织",example = "2")
-    private String pid;
+    @ApiModelProperty(value = "所属组织",example = "默认组织")
+    private String frame;
     @ApiModelProperty(value = "单据编号",example = "0001")
     private String number;
     @ApiModelProperty(value = "单据金额",example = "1600.00")
-    private BigDecimal money;
+    private BigDecimal total;
     @ApiModelProperty(value = "单据日期",example = "2025-10-14")
     private LocalDateTime time;
     @ApiModelProperty(value = "审核状态",example = "1")
