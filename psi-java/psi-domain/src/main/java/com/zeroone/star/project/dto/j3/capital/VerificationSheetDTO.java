@@ -5,6 +5,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.DecimalMin;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
@@ -23,24 +26,28 @@ public class VerificationSheetDTO {
      * 核销单id
      */
     @ApiModelProperty(value = "核销单id")
+    @NotBlank(message = "核销单id不能为空")
     private String id;
 
     /**
      * 所属组织
      */
     @ApiModelProperty(value = "所属组织")
+    @NotBlank(message = "所属组织不能为空")
     private String frame;
 
     /**
      * 客户
      */
     @ApiModelProperty(value = "客户")
+    @NotBlank(message = "客户不能为空")
     private String customer;
 
     /**
      * 供应商
      */
     @ApiModelProperty(value = "供应商")
+    @NotBlank(message = "供应商不能为空")
     private String supplier;
 
     /**
@@ -48,30 +55,38 @@ public class VerificationSheetDTO {
      */
     @ApiModelProperty(value = "单据时间")
     @JsonFormat(pattern = "yyyy-MM-dd")
+    @NotBlank(message = "单据时间不能为空")
     private Date time;
 
     /**
      * 单据编号
      */
     @ApiModelProperty(value = "单据编号")
+    @NotBlank(message = "单据编号不能为空")
     private String number;
 
     /**
-     * 核销类型[0:预收冲应收|1:预付冲应付|2:应收冲应付|3:销退冲应收]
+     * 核销类型[0:预收冲应收|1:预付冲应付|2:应收冲应付|3:销退冲销售|4:购退冲采购]
      */
-    @ApiModelProperty(value = "核销类型[0:预收冲应收|1:预付冲应付|2:应收冲应付|3:销退冲应收]")
+    @ApiModelProperty(value = "核销类型[0:预收冲应收|1:预付冲应付|2:应收冲应付|3:销退冲销售|4:购退冲采购]")
+    @NotBlank(message = "核销类型不能为空")
+    @Pattern(regexp = "^[01234]$", message = "核销类型只能为0、1、2、3、4")
     private Integer type;
 
     /**
      * 总核金额
      */
     @ApiModelProperty(value = "总核金额")
+    @NotBlank(message = "总核金额不能为空")
+    @DecimalMin(value = "0.0", inclusive = true, message = "总核金额不能小于0")
     private BigDecimal pmy;
 
     /**
      * 总销金额
      */
     @ApiModelProperty(value = "总销金额")
+    @NotBlank(message = "总销金额不能为空")
+    @DecimalMin(value = "0.0", inclusive = true, message = "总销金额不能小于0")
     private BigDecimal smp;
 
     /**
@@ -102,17 +117,21 @@ public class VerificationSheetDTO {
      * 审核状态[0:未审核|1:已审核]
      */
     @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]")
+    @NotBlank(message = "审核状态不能为空")
+    @Pattern(regexp = "^[01]$", message = "审核状态只能为0或1")
     private Integer examine;
 
     /**
      * 制单人
      */
     @ApiModelProperty(value = "制单人")
+    @NotBlank(message = "制单人不能为空")
     private String user;
 
     /**
      * 核销单详情
      */
     @ApiModelProperty(value = "核销单详情")
+    @NotBlank(message = "核销单详情不能为空")
     private List<VerificationSheetDetailDTO> detail;
 }

@@ -17,21 +17,18 @@ import javax.validation.constraints.NotBlank;
 @Getter
 @Setter
 @TableName("attribute")
-public class Attribute {
+public class AttributeDO {
 
     @TableId(value = "id", type = IdType.AUTO)
-    @NotBlank(message = "属性id不能为空")
     private Integer id;
     /**
      * 属性名称
      */
-    @NotBlank(message = "属性名称不能为空")
     private String name;
 
     /**
      * 属性排序
      */
-    @NotBlank(message = "属性排序不能为空")
     private String sort;
 
     /**
