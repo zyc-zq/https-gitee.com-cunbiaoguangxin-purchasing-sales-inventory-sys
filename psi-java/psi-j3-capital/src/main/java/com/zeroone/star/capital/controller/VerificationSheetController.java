@@ -37,9 +37,6 @@ import java.util.List;
 @Api(tags = "资金管理-核销单")
 @Slf4j
 public class VerificationSheetController implements VerificationSheetApis {
-
-
-
     @ApiOperation(value = "批量审核与反审核核销单")
     @PostMapping("approve")
     @Override
@@ -96,7 +93,8 @@ public class VerificationSheetController implements VerificationSheetApis {
     @ApiOperation(value = "修改核销单")
     @Override
     public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@Validated @RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
-        return null;}
+        return null;
+    }
     /**
      * 获取待核销单列表
      *
