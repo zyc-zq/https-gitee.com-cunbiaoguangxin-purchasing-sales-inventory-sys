@@ -5,6 +5,9 @@ import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.NonNull;
+
+import javax.validation.constraints.NotNull;
 
 /**
  * @author 加减法
@@ -16,12 +19,16 @@ import lombok.Data;
 @ApiModel("获取采购单列表查询参数")
 public class PurchaseNoteQuery extends PageQuery {
     @ApiModelProperty(value = "商品名称", example = "小刀")
+    @NotNull(message = "商品名称不能为空")
     private String name;
     @ApiModelProperty(value = "单据编号", example = "PO20251019001")
+    @NotNull(message = "单据编号不能为空")
     private String number;
     @ApiModelProperty(value = "供应商名称", example = "供应商")
+    @NotNull(message = "供应商名称不能为空")
     private String supplier;
     @ApiModelProperty(value = "制单人", example = "ADMIN")
+    @NotNull(message = "制单人不能为空")
     private String user;
     @ApiModelProperty(value = "开始时间", example = "2025-10-01")
     private String startTime;

@@ -9,6 +9,7 @@ import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("purchase-order")
 @Api(tags = "采购管理-采购订单")
+@Validated
 public class PurchaseOrderController implements PurchaseOrderApis {
 
 
@@ -66,7 +68,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @ApiOperation("导出采购订单详细报表")
     @GetMapping("/export/detail")
     @Override
-    public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@RequestBody List<String> ids) {
+    public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@Validated @RequestBody List<String> ids) {
         return null;
     }
 

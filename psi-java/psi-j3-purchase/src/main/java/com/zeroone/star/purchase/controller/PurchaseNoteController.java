@@ -12,6 +12,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
@@ -29,18 +30,19 @@ import java.util.List;
 @RestController
 @RequestMapping("purchase-note")
 @Api(tags = "采购管理-采购单")
+@Validated
 public class PurchaseNoteController implements PurchaseNoteApis {
 
 
     @ApiOperation("获取采购单列表")
     @GetMapping("/list")
-    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(PurchaseNoteQuery query) {
+    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(@Validated PurchaseNoteQuery query) {
         return null;
     }
 
     @ApiOperation("获取采购单详情")
     @GetMapping("/info")
-    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(String id) {
+    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(@Validated String id) {
         return null;
     }
 
