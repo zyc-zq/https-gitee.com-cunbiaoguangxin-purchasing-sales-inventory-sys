@@ -8,6 +8,15 @@
 #include "domain/query/GoodsQuery/GoodsQuery.h"
 #include "domain/vo/GoodsVO/GoodsVO.h"
 #include "domain/dto/GoodsDTO/GoodsDTO.h"
+//添加服务层头文件
+#include "../../service/GoodsService//GoodsService.h"
+//使用fastdfs头文件
+#include "Macros.h"
+#include "NacosClient.h"
+#include "gtest/gtest.h"
+#include "FastDfsClient.h"
+
+
 
 //开始标志
 #include OATPP_CODEGEN_BEGIN(ApiController)

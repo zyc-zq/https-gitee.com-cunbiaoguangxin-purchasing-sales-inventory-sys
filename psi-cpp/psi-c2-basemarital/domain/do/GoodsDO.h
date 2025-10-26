@@ -78,7 +78,7 @@ public:
     MYSQL_ADD_FIELD_NULLABLE("location", "s", location, true);
     MYSQL_ADD_FIELD_NULLABLE("stock", "d", stock, false);
     MYSQL_ADD_FIELD_NULLABLE("type", "i", type, false);
-    MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
+    MYSQL_ADD_FIELD_NULLABLE("data", "s", this->data, true);
     MYSQL_ADD_FIELD_NULLABLE("imgs", "s", imgs, true);
     MYSQL_ADD_FIELD_NULLABLE("details", "s", details, true);
     MYSQL_ADD_FIELD_NULLABLE("units", "s", units, true);

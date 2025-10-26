@@ -1,0 +1,15 @@
+
+//添加DAO
+#include "../dao/GoodsDAO/GoodsDAO.h"
+//添加DTO
+#include "../../domain/dto/GoodsDTO/GoodsDTO.h"
+
+
+class GoodsService
+{
+public:
+	//商品删除(批量)
+	bool removeGoodsData(const oatpp::List<oatpp::String>& ids);
+	//商品导入
+	std::string importGoodsExcel(const FileAddFormDTO::Wrapper& dto);
+};
