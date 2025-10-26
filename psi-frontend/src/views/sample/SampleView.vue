@@ -139,12 +139,12 @@ const activeIndex = ref('/sample/file')
 const route = useRoute()
 watch(
   () => route.path,
-  async (newpath) => {
+  (newpath) => {
     activeIndex.value = newpath
   }
 )
 // 应用名称
-const appName = import.meta.env.VITE_APP_TITLE
+const appName = import.meta.env.VITE_APP_NAME || '点可云进销存软件'
 // 菜单是是否折叠
 const isCollapse = ref(false)
 // 演示菜单数据，添加新的演示在这里不从数据即可 path代表路由地址 text代表提示文本
@@ -233,6 +233,10 @@ const menus = reactive([
   {
     path: '/sample/mybutton',
     text: 'MyButton按钮组件'
+  },
+  {
+    path: '/sample/systemSettings',
+    text: '系统设置'
   }
 ])
 </script>

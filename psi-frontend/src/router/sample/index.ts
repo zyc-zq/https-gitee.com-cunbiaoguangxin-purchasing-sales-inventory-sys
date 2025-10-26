@@ -115,6 +115,11 @@ const routes = [
         name: 'smybutton',
         path: '/sample/mybutton',
         component: () => import('@/views/sample/mybutton/index.vue')
+      },
+      {
+        name: 'ssystemSettings',
+        path: '/sample/systemSettings',
+        component: () => import('@/views/sample/systemsettings/SystemSettingsDemo.vue')
       }
     ]
   }
