@@ -54,8 +54,10 @@ public:
 	);
 
 	//定义描述：获得生成销售单数据
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.saleOrder.addSO_by_sale"),
-		addSO_by_sale, StringJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("summary.saleOrder.addSO_by_sale"),
+		addSO_by_sale, StringJsonVO::Wrapper, 
+		API_TAG_SALE_ORDER);
 
 	//定义端点：获得生成销售单数据
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sor/addSO-by-sale",
@@ -63,8 +65,10 @@ public:
 
 
 	//定义描述：获得生成采购订单数据
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.saleOrder.addPO_by_sale"),
-		addPO_by_sale,StringJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("summary.saleOrder.addPO_by_sale"),
+		addPO_by_sale,StringJsonVO::Wrapper, 
+		API_TAG_SALE_ORDER, );
 
 	//定义端点：获得生成采购订单数据
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sor/addPO-by-sale",

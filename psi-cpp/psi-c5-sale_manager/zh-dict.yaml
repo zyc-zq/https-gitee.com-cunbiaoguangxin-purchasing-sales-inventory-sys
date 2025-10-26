@@ -1,4 +1,3 @@
-# 接口描述部分
 summary:
  saleOrder:
   queryall: 获取销售订单列表
