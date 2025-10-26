@@ -184,14 +184,14 @@ export const useUserStore = defineStore('user', {
             id: 'purchase-1',
             text: '采购订单',
             icon: 'IconDocument',
-            href: '/purchase-booking',
+            href: '/purchase-order',
             hasReport: true
           },
           {
             id: 'purchase-2',
             text: '采购单',
             icon: 'IconDocument',
-            href: '/purchase-order',
+            href: '/purchase-booking',
             hasReport: true
           },
           {
