@@ -110,15 +110,27 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
         return null;
     }
 
-
-    @PostMapping("/audit")
+    /**
+     * @author 斗气化码
+     * 批量审核/反审核
+     * @param ids 待审核采购退货单id
+     * @return 审核结果
+     */
+    @PostMapping("/approve")
     @ApiOperation(value = "批量审核/反审核")
-    @ApiImplicitParam(name = "id", value = "id", required = true)
+    @ApiImplicitParam(name = "ids", value = "待审核采购退货单id", required = true)
     @Override
-    public JsonVO<String> approve(Long id) {
+    public JsonVO<String> approve(@NotEmpty(message = "待审核采购退货单id不能为空") List<Long> ids) {
         return null;
     }
 
+    /**
+     * @author 斗气化码
+     * 导入数据
+     * @param file 导入文件
+     * @param query 导入查询参数
+     * @return 导入结果
+     */
     @PostMapping("/import")
     @ApiOperation(value = "导入数据")
     @Override
@@ -126,19 +138,31 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
         return null;
     }
 
+    /**
+     * @author 斗气化码
+     * 导出简单报表
+     * @param breDTOList 导出采购退货单简单报表列表
+     * @return 带有导出报表信息的响应实体
+     */
     @GetMapping("/bre-export")
     @ApiOperation(value = "导出简单报表")
     @ApiImplicitParam(name = "breDTOList", value = "导出采购退货单简单报表列表", required = true)
     @Override
-    public ResponseEntity<byte[]> exportBre(List<PurchaseReturnBreDTO> purchaseReturnBreDTOList) {
+    public ResponseEntity<byte[]> exportBre(List<PurchaseReturnBreDTO> breDTOList) {
         return null;
     }
 
+    /**
+     * @author 斗气化码
+     * 导出详细报表
+     * @param breInfoDTOList 导出采购退货单详细报表列表
+     * @return 带有导出报表信息的响应实体
+     */
     @GetMapping("/breInfo-export")
     @ApiOperation(value = "导出详细报表")
     @ApiImplicitParam(name = "breInfoDTOList", value = "导出采购退货单详细报表列表", required = true)
     @Override
-    public ResponseEntity<byte[]> exportBreInfo(List<PurchaseReturnBreInfoDTO> purchaseReturnBreInfoDTOList) {
+    public ResponseEntity<byte[]> exportBreInfo(List<PurchaseReturnBreInfoDTO> breInfoDTOList) {
         return null;
     }
 }
