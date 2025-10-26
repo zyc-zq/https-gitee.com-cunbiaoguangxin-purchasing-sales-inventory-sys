@@ -64,9 +64,14 @@ public: //����ӿ�
     //������֯�ӿڶ˵�
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/org", addOrganization, BODY_DTO(OrganizationAddDTO::Wrapper, dto), execAdd(dto));
     //�޸���֯�ӿ�����
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.cha"), chaOrganization, StringJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.cha"), chaOrganization, StringJsonVO::Wrapper, API_TAG, 
+        API_DEF_ADD_PATH_PARAMS(String, "id", ZH_WORDS_GETTER("organization.field.id"), "", true);
+        API_DEF_ADD_AUTH();
+    );
     ////�޸���֯�ӿڶ˵�
-    API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/org", chaOrganization, BODY_DTO(OrganizationDetailDTO::Wrapper, dto), execcha(dto));
+    ENDPOINT(API_M_PUT, "/org/{id}", chaOrganization, PATH(String, id), BODY_DTO(OrganizationDetailDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+        API_HANDLER_RESP_VO(execcha(id, dto));
+    }
     ////ɾ����֯�ӿ�����
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.del"), delOrganization, BooleanJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
     ////ɾ����֯�ӿڶ˵�
@@ -77,7 +82,7 @@ private: // ����ӿ�ִ�к���
     //������֯
     StringJsonVO::Wrapper execAdd(const OrganizationAddDTO::Wrapper& dto);
     //�޸���֯
-    StringJsonVO::Wrapper execcha(const OrganizationDetailDTO::Wrapper& dto);
+    StringJsonVO::Wrapper execcha(const String& id, const OrganizationDetailDTO::Wrapper& dto);
     //ɾ����֯
     BooleanJsonVO::Wrapper execdel(const String& id);
 

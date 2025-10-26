@@ -98,25 +98,28 @@ StringJsonVO::Wrapper OrganizationController::execAdd(const OrganizationAddDTO::
 	return jvo;
 	
 }
-StringJsonVO::Wrapper OrganizationController::execcha(const OrganizationDetailDTO::Wrapper& dto)
+StringJsonVO::Wrapper OrganizationController::execcha(const String& id, const OrganizationDetailDTO::Wrapper& dto)
 {
-	
+    
 	auto jvo = StringJsonVO::createShared();
 
-	if (!dto->id)
+	if (id->empty())
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
 
+	// 确保dto中的id与URL路径中的id一致
+	dto->id = id;
+
 	OrganizationService service;
 
 	if (service.updataOrganization(dto)) {
-		jvo->success(dto->id);
+		jvo->success(id);
 	}
 	else
 	{
-		jvo->fail(dto->id);
+		jvo->fail(id);
 	}
 	
 	return jvo;
