@@ -1,3 +1,7 @@
+#ifndef _GOODS_SERVICE_
+#define _GOODS_SERVICE_
+
+
 
 //添加DAO
 #include "../dao/GoodsDAO/GoodsDAO.h"
@@ -13,3 +17,6 @@ public:
 	//商品导入
 	std::string importGoodsExcel(const FileAddFormDTO::Wrapper& dto);
 };
+
+
+#endif 
