@@ -31,3 +31,6 @@ coverage
 auto-imports.d.ts
 components.d.ts
 package-lock.json
+
+# 避免提交 .vite 构建缓存
+.vite
