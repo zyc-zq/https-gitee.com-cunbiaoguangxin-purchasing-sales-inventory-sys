@@ -22,12 +22,18 @@
 #include "AbstractComponentReg.h"
 
 /**
- * ╞ф╦№Oatpp╫щ╝■╫в▓с╕╜╝■гм║є╨°╚ч╣√╨ш╥к╕╜╝╙╞ф╦№╫щ╝■┐╔╥╘╘┌╒т└я╜°╨╨═т▓┐╢и╥х
+ * я┐╜я┐╜я┐╜я┐╜Oatppя┐╜я┐╜я┐╜╫вя┐╜с╕╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╥кя┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜т▓┐я┐╜я┐╜я┐╜я┐╜
  */
 class OtherComponent : public AbstractComponentReg
 {
-	// #TIP: ╧ю─┐╓╨╨ш╥к╫в▓с╞ф╦√╫щ╝■╘┌╧┬├ц╩щ╨┤╫щ╝■╫в▓с┤·┬ы
-	
+	// #TIP: я┐╜я┐╜─┐я┐╜я┐╜я┐╜я┐╜╥к╫вя┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜╨┤я┐╜я┐╜я┐╜╫вя┐╜я┐╜я┐╜я┐╜я┐╜
+
+
+    //// ╫вя┐╜я┐╜ JSON я┐╜я┐╜я┐╜я┐╜╙│я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ Controller я┐╜я┐╜я┐╜╨╗я┐╜/я┐╜я┐╜я┐╜я┐╜я┐╜╨╗я┐╜ DTO/VOя┐╜я┐╜
+    //OATPP_CREATE_COMPONENT(std::shared_ptr<oatpp::data::mapping::ObjectMapper>, apiObjectMapper) {
+    //    return oatpp::parser::json::mapping::ObjectMapper::createShared();
+    //}
+
 };
 
 #endif // _OTHERCOMMPONENT_H_

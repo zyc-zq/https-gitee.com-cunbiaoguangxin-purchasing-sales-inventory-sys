@@ -145,6 +145,27 @@ class SorExportDetailDTO : public SorUpdateDTO {
 	DTO_INIT(SorExportDetailDTO, DTO);
 };
 
+// 导入数据
+class SorImportDTO : public oatpp::DTO {
+
+	DTO_INIT(SorImportDTO, DTO)
+    DTO_FIELD(Int32, frame);                       // 所属组织
+	DTO_FIELD(Int32, customer);                    // 客户
+	DTO_FIELD(Int32, time);                        // 单据时间
+	DTO_FIELD(String, number);                     // 单据编号
+	DTO_FIELD(Float64, total);                     // 单据金额
+	DTO_FIELD(Float64, actual);                    // 实际金额
+	DTO_FIELD(Int32, people);                      // 关联人员
+	DTO_FIELD(Int32, arrival);                     // 到货日期
+	DTO_FIELD(String, logistics);                  // 物流信息
+	DTO_FIELD(String, file);                       // 单据附件
+	DTO_FIELD(String, data);                       // 备注信息
+	DTO_FIELD(String, more);                       // 扩展信息
+	DTO_FIELD(Int8, examine);                      // 审核状态[0:未审核|1:已审核]
+	DTO_FIELD(Int8, state);                        // 出库状态[0:未出库|1:部分出库|2:已出库|3:关闭]
+	DTO_FIELD(Int32, user);                        // 制单人
+};
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif

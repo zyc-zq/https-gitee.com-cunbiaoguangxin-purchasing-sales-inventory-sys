@@ -58,3 +58,8 @@ StringJsonVO::Wrapper SaleOrderController::executeExportDetail(const SorExportDe
     jvo->success("export detail success");
     return jvo;
 }
+
+Boolean SaleOrderController::execSorImport(const SorImportDTO::Wrapper& dto)
+{
+    return Boolean();
+}

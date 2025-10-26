@@ -13,24 +13,24 @@
 #include "domain/vo/SaleOrderListVO.h"
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("saleOrder.tag")
+#define API_TAG_SALE_ORDER ZH_WORDS_GETTER("saleOrder.tag")
 
 class SaleOrderController : public oatpp::web::server::api::ApiController {
 	API_ACCESS_DECLARE(SaleOrderController);
 public:
 	//获取销售订单列表（条件+分页）描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
-		ZH_WORDS_GETTER("saleOrder.queryall.summary"),
+		ZH_WORDS_GETTER("summary.saleOrder.queryall"),
 		queryAllSaleOrderList,
 		SaleOrderListQuery,
 		SaleOrderListPageJsonVO::Wrapper,
-		API_TAG
+		API_TAG_SALE_ORDER
 	);
 
 	//获取销售订单列表（条件+分页）端点
 	API_HANDLER_ENDPOINT_QUERY_AUTH(
 		API_M_GET,
-		"/sor",
+		"/sor/List",
 		queryAllSaleOrderList,
 		SaleOrderListQuery,
 		executeQueryAllSaleOrder(query)
@@ -38,10 +38,10 @@ public:
 
 	//获取指定销售订单详情描述
 	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("saleOrder.querydetail.summary"),
+		ZH_WORDS_GETTER("summary.saleOrder.querydetail"),
 		queryOneSaleOrder,
 		SaleOrderDetailJsonVO::Wrapper,
-		API_TAG
+		API_TAG_SALE_ORDER
 	);
 
 	//获取指定销售订单详情端点
@@ -72,10 +72,10 @@ public:
 
 	//新增销售订单描述
 	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("saleOrder.addsaleorder.summary"),
+		ZH_WORDS_GETTER("summary.saleOrder.addsaleorder"),
 		addSaleOrder,
 		StringJsonVO::Wrapper,
-		API_TAG,
+		API_TAG_SALE_ORDER,
 		API_DEF_ADD_QUERY_PARAMS(
 			String,
 			"id",
@@ -88,7 +88,7 @@ public:
 	//新增销售订单端点
 	API_HANDLER_ENDPOINT_AUTH(
 		API_M_POST,
-		"/sor",
+		"/sor/add",
 		addSaleOrder,
 		BODY_DTO(SaleOrderAddDTO::Wrapper, dto),
 		executeAddSaleOrder(dto)
@@ -97,8 +97,8 @@ public:
 	// 批量删除销售订单 - 描述
 	ENDPOINT_INFO(batchDelete) {
 		API_DEF_ADD_AUTH();
-		info->summary = "Batch Delete Sales Orders";
-		info->addTag(API_TAG);
+		info->summary = ZH_WORDS_GETTER("summary.saleOrder.delsaleorder");
+		info->addTag(API_TAG_SALE_ORDER);
 		info->addResponse<Object<SorDeleteResultVO>>(Status::CODE_200, "application/json");
 	}
 	// 批量删除销售订单 - 端点
@@ -111,8 +111,8 @@ public:
 	// 批量审核销售订单
 	ENDPOINT_INFO(batchApprove) {
 		API_DEF_ADD_AUTH();
-		//info->summary = "批量审核销售订单";
-		//info->addTag(API_TAG);
+		info->summary = ZH_WORDS_GETTER("summary.saleOrder.review");
+		info->addTag(API_TAG_SALE_ORDER);
 		info->addResponse<Object<SorAuditResultVO>>(Status::CODE_200, "application/json");
 	}
 	ENDPOINT(API_M_POST, "/api/sor/batch-approve", batchApprove,
@@ -123,8 +123,8 @@ public:
 	// 批量反审核销售订单
 	ENDPOINT_INFO(batchUnapprove) {
 		API_DEF_ADD_AUTH();
-		//info->summary = "批量反审核销售订单";
-		//info->addTag(API_TAG);
+		info->summary = ZH_WORDS_GETTER("summary.saleOrder.counterreview");
+		info->addTag(API_TAG_SALE_ORDER);
 		info->addResponse<Object<SorAuditResultVO>>(Status::CODE_200, "application/json");
 	}
 	ENDPOINT(API_M_POST, "/api/sor/batch-unapprove", batchUnapprove,
@@ -137,7 +137,7 @@ public:
 		ZH_WORDS_GETTER("saleOrder.update.summary"),
 		updateSor,
 		StringJsonVO::Wrapper,
-		API_TAG,
+		API_TAG_SALE_ORDER,
 		);
 	// 修改销售订单端点
 	API_HANDLER_ENDPOINT_AUTH(
@@ -152,7 +152,7 @@ public:
 		ZH_WORDS_GETTER("export.simple"),
 		exportSimpleReport,
 		StringJsonVO::Wrapper,
-		API_TAG
+		API_TAG_SALE_ORDER
 	);
 	// 导出简单报表端点
 	API_HANDLER_ENDPOINT_AUTH(
@@ -167,7 +167,7 @@ public:
 		ZH_WORDS_GETTER("export.detail"),
 		exportDetailReport,
 		StringJsonVO::Wrapper,
-		API_TAG
+		API_TAG_SALE_ORDER
 	);
 	// 导出详细报表端点
 	API_HANDLER_ENDPOINT_AUTH(
@@ -177,6 +177,11 @@ public:
 		BODY_DTO(SorExportDetailDTO::Wrapper, dto),
 		executeExportDetail(dto)
 	);
+
+	//导入数据，前端解析表格后发给后端
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("Sell.modify.summary"), modifySorImport, Boolean, API_TAG_SALE_ORDER);
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySorImport", modifySorImport, BODY_DTO(SorImportDTO::Wrapper, dto), execSorImport(dto));
+
 private:
 	//获取销售订单列表（条件+分页）执行函数
 	SaleOrderListPageJsonVO::Wrapper executeQueryAllSaleOrder(const SaleOrderListQuery::Wrapper& query);
@@ -197,7 +202,10 @@ private:
 	StringJsonVO::Wrapper executeUpdateSor(const SorUpdateDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeExportSimple(const SorExportSimpleDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeExportDetail(const SorExportDetailDTO::Wrapper& dto);
+	Boolean execSorImport(const SorImportDTO::Wrapper& dto);
 };
+
+#undef API_TAG_SALE_ORDER
 
 #include OATPP_CODEGEN_END(ApiController)
 

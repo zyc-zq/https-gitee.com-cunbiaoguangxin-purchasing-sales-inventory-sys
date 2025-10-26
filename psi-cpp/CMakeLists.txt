@@ -11,6 +11,10 @@ if(NOT WIN32)
 	set (CMAKE_INSTALL_PREFIX "../install/${PROJECT_NAME}" CACHE PATH "install path prefix" FORCE )
 endif()
 
+if(MSVC)
+  add_compile_options("/source-charset:GBK")
+endif()
+
 # C++标准
 set (CMAKE_CXX_STANDARD 17)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
