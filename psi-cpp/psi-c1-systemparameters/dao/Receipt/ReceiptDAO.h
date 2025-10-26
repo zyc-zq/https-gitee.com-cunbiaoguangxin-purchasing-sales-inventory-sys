@@ -13,41 +13,24 @@ public:
 	//查询总记录数√
 	int count(const ReceiptQuery::Wrapper &query);
 
+	//查询对应类型的最大单据数字数字是多少
+	int getLargestNumber(string numbertype);
+
 	//分页查询√
 	std::list<numberDO> selectWithPage(const ReceiptQuery::Wrapper& query);
-	//插入(获取)
-	
-	//删除
+
+	//插入(并获取nuberDo，传输给contorller层)
+	int insertNumber(const numberDO& data);
+
+	//删除单据编号
+	bool removeNumber(const numberDO& data);
 
 private:
 	//调用queryConditionBuilder方法添加WHERE条件√
 	std::string queryConditionBuilder(const ReceiptQuery::Wrapper& query,SqlParams& params);
 
 	
-//public:
-//	//查询结果匹配处理
-//	class ReceiptMapper
-//	{
-//	public:
-//		numberDO mappper (const sql::ResultSet* rs) const
-//		{
-//			numberDO sample;
-//			//开始映射
-//			/*if (rs->getMetaData()->getColumnCount() > 0)
-//			{
-//				sample.setID(rs->getUInt64("id"));
-//				sample.setNumber_type(rs->getString("number_type"));
-//				sample.setCreate_time(rs->getString("create_time"));
-//				sample.setNumber(rs->getInt("number"));
-//
-//			}*/
-//			if (!rs->isNull("id"))sample.setID(rs->getUInt64("id"));
-//			if (!rs->isNull("number_type"))sample.setNumber_type(rs->getString("number_type"));
-//			if (!rs->isNull("create_time"))sample.setCreate_time(rs->getString("create_time"));
-//			if (!rs->isNull("number"))sample.setID(rs->getInt("number"));
-//			return sample;
-//		}
-//	};
+
 };
 
 

@@ -39,12 +39,45 @@ ReceiptPageDTO::Wrapper ReceiptService::listAll(const ReceiptQuery::Wrapper& que
 	return pages;
 }
 //获取编号
-std::string ReceiptService::addNumber(const ReceiptAddNumberDTO::Wrapper& dot)
+ReceiptgetDTO::Wrapper ReceiptService::addNumber(const ReceiptAddNumberDTO::Wrapper& dto)
 {
-	return std::string();
+	numberDO data;
+	// DTO转DO
+	// (并添加编号类型)
+	ZO_STAR_DOMAIN_DTO_TO_DO(data, dto, Number_type, NumberType);
+	
+	//添加生成日期
+	ReceiptDateTimeFormat time;
+	data.setCreate_time(time.format());
+
+	//添加编号数字(查询到最大的数是多少，然后再加一)
+	ReceiptDAO dao;
+	data.setNumber(dao.getLargestNumber(data.getNumber_type()) + 1);
+
+
+	//执行dao层的插入函数
+	dao.insertNumber(data);
+	
+	
+	
+
+	/**
+	* DO转DTO
+	*/
+	auto con = ReceiptgetDTO::createShared();
+	ZO_STAR_DOMAIN_DO_TO_DTO(con, data, numberType, Number_type, number, Number, create_time, Create_time);
+	
+	return con;
 }
 //删除编号
 bool ReceiptService::removeNumber(const ReceiptgetDTO::Wrapper& dto)
 {
-	return false;
+	numberDO data;
+	// DTO转DO
+	// (并添加ReceiptgetDTO中的数据)
+	ZO_STAR_DOMAIN_DTO_TO_DO(data,dto, Number_type, numberType, Number, number, Create_time, create_time);
+	
+	//执行dao中的删除操作
+	ReceiptDAO dao;
+	return dao.removeNumber(data);
 }
