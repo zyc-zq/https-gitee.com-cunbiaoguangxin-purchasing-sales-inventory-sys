@@ -10,28 +10,24 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/**
- * <p>
- * 描述：销售管理-销售单接口
- * </p>
- * <p>版权：&copy;01星球</p>
- * <p>地址：01星球总部</p>
- * @author 阿伟学长
- * @version 1.0.0
- */
+import java.time.LocalDateTime;
+import java.util.List;
+
 public interface SaleFormApis {
 
-    @GetMapping("/getSaleList")
+
     @ApiOperation(value = "获取销售单列表（条件+分页）")
     JsonVO<PageDTO<SaleListDTO>> getSaleList(
             @ApiParam(value = "查询参数") SaleQuery query);
 
-    @GetMapping("/getSaleDetail")
-    @ApiOperation(value = "获取销售单详情")
-    JsonVO<SaleDetailDTO> getSaleDetail(
-            @ApiParam(value = "销售单ID", required = true) String id);
 
-    @GetMapping("/getGenerateReturnData")
+    @ApiOperation(value = "获取销售单详情")
+    JsonVO<List<SaleDetailDTO>> getSaleDetail(
+            @ApiParam(value = "客户") String customer,
+            @ApiParam(value = "单据时间") LocalDateTime time,
+            @ApiParam(value = "单据编号") String number);
+
+
     @ApiOperation(value = "获取生成销售退货单数据")
     JsonVO<SaleReturnGenerateDTO> getGenerateReturnData(
             @ApiParam(value = "销售单ID", required = true) String saleId);
