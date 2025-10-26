@@ -80,7 +80,7 @@ class SaleOrderDetailDTO : public SaleOrderAddDTO {
 };
 
 /*
-	销售订单新增数据传输模型
+	通过现有销售订单生成销售单订单的模型
 */
 class addSO_by_saleDTO : public oatpp::DTO
 {
