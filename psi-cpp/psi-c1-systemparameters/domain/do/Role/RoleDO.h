@@ -30,7 +30,7 @@ class RoleDO :public BaseDO
 	// ��ɫ����
 	MYSQL_SYNTHESIZE(string, name, Name);
 	// ��ɫ��ע
-	MYSQL_SYNTHESIZE(string, data, Data);
+	MYSQL_SYNTHESIZE(string, data_, Data);
 	//��ɫ����Ȩ��
 	MYSQL_SYNTHESIZE(string, root, Root);
 	//��ɫ����Ȩ��
@@ -40,7 +40,7 @@ public:
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD_NULLABLE("name", "s", name, false);
-		MYSQL_ADD_FIELD("data", "s", data);
+		MYSQL_ADD_FIELD("data", "s", data_);
 		MYSQL_ADD_FIELD("root", "s", root);
 		MYSQL_ADD_FIELD("auth", "s", auth);
 	}

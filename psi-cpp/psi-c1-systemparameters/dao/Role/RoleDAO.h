@@ -32,5 +32,9 @@ public:
 	std::list<RoleDO> selectByName(const string& name);
 	// 通过ID查询数据
 	PtrRoleDO selectById(std::string id);
+	// 分页查询角色列表（根据名称和备注过滤）
+	std::list<RoleDO> selectRole(const RoleQuery::Wrapper& query);
+	// 根据ID查询角色详情
+	PtrRoleDO selectByIdtwo(std::string id);
 };
 #endif // !_SAMPLE_DAO_

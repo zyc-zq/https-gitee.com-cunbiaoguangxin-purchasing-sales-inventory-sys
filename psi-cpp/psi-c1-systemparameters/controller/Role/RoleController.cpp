@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "RoleController.h"
 #include "../../service/Role/RoleService.h"
+#include"../../domain/VO/Role/RoleVO.h"
 
 
 //增加角色
@@ -101,4 +102,54 @@ StringJsonVO::Wrapper RoleController::execModifyRole(const RoleListDTO::Wrapper&
 	}
 	// 响应结果
 	return jvo;
+}
+// 角色分页查询接口实现
+RoleListPageJsonVO::Wrapper RoleController::executeQueryALL(const RoleQuery::Wrapper& query)
+{
+	auto jsonVo = RoleListPageJsonVO::createShared();
+
+	try {
+		auto roleService = std::make_shared<RoleService>();
+		auto result = roleService->listByCondition(query);
+
+		if (result) {
+			jsonVo->success(result);
+		}
+		else {
+			jsonVo->setStatus(RS_SERVER_ERROR);
+		}
+	}
+	catch (const std::exception& /*e*/) {
+		jsonVo->setStatus(RS_SERVER_ERROR);
+	}
+
+	return jsonVo;
+}
+
+// 角色详情查询接口实现
+RoleDetailJsonVO::Wrapper RoleController::executeQueryDetail(const String& id)
+{
+	auto jsonVo = RoleDetailJsonVO::createShared();
+
+	if (!id || id->empty()) {
+		jsonVo->setStatus(RS_PARAMS_INVALID);
+		return jsonVo;
+	}
+
+	try {
+		auto roleService = std::make_shared<RoleService>();
+		auto result = roleService->getById(id);
+
+		if (result && result->id && !result->id->empty()) {
+			jsonVo->success(result);
+		}
+		else {
+			jsonVo->setStatus(ResultStatus("not found", 404));
+		}
+	}
+	catch (const std::exception& /*e*/) {
+		jsonVo->setStatus(RS_SERVER_ERROR);
+	}
+
+	return jsonVo;
 }
