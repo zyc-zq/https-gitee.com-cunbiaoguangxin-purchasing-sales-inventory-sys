@@ -78,7 +78,7 @@ class OrganizationAddDTO : public oatpp::DTO
 	//新添组织排序
 	API_DTO_FIELD_DEFAULT(Int64, sort, ZH_WORDS_GETTER("organization.field.sort"));
 	//新添组织备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
+	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("organization.field.data"));
 	//新添所属组织
 	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("organization.field.pid"));
 

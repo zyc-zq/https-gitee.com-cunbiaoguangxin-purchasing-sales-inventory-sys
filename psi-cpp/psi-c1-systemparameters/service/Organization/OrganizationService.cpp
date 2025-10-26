@@ -98,3 +98,42 @@ oatpp::List<OrganizationTreeDTO::Wrapper> OrganizationService::treeOrganization(
 	}
 	return data;
 }
+std::string OrganizationService::saveOrganization(const OrganizationAddDTO::Wrapper& dto)
+{
+	UuidFacade uf;
+	auto id = uf.genUuid();
+
+	OrganizationDO odo;
+	odo.setId(id);
+	ZO_STAR_DOMAIN_DTO_TO_DO(odo, dto, Pid, pid, Name, name, Sort, sort, Data, remark);
+	OrganizationDAO od;
+	if (od.insert(odo)) return id;
+	return "";
+}
+bool OrganizationService::updataOrganization(const OrganizationDetailDTO::Wrapper& dto)
+{
+	OrganizationDO data;
+	// Set id field - id is a direct String property
+	data.setId(dto->id);
+	// Map other fields from DTO to DO
+	ZO_STAR_DOMAIN_DTO_TO_DO(data, dto, Pid, pid, Name, name, Sort, sort, Data, remark);
+
+	OrganizationDAO dao;
+	// Call the correct method name
+	return dao.updataOrganization(data) == 1;
+}
+bool OrganizationService::removeOrganization(const oatpp::List<oatpp::String>& ids)
+{
+	OrganizationDAO dao;
+	std::list<std::string> datas;
+	for (auto one : *ids.get())
+	{
+		datas.emplace_back(one.getValue({}));
+	}
+	int rows = dao.deleteByIds<OrganizationDO>(datas);
+	if (rows == ids->size())
+	{
+		return true;
+	}
+	return false;
+}

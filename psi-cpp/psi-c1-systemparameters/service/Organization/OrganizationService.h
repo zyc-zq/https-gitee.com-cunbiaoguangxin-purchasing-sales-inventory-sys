@@ -35,6 +35,12 @@ public:
     OrganizationDetailDTO::Wrapper DatailOrganization(const oatpp::String &id);
     //获取组织结构树
     oatpp::List<OrganizationTreeDTO::Wrapper> treeOrganization();
+    // 添加组织
+    std::string saveOrganization(const OrganizationAddDTO::Wrapper& dto);
+    // 修改组织
+    bool updataOrganization(const OrganizationDetailDTO::Wrapper& dto);
+    // 删除组织
+    bool removeOrganization(const oatpp::List<oatpp::String>& ids);
 };
 
 

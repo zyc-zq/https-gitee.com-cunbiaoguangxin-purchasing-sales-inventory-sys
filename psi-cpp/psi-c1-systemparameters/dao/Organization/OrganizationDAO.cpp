@@ -33,7 +33,6 @@ PtrOrganizationDO OrganizationDAO::selectById(const string& id)
     string sql = "select id,pid,name,sort,data from frame where id=?;";
     return sqlSession->executeQueryOne<PtrOrganizationDO>(sql, OrgMapper(), "%s", id);
 }
-#include "OrganizationDAO.h"
 bool OrganizationDAO::insertOrganization(const OrganizationDO& organizationDO)
 {
     string id = organizationDO.getId();
