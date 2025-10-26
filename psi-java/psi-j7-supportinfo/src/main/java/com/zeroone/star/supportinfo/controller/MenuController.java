@@ -7,9 +7,13 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.UserOftenDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.often.OftenApis;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.often.UserOftenQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.supportinfo.service.IMenuService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
 import java.util.List;
 /**
  * 类名：OftenController
@@ -23,25 +27,30 @@ import java.util.List;
 @RequestMapping("/often")
 @Api(tags = "常用功能")
 public class MenuController implements OftenApis {
+    @Resource
+    private IMenuService menuService;
+
     @ApiOperation("获取可设置的常用功能")
-    @GetMapping("/often/available")
+    @GetMapping("/available")
     @Override
-    public JsonVO<List<MenuDTO>> listAvailableOftenMenus(@RequestParam String userId) {
-        return JsonVO.success(null);
+    public JsonVO<List<MenuDTO>> listAvailableOftenMenus(@Validated @RequestParam String userId) {
+        List<MenuDTO> menus = menuService.getAvailableOftenMenus(userId);
+        return JsonVO.success(menus);
     }
+
     @ApiOperation("获取已设置的常用功能")
-    @GetMapping("/often/configured")
+    @GetMapping("/configured")
     @Override
-    public JsonVO<UserOftenDTO> getConfiguredOftenMenus(@RequestBody UserOftenQuery query) {
-        return JsonVO.success(null);
+    public JsonVO<UserOftenDTO> getConfiguredOftenMenus(@Validated UserOftenQuery query) {
+        UserOftenDTO configured = menuService.getConfiguredOftenMenus(query);
+        return JsonVO.success(configured);
     }
+
     @ApiOperation("保存设置")
-    @PostMapping("/often/save")
+    @PostMapping("/save")
     @Override
-    public JsonVO<SaveOftenRespDTO> saveOftenMenus(@RequestBody SaveOftenReqDTO reqDTO) {
-        SaveOftenRespDTO respDTO = new SaveOftenRespDTO();
-        respDTO.setSuccess(true);
-        respDTO.setMessage("模拟：保存成功（后续补充真实逻辑）");
+    public JsonVO<SaveOftenRespDTO> saveOftenMenus(@Validated @RequestBody SaveOftenReqDTO reqDTO) {
+        SaveOftenRespDTO respDTO = menuService.saveUserOftenMenus(reqDTO);
         return JsonVO.success(respDTO);
     }
 }
