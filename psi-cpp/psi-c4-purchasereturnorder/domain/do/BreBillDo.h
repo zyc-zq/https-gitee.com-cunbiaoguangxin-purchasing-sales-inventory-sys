@@ -12,19 +12,19 @@
 class BreBillDO : public BaseDO
 {
 	// 编号
-	MYSQL_SYNTHESIZE(int, id, Id);
+	MYSQL_SYNTHESIZE(string, id, Id);
 	// 所属单据
-	MYSQL_SYNTHESIZE(int, pid, Pid);
+	MYSQL_SYNTHESIZE(string, pid, Pid);
 	// 核销类型
 	MYSQL_SYNTHESIZE(string, type, Type);
 	// 关联单据
-	MYSQL_SYNTHESIZE(int, source, Source);
+	MYSQL_SYNTHESIZE(string, source, Source);
 	// 单据时间
 	MYSQL_SYNTHESIZE(int, time, Time);
 	// 核销金额
 	MYSQL_SYNTHESIZE(double, money, Money);
 public:
-	BreBillDO() : BaseDO("bre_bill")
+	BreBillDO() : BaseDO("write_off")  // 这里表名可根据实际情况修改
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD("pid", "i", pid);
