@@ -22,7 +22,6 @@
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
-
 #include"domain/query/Role/RoleQuery.h"
 #include"domain/vo/Role/RoleVO.h"
 #include "domain/dto/Role/RoleDTO.h"
@@ -50,7 +49,32 @@ public:
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.put.summary"), modifyRole, StringJsonVO::Wrapper, API_TAG);
     //定义修改接口处理
     API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/role/modify-role", modifyRole, BODY_DTO(RoleListDTO::Wrapper, dto), execModifyRole(dto, authObject->getPayload()));
+    
+    //角色分页查询接口
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.query-all.summary"), queryAllRole, RoleQuery, RoleListPageJsonVO::Wrapper, API_TAG);
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/roles", queryAllRole, RoleQuery, executeQueryALL(query));
+    //角色详情查询接口
+    API_DEF_ENDPOINT_INFO_AUTH(
+        ZH_WORDS_GETTER("role.query-detail.summary"),
+        queryOneRole,
+        RoleDetailJsonVO::Wrapper,
+        API_TAG,
+        API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
+    );
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/roles/{id}", queryOneRole, PATH(String, id), executeQueryDetail(id)
+    );
 
+    // 定义获取角色列表接口描述
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.list.summary"), getRoleList, RoleListQuery, RoleNameListJsonVO::Wrapper, API_TAG);
+    // 定义获取角色列表接口处理
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/role/list", getRoleList, RoleListQuery, execGetRoleList(query));
+    
+    // 定义获取角色功能权限数据接口描述
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.permission.summary"), getRolePermission, RoleFunctionPermissionsJsonVO::Wrapper, API_TAG,
+        API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "", false);
+    );
+    // 定义获取角色功能权限数据接口处理
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/role/permission", getRolePermission, QUERY(String, id), execGetRolePermission(id));
 private: // 定义接口执行函数
 
     
@@ -63,6 +87,20 @@ private: // 定义接口执行函数
     //修改角色
     StringJsonVO::Wrapper execModifyRole(const RoleListDTO::Wrapper& dto, const PayloadDTO& payload);
 
+    //查询角色
+    RoleListPageJsonVO::Wrapper executeQueryALL(const RoleQuery::Wrapper& query);
+    //查询角色详情
+    RoleDetailJsonVO::Wrapper executeQueryDetail(const String& id);
+
+    // 获取角色列表
+    RoleNameListJsonVO::Wrapper execGetRoleList(const RoleListQuery::Wrapper& query) {
+        return {};
+    }
+
+    // 获取角色功能权限数据
+    RoleFunctionPermissionsJsonVO::Wrapper execGetRolePermission(const String& id) {
+        return {};
+    }
 };
 #undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)

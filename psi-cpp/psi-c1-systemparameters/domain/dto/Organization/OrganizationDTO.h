@@ -32,12 +32,14 @@
 class OrganizationListDTO : public oatpp::DTO, public TreeNode
 {
 	DTO_INIT(OrganizationListDTO, DTO);
+	//组织id
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("organization.field.id"));
 	//组织名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
 	//组织排序
 	API_DTO_FIELD_DEFAULT(Int64, sort, ZH_WORDS_GETTER("organization.field.sort"));
 	//备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
+	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("organization.field.remark"));
 	//子组织
 	API_DTO_FIELD(List<OrganizationListDTO::Wrapper>, children, ZH_WORDS_GETTER("organization.field.children"), false, {});
 public:
@@ -53,6 +55,8 @@ public:
 class OrganizationTreeDTO : public oatpp::DTO, public TreeNode
 {
 	DTO_INIT(OrganizationTreeDTO, DTO);
+	//组织id
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("organization.field.id"));
 	//组织名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
 	//子组织
@@ -76,7 +80,7 @@ class OrganizationAddDTO : public oatpp::DTO
 	//新添组织备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
 	//新添所属组织
-	API_DTO_FIELD_DEFAULT(Int64, pid, ZH_WORDS_GETTER("organization.field.pid"));
+	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("organization.field.pid"));
 
 };
 
@@ -84,19 +88,40 @@ class OrganizationAddDTO : public oatpp::DTO
 /*
 * 组织详情数据传输模型
 */
-class OrganizationDetailDTO : public oatpp::DTO
+class OrganizationDetailDTO : public OrganizationTreeDTO
 {
-	DTO_INIT(OrganizationDetailDTO, DTO);
-	//组织ID
-	API_DTO_FIELD_DEFAULT(Int64, id, ZH_WORDS_GETTER("organization.field.id"));
-	//组织名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
+	DTO_INIT(OrganizationDetailDTO, OrganizationTreeDTO);
+	//所属组织
+	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("organization.field.pid"));
 	//组织排序
 	API_DTO_FIELD_DEFAULT(Int64, sort, ZH_WORDS_GETTER("organization.field.sort"));
 	//组织备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
-	//所属组织
+	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("organization.field.remark"));
+	//组织列表
 	API_DTO_FIELD(List<OrganizationTreeDTO::Wrapper>, children, ZH_WORDS_GETTER("organization.field.children"), false, {});
+
+public:
+	// 重写addChild，确保子节点转换为精简DTO
+	//void addChild(shared_ptr<TreeNode> child) override {
+	//	// 将原节点转换为OrganizationTreeDTO（获取name）
+	//	auto treeChild = dynamic_pointer_cast<OrganizationTreeDTO>(child);
+	//	if (treeChild) {
+	//		// 创建精简DTO，仅赋值name字段
+	//		auto nameOnlyChild = OrganizationNameOnlyDTO::createShared();
+	//		nameOnlyChild->name = treeChild->name;
+	//		// 添加到children列表
+	//		children->push_back(nameOnlyChild);
+	//	}
+	//}
+};
+
+/**
+ * 仅包含名称的子节点DTO（用于children列表）
+ */
+class OrganizationNameOnlyDTO : public oatpp::DTO, public TreeNode {
+	DTO_INIT(OrganizationNameOnlyDTO, DTO);
+	// 仅保留组织名称字段
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
 };
 
 

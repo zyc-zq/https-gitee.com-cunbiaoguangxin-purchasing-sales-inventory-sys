@@ -43,9 +43,17 @@ class RoleListPageJsonVO : public JsonVO<RoleListPageDTO::Wrapper> {
 /**
  * 功能权限数据显示JsonVO，用于像一个给客户端的Json对象
 */
-class RoleFunctionPermissionsJsonVO : public oatpp::DTO {
-	DTO_INIT(RoleFunctionPermissionsJsonVO, DTO);
-	DTO_FIELD(String, root);
+class RoleFunctionPermissionsJsonVO : public JsonVO<RoleFunctionPermissionsDTO::Wrapper> {
+	DTO_INIT(RoleFunctionPermissionsJsonVO, JsonVO<RoleFunctionPermissionsDTO::Wrapper>);
+};
+
+/**
+ * 角色名称列表分页数据json，用于接口返回值
+ */
+class RoleNameListJsonVO : public JsonVO<RoleNameListDTO::Wrapper>
+{
+	DTO_INIT(RoleNameListJsonVO, JsonVO<RoleNameListDTO::Wrapper>);
+
 };
 
 
