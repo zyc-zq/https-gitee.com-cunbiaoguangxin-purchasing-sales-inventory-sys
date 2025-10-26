@@ -16,7 +16,6 @@ ListJsonVO<String>::Wrapper GoodsController::execRemoveGood(const List<String>& 
 {
 	//创建返回体
 	auto jvo = ListJsonVO<String>::createShared();
-
 	
 	if (ids->empty()) {
 		//如果传来的参数为空
@@ -28,12 +27,12 @@ ListJsonVO<String>::Wrapper GoodsController::execRemoveGood(const List<String>& 
 
 	//执行删除命令
 	if (service.removeGoodsData(ids)) {
-		//一个都没删除成功，返回空
-		jvo->fail(ids);
+		//删除成功
+		jvo->success(ids);
 	}
 	else {
-		//删除成功了，就返回删除的部分
-		jvo->success(ids);
+		//没有全部删除就返回失败
+		jvo->fail(ids);
 	}
 
 	return jvo;

@@ -8,7 +8,6 @@
 
 class GoodsDO : public BaseDO
 {
-public:
   //±àºÅ
   MYSQL_SYNTHESIZE(string, id, Id);
   // ÐÕÃû

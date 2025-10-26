@@ -1,8 +1,6 @@
 #ifndef _GOODS_SERVICE_
 #define _GOODS_SERVICE_
 
-
-
 //Ìí¼ÓDAO
 #include "../dao/GoodsDAO/GoodsDAO.h"
 //Ìí¼ÓDTO
