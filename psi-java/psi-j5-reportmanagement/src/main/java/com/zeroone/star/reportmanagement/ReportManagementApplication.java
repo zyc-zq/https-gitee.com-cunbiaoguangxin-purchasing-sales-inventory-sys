@@ -1,9 +1,11 @@
 package com.zeroone.star.reportmanagement;
 
+import com.zeroone.star.project.config.mybatis.MybatisPlusConfig;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.springframework.context.annotation.Import;
 
 /**
  * @author yu
@@ -12,9 +14,11 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 @EnableDiscoveryClient
 @SpringBootApplication
 @MapperScan("com.zeroone.star.reportmanagement.mapper")
+@Import(MybatisPlusConfig.class)
 public class ReportManagementApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(ReportManagementApplication.class, args);
     }
+
 }

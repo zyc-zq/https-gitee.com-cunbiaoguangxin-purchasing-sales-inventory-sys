@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zeroone.star.reportmanagement.mapper.fundreport.CashBankStatementMapper">
+
+    <select id="selectByQuery" resultType="com.zeroone.star.project.dto.j5.fundreport.CashBankStatementDTO">
+        SELECT
+            t.账户名称,
+            t.单据类型,
+            t.所属组织,
+            t.往来单位,
+            t.单据时间,
+            t.单据编号,
+            t.收入,
+            t.支出,
+            t.账户余额,
+            t.制单人,
+            t.备注
+        FROM (
+                 SELECT
+                     a.name AS 账户名称,
+                     '收款单' AS 单据类型,
+                     a.frame AS 所属组织,
+                     c.name AS 往来单位,
+                     i.time AS 单据时间,
+                     i.number AS 单据编号,
+                     ii.money AS 收入,
+                     0 AS 支出,
+                     a.balance AS 账户余额,
+                     i.user AS 制单人,
+                     ii.data AS 备注
+                 FROM imy i
+                          JOIN imy_info ii ON i.id = ii.pid
+                          JOIN account a ON ii.account = a.id
+                          JOIN customer c ON i.customer = c.`name`
+                 WHERE i.examine = 1
+                   AND i.customer = #{query.customer}
+
+                 UNION ALL
+
+                 SELECT
+                     a.name AS 账户名称,
+                     '付款单' AS 单据类型,
+                     a.frame AS 所属组织,
+                     s.name AS 往来单位,
+                     o.time AS 单据时间,
+                     o.number AS 单据编号,
+                     0 AS 收入,
+                     oi.money AS 支出,
+                     a.balance AS 账户余额,
+                     o.user AS 制单人,
+                     oi.data AS 备注
+                 FROM omy o
+                          JOIN omy_info oi ON o.id = oi.pid
+                          JOIN account a ON oi.account = a.id
+                          JOIN supplier s ON o.supplier = s.`name`
+                 WHERE o.examine = 1
+                 AND o.supplier = #{query.supplier}
+             ) AS t
+        WHERE 1=1
+          AND t.账户名称 = #{query.account}
+          AND t.单据时间 BETWEEN #{query.startTime} AND #{query.endTime}
+          AND t.制单人 = #{query.user}
+        ORDER BY t.单据时间 DESC
+    </select>
+
+    <select id="selectAllByQuery" resultType="com.zeroone.star.project.dto.j5.fundreport.CashBankStatementDTO">
+        SELECT
+            t.账户名称,
+            t.单据类型,
+            t.所属组织,
+            t.单据时间,
+            t.单据编号,
+            t.收入,
+            t.支出,
+            t.账户余额,
+            t.制单人,
+            t.备注
+        FROM (
+                 SELECT
+                     a.name AS 账户名称,
+                     '收款单' AS 单据类型,
+                     a.frame AS 所属组织,
+                     i.time AS 单据时间,
+                     i.number AS 单据编号,
+                     ii.money AS 收入,
+                     0 AS 支出,
+                     a.balance AS 账户余额,
+                     i.user AS 制单人,
+                     ii.data AS 备注
+                 FROM imy i
+                          JOIN imy_info ii ON i.id = ii.pid
+                          JOIN account a ON ii.account = a.id
+                          JOIN customer c ON i.customer = c.`name`
+                 WHERE i.examine = 1
+                   AND i.customer = #{query.customer}
+
+                 UNION ALL
+
+                 SELECT
+                     a.name AS 账户名称,
+                     '付款单' AS 单据类型,
+                     a.frame AS 所属组织,
+                     o.time AS 单据时间,
+                     o.number AS 单据编号,
+                     0 AS 收入,
+                     oi.money AS 支出,
+                     a.balance AS 账户余额,
+                     o.user AS 制单人,
+                     oi.data AS 备注
+                 FROM omy o
+                          JOIN omy_info oi ON o.id = oi.pid
+                          JOIN account a ON oi.account = a.id
+                          JOIN supplier s ON o.supplier = s.`name`
+                 WHERE o.examine = 1
+                   AND o.supplier = #{query.supplier}
+             ) AS t
+        WHERE 1=1
+          AND t.账户名称 = #{query.account}
+          AND t.单据时间 BETWEEN #{query.startTime} AND #{query.endTime}
+          AND t.制单人 = #{query.user}
+        ORDER BY t.单据时间 DESC
+    </select>
+
+</mapper>

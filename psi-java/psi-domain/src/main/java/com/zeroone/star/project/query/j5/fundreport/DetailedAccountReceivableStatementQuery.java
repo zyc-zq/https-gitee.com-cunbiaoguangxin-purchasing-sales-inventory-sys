@@ -16,7 +16,7 @@ public class DetailedAccountReceivableStatementQuery extends PageQuery {
     private String customer;
 
     @ApiModelProperty(value = "客户类型", example = "全部用户")
-    private String type;
+    private String category;
 
     @ApiModelProperty(value = "开始时间", example = "2025-09-20")
     private String startTime;

@@ -1,7 +1,7 @@
 package com.zeroone.star.project.j5.fundreport;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j5.fundreport.CashBankStatementDTO;
+import com.zeroone.star.project.dto.j5.fundreport.DetailedAccountReceivableStatementDTO;
 import com.zeroone.star.project.query.j5.fundreport.DetailedAccountReceivableStatementQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +16,7 @@ public interface DetailedAccountReceivableStatementApi {
      * @param query 查询参数
      * @return 应收款明细列表
      */
-    JsonVO<PageDTO<CashBankStatementDTO>> listDetailedAccountReceivableStatement(DetailedAccountReceivableStatementQuery query);
+    JsonVO<PageDTO<DetailedAccountReceivableStatementDTO>> listDetailedAccountReceivableStatement(DetailedAccountReceivableStatementQuery query);
 
 
 

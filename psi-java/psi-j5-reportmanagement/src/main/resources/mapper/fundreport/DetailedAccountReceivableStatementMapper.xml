@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zeroone.star.reportmanagement.mapper.fundreport.DetailedAccountReceivableStatementMapper">
+    <select id="selectByQuery" resultType="com.zeroone.star.project.dto.j5.fundreport.DetailedAccountReceivableStatementDTO">
+        SELECT
+            i.customer AS 客户,
+            '收款单' AS 单据类型,
+            i.frame AS 所属组织,
+            i.time AS 单据时间,
+            i.number AS 单据编号,
+            0 AS 增加应收款,
+            0 AS 增加预收款,
+            c.balance AS 应收款余额
+        FROM imy i JOIN customer c ON i.customer = c.`name`
+        WHERE i.customer = #{query.customer}
+          AND c.category = #{query.category}
+          AND i.time BETWEEN #{query.startTime} AND #{query.endTime}
+    </select>
+
+    <select id="selectAllByQuery" resultType="com.zeroone.star.project.dto.j5.fundreport.DetailedAccountReceivableStatementDTO">
+        SELECT
+            i.customer AS 客户,
+            '收款单' AS 单据类型,
+            i.frame AS 所属组织,
+            i.time AS 单据时间,
+            i.number AS 单据编号,
+            0 AS 增加应收款,
+            0 AS 增加预收款,
+            c.balance AS 应收款余额
+        FROM imy i JOIN customer c ON i.customer = c.`name`
+        WHERE i.customer = #{query.customer}
+          AND c.category = #{query.category}
+          AND i.time BETWEEN #{query.startTime} AND #{query.endTime}
+    </select>
+
+</mapper>
