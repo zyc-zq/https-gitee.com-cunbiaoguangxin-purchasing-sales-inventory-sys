@@ -31,8 +31,11 @@ public:
 	oatpp::List<PersonnelExportDTO::Wrapper> exportPeopleToExcel(const oatpp::List<oatpp::String>& ids);
 
 	bool checkNumberExists(const oatpp::String& number);
-	bool checkFrameExists(const oatpp::String& orgId);
 	oatpp::String addPersonnel(const PersonnelAddDTO::Wrapper& dto);
+
+	// 模仿用户管理中的批量修改形式
+	bool modifyPersonnel(const oatpp::List<PersonnelEditDTO::Wrapper>& dtolist);
+
 };
 
 #endif // !_PERSONNEL_SERVICE_

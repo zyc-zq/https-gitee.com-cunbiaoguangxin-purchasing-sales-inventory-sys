@@ -51,20 +51,18 @@ oatpp::List<PersonnelExportDTO::Wrapper> PersonnelService::exportPeopleToExcel(c
 	return list;
 }
 
-bool PersonnelService::checkNumberExists(const oatpp::String& number)
-{
-	if (!number || number->empty()) return false;
-	return false; // TODO: 未来连接 DAO
+// 检查人员编号是否存在（暂时返回 false）
+bool PersonnelService::checkNumberExists(const oatpp::String& number) {
+	return false;
 }
 
-bool PersonnelService::checkFrameExists(const oatpp::String& orgId)
-{
-	if (!orgId || orgId->empty()) return false;
-	return true; // TODO: 未来对接组织树
+// 新增人员（暂时返回一个假ID）
+oatpp::String PersonnelService::addPersonnel(const PersonnelAddDTO::Wrapper& dto) {
+	return "TEMP_PERSONNEL_ID";
 }
 
-oatpp::String PersonnelService::addPersonnel(const PersonnelAddDTO::Wrapper& dto)
+bool PersonnelService::modifyPersonnel(const oatpp::List<PersonnelEditDTO::Wrapper>& dtolist)
 {
-	// TODO: 插入数据库并返回 id
-	return "personnel_temp_id";
+	// TODO: 这里以后再实现批量更新逻辑（目前只保证 Controller 层能编译运行）
+	return true;
 }
