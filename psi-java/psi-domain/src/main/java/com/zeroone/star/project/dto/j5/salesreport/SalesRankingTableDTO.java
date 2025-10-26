@@ -4,11 +4,13 @@ package com.zeroone.star.project.dto.j5.salesreport;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 
 @Data
 @ApiModel("销售排行报表数据对象")
+@Accessors(chain = true)
 public class SalesRankingTableDTO {
     @ApiModelProperty(value = "商品名称",example = "电脑")
     private String productName;
