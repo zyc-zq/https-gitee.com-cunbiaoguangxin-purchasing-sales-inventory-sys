@@ -6,6 +6,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.List;
+
 /**
  * <p>
  * 转账单 Mapper 接口
@@ -25,4 +27,7 @@ public interface AllotMapper extends BaseMapper<Allot> {
 
     @Select("select name from people where id=#{people}")
     String getPeopleName(Allot allot);
+
+    @Select("select name from people")
+   List<String> getPeopleList();
 }

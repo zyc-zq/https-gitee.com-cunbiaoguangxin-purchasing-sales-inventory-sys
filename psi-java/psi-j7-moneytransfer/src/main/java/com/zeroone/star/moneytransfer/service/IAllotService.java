@@ -9,6 +9,8 @@ import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
 import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 
+import java.util.List;
+
 /**
  * <p>
  * 转账单 服务类
@@ -41,5 +43,17 @@ public interface IAllotService extends IService<Allot> {
      * @return
      */
     AllotInfoDTO getAllotdetail(AllotDetailQuery query);
+
+    /**
+     * 获取账户列表
+     * @return
+     */
+    List<String> getAccounts();
+
+    /**
+     * 获取关联人员列表
+     * @return
+     */
+    List<String> getPeopleList();
 
 }

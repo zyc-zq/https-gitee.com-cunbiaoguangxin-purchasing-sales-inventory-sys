@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 public class CodeDTO {
     @ApiModelProperty(value = "条码id",example = "1")
     private String id;
-    @ApiModelProperty(value = "条码名词",example = "条码名称")
+    @ApiModelProperty(value = "条码名称",example = "条码名称")
     private String name;
     @ApiModelProperty(value = "条码内容",example = "条码内容")
     private String info;

@@ -1,8 +1,5 @@
 package com.zeroone.star.supportinfo.controller;
 
-
-import com.zeroone.star.supportinfo.service.CategoryService;
-
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryAddDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.goodscategory.CategoryDTO;
@@ -17,7 +14,6 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

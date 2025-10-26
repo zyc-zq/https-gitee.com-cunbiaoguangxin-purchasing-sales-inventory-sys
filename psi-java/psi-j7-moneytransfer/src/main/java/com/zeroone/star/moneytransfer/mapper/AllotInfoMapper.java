@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 
 /**
@@ -26,6 +27,10 @@ public interface AllotInfoMapper extends BaseMapper<AllotInfo> {
 
     @Select("select name from account where id=#{tat}")
     String getTatName(AllotInfo allotInfo);
+
+    //获取account列表
+    @Select("select name from account")
+    List<String> getAccountStringList();
 
 
 }

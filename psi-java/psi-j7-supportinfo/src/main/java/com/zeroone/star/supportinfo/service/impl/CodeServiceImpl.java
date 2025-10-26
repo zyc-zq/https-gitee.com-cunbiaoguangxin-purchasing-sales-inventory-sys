@@ -204,8 +204,11 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
     }
 
     public String saveCode(CodeDTO codeDTO){
+
         Code code=codeStructMapper.codeDtoToCode(codeDTO);
-        if(this.save(code)){
+
+        if(baseMapper.insert(code)==1){
+
             return code.getId();
         }else{
             return "新增失败";

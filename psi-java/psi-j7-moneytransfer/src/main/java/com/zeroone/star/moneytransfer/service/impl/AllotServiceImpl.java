@@ -19,6 +19,7 @@ import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.Resource;
@@ -120,23 +121,24 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
     }
 
 
+    @Transactional
     @Override
     public String saveAllot(AddAllotDTO allotDTO) {
-        //根据addAllot信息（字段较少），生成完整的allot
-        //需要自己生成time,user，number
-        //新增包含allot表和allotinfo表的变化
-        Allot allot=msAllotMapper.addAllotDtoToAllot(allotDTO);
-        //生成单据编号，
-        //
 
+        Allot allot=msAllotMapper.addAllotDtoToAllot(allotDTO);
+
+        allot.setExamine(0);
         baseMapper.insert(allot);
+        //根据id生成单据编号
 
         //返回id
         return allot.getId();
     }
 
+    @Transactional
     @Override
     public AllotInfoDTO getAllotdetail(AllotDetailQuery query) {
+        //没有搜索信息就返回详情表，有number或time就返回指定详情
         if(query==null){
             System.out.println("查询条件为空，返回null");
             return null;
@@ -155,7 +157,7 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         }
         String pid=allot.getId();
         QueryWrapper<AllotInfo> q2=new QueryWrapper<>();
-        System.out.println("转账单id"+pid);
+        System.out.println("转账单id： "+pid);
         q2.eq(!StringUtils.isEmpty(pid),"pid",pid);
         AllotInfo allotInfo=allotInfoMapper.selectOne(q2);
         if(allotInfo==null){
@@ -169,4 +171,8 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         return allotInfoDTO;
         //处理转出，转入账户
     }
+
+    public List<String> getAccounts(){return  allotInfoMapper.getAccountStringList();}
+
+    public List<String> getPeopleList(){return  allotMapper.getPeopleList();}
 }
