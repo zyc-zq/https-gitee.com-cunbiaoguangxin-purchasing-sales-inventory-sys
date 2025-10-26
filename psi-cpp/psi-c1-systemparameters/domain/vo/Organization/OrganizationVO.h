@@ -35,8 +35,8 @@ class OrganizationDetailJsonVO : public JsonVO<OrganizationDetailDTO::Wrapper> {
 /**
  * 组织列表显示JsonVO，用于响应给客户端的Json对象
  */
-class OrganizationListJsonVO : public JsonVO<Vector<Object<OrganizationListDTO>>> {
-	DTO_INIT(OrganizationListJsonVO, JsonVO<Vector<Object<OrganizationListDTO>>>);
+class OrganizationListJsonVO : public JsonVO<List<Object<OrganizationListDTO>>> {
+	DTO_INIT(OrganizationListJsonVO, JsonVO<List<Object<OrganizationListDTO>>>);
 
 public:
 	OrganizationListJsonVO() {
@@ -48,8 +48,8 @@ public:
 /**
  * 组织结构树显示JsonVO，用于响应给客户端的Json对象
  */
-class OrganizationTreeJsonVO : public JsonVO<Vector<Object<OrganizationTreeDTO>>> {
-	DTO_INIT(OrganizationTreeJsonVO, JsonVO<Vector<Object<OrganizationTreeDTO>>>);
+class OrganizationTreeJsonVO : public JsonVO<List<Object<OrganizationTreeDTO>>> {
+	DTO_INIT(OrganizationTreeJsonVO, JsonVO<List<Object<OrganizationTreeDTO>>>);
 
 public:
 	OrganizationTreeJsonVO() {
