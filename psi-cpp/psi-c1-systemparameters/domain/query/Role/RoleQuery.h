@@ -35,6 +35,14 @@ class RoleQuery : public PageQuery{
 };
 
 */
+
+/**10/25 伞 一定要保留这个
+ * 获取角色列表需要的参数
+ */
+class RoleListQuery : public oatpp::DTO {
+	DTO_INIT(RoleListQuery, DTO);
+	API_DTO_FIELD_REQUIRE(String, keyword, ZH_WORDS_GETTER("role.field.keyword"), false);
+};
 #include OATPP_CODEGEN_END(DTO)
 #endif
 

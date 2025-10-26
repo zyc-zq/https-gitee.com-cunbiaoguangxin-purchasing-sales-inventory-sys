@@ -3,9 +3,12 @@
 
 # 用户角色
 role:
- query-role:
+# query-role:
+# 一定要保留list和permission
+ list:
   summary: 获取角色名称列表（条件）
- get-function-permissions:
+# get-function-permissions:
+ permission:
   summary: 获取功能权限列表
  tag: 用户角色
  query-all:
@@ -19,7 +22,14 @@ role:
  file:
   id: 角色编号
   name: 角色名称
-  data: 角色备注   
+  data: 角色备注
+  # 伞 一定要保留keyword
+  keyword: （可选）搜索关键词
+  type: 节点类型
+  operations: 操作项列表
+  checked: 是否选中
+  children: 子节点
+  permissionTree: 功能权限树
 # tag: 角色查询
 # query-all: 
   summary: 获取角色名称列表（条件+分页）
@@ -46,6 +56,7 @@ log:
   summary: 新增日志数据
  delete:
   summary: 清空日志数据
+  clearedcount: 删除条数
  example:
   user: 管理员
   info: 登入成功
@@ -91,7 +102,7 @@ organization:
   pid: 所属ID
   name: 组织名称
   sort: 组织排序
-  data: 备注信息
+  remark: 备注信息
   children: 组织结构
  #tag: 组织管理
  #query-all:
@@ -211,8 +222,9 @@ user:
   tel: 手机号码
   data: 备注信息
   idCard: 身份证号码
-  avatar: 头像编号
-  avatarUrl: 头像地址
+  img: 头像
+  imgUrl: 头像地址
+  py: 拼音信息
   addresses: 收货地址
   menuname: 菜单名称
   menuicon: 图标名称

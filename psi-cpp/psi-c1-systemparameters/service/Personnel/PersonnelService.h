@@ -31,6 +31,10 @@ public:
 	PeopleImportReportDTO::Wrapper importPeopleFromExcel(const oatpp::List<PersonnelImportDTO::Wrapper>& dtolist);
 	// 导出文件数据
 	oatpp::List<PersonnelExportDTO::Wrapper> exportPeopleToExcel(const oatpp::List<oatpp::String>& ids);
+
+	bool checkNumberExists(const oatpp::String& number);
+	bool checkFrameExists(const oatpp::String& orgId);
+	oatpp::String addPersonnel(const PersonnelAddDTO::Wrapper& dto);
 };
 
 #endif // !_PERSONNEL_SERVICE_

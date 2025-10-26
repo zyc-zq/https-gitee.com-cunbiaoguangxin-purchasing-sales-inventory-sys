@@ -19,14 +19,15 @@
 #include "stdafx.h"
 #include "RoleController.h"
 #include "../../service/Role/RoleService.h"
+#include"../../domain/VO/Role/RoleVO.h"
 
 
-//增加角色
+//澧炲姞瑙掕壊
 StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload)
 {   
 	auto jvo = StringJsonVO::createShared();
 
-	//参数校验
+	//鍙傛暟鏍￠獙
 	if (!dto->name || !dto->data || !dto->root || !dto->auth) {
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
@@ -39,7 +40,7 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 	}
 
 	RoleService  service;
-	// 执行数据新增
+	// 鎵ц鏁版嵁鏂板
 	dto->setPayload(&payload);
 	std::string id = service.saveData(dto);
 	if (id != "") {
@@ -49,24 +50,24 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 	{
 		jvo->fail("");
 	}
-	//响应结果
+	//鍝嶅簲缁撴灉
 	return jvo;
 
 }
 
-//删除角色
+//鍒犻櫎瑙掕壊
 ListJsonVO<String>::Wrapper RoleController::execRemoveRole(const List<String>& ids)
 {
-	// 定义返回数据对象
+	// 瀹氫箟杩斿洖鏁版嵁瀵硅薄
 	auto jvo = ListJsonVO<String>::createShared();
-	// 参数校验
+	// 鍙傛暟鏍￠獙
 	if (ids->empty())
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
 	RoleService service;
-	// 执行数据删除
+	// 鎵ц鏁版嵁鍒犻櫎
 	if (service.removeData(ids)) {
 		jvo->success(ids);
 	}
@@ -74,23 +75,23 @@ ListJsonVO<String>::Wrapper RoleController::execRemoveRole(const List<String>& i
 	{
 		jvo->fail(nullptr);
 	}
-	// 响应结果
+	// 鍝嶅簲缁撴灉
 	return jvo;
 }
 
-//修改角色
+//淇敼瑙掕壊
 StringJsonVO::Wrapper RoleController::execModifyRole(const RoleListDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-	// 定义返回数据对象
+	// 瀹氫箟杩斿洖鏁版嵁瀵硅薄
 	auto jvo = StringJsonVO::createShared();
-	// 参数校验
+	// 鍙傛暟鏍￠獙
 	if (!dto->id)
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
 	RoleService service;
-	// 执行数据修改
+	// 鎵ц鏁版嵁淇敼
 	dto->setPayload(&payload);
 	if (service.updateData(dto)) {
 		jvo->success(dto->id);
@@ -99,6 +100,56 @@ StringJsonVO::Wrapper RoleController::execModifyRole(const RoleListDTO::Wrapper&
 	{
 		jvo->fail(dto->id);
 	}
-	// 响应结果
+	// 鍝嶅簲缁撴灉
 	return jvo;
+}
+// 瑙掕壊鍒嗛〉鏌ヨ鎺ュ彛瀹炵幇
+RoleListPageJsonVO::Wrapper RoleController::executeQueryALL(const RoleQuery::Wrapper& query)
+{
+	auto jsonVo = RoleListPageJsonVO::createShared();
+
+	try {
+		auto roleService = std::make_shared<RoleService>();
+		auto result = roleService->listByCondition(query);
+
+		if (result) {
+			jsonVo->success(result);
+		}
+		else {
+			jsonVo->setStatus(RS_SERVER_ERROR);
+		}
+	}
+	catch (const std::exception& /*e*/) {
+		jsonVo->setStatus(RS_SERVER_ERROR);
+	}
+
+	return jsonVo;
+}
+
+// 瑙掕壊璇︽儏鏌ヨ鎺ュ彛瀹炵幇
+RoleDetailJsonVO::Wrapper RoleController::executeQueryDetail(const String& id)
+{
+	auto jsonVo = RoleDetailJsonVO::createShared();
+
+	if (!id || id->empty()) {
+		jsonVo->setStatus(RS_PARAMS_INVALID);
+		return jsonVo;
+	}
+
+	try {
+		auto roleService = std::make_shared<RoleService>();
+		auto result = roleService->getById(id);
+
+		if (result && result->id && !result->id->empty()) {
+			jsonVo->success(result);
+		}
+		else {
+			jsonVo->setStatus(ResultStatus("not found", 404));
+		}
+	}
+	catch (const std::exception& /*e*/) {
+		jsonVo->setStatus(RS_SERVER_ERROR);
+	}
+
+	return jsonVo;
 }

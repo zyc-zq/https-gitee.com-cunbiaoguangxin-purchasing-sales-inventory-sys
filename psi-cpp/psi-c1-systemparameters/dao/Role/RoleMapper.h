@@ -7,7 +7,7 @@
 #include "../../domain/do/Role/RoleDO.h"
 
 /**
- * Ê¾Àý±í×Ö¶ÎÆ¥ÅäÓ³Éä
+ * Ê¾ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½Æ¥ï¿½ï¿½Ó³ï¿½ï¿½
  */
 class RoleMapper : public Mapper<RoleDO>
 {
@@ -25,7 +25,7 @@ public:
 };
 
 /**
- * Ê¾Àý±í×Ö¶ÎÆ¥ÅäÓ³Éä-´´½¨ÖÇÄÜÖ¸Õë¶ÔÏó
+ * Ê¾ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½Æ¥ï¿½ï¿½Ó³ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½
  */
 class PtrRoleMapper : public Mapper<PtrRoleDO>
 {
@@ -37,7 +37,7 @@ public:
 		data->setName(resultSet->getString(2));
 		data->setData(resultSet->getString(3));
 		data->setRoot(resultSet->getString(4));
-		data->getAuth(resultSet->getString(5));
+		data->setAuth(resultSet->getString(5)); 
 		return data;
 	}
 };

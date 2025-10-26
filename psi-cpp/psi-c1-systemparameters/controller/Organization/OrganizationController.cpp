@@ -18,23 +18,54 @@
 */
 #include "stdafx.h"
 #include "OrganizationController.h"
+#include "../../service/Organization/OrganizationService.h"
 
 // 查询所有组织
 OrganizationListJsonVO::Wrapper OrganizationController::executeQueryAll()
 {
-	return{};
+	// 定义一个JsonVO对象
+	auto vo = OrganizationListJsonVO::createShared();
+	// 调用组织服务
+	OrganizationService ms;
+	auto menu = ms.listOrganization();
+	if (menu)
+		vo->success(ms.listOrganization());
+	else
+		vo->fail({});
+	// 响应结果
+	return vo;
 }
 
 // 获取组织详细信息
 OrganizationDetailJsonVO::Wrapper OrganizationController::executeQueryOne(const String& id)
 {
-	return {};
+	//定义一个JsonVO对象
+	auto vo = OrganizationDetailJsonVO::createShared();
+	//调用组织访问
+	OrganizationService ms;
+	auto result = ms.DatailOrganization(id);
+	if (result)
+		vo->success(ms.DatailOrganization(id));
+	else
+		vo->fail({});
+
+	return vo;
 }
 
 //获取组织结构树
 OrganizationTreeJsonVO::Wrapper OrganizationController::executeQueryTree()
 {
-	return {};
+	// 定义一个JsonVO对象
+	auto vo = OrganizationTreeJsonVO::createShared();
+	// 调用组织服务
+	OrganizationService ms;
+	auto menu = ms.treeOrganization();
+	if (menu)
+		vo->success(ms.treeOrganization());
+	else
+		vo->fail({});
+	// 响应结果
+	return vo;
 }
 
 StringJsonVO::Wrapper OrganizationController::execAdd(const OrganizationAddDTO::Wrapper& dto)

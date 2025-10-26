@@ -104,3 +104,21 @@ oatpp::List<PersonnelExportDTO::Wrapper> PersonnelService::exportPeopleToExcel(c
 	}
 	return list;
 }
+
+bool PersonnelService::checkNumberExists(const oatpp::String& number)
+{
+	if (!number || number->empty()) return false;
+	return false; // TODO: 未来连接 DAO
+}
+
+bool PersonnelService::checkFrameExists(const oatpp::String& orgId)
+{
+	if (!orgId || orgId->empty()) return false;
+	return true; // TODO: 未来对接组织树
+}
+
+oatpp::String PersonnelService::addPersonnel(const PersonnelAddDTO::Wrapper& dto)
+{
+	// TODO: 插入数据库并返回 id
+	return "personnel_temp_id";
+}
