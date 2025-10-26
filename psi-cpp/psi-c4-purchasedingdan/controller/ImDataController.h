@@ -20,7 +20,7 @@ public:
 	// 定义描述
 	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("file.InData"), uploadFile, ImportDataAddDTO::Wrapper, StringJsonVO::Wrapper, API_TAG);
 	// 定义端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/file/dataupload", uploadFile, REQUEST(std::shared_ptr<IncomingRequest>, request), execImportData(request));
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/purchasedingdan/file/dataup", uploadFile, REQUEST(std::shared_ptr<IncomingRequest>, request), execImportData(request));
 private:
 	// 执行单文件上传操作
 	StringJsonVO::Wrapper execImportData(std::shared_ptr<oatpp::web::server::api::ApiController::IncomingRequest> request);

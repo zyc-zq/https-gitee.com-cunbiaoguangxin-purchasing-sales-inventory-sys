@@ -22,6 +22,12 @@
 #include "ExReportSimController.h"
 #include "ExReportDeController.h"
 #include "ImDataController.h"
+#include "PurchaseDataController .h"
+#include "PurchaseListController.h"
+#include "PurchaseDetailController.h"
+#include "AddDeleteOrderController.h"
+#include "DingdanController.h"
+
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
 // 简化绑定控制器宏定义
@@ -47,4 +53,11 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(ExReportDeController);
 
 	ROUTER_SIMPLE_BIND(ImDataController);
+	ROUTER_SIMPLE_BIND(PurchaseDataController);
+	ROUTER_SIMPLE_BIND(PurchaseListController);
+	ROUTER_SIMPLE_BIND(PurchaseDetailController);
+	ROUTER_SIMPLE_BIND(DingdanController);
+
+	// 增删采购订单的控制器
+	docEndpoints->append(router->addController(AddDeleteOrderController::createShared())->getEndpoints());
 }

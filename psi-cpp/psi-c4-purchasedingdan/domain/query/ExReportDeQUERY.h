@@ -8,9 +8,6 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-/**
- * 示例分页查询对象
- */
 class ExReportDeQuery :public oatpp::DTO
 {
 	DTO_INIT(ExReportDeQuery, DTO);
@@ -21,8 +18,8 @@ class ExReportDeQuery :public oatpp::DTO
     }
 
     // 规格型号
-    DTO_FIELD(Int32, spec);
-    DTO_FIELD_INFO(spec) {
+    DTO_FIELD(String, pid);
+    DTO_FIELD_INFO(pid) {
         info->description = ZH_WORDS_GETTER("bor_info.spec");
     }
 
@@ -39,7 +36,7 @@ class ExReportDeQuery :public oatpp::DTO
     }
 
     // 仓库
-    DTO_FIELD(Int32, warehouse);
+    DTO_FIELD(String, warehouse);
     DTO_FIELD_INFO(warehouse) {
         info->description = ZH_WORDS_GETTER("bor_info.warehouse");
     }
