@@ -100,7 +100,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/get")
     @ApiOperation(value = "获取核销单详情")
     @Override
-    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(String id) {
+    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(@NotEmpty(message = "核销单ID不能为空") String id) {
         return null;
     }
 
@@ -112,7 +112,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/save")
     @ApiOperation(value = "新增核销单")
     @Override
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@RequestBody VerificationSheetAddDTO verificationSheetAddDTO) {
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@Validated @RequestBody VerificationSheetAddDTO verificationSheetAddDTO) {
         return null;
     }
     /**
@@ -123,7 +123,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/update")
     @ApiOperation(value = "修改核销单")
     @Override
-    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@Validated @RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
         return null;}
     /**
      * 获取待核销单列表
