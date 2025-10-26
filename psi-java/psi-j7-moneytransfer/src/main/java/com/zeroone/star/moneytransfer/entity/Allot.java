@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.*;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.Setter;
@@ -36,7 +37,7 @@ public class Allot implements Serializable {
      * 单据时间
      */
     @TableField(value = "time", fill = FieldFill.INSERT)
-    private LocalDateTime time;
+    private LocalDate time;
 
     /**
      * 单据编号

@@ -50,10 +50,12 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
     @SneakyThrows
     @Override
     public PageDTO<AllotListDTO> listAllot(AllotQuery query) {
+        //要联合frame,people,user，alloInfo查询
         // 构建分页查询对象
         Page<Allot> page = new Page<>(query.getPageIndex(), query.getPageSize());
         // 构建查询条件对象
         QueryWrapper<Allot> queryWrapper = new QueryWrapper<>();
+
         QueryWrapper<AllotInfo> queryWrapper1=new QueryWrapper<>();
         //查询条件
 
@@ -66,18 +68,19 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         if(!StringUtils.isEmpty(query.getAccount())){
             queryWrapper1.eq("account",query.getAccount()).or()
                     .eq("tat",query.getAccount());
+            List<AllotInfo> allotInfoList=allotInfoMapper.selectList(queryWrapper1);
+            Set<String> pids=new HashSet<>();//去重
+            if(allotInfoList.size()!=0){
+                for(AllotInfo allotInfo:allotInfoList){
+                    pids.add(allotInfo.getPid());
+                }
+                if(pids.size()!=0){
+                    queryWrapper.in("id",pids);
+                }
+            }
         }
 
-        List<AllotInfo> allotInfoList=allotInfoMapper.selectList(queryWrapper1);
-        Set<String> pids=new HashSet<>();//去重
-       if(allotInfoList.size()!=0){
-           for(AllotInfo allotInfo:allotInfoList){
-               pids.add(allotInfo.getPid());
-           }
-           if(pids.size()!=0){
-               queryWrapper.in("id",pids);
-           }
-       }
+
 
         if (query.getTime() != null) {
             queryWrapper.ge("time", query.getTime());
@@ -98,31 +101,34 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         // 分页查询
         Page<Allot> allotPage = baseMapper.selectPage(page, queryWrapper);
 
-//        List<Allot> allotList=allotPage.getRecords();
-//        List<AllotListDTO> dtoList=new ArrayList<>();
-//        for(Allot allot:allotList){
-//            //先把对应字段转换了
-//            AllotListDTO dto=msAllotMapper.allotToAllotListDto(allot);
-//            dto.setFrame(allotMapper.getFrameName(allot));
-//            dtoList.add(dto);
-//        }
-//        Page<AllotListDTO> pageRes = new Page<>(query.getPageIndex(), query.getPageSize());
-//        pageRes.setTotal(dtoList.size());
-//        pageRes.setRecords(dtoList);
-//        return PageDTO.create(pageRes);
+        //因为涉及联表返回值不能直接映射
 
-        //把其他表的id和具体名称对应
-        return PageDTO.create(allotPage,msAllotMapper::allotToAllotListDto);
+        List<Allot> allotList=allotPage.getRecords();
+        List<AllotListDTO> dtoList=new ArrayList<>();
+        for(Allot allot:allotList){
+            //先把对应字段转换了
+            AllotListDTO dto=msAllotMapper.allotToAllotListDto(allot);
+            dto.setFrame(allotMapper.getFrameName(allot));
+            dto.setPeople(allotMapper.getPeopleName(allot));
+            dtoList.add(dto);
+        }
+        Page<AllotListDTO> pageRes = new Page<>(query.getPageIndex(), query.getPageSize());
+        pageRes.setTotal(dtoList.size());
+        pageRes.setRecords(dtoList);
+        return PageDTO.create(pageRes);
 
     }
 
 
     @Override
     public String saveAllot(AddAllotDTO allotDTO) {
-        //转为allot
+        //根据addAllot信息（字段较少），生成完整的allot
+        //需要自己生成time,user，number
+        //新增包含allot表和allotinfo表的变化
         Allot allot=msAllotMapper.addAllotDtoToAllot(allotDTO);
         //生成单据编号，
-        //新增的时候是新增转账单详情吗？但是又提到了关联人员
+        //
+
         baseMapper.insert(allot);
 
         //返回id
@@ -131,6 +137,10 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
 
     @Override
     public AllotInfoDTO getAllotdetail(AllotDetailQuery query) {
+        if(query==null){
+            System.out.println("查询条件为空，返回null");
+            return null;
+        }
         //获取账单详情--AllotInfo表
         //根据单据编号找到唯一账单id---对应allot_info中的pid
         QueryWrapper<Allot> queryWrapper=new QueryWrapper<>();
@@ -144,7 +154,19 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
             return  null;
         }
         String pid=allot.getId();
-        AllotInfo allotInfo=allotInfoMapper.selectById(pid);
-        return msAllotInfoMapper.allotInfoToAllotInfoDto(allotInfo);
+        QueryWrapper<AllotInfo> q2=new QueryWrapper<>();
+        System.out.println("转账单id"+pid);
+        q2.eq(!StringUtils.isEmpty(pid),"pid",pid);
+        AllotInfo allotInfo=allotInfoMapper.selectOne(q2);
+        if(allotInfo==null){
+            return null;
+        }
+        AllotInfoDTO allotInfoDTO=msAllotInfoMapper.allotInfoToAllotInfoDto(allotInfo);
+
+        allotInfoDTO.setAccount(allotInfoMapper.getAccountName(allotInfo));
+        allotInfoDTO.setTat(allotInfoMapper.getTatName(allotInfo));
+
+        return allotInfoDTO;
+        //处理转出，转入账户
     }
 }

@@ -56,21 +56,21 @@ public interface CodeApis {
      * @param codeTO
      * @return
      */
-    JsonVO<String> add(CodeDTO codeTO);
+    JsonVO<String> addCode(CodeDTO codeTO);
 
     /**
      * 修改条码
      * @param codeDTO
      * @return
      */
-    JsonVO<String> update(CodeDTO codeDTO);
+    JsonVO<String> modifyCode(CodeDTO codeDTO);
 
     /**
      * 删除条码批量
      * @param ids
      * @return
      */
-    JsonVO<String> delete(List<Integer> ids);
+    JsonVO<List<String>> removeCodes(List<String> ids);
 
     JsonVO<List<CodeVO>> importCode(@RequestParam("path") String path);
     /**

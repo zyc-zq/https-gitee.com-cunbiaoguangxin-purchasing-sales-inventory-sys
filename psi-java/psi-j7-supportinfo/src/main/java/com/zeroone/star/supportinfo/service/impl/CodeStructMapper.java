@@ -1,5 +1,6 @@
 package com.zeroone.star.supportinfo.service.impl;
 
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeListDTO;
 import com.zeroone.star.supportinfo.entity.Code;
@@ -25,4 +26,6 @@ public interface CodeStructMapper {
      */
     CodeDetailDTO toCodeDetailDTO(Code code);
 
+    CodeDTO codeToCodeDto(Code code);
+    Code  codeDtoToCode(CodeDTO codeDTO);
 }

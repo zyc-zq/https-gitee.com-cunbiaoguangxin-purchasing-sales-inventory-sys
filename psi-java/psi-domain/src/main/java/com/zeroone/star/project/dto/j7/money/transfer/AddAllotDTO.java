@@ -22,9 +22,9 @@ public class AddAllotDTO {
     @NotNull(message = "id不为空")
     @ApiModelProperty(value = "转账单id",example = "1", required = true)
     private String id;
-    @ApiModelProperty(value = "转出账户",example = "转出账户id",required = true)
+    @ApiModelProperty(value = "转出账户",example = "转出账户",required = true)
     private String  account;
-    @ApiModelProperty(value = "转入账户",example = "转入账户id",required = true)
+    @ApiModelProperty(value = "转入账户",example = "转入账户",required = true)
     private String tat;
     @ApiModelProperty(value = "结算金额",example = "200",required = true)
     @NotNull(message = "金额不能为空")  // 非空校验

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotBlank;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -34,10 +35,10 @@ public class AllotListDTO {
     @ApiModelProperty(value = "单据金额",example = "1600.00")
     private BigDecimal total;
     @ApiModelProperty(value = "单据日期",example = "2025-10-14")
-    private LocalDateTime time;
+    private LocalDate time;
     @ApiModelProperty(value = "审核状态",example = "1")
     private Integer examine;
-    @ApiModelProperty(value = "关联人员",example ="关联人员id")
+    @ApiModelProperty(value = "关联人员",example ="张三")
     private String people;
 
 }

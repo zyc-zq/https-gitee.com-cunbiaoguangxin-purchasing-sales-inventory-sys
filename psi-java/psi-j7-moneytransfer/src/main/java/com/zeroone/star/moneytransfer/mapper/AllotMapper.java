@@ -17,6 +17,12 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface AllotMapper extends BaseMapper<Allot> {
     //映射所属组织--allot.frame==frame.id
-    @Select("select f.name from allot a join frame f on #{frame}=f.id")
+    @Select("select name from frame where id=#{frame}")
     String getFrameName( Allot allot);
+
+    @Select("select name from user where id=#{user}")
+    String getUserName(Allot allot);
+
+    @Select("select name from people where id=#{people}")
+    String getPeopleName(Allot allot);
 }

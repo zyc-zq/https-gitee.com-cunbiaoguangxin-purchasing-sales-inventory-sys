@@ -10,6 +10,8 @@ import com.google.zxing.common.BitMatrix;
 import com.google.zxing.oned.Code128Writer;
 import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDetailDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
 import com.zeroone.star.supportinfo.entity.Code;
 import com.zeroone.star.supportinfo.mapper.CodeMapper;
@@ -18,14 +20,12 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import javax.annotation.Resource;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.Base64;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * <p>
@@ -37,6 +37,9 @@ import java.util.Map;
  */
 @Service
 public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements ICodeService {
+    @Resource
+    CodeStructMapper codeStructMapper;
+
     @Override
     public Page<Code> queryCodeList(CodeFormQuery query) {
         // 参数校验
@@ -199,4 +202,33 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
         String base64 = Base64.getEncoder().encodeToString(imageBytes);
         return "data:image/png;base64," + base64;
     }
+
+    public String saveCode(CodeDTO codeDTO){
+        Code code=codeStructMapper.codeDtoToCode(codeDTO);
+        if(this.save(code)){
+            return code.getId();
+        }else{
+            return "新增失败";
+        }
+
+    }
+
+    public List<String> removeCodes(List<String> ids){
+
+        if(this.removeByIds(ids)){
+            return ids;
+        }
+        List<String> info=new ArrayList<>();
+        info.add("批量删除失败");
+         return info ;
+    }
+
+    public String updateCode(CodeDTO codeDTO){
+        Code code=codeStructMapper.codeDtoToCode(codeDTO);
+        if(this.updateById(code)){
+            return  code.getId();
+        }
+        else return "更新失败";
+    }
+
 }

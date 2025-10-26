@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -20,22 +21,22 @@ import java.time.LocalDateTime;
 @Data
 @ApiModel("转账单查询列表参数")
 public class AllotQuery extends PageQuery {
-    @ApiModelProperty(value = "单据编号",example = "0001")
+    @ApiModelProperty(value = "单据编号",example = "13552000")
     private String number;
-    @ApiModelProperty(value = "资金账户",example = "10")
+    @ApiModelProperty(value = "资金账户",example = "1")
     private Integer account;
-    @ApiModelProperty(value = "单据日期",example = "2025-10-14")
+    @ApiModelProperty(value = "开始日期",example = "2025-10-26")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDateTime time;
-    @ApiModelProperty(value = "余额日期",example = "2025-10-26")
+    private LocalDate time;
+    @ApiModelProperty(value = "结束日期",example = "2025-10-26")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private  LocalDateTime leaveTime;
+    private  LocalDate leaveTime;
     @ApiModelProperty(value = "制单人",example ="1")
-    private  Integer user;
+    private  String user;
     @ApiModelProperty(value = "审核状态",example = "1")
     private Integer examine;
     @ApiModelProperty(value = "关联人员",example ="1")
-    private Integer people;
+    private String people;
     @ApiModelProperty(value = "备注信息",example = "备注")
     private String data;
 

@@ -20,4 +20,12 @@ import java.math.BigDecimal;
 public interface AllotInfoMapper extends BaseMapper<AllotInfo> {
     @Select("select money from allot_info where pid=#{pid}")
     BigDecimal getMoney(String pid);
+
+    @Select("select name from account where id=#{account}")
+    String getAccountName(AllotInfo allotInfo);
+
+    @Select("select name from account where id=#{tat}")
+    String getTatName(AllotInfo allotInfo);
+
+
 }

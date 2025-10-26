@@ -1,9 +1,12 @@
 package com.zeroone.star.supportinfo.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
 import com.zeroone.star.supportinfo.entity.Code;
 import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 /**
  * <p>
@@ -36,4 +39,10 @@ public interface ICodeService extends IService<Code> {
      * @return Base64编码的图片字符串
      */
     String generateCodeImage(String id, int width, int height);
+
+    String saveCode(CodeDTO codeDTO);
+
+    List<String> removeCodes(List<String> ids);
+
+    String updateCode(CodeDTO codeDTO);
 }
