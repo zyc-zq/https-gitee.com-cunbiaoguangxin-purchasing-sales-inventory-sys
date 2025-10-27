@@ -10,6 +10,7 @@ import com.zeroone.star.fund.mapper.ReceiptMapper;
 import com.zeroone.star.fund.service.FundReceiptService;
 import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptSettlementDetailDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptUpdateDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -86,6 +87,59 @@ public class FundReceiptServiceImpl implements FundReceiptService {
                 // 生成主键ID
                 receiptDetail.setId(String.valueOf(IdWorker.getId()));
                 receiptDetail.setPid(id); // 关联主表ID
+
+                receiptDetailMapper.insert(receiptDetail);
+            }
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateReceipt(ReceiptUpdateDTO receiptUpdateDTO) {
+        // 1. 更新收款单主表信息
+        Receipt receipt = new Receipt();
+        // 手动拷贝属性
+        receipt.setId(receiptUpdateDTO.getId());
+        receipt.setCustomer(receiptUpdateDTO.getCustomer());
+        receipt.setTime(receiptUpdateDTO.getTime());
+        receipt.setNumber(receiptUpdateDTO.getNumber());
+        receipt.setTotal(receiptUpdateDTO.getTotal());
+        receipt.setPeople(receiptUpdateDTO.getPeople());
+        receipt.setFile(receiptUpdateDTO.getFile());
+        receipt.setData(receiptUpdateDTO.getData());
+        receipt.setUser(receiptUpdateDTO.getUser());
+        receipt.setFrame(receiptUpdateDTO.getFrame());
+
+        try {
+            if (receiptUpdateDTO.getInfo() != null) {
+                String moreJson = objectMapper.writeValueAsString(receiptUpdateDTO.getInfo());
+                receipt.setMore(moreJson);
+            }
+        } catch (JsonProcessingException e) {
+            // 处理序列化异常
+            e.printStackTrace();
+        }
+        
+        // 2. 更新主表数据
+        receiptMapper.updateById(receipt);
+        
+        // 3. 删除原有的收款单详情信息
+        receiptDetailMapper.deleteByPid(receiptUpdateDTO.getId());
+        
+        // 4. 重新保存收款单详情信息
+        List<ReceiptSettlementDetailDTO> details = receiptUpdateDTO.getInfo();
+        if (details != null && !details.isEmpty()) {
+            for (ReceiptSettlementDetailDTO detail : details) {
+                ReceiptDetail receiptDetail = new ReceiptDetail();
+                // 拷贝属性
+                receiptDetail.setAccount(detail.getAccount());
+                receiptDetail.setMoney(detail.getAmount());
+                receiptDetail.setSettle(detail.getSettle());
+                receiptDetail.setData(detail.getData());
+                
+                // 生成主键ID
+                receiptDetail.setId(String.valueOf(IdWorker.getId()));
+                receiptDetail.setPid(receiptUpdateDTO.getId()); // 关联主表ID
 
                 receiptDetailMapper.insert(receiptDetail);
             }
