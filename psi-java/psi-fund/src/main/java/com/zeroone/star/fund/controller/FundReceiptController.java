@@ -59,6 +59,7 @@ public class FundReceiptController implements FundReceiptFormApis {
      */
     @PutMapping("/{id}")
     @ApiOperation("修改收款单")
+    @Override
     public JsonVO<String> updateReceipt(@PathVariable("id") String id, @RequestBody ReceiptUpdateDTO dto) {
         // 将路径中的ID设置到DTO中
         dto.setId(id);
