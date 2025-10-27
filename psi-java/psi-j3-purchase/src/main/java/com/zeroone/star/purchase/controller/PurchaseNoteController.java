@@ -30,18 +30,19 @@ import java.util.List;
 @RestController
 @RequestMapping("purchase-note")
 @Api(tags = "采购管理-采购单")
+@Validated
 public class PurchaseNoteController implements PurchaseNoteApis {
 
 
     @ApiOperation("获取采购单列表")
     @GetMapping("/list")
-    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(PurchaseNoteQuery query) {
+    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(@Validated PurchaseNoteQuery query) {
         return null;
     }
 
     @ApiOperation("获取采购单详情")
     @GetMapping("/info")
-    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(String id) {
+    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(@NotEmpty(message = "ID不能为空") String id) {
         return null;
     }
 

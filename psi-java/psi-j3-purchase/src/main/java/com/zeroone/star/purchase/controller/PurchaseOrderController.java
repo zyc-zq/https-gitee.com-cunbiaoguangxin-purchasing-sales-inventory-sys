@@ -72,7 +72,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @ApiOperation("导出采购订单详细报表")
     @GetMapping("/export/detail")
     @Override
-    public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@RequestBody List<String> ids) {
+    public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@NotEmpty(message = "采购订单ID列表不能为空") @RequestBody List<String> ids) {
         return null;
     }
 
