@@ -54,19 +54,7 @@ public class AnnexController implements AttachApis {
         return JsonVO.success(annexService.listByPage(query));
     }
 
-    @ApiOperation("删除附件" )
-    @DeleteMapping
-    @Override
-    public JsonVO<String> deleteAttachment(String id) {
-        return null;
-    }
 
-    @ApiOperation("更新附件")
-    @PutMapping
-    @Override
-    public JsonVO<String> updateAttachment(UpdateQuery query, UpdateDTO updateDTO) {
-        return null;
-    }
 
     @SneakyThrows
     @PostMapping("/add")
@@ -85,6 +73,32 @@ public class AnnexController implements AttachApis {
         }
         return JsonVO.fail("上传失败");
 
+    }
+
+    @PutMapping("/update")
+    @ApiOperation("修改附件")
+    public JsonVO<String> updateAnnex(UpdateQuery query, AnnexDTO annexDTO){
+
+        String result = annexService.update(annexDTO);
+        // 根据Service返回的字符串判断操作结果
+        if (result.contains("成功")) {
+            return JsonVO.success(result);
+        } else {
+            return JsonVO.fail(result);
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    @ApiOperation("删除附件")
+    public JsonVO<String> deleteAnnex(@PathVariable String id) {
+        // 直接调用Service层方法
+        String result = annexService.deleteById(id);
+        // 根据Service返回的字符串判断操作结果
+        if (result.contains("成功")) {
+            return JsonVO.success(result);
+        } else {
+            return JsonVO.fail(result);
+        }
     }
 
 }

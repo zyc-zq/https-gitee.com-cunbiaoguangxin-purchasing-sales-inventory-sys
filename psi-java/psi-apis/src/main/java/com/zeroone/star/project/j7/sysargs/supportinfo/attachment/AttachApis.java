@@ -42,16 +42,16 @@ public interface AttachApis {
      * @param id  删除的查询参数
      * @return   删除结果
      */
-    JsonVO<String> deleteAttachment( String id);
+    JsonVO<String> deleteAnnex( String id);
 
 
     /**
      * 修改附件
      * 查询修改参数
-     * @param updateDTO   修改数据
+     * @param annexDTO   修改数据
      * @return   修改结果
      */
 
-    JsonVO<String> updateAttachment(UpdateQuery query, @RequestBody UpdateDTO updateDTO);
+    JsonVO<String>  updateAnnex(UpdateQuery query, @RequestBody AnnexDTO annexDTO);
 
 }

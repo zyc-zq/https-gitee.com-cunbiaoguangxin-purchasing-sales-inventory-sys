@@ -26,4 +26,19 @@ public interface IAnnexService extends IService<Annex> {
     PageDTO<AnnexDTO> listByPage(AnnexQuery query);
 
     void saveAttachment(MultipartFile file, FastDfsFileInfo info, String fileServerUrl);
+
+    /**
+     * 删除附件
+     * @param id 附件ID
+     * @return 删除结果信息
+     */
+    String deleteById(String id);
+
+    /**
+     * 修改附件
+     * @param dto 附件数据传输对象
+     * @return 修改结果信息
+     */
+    String update(AnnexDTO dto);
+
 }
