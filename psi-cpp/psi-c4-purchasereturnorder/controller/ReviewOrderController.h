@@ -20,16 +20,16 @@ class ReviewOrderController : public oatpp::web::server::api::ApiController
 public: // 定义接口
 
 	// 审核/反审核接口描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("reviewRetrunOrder.review.summary"), reviewOrder, StringJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("reviewRetrunOrder.review.summary"), reviewOrder, ListJsonVO<String>::Wrapper, API_TAG);
 	// 审核反审核接口处理
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/review", reviewOrder, BODY_DTO(ReviewDTO::Wrapper, dto), execReviewOrder(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/review", reviewOrder, BODY_DTO(List<ReviewDTO::Wrapper>, dtos), execReviewOrder(dtos));
 
 
 private: // 定义接口执行函数
 
 
 	// 审核/反审核函数实现
-	StringJsonVO::Wrapper execReviewOrder(const ReviewDTO::Wrapper& dto);
+	ListJsonVO<String>::Wrapper execReviewOrder(const List<ReviewDTO::Wrapper>& dtos);
 	
 };
 
