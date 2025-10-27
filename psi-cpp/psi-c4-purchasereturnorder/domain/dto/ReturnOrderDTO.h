@@ -44,7 +44,7 @@ class returnorderDetailDTO : public oatpp::DTO {
 	// 税率
 	API_DTO_FIELD_DEFAULT(Float64, tax, ZH_WORDS_GETTER("returnorder.detail.tax")); 
 	// 税额
-	API_DTO_FIELD_DEFAULT(String, tat, ZH_WORDS_GETTER("returnorder.detail.tat")); 
+	API_DTO_FIELD_DEFAULT(Float64, tat, ZH_WORDS_GETTER("returnorder.detail.tat")); 
 	// 价税合计
 	API_DTO_FIELD_DEFAULT(Float64, tpt, ZH_WORDS_GETTER("returnorder.detail.tpt")); 
 	// 备注信息
