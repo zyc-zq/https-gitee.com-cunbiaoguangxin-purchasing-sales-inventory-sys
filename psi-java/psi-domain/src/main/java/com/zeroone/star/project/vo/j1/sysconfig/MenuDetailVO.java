@@ -38,14 +38,14 @@ public class MenuDetailVO {
      * 菜单模式
      *
      */
-    @ApiModelProperty(value = "菜单模式",example = "0")
+    @ApiModelProperty(value = "菜单模式[0:标签模式|1:新页模式]",example = "0")
     private Integer model;
 
     /**
      * 菜单类型
      *
      */
-    @ApiModelProperty(value = "菜单类型",example = "0")
+    @ApiModelProperty(value = "菜单类型[0:独立菜单|1:附属菜单]",example = "0")
     private Integer type;
 
     /**
