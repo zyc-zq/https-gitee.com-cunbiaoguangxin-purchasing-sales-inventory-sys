@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "SupplierController.h"
 
+#include "service/SuplierService/SuplierService.h"
+
 ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper SupplierController::execRemove(const List<String> ids)
 {
 	
@@ -20,7 +22,17 @@ StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<Incoming
 
 StringJsonVO::Wrapper SupplierController::executeAddSupplier(const SupplierAddDTO::Wrapper& dto)
 {
-	return {};
+	SupplierService sse;
+	auto jvo = StringJsonVO::createShared();
+	// 保存数据
+	auto id = sse.saveSupplier(dto);
+
+	// 保存成功
+	if (id != "")
+		jvo->success(id);
+	else
+		jvo->fail({});
+	return jvo;
 }
 
 
