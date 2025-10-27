@@ -9,7 +9,7 @@
 #include "dao/Role/RoleDAO.h"
 
 /**
- * 角色服务层
+ * 角色服务类
  */
 class RoleService
 {
@@ -17,15 +17,18 @@ public:
 
 	// 保存数据
 	std::string saveData(const RoleAddDTO::Wrapper& dto);
-	// 修改数据
+	// 更新数据
 	bool updateData(const RoleListDTO::Wrapper& dto);
-	// 通过ID删除数据
+	// ?通过 ID 删除数据
 	bool removeData(const oatpp::List<oatpp::String>& ids);
-	// 根据条件查询角色（分页，根据名称和备注过滤）
+	// 根据条件查询角色列表分页数据，支持名称和描述查询
 	RoleListPageDTO::Wrapper listByCondition(const RoleQuery::Wrapper& query);
 
-	// 根据ID查询角色详情
+	// 根据 ID 查询角色详情
 	RoleDetailDTO::Wrapper getById(const oatpp::String& id);
+
+	// 根据关键词获取角色列表
+	RoleNameListDTO::Wrapper getRoleListByKeyword(const oatpp::String& keyword);
 private:
 	RoleDAO roleDAO;
 

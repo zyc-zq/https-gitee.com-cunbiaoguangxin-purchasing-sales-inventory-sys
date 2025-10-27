@@ -11,33 +11,33 @@
 
 
 
-// 淇濆瓨鏁版嵁
+// 保存数据
 std::string RoleService::saveData(const RoleAddDTO::Wrapper& dto)
 {
-	//缁勮?匘O鏁版嵁
+	//组装 DO 数据
 	RoleDO data_;
 	ZO_STAR_DOMAIN_DTO_TO_DO(data_, dto, Name, name, Data, data, Root, root, Auth, auth);
-	// 鐢熸垚ID
+	// 生成ID
 	UuidFacade uf;
 	data_.setId(uf.genUuid());
-	// 鎵ц?屾暟鎹?娣诲姞
+	// 生成 ID
 	RoleDAO dao;
 	return dao.insert(data_) == 1 ? data_.getId() : "";
 }
 
 
-// 淇?鏀规暟鎹?
+// 修改数据
 bool RoleService::updateData(const RoleListDTO::Wrapper& dto)
 {
-	// 缁勮?匘O鏁版嵁
+	// 组装 DO 数据
 	RoleDO data_;
 	ZO_STAR_DOMAIN_DTO_TO_DO(data_, dto, Name, name, Data, data, Root, root, Auth, auth, Id, id);
-	// 鎵ц?屾暟鎹?淇?鏀?
+	// 执行数据修改
 	RoleDAO dao;
 	return dao.update(data_) == 1;
 }
 
-// 閫氳繃ID鍒犻櫎鏁版嵁
+// 通过ID删除数据
 bool RoleService::removeData(const oatpp::List<oatpp::String>& ids)
 {
 	RoleDAO dao;
@@ -50,7 +50,7 @@ bool RoleService::removeData(const oatpp::List<oatpp::String>& ids)
 	return false;
 }
 
-// 根据条件查询角色（分页，根据名称和备注过滤）
+// 根据条件查询角色列表分页数据，支持名称和描述查询
 RoleListPageDTO::Wrapper RoleService::listByCondition(const RoleQuery::Wrapper& query)
 {
     // 创建分页 DTO
@@ -58,7 +58,7 @@ RoleListPageDTO::Wrapper RoleService::listByCondition(const RoleQuery::Wrapper& 
 
     // 使用 DAO 查询
     try {
-        // 统计总数（使用独立 SqlSession 执行 COUNT，避免对 DAO::count 的链接依赖）
+        // 统计总数，使用自定义 SqlSession 执行 COUNT 查询，替代 DAO::count 方法
         std::ostringstream countSql;
         countSql << "SELECT COUNT(*) as total_count FROM role WHERE 1=1";
         SqlParams countParams;
@@ -86,29 +86,29 @@ RoleListPageDTO::Wrapper RoleService::listByCondition(const RoleQuery::Wrapper& 
             rows->push_back(dto);
         }
 
-        // 填充分页 DTO
+        // 设置分页 DTO
         pageDto->pageIndex = query->pageIndex;
         pageDto->pageSize = query->pageSize;
         pageDto->total = (v_int64)total;
-        // 计算页数
+        // 计算总页数
         pageDto->pages = (v_int64)((total + query->pageSize - 1) / query->pageSize);
         pageDto->rows = rows;
 
         return pageDto;
     }
     catch (const std::exception& e) {
-        // 发生异常返回空指针包装
+        // 发生异常时返回空指针
         return nullptr;
     }
 }
 
-// 根据ID查询角色详情
+// 根据 ID 查询角色详情
 RoleDetailDTO::Wrapper RoleService::getById(const oatpp::String& id)
 {
     if (!id || id->empty()) return nullptr;
 
     try {
-        // 调用 DAO
+        // 查询 DAO
         auto role = roleDAO.selectByIdtwo(std::string(id->c_str()));
         if (!role) return nullptr;
 
@@ -120,6 +120,35 @@ RoleDetailDTO::Wrapper RoleService::getById(const oatpp::String& id)
         dto->auth = role->getAuth().empty() ? nullptr : oatpp::String(role->getAuth().c_str());
 
         return dto;
+    }
+    catch (const std::exception& e) {
+        return nullptr;
+    }
+}
+
+
+// 根据关键词获取角色列表
+RoleNameListDTO::Wrapper RoleService::getRoleListByKeyword(const oatpp::String& keyword)
+{
+    try {
+        // 获取数据 DAO
+        std::string keywordStr = keyword ? std::string(keyword->c_str()) : "";
+        std::list<RoleDO> roleList = roleDAO.selectByKeyword(keywordStr);
+
+        // 构建 RoleNameListDTO
+        auto roleNameListDto = RoleNameListDTO::createShared();
+        auto roleNameNodes = oatpp::List<RoleNameListNodeDTO::Wrapper>::createShared();
+
+        // 转换 DO 到 DTO
+        for (const auto& role : roleList) {
+            auto node = RoleNameListNodeDTO::createShared();
+            node->id = role.getId().empty() ? nullptr : oatpp::String(role.getId().c_str());
+            node->name = role.getName().empty() ? nullptr : oatpp::String(role.getName().c_str());
+            roleNameNodes->push_back(node);
+        }
+
+        roleNameListDto->roleNameList = roleNameNodes;
+        return roleNameListDto;
     }
     catch (const std::exception& e) {
         return nullptr;
