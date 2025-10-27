@@ -18,6 +18,11 @@ class PotableInfoDo :public BaseDO
 	//仓库
 	MYSQL_SYNTHESIZE(string, warehouse, Warehouse);
 
+	//批次号
+	MYSQL_SYNTHESIZE(string, batch, Batch);
+	//生产日期
+	MYSQL_SYNTHESIZE(string, mfd, mfd);
+
 	//单价
 	MYSQL_SYNTHESIZE(double, price, Price);
 
@@ -26,13 +31,18 @@ class PotableInfoDo :public BaseDO
 
 	//折扣率
 	MYSQL_SYNTHESIZE(double, discount, Discount);
-
-
 	//折扣额
 	MYSQL_SYNTHESIZE(double, dsc, Dsc);
-
+	//税率
+	MYSQL_SYNTHESIZE(double,tax, Tax);
+	//税额
+	MYSQL_SYNTHESIZE(double, tat, Tat);
+	//税价合计
+	MYSQL_SYNTHESIZE(double, tpt, Tpt);
 	//金额
 	MYSQL_SYNTHESIZE(double, total, Total);
+	//退货数量
+	MYSQL_SYNTHESIZE(double, retreat, Retreat);
 
 	//备注信息
 	MYSQL_SYNTHESIZE(string, data, Data);
@@ -50,6 +60,10 @@ public:
 		MYSQL_ADD_FIELD("dsc", "d", dsc);
 		MYSQL_ADD_FIELD("total", "d", total);
 		MYSQL_ADD_FIELD("data", "s", data);
+		MYSQL_ADD_FIELD("mfd", "s",mfd);
+		MYSQL_ADD_FIELD("tax", "d", tax);
+		MYSQL_ADD_FIELD("tat", "d", tat);
+		MYSQL_ADD_FIELD("tpt", "d", tpt);
 	}
 
 };

@@ -37,4 +37,4 @@ potable:
   data: 备注
  return_create:
   tag: 获取生成指定采购退货单的数据
-  summary: 生成指定采购退货单 
+  summary: 生成指定采购退货单

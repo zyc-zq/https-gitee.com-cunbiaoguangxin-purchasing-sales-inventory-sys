@@ -61,7 +61,6 @@ class Potable_InfoDTO :public oatpp::DTO
 	DTO_FIELD_INFO(total) {
 		info->description = ZH_WORDS_GETTER("potable.is_buy_info.total");
 	}
-
 	//±¸×¢
 	DTO_FIELD(String, data);
 	DTO_FIELD_INFO(data) {
