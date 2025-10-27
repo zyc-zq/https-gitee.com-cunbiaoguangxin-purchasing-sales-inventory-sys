@@ -27,10 +27,15 @@ public:
 	/**
 	 * 修改客户
 	 * @param dto 客户信息
-	 * @param file 联系人Excel文件（可选）
 	 * @return 响应结果
 	 */
-	std::shared_ptr<CustomerUpdateResponseDTO> updateCustomer(const CustomerDTO::Wrapper& dto);
+	std::string modifyCustomer(const CustomerModifyDTO::Wrapper& dto);
+	/**
+	 * 删除客户
+	 * @param dto 客户信息
+	 * @return 响应结果
+	 */
+	std::string deleteCustomer(const oatpp::List<oatpp::String>& ids);
 };
 
 

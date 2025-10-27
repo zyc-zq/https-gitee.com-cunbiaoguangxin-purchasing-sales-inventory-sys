@@ -32,14 +32,14 @@ public:
 	 * @param data 客户数据
 	 * @return 影响行数
 	 */
-	int update(const CustomerDO& data);
+	int modifyCustomer(const CustomerDO& data);
 
 	/**
-	 * 删除客户联系人数据
-	 * @param customerCode 客户编号
+	 * 删除客户（支持批量）
+	 * @param ids 客户id
 	 * @return 影响行数
 	 */
-	int deleteContactByCode(const string& customerCode);
+	int deleteCustomer(const list<string>& ids);
 };
 
 

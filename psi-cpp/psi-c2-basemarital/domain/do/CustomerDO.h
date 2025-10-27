@@ -9,15 +9,15 @@ class CustomerDO : public BaseDO
 {
 public:
 	//自增id
-	MYSQL_SYNTHESIZE(int, id, id);
+	MYSQL_SYNTHESIZE(string, id, id);
 	// 客户编号
 	MYSQL_SYNTHESIZE(string, number, number);
 	// 客户名称
 	MYSQL_SYNTHESIZE(string, name, name);
 	// 所属组织
-	MYSQL_SYNTHESIZE(int, frame, frame);
+	MYSQL_SYNTHESIZE(string, frame, frame);
 	// 所属用户群
-	MYSQL_SYNTHESIZE(int, user, user);
+	MYSQL_SYNTHESIZE(string, user, user);
 	// 客户类别
 	MYSQL_SYNTHESIZE(string, category, category);
 	// 客户等级
@@ -36,11 +36,11 @@ public:
 
 public:
 	CustomerDO() :BaseDO("Customer") {
-		MYSQL_ADD_FIELD_NULLABLE("id", "i", id, false);
+		MYSQL_ADD_FIELD_NULLABLE("id", "s", id, false);
 		MYSQL_ADD_FIELD_PK("number", "s", number);
 		MYSQL_ADD_FIELD_NULLABLE("name", "s", name, false);
-		MYSQL_ADD_FIELD_NULLABLE("frame", "i", frame, false);
-		MYSQL_ADD_FIELD_NULLABLE("user", "i", user, false);
+		MYSQL_ADD_FIELD_NULLABLE("frame", "s", frame, false);
+		MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
 		MYSQL_ADD_FIELD_NULLABLE("category", "s", category, false);
 		MYSQL_ADD_FIELD_NULLABLE("grade", "s", grade, false);
 		MYSQL_ADD_FIELD("bank", "s", bank);
