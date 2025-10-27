@@ -25,13 +25,13 @@
 
 oatpp::List<OrganizationListDTO::Wrapper> OrganizationService::listOrganization()
 {
-	// »ñÈ¡×éÖ¯Êı¾İ
+	// ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½ï¿½ï¿½ï¿½
 	std::list<PtrOrganizationDO> listData = OrganizationDAO().selectAll();
 
-	// ×ª»»ÎªÊ÷ĞÎ½á¹¹
+	// ×ªï¿½ï¿½Îªï¿½ï¿½ï¿½Î½á¹¹
 	std::list<shared_ptr<TreeNode>> res = TreeUtil::listToTree<PtrOrganizationDO>(listData, TreeOrganizationMapper());
 
-	// ½«¸ù½Úµã´æ´¢µ½ÁĞ±íÖĞ
+	// ï¿½ï¿½ï¿½ï¿½ï¿½Úµï¿½æ´¢ï¿½ï¿½ï¿½Ğ±ï¿½ï¿½ï¿½
 	auto data = oatpp::List<OrganizationListDTO::Wrapper>::createShared();
 	for (auto one : res)
 	{
@@ -59,18 +59,18 @@ OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oat
 //	if (!data) return nullptr;
 //
 //	auto dto = OrganizationDetailDTO::createShared();
-//	// Ó³Éäµ±Ç°×éÖ¯µÄ»ù±¾×Ö¶Î£¨id¡¢name¡¢pidµÈ£©
+//	// Ó³ï¿½äµ±Ç°ï¿½ï¿½Ö¯ï¿½Ä»ï¿½ï¿½ï¿½ï¿½Ö¶Î£ï¿½idï¿½ï¿½nameï¿½ï¿½pidï¿½È£ï¿½
 //	dto->id = data->getId();
 //	dto->name = data->getName();
 //	dto->pid = data->getPid();
 //	dto->sort = data->getSort();
 //	dto->remark = data->getData();
 //
-//	// ²éÑ¯×Ó×éÖ¯²¢×ª»»Îª½öº¬Ãû³ÆµÄDTO
-//	auto childrenDO = od.selectChildren(); // ²éÑ¯Ö±½Ó×Ó×éÖ¯
+//	// ï¿½ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½Ö¯ï¿½ï¿½×ªï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æµï¿½DTO
+//	auto childrenDO = od.selectChildren(); // ï¿½ï¿½Ñ¯Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¯
 //	for (const auto& childDO : childrenDO) {
-//		// ´´½¨×Ó½ÚµãDTO£¨½öº¬name£©
-//		// Ö±½ÓÊ¹ÓÃOrganizationTreeDTO£¬È·±£Æä¼Ì³Ğ×ÔTreeNode
+//		// ï¿½ï¿½ï¿½ï¿½ï¿½Ó½Úµï¿½DTOï¿½ï¿½ï¿½ï¿½ï¿½ï¿½nameï¿½ï¿½
+//		// Ö±ï¿½ï¿½Ê¹ï¿½ï¿½OrganizationTreeDTOï¿½ï¿½È·ï¿½ï¿½ï¿½ï¿½Ì³ï¿½ï¿½ï¿½TreeNode
 //		auto childDTO = OrganizationTreeDTO::createShared();
 //		childDTO->name = childDO->getName();
 //		auto treeNode = dynamic_pointer_cast<TreeNode>(childDTO);
@@ -84,17 +84,81 @@ OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oat
 
 oatpp::List<OrganizationTreeDTO::Wrapper> OrganizationService::treeOrganization()
 {
-	// »ñÈ¡×éÖ¯Êı¾İ
+	// ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½ï¿½ï¿½ï¿½
 	std::list<PtrOrganizationDO> listData = OrganizationDAO().selectAll();
 
-	// ×ª»»ÎªÊ÷ĞÎ½á¹¹
+	// ×ªï¿½ï¿½Îªï¿½ï¿½ï¿½Î½á¹¹
 	std::list<shared_ptr<TreeNode>> res = TreeUtil::listToTree<PtrOrganizationDO>(listData, TreeOrganizationMapper1());
 
-	// ½«¸ù½Úµã´æ´¢µ½ÁĞ±íÖĞ
+	// ï¿½ï¿½ï¿½ï¿½ï¿½Úµï¿½æ´¢ï¿½ï¿½ï¿½Ğ±ï¿½ï¿½ï¿½
 	auto data = oatpp::List<OrganizationTreeDTO::Wrapper>::createShared();
 	for (auto one : res)
 	{
 		data->push_back(OrganizationTreeDTO::Wrapper(dynamic_pointer_cast<OrganizationTreeDTO>(one), OrganizationTreeDTO::Wrapper::Class::getType()));
 	}
 	return data;
+}
+std::string OrganizationService::saveOrganization(const OrganizationAddDTO::Wrapper& dto)
+{
+	UuidFacade uf;
+	auto id = uf.genUuid();
+
+	OrganizationDO odo;
+	odo.setId(id);
+	ZO_STAR_DOMAIN_DTO_TO_DO(odo, dto, Pid, pid, Name, name, Sort, sort, Data, remark);
+	OrganizationDAO od;
+	if (od.insertOrganization(odo)) return id;
+	return "";
+}
+bool OrganizationService::updataOrganization(const OrganizationDetailDTO::Wrapper& dto)
+{
+	OrganizationDO data;
+	// Set id field - id is a direct String property
+	data.setId(dto->id);
+	// Map other fields from DTO to DO
+	ZO_STAR_DOMAIN_DTO_TO_DO(data, dto, Pid, pid, Name, name, Sort, sort, Data, remark);
+
+	OrganizationDAO dao;
+	// Call the correct method name
+	return dao.updataOrganization(data) == 1;
+}
+int OrganizationService::removeOrganization(const oatpp::String& id)
+{
+	OrganizationDAO dao;
+	std::string orgId = id.getValue("");
+	
+	// æ£€æŸ¥ç»„ç»‡æ˜¯å¦å­˜åœ¨
+	PtrOrganizationDO organization = dao.selectById(orgId);
+	if (!organization) {
+		return 3; // ç»„ç»‡ä¸å­˜åœ¨
+	}
+	
+	// æ£€æŸ¥æ˜¯å¦æœ‰å­ç»„ç»‡
+	std::list<PtrOrganizationDO> allOrgs = dao.selectAll();
+	for (const auto& org : allOrgs) {
+		if (org->getPid() == orgId) {
+			return 2; // å­˜åœ¨å­ç»„ç»‡
+		}
+	}
+	
+	// æ‰§è¡Œåˆ é™¤æ“ä½œ
+	int rows = dao.removeOrganization(orgId);
+	if (rows > 0) {
+		return 1; // åˆ é™¤æˆåŠŸ
+	}
+	
+	return 0; // åˆ é™¤å¤±è´¥
+}
+
+bool OrganizationService::removeOrganization(const oatpp::List<oatpp::String>& ids)
+{
+	// ä¿ç•™åŸæ–¹æ³•ä»¥ä¿æŒå…¼å®¹æ€§ï¼Œä½†åœ¨å†…éƒ¨ä½¿ç”¨æ–°çš„å•IDåˆ é™¤é€»è¾‘
+	// æ³¨æ„ï¼šæ‰¹é‡åˆ é™¤æ—¶ï¼Œå¦‚æœæœ‰ä»»ä½•ä¸€ä¸ªç»„ç»‡å­˜åœ¨å­ç»„ç»‡æˆ–ä¸å­˜åœ¨ï¼Œæ•´ä¸ªæ“ä½œå°†å¤±è´¥
+	for (auto one : *ids.get()) {
+		int result = removeOrganization(one);
+		if (result != 1) {
+			return false; // ä»»ä½•ä¸€ä¸ªåˆ é™¤å¤±è´¥ï¼Œæ•´ä¸ªæ‰¹é‡æ“ä½œå¤±è´¥
+		}
+	}
+	return true;
 }

@@ -36,6 +36,7 @@ class OrganizationDO :public BaseDO
 	// 组织排序
 	MYSQL_SYNTHESIZE(int, sort, Sort);
 	// 备注信息
+	// MYSQL_SYNTHESIZE(string, data, Data);
 	MYSQL_SYNTHESIZE(string, remark, Data);
 public:
 	OrganizationDO() : BaseDO("frame")

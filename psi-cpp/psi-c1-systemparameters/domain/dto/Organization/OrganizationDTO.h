@@ -74,13 +74,13 @@ class OrganizationAddDTO : public oatpp::DTO
 {
 	DTO_INIT(OrganizationAddDTO, DTO);
 	//新添组织名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
+	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("organization.field.name"),true);
 	//新添组织排序
-	API_DTO_FIELD_DEFAULT(Int64, sort, ZH_WORDS_GETTER("organization.field.sort"));
+	API_DTO_FIELD_REQUIRE(Int64, sort, ZH_WORDS_GETTER("organization.field.sort"),true);
 	//新添组织备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("organization.field.data"));
+	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("organization.field.data"));
 	//新添所属组织
-	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("organization.field.pid"));
+	API_DTO_FIELD_REQUIRE(String, pid, ZH_WORDS_GETTER("organization.field.pid"),true);
 
 };
 

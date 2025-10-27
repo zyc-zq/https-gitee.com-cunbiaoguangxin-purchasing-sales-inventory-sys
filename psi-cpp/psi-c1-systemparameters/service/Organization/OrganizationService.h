@@ -24,17 +24,26 @@
 #include "../../domain/dto/Organization/OrganizationDTO.h"
 
 /*
-* ��֯ҵ���߼�
+* ��֯ҵ���߼�
 */
 class OrganizationService
 {
 public:
-    //��ȡ��֯�б�
+    //��ȡ��֯�б�
     oatpp::List<OrganizationListDTO::Wrapper> listOrganization();
-    //��ȡ��֯����
+    //��ȡ��֯����
     OrganizationDetailDTO::Wrapper DatailOrganization(const oatpp::String &id);
-    //��ȡ��֯�ṹ��
+    //��ȡ��֯�ṹ��
     oatpp::List<OrganizationTreeDTO::Wrapper> treeOrganization();
+    // ������֯
+    std::string saveOrganization(const OrganizationAddDTO::Wrapper& dto);
+    // �޸���֯
+    bool updataOrganization(const OrganizationDetailDTO::Wrapper& dto);
+    // ɾ����֯ - 返回值：1-删除成功，2-存在子组织，3-组织不存在，0-删除失败
+    int removeOrganization(const oatpp::String& id);
+    
+    // 批量删除组织（保留原方法以保持兼容性）
+    bool removeOrganization(const oatpp::List<oatpp::String>& ids);
 };
 
 
