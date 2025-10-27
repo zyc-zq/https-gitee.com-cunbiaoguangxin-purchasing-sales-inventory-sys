@@ -4,7 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.zeroone.cloud.oauth2.entity.Oauth2Token;
 import com.zeroone.star.login.service.IMenuService;
 import com.zeroone.star.login.service.OauthService;
-import com.zeroone.star.project.components.sms.aliyun.SmsComponent;
+import com.zeroone.star.login.service.SmsService;
 import com.zeroone.star.project.components.sms.aliyun.SmsResult;
 import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
@@ -28,7 +28,6 @@ import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
 /**
  * <p>
@@ -52,7 +51,8 @@ public class LoginController implements LoginApis {
     @Value("${zo.cloud.starter.oauth2.mgr-password}")
     String clientPassword;
     @Resource
-    SmsComponent sms;
+    SmsService smsService;
+
 
     @ApiOperation(value = "授权登录")
     @PostMapping("auth-login")
@@ -157,9 +157,7 @@ public class LoginController implements LoginApis {
     @PostMapping("/send")
     @Override
     public JsonVO<String> sendMessage(String phone) {
-        HashMap<String, String> params = new HashMap<>();
-        params.put("code", new Random().nextInt(999999) + "");
-        SmsResult smsResult = sms.sendSms(phone, "阿里云短信测试", "SMS_153999999", params);
+        SmsResult smsResult = smsService.sendMessage(phone);
         if ("OK".equalsIgnoreCase(smsResult.getCode())) {
             return JsonVO.success(smsResult.toString());
         }
