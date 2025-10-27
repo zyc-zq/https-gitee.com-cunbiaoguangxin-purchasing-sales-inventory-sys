@@ -7,6 +7,7 @@ import com.zeroone.star.project.dto.j1.sysconfig.MenuUpdateDTO;
 import com.zeroone.star.project.j1.sysconfig.MenuManagerApis;
 import com.zeroone.star.project.vo.JsonVO;
 
+import com.zeroone.star.project.vo.ResultStatus;
 import com.zeroone.star.project.vo.j1.sysconfig.MenuListVO;
 import com.zeroone.star.project.vo.j1.sysconfig.MenuNameTreeVO;
 
@@ -27,6 +28,8 @@ import com.zeroone.star.project.vo.j1.sysconfig.MenuDetailVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
 
 
 @RestController
@@ -93,8 +96,12 @@ public class MenuManagerController implements MenuManagerApis {
     @PostMapping("/add-menu")
     @ApiOperation(value = "新增菜单")
     @Override
-    public JsonVO<String> addMenu(@RequestBody MenuAddDTO dto) {
-        return null;
+    public JsonVO<String> addMenu(@RequestBody @Valid MenuAddDTO dto) {
+        String result = menuService.addMenu(dto);
+        if (!"FAIL".equals(result)) {
+            return JsonVO.success(result);//返回新增菜单id
+        }
+        return JsonVO.fail("新增菜单失败");
     }
 
     /**
@@ -127,6 +134,11 @@ public class MenuManagerController implements MenuManagerApis {
     @ApiOperation(value = "获取指定菜单详情")
     @Override
     public JsonVO<MenuDetailVO> getMenuById(@PathVariable Integer id) {
-        return null;
+
+        MenuDetailVO vo = menuService.getMenuById(id);
+        if (vo == null) {
+            return JsonVO.create(null, ResultStatus.FAIL.getCode(), "未找到对应菜单");
+        }
+        return JsonVO.success(vo);
     }
 }

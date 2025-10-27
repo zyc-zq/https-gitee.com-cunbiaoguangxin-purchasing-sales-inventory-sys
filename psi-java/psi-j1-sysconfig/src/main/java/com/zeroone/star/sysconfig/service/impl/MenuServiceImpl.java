@@ -2,11 +2,14 @@ package com.zeroone.star.sysconfig.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.project.dto.j1.sysconfig.MenuAddDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.MenuDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.MenuUpdateDTO;
+import com.zeroone.star.project.vo.j1.sysconfig.MenuDetailVO;
 import com.zeroone.star.sysconfig.entity.MenuDO;
 import com.zeroone.star.sysconfig.mapper.MenuMapper;
 import com.zeroone.star.sysconfig.service.MenuService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -44,6 +47,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
 
     /**
      * 删除指定菜单(递归去删)
+     *
      * @param menuDeleteDTO
      * @return
      */
@@ -74,5 +78,24 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
         } else {
             return "删除失败：未找到对应数据";
         }
+    }
+
+    @Override
+    public MenuDetailVO getMenuById(Integer id) {
+        MenuDO menuDO = menuMapper.selectById(id);
+        if (menuDO == null) return null;
+        return msMenuMapper.MenuToDetailVO(menuDO);
+
+
+    }
+
+    @Override
+    public String addMenu(MenuAddDTO dto) {
+        MenuDO menuDO = msMenuMapper.AddDtoToMenu(dto);
+        boolean saved = this.save(menuDO);
+        if (!saved) {
+            return "FAIL";
+        }
+        return String.valueOf(menuDO.getId()); // 返回新增菜单id
     }
 }
