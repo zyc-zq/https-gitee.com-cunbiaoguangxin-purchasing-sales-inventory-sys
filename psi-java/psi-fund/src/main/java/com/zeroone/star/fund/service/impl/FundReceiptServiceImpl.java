@@ -3,6 +3,7 @@ package com.zeroone.star.fund.service.impl;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zeroone.star.common.exception.BusinessException;
 import com.zeroone.star.fund.entity.Receipt;
 import com.zeroone.star.fund.entity.ReceiptDetail;
 import com.zeroone.star.fund.mapper.ReceiptDetailMapper;
@@ -96,9 +97,14 @@ public class FundReceiptServiceImpl implements FundReceiptService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateReceipt(ReceiptUpdateDTO receiptUpdateDTO) {
-        // 1. 更新收款单主表信息
+        // 1. 查询原收款单，检查审核状态
+        Receipt oldReceipt = receiptMapper.selectById(receiptUpdateDTO.getId());
+        if (oldReceipt != null && oldReceipt.getExamine() == 1) {
+            throw new BusinessException("收款单已审核，不能直接修改，请先反审核");
+        }
+
+        // 2. 构建新的收款单实体
         Receipt receipt = new Receipt();
-        // 手动拷贝属性
         receipt.setId(receiptUpdateDTO.getId());
         receipt.setCustomer(receiptUpdateDTO.getCustomer());
         receipt.setTime(receiptUpdateDTO.getTime());
@@ -116,30 +122,26 @@ public class FundReceiptServiceImpl implements FundReceiptService {
                 receipt.setMore(moreJson);
             }
         } catch (JsonProcessingException e) {
-            // 处理序列化异常
             e.printStackTrace();
         }
-        
-        // 2. 更新主表数据
+
+        // 3. 更新主表数据
         receiptMapper.updateById(receipt);
-        
-        // 3. 删除原有的收款单详情信息
+
+        // 4. 删除原有明细
         receiptDetailMapper.deleteByPid(receiptUpdateDTO.getId());
-        
-        // 4. 重新保存收款单详情信息
+
+        // 5. 插入新明细
         List<ReceiptSettlementDetailDTO> details = receiptUpdateDTO.getInfo();
         if (details != null && !details.isEmpty()) {
             for (ReceiptSettlementDetailDTO detail : details) {
                 ReceiptDetail receiptDetail = new ReceiptDetail();
-                // 拷贝属性
                 receiptDetail.setAccount(detail.getAccount());
                 receiptDetail.setMoney(detail.getAmount());
                 receiptDetail.setSettle(detail.getSettle());
                 receiptDetail.setData(detail.getData());
-                
-                // 生成主键ID
                 receiptDetail.setId(String.valueOf(IdWorker.getId()));
-                receiptDetail.setPid(receiptUpdateDTO.getId()); // 关联主表ID
+                receiptDetail.setPid(receiptUpdateDTO.getId());
 
                 receiptDetailMapper.insert(receiptDetail);
             }
