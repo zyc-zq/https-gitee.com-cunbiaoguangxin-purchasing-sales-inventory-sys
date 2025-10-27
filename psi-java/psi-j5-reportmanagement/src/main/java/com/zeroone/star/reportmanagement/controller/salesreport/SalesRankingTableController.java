@@ -1,5 +1,6 @@
 package com.zeroone.star.reportmanagement.controller.salesreport;
 import cn.hutool.core.date.DateTime;
+import cn.hutool.core.lang.Assert;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.salesreport.SalesRankingTableDTO;
@@ -20,6 +21,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.ByteArrayOutputStream;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -36,6 +40,42 @@ public class SalesRankingTableController implements SalesRankingTableApi {
     @ApiOperation(value = "销售排行报表")
     @Override
     public JsonVO<PageDTO<SalesRankingTableDTO>> listSalesRankingTableDTO(SalesRankingTableQury query) {
+
+        String beginTime = query.getBegintime();
+        String endTime = query.getEndtime();
+        // 定义日期格式
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        sdf.setLenient(false);
+
+        //校验开始时间格式
+        if (beginTime != null && !beginTime.trim().isEmpty()) {
+            try {
+                sdf.parse(beginTime); // 尝试解析
+            } catch (ParseException e) {
+                throw new IllegalArgumentException("开始时间格式错误，支持：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss");
+            }
+        }
+
+        //校验结束时间格式
+        if (endTime != null && !endTime.trim().isEmpty()) {
+            try {
+                sdf.parse(endTime); // 尝试解析，失败则抛异常
+            } catch (ParseException e) {
+                throw new IllegalArgumentException("结束时间格式错误，支持：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss");
+            }
+        }
+
+        //校验开始时间 <= 结束时间
+        if (beginTime != null && !beginTime.trim().isEmpty()
+                && endTime != null && !endTime.trim().isEmpty()) {
+            try {
+                Date begin = sdf.parse(beginTime);
+                Date end = sdf.parse(endTime);
+                Assert.isTrue(begin.getTime() <= end.getTime(), "开始时间不能晚于结束时间");
+            } catch (ParseException e) {
+                throw new IllegalArgumentException("日期解析异常");
+            }
+        }
 
         PageDTO<SalesRankingTableDTO> salesRankingTableDTOPage = salesRankingTableService.listSalesRankingTable(query);
 
