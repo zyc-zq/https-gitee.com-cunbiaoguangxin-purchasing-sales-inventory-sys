@@ -42,8 +42,6 @@ public class SellInfoServiceImpl extends ServiceImpl<SellInfoMapper, SellInfo> i
     private AccountInfoMapper accountInfoMapper;
     @Resource
     private SellInfoMapper sellInfoMapper;
-    @Resource
-    RedisTemplate<String, String> redisTemplate;
 
 
     @Transactional
@@ -52,7 +50,7 @@ public class SellInfoServiceImpl extends ServiceImpl<SellInfoMapper, SellInfo> i
         String today = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         DataStastics todayStatics = getStatics(today);
         String yesterday = LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        DataStastics yesterdayStatics = getyesterdayStatics(yesterday);
+        DataStastics yesterdayStatics = getStatics(yesterday);
         // 组装数据
         DataStatisticsDTO dataStatisticsDTO = convertStatisticsDTO(todayStatics,yesterdayStatics);
         return dataStatisticsDTO;
@@ -74,33 +72,6 @@ public class SellInfoServiceImpl extends ServiceImpl<SellInfoMapper, SellInfo> i
         return todayStatics;
     }
 
-    private DataStastics getyesterdayStatics(String yesterday){
-        // 从redis中拿数据
-        String yesterdayData = redisTemplate.opsForValue().get(DataStatisticsRedisKey + "_" + yesterday);
-        DataStastics yesterdayStatics;
-        if(yesterdayData == null){
-            yesterdayStatics = getStatics(yesterday);
-            String redisData = yesterdayStatics.getCount() + "_" + yesterdayStatics.getSales().toString()
-                    + "_" + yesterdayStatics.getGross() + "_" + yesterdayStatics.getIncome();
-            redisTemplate.opsForValue().set(DataStatisticsRedisKey + "_" + yesterday, redisData);
-//            log.info("查出来的数据：{}", yesterdayStatics);
-        }else{
-            // 格式是 count_sales_gross_income
-            String[] split = yesterdayData.split("_");
-//            log.info("从redis中获取数据1：{}", split);
-            yesterdayStatics = new DataStastics(
-                    Integer.parseInt(split[0]),
-                    new BigDecimal(split[1]),
-                    new BigDecimal(split[2]),
-                    new BigDecimal(split[3])
-            );
-//            log.info("从redis中获取数据2：{}", yesterdayStatics);
-        }
-
-        return yesterdayStatics;
-    }
-
-
     private DataStatisticsDTO convertStatisticsDTO(DataStastics today, DataStastics yesterday){
 
         // 计算增幅
@@ -117,6 +88,9 @@ public class SellInfoServiceImpl extends ServiceImpl<SellInfoMapper, SellInfo> i
     }
 
     private String getRate(Integer today, Integer yesterday){
+        if(today == 0){
+            return "0";
+        }
         if(yesterday == 0){
             return "100";
         }
