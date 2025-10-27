@@ -29,3 +29,24 @@ GoodsListPageDTO::Wrapper GoodsService::listAll(const GoodsQuery::Wrapper& query
 	return pages;
 	
 }
+
+// 通过ID查询详细数据
+GoodsDetailDTO::Wrapper GoodsService::getById(std::string id) {
+	// 查询数据
+	GoodsDAO dao;
+	auto res = dao.selectById(id);
+
+	// 没有查询到数据
+	if (!res)
+		return nullptr;
+
+	// 查询到数据转换成DTO
+	auto dto = GoodsDetailDTO::createShared();
+	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, res, id, Id,name,Name,py,Py,
+		number,Number,spec,Spec,category,Category,brand,Brand,unit,Unit
+	,buy,Buy,sell,Sell,code,Code,location,Location,stock,Stock,type,Type
+	,data,Data1,imgs,Imgs,details,Details,units,Units, strategy, Strategy
+	,serial,Serial,batch,Batch,validity, Validity,protect,Protect, threshold,
+		Threshold,more,More);
+	return dto;
+}

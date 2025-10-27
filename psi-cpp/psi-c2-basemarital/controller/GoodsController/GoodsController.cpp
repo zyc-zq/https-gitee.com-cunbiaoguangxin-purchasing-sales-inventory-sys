@@ -41,10 +41,30 @@ GoodsListPageJsonVO::Wrapper GoodsController::executeQueryAll(const GoodsQuery::
 
 
 GoodsDetailJsonVO::Wrapper GoodsController::executeQueryOne(const oatpp::String& id) {
-	
-	return {}; 
+	// 定义返回数据对象
+	auto jvo = GoodsDetailJsonVO::createShared();
+
+	// 参数校验
+	// 非空校验
+	if (!id)
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+
+	// 定义一个Service
+	GoodsService service;
+	// 执行数据新增
+	auto res = service.getById(id.getValue({}));
+	jvo->success(res);
+
+	//响应结果
+	return jvo;
 }
 
 GoodsSpecJsonVO::Wrapper GoodsController::executeGetSpecs(const oatpp::String& id) {
+	auto jvo = GoodsSpecJsonVO::createShared();
+	GoodsService service;
+
 	return {};
 }

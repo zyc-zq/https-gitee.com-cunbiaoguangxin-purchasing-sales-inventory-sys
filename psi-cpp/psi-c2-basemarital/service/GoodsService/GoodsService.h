@@ -8,5 +8,8 @@ class GoodsService {
 public:
 	// 分页查询所有数据
 	GoodsListPageDTO::Wrapper listAll(const GoodsQuery::Wrapper& query);
+	// 通过ID查询详细数据
+	GoodsDetailDTO::Wrapper getById(std::string id);
+	GoodsSpecDTO::Wrapper getSpecById(int id);
 };
 #endif 

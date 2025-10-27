@@ -13,5 +13,9 @@ public:
 	uint64_t count(const GoodsQuery::Wrapper& query);
 	// 分页查询数据
 	std::list<GoodsDO> selectWithPage(const GoodsQuery::Wrapper& query);
+	//查询详细信息
+	PtrGoodsDO selectById(std::string id);
+	//查询商品选择列表
+
 };
 #endif // !GOODSDAO_H
