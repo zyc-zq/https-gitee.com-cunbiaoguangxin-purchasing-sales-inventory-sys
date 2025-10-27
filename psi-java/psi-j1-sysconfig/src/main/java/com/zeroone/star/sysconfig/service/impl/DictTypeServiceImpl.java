@@ -63,6 +63,7 @@ public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> i
      for(DictType dd:list){
          DictTypeNameQuery d=new DictTypeNameQuery();
          d.setName(dd.getName());
+         d.setId(dd.getId());
          l.add(d);
      }
         return l;

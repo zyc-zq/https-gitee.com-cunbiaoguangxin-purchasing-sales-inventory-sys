@@ -19,4 +19,6 @@ import lombok.Data;
 public class DictTypeNameQuery  {
     @ApiModelProperty(value = "字典类型名称", example = "fastdfs")
  String name;
+    @ApiModelProperty(value = "字典类型id", example = "61f3bbc90b904b51890448968afc106f")
+    String id;
 }
