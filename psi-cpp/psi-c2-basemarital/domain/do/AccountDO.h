@@ -1,24 +1,24 @@
-#ifndef  ACCOUNT_H
+ï»¿#ifndef  ACCOUNT_H
 #define ACCOUNT_H
 #include "../DoInclude.h"
 
 class AccountDO :public  BaseDO
 {
-	//ÕË»§id
+	//è´¦æˆ·id
 	MYSQL_SYNTHESIZE(string, id, Id);
-	//ÕË»§Ãû³Æ
+	//è´¦æˆ·åç§°
 	MYSQL_SYNTHESIZE(string, accountname, Accountname);
-	//ÕË»§±àºÅ
+	//è´¦æˆ·ç¼–å·
 	MYSQL_SYNTHESIZE(string, accountnumber, Accountnumber);
-	//ËùÊô×éÖ¯
+	//æ‰€å±ç»„ç»‡
 	MYSQL_SYNTHESIZE(string, frame, Frame);
-	//Óà¶îÈÕÆÚ
+	//ä½™é¢æ—¥æœŸ
 	MYSQL_SYNTHESIZE(string, time, Time);
-	//ÆÚ³õÓà¶î
+	//æœŸåˆä½™é¢
 	MYSQL_SYNTHESIZE(double, initial, Initial);
-	//ÕË»§Óà¶î
+	//è´¦æˆ·ä½™é¢
 	MYSQL_SYNTHESIZE(double, balance, Banlance);
-	//±¸×¢ĞÅÏ¢
+	//å¤‡æ³¨ä¿¡æ¯
 	MYSQL_SYNTHESIZE(string, data, data);
 
 public:
@@ -33,7 +33,7 @@ public:
 		MYSQL_ADD_FIELD("data", "s", data);
 	}
 };
-// ¶¨ÒåÒ»¸öÓÃ»§ÊµÌåµÄÖÇÄÜÖ¸Õë
+// å®šä¹‰ä¸€ä¸ªç”¨æˆ·å®ä½“çš„æ™ºèƒ½æŒ‡é’ˆ
 typedef std::shared_ptr<AccountDO> PtrAccountDO;
 
 #endif // ! ACCOUNT_H
