@@ -1,10 +1,13 @@
 package com.zeroone.star.project.query.j5.salesreport;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -17,11 +20,13 @@ public class SalesSummaryQuery extends PageQuery {
     private Integer warehouseId;
 
     @ApiModelProperty(value = "开始时间",example = "2025-10-21")
-    private LocalDateTime startDate;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate startDate;
 
     @ApiModelProperty(value = "结束时间",example = "2025-10-25")
-    private LocalDateTime endDate;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate endDate;
 
-    @ApiModelProperty(value = "分组维度：product-商品，customer-客户，user-用户，employee-人员",example = "user")
+    @ApiModelProperty(value = "分组维度：product-商品，customer-客户，user-用户，employee-人员",example = "product",required = true)
     private String groupBy;
 }

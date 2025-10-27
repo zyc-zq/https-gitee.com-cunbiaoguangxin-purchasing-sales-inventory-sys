@@ -1,6 +1,7 @@
 package com.zeroone.star.reportmanagement.controller.salesreport;
 
 
+import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.salesreport.SalesSummaryDTO;
 import com.zeroone.star.project.query.j5.salesreport.SalesSummaryQuery;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+
 /*
 * 销售报表 - 销售汇总
 * @author taohu5564
@@ -28,6 +31,9 @@ public class SalesSummaryController {
 
     @Autowired
     private SalesSummaryService salesSummaryService;
+
+    @Resource
+    private FastDfsClientComponent dfs;
 
     @GetMapping
     @ApiOperation("查询销售汇总表")

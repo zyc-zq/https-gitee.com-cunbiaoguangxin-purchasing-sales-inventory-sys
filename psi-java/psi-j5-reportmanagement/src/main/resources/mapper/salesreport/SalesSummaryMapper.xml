@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zeroone.star.reportmanagement.mapper.salesreport.SalesSummaryMapper">
+
+
+    <select id="selectSalesSummaryPage" resultType="com.zeroone.star.reportmanagement.entity.SalesSummaryDO">
+        select
+            goods.name as productName,
+            sell_info.attr as attribute,
+            warehouse.name as warehouse,
+            goods.unit as unit,
+            sell_info.price as salesPrice,
+            sell_info.nums as salesCount,
+            sell_info.total as salesTotalPrice,
+            sre_info.price as returnPrice,
+            sre_info.nums as returnCount,
+            sre_info.total as returnTotalPrice
+        from
+            is_goods goods
+        left join  is_sell_info sell_info on goods.id = sell_info.goods
+        left join is_sell sell on sell.id = sell_info.pid
+        left join is_warehouse warehouse on sell_info.warehouse = warehouse.id
+        left join is_sre sre on sre.source = sell.id
+        left join is_sre_info sre_info on sre_info.pid = sre.id
+        <where>
+            <if test="query.productName != null and query.productName != ''">
+                AND goods.name LIKE CONCAT('%', #{query.productName}, '%')
+            </if>
+            <if test="query.warehouseId != null">
+                AND sell_info.warehouse = #{query.warehouseId}
+            </if>
+            <if test="query.startDate != null">
+                AND sell.time >= UNIX_TIMESTAMP(#{query.startDate})
+            </if>
+            <if test="query.endDate != null">
+                AND sell.time &lt;= UNIX_TIMESTAMP(#{query.endDate})
+            </if>
+        </where>
+        <choose>
+            <when test="query != null and query.groupBy == 'product'">
+                ORDER BY sell_info.goods DESC
+            </when>
+            <when test="query != null and query.groupBy == 'customer'">
+                ORDER BY sell.customer DESC
+            </when>
+            <when test="query != null and query.groupBy == 'user'">
+                ORDER BY sre.user DESC
+            </when>
+            <otherwise>
+                ORDER BY sell.people DESC
+            </otherwise>
+        </choose>
+    </select>
+</mapper>

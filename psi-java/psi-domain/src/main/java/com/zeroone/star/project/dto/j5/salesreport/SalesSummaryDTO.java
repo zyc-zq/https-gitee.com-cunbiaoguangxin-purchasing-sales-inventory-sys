@@ -21,6 +21,9 @@ public class SalesSummaryDTO {
     @ApiModelProperty(value = "仓库名称",example = "a仓")
     private String warehouse;
 
+    @ApiModelProperty(value = "单位",example = "个")
+    private String unit;
+
     @ApiModelProperty(value = "销售单详情")
     private SalesItemDTO sales;
 
@@ -29,5 +32,4 @@ public class SalesSummaryDTO {
 
     @ApiModelProperty(value = "汇总统计")
     private SummaryDTO summary;
-
 }
