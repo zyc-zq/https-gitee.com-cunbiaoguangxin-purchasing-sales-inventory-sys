@@ -59,7 +59,7 @@ public:
         queryOneRole,
         RoleDetailJsonVO::Wrapper,
         API_TAG,
-        API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
+        //API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
     );
     API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/roles/{id}", queryOneRole, PATH(String, id), executeQueryDetail(id)
     );
