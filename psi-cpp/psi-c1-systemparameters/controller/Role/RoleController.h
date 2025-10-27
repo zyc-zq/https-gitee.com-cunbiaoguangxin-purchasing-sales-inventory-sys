@@ -82,7 +82,8 @@ private: // ????????§Ü???
     StringJsonVO::Wrapper executeAddRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload);
 
     //??????
-    ListJsonVO<String>::Wrapper execRemoveRole(const List<String>& ids);
+    ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(const List<String>& ids);
+
     
     //?????
     StringJsonVO::Wrapper execModifyRole(const RoleListDTO::Wrapper& dto, const PayloadDTO& payload);
