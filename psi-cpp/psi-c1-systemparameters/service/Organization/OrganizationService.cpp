@@ -100,9 +100,21 @@ oatpp::List<OrganizationTreeDTO::Wrapper> OrganizationService::treeOrganization(
 }
 std::string OrganizationService::saveOrganization(const OrganizationAddDTO::Wrapper& dto)
 {
+	// 业务逻辑验证：检查父组织是否存在
+	if (dto->pid && !dto->pid->empty()) {
+		OrganizationDAO dao;
+		auto parentOrg = dao.selectById(dto->pid.getValue(""));
+		if (!parentOrg) {
+			// 父组织不存在
+			return ""; // 返回空表示验证失败
+		}
+	}
+
+	// 生成唯一ID
 	UuidFacade uf;
 	auto id = uf.genUuid();
 
+	// 数据传输与保存
 	OrganizationDO odo;
 	odo.setId(id);
 	ZO_STAR_DOMAIN_DTO_TO_DO(odo, dto, Pid, pid, Name, name, Sort, sort, Data, remark);
@@ -110,11 +122,32 @@ std::string OrganizationService::saveOrganization(const OrganizationAddDTO::Wrap
 	if (od.insertOrganization(odo)) return id;
 	return "";
 }
-bool OrganizationService::updataOrganization(const OrganizationDetailDTO::Wrapper& dto)
+bool OrganizationService::updataOrganization(const OrganizationUpdateDTO::Wrapper& dto, const oatpp::String& id)
 {
+	// 字段验证
+	// 验证组织名称
+	if (!dto->name || dto->name->empty()) {
+		return false; // 组织名称不能为空
+	}
+	
+	// 验证排序值
+	if (dto->sort && (dto->sort < 1 || dto->sort > 9999)) {
+		return false; // 排序值必须在1-9999之间
+	}
+	
+	// 业务逻辑验证：检查父组织是否存在
+	if (dto->pid && !dto->pid->empty()) {
+		OrganizationDAO dao;
+		auto parentOrg = dao.selectById(dto->pid.getValue(""));
+		if (!parentOrg) {
+			// 父组织不存在
+			return false; // 返回false表示验证失败
+		}
+	}
+
 	OrganizationDO data;
-	// Set id field - id is a direct String property
-	data.setId(dto->id);
+	// Set id field from URL parameter
+	data.setId(id);
 	// Map other fields from DTO to DO
 	ZO_STAR_DOMAIN_DTO_TO_DO(data, dto, Pid, pid, Name, name, Sort, sort, Data, remark);
 

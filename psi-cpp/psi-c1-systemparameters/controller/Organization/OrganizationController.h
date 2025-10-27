@@ -69,7 +69,7 @@ public: //公共接口
         API_DEF_ADD_AUTH();
     );
     //修改组织接口定义
-    ENDPOINT(API_M_PUT, "/org/{id}", chaOrganization, PATH(String, id), BODY_DTO(OrganizationDetailDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+    ENDPOINT(API_M_PUT, "/org/{id}", chaOrganization, PATH(String, id), BODY_DTO(OrganizationUpdateDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
         API_HANDLER_RESP_VO(execcha(id, dto));
     }
     //删除组织接口描述
@@ -82,7 +82,7 @@ private: // 内部接口实现方法
     //添加组织
     StringJsonVO::Wrapper execAdd(const OrganizationAddDTO::Wrapper& dto);
     //修改组织
-    StringJsonVO::Wrapper execcha(const String& id, const OrganizationDetailDTO::Wrapper& dto);
+    StringJsonVO::Wrapper execcha(const String& id, const OrganizationUpdateDTO::Wrapper& dto);
     //删除组织
     BooleanJsonVO::Wrapper execdel(const String& id);
 
