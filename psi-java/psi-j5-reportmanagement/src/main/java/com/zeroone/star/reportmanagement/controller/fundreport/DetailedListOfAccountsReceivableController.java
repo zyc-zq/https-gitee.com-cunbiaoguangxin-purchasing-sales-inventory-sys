@@ -47,7 +47,7 @@ public class DetailedListOfAccountsReceivableController implements DetailedAccou
     EasyExcelComponent excel;
 
     @SneakyThrows
-    @GetMapping("/export")
+    @GetMapping(value = "/export", produces = "application/octet-stream")
     @ApiOperation(value = "导出应收款明细表为Excel")
     @Override
     public ResponseEntity<byte[]> exportDetailedAccountReceivableStatementToExcel(DetailedAccountReceivableStatementQuery query) {
