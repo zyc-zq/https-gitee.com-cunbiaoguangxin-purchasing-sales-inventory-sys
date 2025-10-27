@@ -65,7 +65,7 @@ public:
     {
         API_DEF_ADD_TITLE(ZH_WORDS_GETTER("log.post.summary"));
         API_DEF_ADD_AUTH();
-        API_DEF_ADD_RSP_JSON_WRAPPER(StringJsonVO);
+        API_DEF_ADD_RSP_JSON_WRAPPER(LogOperationResponseJsonVO);
         API_DEF_ADD_TAG(API_TAG1);
     }
     // 定义新增接口处理
