@@ -14,7 +14,8 @@ import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
 import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
 import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
 import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
-import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
+import com.zeroone.star.project.vo.j1.homepage.BalanceVO;
+import com.zeroone.star.project.vo.j1.homepage.ListVO;
 
 
 import javax.validation.Valid;
@@ -117,13 +118,13 @@ public interface HomepageApis {
      * @author: Duuuuuu
      * @return
      */
-    JsonVO<BalanceSumVO> queryBalanceSum();
+    JsonVO<ListVO<BalanceVO>> queryBalanceSum();
 
     /**
      * 资金数据
      * @auther Duuuuuu
      * @return
      */
-    JsonVO<List<AccountBalanceVO>> queryAccountBalance();
+    JsonVO<ListVO<AccountBalanceVO>> queryAccountBalance();
 
 }

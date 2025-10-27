@@ -11,6 +11,7 @@ import org.yaml.snakeyaml.util.UriEncoder;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
 
 /**
  * <p>
@@ -50,19 +51,21 @@ public class UserHolder {
         }
         JSONObject userJsonObject = new JSONObject(userStr);
 
-//        // HARD_CODE 在没有办法使用token时候可以修改这里的代码伪造用户信息，注意伪造用户代码不要提交到仓库中
-//        userJsonObject = new JSONObject();
-//        userJsonObject.putOnce("id", 1);
-//        userJsonObject.putOnce("user_name", "王麻子");
-//        ArrayList<Object> roles = new ArrayList<>();
-//        roles.add("ROLE_ADMIN");
-//        userJsonObject.putOnce("authorities", roles);
-
-        // FIXME: 如果要扩展用户信息，需要修改这里的代码
+        // HARD_CODE 在没有办法使用token时候可以修改这里的代码伪造用户信息，注意伪造用户代码不要提交到仓库中
+        /*userJsonObject = new JSONObject();
+        userJsonObject.putOnce("id", 1);
+        userJsonObject.putOnce("user_name", "王麻子");
+        ArrayList<Object> roles = new ArrayList<>();
+        roles.add("ROLE_ADMIN");
+        userJsonObject.putOnce("authorities", roles);
+        userJsonObject.putOnce("avatar","https://img95.699pic.com/photo/60112/3125.jpg_wh860.jpg")  ;*/
+// FIXME: 如果要扩展用户信息，需要修改这里的代码
+//  1.修改添加头像avatar 去除isenabled  -- ZGjie20
         return UserDTO.builder()
                 .id(Convert.toStr(userJsonObject.get("id")))
                 .username(userJsonObject.getStr("user_name"))
-                .isEnabled(Convert.toByte(1))
+                //.isEnabled(Convert.toByte(1))
+                .avatar(Convert.toStr(userJsonObject.get("avatar")))
                 .roles(Convert.toList(String.class, userJsonObject.get("authorities")))
                 .build();
     }

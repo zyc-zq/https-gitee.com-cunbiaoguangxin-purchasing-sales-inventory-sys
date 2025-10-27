@@ -6,6 +6,7 @@ import com.zeroone.star.login.service.IMenuService;
 import com.zeroone.star.login.service.OauthService;
 import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
+import com.zeroone.star.project.constant.RedisConstant;
 import com.zeroone.star.project.dto.login.LoginDTO;
 import com.zeroone.star.project.dto.login.Oauth2TokenDTO;
 import com.zeroone.star.project.dto.login.RefreshTokenDTO;
@@ -16,7 +17,9 @@ import com.zeroone.star.project.vo.login.LoginVO;
 import com.zeroone.star.project.vo.login.MenuTreeVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,6 +47,9 @@ public class LoginController implements LoginApis {
     OauthService oAuthService;
     @Resource
     UserHolder userHolder;
+    @Resource
+    RedisTemplate <String,Object> redisTemplate;
+
     @Value("${zo.cloud.starter.oauth2.mgr-id}")
     String clientId;
     @Value("${zo.cloud.starter.oauth2.mgr-password}")
@@ -128,6 +134,10 @@ public class LoginController implements LoginApis {
         String token = userHolder.getCurrentToken();
         if (token != null){
             // TODO:登出逻辑，需要配合登录逻辑实现
+            // 构造 Redis 中存储 token 的 key
+            String redisKey = RedisConstant.LOGOUT_TOKEN_PREFIX + token;
+            // 删除 Redis 中的 token 记录
+            redisTemplate.delete(redisKey);
             return JsonVO.success("退出成功");
         }
         return JsonVO.fail("获取凭证失败，退出失败");
