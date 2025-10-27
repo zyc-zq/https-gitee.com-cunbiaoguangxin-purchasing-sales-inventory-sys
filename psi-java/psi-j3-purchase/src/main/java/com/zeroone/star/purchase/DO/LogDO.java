@@ -1,7 +1,6 @@
 package com.zeroone.star.purchase.DO;
 
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
 import javax.validation.constraints.NotNull;
 
 import java.io.Serializable;

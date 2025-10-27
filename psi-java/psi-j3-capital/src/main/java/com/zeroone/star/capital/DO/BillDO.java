@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  **/
 @Data
 @ApiModel("核销单实体")
-public class billDO {
+public class BillDO {
 
     @ApiModelProperty(value = "客户", example = "张三客户")
     private String customer;

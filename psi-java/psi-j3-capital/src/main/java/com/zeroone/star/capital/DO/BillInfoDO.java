@@ -5,8 +5,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.math.BigDecimal;
-
 /**
  * @Author: 小王
  * @description: 核销单详情实体
@@ -15,7 +13,7 @@ import java.math.BigDecimal;
  **/
 @Data
 @ApiModel("核销单详情实体")
-public class billInfoDO {
+public class BillInfoDO {
 
     @ApiModelProperty(value = "核销类型", example = "预收冲应收")
     private String bill;
