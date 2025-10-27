@@ -1,7 +1,5 @@
 package com.zeroone.star.purchase.controller;
 
-
-
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
@@ -24,7 +22,6 @@ import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
@@ -44,26 +41,28 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      * */
     @DeleteMapping("/delete")
     @ApiOperation(value = "删除采购退货单 (支持批量)")
-    public JsonVO<Integer> deletePurchaseReturnForm(@RequestBody @NotEmpty(message = "采购退货单ID列表不能为空") List<String> pid){
+    public JsonVO<Integer> deletePurchaseReturnForm(@RequestBody List<String> pid){
         return null;
     }
+
     /**
      * 更新采购退货单接口
      * @param purchaseUpdateDTO 前端更新之后的 DTO 对象
      * @return 在数据库的更新状态 0表示失败 1表示成功
-    * */
+     * */
     @PutMapping("/update")
     @ApiOperation(value = "修改采购退货单")
-    public JsonVO<Integer> updatePurchaseReturnForm(@Validated @RequestBody PurchaseUpdateDTO purchaseUpdateDTO){
+    public JsonVO<Integer> updatePurchaseReturnForm(@RequestBody PurchaseUpdateDTO purchaseUpdateDTO){
         return null;
     }
+
     /**
      * @param pid 需要核对或者反核对的订单
      * @return 核对或反核对之后的状态 0表示失败 1表示成功
      * */
     @ApiOperation(value = "核对/反核对 (支持批量)")
     @PostMapping("/checkout")
-    public JsonVO<Integer> checkOut(@RequestBody @NotEmpty(message = "核对ID列表不能为空") List<String> pid){
+    public JsonVO<Integer> checkOut(@RequestBody List<String> pid){
         return null;
     }
 
@@ -77,7 +76,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     @Override
     @GetMapping("/list")
     @ApiOperation(value= "获取采购退货单列表")
-    public JsonVO<PageDTO<PurchaseReturnListDTO>> listPurchaseReturns( PurchaseReturnQuery purchaseReturnQuery) {
+    public JsonVO<PageDTO<PurchaseReturnListDTO>> listPurchaseReturns(PurchaseReturnQuery purchaseReturnQuery) {
         return null;
     }
 
@@ -92,7 +91,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     @GetMapping("/detail")
     @ApiOperation(value = "获取采购退货单详情")
     @ApiImplicitParam(name= "id",value = "采购退货单id",required = true,example = "1111212121212")
-    public JsonVO<List<PurchaseReturnDetailDTO>> getPurchaseReturnDetail(@NotEmpty(message = "采购退货单id不能为空") String id) {
+    public JsonVO<List<PurchaseReturnDetailDTO>> getPurchaseReturnDetail(String id) {
         return null;
     }
 
@@ -106,7 +105,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     @Override
     @PostMapping("/add")
     @ApiOperation(value = "新增采购退货单")
-    public JsonVO<Long> savePurchaseReturn(@Validated @RequestBody PurchaseReturnAddDTO purchaseReturnAddDTO) {
+    public JsonVO<Long> savePurchaseReturn(@RequestBody PurchaseReturnAddDTO purchaseReturnAddDTO) {
         return null;
     }
 
@@ -120,7 +119,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     @ApiOperation(value = "批量审核/反审核")
     @ApiImplicitParam(name = "ids", value = "待审核采购退货单id", required = true)
     @Override
-    public JsonVO<String> approve(@NotEmpty(message = "待审核采购退货单id不能为空") List<Long> ids) {
+    public JsonVO<String> approve(List<Long> ids) {
         return null;
     }
 

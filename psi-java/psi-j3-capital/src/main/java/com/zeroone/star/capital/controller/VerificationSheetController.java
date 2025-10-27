@@ -42,8 +42,6 @@ import java.util.List;
 @Validated
 public class VerificationSheetController implements VerificationSheetApis {
 
-
-
     /**
      * 批量审核与反审核核销单
      *
@@ -55,10 +53,9 @@ public class VerificationSheetController implements VerificationSheetApis {
     @ApiOperation(value = "批量审核与反审核核销单")
     @PostMapping("approve")
     @Override
-    public JsonVO<BatchOperateResultVO> approve(@Valid @RequestBody VerificationAuditDTO dto) {
+    public JsonVO<BatchOperateResultVO> approve(@Validated @RequestBody VerificationAuditDTO dto) {
         return null;
     }
-
 
     /**
      * 批量删除核销单
@@ -71,8 +68,8 @@ public class VerificationSheetController implements VerificationSheetApis {
     @ApiOperation(value = "批量删除核销单")
     @DeleteMapping("delete-batch")
     @Override
-    public JsonVO<BatchOperateResultVO> deleteBatch(@Valid @RequestBody VerificationBatchDeleteDTO dto) {
-       return null;
+    public JsonVO<BatchOperateResultVO> deleteBatch(@Validated @RequestBody VerificationBatchDeleteDTO dto) {
+        return null;
     }
 
     /**
@@ -88,10 +85,11 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("import")
     @Override
     public JsonVO<ImportResultVO> importData(
-            @NotNull(message = "上传文件不能为空") @RequestParam("file") MultipartFile file, 
-            @Valid VerificationImportQuery query) {
+            @RequestParam("file") MultipartFile file,
+            VerificationImportQuery query) {
         return null;
     }
+
     /**
      * 获取指定核销单详情
      * @param id 核销单id
@@ -100,7 +98,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/get")
     @ApiOperation(value = "获取核销单详情")
     @Override
-    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(@NotEmpty(message = "核销单ID不能为空") String id) {
+    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(String id) {
         return null;
     }
 
@@ -112,9 +110,10 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/save")
     @ApiOperation(value = "新增核销单")
     @Override
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@Validated @RequestBody VerificationSheetAddDTO verificationSheetAddDTO) {
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@RequestBody VerificationSheetAddDTO verificationSheetAddDTO) {
         return null;
     }
+
     /**
      * 修改核销单
      * @param verificationSheetModifyDTO 修改核销单数据
@@ -123,8 +122,10 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/update")
     @ApiOperation(value = "修改核销单")
     @Override
-    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@Validated @RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
-        return null;}
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
+        return null;
+    }
+
     /**
      * 获取待核销单列表
      *
@@ -139,13 +140,13 @@ public class VerificationSheetController implements VerificationSheetApis {
     public JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(@ModelAttribute VerificationPendingBillQuery query) {
         return null;
     }
+
     @PostMapping("/export-billInfo")
     @ApiOperation("导出详细报表")
     @Override
-    public ResponseEntity<byte[]> exportBillInfo(@RequestBody @NotEmpty(message = "核销单ID列表不能为空") List<String> ids) {
+    public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<String> ids) {
         return null;
     }
-
 
     /**
      * 获取核销单列表
@@ -162,13 +163,10 @@ public class VerificationSheetController implements VerificationSheetApis {
         return null;
     }
 
-
-
     @PostMapping("/export-bill")
     @ApiOperation("导出简单报表")
     @Override
-    public ResponseEntity<byte[]> exportBill(@RequestBody @NotEmpty(message = "核销单ID列表不能为空") List<String> ids) {
+    public ResponseEntity<byte[]> exportBill(@RequestBody List<String> ids) {
         return null;
     }
 }
-

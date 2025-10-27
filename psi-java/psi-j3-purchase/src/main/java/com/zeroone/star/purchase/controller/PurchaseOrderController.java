@@ -1,28 +1,17 @@
 package com.zeroone.star.purchase.controller;
 
-
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.j3.purchase.PurchaseOrderApis;
-
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
-
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotEmpty;
-
 
 /**
  * @Author: 小夏
@@ -35,7 +24,6 @@ import javax.validation.constraints.NotEmpty;
 @Api(tags = "采购管理-采购订单")
 @Validated
 public class PurchaseOrderController implements PurchaseOrderApis {
-
 
     /**
      * 新增采购订单
@@ -66,13 +54,15 @@ public class PurchaseOrderController implements PurchaseOrderApis {
      */
     @ApiOperation("删除采购订单")
     @DeleteMapping("delete")
+    @Override
     public JsonVO<String> deletePurchaseOrder(@RequestBody List<String> ids) {
         return null;
     }
+
     @ApiOperation("导出采购订单详细报表")
     @GetMapping("/export/detail")
     @Override
-    public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@NotEmpty(message = "采购订单ID列表不能为空") @RequestBody List<String> ids) {
+    public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@RequestBody List<String> ids) {
         return null;
     }
 
@@ -86,7 +76,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @GetMapping("/detail")
     @ApiOperation("获取指定采购订单详情")
     @Override
-    public JsonVO<PurchaseOrderDetailDTO> getDetailPurchaseOrder(@NotBlank(message = "采购订单ID不能为空") String id) {
+    public JsonVO<PurchaseOrderDetailDTO> getDetailPurchaseOrder(@RequestParam String id) {
         return null;
     }
 
@@ -100,23 +90,21 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @PutMapping("/audit")
     @ApiOperation("审核/反审核(支持批量)")
     @Override
-    public JsonVO<String> batchApprovePurchaseOrders(@RequestBody @NotEmpty(message = "审核ID列表不能为空")
-        List<Long> parm) {
+    public JsonVO<String> batchApprovePurchaseOrders(@RequestBody List<Long> parm) {
         return null;
     }
 
     @PostMapping("/import-bor")
     @ApiOperation("导入数据")
     @Override
-    public JsonVO<String> importBor(MultipartFile file) {
+    public JsonVO<String> importBor(@RequestParam("file") MultipartFile file) {
         return null;
     }
-
 
     @PostMapping("/export-bor")
     @ApiOperation("导出简单报表")
     @Override
-    public ResponseEntity<byte[]> exportBor(@RequestBody @NotEmpty(message = "采购订单ID列表不能为空") List<String> pid) {
+    public ResponseEntity<byte[]> exportBor(@RequestBody List<String> pid) {
         return null;
     }
 }

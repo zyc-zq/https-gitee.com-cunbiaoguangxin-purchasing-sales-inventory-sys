@@ -1,7 +1,5 @@
 package com.zeroone.star.project.j3.capital;
 
-
-
 import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.query.j3.capital.VerificationImportQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -16,8 +14,10 @@ import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
 
 import org.springframework.http.ResponseEntity;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.util.List;
-
 
 /**
  * @Author: 小夏
@@ -27,21 +27,19 @@ import java.util.List;
  */
 public interface VerificationSheetApis {
 
-
-
     /**
      * 批量审核核和反审核核销单
      * @param dto 反审核DTO
      * @return 操作结果
      */
-    JsonVO<BatchOperateResultVO> approve(VerificationAuditDTO dto);
+    JsonVO<BatchOperateResultVO> approve(@NotNull(message = "审核参数不能为空") VerificationAuditDTO dto);
 
     /**
      * 批量删除核销单
      * @param dto 批量删除DTO
      * @return 操作结果
      */
-    JsonVO<BatchOperateResultVO> deleteBatch(VerificationBatchDeleteDTO dto);
+    JsonVO<BatchOperateResultVO> deleteBatch(@NotNull(message = "删除参数不能为空") VerificationBatchDeleteDTO dto);
 
     /**
      * 导入核销单数据
@@ -49,28 +47,30 @@ public interface VerificationSheetApis {
      * @param query 导入查询参数
      * @return 导入结果
      */
-    JsonVO<ImportResultVO> importData(MultipartFile file, VerificationImportQuery query);
+    JsonVO<ImportResultVO> importData(@NotNull(message = "上传文件不能为空") MultipartFile file,
+                                      @NotNull(message = "查询参数不能为空")
+                                      @Valid VerificationImportQuery query);
 
     /**
      * 获取指定核销单详情
-     * @param id
+     * @param id 核销单id
      * @return JsonVO<VerificationSheetDTO>
      */
-    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(String id);
+    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(@NotEmpty(message = "核销单ID不能为空") String id);
 
     /**
      * 新增核销单
      * @param verificationSheetAddDTO
      * @return JsonVO<VerificationSheetAddVO>
      */
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(VerificationSheetAddDTO verificationSheetAddDTO);
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@NotNull(message = "核销单数据不能为空") VerificationSheetAddDTO verificationSheetAddDTO);
 
     /**
      * 修改核销单
      * @param verificationSheetModifyDTO
      * @return JsonVO<VeritificationSheetAddVO>
      */
-    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(VerificationSheetModifyDTO verificationSheetModifyDTO);
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@NotNull(message = "核销单修改数据不能为空") VerificationSheetModifyDTO verificationSheetModifyDTO);
 
     /**
      * 获取待核销单单据列表
@@ -80,7 +80,7 @@ public interface VerificationSheetApis {
      * @author: 简单点
      * @date: 2025/10/19
      */
-    JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(VerificationPendingBillQuery query);
+    JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(@NotNull(message = "查询参数不能为空") VerificationPendingBillQuery query);
 
     /**
      * 获取核销单列表
@@ -90,20 +90,21 @@ public interface VerificationSheetApis {
      * @author: 简单点
      * @date: 2025/10/19
      */
-    JsonVO<PageDTO<VerificationSheetBillWrittenDTO>> listWrittenOff(VerificationBillWrittenQuery query);
+    JsonVO<PageDTO<VerificationSheetBillWrittenDTO>> listWrittenOff(@NotNull(message = "查询参数不能为空") VerificationBillWrittenQuery query);
 
     /**
      * 导出简单报表
      *
-     * @param
-     * @return
+     * @param ids 核销单ID列表
+     * @return ResponseEntity<byte[]> 文件流
      */
-    public ResponseEntity<byte[]> exportBill(List<String> ids);
+    public ResponseEntity<byte[]> exportBill(@NotEmpty(message = "核销单ID列表不能为空") List<String> ids);
+
     /**
      * 导出详细报表
      *
-     * @param
-     * @return
+     * @param ids 核销单ID列表
+     * @return ResponseEntity<byte[]> 文件流
      */
-    public ResponseEntity<byte[]> exportBillInfo(List<String> ids);
+    public ResponseEntity<byte[]> exportBillInfo(@NotEmpty(message = "核销单ID列表不能为空") List<String> ids);
 }

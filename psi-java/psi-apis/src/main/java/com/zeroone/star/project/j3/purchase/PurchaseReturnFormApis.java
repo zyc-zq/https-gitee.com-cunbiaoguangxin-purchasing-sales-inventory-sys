@@ -12,8 +12,11 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreInfoDTO;
 import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
 import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -24,25 +27,25 @@ import java.util.List;
  */
 public interface PurchaseReturnFormApis {
 
-
     /**
      * 删除采购退货单接口
      * @param pid 需要删除的订单 id
      * @return 删除状态 0表示失败 1表示成功
      * */
-    JsonVO<Integer> deletePurchaseReturnForm(List<String> pid);
+    JsonVO<Integer> deletePurchaseReturnForm(@NotEmpty(message = "采购退货单ID列表不能为空") List<String> pid);
+
     /**
      * 更新采购退货单接口
      * @param purchaseUpdateDTO 前端更新之后的 DTO 对象
      * @return 在数据库的更新状态 0表示失败 1表示成功
      * */
-    JsonVO<Integer> updatePurchaseReturnForm(PurchaseUpdateDTO purchaseUpdateDTO);
+    JsonVO<Integer> updatePurchaseReturnForm(@NotNull(message = "更新数据不能为空") PurchaseUpdateDTO purchaseUpdateDTO);
+
     /**
      * @param pid 需要核对或者反核对的订单
      * @return 核对或反核对之后的状态 0表示失败 1表示成功
      * */
-    JsonVO<Integer> checkOut(List<String> pid);
-
+    JsonVO<Integer> checkOut(@NotEmpty(message = "核对ID列表不能为空") List<String> pid);
 
     /**
      * @Author: xiaoliu
@@ -51,7 +54,7 @@ public interface PurchaseReturnFormApis {
      * @param purchaseReturnQuery
      * @return 采购退货单列表
      */
-    JsonVO<PageDTO<PurchaseReturnListDTO>> listPurchaseReturns(PurchaseReturnQuery purchaseReturnQuery);
+    JsonVO<PageDTO<PurchaseReturnListDTO>> listPurchaseReturns(@NotNull(message = "查询参数不能为空") PurchaseReturnQuery purchaseReturnQuery);
 
     /**
      * @Author: xiaoliu
@@ -60,7 +63,7 @@ public interface PurchaseReturnFormApis {
      * @param id 采购退货单id
      * @return 采购退货单详情
      */
-    JsonVO<List<PurchaseReturnDetailDTO>> getPurchaseReturnDetail(String id);
+    JsonVO<List<PurchaseReturnDetailDTO>> getPurchaseReturnDetail(@NotEmpty(message = "采购退货单id不能为空") String id);
 
     /**
      * @Author: xiaoliu
@@ -69,7 +72,7 @@ public interface PurchaseReturnFormApis {
      * @param purchaseReturnAddDTO 采购退货单详情
      * @return 采购退货单id
      */
-    JsonVO<Long> savePurchaseReturn(PurchaseReturnAddDTO purchaseReturnAddDTO);
+    JsonVO<Long> savePurchaseReturn(@NotNull(message = "采购退货单数据不能为空") @Validated PurchaseReturnAddDTO purchaseReturnAddDTO);
 
     /**
      * @author 斗气化码
@@ -77,8 +80,7 @@ public interface PurchaseReturnFormApis {
      * @param ids 待审核采购退货单id
      * @return 操作结果
      */
-    JsonVO<String> approve(List<Long> ids);
-
+    JsonVO<String> approve(@NotEmpty(message = "待审核采购退货单id不能为空") List<Long> ids);
 
     /**
      * @author 斗气化码
@@ -87,7 +89,8 @@ public interface PurchaseReturnFormApis {
      * @param query 导入查询参数
      * @return 导入结果
      */
-    JsonVO<ImportResultVO> importData(MultipartFile file, BreAuditQuery query);
+    JsonVO<ImportResultVO> importData(@NotNull(message = "导入文件不能为空") MultipartFile file,
+                                      @NotNull(message = "查询参数不能为空") BreAuditQuery query);
 
     /**
      * @author 斗气化码
@@ -95,7 +98,7 @@ public interface PurchaseReturnFormApis {
      * @param purchaseReturnBreDTOList 导出采购退货单简单报表列表
      * @return 采购退货单简单信息
      */
-    ResponseEntity<byte[]> exportBre(List<PurchaseReturnBreDTO> purchaseReturnBreDTOList);
+    ResponseEntity<byte[]> exportBre(@NotEmpty(message = "导出数据列表不能为空") List<PurchaseReturnBreDTO> purchaseReturnBreDTOList);
 
     /**
      * @author 斗气化码
@@ -103,5 +106,5 @@ public interface PurchaseReturnFormApis {
      * @param purchaseReturnBreInfoDTOList 导出采购退货单详细报表列表
      * @return 采购退货单详细信息
      */
-    ResponseEntity<byte[]> exportBreInfo(List<PurchaseReturnBreInfoDTO> purchaseReturnBreInfoDTOList);
+    ResponseEntity<byte[]> exportBreInfo(@NotEmpty(message = "导出数据列表不能为空") List<PurchaseReturnBreInfoDTO> purchaseReturnBreInfoDTOList);
 }

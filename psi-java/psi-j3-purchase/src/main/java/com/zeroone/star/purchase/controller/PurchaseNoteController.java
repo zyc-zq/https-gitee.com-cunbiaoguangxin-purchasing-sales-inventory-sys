@@ -1,6 +1,5 @@
 package com.zeroone.star.purchase.controller;
 
-
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuildDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteAddDTO;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
-import javax.validation.constraints.NotEmpty;
 import javax.validation.Valid;
 import java.util.List;
 
@@ -33,7 +31,6 @@ import java.util.List;
 @Validated
 public class PurchaseNoteController implements PurchaseNoteApis {
 
-
     @ApiOperation("获取采购单列表")
     @GetMapping("/list")
     public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(@Validated PurchaseNoteQuery query) {
@@ -42,10 +39,9 @@ public class PurchaseNoteController implements PurchaseNoteApis {
 
     @ApiOperation("获取采购单详情")
     @GetMapping("/info")
-    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(@NotEmpty(message = "ID不能为空") String id) {
+    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(String id) {
         return null;
     }
-
 
     @ApiOperation("导入采购单")
     @PostMapping("/import")
@@ -53,19 +49,18 @@ public class PurchaseNoteController implements PurchaseNoteApis {
         return null;
     }
 
-
     @ApiOperation("批量导出采购单简易报表")
     @GetMapping("/export/simple")
-    public ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(@RequestBody @NotEmpty(message = "采购单ID列表不能为空")List<String> ids) {
+    public ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(@RequestBody List<String> ids) {
         return null;
     }
-
 
     @ApiOperation("批量导出采购单详细报表")
     @GetMapping("/export/detail")
-    public ResponseEntity<byte[]> exportPurchaseNoteDetailReport(@RequestBody @NotEmpty(message = "采购单ID列表不能为空")List<String> ids) {
+    public ResponseEntity<byte[]> exportPurchaseNoteDetailReport( List<String> ids) {
         return null;
     }
+
     /**
      * 获取生成采购退货单数据
      * buildBre 生成采购退单 传入一个ID, 返回一个采购退单详细信息
@@ -77,9 +72,10 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     @Override
     @ApiOperation("获取生成采购退货单数据")
     @PostMapping("/getBuildBre")
-    public JsonVO<PurchaseNoteBuildDTO> getBuildBre(@NotEmpty(message = "ID不能为空") String id) {
+    public JsonVO<PurchaseNoteBuildDTO> getBuildBre(String id) {
         return null;
     }
+
     /***
      * 修改采购单
      * @return 采购单表
@@ -87,7 +83,7 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     @PostMapping("/revise")
     @ApiOperation(value = "修改采购单")
     @Override
-    public JsonVO<RevisePurchaseDTO> revisePurchase(@Valid @RequestBody RevisePurchaseDTO revisePurchaseDTO) {
+    public JsonVO<RevisePurchaseDTO> revisePurchase( RevisePurchaseDTO revisePurchaseDTO) {
         return null;
     }
 
@@ -115,9 +111,10 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     @Override
     @ApiOperation("删除采购单（支持批量）")
     @PostMapping("/delete")
-    public JsonVO<String> deletePurchase(@RequestBody @NotEmpty(message = "采购单ID列表不能为空") List<String> ids) {
+    public JsonVO<String> deletePurchase(@RequestBody List<String> ids) {
         return null;
     }
+
     /**
      * 核对反核对（可以批量）
      * @return 核销详情
@@ -125,7 +122,7 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     @PutMapping("/verification")
     @ApiOperation(value = "核对/反核对(支持批量)")
     @Override
-    public JsonVO<WriteOffDetailDTO> verification(@RequestBody  @NotEmpty(message = "核对ID列表不能为空")List<String> ids) {
+    public JsonVO<WriteOffDetailDTO> verification(@RequestBody List<String> ids) {
         return null;
     }
 
@@ -136,7 +133,7 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     @PutMapping("/audit")
     @ApiOperation(value = "审核/反审核(支持批量)")
     @Override
-    public JsonVO<WriteOffDetailDTO> audit(@RequestBody  @NotEmpty(message = "审核ID列表不能为空")List<String> ids) {
+    public JsonVO<WriteOffDetailDTO> audit(@RequestBody List<String> ids) {
         return null;
     }
 }
