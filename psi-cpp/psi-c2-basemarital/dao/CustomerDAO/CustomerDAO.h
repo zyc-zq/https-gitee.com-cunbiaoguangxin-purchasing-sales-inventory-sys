@@ -3,7 +3,7 @@
 
 
 
-
+#include"CustomerMapper.h"
 #include "domain/do/CustomerDO.h"
 #include <list>
 #include"BaseDAO.h"
@@ -40,6 +40,12 @@ public:
 	 * @return 影响行数
 	 */
 	int deleteContactByCode(const string& customerCode);
+	/**
+	 * 判断数据是否存在
+	 * @param customerCode 客户编号
+	 * @return 存在返回true，否则返回false
+	 */
+	bool isExist(const string& customerCode);
 };
 
 

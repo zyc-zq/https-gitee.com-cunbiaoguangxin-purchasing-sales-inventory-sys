@@ -31,6 +31,14 @@ public:
 	 * @return 响应结果
 	 */
 	std::shared_ptr<CustomerUpdateResponseDTO> updateCustomer(const CustomerDTO::Wrapper& dto);
+
+
+	/**
+	 * 获取客户信息
+	 * @param dto 查询条件
+	 * @return 响应结果
+	 */
+	std::shared_ptr<CustomerGetResponseVO> CustomerService::getCustomerInfo(const CustomerGetDTO::Wrapper& dto);
 };
 
 

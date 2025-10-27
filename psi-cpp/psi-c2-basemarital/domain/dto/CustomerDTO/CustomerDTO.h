@@ -169,15 +169,15 @@ class CustomerDTO : public oatpp::DTO
 {
 	DTO_INIT(CustomerDTO, DTO);
 	//自增序号(可选)
-	API_DTO_FIELD_DEFAULT(oatpp::Int32, id, ZH_WORDS_GETTER("Customer.field.id"));
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("Customer.field.id"));
 	// 客户编号  
 	API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("Customer.field.number"), true);
 	// 客户名称  
 	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("Customer.field.name"), true);
 	// 所属组织  
-	API_DTO_FIELD_REQUIRE(oatpp::Int32, frame, ZH_WORDS_GETTER("Customer.field.frame"), true);
+	API_DTO_FIELD_REQUIRE(String, frame, ZH_WORDS_GETTER("Customer.field.frame"), true);
 	// 所属用户群  
-	API_DTO_FIELD_REQUIRE(oatpp::Int32, user, ZH_WORDS_GETTER("Customer.field.user"), true);
+	API_DTO_FIELD_REQUIRE(String, user, ZH_WORDS_GETTER("Customer.field.user"), true);
 	// 客户类别
 	API_DTO_FIELD_REQUIRE(String, category, ZH_WORDS_GETTER("Customer.field.category"), true);
 	// 客户等级  
@@ -192,6 +192,12 @@ class CustomerDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, data_, ZH_WORDS_GETTER("Customer.field.data"));
 	// 联系资料（可选，JSON格式字符串）  
 	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("Customer.field.contacts"));
+	// 账户余额（可选）
+	API_DTO_FIELD_DEFAULT(oatpp::Float64, balance, ZH_WORDS_GETTER("Customer.field.balance"));
+	// 扩展信息（可选）
+	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("Customer.field.more"));
+	// 拼音简写（可选）
+	API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("Customer.field.py"));
 
 
 };
@@ -203,7 +209,7 @@ class CustomerAddResponseDTO : public oatpp::DTO
 {
 	DTO_INIT(CustomerAddResponseDTO, DTO);
 
-	DTO_FIELD(Int32, Id);
+	DTO_FIELD(String, Id);
 	DTO_FIELD_INFO(Id) {
 		info->description = ZH_WORDS_GETTER("Customer.field.id");
 		info->required = true;
@@ -230,20 +236,20 @@ class CustomerUpdateResponseDTO : public oatpp::DTO
 class CustomerGetDTO : public oatpp::DTO {
 	DTO_INIT(CustomerGetDTO, DTO);
 	// 客户ID  
-	API_DTO_FIELD_REQUIRE(oatpp::Int32, id, ZH_WORDS_GETTER("Customer.field.id"), true);
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("Customer.field.id"), true);
 };
 class CustomerGetResponseDTO : public oatpp::DTO {
 	DTO_INIT(CustomerGetResponseDTO, DTO);
 	// 客户ID  
-	API_DTO_FIELD_REQUIRE(oatpp::Int32, id, ZH_WORDS_GETTER("Customer.field.id"), true);
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("Customer.field.id"), true);
 	// 客户编号  
 	API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("Customer.field.number"), true);
 	// 客户名称  
 	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("Customer.field.name"), true);
 	// 所属组织  
-	API_DTO_FIELD_REQUIRE(oatpp::Int32, frame, ZH_WORDS_GETTER("Customer.field.frame"), true);
+	API_DTO_FIELD_REQUIRE(String, frame, ZH_WORDS_GETTER("Customer.field.frame"), true);
 	// 所属用户群  
-	API_DTO_FIELD_REQUIRE(oatpp::Int32, user, ZH_WORDS_GETTER("Customer.field.user"), true);
+	API_DTO_FIELD_REQUIRE(String, user, ZH_WORDS_GETTER("Customer.field.user"), true);
 	// 客户类别
 	API_DTO_FIELD_REQUIRE(String, category, ZH_WORDS_GETTER("Customer.field.category"), true);
 	// 客户等级  
@@ -258,6 +264,12 @@ class CustomerGetResponseDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(String, data_, ZH_WORDS_GETTER("Customer.field.data"));
 	// 联系资料（可选，JSON格式字符串）  
 	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("Customer.field.contacts"));
+	// 账户余额（可选）
+	API_DTO_FIELD_DEFAULT(oatpp::Float64, balance, ZH_WORDS_GETTER("Customer.field.balance"));
+	// 扩展信息（可选）
+	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("Customer.field.more"));
+	// 拼音简写（可选）
+	API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("Customer.field.py"));
 };
 #include OATPP_CODEGEN_END(DTO)  
 #endif // !_CUSTOMER_DTO

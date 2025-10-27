@@ -47,7 +47,7 @@ public:
 		info->addResponse<oatpp::Object<CustomerGetResponseVO>>(Status::CODE_200, "application/json");
 		API_DEF_ADD_AUTH();
 	}
-	ENDPOINT("GET", "customer/get", getCustomerInfo, BODY_DTO(CustomerGetDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
+	ENDPOINT("GET", "customer/get/{customerId}", getCustomerInfo, PATH(oatpp::String,customerId), API_HANDLER_AUTH_PARAME);
 
 
 	//修改
