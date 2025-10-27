@@ -90,13 +90,15 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         return success;
     }
 
-
     @Override
-    public boolean insertCategory(CategoryAddDTO categoryAddDTO) {
+    public String insertCategory(CategoryAddDTO categoryAddDTO) {
         Category category = new Category();
         BeanUtils.copyProperties(categoryAddDTO, category);
 
-        return this.save(category);
+        boolean success = this.save(category);
+
+        // 3. 成功则返回生成的 id，失败返回 null
+        return success ? category.getId() : null;
     }
 
     @Override

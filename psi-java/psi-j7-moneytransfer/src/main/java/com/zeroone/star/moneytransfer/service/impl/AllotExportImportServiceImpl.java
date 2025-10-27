@@ -50,7 +50,7 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
         try {
 //            user = userHolder.getCurrentUser();
 //            frameName= allotInfoMapper.selectUserById(user.getId()).getFrame();
-            frameName=allotInfoMapper.selectUserById("5ca75d69600b4c8a907e25282b766d0f").getFrame();
+            frameName=allotInfoMapper.selectUserById("1").getFrame();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -72,7 +72,7 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
                             allot.setUser("管理员");
                             allot.setFrame(frameName);
                             allot.setPeople(importAllotDTO.getPeopleName());
-                            allot.setTotal(importAllotDTO.getTotal());
+                            allot.setTotal((BigDecimal) importAllotDTO.getTotal());
                             allot.setExamine(0);
                             allot.setId(UUID.randomUUID().toString().substring(0, 32));
                             allotMapper.insertBackId(allot);

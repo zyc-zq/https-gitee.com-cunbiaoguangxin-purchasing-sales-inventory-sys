@@ -24,7 +24,7 @@ public interface ICategoryService extends IService<Category> {
     PageDTO<CategoryDTO> listAll(CategoryQuery query);
 
     boolean updateCategory(CategoryDTO categoryDTO);
-    boolean insertCategory(CategoryAddDTO categoryAddDTO);
+    String insertCategory(CategoryAddDTO categoryAddDTO);
 
     boolean deleteCategory(String id);
 }

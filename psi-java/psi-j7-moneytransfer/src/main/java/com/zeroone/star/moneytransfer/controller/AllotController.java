@@ -2,11 +2,13 @@ package com.zeroone.star.moneytransfer.controller;
 
 import cn.hutool.core.date.DateTime;
 import com.zeroone.star.moneytransfer.service.IAllotExportImportService;
+import com.zeroone.star.moneytransfer.service.IAllotInfoService;
 import com.zeroone.star.moneytransfer.service.IAllotService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotModifyDTO;
 import com.zeroone.star.project.j7.money.transfer.AllotApis;
 import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
@@ -39,8 +41,11 @@ import java.util.List;
 @RequestMapping("/allot")
 @Api(tags = "转账单")
 public class AllotController implements AllotApis {
-    @Autowired
+    @Resource
     IAllotService allotService;
+
+    @Resource
+    IAllotInfoService allotInfoService;
 
     @Resource
     private IAllotExportImportService allotExportImportService;
@@ -72,8 +77,14 @@ public class AllotController implements AllotApis {
     @GetMapping("/export")
     @ApiOperation(value = "导出简略转账单报表")
     public ResponseEntity<byte[]> exportAllot(@ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
-
-        return new ResponseEntity<>(null,HttpStatus.OK);
+        byte[] bytes = allotExportImportService.exportAllot(ids);
+        HttpHeaders headers= new HttpHeaders();
+        ResponseEntity<byte[]> res;
+        String filename = "brief-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+        headers.setContentDispositionFormData("attachment", filename);
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        res= new ResponseEntity<>(bytes, headers, HttpStatus.CREATED);
+        return res;
     }
 
 
@@ -87,40 +98,50 @@ public class AllotController implements AllotApis {
     @PostMapping("/addAllot")
     @ApiOperation("新增转账单")
     @Override
-    public JsonVO<String> addAllot(@Validated @RequestBody AddAllotDTO allotDTO) {
+    public JsonVO<String> addAllot(@Validated @RequestBody AddAllotDTO addAllotDTO) {
         //新增allot又新增allot_info
         //需要自己生成time,user，number，
         //新增包含allot表和allotinfo表的变化
-        return JsonVO.success(allotService.saveAllot(allotDTO));
+        return JsonVO.success(allotService.saveAllot(addAllotDTO));
     }
 
     @GetMapping("/detail")
     @ApiOperation(("获取转账单详情"))
     @Override
     public JsonVO<AllotInfoDTO> queryDetail(String id) {
-
-        return null;
+        AllotInfoDTO allotInfoDTO=allotService.getAllotdetail(id);
+        if(allotInfoDTO!=null)return JsonVO.success(allotInfoDTO);
+        else return null;
     }
 
     @DeleteMapping("/deletelist")
     @ApiOperation("批量删除")
     @Override
-    public JsonVO<List<String>> deleteallots(@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]") List<String> ids) {
-        return null;
+    public JsonVO<List<String>> deleteallots(@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@RequestBody List<String> ids) {
+        if(allotService.removeAllots(ids)) {
+            return JsonVO.success(ids);
+        }
+        return JsonVO.fail(ids);
     }
 
     @ApiOperation("批量审核/反审核")
     @PutMapping("/examine")
     @Override
-    public JsonVO<List<String>> examine(AllotExamineQuery query, @ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]") List<String> ids) {
-        return null;
+    public JsonVO<List<String>> examine(AllotExamineQuery query, @ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@RequestBody List<String> ids) {
+        if(allotService.examine(query,ids)) {
+            return JsonVO.success(ids);
+        }
+        return JsonVO.fail(ids);
     }
 
     @ApiOperation("修改转账单")
     @PutMapping("/update")
     @Override
-    public JsonVO<String> updateAllot(@RequestBody AllotListDTO allotListDTO) {
-        return null;
+    public JsonVO<String> updateAllot(@RequestBody AllotModifyDTO allotModifyDTO) {
+        if(allotService.updateAllot(allotModifyDTO)) {
+            return JsonVO.success("修改成功");
+        }
+        return JsonVO.fail("修改失败");
     }
 
 

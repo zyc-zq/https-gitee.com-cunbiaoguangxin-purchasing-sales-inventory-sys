@@ -7,6 +7,7 @@ import com.zeroone.star.moneytransfer.mapper.AllotMapper;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotModifyDTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
@@ -29,6 +30,21 @@ public interface MsAllotMapper {
     AllotListDTO allotToAllotListDto(Allot allot);
 
     Allot addAllotDtoToAllot(AddAllotDTO addAllotDTO);
+
+    /**
+     * 将 AllotModifyDTO 转换为 Allot 实体
+     * @param allotModifyDTO DTO对象
+     * @return Allot 实体
+     */
+    Allot allotModifyDtoToAllot(AllotModifyDTO allotModifyDTO);
+
+    /**
+     * 将 AddAllotDTO 转换为 AllotInfo 实体
+     * @param addAllotDTO DTO对象
+     * @return AllotInfo 实体
+     */
+    AllotInfo addAllotDtoToAllotInfo(AddAllotDTO addAllotDTO);
+
 
 
 }

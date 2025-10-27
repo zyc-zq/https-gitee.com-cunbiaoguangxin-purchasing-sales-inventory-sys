@@ -31,11 +31,4 @@ public class AllotInfoController {
     public List<String> getAccountsName(){
         return allotInfoService.getAccountStringList();
     }
-
-    @PostMapping("/addAllotInfo")
-    public JsonVO<String> addAllotInfo(@RequestBody AllotInfoDTO allotInfoDTO){
-        //这个pid也通过请求体来传
-        allotInfoService.saveAllotInfo(allotInfoDTO);
-    return JsonVO.success(allotInfoDTO.getId());
-    }
 }

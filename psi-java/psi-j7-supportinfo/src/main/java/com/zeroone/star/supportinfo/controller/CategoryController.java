@@ -13,6 +13,7 @@ import com.zeroone.star.supportinfo.service.ICategoryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.beans.BeanUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -74,11 +75,11 @@ public class CategoryController implements GoodsCateApis {
 
         //把dto转换为query
         CategoryAddQuery categoryAddQuery=new CategoryAddQuery();
-
-        if(categoryService.insertCategory(addCategoryDTO)){
-            return JsonVO.success(addCategoryDTO.toString());
+        String id=categoryService.insertCategory(addCategoryDTO);
+        if(id!=null){
+            return JsonVO.success(id);
         }else{
-            return JsonVO.fail(addCategoryDTO.toString());
+            return JsonVO.fail("新增商品失败");
         }
     }
     @PutMapping("/update")
@@ -88,18 +89,18 @@ public class CategoryController implements GoodsCateApis {
         CategoryUpdateQuery query=new CategoryUpdateQuery();
         BeanUtils.copyProperties(categoryDTO,query);
         if(categoryService.updateCategory(categoryDTO)){
-            return JsonVO.success(categoryDTO.toString());
+            return JsonVO.success(categoryDTO.getId());
         }else{
-            return JsonVO.fail(categoryDTO.toString());
+            return JsonVO.fail("更新商品数据失败");
         }
     }
-
 
     @DeleteMapping("/delete")
     @ApiOperation("删除商品类别")
     @Override
-    public JsonVO<String> deleteCategory(@RequestParam("id") String id) {
-       
+    public JsonVO<String> deleteCategory(
+            @ApiParam(value = "要删除的商品类别的ID", required = true, example = "1001") @RequestParam("id") String id) {
+
         try {
             if (categoryService.deleteCategory(id)) {
                 return JsonVO.success(id);

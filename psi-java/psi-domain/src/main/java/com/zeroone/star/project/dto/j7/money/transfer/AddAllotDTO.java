@@ -23,8 +23,9 @@ import java.time.LocalDate;
  */
 @Data
 @ApiModel("新增转账单数据对象")
-public class AddAllotDTO {
+public class AddAllotDTO   {
 
+    //新增时候，同时新增allot_info，所以信息一起收集
     @ApiModelProperty(value = "主键ID", example = "123456")
     private String id;
 
@@ -87,4 +88,32 @@ public class AddAllotDTO {
      */
     @ApiModelProperty(value = "制单人", example = "赵六")
     private String user;
+
+
+    //添加allotInfo的字段
+    /**
+     * 转出账户
+     */
+    @ApiModelProperty(value = "转出账户", example = "工行-营业部-6222021234567890123")
+    private String account;
+
+    /**
+     * 转入账户
+     */
+    @ApiModelProperty(value = "转入账户", example = "建行-科技支行-6217001234567890123")
+    private String tat;
+
+    /**
+     * 结算金额
+     */
+    @ApiModelProperty(value = "结算金额", example = "3500.80")
+    private BigDecimal money;
+
+    /**
+     * 结算号
+     */
+    @ApiModelProperty(value = "结算号", example = "SETTLE20251027008")
+    private String settle;
+
+
 }

@@ -10,12 +10,10 @@ import com.zeroone.star.moneytransfer.service.IAllotService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.DataTransCallBack;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotDetailDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.*;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDetailDTO;
 import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
+import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -124,31 +122,122 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
 
     @Transactional
     @Override
-    public String saveAllot(AddAllotDTO allotDTO) {
+    public String saveAllot(AddAllotDTO addAllotDTO) {
 
-        Allot allot=msAllotMapper.addAllotDtoToAllot(allotDTO);
-
+        Allot allot=msAllotMapper.addAllotDtoToAllot(addAllotDTO);
         allot.setExamine(0);
         baseMapper.insert(allot);
-        String pid=allot.getId();
-        //新增allot_info
-        //返回id
+        AllotInfo allotInfo=msAllotInfoMapper.addAllotDTOToAllotInfo(addAllotDTO);
+        allotInfo.setPid(allot.getId());//设置详情账单的pid
+        allotInfoMapper.insert(allotInfo);//插入详情账单
         return allot.getId();
     }
 
     @Transactional
     @Override
-    public AllotDetailDTO getAllotdetail(String id ) {
-      QueryWrapper<Allot> queryWrapper=new QueryWrapper<>();
+    public AllotInfoDTO getAllotdetail(String id ) {
+      QueryWrapper<AllotInfo> queryWrapper=new QueryWrapper<>();
       queryWrapper.eq(!StringUtils.isEmpty(id),"id",id);
-      Allot allot= baseMapper.selectOne(queryWrapper);
       //用allot和allot_info 给allotDetailDto赋值
-
+        AllotInfo allotInfo=allotInfoMapper.selectOne(queryWrapper);
+        if(allotInfo==null)return null;
+        AllotInfoDTO allotInfoDTO=msAllotInfoMapper.allotInfoToAllotInfoDto(allotInfo);
+        //返回可读性数据
+        allotInfoDTO.setTat(allotInfoMapper.getAccountName(allotInfo));
+        allotInfoDTO.setAccount(allotInfoMapper.getAccountName(allotInfo));
         //处理转出，转入账户
-        return  null;
+        return allotInfoDTO ;
     }
 
     public List<String> getAccounts(){return  allotInfoMapper.getAccountStringList();}
 
     public List<String> getPeopleList(){return  allotMapper.getPeopleList();}
+
+    /**
+     * 转账单批量删除
+     * @param ids 转账单ID列表
+     * @return 是否成功
+     */
+    @Override
+    @Transactional
+    public boolean removeAllots(List<String> ids) {
+        if(ids == null || ids.isEmpty()) {
+            return false;
+        }
+
+        // 删除转账单详询（allot_info）
+        QueryWrapper<AllotInfo> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in("pid", ids);
+        allotInfoMapper.delete(queryWrapper);
+
+        // 删除转账单（allot）
+        return this.removeByIds(ids);
+    }
+
+    /**
+     * 批量审核/反审核转账单
+     * @param query 审核状态参数
+     * @param ids 转账单ID列表
+     * @return 是否成功
+     */
+    @Override
+    @Transactional
+    public boolean examine(AllotExamineQuery query, List<String> ids) {
+        if(ids == null || ids.isEmpty()) {
+            return false;
+        }
+
+        // 创建一个用于更新的实体对象
+        Allot allot = new Allot();
+        // 设置要更新的审核状态
+        allot.setExamine(query.getExamine());
+
+        // 构建批量更新的条件
+        QueryWrapper<Allot> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in("id", ids);
+        return this.update(allot, queryWrapper);
+    }
+
+    /**
+     * 修改转账单
+     * @param allotModifyDTO 转账单
+     * @return 是否成功
+     */
+    @Override
+    @Transactional
+    public boolean updateAllot(AllotModifyDTO allotModifyDTO) {
+        if(allotModifyDTO == null || StringUtils.isEmpty(allotModifyDTO.getId())) {
+            return false;
+        }
+        // 删除原有的 allot_info
+        QueryWrapper<AllotInfo> infoQueryWrapper = new QueryWrapper<>();
+        infoQueryWrapper.eq("pid", allotModifyDTO.getId());
+        allotInfoMapper.delete(infoQueryWrapper);
+
+        // 更新主表 allot
+        Allot allot = msAllotMapper.allotModifyDtoToAllot(allotModifyDTO);
+//        BeanUtils.copyProperties(allotModifyDTO, allot);
+        int updateResult = allotMapper.updateById(allot);
+        if(updateResult <= 0) {
+            throw  new RuntimeException("修改转账单详情失败");
+        }
+
+        // 插入新的 allot_info
+        List<AddAllotDTO> dtoList = allotModifyDTO.getAllotList();
+        if(dtoList != null && !dtoList.isEmpty()) {
+            for(AddAllotDTO dto : dtoList) {
+                AllotInfo info = msAllotMapper.addAllotDtoToAllotInfo(dto);
+//                BeanUtils.copyProperties(dto, info);
+                // 设置与主表关联的 id
+                info.setPid(allotModifyDTO.getId());
+                // 如果有任何一条详情插入失败，则事务回滚，最终也会返回 false
+                int inserted = allotInfoMapper.insert(info);
+                if(inserted <= 0) {
+                    // 抛出异常以触发事务回滚
+                    throw new RuntimeException("修改转账单详情失败");
+                }
+            }
+        }
+        return true;
+    }
 }

@@ -1,6 +1,7 @@
 package com.zeroone.star.moneytransfer.service.impl;
 
 import com.zeroone.star.moneytransfer.entity.AllotInfo;
+import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import org.mapstruct.Mapper;
 
@@ -17,4 +18,6 @@ public interface MsAllotInfoMapper {
     AllotInfoDTO allotInfoToAllotInfoDto(AllotInfo allotInfo);
 
     AllotInfo allotInfoDTOToAllotInfo(AllotInfoDTO allotInfoDTO);
+
+    AllotInfo addAllotDTOToAllotInfo(AddAllotDTO addAllotDTO);
 }

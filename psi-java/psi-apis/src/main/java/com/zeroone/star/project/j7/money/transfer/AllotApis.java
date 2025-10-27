@@ -4,6 +4,7 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotModifyDTO;
 import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
@@ -74,8 +75,10 @@ public interface AllotApis {
     JsonVO<List<String>> examine(AllotExamineQuery query, List<String> ids);
 
     /**
-     *
+     * 修改转账单
+     * @param allotModifyDTO
+     * @return
      */
-    JsonVO<String> updateAllot(AllotListDTO allotListDTO);
+    JsonVO<String> updateAllot(AllotModifyDTO allotModifyDTO);
 }
 
