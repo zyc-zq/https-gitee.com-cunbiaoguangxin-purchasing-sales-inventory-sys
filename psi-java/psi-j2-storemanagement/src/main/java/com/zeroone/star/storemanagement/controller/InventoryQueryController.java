@@ -7,12 +7,18 @@ import com.zeroone.star.project.j2.store.InventoryQueryApis;
 import com.zeroone.star.project.query.j2.store.InventoryDetailQuery;
 import com.zeroone.star.project.query.j2.store.InventoryQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.storemanagement.service.IInventoryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.models.auth.In;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @BelongsProject: psi-java
@@ -23,17 +29,23 @@ import org.springframework.web.bind.annotation.RestController;
  * @Version: 1.0
  */
 @RestController
-@RequestMapping("/store")
+@RequestMapping("/inventory")
 @Api(tags = "库存查询")
 public class InventoryQueryController implements InventoryQueryApis {
-    @GetMapping("/inventory/list")
+
+    @Resource
+    private IInventoryService inventoryService;
+
+    @GetMapping("/query/list/select")
     @ApiOperation(value = "获取库存列表（条件+分页）")
     @Override
     public JsonVO<PageDTO<InventoryListDTO>> getInventoryList(InventoryQuery query) {
-        return null;
+        JsonVO<PageDTO<InventoryListDTO>> inventoryList = inventoryService.getInventoryList(query);
+
+        return inventoryService.getInventoryList(query);
     }
 
-    @GetMapping("/inventory/detail")
+    @GetMapping("/query/list/select/detail")
     @ApiOperation(value = "获取指定库存详情（条件+分页）")
     @Override
     public JsonVO<PageDTO<InventoryDetailDTO>> getInventoryDetail(InventoryDetailQuery query) {
@@ -44,14 +56,14 @@ public class InventoryQueryController implements InventoryQueryApis {
     @GetMapping("/export")
     @ApiOperation(value = "导出库存列表数据Excel")
     @Override
-    public ResponseEntity<byte[]> exportInventoryListExcel(InventoryListDTO inventoryListDTO) {
+    public ResponseEntity<byte[]> exportInventoryListExcel(InventoryQuery query) {
         return null;
     }
 
     @GetMapping("/exportDetail")
     @ApiOperation(value = "导出库存详情数据Excel")
     @Override
-    public ResponseEntity<byte[]> exportInventoryDetailExcel(InventoryDetailDTO inventoryDetailDTO) {
+    public ResponseEntity<byte[]> exportInventoryDetailExcel(InventoryDetailQuery query) {
         return null;
     }
 

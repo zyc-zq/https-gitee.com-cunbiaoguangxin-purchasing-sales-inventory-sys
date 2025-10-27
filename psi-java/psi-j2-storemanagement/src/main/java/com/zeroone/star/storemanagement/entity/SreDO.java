@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
-public class Sre {
+public class SreDO {
     private String Id;
 
     private String source;

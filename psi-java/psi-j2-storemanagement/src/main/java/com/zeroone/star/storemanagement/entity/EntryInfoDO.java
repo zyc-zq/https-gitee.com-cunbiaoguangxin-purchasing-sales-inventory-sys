@@ -1,10 +1,11 @@
 package com.zeroone.star.storemanagement.entity;
 
-import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Data
-public class EntryInfo {
+public class EntryInfoDO {
 
     private int id;
 
@@ -20,7 +21,7 @@ public class EntryInfo {
 
     private String batch;
 
-    private int mfd;
+    private LocalDateTime mfd;
 
     private float price;
 
