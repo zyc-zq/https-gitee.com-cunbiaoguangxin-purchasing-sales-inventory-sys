@@ -66,7 +66,7 @@ public:
 
 
 	// 定义保存配置信息的接口
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sys.query.putMsg"), modifyAllSys, BooleanJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sys.query.putMsg"), modifyAllSys, SystemRespJsonVO::Wrapper, API_TAG);
 	// 定义保存配置信息的几口处理
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/system/putMsg", modifyAllSys, BODY_DTO(Vector<SystemDTO::Wrapper>, dto), executeModifyAll(dto));
     
@@ -74,7 +74,7 @@ private: // 定义接口执行函数
 
 
 	SystemJsonVO::Wrapper executeQueryAll();
-	BooleanJsonVO::Wrapper executeModifyAll(const Vector<SystemDTO::Wrapper>& dto);
+	SystemRespJsonVO::Wrapper executeModifyAll(const Vector<SystemDTO::Wrapper>& dto);
 };
 
 
