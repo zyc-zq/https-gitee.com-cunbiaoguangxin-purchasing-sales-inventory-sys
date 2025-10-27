@@ -42,12 +42,6 @@ class SystemController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(SystemController);
 public:
 
-
-
-
-
-
-
     // 定义查询配置信息的接口描述
 	ENDPOINT_INFO(queryAllSys) {
 		// 定义接口标题
