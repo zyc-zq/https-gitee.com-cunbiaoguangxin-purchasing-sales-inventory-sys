@@ -20,15 +20,14 @@ StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<Incoming
 
 StringJsonVO::Wrapper SupplierController::executeAddSupplier(const SupplierAddDTO::Wrapper& dto)
 {
-  return StringJsonVO::createShared();
+	return {};
 }
 
 
 StringJsonVO::Wrapper SupplierController::executeupdateSupplier(const SupplierUpdateDTO::Wrapper& dto)
 {
-  return StringJsonVO::createShared();
+	return {};
 }
-#include "SupplierController.h"
 
 SupplierListPageJsonVO::Wrapper SupplierController::executeQueryAll(const SupplierQuery::Wrapper& query)
 {
