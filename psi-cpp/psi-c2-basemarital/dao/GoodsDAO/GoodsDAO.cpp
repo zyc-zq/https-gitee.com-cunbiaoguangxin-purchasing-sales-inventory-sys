@@ -1,0 +1,53 @@
+#include "GoodsDAO.h"
+#include "GoodsMapper.h"
+std::string GoodsDAO::queryConditionBuilder(const GoodsQuery::Wrapper& query, SqlParams& params) {
+	stringstream sqlCondition;
+	sqlCondition << " WHERE 1=1";
+	if(query->name) {
+		sqlCondition << " AND `name`=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->name.getValue(""));
+	}
+	if(query->number) {
+		sqlCondition << " AND `number`=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->number.getValue(""));
+	}
+	if(query->category) {
+		sqlCondition << " AND `category`=?";
+		SQLPARAMS_PUSH(params, "s", string, query->category.getValue(""));
+	}
+	if(query->brand) {
+		sqlCondition << " AND `brand`=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->brand.getValue(""));
+	}
+	if(query->goods_unit) {
+		sqlCondition << " AND `unit`=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->goods_unit.getValue(""));
+	}	
+
+	return sqlCondition.str();
+}
+// 统计数据条数
+uint64_t GoodsDAO::count(const GoodsQuery::Wrapper& query) {
+	SqlParams params;
+	string sql = "SELECT COUNT(*) FROM goods ";
+	// 构建查询条件
+	sql += queryConditionBuilder(query, params);
+	// 执行查询
+	return sqlSession->executeQueryNumerical(sql, params);
+}
+// 分页查询数据
+std::list<GoodsDO> GoodsDAO::selectWithPage(const GoodsQuery::Wrapper& query) {
+	SqlParams params;
+	string sql = "SELECT id,name,number,category,brand,unit FROM goods ";
+	// 构建查询条件
+	sql += queryConditionBuilder(query, params);
+	// 构建排序语句
+	sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
+	// 构建分页条件
+	sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
+
+	// 执行查询
+	
+	return sqlSession->executeQuery<GoodsDO>(sql, GoodsMapper(), params);
+
+}

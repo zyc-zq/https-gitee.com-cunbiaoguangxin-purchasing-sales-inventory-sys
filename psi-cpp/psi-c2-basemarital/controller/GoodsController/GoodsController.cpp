@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "GoodsController.h"
+#include "service/GoodsService/GoodsService.h"
 
 StringJsonVO::Wrapper GoodsController::executeAdd(const GoodsAddDTO::Wrapper& dto)
 {
@@ -27,8 +28,15 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> GoodsC
 }
 
 GoodsListPageJsonVO::Wrapper GoodsController::executeQueryAll(const GoodsQuery::Wrapper& query) {
-
-	return {};
+	// 定义一个Service
+	GoodsService service;
+	// 查询数据
+	auto result = service.listAll(query);
+	// 响应结果
+	auto jvo = GoodsListPageJsonVO::createShared();
+	jvo->success(result);
+	return jvo;
+	
 }
 
 
