@@ -131,7 +131,7 @@ class SorUpdateDTO : public oatpp::DTO {
 	DTO_INIT(SorUpdateDTO, DTO);
 	// œ˙ €∂©µ•±‡∫≈
 	API_DTO_FIELD_DEFAULT(
-		String, id, ZH_WORDS_GETTER("saleOrder.update.id")
+		String, id, ZH_WORDS_GETTER("saleOrder.field.id")
 	);
 };
 
