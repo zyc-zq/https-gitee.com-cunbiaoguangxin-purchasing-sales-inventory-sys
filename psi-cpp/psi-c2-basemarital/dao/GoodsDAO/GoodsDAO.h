@@ -1,6 +1,7 @@
 #ifndef _GOODSDAO_H_
 #define _GOODSDAO_H_
 
+#include "stdafx.h"
 #include "domain/do/GoodsDO.h"
 #include "../../domain/query/GoodsQuery/GoodsQuery.h"
 #include <list>

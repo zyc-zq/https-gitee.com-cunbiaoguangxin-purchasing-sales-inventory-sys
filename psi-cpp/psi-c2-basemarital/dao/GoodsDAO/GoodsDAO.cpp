@@ -1,4 +1,5 @@
 #include "GoodsDAO.h"
+#include "GoodsMapper.h"
 
 inline std::string GoodsDAO::queryConditionBuilder(const GoodsQuery::Wrapper& query, SqlParams& params)
 {
@@ -65,5 +66,15 @@ uint64_t GoodsDAO::count(const GoodsQuery::Wrapper& query)
 
 std::list<GoodsDO> GoodsDAO::selectWithPage(const GoodsQuery::Wrapper& query)
 {
-	return std::list<GoodsDO>();
+	SqlParams params;
+	string sql = "SELECT name,number,spec,category,brand,unit,code,tpye,data FROM is_goods ";
+	// 构建查询条件
+	sql += queryConditionBuilder(query, params);
+	// 构建排序语句
+	// sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
+	// 构建分页条件
+	sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
+
+	// 执行查询
+	return sqlSession->executeQuery<GoodsDO>(sql, GoodsMapper(), params);
 }
