@@ -77,15 +77,16 @@ UserPageDTO::Wrapper UserService::listAll(const UserQuery::Wrapper& query)
 	page->total = count;
 	page->calcPages();
 
-	// 获取文件服务器地址
-	std::string urlPrefix = getDfsServerAddrssUrl();
 	// 获取分页数据
 	auto list = ud.selectAll(query);
 	for (auto one : list)
 	{
 		auto user = UserDTO::createShared();
 		ZO_STAR_DOMAIN_DO_TO_DTO_1(user, one, name, Name, tel, Tel, frame, Frame, role, Role, user,User,data, Data);
+        page->addData(user);
 	}
+
+	
 	return page;
 }
 
