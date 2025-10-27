@@ -38,7 +38,16 @@ StringJsonVO::Wrapper SupplierController::executeAddSupplier(const SupplierAddDT
 
 StringJsonVO::Wrapper SupplierController::executeupdateSupplier(const SupplierUpdateDTO::Wrapper& dto)
 {
-	return {};
+	SupplierService sse;
+	auto jvo = StringJsonVO::createShared();
+
+	auto bl = sse.updateSupplier(dto);
+
+	if (bl)
+		jvo->success(dto->id.getValue({}));
+	else
+		jvo->fail({});
+	return jvo;
 }
 
 SupplierListPageJsonVO::Wrapper SupplierController::executeQueryAll(const SupplierQuery::Wrapper& query)
