@@ -27,18 +27,19 @@ class MenuTreeNodMapper implements TreeNodeMapper<Menu> {
     public TreeNode objectMapper(Menu menu) {
         MenuTreeVO treeNode = new MenuTreeVO();
         // 首先设置TreeNode计算层数使用属性
-        treeNode.setTnId(menu.getId().toString());
-        if (menu.getParentMenuId() == null) {
+        treeNode.setTnId(menu.getId());
+        if (menu.getPid() == null) {
             treeNode.setTnPid(null);
         } else {
-            treeNode.setTnPid(menu.getParentMenuId().toString());
+            treeNode.setTnPid(menu.getPid());
         }
         // 设置扩展属性
         treeNode.setId(menu.getId());
-        treeNode.setIcon(menu.getIcon());
+        treeNode.setIco(menu.getIco());
         treeNode.setText(menu.getName());
-        treeNode.setHref(menu.getPath());
-        treeNode.setPid(menu.getParentMenuId());
+        treeNode.setHref(menu.getResource());
+        treeNode.setPid(menu.getPid());
+        treeNode.setChildren(menu.getChildren());
         return treeNode;
     }
 }
@@ -47,7 +48,7 @@ class MenuTreeNodMapper implements TreeNodeMapper<Menu> {
  * <p>
  * 菜单 服务实现类
  * </p>
- * @author 阿伟
+ * @author MRME39
  */
 @Service
 public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IMenuService {
@@ -56,9 +57,9 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     public List<MenuTreeVO> listMenuByRoleName(List<String> roleNames) {
         //1 定义一个存储数据库查询菜单数据的容器
         List<Menu> menus = new ArrayList<>();
-        //2 遍历获取角色获取所有的菜单列表
+        //2 遍历获取权限标识获取所有的菜单列表
         roleNames.forEach(roleName -> {
-            //通过角色名获取菜单列表
+            //通过权限标识获取菜单列表
             List<Menu> tMenus = baseMapper.selectByRoleName(roleName);
             if (tMenus != null && !tMenus.isEmpty()) {
                 menus.addAll(tMenus);
