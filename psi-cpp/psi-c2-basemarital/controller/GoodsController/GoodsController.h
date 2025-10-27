@@ -30,9 +30,9 @@ public:
 	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/good/delete", removeGood, BODY_DTO(List<String>, ids), execRemoveGood(ids));
 
 
-	// 3.1 定义导出接口描述
+	// 导出商品数据接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods.export.summary"), exportGoods, GoodsQuery, Void, API_TAG);
-	// 3.2 定义导出接口处理
+	// 导出商品数据接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/goods/export", exportGoods, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, GoodsQuery, queryParams); return execExportGoods(userQuery););
 
