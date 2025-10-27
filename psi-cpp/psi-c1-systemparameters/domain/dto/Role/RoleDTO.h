@@ -93,23 +93,23 @@ class RoleFunctionPermissionsDTO : public oatpp::DTO
 };
 
 /**伞 一定要保留这个
- * 获取角色名称列表（条件）的数据传输模型，返回时要用
+ * 获取角色名称列表（条件）节点的数据传输模型，返回时要用
  */
-class RoleNameListDTO : public oatpp::DTO
+class RoleNameListNodeDTO : public oatpp::DTO
 {
-    DTO_INIT(RoleNameListDTO, DTO);
+    DTO_INIT(RoleNameListNodeDTO, DTO);
     // 角色ID
     API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.id"));
     // 角色名称
     API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.name"));
 };
 /**伞 一定要保留这个
- * 获取角色名称分页列表（条件）的数据传输模型，返回时要用
+ * 获取角色名称列表（条件）的数据传输模型，返回时要用
  */
-class RoleNameListPageDTO :public PageDTO<RoleNameListDTO::Wrapper>
+class RoleNameListDTO :public oatpp::DTO
 {
-    DTO_INIT(RoleNameListPageDTO, PageDTO<RoleNameListDTO::Wrapper>)
-
+    DTO_INIT(RoleNameListDTO, DTO)
+    API_DTO_FIELD_DEFAULT(List<RoleNameListNodeDTO::Wrapper>, roleNameList, ZH_WORDS_GETTER("role.field.roleNameList"));
 };
 
 #include OATPP_CODEGEN_END(DTO)

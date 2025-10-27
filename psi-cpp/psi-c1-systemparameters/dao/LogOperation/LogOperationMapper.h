@@ -14,6 +14,7 @@ public:
 		data.setUser(resultSet->getString(2));
 		data.setTime(resultSet->getString(3));
 		data.setInfo(resultSet->getString(4));
+		return data;
 	}
 };
 
@@ -22,11 +23,11 @@ class PtrLogOperationMapper : public Mapper<PtrLogOperationDO>
 public:
 	PtrLogOperationDO mapper(ResultSet* resultSet) const override
 	{
-		auto data = std::make_shared<PtrLogOperationDO>();
+		PtrLogOperationDO data;
 		data->setId(resultSet->getString(1));
 		data->setUser(resultSet->getString(2));
 		data->setTime(resultSet->getString(3));
-		data->setInfo(resultSet->getInt(4));
+		data->setInfo(resultSet->getString(4));
 		return data;
 	}
 };

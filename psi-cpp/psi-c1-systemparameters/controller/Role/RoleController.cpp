@@ -22,12 +22,12 @@
 #include"../../domain/VO/Role/RoleVO.h"
 
 
-//澧炲姞瑙掕壊
+//增加角色
 StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload)
 {   
 	auto jvo = StringJsonVO::createShared();
 
-	//鍙傛暟鏍￠獙
+	//参数校验
 	if (!dto->name || !dto->data || !dto->root || !dto->auth) {
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
@@ -40,7 +40,7 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 	}
 
 	RoleService  service;
-	// 鎵ц鏁版嵁鏂板
+	// 执行数据新增
 	dto->setPayload(&payload);
 	std::string id = service.saveData(dto);
 	if (id != "") {
@@ -50,24 +50,24 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 	{
 		jvo->fail("");
 	}
-	//鍝嶅簲缁撴灉
+	//响应结果
 	return jvo;
 
 }
 
-//鍒犻櫎瑙掕壊
+//删除角色
 ListJsonVO<String>::Wrapper RoleController::execRemoveRole(const List<String>& ids)
 {
-	// 瀹氫箟杩斿洖鏁版嵁瀵硅薄
+	// 定义返回数据对象
 	auto jvo = ListJsonVO<String>::createShared();
-	// 鍙傛暟鏍￠獙
+	// 参数校验
 	if (ids->empty())
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
 	RoleService service;
-	// 鎵ц鏁版嵁鍒犻櫎
+	// 执行数据删除
 	if (service.removeData(ids)) {
 		jvo->success(ids);
 	}
@@ -75,23 +75,23 @@ ListJsonVO<String>::Wrapper RoleController::execRemoveRole(const List<String>& i
 	{
 		jvo->fail(nullptr);
 	}
-	// 鍝嶅簲缁撴灉
+	// 响应结果
 	return jvo;
 }
 
-//淇敼瑙掕壊
+//修改角色
 StringJsonVO::Wrapper RoleController::execModifyRole(const RoleListDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-	// 瀹氫箟杩斿洖鏁版嵁瀵硅薄
+	// 定义返回数据对象
 	auto jvo = StringJsonVO::createShared();
-	// 鍙傛暟鏍￠獙
+	// 参数校验
 	if (!dto->id)
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
 	RoleService service;
-	// 鎵ц鏁版嵁淇敼
+	// 执行数据修改
 	dto->setPayload(&payload);
 	if (service.updateData(dto)) {
 		jvo->success(dto->id);
@@ -100,10 +100,10 @@ StringJsonVO::Wrapper RoleController::execModifyRole(const RoleListDTO::Wrapper&
 	{
 		jvo->fail(dto->id);
 	}
-	// 鍝嶅簲缁撴灉
+	// 响应结果
 	return jvo;
 }
-// 瑙掕壊鍒嗛〉鏌ヨ鎺ュ彛瀹炵幇
+// 角色分页查询接口实现
 RoleListPageJsonVO::Wrapper RoleController::executeQueryALL(const RoleQuery::Wrapper& query)
 {
 	auto jsonVo = RoleListPageJsonVO::createShared();
@@ -126,7 +126,7 @@ RoleListPageJsonVO::Wrapper RoleController::executeQueryALL(const RoleQuery::Wra
 	return jsonVo;
 }
 
-// 瑙掕壊璇︽儏鏌ヨ鎺ュ彛瀹炵幇
+// 角色详情查询接口实现
 RoleDetailJsonVO::Wrapper RoleController::executeQueryDetail(const String& id)
 {
 	auto jsonVo = RoleDetailJsonVO::createShared();
@@ -153,3 +153,43 @@ RoleDetailJsonVO::Wrapper RoleController::executeQueryDetail(const String& id)
 
 	return jsonVo;
 }
+
+// 获取角色列表
+RoleNameListJsonVO::Wrapper RoleController::execGetRoleList(const RoleListQuery::Wrapper& query)
+{
+	auto jvo = RoleNameListJsonVO::createShared();
+	
+	// 参数验证
+	if (!query) {
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+	
+	RoleService service;
+	auto result = service.getRoleListByKeyword(query->keyword);
+	
+	if (result) {
+		jvo->success(result);
+	}
+	else {
+		jvo->fail(nullptr);
+	}
+	
+	return jvo;
+}
+
+// 获取角色功能权限数据
+RoleFunctionPermissionsJsonVO::Wrapper RoleController::execGetRolePermission(const String& id)
+{
+
+	return {};
+}
+
+/*
+采购管理：采购订单，采购单，采购退货单
+销售管理：销售订单，销售单，销售退货单
+仓库管理：库存查询，批次查询，序列查询，库存盘点，调拨单，其它入库单，其他出库单
+资金管理：收款单，付款单，核销单，转账单，其它收入单，其它支出单，购销费用，购销发票
+报表管理：采购报表，销售报表，销售报表，仓库报表，资金报表
+系统参数：基础资料，辅助资料，高级设置
+*/

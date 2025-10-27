@@ -26,7 +26,7 @@
 class SystemService {
 public:
     oatpp::Vector<SystemDTO::Wrapper> listAll();
-    oatpp::Boolean updateById(const oatpp::Vector<SystemDTO::Wrapper> &data);
+    oatpp::Int32 updateById(const oatpp::Vector<SystemDTO::Wrapper> &data);
 };
 
 

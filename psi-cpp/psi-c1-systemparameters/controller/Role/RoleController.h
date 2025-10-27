@@ -32,75 +32,71 @@ using namespace oatpp;
 
 class RoleController : public oatpp::web::server::api::ApiController
 {
-    // 定义控制器访问入口
+    // ????????????????
     API_ACCESS_DECLARE(RoleController);
 public:
-   // 定义新增角色信息接口描述
+   // ?????????????????????
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.add-role.summary"), addRole, StringJsonVO::Wrapper, API_TAG);
-    // 定义新增角色信息接口端点
+    // ???????????????????
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/role/add-role", addRole, BODY_DTO(RoleAddDTO::Wrapper, dto), executeAddRole(dto, authObject->getPayload()));
 
-    //定义删除角色接口描述
+    //?????????????????
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.delete.summary"), removeRole, ListJsonVO<String>::Wrapper, API_TAG);
-    //定义删除角色接口处理
+    //????????????????
     API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/role/delete-role", removeRole, BODY_DTO(List<String>, ids), execRemoveRole(ids));
 
-    //定义修改接口描述
+    //?????????????
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.put.summary"), modifyRole, StringJsonVO::Wrapper, API_TAG);
-    //定义修改接口处理
+    //????????????
     API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/role/modify-role", modifyRole, BODY_DTO(RoleListDTO::Wrapper, dto), execModifyRole(dto, authObject->getPayload()));
     
-    //角色分页查询接口
+    //????????????
     API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.query-all.summary"), queryAllRole, RoleQuery, RoleListPageJsonVO::Wrapper, API_TAG);
     API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/roles", queryAllRole, RoleQuery, executeQueryALL(query));
-    //角色详情查询接口
+    //????????????
     API_DEF_ENDPOINT_INFO_AUTH(
         ZH_WORDS_GETTER("role.query-detail.summary"),
         queryOneRole,
         RoleDetailJsonVO::Wrapper,
         API_TAG,
-        API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
+        //API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
     );
     API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/roles/{id}", queryOneRole, PATH(String, id), executeQueryDetail(id)
     );
 
-    // 定义获取角色列表接口描述
+    // ??????????б????????
     API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.list.summary"), getRoleList, RoleListQuery, RoleNameListJsonVO::Wrapper, API_TAG);
-    // 定义获取角色列表接口处理
+    // ??????????б???????
     API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/role/list", getRoleList, RoleListQuery, execGetRoleList(query));
     
-    // 定义获取角色功能权限数据接口描述
+    // ??????????????????????????
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("role.permission.summary"), getRolePermission, RoleFunctionPermissionsJsonVO::Wrapper, API_TAG,
         API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "", false);
     );
-    // 定义获取角色功能权限数据接口处理
+    // ?????????????????????????
     API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/role/permission", getRolePermission, QUERY(String, id), execGetRolePermission(id));
-private: // 定义接口执行函数
+private: // ????????к???
 
     
-    // 新增角色
+    // ???????
     StringJsonVO::Wrapper executeAddRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload);
 
-    //删除角色
+    //??????
     ListJsonVO<String>::Wrapper execRemoveRole(const List<String>& ids);
     
-    //修改角色
+    //?????
     StringJsonVO::Wrapper execModifyRole(const RoleListDTO::Wrapper& dto, const PayloadDTO& payload);
 
-    //查询角色
+    //??????
     RoleListPageJsonVO::Wrapper executeQueryALL(const RoleQuery::Wrapper& query);
-    //查询角色详情
+    //??????????
     RoleDetailJsonVO::Wrapper executeQueryDetail(const String& id);
 
-    // 获取角色列表
-    RoleNameListJsonVO::Wrapper execGetRoleList(const RoleListQuery::Wrapper& query) {
-        return {};
-    }
+    // ???????б?
+    RoleNameListJsonVO::Wrapper execGetRoleList(const RoleListQuery::Wrapper& query);
 
-    // 获取角色功能权限数据
-    RoleFunctionPermissionsJsonVO::Wrapper execGetRolePermission(const String& id) {
-        return {};
-    }
+    // ?????????????????
+    RoleFunctionPermissionsJsonVO::Wrapper execGetRolePermission(const String& id);
 };
 #undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)

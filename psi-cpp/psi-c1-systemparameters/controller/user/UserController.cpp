@@ -36,7 +36,7 @@
 //检查手机号码格式
 #define CHECK_TEL_FORM(s_tel) { \
 	std::string tel(s_tel->c_str(),s_tel->size()); \
-	if(tel[0]!=1){\
+	if(tel[0]!='1'){\
 		SET_VO_FAIL(uvo, 9999, "手机号码格式错误")\
 		return uvo;\
 	}\
@@ -162,7 +162,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 			return uvo;
 		}
 		if (dto->id->size() != 32) {
-			SET_VO_FAIL(uvo, 9999, "用户名格式错误");
+			SET_VO_FAIL(uvo, 9999, "ID格式错误");
 			return uvo;
 		}
 		if (!us.checkIdExists(dto->id)) {
@@ -194,12 +194,13 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 	}
 	//检查手机号码唯一性和长度合法性以及格式
 	{
-		if (dto->tel != nullptr || !dto->tel->empty()) {
-			CHECK_TEL_FORM(dto->tel);
+		if (dto->tel != nullptr && !dto->tel->empty()) {
 			if (dto->tel->size() != 11) {
 				SET_VO_FAIL(uvo, 9999, "手机号码格式错误");
 				return uvo;
 			}
+			//检验手机号码格式（第一位是否为1？是否全是数字？）
+			CHECK_TEL_FORM(dto->tel);
 			if (us.checkTelExists(dto->tel)) {
 				SET_VO_FAIL(uvo, 9999, "手机号码已存在");
 				return uvo;
@@ -247,6 +248,9 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 		INIT_VO_SUCCESS(uvo);
 		uvo->data = dto->id;
 	}
+	else {
+		SET_VO_FAIL(uvo, 9999, "修改失败");
+	}
 	return uvo;
 }
 
@@ -259,8 +263,12 @@ UserJsonVO::Wrapper UserController::executeDelUser(const String& id)
 	INIT_VO_SUCCESS(uvo);
 	//检查id存在性和长度合法性
 	{
+		if (id == nullptr || id->empty()) {
+			SET_VO_FAIL(uvo, 9999, "ID不能为空");
+			return uvo;
+		}
 		if (id->size() != 32) {
-			SET_VO_FAIL(uvo, 9999, "用户名格式错误");
+			SET_VO_FAIL(uvo, 9999, "ID格式错误");
 			return uvo;
 		}
 		if (!us.checkIdExists(id)) {
@@ -272,6 +280,9 @@ UserJsonVO::Wrapper UserController::executeDelUser(const String& id)
 	if (us.delUser(id)) {
 		INIT_VO_SUCCESS(uvo);
 		uvo->data = id;
+	}
+	else {
+		SET_VO_FAIL(uvo, 9999, "删除失败");
 	}
 	return uvo;
 }

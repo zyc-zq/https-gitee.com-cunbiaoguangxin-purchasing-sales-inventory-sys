@@ -30,13 +30,21 @@
 #include <regex>
 #include <sstream>
 
+
 #define SET_VO_FAIL(vo, err_code, err_msg) { \
   (vo)->code = (err_code); \
   (vo)->message = (err_msg); \
   (vo)->data = ""; \
 }
 
-// 默认值定义
+
+#define INIT_VO_SUCCESS(vo) { \
+  (vo)->code = 10000; \
+  (vo)->message = "success"; \
+  (vo)->data = ""; \
+}
+
+
 #define DEFAULT_ORG_ID "DEFAULT_ORG"
 #define DEFAULT_SEX "女"
 
@@ -52,117 +60,178 @@ PersonnelDetailJsonVO::Wrapper PersonnelController::executeQueryOne(const String
 
 
 
-// 定义并空实现
 PersonnelJsonVO::Wrapper PersonnelController::executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto)
 {
-	PersonnelService service;
+	// Service instance
+	PersonnelService ps;
+	// Create response object
 	auto pvo = PersonnelJsonVO::createShared();
+	INIT_VO_SUCCESS(pvo);
 
-	// ---------- 1. 校验必填字段 ----------
-	if (!dto || !dto->name || dto->name->empty() ||
-		!dto->number || dto->number->empty())
-	{
-		SET_VO_FAIL(pvo, 9999, "必填字段缺失：姓名、编号");
+	//==================== 1. Required fields ====================//
+
+	// Check name
+	if (dto->name == nullptr || dto->name->empty()) {
+		SET_VO_FAIL(pvo, 9999, "Name cannot be empty");
 		return pvo;
 	}
 
-	// ---------- 2. 设置默认组织 ----------
-	oatpp::String orgId = dto->orgId;
-	if (!orgId || orgId->empty())
-	{
-		orgId = DEFAULT_ORG_ID;
-	}
-
-	// ---------- 3. 设置默认性别 ----------
-	oatpp::String sex = dto->sex;
-	if (!sex || sex->empty())
-	{
-		sex = DEFAULT_SEX;
-	}
-
-	// ---------- 4. 性别校验 ----------
-	if (sex != "男" && sex != "女")
-	{
-		SET_VO_FAIL(pvo, 9999, "性别字段仅允许为“男”或“女”");
+	// Check number
+	if (dto->number == nullptr || dto->number->empty()) {
+		SET_VO_FAIL(pvo, 9999, "Personnel number cannot be empty");
 		return pvo;
 	}
 
-	// ---------- 5. 编号唯一性 ----------
-	if (service.checkNumberExists(dto->number))
-	{
-		SET_VO_FAIL(pvo, 9999, "人员编号已存在");
+	// Check number uniqueness
+	if (ps.checkNumberExists(dto->number)) {
+		SET_VO_FAIL(pvo, 9999, "Personnel number already exists");
 		return pvo;
 	}
 
-	// ---------- 6. 组织存在性 ----------
-	if (!service.checkFrameExists(orgId))
-	{
-		SET_VO_FAIL(pvo, 9999, "所属组织不存在");
+	// Check organization
+	if (dto->frame == nullptr || dto->frame->empty()) {
+		SET_VO_FAIL(pvo, 9999, "Organization cannot be empty");
 		return pvo;
 	}
 
-	// ---------- 7. 联系电话 ----------
-	if (dto->tel && !dto->tel->empty())
-	{
-		try
-		{
+	// Check gender
+	if (dto->sex == nullptr || dto->sex->empty()) {
+		SET_VO_FAIL(pvo, 9999, "Gender cannot be empty");
+		return pvo;
+	}
+	else {
+		if (*dto->sex != u8"男" && *dto->sex != u8"女") {
+			SET_VO_FAIL(pvo, 9999, "Gender must be '男' or '女'");
+			return pvo;
+		}
+	}
+
+	//==================== 2. Optional fields ====================//
+
+	// Telephone check (optional, must be positive integer if provided)
+	if (dto->tel && !dto->tel->empty()) {
+		try {
 			int telNum = std::stoi(dto->tel->c_str());
-			if (telNum <= 0)
-			{
-				SET_VO_FAIL(pvo, 9999, "联系电话必须为正整数");
+			if (telNum <= 0) {
+				SET_VO_FAIL(pvo, 9999, "Invalid telephone number format");
 				return pvo;
 			}
 		}
-		catch (...)
-		{
-			SET_VO_FAIL(pvo, 9999, "联系电话格式错误");
+		catch (...) {
+			SET_VO_FAIL(pvo, 9999, "Telephone number should contain only digits");
 			return pvo;
 		}
 	}
 
-	// ---------- 8. 身份证 ----------
-	if (dto->card && !dto->card->empty())
-	{
-		std::regex idRegex("^[0-9]{17}[0-9Xx]{1}$");
-		std::string cardStr = dto->card->c_str();
-		if (!std::regex_match(cardStr, idRegex))
-		{
-			SET_VO_FAIL(pvo, 9999, "身份证号格式错误：前17位为数字，最后一位可为数字或X");
+	// Address (optional, max length 64)
+	if (dto->add && !dto->add->empty()) {
+		if (dto->add->size() > 64) {
+			SET_VO_FAIL(pvo, 9999, "Address too long (max 64 characters)");
 			return pvo;
 		}
 	}
 
-	// ---------- 9. 地址与备注 ----------
-	if (dto->add && dto->add->size() > 255)
-	{
-		SET_VO_FAIL(pvo, 9999, "联系地址长度超限");
-		return pvo;
-	}
-	if (dto->data && dto->data->size() > 512)
-	{
-		SET_VO_FAIL(pvo, 9999, "备注长度超限");
-		return pvo;
+	// ID card (optional, must be 18 digits: first 17 are numbers, last is number or X)
+	if (dto->card && !dto->card->empty()) {
+		std::string idCard(dto->card->c_str());
+		std::regex idPattern("^[0-9]{17}[0-9Xx]{1}$");
+		if (!std::regex_match(idCard, idPattern)) {
+			SET_VO_FAIL(pvo, 9999, "Invalid ID card format (must be 18 digits or ending with X)");
+			return pvo;
+		}
 	}
 
-	// ---------- 10. 调用 Service 层添加 ----------
-	// 注意：传入默认补全后的 orgId 与 sex
-	auto id = service.addPersonnel(dto);
+	// Remark (optional, max length 256)
+	if (dto->data && !dto->data->empty()) {
+		if (dto->data->size() > 256) {
+			SET_VO_FAIL(pvo, 9999, "Remark too long (max 256 characters)");
+			return pvo;
+		}
+	}
 
-	pvo->code = 10000;
-	pvo->message = "操作成功";
+	//==================== 3. Call Service to insert ====================//
+
+	oatpp::String id = ps.addPersonnel(dto);
+
+	INIT_VO_SUCCESS(pvo);
 	pvo->data = id;
 
 	return pvo;
 }
 
 
+
 PersonnelJsonVO::Wrapper PersonnelController::executeModPersonnel(const PersonnelEditDTO::Wrapper& dto)
 {
-	return {};
+	auto pvo = PersonnelJsonVO::createShared();
+	PersonnelService service;
+	pvo->code = 10000;
+	pvo->message = "Operation successful";
+	pvo->data = "";
+
+	// 1. Check ID
+	if (dto->id == nullptr || dto->id->empty()) {
+		pvo->code = 9999;
+		pvo->message = "Personnel ID cannot be empty";
+		return pvo;
+	}
+
+	// 2. Check name (optional)
+	if (dto->name && dto->name->size() > 32) {
+		pvo->code = 9999;
+		pvo->message = "Name too long (max 32 characters)";
+		return pvo;
+	}
+
+	// 3. Check number uniqueness
+	if (dto->number && service.checkNumberExists(dto->number)) {
+		pvo->code = 9999;
+		pvo->message = "Personnel number already exists";
+		return pvo;
+	}
+
+	// 4. Check gender, ID card, phone, etc. (same as Add)
+	if (dto->card && !dto->card->empty()) {
+		std::string c(dto->card->c_str());
+		if (!(std::regex_match(c, std::regex("^[0-9]{17}[0-9Xx]$")))) {
+			pvo->code = 9999;
+			pvo->message = "Invalid ID card format";
+			return pvo;
+		}
+	}
+
+	if (dto->tel && !dto->tel->empty()) {
+		try {
+			int telNum = std::stoi(dto->tel->c_str());
+			if (telNum <= 0) {
+				pvo->code = 9999;
+				pvo->message = "Invalid telephone number";
+				return pvo;
+			}
+		}
+		catch (...) {
+			pvo->code = 9999;
+			pvo->message = "Telephone number must be numeric";
+			return pvo;
+		}
+	}
+
+	// 5. Call Service layer
+	auto dtoList = oatpp::List<PersonnelEditDTO::Wrapper>::createShared();
+	dtoList->push_back(dto);
+	bool ok = service.modifyPersonnel(dtoList);
+	if (!ok) {
+		pvo->code = 9999;
+		pvo->message = "Failed to modify personnel record";
+		return pvo;
+	}
+
+	return pvo;
 }
 
 
 PersonnelDeleteJsonVO::Wrapper PersonnelController::execRemovePeople(const String& ids)
+// ListJsonVO<String>::Wrapper PersonnelController::execRemovePeople(const List<String>& ids)
 {
 	// 定义返回数据对象
 	auto jvo = PersonnelDeleteJsonVO::createShared();

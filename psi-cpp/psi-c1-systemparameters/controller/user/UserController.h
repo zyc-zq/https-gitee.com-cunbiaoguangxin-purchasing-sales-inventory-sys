@@ -38,19 +38,19 @@ class UserController : public oatpp::web::server::api::ApiController
 
 public:
 	// 定义新增用户接口描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.add-user.summary"), addUser, UserJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.add-user.summary"), addUser, UserJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
 
 	// 定义新增接口端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/user/add-user", addUser, BODY_DTO(UserAddDTO::Wrapper,dto), executeAddUser(dto));
 
 	// 定义修改用户接口描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.mod-user.summary"), modUser, UserJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.mod-user.summary"), modUser, UserJsonVO::Wrapper, API_TAG,API_DEF_ADD_AUTH(););
 
 	// 定义修改接口端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/user/mod-user", modUser, BODY_DTO(UserModDTO::Wrapper, dto), executeModUser(dto));
 
 	// 定义删除用户接口描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.del-user.summary"), delUser, UserJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.del-user.summary"), delUser, UserJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
 
 	// 定义删除接口端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/user/del-user", delUser, BODY_DTO(String, id), executeDelUser(id));

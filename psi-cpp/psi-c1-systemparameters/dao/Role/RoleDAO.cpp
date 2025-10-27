@@ -22,7 +22,7 @@ PtrRoleDO RoleDAO::selectById(std::string id)
 {
 	return PtrRoleDO();
 }
-// 分页查询角色列表（根据名称和备注过滤）
+// 分页查询角色列表，支持名称和描述查询
 std::list<RoleDO> RoleDAO::selectRole(const RoleQuery::Wrapper& query)
 {
     std::ostringstream sql;
@@ -30,13 +30,13 @@ std::list<RoleDO> RoleDAO::selectRole(const RoleQuery::Wrapper& query)
 
     SqlParams params;
 
-    // 添加查询条件 - 根据名称过滤
+    // 添加查询条件 - 按名称模糊查询
     if (query->name) {
         sql << " AND name LIKE ?";
         SQLPARAMS_PUSH(params, "s", std::string, "%" + *query->name + "%");
     }
 
-    // 添加查询条件 - 根据备注过滤
+    // 添加查询条件 - 按数据描述查询
     if (query->data) {
         sql << " AND data LIKE ?";
         SQLPARAMS_PUSH(params, "s", std::string, "%" + *query->data + "%");
@@ -53,7 +53,7 @@ std::list<RoleDO> RoleDAO::selectRole(const RoleQuery::Wrapper& query)
 }
 
 
-// 根据ID查询角色
+// 根据 ID 查询角色
 PtrRoleDO RoleDAO::selectByIdtwo(std::string id)
 {
     std::ostringstream sql;
@@ -64,7 +64,7 @@ PtrRoleDO RoleDAO::selectByIdtwo(std::string id)
     SqlParams params;
     SQLPARAMS_PUSH(params, "s", std::string, id);
 
-    // 调用 executeQueryOne 返回 RoleDO 对象
+    // 调用 executeQueryOne 获取 RoleDO 对象
     RoleDO result = sqlSession->executeQueryOne<RoleDO, RoleMapper>(sql.str(), mapper, params);
 
     if (!result.getId().empty()) {
@@ -72,4 +72,23 @@ PtrRoleDO RoleDAO::selectByIdtwo(std::string id)
     }
 
     return nullptr;
+}
+
+// 根据 keyword 查询角色列表
+std::list<RoleDO> RoleDAO::selectByKeyword(const string& keyword)
+{
+    std::ostringstream sql;
+    sql << "SELECT id, name, data, root, auth FROM role";
+    
+    SqlParams params;
+    
+    // 判断 keyword 是否为空，添加查询条件
+    if (!keyword.empty()) {
+        sql << " WHERE name LIKE ?";
+        SQLPARAMS_PUSH(params, "s", std::string, "%" + keyword + "%");
+    }
+    
+    // 使用 Mapper 执行查询
+    RoleMapper mapper;
+    return sqlSession->executeQuery<RoleDO, RoleMapper>(sql.str(), mapper, params);
 }

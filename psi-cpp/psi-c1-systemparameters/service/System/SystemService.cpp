@@ -15,21 +15,30 @@ oatpp::Vector<SystemDTO::Wrapper> SystemService::listAll() {
 	return vectorData;
 }
 
-oatpp::Boolean SystemService::updateById(const oatpp::Vector<SystemDTO::Wrapper>& data) {
+oatpp::Int32 SystemService::updateById(const oatpp::Vector<SystemDTO::Wrapper>& data) {
 	SystemDAO systemDO;
 	list<PtrSystemDO> datas;
 	for (auto &one : (*data)) {
-		if (one->id->empty()) {		// id为空了
-			return oatpp::Boolean(false);
+		if (!one->id) {		// id为空了
+			return oatpp::Int32(5444);
 		}
-		if (one->info->size() > 1000) {
-			return oatpp::Boolean(false);
+		if ((one->name = "name") && (!one->info || one->info == "")) {	// 系统名称不能为空
+			return oatpp::Int32(5437);
 		}
-		if (one->remark->size() > 100) {
-			return oatpp::Boolean(false);
+		if ((one->name = "company") && (!one->info || one->info =="")) {	// 公司名称不能为空
+			return oatpp::Int32(5436);
 		}
-		if (one->name->size() > 80) {
-			return oatpp::Boolean(false);
+		if (one->id->size() > 48) {		// id太长了
+			return oatpp::Int32(5443);
+		}
+		if (one->info->size() > 1000) {		// info太长了
+			return oatpp::Int32(5442);
+		}
+		if (one->remark->size() > 64) {		// data太长了
+			return oatpp::Int32(5440);
+		}
+		if (one->name->size() > 64) {		// name太长了
+			return oatpp::Int32(5439);
 		}
 		auto dos = std::make_shared<SystemDO>();
 		dos->setId(one->id);
@@ -38,6 +47,6 @@ oatpp::Boolean SystemService::updateById(const oatpp::Vector<SystemDTO::Wrapper>
 		dos->setRemark(one->remark);
 		datas.push_back(dos);
 	}
-	bool result = systemDO.updateById(datas);
-	return oatpp::Boolean(result);
+	oatpp::Int32 result = systemDO.updateById(datas);
+	return oatpp::Int32(result);
 }

@@ -36,6 +36,10 @@ public:
 	std::list<PtrUserDO> selectAll(const UserQuery::Wrapper& query);
 	// 通过编号获取指定用户
 	PtrUserDO selectById(const string& id);
+	//新增用户
+	bool insertOne(const PtrUserDO& user);
+	bool updateOne(const PtrUserDO& user);
+	bool deleteOneById(const std::string& id);
 };
 
 #endif // !_USERDAO_H_

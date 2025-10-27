@@ -59,3 +59,125 @@ PtrUserDO UserDAO::selectById(const string& id)
 		"WHERE su.id = ?";
 	return sqlSession->executeQueryOne<PtrUserDO>(sql, UserMapper(), "%s", id);
 }
+bool UserDAO::insertOne(const PtrUserDO& user)
+{
+	// 构建插入SQL，使用?作为参数占位符
+	string sql = "INSERT INTO `user` ("
+		"id, name, py, tel, frame, role, `user`, pwd, img, data,token,expire,more) "  // 注意user是关键字，用`反引号包裹
+		" VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?,?)";
+
+	// 定义参数列表
+	SqlParams params;
+	// 绑定参数（顺序与SQL中?的顺序一致）
+	SQLPARAMS_PUSH(params, "s", std::string, user->getId());         // id
+	SQLPARAMS_PUSH(params, "s", std::string, user->getName());         // 用户名
+	SQLPARAMS_PUSH(params, "s", std::string, user->getPy());           // 拼音（假设py是拼音字段）
+	SQLPARAMS_PUSH(params, "s", std::string, user->getTel());          // 电话
+	SQLPARAMS_PUSH(params, "s", std::string, user->getFrame());        // 框架（假设是字符串类型）
+	SQLPARAMS_PUSH(params, "s", std::string, user->getRole());         // 角色
+	SQLPARAMS_PUSH(params, "s", std::string, user->getUser());         // 账号（注意字段名是user）
+	SQLPARAMS_PUSH(params, "s", std::string, user->getPwd());          // 密码
+	SQLPARAMS_PUSH(params, "s", std::string, user->getImg());          // 头像附件ID（关联annex表的id）
+	SQLPARAMS_PUSH(params, "s", std::string, user->getData());          // 备注
+	SQLPARAMS_PUSH(params, "s", std::string, user->getToken());          // 密钥
+	SQLPARAMS_PUSH(params, "i", std::int32_t, user->getExpire());          // 密钥时长
+	SQLPARAMS_PUSH(params, "s", std::string, user->getMore());          // 扩展
+
+	// 执行插入操作，返回是否成功（影响行数>0则视为成功）
+	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
+
+	return affectedRows > 0;
+}
+bool UserDAO::updateOne(const PtrUserDO& user)
+{
+	// 构建插入SQL，使用?作为参数占位符
+	string sql = "UPDATE `user` SET ";
+	bool isChanged = false;
+	SqlParams params;
+	// 绑定参数（顺序与SQL中?的顺序一致）
+	if (!user->getName().empty()) {
+		sql += "name = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getName());         // 用户名
+		isChanged = true;
+	}
+	if (!user->getPy().empty()) {	
+		sql += "py = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getPy());           // 拼音（假设py是拼音字段）
+		isChanged = true;
+	}
+	if (!user->getTel().empty()) {
+		sql += "tel = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getTel());          // 电话
+		isChanged = true;
+	}
+	if (!user->getFrame().empty()) {
+		sql += "frame = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getFrame());        // 组织
+		isChanged = true;
+	}
+	if (!user->getRole().empty()) {
+		sql += "role = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getRole());         // 角色
+		isChanged = true;
+	}
+	if (!user->getUser().empty()) {
+		sql += "`user` = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getUser());         // 账号（注意字段名是user）
+		isChanged = true;
+	}
+	if (!user->getPwd().empty()) {
+		sql += "pwd = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getPwd());          // 密码
+		isChanged = true;
+	}
+	if (!user->getImg().empty()) {
+		sql += "img = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getImg());          // 头像附件ID（关联annex表的id）
+		isChanged = true;
+	}
+	if (!user->getData().empty()) {
+		sql += "data = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getData());          // 备注
+		isChanged = true;
+	}
+	if (!user->getToken().empty()) {
+		sql += "token = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getToken());          // 密钥
+		isChanged = true;
+	}
+	if (user->getExpire() > 0) {
+		sql += "expire = ? , ";
+		SQLPARAMS_PUSH(params, "i", std::int32_t, user->getExpire());          // 密钥时长
+		isChanged = true;
+	}
+	if (!user->getMore().empty()) {
+		sql += "more = ? , ";
+		SQLPARAMS_PUSH(params, "s", std::string, user->getMore());          // 扩展
+		isChanged = true;
+	}
+	if (!isChanged) {
+		//没有更新
+		return false;
+	}
+	sql = sql.substr(0, sql.size() - 2);// 去掉最后的逗号和空格
+	sql += " WHERE id = ?";
+	SQLPARAMS_PUSH(params, "s", std::string, user->getId());         
+
+	// 执行插入操作，返回是否成功（影响行数>0则视为成功）
+	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
+
+	return affectedRows > 0;
+}
+bool UserDAO::deleteOneById(const std::string& id) {
+	if (id.empty()) {
+		// 空ID不允许删除
+		return false;
+	}
+	string sql = "DELETE FROM `user` WHERE id = ?";
+	SqlParams params;
+	SQLPARAMS_PUSH(params, "s", std::string, id);
+
+	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
+	return affectedRows > 0;
+}
+

@@ -29,5 +29,16 @@ public:
 	PtrPersonnelFileDO selectById(const string& id);
 	// 通过ID删除数据
 	bool deleteById(const string& id);
+
+	// 新增人员实现
+	bool insert(const std::shared_ptr<PersonnelFileDO>& po);
+	
+	bool updateById(const std::shared_ptr<PersonnelFileDO>& po);
+	
+	bool existsByNumber(const oatpp::String& number);
 };
+
+
+
+
 #endif // !_PERSONNEL_DAO_

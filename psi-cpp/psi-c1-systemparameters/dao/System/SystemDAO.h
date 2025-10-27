@@ -1,28 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #pragma once
 /*
  Copyright Zero One Star. All rights reserved.
@@ -59,7 +34,7 @@ public:
     // 获取数据库的所有字段
     list<PtrSystemDO> selectAllSys();
     // 通过id来修改字段
-    oatpp::Boolean updateById(const list<PtrSystemDO>& data);
+    oatpp::Int32 updateById(const list<PtrSystemDO>& data);
 };
 
 #endif // !_SYSTEMDAO_H_
