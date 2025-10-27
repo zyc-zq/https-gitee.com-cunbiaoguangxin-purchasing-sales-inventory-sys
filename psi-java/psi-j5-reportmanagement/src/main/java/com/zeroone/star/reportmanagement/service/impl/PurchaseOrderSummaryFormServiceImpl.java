@@ -15,7 +15,15 @@ public class PurchaseOrderSummaryFormServiceImpl extends ServiceImpl<PurchaseOrd
 
     @Override
     public PageDTO<PurchaseOrderSummaryFormDTO> listPurchaseSummary(PurchaseOrderSummaryFormQuery query) {
-        Page<PurchaseOrderSummaryFormDTO> page = new Page<>(query.getPageIndex(), query.getPageSize());
+        Long pageIndex = query.getPageIndex();
+        Long pageSize = query.getPageSize();
+        Page<PurchaseOrderSummaryFormDTO> page;
+        if(pageIndex > 0 && pageSize > 0){
+            page = new Page<>(query.getPageIndex(), query.getPageSize());
+        }else{
+            // 查所有：MyBatis-Plus 支持 size = -1 表示不限制
+            page = new Page<>( 1, -1);
+        }
         Page<PurchaseOrderSummaryFormDTO> pageRes = baseMapper.listPurchaseSummary(page, query);
         return PageDTO.create(pageRes);
     }
