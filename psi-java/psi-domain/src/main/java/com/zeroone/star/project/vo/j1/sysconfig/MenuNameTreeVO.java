@@ -1,7 +1,6 @@
 package com.zeroone.star.project.vo.j1.sysconfig;
 
 import com.zeroone.star.project.utils.tree.TreeNode;
-import com.zeroone.star.project.vo.login.MenuTreeVO;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -32,6 +31,6 @@ public class MenuNameTreeVO extends TreeNode {
 
 
     @ApiModelProperty(value = "节点包含的子节点")
-    public List<MenuNameTreeVO> Children;
+    public List<MenuNameTreeVO> children;
 
 }
