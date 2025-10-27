@@ -4,6 +4,7 @@ import com.zeroone.star.moneytransfer.entity.Allot;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotDetailDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
 import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
@@ -39,10 +40,10 @@ public interface IAllotService extends IService<Allot> {
 
     /**
      * 获取转账单详情
-     * @param query 查询条件
+     * @param id 查询账单的id
      * @return
      */
-    AllotInfoDTO getAllotdetail(AllotDetailQuery query);
+    AllotDetailDTO getAllotdetail(String id);
 
     /**
      * 获取账户列表

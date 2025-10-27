@@ -77,20 +77,18 @@ public class AllotController implements AllotApis {
     }
 
 
-    @GetMapping
+    @GetMapping("/listAllot")
     @ApiOperation("转账单列表")
     @Override
     public JsonVO<PageDTO<AllotListDTO>> allotList(AllotQuery query) {
         return JsonVO.success(allotService.listAllot(query));
     }
 
-    @PostMapping
+    @PostMapping("/addAllot")
     @ApiOperation("新增转账单")
     @Override
     public JsonVO<String> addAllot(@Validated @RequestBody AddAllotDTO allotDTO) {
         //新增allot又新增allot_info
-        //根据addAllot信息（字段较少），生成完整的allot
-
         //需要自己生成time,user，number，
         //新增包含allot表和allotinfo表的变化
         return JsonVO.success(allotService.saveAllot(allotDTO));
@@ -99,9 +97,9 @@ public class AllotController implements AllotApis {
     @GetMapping("/detail")
     @ApiOperation(("获取转账单详情"))
     @Override
-    public JsonVO<AllotInfoDTO> queryDetail(AllotDetailQuery query) {
+    public JsonVO<AllotInfoDTO> queryDetail(String id) {
 
-        return JsonVO.success(allotService.getAllotdetail(query));
+        return null;
     }
 
     @DeleteMapping("/deletelist")

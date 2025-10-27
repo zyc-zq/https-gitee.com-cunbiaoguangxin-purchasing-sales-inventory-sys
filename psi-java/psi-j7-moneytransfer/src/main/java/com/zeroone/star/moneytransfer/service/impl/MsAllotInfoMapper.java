@@ -15,4 +15,6 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface MsAllotInfoMapper {
     AllotInfoDTO allotInfoToAllotInfoDto(AllotInfo allotInfo);
+
+    AllotInfo allotInfoDTOToAllotInfo(AllotInfoDTO allotInfoDTO);
 }

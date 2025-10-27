@@ -36,10 +36,10 @@ public interface AllotApis {
     JsonVO<String> addAllot(AddAllotDTO allotDTO);
     /**
      * 获取转账单详情
-     * @param query --查询条件
+     * @param id --根据id查询
      * @return
      */
-    JsonVO<AllotInfoDTO> queryDetail(AllotDetailQuery query);
+    JsonVO<AllotInfoDTO> queryDetail(String id);
     /**
      *
      * @param file excel表

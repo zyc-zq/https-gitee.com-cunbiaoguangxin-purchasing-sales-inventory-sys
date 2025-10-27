@@ -2,6 +2,10 @@ package com.zeroone.star.moneytransfer.service;
 
 import com.zeroone.star.moneytransfer.entity.AllotInfo;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 /**
  * <p>
@@ -12,5 +16,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2025-10-24
  */
 public interface IAllotInfoService extends IService<AllotInfo> {
+
+    String saveAllotInfo(AllotInfoDTO allotInfoDTO);
+
+
+    List<String> getAccountStringList();
 
 }

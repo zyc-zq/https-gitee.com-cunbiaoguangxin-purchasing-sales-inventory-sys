@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.DataTransCallBack;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.AllotDetailDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.supportattri.AttributeDetailDTO;
@@ -129,47 +130,22 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
 
         allot.setExamine(0);
         baseMapper.insert(allot);
-        //根据id生成单据编号
-
+        String pid=allot.getId();
+        //新增allot_info
         //返回id
         return allot.getId();
     }
 
     @Transactional
     @Override
-    public AllotInfoDTO getAllotdetail(AllotDetailQuery query) {
-        //没有搜索信息就返回详情表，有number或time就返回指定详情
-        if(query==null){
-            System.out.println("查询条件为空，返回null");
-            return null;
-        }
-        //获取账单详情--AllotInfo表
-        //根据单据编号找到唯一账单id---对应allot_info中的pid
-        QueryWrapper<Allot> queryWrapper=new QueryWrapper<>();
-        if(query.getTime()!=null){
-            queryWrapper.eq("time",query.getTime());
-        }
+    public AllotDetailDTO getAllotdetail(String id ) {
+      QueryWrapper<Allot> queryWrapper=new QueryWrapper<>();
+      queryWrapper.eq(!StringUtils.isEmpty(id),"id",id);
+      Allot allot= baseMapper.selectOne(queryWrapper);
+      //用allot和allot_info 给allotDetailDto赋值
 
-        queryWrapper.eq(!StringUtils.isEmpty(query.getNumber()),"number",query.getNumber());
-        Allot allot= baseMapper.selectOne(queryWrapper);
-        if (allot==null){
-            return  null;
-        }
-        String pid=allot.getId();
-        QueryWrapper<AllotInfo> q2=new QueryWrapper<>();
-        System.out.println("转账单id： "+pid);
-        q2.eq(!StringUtils.isEmpty(pid),"pid",pid);
-        AllotInfo allotInfo=allotInfoMapper.selectOne(q2);
-        if(allotInfo==null){
-            return null;
-        }
-        AllotInfoDTO allotInfoDTO=msAllotInfoMapper.allotInfoToAllotInfoDto(allotInfo);
-
-        allotInfoDTO.setAccount(allotInfoMapper.getAccountName(allotInfo));
-        allotInfoDTO.setTat(allotInfoMapper.getTatName(allotInfo));
-
-        return allotInfoDTO;
         //处理转出，转入账户
+        return  null;
     }
 
     public List<String> getAccounts(){return  allotInfoMapper.getAccountStringList();}

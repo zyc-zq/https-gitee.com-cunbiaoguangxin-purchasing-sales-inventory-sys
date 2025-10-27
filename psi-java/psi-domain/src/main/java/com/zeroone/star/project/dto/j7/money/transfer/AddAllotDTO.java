@@ -1,5 +1,9 @@
 package com.zeroone.star.project.dto.j7.money.transfer;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -7,6 +11,7 @@ import lombok.Data;
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * 类名：AddAllotDTO
@@ -19,19 +24,67 @@ import java.math.BigDecimal;
 @Data
 @ApiModel("新增转账单数据对象")
 public class AddAllotDTO {
-    @NotNull(message = "id不为空")
-    @ApiModelProperty(value = "转账单id",example = "1", required = true)
+
+    @ApiModelProperty(value = "主键ID", example = "123456")
     private String id;
-    @ApiModelProperty(value = "转出账户",example = "转出账户",required = true)
-    private String  account;
-    @ApiModelProperty(value = "转入账户",example = "转入账户",required = true)
-    private String tat;
-    @ApiModelProperty(value = "结算金额",example = "200",required = true)
-    @NotNull(message = "金额不能为空")  // 非空校验
-    @DecimalMin(value ="0.01", message = "金额必须大于 0")  // 数值范围校验
-    private BigDecimal money;
-    @ApiModelProperty(value = "结算号",example = "Jssssxxx",required = true)
-    private  String settle;
-    @ApiModelProperty(value = "备注信息",example = "测试转账")
+
+    /**
+     * 所属组织
+     */
+    @ApiModelProperty(value = "所属组织", example = "技术研发中心")
+    private String frame;
+
+    /**
+     * 单据时间
+     */
+    @ApiModelProperty(value = "单据时间", example = "2025-10-27")
+    private LocalDate time;
+
+    /**
+     * 单据编号
+     */
+    @ApiModelProperty(value = "单据编号", example = "ALLOT20251027001")
+    private String number;
+
+    /**
+     * 单据金额
+     */
+    @ApiModelProperty(value = "单据金额", example = "5680.30")
+    private BigDecimal total;
+
+    /**
+     * 关联人员
+     */
+    @ApiModelProperty(value = "关联人员", example = "张三,李四,王五")
+    private String people;
+
+    /**
+     * 单据附件
+     */
+    @ApiModelProperty(value = "单据附件", example = "/upload/allot/20251027/attachment.pdf")
+    private String file;
+
+    /**
+     * 备注信息
+     */
+    @ApiModelProperty(value = "备注信息", example = "此单据为Q4季度设备分配单，需优先处理")
     private String data;
+
+    /**
+     * 扩展信息
+     */
+    @ApiModelProperty(value = "扩展信息", example = "{\"source\":\"ERP系统\",\"operatorType\":\"自动分配\"}")
+    private String more;
+
+    /**
+     * 审核状态[0:未审核|1:已审核]
+     */
+    @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]", example = "0")
+    private Integer examine;
+
+    /**
+     * 制单人
+     */
+    @ApiModelProperty(value = "制单人", example = "赵六")
+    private String user;
 }

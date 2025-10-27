@@ -3,10 +3,8 @@ package com.zeroone.star.project.query.j7.money.transfer;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 /**
  * 类名：AllotDetailQuery
