@@ -14,11 +14,11 @@ class BreBillDO : public BaseDO
 	// 编号
 	MYSQL_SYNTHESIZE(string, id, Id);
 	// 所属单据
-	MYSQL_SYNTHESIZE(int, pid, Pid);
+	MYSQL_SYNTHESIZE(string, pid, Pid);
 	// 核销类型
 	MYSQL_SYNTHESIZE(string, type, Type);
 	// 关联单据
-	MYSQL_SYNTHESIZE(int, source, Source);
+	MYSQL_SYNTHESIZE(string, source, Source);
 	// 单据时间
 	MYSQL_SYNTHESIZE(int, time, Time);
 	// 核销金额
