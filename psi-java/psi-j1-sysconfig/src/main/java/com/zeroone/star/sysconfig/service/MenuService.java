@@ -23,8 +23,8 @@ public interface MenuService extends IService<MenuDO> {
 
     /**
      * 删除目录组件
-     * @param menuDeleteDTO
+     * @param id
      * @return
      */
-    String deleteMenu(MenuDeleteDTO menuDeleteDTO);
+    String deleteMenu(Integer id);
 }

@@ -67,7 +67,6 @@ public class MenuManagerController implements MenuManagerApis {
     }
 
 
-
     /**
      * 修改指定菜单
      * @param dto 修改对象
@@ -76,7 +75,7 @@ public class MenuManagerController implements MenuManagerApis {
     @PutMapping("/modify-menu")
     @ApiOperation(value = "修改指定菜单")
     @Override
-    public JsonVO<String> modifyMenu(MenuUpdateDTO dto) {
+    public JsonVO<String> modifyMenu(@RequestBody MenuUpdateDTO dto) {
         String s = menuService.updateMenu(dto);
         if (s != null && s.matches("\\d+")) {
             return JsonVO.success(s);
@@ -100,17 +99,17 @@ public class MenuManagerController implements MenuManagerApis {
     /**
 
      * 删除指定菜单
-     * @param dto 删除对象
+     * @param id 删除对象
      * @return
      */
-    @DeleteMapping("/delete-menu")
+    @DeleteMapping("/delete-menu/{id}")
     @ApiOperation(value = "删除指定菜单")
     @Override
-    public JsonVO<String> deleteMenu(MenuDeleteDTO dto) {
-        if(dto.getId()==null){
+    public JsonVO<String> deleteMenu(@PathVariable("id") Integer id) {
+        if(id==null){
             return JsonVO.fail("删除id不存在");
         }
-        String s = menuService.deleteMenu(dto);
+        String s = menuService.deleteMenu(id);
         if (s.matches("\\d+")) {
             return JsonVO.success("删除成功");
         }
