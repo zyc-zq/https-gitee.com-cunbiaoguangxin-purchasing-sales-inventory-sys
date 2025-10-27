@@ -33,7 +33,7 @@ class PersonnelAddDTO : public oatpp::DTO
 	// 人员编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("per.field.number"));
 	// 所属组织
-	API_DTO_FIELD_DEFAULT(String, orgId, ZH_WORDS_GETTER("per.field.frame"));
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("per.field.frame"));
 	// 人员性别
 	API_DTO_FIELD_DEFAULT(String, sex, ZH_WORDS_GETTER("per.field.sex"));
 	// 联系电话
@@ -150,9 +150,9 @@ class PersonnelEditDTO : public oatpp::DTO
 	// 人员编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("per.field.number"));
 	// 所属组织
-	API_DTO_FIELD_DEFAULT(String, orgId, ZH_WORDS_GETTER("per.field.frame"));
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("per.field.frame"));
 	// 人员性别
-	API_DTO_FIELD_DEFAULT(Int8, sex, ZH_WORDS_GETTER("per.field.sex"));
+	API_DTO_FIELD_DEFAULT(String, sex, ZH_WORDS_GETTER("per.field.sex"));
 	// 联系电话
 	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("per.field.tel"));
 	// 联系地址

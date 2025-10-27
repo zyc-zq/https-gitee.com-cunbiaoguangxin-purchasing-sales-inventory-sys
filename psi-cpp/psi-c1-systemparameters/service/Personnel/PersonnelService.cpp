@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "PersonnelService.h"
 #include "dao/Personnel/PersonnelDAO.h"
+#include "id/UuidFacade.h"
 
 PeopleDeleteReportDTO::Wrapper PersonnelService::removePeopleByIds(const oatpp::List<oatpp::String>& ids)
 {
@@ -105,20 +106,86 @@ oatpp::List<PersonnelExportDTO::Wrapper> PersonnelService::exportPeopleToExcel(c
 	return list;
 }
 
+
+// 新增人员
+oatpp::String PersonnelService::addPersonnel(const PersonnelAddDTO::Wrapper& dto) {
+    PersonnelDAO dao;
+    UuidFacade uf;
+
+    auto po = std::make_shared<PersonnelFileDO>();
+    po->setId(uf.genUuid());
+    po->setName(dto->name ? dto->name->c_str() : "");
+    po->setPy(""); // 可选，拼音生成逻辑
+    po->setNumber(dto->number ? dto->number->c_str() : "");
+    po->setFrame(dto->frame ? dto->frame->c_str() : "");
+    po->setSex((dto->sex && *dto->sex == u8"男") ? 1 : 0);
+    po->setTel(dto->tel ? dto->tel->c_str() : "");
+    po->setAdd(dto->add ? dto->add->c_str() : "");
+    po->setCard(dto->card ? dto->card->c_str() : "");
+    po->setData(dto->data ? dto->data->c_str() : "");
+    po->setMore("");
+
+    try {
+        if (dao.insert(po)) {
+            return po->getId().c_str();
+        }
+    }
+    catch (const std::exception& e) {
+        OATPP_LOGE("PersonnelService", "Add personnel failed: %s", e.what());
+    }
+    return nullptr;
+}
+
+// 批量修改人员
+bool PersonnelService::modifyPersonnel(const oatpp::List<PersonnelEditDTO::Wrapper>& dtolist)
+{
+    PersonnelDAO dao;
+    bool allSuccess = true;
+
+    for (auto dto : *dtolist) {
+        if (!dto->id || dto->id->empty()) {
+            OATPP_LOGE("PersonnelService", "Missing ID in modifyPersonnel");
+            allSuccess = false;
+            continue;
+        }
+
+        auto po = std::make_shared<PersonnelFileDO>();
+        po->setId(dto->id->c_str());
+        po->setName(dto->name ? dto->name->c_str() : "");
+        po->setPy("");
+        po->setNumber(dto->number ? dto->number->c_str() : "");
+        po->setFrame(dto->frame ? dto->frame->c_str() : "");
+        po->setSex((dto->sex && *dto->sex == u8"男") ? 1 : 0);
+        po->setTel(dto->tel ? dto->tel->c_str() : "");
+        po->setAdd(dto->add ? dto->add->c_str() : "");
+        po->setCard(dto->card ? dto->card->c_str() : "");
+        po->setData(dto->data ? dto->data->c_str() : "");
+        po->setMore("");
+
+        try {
+            if (!dao.updateById(po)) {
+                allSuccess = false;
+                OATPP_LOGE("PersonnelService", "Update failed for id=%s", dto->id->c_str());
+            }
+        }
+        catch (const std::exception& e) {
+            OATPP_LOGE("PersonnelService", "Exception updating id=%s: %s", dto->id->c_str(), e.what());
+            allSuccess = false;
+        }
+    }
+
+    return allSuccess;
+}
+
+
+// 检查人员编号是否存在
 bool PersonnelService::checkNumberExists(const oatpp::String& number)
 {
-	if (!number || number->empty()) return false;
-	return false; // TODO: 未来连接 DAO
+    if (!number || number->empty())
+        return false;
+
+    PersonnelDAO dao;
+    return dao.existsByNumber(number);
 }
 
-bool PersonnelService::checkFrameExists(const oatpp::String& orgId)
-{
-	if (!orgId || orgId->empty()) return false;
-	return true; // TODO: 未来对接组织树
-}
 
-oatpp::String PersonnelService::addPersonnel(const PersonnelAddDTO::Wrapper& dto)
-{
-	// TODO: 插入数据库并返回 id
-	return "personnel_temp_id";
-}
