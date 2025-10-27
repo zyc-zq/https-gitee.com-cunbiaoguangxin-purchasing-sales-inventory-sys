@@ -80,9 +80,17 @@ public class FundReceiptController implements FundReceiptFormApis {
      */
     @PatchMapping("/audit")
     @ApiOperation("审核收款单")
-    public JsonVO<List<String>> auditReceipt(@RequestBody ReceiptAuditDTO receiptAuditDTO) {
-        // TODO: 实现审核逻辑
-        return null;
+    public JsonVO<String> auditReceipt(@RequestBody ReceiptAuditDTO receiptAuditDTO) {
+        if (receiptAuditDTO == null) {
+            return JsonVO.fail("请求参数不能为空");
+        }
+        try {
+            fundReceiptService.auditReceipt(receiptAuditDTO);
+            return JsonVO.success("审核成功");
+        } catch (Exception e) {
+            String errorMsg = "审核收款单失败：" + (e.getMessage() != null ? e.getMessage() : "未知错误");
+            return JsonVO.fail(errorMsg);
+        }
     }
 
     /**
@@ -92,7 +100,7 @@ public class FundReceiptController implements FundReceiptFormApis {
      */
     @DeleteMapping()
     @ApiOperation("删除收款单")
-    public JsonVO<List<String>> deleteReceipt(@RequestBody ReceiptDeleteDTO receiptDeleteDTO) {
+    public JsonVO<String> deleteReceipt(@RequestBody ReceiptDeleteDTO receiptDeleteDTO) {
         // TODO: 实现删除逻辑
         return null;
     }

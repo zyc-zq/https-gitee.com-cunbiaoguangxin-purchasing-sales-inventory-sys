@@ -31,10 +31,10 @@ public interface FundReceiptFormApis {
     /**
      * 审核收款单
      */
-    JsonVO<List<String>> auditReceipt(ReceiptAuditDTO receiptAuditDTO);
+    JsonVO<String> auditReceipt(ReceiptAuditDTO receiptAuditDTO);
 
     /**
      * 删除收款单
      */
-    JsonVO<List<String>> deleteReceipt(ReceiptDeleteDTO receiptDeleteDTO);
+    JsonVO<String> deleteReceipt(ReceiptDeleteDTO receiptDeleteDTO);
 }

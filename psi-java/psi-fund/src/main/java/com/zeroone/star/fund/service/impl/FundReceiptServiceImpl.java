@@ -10,6 +10,7 @@ import com.zeroone.star.fund.mapper.ReceiptDetailMapper;
 import com.zeroone.star.fund.mapper.ReceiptMapper;
 import com.zeroone.star.fund.service.FundReceiptService;
 import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptSettlementDetailDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptUpdateDTO;
 import org.springframework.stereotype.Service;
@@ -145,6 +146,34 @@ public class FundReceiptServiceImpl implements FundReceiptService {
 
                 receiptDetailMapper.insert(receiptDetail);
             }
+        }
+    }
+
+    @Override
+    public void auditReceipt(ReceiptAuditDTO receiptAuditDTO) {
+        List<String> ids = receiptAuditDTO.getIds();
+
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException("审核单号不能为空");
+        }
+
+        for (String id : ids) {
+            // 根据ID查询收款单
+            Receipt receipt = receiptMapper.selectById(id);
+            if (receipt == null) {
+                throw new BusinessException("收款单不存在: " + id);
+            }
+
+            // 判断当前审核状态并进行切换
+            if (receipt.getExamine() == 0) {
+                // 未审核状态(0) -> 审核状态(1)
+                receipt.setExamine(1);
+            } else {
+                // 已审核状态(1) -> 未审核状态(0)
+                receipt.setExamine(0);
+            }
+
+            receiptMapper.updateById(receipt);
         }
     }
 }
