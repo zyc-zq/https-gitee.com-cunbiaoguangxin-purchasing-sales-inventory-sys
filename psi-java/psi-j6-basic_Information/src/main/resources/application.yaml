@@ -9,3 +9,5 @@ spring:
     username: root
     password: rE#-pmdQ;5.*
     driver-class-name: com.mysql.cj.jdbc.Driver
+
+
