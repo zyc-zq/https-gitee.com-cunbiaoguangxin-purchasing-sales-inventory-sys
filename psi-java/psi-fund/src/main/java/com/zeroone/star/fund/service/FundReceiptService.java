@@ -2,6 +2,7 @@ package com.zeroone.star.fund.service;
 
 import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptDeleteDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptUpdateDTO;
 
 /**
@@ -31,5 +32,10 @@ public interface FundReceiptService {
      * @param receiptAuditDTO 审核数据
      */
     void auditReceipt(ReceiptAuditDTO receiptAuditDTO);
-
+    
+    /**
+     * 删除收款单
+     * @param receiptDeleteDTO 删除数据
+     */
+    void deleteReceipt(ReceiptDeleteDTO receiptDeleteDTO);
 }

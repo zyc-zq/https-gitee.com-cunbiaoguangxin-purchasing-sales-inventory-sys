@@ -11,6 +11,7 @@ import com.zeroone.star.fund.mapper.ReceiptMapper;
 import com.zeroone.star.fund.service.FundReceiptService;
 import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptDeleteDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptSettlementDetailDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptUpdateDTO;
 import org.springframework.stereotype.Service;
@@ -174,6 +175,35 @@ public class FundReceiptServiceImpl implements FundReceiptService {
             }
 
             receiptMapper.updateById(receipt);
+        }
+    }
+    
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteReceipt(ReceiptDeleteDTO receiptDeleteDTO) {
+        List<String> receiptIds = receiptDeleteDTO.getReceiptIds();
+        
+        if (receiptIds == null || receiptIds.isEmpty()) {
+            throw new BusinessException("收款单ID列表不能为空");
+        }
+        
+        for (String id : receiptIds) {
+            // 检查收款单是否存在
+            Receipt receipt = receiptMapper.selectById(id);
+            if (receipt == null) {
+                throw new BusinessException("收款单不存在: " + id);
+            }
+            
+            // 检查收款单是否已审核
+            if (receipt.getExamine() == 1) {
+                throw new BusinessException("收款单已审核，不能直接删除，请先反审核");
+            }
+            
+            // 删除主表记录
+            receiptMapper.deleteById(id);
+            
+            // 删除明细记录
+            receiptDetailMapper.deleteByPid(id);
         }
     }
 }

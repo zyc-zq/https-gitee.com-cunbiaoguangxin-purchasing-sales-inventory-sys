@@ -101,7 +101,15 @@ public class FundReceiptController implements FundReceiptFormApis {
     @DeleteMapping()
     @ApiOperation("删除收款单")
     public JsonVO<String> deleteReceipt(@RequestBody ReceiptDeleteDTO receiptDeleteDTO) {
-        // TODO: 实现删除逻辑
-        return null;
+        if (receiptDeleteDTO == null) {
+            return JsonVO.fail("请求参数不能为空");
+        }
+        try {
+            fundReceiptService.deleteReceipt(receiptDeleteDTO);
+            return JsonVO.success("收款单删除成功");
+        } catch (Exception e) {
+            String errorMsg = "删除收款单失败：" + (e.getMessage() != null ? e.getMessage() : "未知错误");
+            return JsonVO.fail(errorMsg);
+        }
     }
 }
