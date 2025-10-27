@@ -67,14 +67,17 @@ bool PersonnelDAO::existsByNumber(const oatpp::String& number)
     return count > 0;
 }
 
-PtrPersonnelFileDO PersonnelDAO::selectById(const std::string& id)
+PtrPersonnelFileDO PersonnelDAO::selectById(const string& id)
 {
-    return nullptr;
+    string sql = "SELECT * FROM people WHERE `id`=?";
+    return sqlSession->executeQueryOne<PtrPersonnelFileDO>(sql, PtrPersonnelFileMapper(), "%s", id);
 }
 
-bool PersonnelDAO::deleteById(const std::string& id)
+
+bool PersonnelDAO::deleteById(const string& id)
 {
-    return false;
+    string sql = "DELETE FROM people WHERE `id`=?";
+    return sqlSession->executeUpdate(sql, "%s", id);
 }
 
 bool PersonnelDAO::insert(const std::shared_ptr<PersonnelFileDO>& po)
