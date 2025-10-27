@@ -14,7 +14,7 @@ class InventoryBalanceReportQuery : public PageQuery {
 
     // 字段定义
     DTO_FIELD(String, goods);       // 商品名称/编号（例如："p1"）
-    DTO_FIELD(List<Int32>, warehouse); // 仓库ID列表（例如：[19]）
+    DTO_FIELD(Vector<String>, warehouse); // 仓库名称（）     //支持多仓库查询
     DTO_FIELD(String, time);        // 查询时间（格式：YYYY-MM-DD，例如："2025-10-20"）
 
     // 字段描述（国际化支持）
