@@ -7,7 +7,7 @@ int ReceiptDAO::count(const ReceiptQuery::Wrapper &query)
 	//创建sql参数（用于参数查询，防止sql注入）
 	SqlParams params;
 	//构建sql语句
-	string sql = "SELECT COUNT(*) FROM Number ";
+	string sql = "SELECT COUNT(*) FROM number ";
 
 	//调用queryConditionBuilder方法添加WHERE条件
 	//此方法会根据query中的条件动态添加sql条件
@@ -32,16 +32,15 @@ int ReceiptDAO::getLargestNumber(string numbertype)
 	SqlParams params;
 
 	//构建sql语句
-	string sql = "SELECT MAX(number) FROM Number WHERE number_type = ? ";
+	string sql = "SELECT MAX(number) FROM number WHERE number_type = ? ";
 	SQLPARAMS_PUSH(params, "s", std::string, numbertype);
 	//执行sql语句
 	CountMapper mapper;
 	auto result = sqlSession->executeQueryOne<int>(sql, mapper,params);
-	if (result)
-	{
-		return result;
-	}
-	return 0;
+	
+	return result + 1;
+	
+	
 }
 
 
@@ -51,18 +50,18 @@ std::list<numberDO> ReceiptDAO::selectWithPage(const ReceiptQuery::Wrapper& quer
 	//创建sql参数列表（用于参数查询，防止sql注入）
 	SqlParams params;
 	//构建sql语句（选择字段）
-	string sql = "SELECT number_type,create_time,number FROM Number ";
+	string sql = "SELECT number_type,create_time,number FROM number ";
 
 	//调用queryConditionBuilder方法添加WHERE条件
 	//此方法会根据query中的条件动态添加sql条件
 	//同时将参数添加到params中
-	sql += queryConditionBuilder(query, params);
+	SQLPARAMS_PUSH(params, "s", std::string, query->NumberType.getValue(""));
 	
 	//添加排序规则
 	sql += " ORDER BY create_time DESC, number DESC ";
 	
-	//添加分页限制
-	sql += " LIMIT " + std::to_string(((query->pageIndex.getValue(1) - 1) * query->pageSize.getValue(10))) + "," + std::to_string(query->pageSize.getValue(10));
+	////添加分页限制
+	//sql += " LIMIT " + std::to_string(((query->pageIndex.getValue(1) - 1) * query->pageSize.getValue(10))) + "," + std::to_string(query->pageSize.getValue(10));
 	
 	//执行查询
 	ReceiptMapper mapper;
@@ -74,7 +73,7 @@ std::list<numberDO> ReceiptDAO::selectWithPage(const ReceiptQuery::Wrapper& quer
 int ReceiptDAO::insertNumber(const numberDO& data)
 {
 	//构建sql插入语句
-	string sql = "INSERT INTO Number (number_type,number,create_time) VALUES (?,?,?)";
+	string sql = "INSERT INTO number (number_type,number,create_time) VALUES (?,?,?)";
 
 	//创建sql参数列表
 	SqlParams params;
@@ -99,7 +98,7 @@ int ReceiptDAO::insertNumber(const numberDO& data)
 bool ReceiptDAO::removeNumber(const numberDO& data)
 {
 	//构建sql语句
-	string sql = "DELETE FROM Number WHERE number_type = ? AND number = ? AND create_time = ?";
+	string sql = "DELETE FROM number WHERE number_type = ? AND number = ? AND create_time = ?";
 
 	//创建sql参数列表
 	SqlParams params;
@@ -125,7 +124,7 @@ std::string ReceiptDAO::queryConditionBuilder(const ReceiptQuery::Wrapper& query
 	stringstream sqlCondition;
 	if (query->NumberType)
 	{
-		sqlCondition << " WHERE number_type=? ";
+		sqlCondition << " WHERE number_type= ? ";
 		SQLPARAMS_PUSH(params, "s", std::string, query->NumberType.getValue(""));
 	}
 	

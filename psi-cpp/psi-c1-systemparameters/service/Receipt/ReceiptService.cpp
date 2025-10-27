@@ -52,7 +52,8 @@ ReceiptgetDTO::Wrapper ReceiptService::addNumber(const ReceiptAddNumberDTO::Wrap
 
 	//添加编号数字(查询到最大的数是多少，然后再加一)
 	ReceiptDAO dao;
-	data.setNumber(dao.getLargestNumber(data.getNumber_type()) + 1);
+	
+	data.setNumber(dao.getLargestNumber(data.getNumber_type()));
 
 
 	//执行dao层的插入函数
