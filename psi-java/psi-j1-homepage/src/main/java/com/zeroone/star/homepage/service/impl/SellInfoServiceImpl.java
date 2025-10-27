@@ -88,6 +88,9 @@ public class SellInfoServiceImpl extends ServiceImpl<SellInfoMapper, SellInfo> i
     }
 
     private String getRate(Integer today, Integer yesterday){
+        if(today == 0){
+            return "0";
+        }
         if(yesterday == 0){
             return "100";
         }

@@ -6,13 +6,14 @@
         count(id) AS dailySalesQuantity,
         SUM(total) AS dailySalesAmount
         FROM sell
-        WHERE time = #{today}
+        WHERE DATE(time) = #{today} AND examine = 1
     </select>
 
     <select id="getDailyGrossAmount" resultType="BigDecimal">
-        SELECT SUM(s.total - g.buy * s.nums)
-        FROM sell_info as s
-        LEFT JOIN goods as g on s.goods = g.id
-        WHERE s.mfd = #{today}
+        SELECT SUM(s.total - g.buy * si.nums)
+        FROM sell as s
+        JOIN sell_info as si on s.id = si.pid
+        LEFT JOIN goods as g on si.goods = g.id
+        WHERE si.mfd = #{today} AND s.examine = 1
     </select>
 </mapper>
