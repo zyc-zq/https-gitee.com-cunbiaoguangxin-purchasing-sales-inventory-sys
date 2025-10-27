@@ -20,12 +20,13 @@
 */
 #ifndef _ORGANIZATIONDO_H_
 #define _ORGANIZATIONDO_H_
+
 #include "../DoInclude.h"
 
 /**
  * 人员管理文件存储数据模型
  */
-class OrganizationDO :public BaseDO
+class OrganizationDO : public BaseDO
 {
 	// 组织id唯一标识
 	MYSQL_SYNTHESIZE(string, id, Id);
