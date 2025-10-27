@@ -25,13 +25,13 @@
 
 oatpp::List<OrganizationListDTO::Wrapper> OrganizationService::listOrganization()
 {
-	// ��ȡ��֯����
+	// 获取组织数据
 	std::list<PtrOrganizationDO> listData = OrganizationDAO().selectAll();
 
-	// ת��Ϊ���νṹ
+	// 转换为树形结构
 	std::list<shared_ptr<TreeNode>> res = TreeUtil::listToTree<PtrOrganizationDO>(listData, TreeOrganizationMapper());
 
-	// �����ڵ�洢���б���
+	// 将节点存储到列表中
 	auto data = oatpp::List<OrganizationListDTO::Wrapper>::createShared();
 	for (auto one : res)
 	{
@@ -59,18 +59,18 @@ OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oat
 //	if (!data) return nullptr;
 //
 //	auto dto = OrganizationDetailDTO::createShared();
-//	// ӳ�䵱ǰ��֯�Ļ����ֶΣ�id��name��pid�ȣ�
+//	// 映射当前组织的基本字段（id、name、pid等）
 //	dto->id = data->getId();
 //	dto->name = data->getName();
 //	dto->pid = data->getPid();
 //	dto->sort = data->getSort();
 //	dto->remark = data->getData();
 //
-//	// ��ѯ����֯��ת��Ϊ�������Ƶ�DTO
-//	auto childrenDO = od.selectChildren(); // ��ѯֱ������֯
+//	// 查询子组织并转换为树结构的DTO
+//	auto childrenDO = od.selectChildren(); // 查询直接子组织
 //	for (const auto& childDO : childrenDO) {
-//		// �����ӽڵ�DTO������name��
-//		// ֱ��ʹ��OrganizationTreeDTO��ȷ����̳���TreeNode
+//		// 创建子节点DTO并设置name
+//		// 直接使用OrganizationTreeDTO确保正确继承TreeNode
 //		auto childDTO = OrganizationTreeDTO::createShared();
 //		childDTO->name = childDO->getName();
 //		auto treeNode = dynamic_pointer_cast<TreeNode>(childDTO);
@@ -84,13 +84,13 @@ OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oat
 
 oatpp::List<OrganizationTreeDTO::Wrapper> OrganizationService::treeOrganization()
 {
-	// ��ȡ��֯����
+	// 获取组织数据
 	std::list<PtrOrganizationDO> listData = OrganizationDAO().selectAll();
 
-	// ת��Ϊ���νṹ
+	// 转换为树形结构
 	std::list<shared_ptr<TreeNode>> res = TreeUtil::listToTree<PtrOrganizationDO>(listData, TreeOrganizationMapper1());
 
-	// �����ڵ�洢���б���
+	// 将节点存储到列表中
 	auto data = oatpp::List<OrganizationTreeDTO::Wrapper>::createShared();
 	for (auto one : res)
 	{

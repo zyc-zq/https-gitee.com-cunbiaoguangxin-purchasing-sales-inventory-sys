@@ -21,7 +21,7 @@
 #include "OrganizationMapper.h"
 #include "OrganizationDAO.h"
 
-//��ȡ���ݿ����ݲ�ӳ�䵽Do��
+//获取数据库数据并映射到DO对象
 std::list<PtrOrganizationDO> OrganizationDAO::selectAll()
 {
     string sql = "select id,pid,name,sort,data from frame ORDER BY sort ASC;";

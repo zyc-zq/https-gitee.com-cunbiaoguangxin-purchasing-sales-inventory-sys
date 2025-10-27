@@ -23,19 +23,19 @@
 #include "../DoInclude.h"
 
 /**
- * ÈËÔ±¹ÜÀíÎÄ¼ş´æ´¢Êı¾İÄ£ĞÍ
+ * ç»„ç»‡æ•°æ®å­˜å‚¨æ¨¡å‹
  */
 class OrganizationDO :public BaseDO
 {
-	// ×éÖ¯idÎ¨Ò»±êÊ¶
+	// ç»„ç»‡idå”¯ä¸€æ ‡è¯†
 	MYSQL_SYNTHESIZE(string, id, Id);
-	// ×éÖ¯ËùÊôid
+	// ç»„ç»‡çˆ¶çº§id
 	MYSQL_SYNTHESIZE(string, pid, Pid);
-	// ×éÖ¯Ãû³Æ
+	// ç»„ç»‡åç§°
 	MYSQL_SYNTHESIZE(string, name, Name);
-	// ×éÖ¯ÅÅĞò
+	// ç»„ç»‡æ’åº
 	MYSQL_SYNTHESIZE(int, sort, Sort);
-	// ±¸×¢ĞÅÏ¢
+	// å¤‡æ³¨ä¿¡æ¯
 	// MYSQL_SYNTHESIZE(string, data, Data);
 	MYSQL_SYNTHESIZE(string, remark, Data);
 public:
@@ -49,7 +49,7 @@ public:
 	}
 };
 
-// ¶¨ÒåÒ»¸ö×éÖ¯ÊµÌåµÄÖÇÄÜÖ¸Õë
+// ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½Ö¯Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½
 typedef std::shared_ptr<OrganizationDO> PtrOrganizationDO;
 
 #endif // !_ORGANIZATIONDO_H_
