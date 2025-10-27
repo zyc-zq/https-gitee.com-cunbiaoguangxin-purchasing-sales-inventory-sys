@@ -18,7 +18,7 @@ const routes = [
     meta: {
       label: '采购订单跟踪表'
     },
-    component: () => import('@/views/purchasereport/PurchaseOrder.vue')
+    component: () => import('@/views/status/404.vue')
   },
   {
     path: '/report/purchase/detail',
@@ -26,7 +26,7 @@ const routes = [
     meta: {
       label: '采购明细表'
     },
-    component: () => import('@/views/purchasereport/PurchaseDetail.vue')
+    component: () => import('@/views/status/404.vue')
   },
   {
     path: '/report/purchase/summary',
@@ -34,7 +34,7 @@ const routes = [
     meta: {
       label: '采购汇总表'
     },
-    component: () => import('@/views/purchasereport/PurchaseSummary.vue')
+    component: () => import('@/views/status/404.vue')
   },
   {
     path: '/report/purchase/payment',
@@ -42,7 +42,7 @@ const routes = [
     meta: {
       label: '采购付款表'
     },
-    component: () => import('@/views/purchasereport/PurchasePayment.vue')
+    component: () => import('@/views/status/404.vue')
   },
   {
     path: '/report/purchase/ranking',
@@ -50,7 +50,7 @@ const routes = [
     meta: {
       label: '采购排行表'
     },
-    component: () => import('@/views/purchasereport/PurchaseList.vue')
+    component: () => import('@/views/status/404.vue')
   },
   // 销售报表（二级父项）
   {
@@ -68,7 +68,7 @@ const routes = [
     meta: {
       label: '销售订单跟踪表'
     },
-    component: () => import('@/views/salesreport/SaleOrder.vue')
+    component: () => import('@/views/status/404.vue')
   },
   {
     path: '/report/sales/detail',
@@ -76,7 +76,7 @@ const routes = [
     meta: {
       label: '销售明细表'
     },
-    component: () => import('@/views/salesreport/SaleDetail.vue')
+    component: () => import('@/views/status/404.vue')
   },
   {
     path: '/report/sales/summary',
@@ -84,7 +84,7 @@ const routes = [
     meta: {
       label: '销售汇总表'
     },
-    component: () => import('@/views/salesreport/SaleSummary.vue')
+    component: () => import('@/views/status/404.vue')
   },
   {
     path: '/report/sales/receipt',
@@ -92,7 +92,7 @@ const routes = [
     meta: {
       label: '销售收款表'
     },
-    component: () => import('@/views/salesreport/SaleReceipt.vue')
+    component: () => import('@/views/status/404.vue')
   },
   {
     path: '/report/sales/ranking',
@@ -100,7 +100,7 @@ const routes = [
     meta: {
       label: '销售排行表'
     },
-    component: () => import('@/views/salesreport/SaleList.vue')
+    component: () => import('@/views/status/404.vue')
   },
   {
     path: '/report/sales/profit',
@@ -108,7 +108,7 @@ const routes = [
     meta: {
       label: '销售利润表'
     },
-    component: () => import('@/views/salesreport/SaleProfit.vue')
+    component: () => import('@/views/status/404.vue')
   },
   // 仓库报表（二级父项）
   {
