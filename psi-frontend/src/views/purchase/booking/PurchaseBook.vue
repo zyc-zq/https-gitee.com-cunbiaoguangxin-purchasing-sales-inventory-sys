@@ -808,9 +808,9 @@ function handleGeneratePurchaseOrder() {
   
   // 跳转到采购单页面，并传递数据
   router.push({
-    path: '/purchase/order',
+    path: '/purchase-order',
     query: {
-      from: 'booking',
+      from: '/purchase-booking',
       dataTransfer: 'true'
     },
     state: {
