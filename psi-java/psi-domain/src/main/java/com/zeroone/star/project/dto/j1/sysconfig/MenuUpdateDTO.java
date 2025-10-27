@@ -50,7 +50,7 @@ public class MenuUpdateDTO {
      * 菜单模式
      * [0:标签模式|1:新页模式]
      */
-    @ApiModelProperty(value = "菜单模式",example = "0",required = true)
+    @ApiModelProperty(value = "菜单模式([0:标签模式|1:新页模式])",example = "0",required = true)
     @NotBlank(message = "未识别到菜单模式")
     private Integer model;
 
@@ -58,7 +58,7 @@ public class MenuUpdateDTO {
      * 菜单类型
      * [0:独立菜单|1:附属菜单]
      */
-    @ApiModelProperty(value = "菜单类型",example = "0",required = true)
+    @ApiModelProperty(value = "菜单类型([0:独立菜单|1:附属菜单])",example = "1",required = true)
     @NotBlank(message = "未识别到菜单类型")
     private Integer type;
 

@@ -50,10 +50,10 @@ public interface MenuManagerApis {
 
     /**
      * 删除指定菜单
-     * @param dto 删除对象
+     * @param id 删除对象
      * @return
      */
-    JsonVO<String> deleteMenu(MenuDeleteDTO dto);
+    JsonVO<String> deleteMenu(Integer id);
 
     /**
     * 新增菜单

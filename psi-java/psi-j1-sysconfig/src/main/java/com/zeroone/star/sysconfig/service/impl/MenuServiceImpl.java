@@ -347,23 +347,19 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
 
     /**
      * 删除指定菜单(递归去删)
-     * @param menuDeleteDTO
+     * @param id
      * @return
      */
     @Override
-    public String deleteMenu(MenuDeleteDTO menuDeleteDTO) {
+    public String deleteMenu(Integer id) {
         // 1. 获取要删除的本节点ID（目标节点）
-        Integer targetId = menuDeleteDTO.getId();
-        if (targetId == null) {
-            return "删除失败：id不能为空";
-        }
 
         // 2. 递归查询所有子节点ID（以targetId为父id的所有子节点）
-        List<Integer> allChildIds = menuMapper.selectAllChildIds(targetId);
+        List<Integer> allChildIds = menuMapper.selectAllChildIds(id);
 
         // 3. 关键：将本节点ID加入待删除集合（一起删除）
         List<Integer> idsToDelete = new ArrayList<>();
-        idsToDelete.add(targetId); // 加入本节点
+        idsToDelete.add(id); // 加入本节点
         if (allChildIds != null && !allChildIds.isEmpty()) {
             idsToDelete.addAll(allChildIds); // 加入所有子节点
         }
@@ -373,9 +369,9 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
 
         // 5. 返回结果
         if (deleted > 0) {
-            return "删除成功：共删除 " + deleted + " 条数据（含本节点）";
+            return String.valueOf(deleted);
         } else {
-            return "删除失败：未找到对应数据";
+            return "0";
         }
     }
 }
