@@ -44,7 +44,7 @@ public:
 	*/
 	int mapper(ResultSet* rs)const override
 	{
-		if (rs && rs->next())
+		if (rs)
 		{
 			return rs->getInt(1);
 		}
