@@ -9,35 +9,35 @@
 class DingdanQuery : public	PageQuery
 {
 	DTO_INIT(DingdanQuery, PageQuery);
-	// å…³è”å•æ®
+	// ¹ØÁªµ¥¾İ
 	API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("dingdan.field.source"));
-	// æ‰€å±ç»„ç»‡
+	// ËùÊô×éÖ¯
 	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("dingdan.field.frame"));
-	// ä¾›åº”å•†
+	// ¹©Ó¦ÉÌ
 	API_DTO_FIELD_DEFAULT(String, supplier, ZH_WORDS_GETTER("dingdan.field.supplier"));
-	// å•æ®æ—¶é—´
+	// µ¥¾İÊ±¼ä
 	API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("dingdan.field.time"));
-	// å•æ®ç¼–å·
+	// µ¥¾İ±àºÅ
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("dingdan.field.number"));
-	// å•æ®é‡‘é¢
+	// µ¥¾İ½ğ¶î
 	API_DTO_FIELD_DEFAULT(String, total, ZH_WORDS_GETTER("dingdan.field.total"));
-	// å®é™…é‡‘é¢
+	// Êµ¼Ê½ğ¶î
 	API_DTO_FIELD_DEFAULT(String, actual, ZH_WORDS_GETTER("dingdan.field.actual"));
-	// å…³è”äººå‘˜
+	// ¹ØÁªÈËÔ±
 	API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("dingdan.field.people"));
-	// åˆ°è´§æ—¶é—´
+	// µ½»õÊ±¼ä
 	API_DTO_FIELD_DEFAULT(String, arrival, ZH_WORDS_GETTER("dingdan.field.arrival"));
-	// ç‰©æµä¿¡æ¯
+	// ÎïÁ÷ĞÅÏ¢
 	API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("dingdan.field.logistics"));
-	// å•æ®é™„ä»¶
+	// µ¥¾İ¸½¼ş
 	API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("dingdan.field.file"));
-	// å¤‡æ³¨ä¿¡æ¯
+	// ±¸×¢ĞÅÏ¢
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("dingdan.field.data"));
-	// å®¡æ ¸çŠ¶æ€
+	// ÉóºË×´Ì¬
 	API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("dingdan.field.examine"));
-	// å…¥åº“çŠ¶æ€
+	// Èë¿â×´Ì¬
 	API_DTO_FIELD_DEFAULT(Int32, state, ZH_WORDS_GETTER("dingdan.field.state"));
-	// åˆ¶å•äºº
+	// ÖÆµ¥ÈË
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("dingdan.field.user"));
 
 };

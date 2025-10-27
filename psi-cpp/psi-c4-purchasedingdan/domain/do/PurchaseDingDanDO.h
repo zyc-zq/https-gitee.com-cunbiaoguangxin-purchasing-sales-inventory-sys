@@ -14,7 +14,7 @@ class PurchaseDingDanDO : public BaseDO
 	// 所属组织
 	MYSQL_SYNTHESIZE(string, frame, Frame);
 	// 供应商
-	MYSQL_SYNTHESIZE(string, supplier, Supplier);
+	MYSQL_SYNTHESIZE(int, supplier, Supplier);
 	// 单据时间
 	MYSQL_SYNTHESIZE(string, time, Time);
 	// 单据编号
@@ -50,7 +50,7 @@ public:
 		// 注册普通字段（字段名，类型标识，成员变量）
 		MYSQL_ADD_FIELD("source", "s", source);
 		MYSQL_ADD_FIELD("frame", "s", frame);
-		MYSQL_ADD_FIELD("supplier", "s", supplier);
+		MYSQL_ADD_FIELD("supplier", "i", supplier);
 		MYSQL_ADD_FIELD("time", "s", time);  // datetime用字符串存储
 		MYSQL_ADD_FIELD("number", "s", number);
 		MYSQL_ADD_FIELD("total", "d", total);  // decimal对应double类型

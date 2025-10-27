@@ -14,50 +14,50 @@
 
 class DingdanController : public oatpp::web::server::api::ApiController {
 
-	// å®šä¹‰æ§åˆ¶å™¨è®¿é—®æ¥å£
+	// ¶¨Òå¿ØÖÆÆ÷·ÃÎÊ½Ó¿Ú
 	API_ACCESS_DECLARE(DingdanController);
-public: // å®šä¹‰æ¥å£
-	// å®šä¹‰æŸ¥è¯¢æ‰€æœ‰è®¢å•æ¥å£æè¿°
+public: // ¶¨Òå½Ó¿Ú
+	// ¶¨Òå²éÑ¯ËùÓĞ¶©µ¥½Ó¿ÚÃèÊö
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("dingdan.query-all.summary"), queryAllDingdan, DingdanQuery, DingdanListPageJsonVO::Wrapper, API_TAG);
-	// å®šä¹‰æŸ¥è¯¢æ‰€æœ‰è®¢å•æ¥å£ç«¯ç‚¹
+	// ¶¨Òå²éÑ¯ËùÓĞ¶©µ¥½Ó¿Ú¶Ëµã
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/dingdan", queryAllDingdan, DingdanQuery, executeQueryAll(query));
 
-	// å®šä¹‰è·å–è®¢å•è¯¦ç»†ä¿¡æ¯æ¥å£æè¿°
+	// ¶¨Òå»ñÈ¡¶©µ¥ÏêÏ¸ĞÅÏ¢½Ó¿ÚÃèÊö
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("dingdan.query-one.summary"), queryOneDingdan, DingdanDetailJsonVO::Wrapper, API_TAG,
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("dingdan.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
 	);
-	// å®šä¹‰è·å–è®¢å•è¯¦ç»†ä¿¡æ¯æ¥å£ç«¯ç‚¹
+	// ¶¨Òå»ñÈ¡¶©µ¥ÏêÏ¸ĞÅÏ¢½Ó¿Ú¶Ëµã
 	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/dingdan/detail", queryOneDingdan, QUERY(String, id), executeQueryOne(id));
 
-	// æ·»åŠ è®¢å•
+	// Ìí¼Ó¶©µ¥
 	/*API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("dingdan.add-user.summary"), addDingdan, StringJsonVO::Wrapper, API_TAG);*/
-	// ä¿®æ”¹è®¢å•æ¥å£æè¿°
+	// ĞŞ¸Ä¶©µ¥½Ó¿ÚÃèÊö
 	/*API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/dingdan", addDingdan, BODY_DTO(DingdanAddDTO::Wrapper, dto), executeAddDingdan(dto));*/
 	
-	// ä¿®æ”¹è®¢å•æ¥å£æè¿°
+	// ĞŞ¸Ä¶©µ¥½Ó¿ÚÃèÊö
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("dingdan.modify.summary"), modifyDingdan, StringJsonVO::Wrapper, API_TAG);
-	// ä¿®æ”¹è®¢å•æ¥å£ç«¯ç‚¹
+	// ĞŞ¸Ä¶©µ¥½Ó¿Ú¶Ëµã
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/dingdan/modify", modifyDingdan, BODY_DTO(DingdanDetailDTO::Wrapper, dto), executeModifyDingdan(dto));
-	// å®¡æ ¸è®¢å•æ¥å£æè¿°
+	// ÉóºË¶©µ¥½Ó¿ÚÃèÊö
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("dingdan.examine.summary"), examineDingdan, StringJsonVO::Wrapper, API_TAG);
-	// å®¡æ ¸è®¢å•æ¥å£ç«¯ç‚¹
+	// ÉóºË¶©µ¥½Ó¿Ú¶Ëµã
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/dingdan/examine", examineDingdan, BODY_DTO(DingdanExamineDTO::Wrapper, dto), execExamine(dto));
-	// åå®¡æ ¸è®¢å•æ¥å£æè¿°
+	// ·´ÉóºË¶©µ¥½Ó¿ÚÃèÊö
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("dingdan.unexamine.summary"), unexamineDingdan, StringJsonVO::Wrapper, API_TAG);
-	// åå®¡æ ¸è®¢å•æ¥å£ç«¯ç‚¹
+	// ·´ÉóºË¶©µ¥½Ó¿Ú¶Ëµã
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/dingdan/unexamine", unexamineDingdan, BODY_DTO(DingdanExamineDTO::Wrapper, dto), execUnexamine(dto));
-private: // å®šä¹‰æ¥å£æ‰§è¡Œå‡½æ•°
-	// æ‰§è¡ŒæŸ¥è¯¢æ‰€æœ‰è®¢å•æ¥å£
+private: // ¶¨Òå½Ó¿ÚÖ´ĞĞº¯Êı
+	// Ö´ĞĞ²éÑ¯ËùÓĞ¶©µ¥½Ó¿Ú
 	DingdanListPageJsonVO::Wrapper executeQueryAll(const DingdanQuery::Wrapper &query);
-	// æ‰§è¡ŒæŸ¥è¯¢è®¢å•è¯¦ç»†ä¿¡æ¯æ¥å£
+	// Ö´ĞĞ²éÑ¯¶©µ¥ÏêÏ¸ĞÅÏ¢½Ó¿Ú
 	DingdanDetailJsonVO::Wrapper executeQueryOne(const String& id);
-	// æ·»åŠ è®¢å•
+	// Ìí¼Ó¶©µ¥
 	/*StringJsonVO::Wrapper executeAddDingdan(const DingdanAddDTO::Wrapper& dto);*/
-	// ä¿®æ”¹è®¢å•
+	// ĞŞ¸Ä¶©µ¥
 	StringJsonVO::Wrapper executeModifyDingdan(const DingdanDetailDTO::Wrapper& dto);
-	// å®¡æ ¸è®¢å•
+	// ÉóºË¶©µ¥
 	StringJsonVO::Wrapper execExamine(const DingdanExamineDTO::Wrapper& dto);
-	// åå®¡æ ¸è®¢å•
+	// ·´ÉóºË¶©µ¥
 	StringJsonVO::Wrapper execUnexamine(const DingdanExamineDTO::Wrapper& dto);
 };
 
