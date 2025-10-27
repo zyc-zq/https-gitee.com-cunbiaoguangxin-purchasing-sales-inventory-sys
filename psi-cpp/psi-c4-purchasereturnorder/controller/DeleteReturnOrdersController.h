@@ -1,5 +1,5 @@
 #ifndef _DELETERETURNORDERSCONTROLLER_H_
-#define _DETELERETURNORDERSCONTROLLER_H_
+#define _DELETERETURNORDERSCONTROLLER_H_
 
 #include "ApiHelper.h"
 #include "../domain/dto/DeleteReturnOrdersDTO.h"
@@ -39,12 +39,7 @@ public:
 
 private:
     // 执行新增采购退货单
-    StringJsonVO::Wrapper executeDeleteReturnOrders(const DeleteReturnOrdersDTO::Wrapper& dto) {
-        auto result = StringJsonVO::createShared();
-        result->code = 200;
-        result->message = "delete";
-        return result;
-    }
+    StringJsonVO::Wrapper executeDeleteReturnOrders(const DeleteReturnOrdersDTO::Wrapper& dto);
 };
 
 #include OATPP_CODEGEN_END(ApiController)
