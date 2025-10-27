@@ -7,22 +7,22 @@
 class PotableDo :public BaseDO
 {
 	//id
-	MYSQL_SYNTHESIZE(string, id,Id);
+	MYSQL_SYNTHESIZE(int, id,Id);
 	//所属组织
-	MYSQL_SYNTHESIZE(string, frame,Frame);
+	MYSQL_SYNTHESIZE(int, frame,Frame);
 
 	//单据编号
 	MYSQL_SYNTHESIZE(string, number,Number);
 
 
 	//供应商
-	MYSQL_SYNTHESIZE(string, supplier,Supplier);
+	MYSQL_SYNTHESIZE(int, supplier,Supplier);
 
 	//制单人
-	MYSQL_SYNTHESIZE(string, user,User);
+	MYSQL_SYNTHESIZE(int, user,User);
 
 	//单据时间
-	MYSQL_SYNTHESIZE(string, time,Time);
+	MYSQL_SYNTHESIZE(int, time,Time);
 
 	//单据金额
 	MYSQL_SYNTHESIZE(double, total,Total);
@@ -39,7 +39,7 @@ class PotableDo :public BaseDO
 
 
 	//关联人员
-	MYSQL_SYNTHESIZE(string, people,People);
+	MYSQL_SYNTHESIZE(int, people,People);
 
 	//审核状态(0:未审核,1:已审核)
 	MYSQL_SYNTHESIZE(int, examine,Examine);
@@ -63,16 +63,16 @@ class PotableDo :public BaseDO
 public:
 	PotableDo():BaseDO("potable")
 	{
-		MYSQL_ADD_FIELD("frame", "s", frame);
+		MYSQL_ADD_FIELD("frame", "i", frame);
 		MYSQL_ADD_FIELD("number", "s", number);
-		MYSQL_ADD_FIELD("supplier", "s", supplier);
-		MYSQL_ADD_FIELD("user", "s", user);
-		MYSQL_ADD_FIELD("time", "s", time);
+		MYSQL_ADD_FIELD("supplier", "i", supplier);
+		MYSQL_ADD_FIELD("user", "i", user);
+		MYSQL_ADD_FIELD("time", "i", time);
 		MYSQL_ADD_FIELD("total", "d", total);
 		MYSQL_ADD_FIELD("actual", "d", actual);
 		MYSQL_ADD_FIELD("money", "d", money);
 		MYSQL_ADD_FIELD("cost", "d", cost);
-		MYSQL_ADD_FIELD("people", "s", people);
+		MYSQL_ADD_FIELD("people", "i", people);
 		MYSQL_ADD_FIELD("examine", "i", examine);
 		MYSQL_ADD_FIELD("nucleus", "i", nucleus);
 		MYSQL_ADD_FIELD("cse", "i", cse);

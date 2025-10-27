@@ -8,8 +8,8 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 //显示JsonVO，用于响应给客户端的Json对象
-class PotableInfoJsonVO : public JsonVO<PotableInfoDTO::Wrapper> {
-	DTO_INIT(PotableInfoJsonVO, JsonVO<PotableInfoDTO::Wrapper>);
+class PotableInfoJsonVO : public JsonVO<PotableInfoPageDTO::Wrapper> {
+	DTO_INIT(PotableInfoJsonVO, JsonVO<PotableInfoPageDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

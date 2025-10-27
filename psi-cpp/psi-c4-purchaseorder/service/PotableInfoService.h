@@ -10,7 +10,7 @@ class PotableInfoService
 {
 public:
 	//查询指定的数据
-	PotableInfoDTO::Wrapper tableInfo(const PotableInfoQuery::Wrapper& query);
+	PotableInfoPageDTO::Wrapper tableInfo(const PotableInfoQuery::Wrapper& query);
 };
 
 #endif

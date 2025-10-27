@@ -22,14 +22,14 @@ public: // 定义接口
 	// 审核/反审核接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("reviewRetrunOrder.review.summary"), reviewOrder, StringJsonVO::Wrapper, API_TAG);
 	// 审核反审核接口处理
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/review", reviewOrder, BODY_DTO(ReviewDTO::Wrapper, dto), execReviewOrder(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/review", reviewOrder, BODY_DTO(ReviewDTO::Wrapper, dto), execReviewOrder(dto, authObject->getPayload()));
 
 
 private: // 定义接口执行函数
 
 
 	// 审核/反审核函数实现
-	StringJsonVO::Wrapper execReviewOrder(const ReviewDTO::Wrapper& dto);
+	StringJsonVO::Wrapper execReviewOrder(const ReviewDTO::Wrapper& dto, const PayloadDTO& payload);
 	
 };
 

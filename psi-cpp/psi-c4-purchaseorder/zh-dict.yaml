@@ -1,7 +1,6 @@
 potable:
  tag: 获取采购单接口
  is_buy:
-  summary: 分页条件指定采购单报表
   supplier: 供应商
   number: 单据编号
   user: 制单人
@@ -22,9 +21,11 @@ potable:
   data: 备注信息
  is_goods:
   name: 商品名称
+ get:
+  summary: 分页条件获取采购单报表
  is_buy_info:
-  tag: 获取指定采购单详情接口
-  summary: 获取指定采购单详情
+  tag: 获取采购单详情接口
+  summary: 获取采购单详情
   pid: 所属采购表id
   attr: 辅助属性
   unit: 单位
@@ -240,5 +241,3 @@ tags:
    img-url: 图片src
    img-alt: 图片文字描述
    img-href: 图片链接地址       
-  tag: 获取生成指定采购退货单的数据
-  summary: 生成指定采购退货单 

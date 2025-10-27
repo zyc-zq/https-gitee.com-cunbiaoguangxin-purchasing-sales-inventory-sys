@@ -12,7 +12,7 @@ class DeleteReturnOrdersDTO : public oatpp::DTO {
     DTO_INIT(DeleteReturnOrdersDTO, DTO)
 
     // 要删除的退货单ID列表 (JSON数组字符串)
-    API_DTO_FIELD_DEFAULT(List<String>, ids, ZH_WORDS_GETTER("xin.bre.delete.ids"));
+    API_DTO_FIELD_DEFAULT(String, ids, ZH_WORDS_GETTER("xin.bre.delete.ids"));
 
     // 删除原因
     API_DTO_FIELD_DEFAULT(String, reason, ZH_WORDS_GETTER("xin.bre.delete.reason"));

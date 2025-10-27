@@ -4,9 +4,9 @@
 #include "../GlobalInclude.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-class Potable_InfoDTO :public oatpp::DTO
+class PotableInfoDTO :public oatpp::DTO
 {
-	DTO_INIT(Potable_InfoDTO, oatpp::DTO);
+	DTO_INIT(PotableInfoDTO, oatpp::DTO);
 
 	//商品名称
 	DTO_FIELD(String, name);
@@ -27,7 +27,7 @@ class Potable_InfoDTO :public oatpp::DTO
 	}
 
 	//仓库
-	DTO_FIELD(String, warehouse);
+	DTO_FIELD(Int32, warehouse);
 	DTO_FIELD_INFO(warehouse) {
 		info->description = ZH_WORDS_GETTER("potable.is_buy_info.warehouse");
 	}
@@ -70,13 +70,9 @@ class Potable_InfoDTO :public oatpp::DTO
 	// 关联一个PayloadDTO负载数据对象
 	CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
 };
-class PotableInfoDTO :public oatpp::DTO
+class PotableInfoPageDTO :public PageDTO<PotableInfoDTO::Wrapper>
 {
-	DTO_INIT(PotableInfoDTO, oatpp::DTO);
-	DTO_FIELD(List<Potable_InfoDTO::Wrapper>,rows);
-	void addData(Potable_InfoDTO::Wrapper one) {
-		this->rows->push_back(one);
-	}
+	DTO_INIT(PotableInfoPageDTO, PageDTO<PotableInfoDTO::Wrapper>);
 };
 #include OATPP_CODEGEN_END(DTO)
 #endif

@@ -39,7 +39,12 @@ public:
 
 private:
     // 执行新增采购退货单
-    StringJsonVO::Wrapper executeAddReturnOrder(const AddReturnOrderDTO::Wrapper& dto);
+    StringJsonVO::Wrapper executeAddReturnOrder(const AddReturnOrderDTO::Wrapper& dto) {
+        auto result = StringJsonVO::createShared();
+        result->code = 200;
+        result->message = "Hello World";
+        return result;
+    }
 };
 
 #include OATPP_CODEGEN_END(ApiController)

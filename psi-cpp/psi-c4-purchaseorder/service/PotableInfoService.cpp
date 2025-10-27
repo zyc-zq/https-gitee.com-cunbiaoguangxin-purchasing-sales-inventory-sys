@@ -6,15 +6,20 @@
 #include"../domain/dto/PotableInfoDTO.h"
 #include"../domain/do/PotableInfoDO.h"
 
-PotableInfoDTO::Wrapper PotableInfoService::tableInfo(const PotableInfoQuery::Wrapper& query)
+PotableInfoPageDTO::Wrapper PotableInfoService::tableInfo(const PotableInfoQuery::Wrapper& query)
 {
-		auto pages= PotableInfoDTO::createShared();
+		auto pages= PotableInfoPageDTO::createShared();
 		PotableInfoDAO dao;
 		// 查询数据总条数
+		uint64_t count = dao.count(query);
+		if (count <= 0)
+		{
+			return pages;
+		}
 		auto res = dao.selectPotableInfoPID(query);
 	//将DO转换成DTO
 		for (auto& sud:res) {
-			auto dto = Potable_InfoDTO::createShared();
+			auto dto = PotableInfoDTO::createShared();
 			ZO_STAR_DOMAIN_DO_TO_DTO(dto, sud, name, Name, attr, Attr, unit, Unit, warehouse, Warehouse,
 				data, Data, price, Price, nums, Nums, dsc, Dsc, total, Total);
 			pages->addData(dto);

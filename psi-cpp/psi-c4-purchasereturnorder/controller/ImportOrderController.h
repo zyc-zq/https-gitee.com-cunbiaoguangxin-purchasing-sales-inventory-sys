@@ -23,7 +23,7 @@ public: // 定义接口
 	// 定义描述
 	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("import_order.import_one.summary"), orderImportOne, FileAddDTO::Wrapper, StringJsonVO::Wrapper, API_TAG);
 	// 定义端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/file/return-order-import", orderImportOne, REQUEST(std::shared_ptr<IncomingRequest>, request), execImportOne(request));
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/order/import", orderImportOne, REQUEST(std::shared_ptr<IncomingRequest>, request), execImportOne(request));
 
 private: // 定义接口执行函数
 

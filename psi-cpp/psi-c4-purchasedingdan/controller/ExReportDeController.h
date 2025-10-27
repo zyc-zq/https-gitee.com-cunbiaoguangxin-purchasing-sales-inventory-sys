@@ -24,7 +24,7 @@ public:
 	// 3.1 定义导出接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("file.DeEx"), exportSample, ExReportDeQuery, Void, API_TAG);
 	// 3.2 定义导出接口处理
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/reportDe/export", exportSample, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/purchasedingdan/export/reportDe", exportSample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, ExReportDeQuery, queryParams); return execExportDe(userQuery););
 private:
 	// 3.3 演示导出数据

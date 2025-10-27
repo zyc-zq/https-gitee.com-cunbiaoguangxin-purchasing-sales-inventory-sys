@@ -8,13 +8,13 @@ class PotableDTO :public oatpp::DTO
 {
 	DTO_INIT(PotableDTO, oatpp::DTO);
 
-	DTO_FIELD(String, id);
+	DTO_FIELD(Int32, id);
 	DTO_FIELD_INFO(id) {
 		info->description = "id";
 	}
 
 	//所属组织
-	DTO_FIELD(String, frame);
+	DTO_FIELD(Int32, frame);
 	DTO_FIELD_INFO(frame) {
 		info->description = ZH_WORDS_GETTER("potable.is_goods.frame");
 	}
@@ -26,19 +26,19 @@ class PotableDTO :public oatpp::DTO
 	}
 
 	//供应商
-	DTO_FIELD(String, supplier);
+	DTO_FIELD(Int32, supplier);
 	DTO_FIELD_INFO(supplier) {
 		info->description = ZH_WORDS_GETTER("potable.is_buy.supplier");
 	}
 
 	//制单人
-	DTO_FIELD(String, user);
+	DTO_FIELD(Int32, user);
 	DTO_FIELD_INFO(user) {
 		info->description = ZH_WORDS_GETTER("potable.is_buy.user");
 	}
 
 	//单据时间
-	DTO_FIELD(String, time);
+	DTO_FIELD(Int32, time);
 	DTO_FIELD_INFO(time) {
 		info->description = ZH_WORDS_GETTER("potable.is_buy.time");
 	}
@@ -68,7 +68,7 @@ class PotableDTO :public oatpp::DTO
 	}
 
 	//关联人员
-	DTO_FIELD(String, people);
+	DTO_FIELD(Int32, people);
 	DTO_FIELD_INFO(people) {
 		info->description = ZH_WORDS_GETTER("potable.is_buy.people");
 	}

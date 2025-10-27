@@ -26,7 +26,7 @@ StringJsonVO::Wrapper ReviewOrderController::execReviewOrder(const ReviewDTO::Wr
 				return std::isalnum(static_cast<unsigned char>(c));
 				});
 		};
-	
+
 	if (!cheak(dto->id) || !cheak(dto->source))
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
@@ -49,7 +49,7 @@ StringJsonVO::Wrapper ReviewOrderController::execReviewOrder(const ReviewDTO::Wr
 		jvo->fail(res);
 	}
 	else
-	{
+{
 		jvo->success(res);
 	}
 

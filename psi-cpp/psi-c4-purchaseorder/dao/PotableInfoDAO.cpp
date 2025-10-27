@@ -12,3 +12,14 @@ std::list<PotableInfoDo> PotableInfoDAO::selectPotableInfoPID(const PotableInfoQ
 	sql += sqlCondition.str();
 	return sqlSession->executeQuery<PotableInfoDo>(sql, PotableInfoMapper(), params);
 }
+
+uint64_t PotableInfoDAO::count(const PotableInfoQuery::Wrapper& query) {
+	stringstream sqlCondition;
+	SqlParams params;
+	sqlCondition << "WHERE buy_info.pid = ? ";
+	SQLPARAMS_PUSH(params, "i", int, query->pid.getValue(0));
+	string sql = "SELECT * FROM buy_info JOIN goods ON buy_info.goods=goods.id ";
+	sql += sqlCondition.str();
+	// Ö´ÐÐ²éÑ¯
+	return sqlSession->executeQueryNumerical(sql, params);
+}

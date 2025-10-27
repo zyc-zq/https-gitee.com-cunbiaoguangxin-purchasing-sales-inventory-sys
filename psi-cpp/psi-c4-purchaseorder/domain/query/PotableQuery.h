@@ -24,31 +24,31 @@ class PotableQuery: public PageQuery
 	}
 
 	//供应商
-	DTO_FIELD(String, supplier);
+	DTO_FIELD(Int32, supplier);
 	DTO_FIELD_INFO(supplier) {
 		info->description = ZH_WORDS_GETTER("potable.is_buy.supplier");
 	}
 
 	//制单人
-	DTO_FIELD(String, user);
+	DTO_FIELD(Int32, user);
 	DTO_FIELD_INFO(user){
 		info->description = ZH_WORDS_GETTER("potable.is_buy.user");
 	}
 
 	//开始时间
-	DTO_FIELD(String, s_time);
+	DTO_FIELD(Int32, s_time);
 	DTO_FIELD_INFO(s_time) {
 		info->description = ZH_WORDS_GETTER("potable.is_buy.s_time");
 	}
 
 	//结束时间
-	DTO_FIELD(String, e_time);
+	DTO_FIELD(Int32, e_time);
 	DTO_FIELD_INFO(e_time){
 		info->description = ZH_WORDS_GETTER("potable.is_buy.e_time");
 	}
 
 	//关联人员
-	DTO_FIELD(String, people);
+	DTO_FIELD(Int32, people);
 	DTO_FIELD_INFO(people){
 		info->description = ZH_WORDS_GETTER("potable.is_buy.people");
 	}
