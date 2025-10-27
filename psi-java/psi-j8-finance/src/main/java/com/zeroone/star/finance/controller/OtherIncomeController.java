@@ -1,5 +1,8 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.finance.entity.Otherincomeexportsimplereportview;
+import com.zeroone.star.finance.service.IOtherincomeexportsimplereportviewService;
+import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherincome.*;
 import com.zeroone.star.project.j8.finance.OtherIncomeApis;
@@ -8,11 +11,17 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
+import java.io.ByteArrayOutputStream;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 其它收入单的Controller层
@@ -133,10 +142,46 @@ public class OtherIncomeController implements OtherIncomeApis {
      *
      * @return Excel文件流
      */
+    @Resource
+    private IOtherincomeexportsimplereportviewService iOtherincomeexportsimplereportviewService;
+
+    //用于导出excel
+    @Resource
+    private EasyExcelComponent excel;
+
+
     @GetMapping("/export/simple")
     @ApiOperation(value = "导出其他收入单简单报表Excel")
     public ResponseEntity<byte[]> exportSimpleReportExcel() {
-        return null;
+
+        try {
+            // 查询所有数据
+            List<Otherincomeexportsimplereportview> viewList = iOtherincomeexportsimplereportviewService.list();
+            
+            // 转换为DTO对象
+            List<OtherIncomeExportSimpleReportDTO> dtoList = convertToDTO(viewList);
+            
+            // 定义输出流
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            
+            // 使用EasyExcel的export方法导出到输出流
+            excel.export("其他收入单简单报表", out, OtherIncomeExportSimpleReportDTO.class, dtoList);
+            
+            // 设置响应头
+            HttpHeaders headers = new HttpHeaders();
+            String filename = "其他收入单简单报表-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".xlsx";
+            headers.setContentDispositionFormData("attachment", filename);
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            
+            // 返回响应
+            ResponseEntity<byte[]> response = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.OK);
+            out.close();
+            return response;
+            
+        } catch (Exception e) {
+            // 处理异常
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     /**
@@ -148,5 +193,32 @@ public class OtherIncomeController implements OtherIncomeApis {
     @ApiOperation(value = "导出其他收入复杂报表Excel")
     public ResponseEntity<byte[]> exportDetailedReportExcel() {
         return null;
+    }
+    
+    /**
+     * 将视图对象转换为DTO对象
+     * 
+     * @param viewList 视图对象列表
+     * @return DTO对象列表
+     */
+    private List<OtherIncomeExportSimpleReportDTO> convertToDTO(List<Otherincomeexportsimplereportview> viewList) {
+        return viewList.stream().map(view -> {
+            OtherIncomeExportSimpleReportDTO dto = new OtherIncomeExportSimpleReportDTO();
+            dto.setFrame(view.getFrame());
+            dto.setCustomer(view.getCustomer());
+            dto.setTime(view.getTime());
+            dto.setNumber(view.getNumber());
+            dto.setTotal(view.getTotal());
+            dto.setActual(view.getActual());
+            dto.setMoney(view.getMoney());
+            dto.setBillMoney(view.getBillMoney()); // 字段名现在匹配了
+            dto.setAccount(view.getAccount());
+            dto.setPeople(view.getPeople());
+            dto.setExamine(view.getExamine()); // 现在都是Boolean类型，直接赋值
+            dto.setNucleus(view.getNucleus()); // 现在都是Boolean类型，直接赋值
+            dto.setUser(view.getUser());
+            dto.setData(view.getData());
+            return dto;
+        }).collect(Collectors.toList());
     }
 }
