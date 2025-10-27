@@ -60,6 +60,9 @@
               action-type="refresh"
               @action="handleRefresh"
             />
+            <el-button type="primary" @click="handleOpenReport">
+              报表
+            </el-button>
           </ButtonGroup>
           
           <!-- 已审核状态：显示生成、反审核和刷新 -->
@@ -76,6 +79,9 @@
               action-type="refresh"
               @action="handleRefresh"
             />
+            <el-button type="primary" @click="handleOpenReport">
+              报表
+            </el-button>
           </ButtonGroup>
         </div>
       </div>
@@ -988,6 +994,16 @@ function handleUnaudit() {
   // 恢复到未审核状态
   isAudited.value = false
   ElMessage.success('已反审核，恢复到未审核状态')
+}
+
+/**
+ * 打开报表页面
+ */
+function handleOpenReport() {
+  console.log('打开采购订单报表')
+  router.push({
+    path: '/purchase-booking-report'
+  })
 }
 
 /**
