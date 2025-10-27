@@ -7,6 +7,7 @@
 #include <memory>
 #include"dao/GoodsDAO/GoodsDAO.h"
 #include"domain/vo/GoodsVO/GoodsVO.h"
+#include "domain/query/GoodsQuery/GoodsQuery.h"
 using namespace oatpp::web::mime::multipart;
 
 /**
@@ -15,7 +16,8 @@ using namespace oatpp::web::mime::multipart;
 class GoodsService
 {
 public:
-
+	// 分页查询所有数据
+	GoodsListPageDTO::Wrapper listAll(const GoodsQuery::Wrapper& query);
 
 };
 
