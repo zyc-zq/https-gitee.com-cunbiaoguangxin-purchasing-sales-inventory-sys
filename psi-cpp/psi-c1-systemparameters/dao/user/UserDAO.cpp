@@ -59,6 +59,13 @@ PtrUserDO UserDAO::selectById(const string& id)
 		"WHERE su.id = ?";
 	return sqlSession->executeQueryOne<PtrUserDO>(sql, UserMapper(), "%s", id);
 }
+oatpp::Int32 UserDAO::countByColumn(const string columnName,const string& columnValue) {
+	string sql = "SELECT COUNT(1) FROM `user` WHERE " + columnName + " = ? LIMIT 1";
+	SqlParams params;
+	SQLPARAMS_PUSH(params, "s", std::string, columnValue);
+	return sqlSession->executeQueryOne<oatpp::Int32>(sql, IntMapper(), params);
+	//return 0;
+}
 bool UserDAO::insertOne(const PtrUserDO& user)
 {
 	// 构建插入SQL，使用?作为参数占位符
@@ -84,9 +91,10 @@ bool UserDAO::insertOne(const PtrUserDO& user)
 	SQLPARAMS_PUSH(params, "s", std::string, user->getMore());          // 扩展
 
 	// 执行插入操作，返回是否成功（影响行数>0则视为成功）
-	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
+	int affectedRows = sqlSession->executeUpdate(sql, params);
 
 	return affectedRows > 0;
+	//return true;
 }
 bool UserDAO::updateOne(const PtrUserDO& user)
 {
@@ -95,62 +103,62 @@ bool UserDAO::updateOne(const PtrUserDO& user)
 	bool isChanged = false;
 	SqlParams params;
 	// 绑定参数（顺序与SQL中?的顺序一致）
-	if (!user->getName().empty()) {
+	if (user->getName()!=nullptr) {
 		sql += "name = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getName());         // 用户名
 		isChanged = true;
 	}
-	if (!user->getPy().empty()) {	
+	if (user->getPy() != nullptr) {
 		sql += "py = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getPy());           // 拼音（假设py是拼音字段）
 		isChanged = true;
 	}
-	if (!user->getTel().empty()) {
+	if (user->getTel() != nullptr) {
 		sql += "tel = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getTel());          // 电话
 		isChanged = true;
 	}
-	if (!user->getFrame().empty()) {
+	if (user->getFrame() != nullptr) {
 		sql += "frame = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getFrame());        // 组织
 		isChanged = true;
 	}
-	if (!user->getRole().empty()) {
+	if (user->getRole() != nullptr) {
 		sql += "role = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getRole());         // 角色
 		isChanged = true;
 	}
-	if (!user->getUser().empty()) {
+	if (user->getUser() != nullptr) {
 		sql += "`user` = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getUser());         // 账号（注意字段名是user）
 		isChanged = true;
 	}
-	if (!user->getPwd().empty()) {
+	if (user->getPwd() != nullptr) {
 		sql += "pwd = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getPwd());          // 密码
 		isChanged = true;
 	}
-	if (!user->getImg().empty()) {
+	if (user->getImg() != nullptr) {
 		sql += "img = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getImg());          // 头像附件ID（关联annex表的id）
 		isChanged = true;
 	}
-	if (!user->getData().empty()) {
+	if (user->getData() != nullptr) {
 		sql += "data = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getData());          // 备注
 		isChanged = true;
 	}
-	if (!user->getToken().empty()) {
-		sql += "token = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getToken());          // 密钥
-		isChanged = true;
-	}
-	if (user->getExpire() > 0) {
-		sql += "expire = ? , ";
-		SQLPARAMS_PUSH(params, "i", std::int32_t, user->getExpire());          // 密钥时长
-		isChanged = true;
-	}
-	if (!user->getMore().empty()) {
+	//if (!user->getToken().empty()) {
+	//	sql += "token = ? , ";
+	//	SQLPARAMS_PUSH(params, "s", std::string, user->getToken());          // 密钥
+	//	isChanged = true;
+	//}
+	//if (user->getExpire() > 0) {
+	//	sql += "expire = ? , ";
+	//	SQLPARAMS_PUSH(params, "i", std::int32_t, user->getExpire());          // 密钥时长
+	//	isChanged = true;
+	//}
+	if (user->getMore() != nullptr) {
 		sql += "more = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getMore());          // 扩展
 		isChanged = true;
@@ -167,6 +175,7 @@ bool UserDAO::updateOne(const PtrUserDO& user)
 	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
 
 	return affectedRows > 0;
+	//return true;
 }
 bool UserDAO::deleteOneById(const std::string& id) {
 	if (id.empty()) {
@@ -179,5 +188,6 @@ bool UserDAO::deleteOneById(const std::string& id) {
 
 	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
 	return affectedRows > 0;
+	//return true;
 }
 

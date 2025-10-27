@@ -53,5 +53,21 @@ public:
 		return userDO;
 	}
 };
-
+// 整数映射器：将ResultSet结果（单行单列）映射为int
+class IntMapper : public Mapper<int>
+{
+public:
+	int mapper(ResultSet* resultSet) const override
+	{
+		// COUNT(1)查询结果为单行单列，直接读取第一列的整数值
+		// 若结果集为空（无匹配记录），返回0（符合COUNT语义）
+		if (resultSet->next()) {
+			// 读取第一列的整数（假设结果集中只有一列，即COUNT(1)的结果）
+			return resultSet->getInt(1); // 注意：ResultSet列索引可能从1开始（取决于底层实现）
+		}
+		else {
+			return 0; // 无记录时返回0
+		}
+	}
+};
 #endif // !_USERMAPPER_H_
