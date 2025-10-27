@@ -98,7 +98,7 @@ class PersonnelExeclAddDTO : public oatpp::DTO
 {
 	DTO_INIT(PersonnelExeclAddDTO, DTO);
 	// 人员名称
-	API_DTO_FIELD_REQUIRE(oatpp::swagger::Binary, filename, ZH_WORDS_GETTER("personnel.file.name"), true);
+	API_DTO_FIELD_REQUIRE(oatpp::swagger::Binary, file, ZH_WORDS_GETTER("personnel.file.name"), true);
 };
 /**
  * 文件导入时所用人员信息对象

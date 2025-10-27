@@ -28,6 +28,7 @@
 
 #include "domain/dto/Personnel/PersonnelDTO.h"
 #include <regex>
+#include <sstream>
 
 #define SET_VO_FAIL(vo, err_code, err_msg) { \
   (vo)->code = (err_code); \
@@ -161,27 +162,39 @@ PersonnelJsonVO::Wrapper PersonnelController::executeModPersonnel(const Personne
 }
 
 
-ListJsonVO<String>::Wrapper PersonnelController::execRemovePeople(const List<String>& ids)
+PersonnelDeleteJsonVO::Wrapper PersonnelController::execRemovePeople(const String& ids)
 {
 	// 定义返回数据对象
-	auto jvo = ListJsonVO<String>::createShared();
+	auto jvo = PersonnelDeleteJsonVO::createShared();
 	// 参数校验
 	if (ids->empty())
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
+
+	// 直接用 std::string 操作
+	std::string idsStr = *ids.get();
+	for (size_t pos; (pos = idsStr.find("%2C")) != std::string::npos; )
+		idsStr.replace(pos, 3, ",");
+
+	// 解析逗号分隔的 id
+	std::stringstream ss(idsStr);
+	std::string item;
+	auto idList = oatpp::List<oatpp::String>::createShared();
+	while (std::getline(ss, item, ',')) {
+		if (!item.empty()) {
+			idList->push_back(item.c_str());
+		}
+	}
+
 	// 定义一个Service
 	PersonnelService service;
 	// 执行数据删除
-	if (service.removePeopleByIds(ids)) {
-		jvo->success(ids);
-	}
-	else
-	{
-		jvo->fail(nullptr);
-	}
-	// 响应结果
+	auto result = service.removePeopleByIds(idList);
+	jvo->data = result;
+	jvo->message = u8"批量删除完成";
+	jvo->code = 10000;
 	return jvo;
 }
 
@@ -219,7 +232,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Person
 				ex->setCellValue(row, col++, item->py ? (item->py) : "");
 				ex->setCellValue(row, col++, item->number ? (item->number) : "");
 				ex->setCellValue(row, col++, item->frame ? (item->frame) : "");
-				ex->setCellValue(row, col++, item->sex==0? u8"女": u8"男");
+				ex->setCellValue(row, col++, std::to_string(item->sex));
 				ex->setCellValue(row, col++, item->tel ? (item->tel) : "");
 				ex->setCellValue(row, col++, item->add ? (item->add) : "");
 				ex->setCellValue(row, col++, item->card ? (item->card) : "");
@@ -245,15 +258,16 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Person
 	auto response = createResponse(Status::CODE_200, fstring);
 
 	// 设置响应头信息
+	response->putHeader(Header::CONTENT_TYPE, " application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 	std::string filename = "people-" + SimpleDateTimeFormat::format() + ".xlsx";
 	response->putHeader("Content-Disposition", "attachment; filename=" + filename);
-	response->putHeader(Header::CONTENT_TYPE, " application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+	
 
 	// 影响成功结果
 	return response;
 }
 
-StringJsonVO::Wrapper PersonnelController::execImportPeople(std::shared_ptr<IncomingRequest> request)
+PersonnelImportJsonVO::Wrapper PersonnelController::execImportPeople(std::shared_ptr<IncomingRequest> request)
 {
 	// 1 初始化
 	API_MULTIPART_INIT(container, reader);
@@ -264,15 +278,17 @@ StringJsonVO::Wrapper PersonnelController::execImportPeople(std::shared_ptr<Inco
 	// 3 读取数据
 	request->transferBody(&reader);
 
-	// 打印上传总部分数  ？
+	// 打印上传总部分数 
 	OATPP_LOGD("Multipart", "parts_count=%d", container->count());
 
 	// 4 解析数据
 	// 获取文件数据 
-	API_MULTIPART_PARSE_FILE_FIELD(container, "filename", file);//与传入的filename参数对应
+	API_MULTIPART_PARSE_FILE_FIELD(container, "file", file);//与传入的file参数对应
 	if (!file) {
-		auto jvo = StringJsonVO::createShared();
-		jvo->fail("No uploaded file detected");
+		auto jvo = PersonnelImportJsonVO::createShared();
+		jvo->code = 9999;
+		jvo->message = "No uploaded file detected";
+		jvo->data = {};
 		return jvo;
 	}
 	
@@ -281,14 +297,18 @@ StringJsonVO::Wrapper PersonnelController::execImportPeople(std::shared_ptr<Inco
 		rows = ExcelComponent::readIntoVector(file->data(), file->size(), "people");//sheet名字 people
 	}
 	catch (const std::exception& e) {
-		auto jvo = StringJsonVO::createShared();
-		jvo->fail("Excel parsing failed: "+std::string(e.what()));
+		auto jvo = PersonnelImportJsonVO::createShared();
+		jvo->code = 9999;
+		jvo->message = "Excel parsing failed: " + std::string(e.what());
+		jvo->data = {};
 		return jvo;
 	}
 
 	if (rows.empty() || rows.size() < 2) {
-		auto jvo = StringJsonVO::createShared();
-		jvo->fail("Excel does not contain a sheet named 'people' or the 'people' sheet is empty");
+		auto jvo = PersonnelImportJsonVO::createShared();
+		jvo->code = 9999;
+		jvo->message = "Excel does not contain a sheet named 'people' or the 'people' sheet is empty";
+		jvo->data = {};
 		return jvo;
 	}
 	
@@ -300,7 +320,7 @@ StringJsonVO::Wrapper PersonnelController::execImportPeople(std::shared_ptr<Inco
 		dto->py = rows[i][1];
 		dto->number = rows[i][2];
 		dto->frame = rows[i][3];
-		dto->sex = (int8_t)(rows[i][4] == u8"男" ? 1 : 0);
+		dto->sex = (int8_t)(rows[i][4] == u8"1"? 1 : 0);
 		dto->tel = rows[i][5];
 		dto->add = rows[i][6];
 		dto->card = rows[i][7];
@@ -311,22 +331,12 @@ StringJsonVO::Wrapper PersonnelController::execImportPeople(std::shared_ptr<Inco
 
 	// 定义一个Service
 	PersonnelService service;
-	auto result = service.importPeopleFromExcel(peoplelist);
-	int successCnt = result.first;
-	int failCnt = result.second;
+	PeopleImportReportDTO::Wrapper result = service.importPeopleFromExcel(peoplelist);
 
 	// 5 响应结果
-	auto jvo = StringJsonVO::createShared();
-	if (successCnt) {
-		if (failCnt == 0) {
-			jvo->success("Successfully imported "+std::to_string(successCnt)+ " personnel records");
-		}
-		else {
-			jvo->success("Successfully imported " + std::to_string(successCnt) + " personnel records, failed to import " + std::to_string(failCnt) + " personnel records");
-		}
-	}
-	else
-		jvo->fail("Failed to import "+std::to_string(failCnt) + " personnel records");
-
+	auto jvo = PersonnelImportJsonVO::createShared();
+	jvo->code = 10000;
+	jvo->message = "Successfully imported " + std::to_string(result->success) + " personnel records, failed to import " + std::to_string(result->failed) + " personnel records";
+	jvo->data = result;
 	return jvo;
 }

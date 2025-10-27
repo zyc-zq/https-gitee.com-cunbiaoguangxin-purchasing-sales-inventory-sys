@@ -8,10 +8,8 @@ spring:
      max-active: 5
   redis:
     host: 192.168.217.128
-
     port: 6379
     password: 
   data:
     mongodb:
       uri: mongodb://awei:123456@192.168.217.128:27017/firstDb
-
