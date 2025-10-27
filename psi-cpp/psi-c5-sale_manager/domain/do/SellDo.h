@@ -7,7 +7,7 @@
  * 对应数据库表：sell
  * 用于封装销售单的基础信息
  */
-class SaleOrderDO : public BaseDO {
+class SellDO : public BaseDO {
     // 字段定义（与数据库字段一一对应）
 
     // 销售单ID（主键）
@@ -57,7 +57,7 @@ class SaleOrderDO : public BaseDO {
 
 public:
     // 构造函数，绑定表名 sell
-    SaleOrderDO() : BaseDO("sell") {
+    SellDO() : BaseDO("sell") {
         MYSQL_ADD_FIELD_PK("id", "s", id);
         MYSQL_ADD_FIELD("source", "s", source);
         MYSQL_ADD_FIELD_NULLABLE("frame", "s", frame, false);
@@ -87,7 +87,7 @@ public:
  * 销售单视图对象（SaleOrderViewDO）
  * 可在视图中添加扩展字段（如商品名列表等）
  */
-class SaleOrderViewDO : public SaleOrderDO {
+class SaleOrderViewDO : public SellDO {
     // 商品名称集合（前端展示用）
     MYSQL_SYNTHESIZE(std::vector<std::string>, goodsNames, GoodsNames);
 };
