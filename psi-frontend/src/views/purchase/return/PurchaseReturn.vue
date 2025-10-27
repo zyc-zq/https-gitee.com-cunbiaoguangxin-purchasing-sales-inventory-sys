@@ -135,7 +135,7 @@ import OperationPopTable from '@/components/operationpoptable/OperationPopTable.
 import ButtonGroup from '@/components/mybutton/ButtonGroup.vue'
 import BusinessButton from '@/components/mybutton/BusinessButton.vue'
 import { ref, reactive, computed, onMounted, getCurrentInstance } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { AgGridVue } from 'ag-grid-vue3'
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import 'ag-grid-community/styles/ag-grid.css'
@@ -166,6 +166,7 @@ ModuleRegistry.registerModules([AllCommunityModule])
 // 获取当前实例和路由
 const instance = getCurrentInstance()
 const router = useRouter()
+const route = useRoute()
 
 // 扩展 GridOptions 类型以支持 api
 interface ExtendedGridOptions extends GridOptions {
@@ -471,8 +472,141 @@ const onGridReady = (params: GridReadyEvent) => {
   grid.options.api = params.api
   // Note: columnApi 在 ag-Grid v31+ 已被弃用，所有功能都合并到 api 中
   
-  // 初始化时添加一行空白数据
+  // 优先级1: 检查是否需要接收传输数据（从其他页面跳转过来）
+  if (route.query.dataTransfer === 'true' && params.api) {
+    console.log('🔍 检测到数据传输请求，尝试从 Store 获取数据...')
+    
+    // 从 Pinia Store 获取传输数据
+    const transferData = purchaseStore.getTransferData
+    
+    if (transferData) {
+      console.log('📥 [PurchaseReturn] 接收到传输数据:', transferData)
+      console.log('  - 来源:', transferData.from)
+      console.log('  - 数据条数:', transferData.tableData?.length || 0)
+      console.log('  - 时间戳:', transferData.timestamp)
+      
+      // 填充表头数据
+      if (transferData.supplier) {
+        headerForm.supplier = transferData.supplier
+        form.supplier = transferData.supplier
+      }
+      if (transferData.documentDate) {
+        headerForm.documentDate = transferData.documentDate
+      }
+      if (transferData.documentNumber) {
+        headerForm.documentNumber = transferData.documentNumber
+      }
+      
+      // 填充表格数据
+      if (transferData.tableData && Array.isArray(transferData.tableData)) {
+        console.log('📋 开始填充表格数据，共', transferData.tableData.length, '条')
+        
+        // 先清空现有数据
+        const allRows: any[] = []
+        params.api.forEachNode((node: any) => {
+          if (node.data) {
+            allRows.push(node.data)
+          }
+        })
+        if (allRows.length > 0) {
+          console.log('🧹 清空现有数据，共', allRows.length, '条')
+          params.api.applyTransaction({ remove: allRows })
+        }
+        
+        // 添加新数据，确保每行有唯一ID
+        const newRows = transferData.tableData.map((item: any) => ({
+          ...item,
+          uniqid: item.uniqid || getUniqid() // 保留原有ID或生成新ID
+        }))
+        
+        params.api.applyTransaction({ add: newRows })
+        
+        // 重新计算网格数据
+        handleGrid()
+        
+        const fromText = transferData.from === 'purchase-order' ? '采购单' : '其他页面'
+        ElMessage.success(`✅ 已从${fromText}导入 ${newRows.length} 条数据`)
+        
+        // 接收完成后清空 Store 中的传输数据
+        console.log('🧹 [Store] 清空传输数据')
+        purchaseStore.clearTransferData()
+      } else {
+        console.warn('⚠️ 传输数据中没有表格数据')
+        // 初始化时添加一行空白数据
+        addGridRow(params.api)
+        // 清空 Store
+        console.log('🧹 [Store] 清空传输数据（无数据）')
+        purchaseStore.clearTransferData()
+      }
+    } else {
+      console.warn('⚠️ Store 中没有找到传输数据，可能已过期或未设置')
+      // 初始化时添加一行空白数据
+      addGridRow(params.api)
+      // 也清空一次，确保没有脏数据
+      console.log('🧹 [Store] 清空传输数据（未找到）')
+      purchaseStore.clearTransferData()
+    }
+    return
+  }
+  
+  // 优先级2: 尝试从 Store 恢复之前保存的数据（返回本页面）
+  const savedData = purchaseStore.getPurchaseReturnData
+  if (savedData && params.api) {
+    console.log('🔄 [PurchaseReturn] 检测到已保存的数据，恢复中...')
+    console.log('  - 数据条数:', savedData.tableData?.length || 0)
+    
+    // 恢复表头数据
+    if (savedData.headerForm.supplier) {
+      headerForm.supplier = savedData.headerForm.supplier
+      form.supplier = savedData.headerForm.supplier
+    }
+    if (savedData.headerForm.documentDate) {
+      headerForm.documentDate = savedData.headerForm.documentDate
+    }
+    if (savedData.headerForm.documentNumber) {
+      headerForm.documentNumber = savedData.headerForm.documentNumber
+    }
+    
+    // 恢复审核和核对状态
+    isAudited.value = savedData.isAudited || false
+    isChecked.value = savedData.isChecked || false
+    
+    // 恢复表格数据
+    if (savedData.tableData && Array.isArray(savedData.tableData) && savedData.tableData.length > 0) {
+      // 清空现有数据
+      const allRows: any[] = []
+      params.api.forEachNode((node: any) => {
+        if (node.data) {
+          allRows.push(node.data)
+        }
+      })
+      if (allRows.length > 0) {
+        params.api.applyTransaction({ remove: allRows })
+      }
+      
+      // 恢复数据
+      const restoredRows = savedData.tableData.map((item: any) => ({
+        ...item,
+        uniqid: item.uniqid || getUniqid()
+      }))
+      
+      params.api.applyTransaction({ add: restoredRows })
+      
+      // 重新计算网格数据
+      handleGrid()
+      
+      console.log('✅ [PurchaseReturn] 已恢复 ' + restoredRows.length + ' 条数据')
+      // 静默恢复数据，不显示提示信息
+    } else {
+      // 如果没有表格数据，添加一行空白
+      addGridRow(params.api)
+    }
+    return
+  }
+  
+  // 优先级3: 正常初始化：添加一行空白数据
   if (params.api) {
+    console.log('🆕 [PurchaseReturn] 初始化空白表格')
     addGridRow(params.api)
   }
 }
@@ -716,9 +850,33 @@ function handleSave() {
   console.log('保存数据')
   console.log('头部表单数据:', headerForm)
   
+  // 获取当前表格数据
+  const tableData: any[] = []
+  if (grid.options.api) {
+    grid.options.api.forEachNode((node: any) => {
+      if (node.data) {
+        tableData.push(node.data)
+      }
+    })
+  }
+  
+  // 保存到 Pinia store
+  purchaseStore.savePurchaseReturnData({
+    headerForm: {
+      supplier: form.supplier || headerForm.supplier,
+      documentDate: headerForm.documentDate,
+      documentNumber: headerForm.documentNumber
+    },
+    tableData: tableData,
+    isAudited: true,
+    isChecked: isChecked.value
+  })
+  
+  console.log('💾 已保存到 store:', tableData.length, '条数据')
+  
   // 保存成功后，设置为已审核状态
   isAudited.value = true
-  ElMessage.success('保存成功，表格已审核')
+  ElMessage.success(`保存成功，已保存 ${tableData.length} 条数据`)
 }
 
 /**
@@ -726,10 +884,71 @@ function handleSave() {
  */
 function handleRefresh() {
   console.log('刷新数据')
-  if (grid.options.api) {
-    grid.options.api.refreshCells()
+  
+  // 从 store 恢复数据
+  const savedData = purchaseStore.getPurchaseReturnData
+  
+  if (savedData && grid.options.api) {
+    // 恢复表头数据
+    if (savedData.headerForm.supplier) {
+      headerForm.supplier = savedData.headerForm.supplier
+      form.supplier = savedData.headerForm.supplier
+    }
+    if (savedData.headerForm.documentDate) {
+      headerForm.documentDate = savedData.headerForm.documentDate
+    }
+    if (savedData.headerForm.documentNumber) {
+      headerForm.documentNumber = savedData.headerForm.documentNumber
+    }
+    
+    // 清空现有表格数据
+    const rowsToRemove: any[] = []
+    grid.options.api.forEachNode((node: any) => {
+      if (node.data) {
+        rowsToRemove.push(node.data)
+      }
+    })
+    if (rowsToRemove.length > 0) {
+      grid.options.api.applyTransaction({ remove: rowsToRemove })
+    }
+    
+    // 恢复表格数据
+    if (savedData.tableData && savedData.tableData.length > 0) {
+      const restoredRows = savedData.tableData.map((item: any) => ({
+        ...item,
+        uniqid: item.uniqid || getUniqid()
+      }))
+      grid.options.api.applyTransaction({ add: restoredRows })
+      
+      // 重新计算网格数据
+      handleGrid()
+      
+      ElMessage.success(`已恢复 ${restoredRows.length} 条数据`)
+    } else {
+      // 如果没有保存的数据，添加一行空白
+      addGridRow(grid.options.api)
+      ElMessage.success('已刷新为空白数据')
+    }
+    
+    // 恢复审核和核对状态
+    isAudited.value = savedData.isAudited || false
+    isChecked.value = savedData.isChecked || false
+  } else {
+    // 如果没有保存的数据，清空表格并添加一行空白
+    if (grid.options.api) {
+      const rowsToRemove: any[] = []
+      grid.options.api.forEachNode((node: any) => {
+        if (node.data) {
+          rowsToRemove.push(node.data)
+        }
+      })
+      if (rowsToRemove.length > 0) {
+        grid.options.api.applyTransaction({ remove: rowsToRemove })
+      }
+      addGridRow(grid.options.api)
+    }
+    ElMessage.success('数据已刷新')
   }
-  ElMessage.success('刷新成功')
 }
 
 /**
