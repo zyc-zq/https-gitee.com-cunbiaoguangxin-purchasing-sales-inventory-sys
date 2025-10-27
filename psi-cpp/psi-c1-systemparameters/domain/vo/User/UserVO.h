@@ -8,12 +8,6 @@
 using namespace oatpp;
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-
-class UserListPageJsonVO : public JsonVO<UserListPageDTO::Wrapper>
-{
-	DTO_INIT(UserListPageJsonVO, JsonVO<UserListPageDTO::Wrapper>);
-};
-
 class UserJsonVO : public JsonVO<UserDTO::Wrapper>
 {
 	DTO_INIT(UserJsonVO, JsonVO<UserDTO::Wrapper>);
