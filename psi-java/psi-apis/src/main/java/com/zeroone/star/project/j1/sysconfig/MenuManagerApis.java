@@ -34,7 +34,7 @@ public interface MenuManagerApis {
     JsonVO<List<MenuNameTreeVO>> queryMenuNameTree();
 
     /**
-     * 查询菜单列表（带过滤条件）
+     * 查询菜单列表
      * @return 菜单列表
      * @author ye
      */

@@ -20,7 +20,7 @@ import javax.validation.constraints.NotBlank;
  * @version 1.0.0
  */
 @Data
-@TableName("menu")
+@TableName("is_menu")
 @ToString
 public class MenuDO {
     /**

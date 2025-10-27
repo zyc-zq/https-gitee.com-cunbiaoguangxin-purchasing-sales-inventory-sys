@@ -49,7 +49,7 @@ public class MenuManagerController implements MenuManagerApis {
     @GetMapping("/query-menuTree")
     @ApiOperation(value = "获取菜单名称树")
     public JsonVO<List<MenuNameTreeVO>> queryMenuNameTree() {
-        return null;
+        return menuService.queryMenuNameTree();
     }
 
 
@@ -63,7 +63,8 @@ public class MenuManagerController implements MenuManagerApis {
     @GetMapping("/query-menuList")
     @ApiOperation(value = "获取菜单列表")
     public JsonVO<List<MenuListVO>> queryMenuList() {
-        return null;
+
+        return menuService.queryMenuList();
     }
 
 

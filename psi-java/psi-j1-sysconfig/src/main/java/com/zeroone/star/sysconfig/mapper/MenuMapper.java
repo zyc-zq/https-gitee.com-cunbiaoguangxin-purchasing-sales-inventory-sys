@@ -18,4 +18,6 @@ public interface MenuMapper  extends BaseMapper<MenuDO> {
     List<Integer> selectAllChildIds(@Param("parentId") Integer parentId);
 
     void setRecursionDepth();
+
+
 }
