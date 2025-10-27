@@ -82,3 +82,7 @@ class SaleReturnOrderViewDO : public SaleReturnOrderDO{
 	//子商品名称
 	MYSQL_SYNTHESIZE(vector<string>, goodsNames, GoodsNames);
 };
+
+typedef std::shared_ptr<SaleReturnOrderDO> PtrSaleReturnOrderDO;
+
+typedef std::shared_ptr<SaleReturnOrderViewDO> PtrSaleReturnOrderViewDO;
