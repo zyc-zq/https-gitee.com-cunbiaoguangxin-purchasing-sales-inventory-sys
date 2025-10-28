@@ -1,7 +1,7 @@
 #pragma once
 #include "DoInclude.h"
 
-class SaleReturnOrderDO : public BaseDO {
+class SreDO : public BaseDO {
 	//添加字段成员对象
 	//退货单id
 	MYSQL_SYNTHESIZE(string, id, Id);
@@ -50,7 +50,7 @@ class SaleReturnOrderDO : public BaseDO {
 
 	//为DO类添加对应的字段域成员对象
 public:
-	SaleReturnOrderDO() : BaseDO("sre") {
+	SreDO() : BaseDO("sre") {
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD("source", "s", source);
 		MYSQL_ADD_FIELD_NULLABLE("frame", "s", frame, false);
@@ -78,7 +78,9 @@ public:
 	}
 };
 
-class SaleReturnOrderViewDO : public SaleReturnOrderDO {
+class SreDO : public SreDO {
 	//子商品名称
 	MYSQL_SYNTHESIZE(vector<string>, goodsNames, GoodsNames);
 };
+
+typedef std::shared_ptr<SreDO> PtrSreDO;
