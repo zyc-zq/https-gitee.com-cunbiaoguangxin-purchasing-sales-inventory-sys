@@ -115,6 +115,16 @@ const routes = [
         name: 'smybutton',
         path: '/sample/mybutton',
         component: () => import('@/views/sample/mybutton/index.vue')
+      },
+      {
+        name: 'ssearchdemo',
+        path: '/sample/searchdemo',
+        component: () => import('@/views/demo/SearchComponentDemo.vue')
+      },
+      {
+        name: 'sgoodsearch',
+        path: '/sample/goodsearch',
+        component: () => import('@/views/sample/goodsearch/Index.vue')
       }
     ]
   }

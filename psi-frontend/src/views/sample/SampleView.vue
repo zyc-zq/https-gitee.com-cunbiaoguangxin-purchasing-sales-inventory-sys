@@ -233,6 +233,10 @@ const menus = reactive([
   {
     path: '/sample/mybutton',
     text: 'MyButton按钮组件'
+  },
+  {
+    path: '/sample/goodsearch',
+    text: '商品搜索组件演示'
   }
 ])
 </script>
