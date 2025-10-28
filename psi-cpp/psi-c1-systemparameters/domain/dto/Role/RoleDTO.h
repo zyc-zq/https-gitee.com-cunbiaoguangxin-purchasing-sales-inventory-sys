@@ -112,5 +112,15 @@ class RoleNameListDTO :public oatpp::DTO
     API_DTO_FIELD_DEFAULT(List<RoleNameListNodeDTO::Wrapper>, roleNameList, ZH_WORDS_GETTER("role.field.roleNameList"));
 };
 
+// 删除结果DTO
+class DeleteResultDTO : public oatpp::DTO {
+    DTO_INIT(DeleteResultDTO, DTO);
+
+    // 删除的ID
+    DTO_FIELD(String, deletedId, "deletedId");
+
+    // 删除的名称
+    DTO_FIELD(String, deletedName, "deletedName");
+};
 #include OATPP_CODEGEN_END(DTO)
 #endif
