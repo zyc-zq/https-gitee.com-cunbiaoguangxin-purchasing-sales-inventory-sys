@@ -45,14 +45,14 @@ public:
 
 		// 定义其他查询参数描述      暂时放着需要补充完整，已补充
 		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sales_order_tracking_report.sor.customer"), "", false);//客户
-		API_DEF_ADD_QUERY_PARAMS(String, "product_name", ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.goods"), "", false);//商品名称
-		API_DEF_ADD_QUERY_PARAMS(String, "order_no", ZH_WORDS_GETTER("sales_order_tracking_report.sor.number"), "", false);//订单编号
-		API_DEF_ADD_QUERY_PARAMS(Int32, "warehouse_status", ZH_WORDS_GETTER("sales_order_tracking_report.sor.state"), , false);//入库状态 0未入库 1部分入库 2已入库
-		API_DEF_ADD_QUERY_PARAMS(String, "order_start_date", ZH_WORDS_GETTER("sales_order_tracking_report.sor.time"), "", false);//订单开始日期 点击展开日历
-		API_DEF_ADD_QUERY_PARAMS(String, "order_end_date", ZH_WORDS_GETTER("sales_order_tracking_report.sor.time"), "", false);//订单结束日期 点击展开日历
-		API_DEF_ADD_QUERY_PARAMS(String, "arrival_start_date", ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrival_start"), "", false);//到货开始日期 点击展开日历
-		API_DEF_ADD_QUERY_PARAMS(String, "arrival_end_date", ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrival_end"), "", false);//到货结束日期 点击展开日历
-		API_DEF_ADD_QUERY_PARAMS(Int32, "warehouse_info", ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.warehouse"), , false);//仓库信息 有所有仓库的名称供选择
+		API_DEF_ADD_QUERY_PARAMS(String, "goods", ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.goods"), "", false);//商品名称
+		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("sales_order_tracking_report.sor.number"), "", false);//订单编号
+		API_DEF_ADD_QUERY_PARAMS(Int32, "state", ZH_WORDS_GETTER("sales_order_tracking_report.sor.state"), , false);//入库状态 0未入库 1部分入库 2已入库
+		API_DEF_ADD_QUERY_PARAMS(String, "order_start_time", ZH_WORDS_GETTER("sales_order_tracking_report.sor.time"), "", false);//订单开始日期 点击展开日历
+		API_DEF_ADD_QUERY_PARAMS(String, "order_end_time", ZH_WORDS_GETTER("sales_order_tracking_report.sor.time"), "", false);//订单结束日期 点击展开日历
+		API_DEF_ADD_QUERY_PARAMS(String, "arrival_start", ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrival_start"), "", false);//到货开始日期 点击展开日历
+		API_DEF_ADD_QUERY_PARAMS(String, "arrival_end", ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrival_end"), "", false);//到货结束日期 点击展开日历
+		API_DEF_ADD_QUERY_PARAMS(Int32, "warehouse", ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.warehouse"), , false);//仓库信息 有所有仓库的名称供选择
 		API_DEF_ADD_QUERY_PARAMS(Int32, "sort_type", ZH_WORDS_GETTER("sales_order_tracking_report.sor.sort_type"), 0, false);//排序方式默认是0单据排序,还有1商品排序
 	}
 	// 3.2 获取查询接口处理

@@ -24,22 +24,27 @@ class OtherIncomeExpenseDetailsReportQuery : public PageQuery
 	DTO_FIELD_INFO(number) {
 		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioce.number");
 	}
-	//3单据时间（ice.time、oce.time）
-	DTO_FIELD(String, time);
-	DTO_FIELD_INFO(time) {
+	//3开始单据时间（ice.time、oce.time）
+	DTO_FIELD(String, start_time);
+	DTO_FIELD_INFO(start_time) {
 		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioce.time");
 	}
-	//4收支类别 有所有已有的收支类别供选择
-	DTO_FIELD(Int32, iet);
+	//4结束单据时间（ice.time、oce.time）
+	DTO_FIELD(String, end_time);
+	DTO_FIELD_INFO(end_time) {
+		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioce.time");
+	}
+	//5收支类别 有所有已有的收支类别供选择
+	DTO_FIELD(String, iet);
 	DTO_FIELD_INFO(iet) {
 		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioceinfo.iet");
 	}
-	//5资金账户-结算账户
+	//6资金账户-结算账户
 	DTO_FIELD(String, account);
 	DTO_FIELD_INFO(account) {
 		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioce.account");
 	}
-	//6备注信息
+	//7备注信息
 	DTO_FIELD(String, data);
 	DTO_FIELD_INFO(data) {
 		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioce.data");
