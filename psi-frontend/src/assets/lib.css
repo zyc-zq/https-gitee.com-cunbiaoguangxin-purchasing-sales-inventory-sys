@@ -311,6 +311,7 @@
 }
 .searchFrom .el-input__wrapper {
   padding: 0 15px !important;
+  height: 32px !important;
 }
 .searchFrom .searchBtn {
   float: right !important;
@@ -324,6 +325,10 @@
   .searchPopover {
     width: 434px !important; /* 增加了左右padding的长度 */
   }
+}
+
+.el-popover.el-popper {
+  width: 218px !important;
 }
 
 /* 表格多选居中样式[ELEMENT-BUG] */
