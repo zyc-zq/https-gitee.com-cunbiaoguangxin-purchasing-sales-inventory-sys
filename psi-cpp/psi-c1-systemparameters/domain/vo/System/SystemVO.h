@@ -1,7 +1,4 @@
 
-
-
-
 #pragma once
 /*
  Copyright Zero One Star. All rights reserved.
@@ -41,6 +38,8 @@
 #define RS_INFONOTFOUND ResultStatus(u8"缺少Info", 5438)
 #define RS_SYSTEMNAMENOTFOUND ResultStatus(u8"系统名称不能为空", 5437)
 #define RS_COMPANYNAMENOTFOUND ResultStatus(u8"公司名称不能为空", 5436)
+#define RS_IDISERROR ResultStatus(u8"传入数据的id有误", 5435)
+#define RS_LACKOF ResultStatus(u8"缺少关键字段", 5434)
 #define RS_UNKNOWNERROR ResultStatus(u8"未知错误", -1)
 #define RS_SQLERROR ResultStatus(u8"SQL语句执行时出现错误", -2)
 #else
@@ -53,6 +52,8 @@
 #define RS_INFONOTFOUND ResultStatus(u8"缺少Info", 5438)
 #define RS_SYSTEMNAMENOTFOUND ResultStatus(u8"系统名称不能为空", 5437)
 #define RS_COMPANYNAMENOTFOUND ResultStatus(u8"公司名称不能为空", 5436)
+#define RS_IDISERROR ResultStatus(u8"传入数据的id有误", 5435)
+#define RS_LACKOF ResultStatus(u8"缺少关键字段", 5434)
 #define RS_UNKNOWNERROR ResultStatus(u8"未知错误", -1)
 #define RS_SQLERROR ResultStatus(u8"SQL语句执行时出现错误", -2)
 #endif
@@ -117,9 +118,19 @@ public:
         this->setStatus(RS_SYSTEMNAMENOTFOUND);
         this->data = data;
     }
+    // 构建修改的id找不到的消息
+    void unknownId(T data) {
+        this->setStatus(RS_IDISERROR);
+        this->data = data;
+    }
     // 构建公司名称不能为空的消息
     void unknownCompanyName(T data) {
         this->setStatus(RS_COMPANYNAMENOTFOUND);
+        this->data = data;
+    }
+    // 构建缺少关键字段的消息
+    void lackof(T data) {
+        this->setStatus(RS_LACKOF);
         this->data = data;
     }
     // 构建SQL语句执行时出现错误的消息

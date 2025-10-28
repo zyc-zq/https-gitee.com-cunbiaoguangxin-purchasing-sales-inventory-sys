@@ -121,8 +121,8 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 	//检查密码长度合法性
 	{
 		if (dto->pwd != nullptr && !dto->pwd->empty()) {
-			if (dto->pwd->size() > 255) {
-				SET_VO_FAIL(uvo, 9999, "密码长度超限");
+			if (dto->pwd->size() > 20) {
+				SET_VO_FAIL(uvo, 9999, "密码长度超过20位");
 				return uvo;
 			}
 		}
@@ -141,6 +141,10 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 	//调用service层添加用户
 	String id=us.addUser(dto);
 	//二度确认成功响应
+	if (id->empty() || id == nullptr) {
+		SET_VO_FAIL(uvo, 9999, "添加失败");
+		return uvo;
+	}
 	INIT_VO_SUCCESS(uvo);
 	uvo->data = id;
 	return uvo;
@@ -153,7 +157,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 	//创建响应并初始化
 	auto uvo = UserJsonVO::createShared();
 	INIT_VO_SUCCESS(uvo);
-	//依次检查字段合法性(ID必填，其他非必填，非必填字段只在有值时检验合法性)
+	//依次检查字段合法性(ID必填，其他字段只在有值时检验合法性,无值时统一设为nullptr，简化后续判断)
 //---------------------------------------------------------------------------------------//	
 	//检查id存在性和长度合法性
 	{
@@ -178,6 +182,9 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 				return uvo;
 			}
 		}
+		else {
+			dto->name = String("");
+		}
 	}
 	//检查账号唯一性和长度合法性
 	{
@@ -190,7 +197,10 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 				SET_VO_FAIL(uvo, 9999, "账号已存在");
 				return uvo;
 			}
-		}	
+		}
+		else {
+			dto->user = String("");
+		}
 	}
 	//检查手机号码唯一性和长度合法性以及格式
 	{
@@ -206,6 +216,9 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 				return uvo;
 			}
 		}
+		else {
+			dto->tel = String("");
+		}
 		
 	}
 	//检查组织存在性和长度合法性
@@ -219,6 +232,8 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 				SET_VO_FAIL(uvo, 9999, "组织不存在");
 				return uvo;
 			}
+		}else {
+			dto->frame = String("");
 		}
 	}
 	//检验非必填字段是否合法
@@ -226,10 +241,12 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 	//检查密码长度合法性
 	{
 		if (dto->pwd != nullptr && !dto->pwd->empty()) {
-			if (dto->pwd->size() > 255) {
-				SET_VO_FAIL(uvo, 9999, "密码长度超限");
+			if (dto->pwd->size() > 20) {
+				SET_VO_FAIL(uvo, 9999, "密码长度超过20位");
 				return uvo;
 			}
+		}else {
+			dto->pwd = String("");
 		}
 	}
 	//检查备注长度合法性
@@ -239,6 +256,8 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 				SET_VO_FAIL(uvo, 9999, "备注长度超限");
 				return uvo;
 			}
+		}else {
+			dto->data = String("");
 		}
 	}
 	//用户头像检查？

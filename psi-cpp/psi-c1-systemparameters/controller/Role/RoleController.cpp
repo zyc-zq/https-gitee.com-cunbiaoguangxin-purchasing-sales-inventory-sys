@@ -20,7 +20,8 @@
 #include "RoleController.h"
 #include "../../service/Role/RoleService.h"
 #include"../../domain/VO/Role/RoleVO.h"
-
+#include "stduuid/uuid.h"
+using namespace uuids;
 
 //增加角色
 StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload)
@@ -44,7 +45,7 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 	dto->setPayload(&payload);
 	std::string id = service.saveData(dto);
 	if (id != "") {
-		jvo->success(id);
+		jvo->success("");
 	}
 	else
 	{
@@ -56,20 +57,40 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 }
 
 //删除角色
-ListJsonVO<String>::Wrapper RoleController::execRemoveRole(const List<String>& ids)
+ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(const List<String>& ids)
 {
 	// 定义返回数据对象
-	auto jvo = ListJsonVO<String>::createShared();
-	// 参数校验
-	if (ids->empty())
-	{
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		return jvo;
+	auto jvo = ListJsonVO<DeleteResultDTO::Wrapper>::createShared();
+
+	// 遍历每个ID并进行合法性验证
+	for (const auto& id : *ids) {
+		// 1. 检查ID是否为空
+		if (id == nullptr || id->empty()) {
+			jvo->init(nullptr, RS_PARAMS_INVALID);
+			return jvo;
+		}
+		//2. 检查ID是否是UUID格式
+		if (!uuid::is_valid_uuid(*id)) {
+			jvo->init(nullptr, RS_PARAMS_INVALID);
+			return jvo;
+		}
 	}
+
 	RoleService service;
 	// 执行数据删除
 	if (service.removeData(ids)) {
-		jvo->success(ids);
+		// 为每个删除的ID创建删除结果DTO
+		for (const auto& id : *ids) {
+			auto resultDTO = DeleteResultDTO::createShared();
+			// 设置删除的ID和名称
+			// 由于没有直接获取角色名称的信息，这里使用ID作为名称
+			resultDTO->deletedId = id;
+			resultDTO->deletedName = id;
+			// 添加到响应列表中
+			jvo->addData(resultDTO);
+		}
+		// 设置成功状态
+		jvo->setStatus(RS_SUCCESS);
 	}
 	else
 	{

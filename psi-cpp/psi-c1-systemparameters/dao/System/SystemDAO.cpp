@@ -17,7 +17,15 @@ list<PtrSystemDO> SystemDAO::selectAllSys() {
 
 oatpp::Int32 SystemDAO::updateById(const list<PtrSystemDO>& data) {
 	std::string sql = "UPDATE sys SET name=?, info=?, data=? WHERE id=?;";
+	std::string idSql = "SELECT COUNT(*) FROM `sys` WHERE `id` = ?;";
+	sqlSession->beginTransaction();
 	for (auto& one : data) {
+		auto cnt = sqlSession->executeQueryNumerical(idSql, "%s", one->getId());
+		cout << "cnt = " << cnt << endl;
+		if (cnt == 0) {
+			sqlSession->rollbackTransaction();
+			return oatpp::Int32(5435);
+		}
 		bool result = sqlSession->executeUpdate(sql, "%s%s%s%s", one->getName(), one->getInfo(), one->getRemark(), one->getId());
 		if (result < 0) {
 			sqlSession->rollbackTransaction();
