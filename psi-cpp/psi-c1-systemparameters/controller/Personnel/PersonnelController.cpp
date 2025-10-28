@@ -59,7 +59,7 @@ PersonnelDetailJsonVO::Wrapper PersonnelController::executeQueryOne(const String
 }
 
 
-
+// 指定修改
 PersonnelJsonVO::Wrapper PersonnelController::executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto)
 {
 	// Service instance
@@ -101,7 +101,7 @@ PersonnelJsonVO::Wrapper PersonnelController::executeAddPersonnel(const Personne
 	}
 	else {
 		if (*dto->sex != u8"男" && *dto->sex != u8"女") {
-			SET_VO_FAIL(pvo, 9999, "Gender must be '男' or '女'");
+			SET_VO_FAIL(pvo, 9999, "Wrong Gender");
 			return pvo;
 		}
 	}
@@ -160,7 +160,7 @@ PersonnelJsonVO::Wrapper PersonnelController::executeAddPersonnel(const Personne
 }
 
 
-
+// 批量修改
 PersonnelJsonVO::Wrapper PersonnelController::executeModPersonnel(const PersonnelEditDTO::Wrapper& dto)
 {
 	auto pvo = PersonnelJsonVO::createShared();
@@ -228,6 +228,34 @@ PersonnelJsonVO::Wrapper PersonnelController::executeModPersonnel(const Personne
 
 	return pvo;
 }
+
+PersonnelJsonVO::Wrapper PersonnelController::executeModPersonnel(const oatpp::List<PersonnelEditDTO::Wrapper>& dtoList)
+{
+	auto vo = PersonnelJsonVO::createShared();
+	bool allSuccess = true;
+
+	for (const auto& dto : *dtoList)
+	{
+		auto singleResult = executeModPersonnel(dto); // 调用现有的单条修改逻辑
+
+		if (singleResult->code != 10000) {
+			allSuccess = false;
+		}
+	}
+
+	if (allSuccess) {
+		vo->code = 10000;
+		vo->message = "all success";
+		vo->data = "";
+	}
+	else {
+		vo->code = 9999;
+		vo->message = "wrong(all or partly)";
+		vo->data = "";
+	}
+	return vo;
+}
+
 
 
 PersonnelDeleteJsonVO::Wrapper PersonnelController::execRemovePeople(const String& ids)

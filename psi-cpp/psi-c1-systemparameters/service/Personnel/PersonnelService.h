@@ -36,7 +36,8 @@ public:
 	oatpp::String addPersonnel(const PersonnelAddDTO::Wrapper& dto);
 
 	// 批量修改人员，返回 true 表示全部修改成功
-	bool modifyPersonnel(const oatpp::List<PersonnelEditDTO::Wrapper>& dtoList);
+	bool modifyPersonnel(const oatpp::List<PersonnelEditDTO::Wrapper>& dto);
+	bool modPersonnelBatch(const oatpp::List<PersonnelEditDTO::Wrapper>& dtoList);
 
 	// 检查编号是否存在
 	bool checkNumberExists(const oatpp::String& number);

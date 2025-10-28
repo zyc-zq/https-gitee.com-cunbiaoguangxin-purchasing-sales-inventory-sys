@@ -48,8 +48,10 @@ public:
     // 修改人员接口描述
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("per.mod-per.summary"), modPersonnel, PersonnelJsonVO::Wrapper, API_TAG);
 
-    // 修改人员接口端点
-    API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/per/modify-per", modPersonnel, BODY_DTO(PersonnelEditDTO::Wrapper, dto), executeModPersonnel(dto));
+    // 修改人员接口端点（支持批量）
+    API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/per/modify-per", modPersonnel,
+        BODY_DTO(oatpp::List<PersonnelEditDTO::Wrapper>, dtoList),
+        executeModPersonnel(dtoList));
 
 
     // 查询所有人员接口描述
@@ -100,6 +102,8 @@ private:
     PersonnelJsonVO::Wrapper executeAddPersonnel(const PersonnelAddDTO::Wrapper& dto);
     // 执行修改人员操作
     PersonnelJsonVO::Wrapper executeModPersonnel(const PersonnelEditDTO::Wrapper& dto);
+    // 执行修改人员操作（支持批量）
+    PersonnelJsonVO::Wrapper executeModPersonnel(const oatpp::List<PersonnelEditDTO::Wrapper>& dtoList);
 
     // 查询所有人员
     PersonnelListPageJsonVO::Wrapper executeQueryAll(const PersonnelQuery::Wrapper& query);
