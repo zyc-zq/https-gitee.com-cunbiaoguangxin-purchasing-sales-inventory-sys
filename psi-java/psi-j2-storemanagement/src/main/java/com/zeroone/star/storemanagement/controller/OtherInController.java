@@ -87,21 +87,21 @@ public class OtherInController implements OtherInApis {
         return null;
     }
 
-    @PostMapping("/import")
+    @PostMapping(value = "/import")
     @ApiOperation(value = "导入数据")
     @Override
     public JsonVO<String> importExcel(@RequestBody MultipartFile file) {
         return null;
     }
 
-    @PostMapping("/exportEasyExcel")
+    @PostMapping(value = "/exportEasyExcel")
     @ApiOperation(value = "导出简单报表")
     @Override
     public JsonVO<ResponseEntity<byte[]>> exportEasyExcel(@ApiParam(value = "例：\"1+2+4\"") String ids) {
         return null;
     }
 
-    @PostMapping("/exportDetailExcel")
+    @PostMapping(value = "/exportDetailExcel")
     @ApiOperation(value = "导出详细报表")
     @Override
     public JsonVO<ResponseEntity<byte[]>> exportDetailExcel(@ApiParam(value = "例：\"1+2+4\"") String ids) {
