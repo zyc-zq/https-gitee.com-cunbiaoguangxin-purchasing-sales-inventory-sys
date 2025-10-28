@@ -21,18 +21,33 @@
 #include "OrganizationMapper.h"
 #include "OrganizationDAO.h"
 
-//��ȡ���ݿ����ݲ�ӳ�䵽Do��
 std::list<PtrOrganizationDO> OrganizationDAO::selectAll()
 {
-    string sql = "select id,pid,name,sort,data from frame ORDER BY sort ASC;";
-    return sqlSession->executeQuery<PtrOrganizationDO>(sql, OrgMapper());
+    try
+    {
+        string sql = "select id,pid,name,sort,data from frame ORDER BY sort ASC;";
+        return sqlSession->executeQuery<PtrOrganizationDO>(sql, OrgMapper());
+    }
+    catch (const std::exception& e)
+    {
+        std::string errMsg = "组织列表查询失败: " + std::string(e.what());
+        throw std::runtime_error(errMsg);
+    }
 }
 
-PtrOrganizationDO OrganizationDAO::selectById(const string& id)
-{
-    string sql = "select id,pid,name,sort,data from frame where id=?;";
-    return sqlSession->executeQueryOne<PtrOrganizationDO>(sql, OrgMapper(), "%s", id);
+PtrOrganizationDO OrganizationDAO::selectById(const string& id) {
+    try
+    {
+        string sql = "select id,pid,name,sort,data from frame where id=?;";
+        return sqlSession->executeQueryOne<PtrOrganizationDO>(sql, OrgMapper(), "%s", id);
+    }
+    catch (const std::exception& e)
+    {
+        std::string errMsg = "组织详情查询失败: " + std::string(e.what());
+        throw std::runtime_error(errMsg);
+    }
 }
+
 bool OrganizationDAO::insertOrganization(const OrganizationDO& organizationDO)
 {
     string id = organizationDO.getId();
