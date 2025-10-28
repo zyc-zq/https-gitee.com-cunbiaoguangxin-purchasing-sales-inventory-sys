@@ -1,5 +1,6 @@
 package com.zeroone.star.payment_order;
 
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -13,6 +14,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @version 1.0.0
  */
 @SpringBootApplication
+@MapperScan("com.zeroone.star.payment_order.mapper") // 扫描payment_order模块下的所有Mapper接口
 public class payment_orderApplication {
 
 
