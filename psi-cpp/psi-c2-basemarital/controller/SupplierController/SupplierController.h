@@ -39,7 +39,7 @@ public:
 
 
 	// 修改供应商信息描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sup.updateSuppiler"), updateSupplier, StringJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sup.updateSupplier"), updateSupplier, StringJsonVO::Wrapper, API_TAG);
 	// 修改供应商信息端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/Supplier/update", updateSupplier, BODY_DTO(SupplierUpdateDTO::Wrapper, dto), executeupdateSupplier(dto));
 	
@@ -51,9 +51,9 @@ public:
 
 
 	// 获取供应商详细信息
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sup.detail.list"), querySupperlierDetail,SupplierQuery, SupplierDetailJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sup.detail.list"), querySupplierDetail,SupplierQuery, SupplierDetailJsonVO::Wrapper, API_TAG);
 	// 获取供应商详细信息
-	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/Supplier/detail", querySupperlierDetail, QUERY(String, name), executeQueryDetail(name));
+	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/Supplier/detail", querySupplierDetail, QUERY(String, name), executeQueryDetail(name));
 
 private:
 	//获取供应商列表

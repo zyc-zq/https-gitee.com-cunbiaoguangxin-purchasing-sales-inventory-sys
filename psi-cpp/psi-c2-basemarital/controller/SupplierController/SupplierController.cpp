@@ -1,5 +1,6 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #include "SupplierController.h"
+#include "../../service/SuplierService/SuplierService.h"
 
 ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper SupplierController::execRemove(const List<String> ids)
 {
@@ -31,10 +32,36 @@ StringJsonVO::Wrapper SupplierController::executeupdateSupplier(const SupplierUp
 
 SupplierListPageJsonVO::Wrapper SupplierController::executeQueryAll(const SupplierQuery::Wrapper& query)
 {
-	return {};
+	// 创建服务对象
+	SupplierService service; 
+	// 调用服务层获取分页数据
+	auto pageData = service.listSuppliers(query);
+
+	auto PageJson = SupplierListPageJsonVO::createShared();
+	// 判断结果
+	if (pageData)
+		PageJson->success(pageData);
+	else
+		PageJson->fail("查询失败或无数据");
+
+	return PageJson;
+
 }
 
 SupplierDetailJsonVO::Wrapper SupplierController::executeQueryDetail(const oatpp::String& name)
 {
+	SupplierService service;
+	auto DetailJson = SupplierDetailJsonVO::createShared();
+
+	// 调用服务层
+	auto detail = service.getSupplierDetail(name);
+
+	if (detail)
+		DetailJson->success(detail);
+	else
+		DetailJson->fail("未找到该供应商");
+
+	return DetailJson;
+
 	return {};
 }
