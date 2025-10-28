@@ -67,7 +67,7 @@ SystemRespJsonVO::Wrapper SystemController::executeModifyAll(const Vector<System
             responseVO->unknownCompanyName(oatpp::Int32(5436));
             return responseVO;
         }
-        if (one->info && (one->info->size() > 256)) {		// info太长了
+        if (one->info && (one->info->size() > 1024)) {		// info太长了
             responseVO->ExceedInfo(oatpp::Int32(5442));
             return responseVO;
         }
