@@ -42,5 +42,5 @@ target
 *.tmp
 
 # Maven ignore
-.flattened-pom.xml
-/psi-oauth2/
+#.flattened-pom.xml
+#/psi-oauth2/
