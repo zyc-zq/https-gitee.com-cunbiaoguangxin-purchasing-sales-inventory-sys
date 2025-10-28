@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 ///*
 // Copyright Zero One Star. All rights reserved.
 //
@@ -327,7 +327,7 @@
 //	return jvo;
 //}
 //
-=======
+
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -392,10 +392,12 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 	{
 		if (dto->name == nullptr || dto->name->empty()) {
 			SET_VO_FAIL(uvo, 9999, "用户名不能为空");
+			SET_VO_FAIL(uvo, 9999, "name empty");
 			return uvo;
 		}
 		if (dto->name->size() > 32) {
 			SET_VO_FAIL(uvo, 9999, "用户名长度超限");
+			SET_VO_FAIL(uvo, 9999, "name too long");
 			return uvo;
 		}
 	}
@@ -403,14 +405,17 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 	{
 		if (dto->user == nullptr || dto->user->empty()) {
 			SET_VO_FAIL(uvo, 9999, "账号不能为空");
+			SET_VO_FAIL(uvo, 9999, "user empty");
 			return uvo;
 		}
 		if (dto->user->size() > 32) {
 			SET_VO_FAIL(uvo, 9999, "账号长度超限");
+			SET_VO_FAIL(uvo, 9999, "user too long");
 			return uvo;
 		}
 		if (us.checkUserExists(dto->user)) {
 			SET_VO_FAIL(uvo, 9999, "账号已存在");
+			SET_VO_FAIL(uvo, 9999, "user already exists");
 			return uvo;
 		}
 	}
@@ -418,15 +423,18 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 	{
 		if (dto->tel == nullptr || dto->tel->empty()) {
 			SET_VO_FAIL(uvo, 9999, "手机号码不能为空");
+			SET_VO_FAIL(uvo, 9999, "tel empty");
 			return uvo;
 		}
 		if (dto->tel->size() != 11) {
-			SET_VO_FAIL(uvo, 9999, "手机号码长度超限");
+			SET_VO_FAIL(uvo, 9999, "手机号码长度格式错误");
+			SET_VO_FAIL(uvo, 9999, "tel length wrong");
 			return uvo;
 		}
 		CHECK_TEL_FORM(dto->tel);
 		if (us.checkTelExists(dto->tel)) {
 			SET_VO_FAIL(uvo, 9999, "手机号码已存在");
+			SET_VO_FAIL(uvo, 9999, "tel already exists");
 			return uvo;
 		}
 	}
@@ -434,16 +442,21 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 	{
 		if (dto->frame == nullptr || dto->frame->empty()) {
 			SET_VO_FAIL(uvo, 9999, "组织不能为空");
+			SET_VO_FAIL(uvo, 9999, "frame empty");
 			return uvo;
 		}
 		if (dto->frame->size() > 32) {
 			SET_VO_FAIL(uvo, 9999, "组织名长度超限");
+			SET_VO_FAIL(uvo, 9999, "frame too long");
 			return uvo;
 		}
-		if (!us.checkFrameExists(dto->frame)) {
+		/*if (!us.checkFrameExists(dto->frame)) {
+			cout << "frame:" << dto->frame->c_str() << endl;
 			SET_VO_FAIL(uvo, 9999, "组织不存在");
+			SET_VO_FAIL(uvo, 9999, "frame not found");
 			return uvo;
-		}
+		}*/
+
 	}
 
 	//检验非必填字段是否合法
@@ -453,6 +466,7 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 		if (dto->pwd != nullptr && !dto->pwd->empty()) {
 			if (dto->pwd->size() > 20) {
 				SET_VO_FAIL(uvo, 9999, "密码长度超过20位");
+				SET_VO_FAIL(uvo, 9999, "pwd longer than 20");
 				return uvo;
 			}
 		}
@@ -462,6 +476,7 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 		if (dto->data != nullptr && !dto->data->empty()) {
 			if (dto->data->size() > 256) {
 				SET_VO_FAIL(uvo, 9999, "备注长度超限");
+				SET_VO_FAIL(uvo, 9999, "data too long");
 				return uvo;
 			}
 		}
@@ -473,6 +488,7 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 	//二度确认成功响应
 	if (id->empty() || id == nullptr) {
 		SET_VO_FAIL(uvo, 9999, "添加失败");
+		SET_VO_FAIL(uvo, 9999, "fail adding");
 		return uvo;
 	}
 	INIT_VO_SUCCESS(uvo);
@@ -656,4 +672,3 @@ UserDetailJsonVO::Wrapper UserController::executeQueryOne(const String& id)
 	return jvo;
 }
 
->>>>>>> 61e15e98c6de2ca78aefbafb701978e2ff39b9bb

@@ -39,14 +39,13 @@ public:
 	// 添加用户
 	std::string saveUser(const UserAddDTO::Wrapper& dto);
 	// 获取用户详情
+	
 	UserDetailDTO::Wrapper getUserDetail(const oatpp::String& id);
 	//检验字段存在性或唯一性
 	bool checkUserExists(const oatpp::String& user);
 	bool checkTelExists(const oatpp::String& user);
 	bool checkFrameExists(const oatpp::String& user);
 	bool checkIdExists(const oatpp::String& id);
-	//通过账号获取ID
-	//oatpp::String getUserIdByUser(const oatpp::String& user);
 	//添加用户，返回ID
 	oatpp::String addUser(const UserAddDTO::Wrapper& dto);
 	//通过ID删/改用户，返回bool
