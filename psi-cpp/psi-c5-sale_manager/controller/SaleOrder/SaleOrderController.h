@@ -54,10 +54,8 @@ public:
 	);
 
 	//定义描述：获得生成销售单数据
-	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("summary.saleOrder.addSO_by_sale"),
-		addSO_by_sale, StringJsonVO::Wrapper, 
-		API_TAG_SALE_ORDER);
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.saleOrder.addSO_by_sale"),
+		addSO_by_sale, StringJsonVO::Wrapper, API_TAG_SALE_ORDER);
 
 	//定义端点：获得生成销售单数据
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sor/addSO-by-sale",
@@ -65,10 +63,8 @@ public:
 
 
 	//定义描述：获得生成采购订单数据
-	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("summary.saleOrder.addPO_by_sale"),
-		addPO_by_sale,StringJsonVO::Wrapper, 
-		API_TAG_SALE_ORDER, );
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.saleOrder.addPO_by_sale"),
+		addPO_by_sale, StringJsonVO::Wrapper, API_TAG_SALE_ORDER);
 
 	//定义端点：获得生成采购订单数据
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sor/addPO-by-sale",
@@ -138,7 +134,7 @@ public:
 
 	// 修改销售订单描述
 	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("saleOrder.update.summary"),
+		ZH_WORDS_GETTER("summary.saleOrder.modifysaleorder"),
 		updateSor,
 		StringJsonVO::Wrapper,
 		API_TAG_SALE_ORDER,
@@ -183,8 +179,8 @@ public:
 	);
 
 	//导入数据，前端解析表格后发给后端
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("Sell.modify.summary"), modifySorImport, Boolean, API_TAG_SALE_ORDER);
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySorImport", modifySorImport, BODY_DTO(SorImportDTO::Wrapper, dto), execSorImport(dto));
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.import"), modifySorImport, Boolean, API_TAG_SALE_ORDER);
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sor/modifySorImport", modifySorImport, BODY_DTO(SorImportDTO::Wrapper, dto), execSorImport(dto));
 
 private:
 	//获取销售订单列表（条件+分页）执行函数

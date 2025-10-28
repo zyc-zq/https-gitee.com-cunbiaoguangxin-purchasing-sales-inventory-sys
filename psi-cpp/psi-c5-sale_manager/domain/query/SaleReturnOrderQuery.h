@@ -17,29 +17,29 @@ class SreListQuery : public PageQuery {
 	//商品名称
 	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("goods.field.name"), false);
 	//单据编号
-	API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("sre.field.number"), false);
+	API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("saleReturnOrder.field.number"), false);
 	//客户
-	API_DTO_FIELD_REQUIRE(String, customer, ZH_WORDS_GETTER("sre.field.customer"), false);
+	API_DTO_FIELD_REQUIRE(String, customer, ZH_WORDS_GETTER("saleReturnOrder.field.customer"), false);
 	//关联人员
-	API_DTO_FIELD_REQUIRE(String, people, ZH_WORDS_GETTER("sre.field.people"), false);
+	API_DTO_FIELD_REQUIRE(String, people, ZH_WORDS_GETTER("saleReturnOrder.field.people"), false);
 	//搜索开始时间
-	API_DTO_FIELD_REQUIRE(String, begintime, ZH_WORDS_GETTER("sre.field.begintime"), false);
+	API_DTO_FIELD_REQUIRE(String, begintime, ZH_WORDS_GETTER("saleReturnOrder.field.begintime"), false);
 	//搜索结束时间
-	API_DTO_FIELD_REQUIRE(String, endtime, ZH_WORDS_GETTER("sre.field.endtime"), false);
+	API_DTO_FIELD_REQUIRE(String, endtime, ZH_WORDS_GETTER("saleReturnOrder.field.endtime"), false);
 	//制单人
-	API_DTO_FIELD_REQUIRE(String, user, ZH_WORDS_GETTER("sre.field.user"), false);
+	API_DTO_FIELD_REQUIRE(String, user, ZH_WORDS_GETTER("saleReturnOrder.field.user"), false);
 	//审核状态[0:未审核|1:已审核]
-	API_DTO_FIELD_REQUIRE(Int8, examine, ZH_WORDS_GETTER("sre.field.examine"), false);
+	API_DTO_FIELD_REQUIRE(Int8, examine, ZH_WORDS_GETTER("saleReturnOrder.field.examine"), false);
 	//核销状态[0:未核销|1:部分核销|2:已核销]
-	API_DTO_FIELD_REQUIRE(Int8, nucleus, ZH_WORDS_GETTER("sre.field.nucleus"), false);
+	API_DTO_FIELD_REQUIRE(Int8, nucleus, ZH_WORDS_GETTER("saleReturnOrder.field.nucleus"), false);
 	//费用状态[0:未结算|1:部分解释|2:已结算|3:无需结算]
-	API_DTO_FIELD_REQUIRE(Int8, cse, ZH_WORDS_GETTER("sre.field.cse"), false);
+	API_DTO_FIELD_REQUIRE(Int8, cse, ZH_WORDS_GETTER("saleReturnOrder.field.cse"), false);
 	//发票状态[0:未开票|1:部分开票|2:已开票|3:无需开票]
-	API_DTO_FIELD_REQUIRE(Int8, invoice, ZH_WORDS_GETTER("sre.field.invoice"), false);
+	API_DTO_FIELD_REQUIRE(Int8, invoice, ZH_WORDS_GETTER("saleReturnOrder.field.invoice"), false);
 	//核对状态[0:未核对|1:已核对]
-	API_DTO_FIELD_REQUIRE(Int8, check, ZH_WORDS_GETTER("sre.field.check"), false);
+	API_DTO_FIELD_REQUIRE(Int8, check, ZH_WORDS_GETTER("saleReturnOrder.field.check"), false);
 	//备注信息
-	API_DTO_FIELD_REQUIRE(String, data, ZH_WORDS_GETTER("sre.field.data"), false);
+	API_DTO_FIELD_REQUIRE(String, data, ZH_WORDS_GETTER("saleReturnOrder.field.data"), false);
 };
 
 // 获取退货单详情
@@ -48,7 +48,7 @@ class SreDetailQuery : public oatpp::DTO {
 	DTO_INIT(SreDetailQuery, DTO);
 
 	// 退货单id
-	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sre.field.listid"), true);
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("saleReturnOrder.field.listid"), true);
 };
 
 // 销售退货单更新记录查询
