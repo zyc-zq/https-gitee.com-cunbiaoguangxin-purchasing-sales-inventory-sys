@@ -29,6 +29,7 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ID
     @Resource
     MsDictMapper ms;
 
+
     public PageDTO<DictDTO> selectByCondition(DictQuery condition){
         Page<DictDTO> page = new Page<>(condition.getPageIndex(), condition.getPageSize());
         List<DictDTO> list = baseMapper.selectByCondition(condition);

@@ -32,10 +32,10 @@ public interface DictionaryManagerApis {
 
     /**
      * 获取字典名称列表
-     * @param type_name 字典类型名称
+     * @param typeId 字典类型唯一标识
      * @return 查询结果
      */
-    public JsonVO<List<DictNamesDTO>> getDictNameList(String type_name);
+    public JsonVO<List<DictNamesDTO>> getDictNameList(String typeId);
 
     /**
      * 获取字典列表(条件+分页)

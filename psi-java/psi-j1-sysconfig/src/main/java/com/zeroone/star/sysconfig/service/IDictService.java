@@ -23,8 +23,10 @@ public interface IDictService extends IService<Dict> {
      * */
     public PageDTO<DictDTO> selectByCondition(DictQuery condition);
 
+
     /**
      * 获取字典名称列表
      * */
     public List<DictNamesDTO> selectByTid(String typeId);
+
 }

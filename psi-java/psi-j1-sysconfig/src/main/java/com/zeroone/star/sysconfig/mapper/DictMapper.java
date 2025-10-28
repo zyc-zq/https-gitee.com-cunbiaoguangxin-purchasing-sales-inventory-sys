@@ -1,10 +1,15 @@
 package com.zeroone.star.sysconfig.mapper;
 
+
+import com.zeroone.star.project.dto.PageDTO;
+
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.sysconfig.entity.Dict;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
 
 import java.util.List;
 

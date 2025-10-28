@@ -2,7 +2,12 @@ package com.zeroone.star.project.components.user;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.json.JSONObject;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSObject;
+import com.nimbusds.jose.JWSVerifier;
 import com.zeroone.star.project.components.jwt.JwtComponent;
+import com.zeroone.star.project.components.jwt.exception.JwtInvalidException;
+import com.zeroone.star.project.constant.RedisConstant;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -86,4 +91,5 @@ public class UserHolder {
         }
         return token.replace("Bearer ", "");
     }
+
 }
