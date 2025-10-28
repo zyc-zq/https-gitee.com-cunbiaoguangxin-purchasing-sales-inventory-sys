@@ -53,8 +53,19 @@ public:
 	 */
 	int deleteContactByCode(const string& customerCode);
 
-	// 统计数据条数
+	/**
+	 * 统计数据条数
+	 * @param query 查询对象
+	 * @return 客户表中数据的条数
+	 */
 	uint64_t count(const CustomerQuery::Wrapper& query);
+
+	/**
+	 * 分页查询数据
+	 * @param query 查询对象
+	 * @return 客户表中数据构成的列表
+	 */
+	std::list<CustomerDO> selectWithPage(const CustomerQuery::Wrapper& query);
 };
 
 

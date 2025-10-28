@@ -59,7 +59,7 @@ public:
 	}
 };
 
-typedef std::shared_ptr<CustomerDO> CustomerDOPtr;
+typedef std::shared_ptr<CustomerDO> PtrCustomerDO;
 
 
 

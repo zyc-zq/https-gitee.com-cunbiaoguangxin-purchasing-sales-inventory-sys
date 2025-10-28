@@ -47,13 +47,13 @@ CustomerListPageDTO::Wrapper CustomerService::listAll(const CustomerQuery::Wrapp
 	// 分页查询数据
 	pages->total = count;
 	pages->calcPages();
-	////list<CustomerDO> result = dao.selectWithPage(query);
-	//// 将DO转换成DTO
-	//for (CustomerDO& sub : result)
-	//{
-	//	auto dto = CustomerDTO::createShared();
-	//	ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub, id, Id, name, Name);
-	//	pages->addData(dto);
-	//}
+	list<CustomerDO> result = dao.selectWithPage(query);
+	// 将DO转换成DTO
+	for (CustomerDO& sub : result)
+	{
+		auto dto = CustomerListDTO::createShared();
+		dto->id = sub.getId(); dto->name = sub.getName();; //----------------需要补充--------------//
+		pages->addData(dto);
+	}
 	return pages;
 }

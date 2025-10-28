@@ -169,7 +169,7 @@ class CustomerDTO : public oatpp::DTO
 {
 	DTO_INIT(CustomerDTO, DTO);
 	//自增序号(可选)
-	API_DTO_FIELD_DEFAULT(oatpp::Int32, id, ZH_WORDS_GETTER("Customer.field.id"));
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("Customer.field.id"));
 	// 客户编号  
 	API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("Customer.field.number"), true);
 	// 客户名称  

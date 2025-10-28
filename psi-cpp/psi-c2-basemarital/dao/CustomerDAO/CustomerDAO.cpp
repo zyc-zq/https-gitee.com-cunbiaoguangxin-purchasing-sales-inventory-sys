@@ -1,4 +1,5 @@
 ﻿#include"CustomerDAO.h"
+#include "CustomerMapper.h"
 
 inline std::string CustomerDAO::queryConditionBuilder(const CustomerQuery::Wrapper& query, SqlParams& params)
 {
@@ -109,4 +110,19 @@ uint64_t CustomerDAO::count(const CustomerQuery::Wrapper& query)
 	sql += queryConditionBuilder(query, params);
 	// 执行查询
 	return sqlSession->executeQueryNumerical(sql, params);
+}
+
+std::list<CustomerDO> CustomerDAO::selectWithPage(const CustomerQuery::Wrapper& query)
+{
+	SqlParams params;
+	string sql = "SELECT name,number FROM is_goods ";  //------------------需要补充---------------//
+	// 构建查询条件
+	sql += queryConditionBuilder(query, params);
+	// 构建排序语句
+	// sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
+	// 构建分页条件
+	sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
+
+	// 执行查询
+	return sqlSession->executeQuery<CustomerDO>(sql, CustomerMapper(), params);
 }
