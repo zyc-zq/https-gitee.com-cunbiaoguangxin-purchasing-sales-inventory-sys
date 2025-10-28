@@ -57,6 +57,8 @@ class WareNameListDTO : public oatpp::DTO
 class WarehouseAddDTO : public oatpp::DTO
 {
 	DTO_INIT(WarehouseAddDTO, DTO);
+	//≤÷ø‚id
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("ware.field.id"));
 	// ≤÷ø‚√˚≥∆
 	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("ware.field.name"), true);
 	// ≤÷ø‚±‡∫≈
@@ -84,7 +86,7 @@ class WarehouseDetailDTO : public WarehouseAddDTO
 {
 	DTO_INIT(WarehouseDetailDTO, WarehouseAddDTO);
 	// ≤÷ø‚Œ®“ªid
-	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("ware.field.id"), true);
+	//API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("ware.field.id"), true);
 };
 
 

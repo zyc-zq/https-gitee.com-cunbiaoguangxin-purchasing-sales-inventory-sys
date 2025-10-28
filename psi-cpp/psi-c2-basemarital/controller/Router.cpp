@@ -50,12 +50,12 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
-	ROUTER_SIMPLE_BIND(GoodsController);
+	//ROUTER_SIMPLE_BIND(GoodsController);
 	//#TIP :ϵͳ��չ·�ɶ��壬д���������
-	ROUTER_SIMPLE_BIND(SupplierController);
+	//ROUTER_SIMPLE_BIND(SupplierController);
 	// ��ʾ��������
 	ROUTER_SIMPLE_BIND(WarehouseController);
-	ROUTER_SIMPLE_BIND(FundsController);
+	//ROUTER_SIMPLE_BIND(FundsController);
 
-	ROUTER_SIMPLE_BIND(CustomerController);
+	//ROUTER_SIMPLE_BIND(CustomerController);
 }
