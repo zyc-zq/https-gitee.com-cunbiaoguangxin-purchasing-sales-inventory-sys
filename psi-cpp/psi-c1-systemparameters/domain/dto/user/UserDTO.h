@@ -61,13 +61,21 @@ class UserModDTO : public UserAddDTO
 //删除用户--略
 
 
-class UserDTO :public UserAddDTO
+class UserDTO :public oatpp::DTO
 {
-	DTO_INIT(UserDTO, UserAddDTO);
-	//客户ID
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
-	// 头像地址
-	API_DTO_FIELD_DEFAULT(String, imgUrl, ZH_WORDS_GETTER("user.field.imgUrl"));
+	DTO_INIT(UserDTO, DTO);
+	//用户名称
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
+	//所属组织
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("user.field.frame"));
+	//用户角色
+	API_DTO_FIELD_DEFAULT(String, role, ZH_WORDS_GETTER("user.field.role"));
+	//用户账号
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("user.field.user"));
+	//手机号码
+	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("user.field.tel"));
+	//备注信息
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("user.field.data"));
 };
 
 /**
@@ -84,12 +92,12 @@ class UserPageDTO : public PageDTO<UserDTO::Wrapper>
 class UserDetailDTO :public UserDTO
 {
 	DTO_INIT(UserDetailDTO, UserDTO);
-};
-
-
-class UserListPageDTO : public PageDTO<UserPageDTO::Wrapper>
-{
-	DTO_INIT(UserListPageDTO, PageDTO<UserPageDTO::Wrapper>);
+	//用户密码
+	API_DTO_FIELD_DEFAULT(String, pwd, ZH_WORDS_GETTER("user.field.pwd"));
+	//用户头像
+	API_DTO_FIELD_DEFAULT(String, img, ZH_WORDS_GETTER("user.field.img"));
+	//用户头像地址
+	API_DTO_FIELD_DEFAULT(String, imgUrl, ZH_WORDS_GETTER("user.field.imgUrl"));
 };
 
 

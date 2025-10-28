@@ -45,10 +45,11 @@ public:
     {
         
         MYSQL_ADD_FIELD_PK("id", "s", id);
+
         MYSQL_ADD_FIELD_NULLABLE("file_type", "s", fileType, false);
         MYSQL_ADD_FIELD_NULLABLE("save_type", "s", saveType, false);
         MYSQL_ADD_FIELD_NULLABLE("save_path", "s", savePath, false);
-        MYSQL_ADD_FIELD_NULLABLE("remark", "s", remark, true);
+		MYSQL_ADD_FIELD("remark", "s", remark);
         MYSQL_ADD_FIELD_NULLABLE("status", "i", status, false);
     }
 };

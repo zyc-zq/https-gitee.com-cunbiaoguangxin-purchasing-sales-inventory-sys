@@ -28,27 +28,12 @@ public:
 	PtrUserDO mapper(ResultSet* resultSet) const override
 	{
 		PtrUserDO userDO = std::make_shared<UserDO>();
-		userDO->setId(resultSet->getString("id"));          // 主键id
-		userDO->setName(resultSet->getString("name"));      // 用户名称（替换原nickname）
-		userDO->setPy(resultSet->getString("py"));          // 拼音信息
+		userDO->setName(resultSet->getString("name"));      // 用户名称
 		userDO->setTel(resultSet->getString("tel"));        // 手机号码
-		userDO->setFrame(resultSet->getString("frame"));    // 所属组织（默认'0'）
+		userDO->setFrame(resultSet->getString("frame"));    // 所属组织
 		userDO->setRole(resultSet->getString("role"));      // 所属角色
 		userDO->setUser(resultSet->getString("user"));      // 登录账号
-		userDO->setPwd(resultSet->getString("pwd"));        // 登录密码
-		userDO->setToken(resultSet->getString("token"));    // 秘钥信息
-		userDO->setExpire(resultSet->getInt("expire"));     // 秘钥时效
 		userDO->setData(resultSet->getString("data"));      // 备注信息
-		userDO->setMore(resultSet->getString("more"));      // 扩展信息
-		userDO->setImg(resultSet->getString("img"));        // 头像关联annex.id
-		// 头像文件信息
-		if (!userDO->getImg().empty()) {
-			PtrFileDO fd = std::make_shared<FileDO>();
-			fd->setId(userDO->getImg());               // FileDO.id = annex.id（即user.img）
-			fd->setName(resultSet->getString("avatar_name"));    // 附件文件名（annex.name的别名）
-			fd->setSavePath(resultSet->getString("avatar_save_path"));  // 附件存储路径（annex.save_path的别名）
-			userDO->setFile(fd);  // 将附件信息设置到UserDO
-		}
 
 		return userDO;
 	}
