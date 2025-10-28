@@ -28,28 +28,28 @@ int CustomerDAO::insert(const CustomerDO& Data)
 
 #define GET_STR(a) string a = Data.get##a##Ptr() ? Data.get##a() : ""
 
-	GET_STR(id);
-	GET_STR(frame);
-	GET_STR(user);
-	GET_STR(py);
-	GET_STR(more);
-	GET_STR(name);
-	GET_STR(number);
-	GET_STR(category);
-	GET_STR(grade);
-	GET_STR(bank);
-	GET_STR(account);
-	GET_STR(tax);
-	GET_STR(data_);
-	GET_STR(contacts);
+	GET_STR(Id);
+	GET_STR(Frame);
+	GET_STR(User);
+	GET_STR(Py);
+	GET_STR(More);
+	GET_STR(Name);
+	GET_STR(Number);
+	GET_STR(Category);
+	GET_STR(Grade);
+	GET_STR(Bank);
+	GET_STR(Account);
+	GET_STR(Tax);
+	GET_STR(Data_);
+	GET_STR(Contacts);
 
-	auto balance =std::to_string( Data.getbalancePtr() ? Data.getbalance() : 0.0);
+	auto balance =std::to_string( Data.getBalancePtr() ? Data.getBalance() : 0.0);
 #undef GET_STR
 	// 执行插入操作
 	return sqlSession.executeUpdate(sql, "%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s", 
-		name, number, frame, user, 
-		category, grade, bank, account, 
-		tax, data_, contacts,py,more,id,balance);
+		Name, Number, Frame, User, 
+		Category, Grade, Bank, Account, 
+		Tax, Data_, Contacts,Py,More,Id,balance);
 
 
 }

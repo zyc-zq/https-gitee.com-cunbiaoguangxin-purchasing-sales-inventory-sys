@@ -2,14 +2,14 @@
 
 std::shared_ptr<CustomerAddResponseVO> CustomerService::addCustomer(const CustomerDTO::Wrapper& dto)
 {
-CustomerDO _do;
-ZO_STAR_DOMAIN_DTO_TO_DO(_do,dto,name,name,number,number,frame,frame,user,user,category,category,grade,grade,bank,bank,account,account,tax,tax,data_,data_,py,py,balance,balance,more,more,contacts,contacts);
+	CustomerDO _do;
+ZO_STAR_DOMAIN_DTO_TO_DO(_do,dto,Name,name,Number,number,Frame,frame,User,user,Category,category,Grade,grade,Bank,bank,Account,account,Tax,tax,Data_,data_,Py,py,Balance,balance,More,more,Contacts,contacts);
 
 CustomerDAO dao;
 
 UuidFacade u(1);
 auto id = u.genUuid();
-_do.setid(id);
+_do.setId(id);
 
 dao.insert(_do);
 
@@ -45,12 +45,12 @@ std::shared_ptr<CustomerGetResponseVO> CustomerService::getCustomerInfo(const Cu
 
 	CustomerDO _do = dao.selectByCode(id_);
 
-	if (_do.getidPtr() == nullptr)
+	if (_do.getIdPtr() == nullptr)
 	{
 		return res;
 	}
 
-	ZO_STAR_DOMAIN_DO_TO_DTO(res->data, _do, id, id, name, name, number, number, frame, frame, user, user, category, category, grade, grade, bank, bank, account, account, tax, tax, data_, data_, contacts, contacts,py,py,balance,balance,more,more);
+	ZO_STAR_DOMAIN_DO_TO_DTO(res->data, _do, id, Id, name, Name, number, Number, frame, Frame, user, User, category, Category, grade, Grade, bank, Bank, account, Account, tax, Tax, data_, Data_, contacts, Contacts,py,Py,balance,Balance,more,More);
 
 	return res;
 }
