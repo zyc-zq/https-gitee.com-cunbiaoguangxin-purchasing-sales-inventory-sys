@@ -60,6 +60,13 @@ public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> i
 
     @Override
     public JsonVO<String> updateDictType(String id, DictTypeUpdateDTO updateDTO) {
+        if (updateDTO.getName() == null || updateDTO.getName().trim().isEmpty()) {
+            return JsonVO.fail("字典类型名称不能为空");
+        }
+
+        if (updateDTO.getCode() == null || updateDTO.getCode().trim().isEmpty()) {
+            return JsonVO.fail("字典类型编码不能为空");
+        }
         DictType exist = this.getById(updateDTO.getId());
         if (exist == null) {
             return JsonVO.fail("字典类型不存在");
