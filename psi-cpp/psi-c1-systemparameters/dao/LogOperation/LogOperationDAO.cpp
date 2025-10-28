@@ -32,7 +32,7 @@ inline std::string LogOperationDAO::queryConditionBuilder(const LogOperationQuer
 uint64_t LogOperationDAO::count(const LogOperationQuery::Wrapper& query)
 {
 	SqlParams params;
-	string sql = "SELECT COUNT(*) FROM sample ";
+	string sql = "SELECT COUNT(*) FROM log ";
 	// 构建查询条件
 	sql += queryConditionBuilder(query, params);
 	// 执行查询
@@ -42,7 +42,7 @@ uint64_t LogOperationDAO::count(const LogOperationQuery::Wrapper& query)
 std::list<LogOperationDO> LogOperationDAO::selectWithPage(const LogOperationQuery::Wrapper& query)
 {
 	SqlParams params;
-	string sql = "SELECT id,user,time,info FROM log ";
+	string sql = "SELECT id,time,user,info FROM log ";
 	// 构建查询条件
 	sql += queryConditionBuilder(query, params);
 	// 构建排序语句
@@ -56,12 +56,10 @@ std::list<LogOperationDO> LogOperationDAO::selectWithPage(const LogOperationQuer
 
 int LogOperationDAO::removeAll()
 {
-	SqlParams params;
 	// 执行删除所有记录的SQL语句
 	std::string sql = "DELETE FROM log";
-	
 	// 返回受影响的行数
-	int affectedRows = sqlSession->executeUpdate(sql, params);
+	int affectedRows = sqlSession->executeUpdate(sql);
 
 	return affectedRows; // 返回实际删除的记录数
 }

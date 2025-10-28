@@ -35,15 +35,21 @@ LogOperationResponseDTO::Wrapper LogOperationService::saveData(const LogOperatio
 {
 	//定义保存的对象
 	LogOperationDO data;
-	//获取数据
-	ZO_STAR_DOMAIN_DTO_TO_DO(data, dto, User, user, Info, info);
+	UuidFacade uf;
+	std::string uuid = uf.genUuid();
+	if (uuid.empty()) {
+		throw std::runtime_error("failed to generate uuid");
+	}
 	//获取时间
 	std::string operationTime = SimpleDateTimeFormat::format();
-	UuidFacade uf;
-	data.setId(uf.genUuid());
-	data.setUser(dto->user);
+	if (operationTime.empty()) {
+		throw std::runtime_error("failed to generate operation time");
+	}
+	data.setId(uuid);
+	data.setUser(dto->user.getValue(""));
 	data.setTime(operationTime);
-	data.setInfo(dto->info);
+	data.setInfo(dto->info.getValue(""));
+	
 	//执行
 	LogOperationDAO dao;
 	auto result = LogOperationResponseDTO::createShared();
@@ -63,12 +69,14 @@ LogOperationResultDTO::Wrapper LogOperationService::deleteAll()
 	auto dto = LogOperationResultDTO::createShared();
 	//获取时间
 	std::string operationTime = SimpleDateTimeFormat::format();
-
+	if (operationTime.empty()) {
+		throw std::runtime_error("failed to generate operation time");
+	}
 	LogOperationDAO dao;
 	int affectedRows = dao.removeAll();
-	
 	dto->operationTime = operationTime;
-
-	dto->clearedCount = std::to_string(affectedRows);
+	dto->clearedCount = oatpp::String(std::to_string(affectedRows));
+	if (!dto->operationTime) dto->operationTime = "";
+	if (!dto->clearedCount) dto->clearedCount = "-1";
 	return dto;
 }

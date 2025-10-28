@@ -11,8 +11,8 @@ public:
 	{
 		LogOperationDO data;
 		data.setId(resultSet->getString(1));
-		data.setUser(resultSet->getString(2));
-		data.setTime(resultSet->getString(3));
+		data.setTime(resultSet->getString(2));
+		data.setUser(resultSet->getString(3));
 		data.setInfo(resultSet->getString(4));
 		return data;
 	}
@@ -25,8 +25,8 @@ public:
 	{
 		PtrLogOperationDO data;
 		data->setId(resultSet->getString(1));
-		data->setUser(resultSet->getString(2));
-		data->setTime(resultSet->getString(3));
+		data->setTime(resultSet->getString(2));
+		data->setUser(resultSet->getString(3));
 		data->setInfo(resultSet->getString(4));
 		return data;
 	}
