@@ -30,7 +30,7 @@ import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
- * @Author: Junjie
+ * @Author: 小夏
  * @CreateTime: 2025-10-18
  * @Description: 核销单接口功能
  * @Version: 1.0
