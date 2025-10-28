@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -27,7 +28,7 @@ public class batchDO {
     private String number;
 
     @ApiModelProperty(value = "库存数量",example = "100")
-    private Double nums;
+    private BigDecimal nums;
 
     @ApiModelProperty(value = "所属仓储",example = "01")
     private String room;

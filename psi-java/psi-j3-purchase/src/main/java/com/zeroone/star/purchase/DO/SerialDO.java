@@ -19,7 +19,7 @@ public class SerialDO {
      * 主键ID
      */
     @TableId(type = IdType.AUTO)
-    private Integer id;
+    private String id;
 
     /**
      * 所属仓储

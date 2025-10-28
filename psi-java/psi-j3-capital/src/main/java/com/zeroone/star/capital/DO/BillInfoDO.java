@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 /**
  * @Author: 小王
  * @description: 核销单详情实体
@@ -25,7 +27,7 @@ public class BillInfoDO {
     private String mold;
 
     @ApiModelProperty(value = "核销金额", example = "500.0000")
-    private Double money;
+    private BigDecimal money;
 
     @ApiModelProperty(value = "所属ID", example = "10001")
     private String pid;

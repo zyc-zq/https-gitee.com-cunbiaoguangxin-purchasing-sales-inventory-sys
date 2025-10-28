@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -54,22 +55,22 @@ public class BreDO implements Serializable {
     /**
      * 单据金额
      */
-    private Double total;
+    private BigDecimal total;
 
     /**
      * 实际金额
      */
-    private Double actual;
+    private BigDecimal actual;
 
     /**
      * 实收金额
      */
-    private Double money;
+    private BigDecimal money;
 
     /**
      * 单据费用
      */
-    private Double cost;
+    private BigDecimal cost;
 
     /**
      * 结算账户

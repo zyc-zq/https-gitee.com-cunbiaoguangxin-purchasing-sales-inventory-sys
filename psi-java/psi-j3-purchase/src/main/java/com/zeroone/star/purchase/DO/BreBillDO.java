@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -49,6 +50,6 @@ public class BreBillDO implements Serializable {
     /**
      * 核销金额
      */
-    private Double money;
+    private BigDecimal money;
 
 }

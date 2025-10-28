@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -45,10 +46,10 @@ public class BillDO {
     private String people;
 
     @ApiModelProperty(value = "总核金额", example = "1000.0000")
-    private Double pmy;
+    private BigDecimal pmy;
 
     @ApiModelProperty(value = "总销金额", example = "2000.0000")
-    private Double smp;
+    private BigDecimal smp;
 
     @ApiModelProperty(value = "供应商", example = "XX供应商公司")
     private String supplier;

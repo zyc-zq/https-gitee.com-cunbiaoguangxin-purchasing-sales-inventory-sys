@@ -18,7 +18,7 @@ import lombok.Setter;
 public class AttributeDO {
 
     @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
+    private String id;
     /**
      * 属性名称
      */

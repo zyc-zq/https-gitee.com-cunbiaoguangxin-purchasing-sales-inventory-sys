@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 /**
  * @Author: 加减法
  * @CreateTime: 2025-10-26
@@ -19,12 +21,12 @@ public class RoomInfoDO {
      * 主键ID
      */
     @TableId(type = IdType.AUTO)
-    private Integer id;
+    private String id;
 
     /**
      * 所属仓储ID
      */
-    private Integer pid;
+    private String pid;
 
     /**
      * 单据类型
@@ -55,10 +57,10 @@ public class RoomInfoDO {
     /**
      * 基础单价
      */
-    private Double price;
+    private BigDecimal price;
 
     /**
      * 基础数量
      */
-    private Integer nums;
+    private BigDecimal nums;
 }
