@@ -221,7 +221,7 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-overview-purchase")
     @ApiOperation(value = "采购单")
     @Override
-    public JsonVO<List<PurchaseDailyTotalQueryDTO>> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query) {
+    public JsonVO<PurchaseDTO> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query) {
         return null;
     }
 
@@ -231,7 +231,7 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-summary-info")
     @ApiOperation(value = "汇总信息")
     @Override
-    public JsonVO<TotalSummaryDTO> querySummaryInfo() {
+    public JsonVO<List<SummaryDTO>> querySummaryInfo() {
         return null;
     }
 

@@ -106,12 +106,12 @@ public interface HomepageApis {
      * @param query
      * @return
      */
-    JsonVO<List<PurchaseDailyTotalQueryDTO>> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query);
+    JsonVO<PurchaseDTO> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query);
 
     /**
      * 首页-数据概览-汇总信息数据 查询接口
      */
-    JsonVO<TotalSummaryDTO> querySummaryInfo();
+    JsonVO<List<SummaryDTO>> querySummaryInfo();
 
     /*
      * 资产数据
