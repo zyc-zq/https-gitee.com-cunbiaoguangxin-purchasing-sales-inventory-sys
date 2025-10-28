@@ -80,4 +80,9 @@ class SorAuditJsonVO : public JsonVO<SorAuditResultVO::Wrapper> {
     DTO_INIT(SorAuditJsonVO, JsonVO<SorAuditResultVO::Wrapper>);
 };
 
+class SorExportJsonVO : public JsonVO<SorExportDTO::Wrapper> {
+    DTO_INIT(SorExportJsonVO, JsonVO<SorExportDTO::Wrapper>);
+};
+
+
 #include OATPP_CODEGEN_END(DTO)

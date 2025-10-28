@@ -149,9 +149,9 @@ public:
 	);
 	// 导出简单报表描述
 	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("export.simple"),
+		ZH_WORDS_GETTER("summary.saleOrder.exportsimple"),
 		exportSimpleReport,
-		StringJsonVO::Wrapper,
+		SorExportJsonVO::Wrapper,
 		API_TAG_SALE_ORDER
 	);
 	// 导出简单报表端点
@@ -159,14 +159,14 @@ public:
 		API_M_GET,
 		"/sor/export/simple",
 		exportSimpleReport,
-		BODY_DTO(SorExportSimpleDTO::Wrapper, dto),
-		executeExportSimple(dto)
+		QUERY(String, docuId, "ids"),  // 要导出的单据编号
+		executeExportSimple(docuId)
 	);
 	// 导出详细报表描述
 	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("export.detail"),
+		ZH_WORDS_GETTER("summary.saleOrder.exportdetail"),
 		exportDetailReport,
-		StringJsonVO::Wrapper,
+		SorExportJsonVO::Wrapper,
 		API_TAG_SALE_ORDER
 	);
 	// 导出详细报表端点
@@ -174,8 +174,8 @@ public:
 		API_M_GET,
 		"/sor/export/detail",
 		exportDetailReport,
-		BODY_DTO(SorExportDetailDTO::Wrapper, dto),
-		executeExportDetail(dto)
+		QUERY(String, docuId, "ids"),  // 要导出的单据编号
+		executeExportDetail(docuId)
 	);
 
 	//导入数据，前端解析表格后发给后端
@@ -200,8 +200,8 @@ private:
 	///反审核（支持批量）
 	SorAuditResultVO::Wrapper mockBatchUnapprove(const SorAuditDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeUpdateSor(const SorUpdateDTO::Wrapper& dto);
-	StringJsonVO::Wrapper executeExportSimple(const SorExportSimpleDTO::Wrapper& dto);
-	StringJsonVO::Wrapper executeExportDetail(const SorExportDetailDTO::Wrapper& dto);
+	StringJsonVO::Wrapper executeExportSimple(const String docuId);
+	StringJsonVO::Wrapper executeExportDetail(const String docuId);
 	Boolean execSorImport(const SorImportDTO::Wrapper& dto);
 };
 

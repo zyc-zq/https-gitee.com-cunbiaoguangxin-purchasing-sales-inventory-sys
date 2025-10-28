@@ -64,9 +64,10 @@ saleOrder:
   state: 出库状态[0:未出库|1:部分出库|2:已出库|3:关闭]
   user: 制单人
   docno: 单据编号
-export:
- simple: 导出简易报表
- detail: 导出详细报表
+  price: 单价
+  amount: 数量
+  extraInfo: 备注信息
+
 #退货单部分
 saleReturnOrder:
  tag: 销售退货单

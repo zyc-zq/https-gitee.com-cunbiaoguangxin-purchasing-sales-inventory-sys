@@ -133,17 +133,28 @@ class SorUpdateDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(
 		String, id, ZH_WORDS_GETTER("saleOrder.field.id")
 	);
+	API_DTO_FIELD_REQUIRE(
+		Int32, price, ZH_WORDS_GETTER("saleOrder.field.price"), false
+	);
+	API_DTO_FIELD_REQUIRE(
+		Int32, amount, ZH_WORDS_GETTER("saleOrder.field.amount"), false
+	);
+	API_DTO_FIELD_REQUIRE(
+		String, extraInformation, ZH_WORDS_GETTER("saleOrder.field.extraInfo"), false
+	);
 };
 
 // 导出简单报表（可选，有时直接用文件流）
-class SorExportSimpleDTO : public SorUpdateDTO {
-	DTO_INIT(SorExportSimpleDTO, DTO);
+class SorExportDTO : public oatpp::DTO {
+	DTO_INIT(SorExportDTO, DTO);
+	DTO_FIELD(String, fileUrl); // 导出文件的下载地址
 };
 
-// 导出详细报表（可选，有时直接用文件流）
-class SorExportDetailDTO : public SorUpdateDTO {
-	DTO_INIT(SorExportDetailDTO, DTO);
-};
+//// 导出详细报表（可选，有时直接用文件流）
+//class SorExportDetailDTO : public oatpp::DTO {
+//	DTO_INIT(SorExportSimpleDTO, DTO);
+//	DTO_FIELD(String, fileUrl);
+//};
 
 // 导入数据
 class SorImportDTO : public oatpp::DTO {
