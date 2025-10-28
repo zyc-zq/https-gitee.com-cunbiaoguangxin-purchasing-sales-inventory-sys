@@ -26,6 +26,7 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 
 @RestController
 @RequestMapping("/dictionary-manager")
@@ -63,7 +64,7 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @PostMapping("/add-dict-type")
     @ApiOperation(value = "新增字典类型", notes = "创建一个新的字典类型，用于管理系统中的字典分类")
     @Override
-    public JsonVO<String> addDictType(@RequestBody DictTypeDTO dictTypeDTO) {
+    public JsonVO<String> addDictType(@RequestBody  @Valid DictTypeDTO dictTypeDTO) {
         return dictTypeService.addDictType(dictTypeDTO);
     }
 
