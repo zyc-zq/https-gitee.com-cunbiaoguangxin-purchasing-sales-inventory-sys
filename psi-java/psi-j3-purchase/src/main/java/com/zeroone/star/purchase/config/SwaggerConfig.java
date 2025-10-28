@@ -21,7 +21,7 @@ public class SwaggerConfig {
     @Bean
     Docket HomepageApi() {
         return SwaggerCore.defaultDocketBuilder("采购管理",
-                "com.zeroone.star.purchase.controller", "test");
+                "com.zeroone.star.purchase.controller", "采购管理");
     }
 }
 

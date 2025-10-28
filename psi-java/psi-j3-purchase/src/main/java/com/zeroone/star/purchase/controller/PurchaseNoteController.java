@@ -1,6 +1,5 @@
 package com.zeroone.star.purchase.controller;
 
-
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuildDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteAddDTO;
@@ -12,12 +11,12 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
-
-
+import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -29,12 +28,12 @@ import java.util.List;
 @RestController
 @RequestMapping("purchase-note")
 @Api(tags = "采购管理-采购单")
+@Validated
 public class PurchaseNoteController implements PurchaseNoteApis {
-
 
     @ApiOperation("获取采购单列表")
     @GetMapping("/list")
-    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(PurchaseNoteQuery query) {
+    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(@Validated PurchaseNoteQuery query) {
         return null;
     }
 
@@ -44,13 +43,11 @@ public class PurchaseNoteController implements PurchaseNoteApis {
         return null;
     }
 
-
     @ApiOperation("导入采购单")
     @PostMapping("/import")
     public JsonVO<String> importPurchaseNote(MultipartFile excelFile) {
         return null;
     }
-
 
     @ApiOperation("批量导出采购单简易报表")
     @GetMapping("/export/simple")
@@ -58,45 +55,50 @@ public class PurchaseNoteController implements PurchaseNoteApis {
         return null;
     }
 
-
     @ApiOperation("批量导出采购单详细报表")
     @GetMapping("/export/detail")
-    public ResponseEntity<byte[]> exportPurchaseNoteDetailReport(@RequestBody List<String> ids) {
+    public ResponseEntity<byte[]> exportPurchaseNoteDetailReport( List<String> ids) {
         return null;
     }
+
     /**
      * 获取生成采购退货单数据
-     * buildBre 生成采购退单 传入一个ID, 返回一个采购退单
+     * buildBre 生成采购退单 传入一个ID, 返回一个采购退单详细信息
      *
-     * @param buyId 采购单id
+     * @param
      * @return BreDTO 返回生成采购退货单数据
+     * @author TWTW
      */
     @Override
     @ApiOperation("获取生成采购退货单数据")
     @PostMapping("/getBuildBre")
-    public JsonVO<PurchaseNoteBuildDTO> getBuildBre(String buyId) {
+    public JsonVO<PurchaseNoteBuildDTO> getBuildBre(String id) {
         return null;
     }
+
     /***
      * 修改采购单
      * @return 采购单表
      */
-    @PostMapping("revise")
+    @PostMapping("/revise")
     @ApiOperation(value = "修改采购单")
     @Override
-    public JsonVO<RevisePurchaseDTO> revisePurchase(@RequestBody RevisePurchaseDTO revisePurchaseDTO) {
+    public JsonVO<RevisePurchaseDTO> revisePurchase( RevisePurchaseDTO revisePurchaseDTO) {
         return null;
     }
 
     /**
      * 新增采购单
+     *
+     * @param purchaseNoteAddDTO 采购单参数
      * @return String
+     * @author TWTW
      */
     @Override
     @ApiOperation("新增采购单")
     @PostMapping("/add")
-    public JsonVO<String> addPurchase(@RequestBody PurchaseNoteAddDTO purchaseNoteAddDTO){
-        return JsonVO.success("");
+    public JsonVO<String> addPurchase(@RequestBody @Validated PurchaseNoteAddDTO purchaseNoteAddDTO){
+        return null;
     }
 
     /**
@@ -104,6 +106,7 @@ public class PurchaseNoteController implements PurchaseNoteApis {
      *
      * @param ids 采购单id
      * @return String
+     * @author TWTW
      */
     @Override
     @ApiOperation("删除采购单（支持批量）")
@@ -111,11 +114,12 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     public JsonVO<String> deletePurchase(@RequestBody List<String> ids) {
         return null;
     }
+
     /**
      * 核对反核对（可以批量）
      * @return 核销详情
      */
-    @PutMapping("verification")
+    @PutMapping("/verification")
     @ApiOperation(value = "核对/反核对(支持批量)")
     @Override
     public JsonVO<WriteOffDetailDTO> verification(@RequestBody List<String> ids) {
@@ -126,7 +130,7 @@ public class PurchaseNoteController implements PurchaseNoteApis {
      * 审核反审核（可以批量）
      * @return 审核详情
      */
-    @PutMapping("audit")
+    @PutMapping("/audit")
     @ApiOperation(value = "审核/反审核(支持批量)")
     @Override
     public JsonVO<WriteOffDetailDTO> audit(@RequestBody List<String> ids) {

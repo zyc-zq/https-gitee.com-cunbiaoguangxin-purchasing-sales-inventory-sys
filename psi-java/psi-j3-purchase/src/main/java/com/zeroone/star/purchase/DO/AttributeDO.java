@@ -6,8 +6,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
-import javax.validation.constraints.NotBlank;
-
 /**
  * @Author: a
  * @CreateTime: 2025-10-25
@@ -20,7 +18,7 @@ import javax.validation.constraints.NotBlank;
 public class AttributeDO {
 
     @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
+    private String id;
     /**
      * 属性名称
      */

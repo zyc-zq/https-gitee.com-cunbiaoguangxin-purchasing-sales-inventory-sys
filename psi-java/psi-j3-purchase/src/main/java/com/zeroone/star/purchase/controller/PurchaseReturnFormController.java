@@ -1,12 +1,11 @@
 package com.zeroone.star.purchase.controller;
 
-
-
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import com.zeroone.star.project.dto.PageDTO;
@@ -22,6 +21,7 @@ import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
 import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 
 /**
@@ -44,16 +44,18 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     public JsonVO<Integer> deletePurchaseReturnForm(@RequestBody List<String> pid){
         return null;
     }
+
     /**
      * 更新采购退货单接口
      * @param purchaseUpdateDTO 前端更新之后的 DTO 对象
      * @return 在数据库的更新状态 0表示失败 1表示成功
-    * */
+     * */
     @PutMapping("/update")
     @ApiOperation(value = "修改采购退货单")
     public JsonVO<Integer> updatePurchaseReturnForm(@RequestBody PurchaseUpdateDTO purchaseUpdateDTO){
         return null;
     }
+
     /**
      * @param pid 需要核对或者反核对的订单
      * @return 核对或反核对之后的状态 0表示失败 1表示成功
@@ -74,7 +76,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     @Override
     @GetMapping("/list")
     @ApiOperation(value= "获取采购退货单列表")
-    public JsonVO<PageDTO<PurchaseReturnListDTO>> listPurchaseReturns( PurchaseReturnQuery purchaseReturnQuery) {
+    public JsonVO<PageDTO<PurchaseReturnListDTO>> listPurchaseReturns(PurchaseReturnQuery purchaseReturnQuery) {
         return null;
     }
 
@@ -107,15 +109,27 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
         return null;
     }
 
-
-    @PostMapping("/audit")
+    /**
+     * @author 斗气化码
+     * 批量审核/反审核
+     * @param ids 待审核采购退货单id
+     * @return 审核结果
+     */
+    @PostMapping("/approve")
     @ApiOperation(value = "批量审核/反审核")
-    @ApiImplicitParam(name = "id", value = "id", required = true)
+    @ApiImplicitParam(name = "ids", value = "待审核采购退货单id", required = true)
     @Override
-    public JsonVO<String> approve(Long id) {
+    public JsonVO<String> approve(List<Long> ids) {
         return null;
     }
 
+    /**
+     * @author 斗气化码
+     * 导入数据
+     * @param file 导入文件
+     * @param query 导入查询参数
+     * @return 导入结果
+     */
     @PostMapping("/import")
     @ApiOperation(value = "导入数据")
     @Override
@@ -123,19 +137,31 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
         return null;
     }
 
+    /**
+     * @author 斗气化码
+     * 导出简单报表
+     * @param breDTOList 导出采购退货单简单报表列表
+     * @return 带有导出报表信息的响应实体
+     */
     @GetMapping("/bre-export")
     @ApiOperation(value = "导出简单报表")
     @ApiImplicitParam(name = "breDTOList", value = "导出采购退货单简单报表列表", required = true)
     @Override
-    public ResponseEntity<byte[]> exportBre(List<PurchaseReturnBreDTO> purchaseReturnBreDTOList) {
+    public ResponseEntity<byte[]> exportBre(List<PurchaseReturnBreDTO> breDTOList) {
         return null;
     }
 
+    /**
+     * @author 斗气化码
+     * 导出详细报表
+     * @param breInfoDTOList 导出采购退货单详细报表列表
+     * @return 带有导出报表信息的响应实体
+     */
     @GetMapping("/breInfo-export")
     @ApiOperation(value = "导出详细报表")
     @ApiImplicitParam(name = "breInfoDTOList", value = "导出采购退货单详细报表列表", required = true)
     @Override
-    public ResponseEntity<byte[]> exportBreInfo(List<PurchaseReturnBreInfoDTO> purchaseReturnBreInfoDTOList) {
+    public ResponseEntity<byte[]> exportBreInfo(List<PurchaseReturnBreInfoDTO> breInfoDTOList) {
         return null;
     }
 }
