@@ -21,8 +21,9 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     @Override
     public List<Menu> listAllLinkUrl() {
         QueryWrapper<Menu> wrapper = new QueryWrapper<>();
-        wrapper.select("link_url");
-        wrapper.isNotNull("link_url");
+        wrapper.select("resource");
+        wrapper.isNotNull("resource");
+        wrapper.orderByAsc("sort");
         return baseMapper.selectList(wrapper);
     }
 }

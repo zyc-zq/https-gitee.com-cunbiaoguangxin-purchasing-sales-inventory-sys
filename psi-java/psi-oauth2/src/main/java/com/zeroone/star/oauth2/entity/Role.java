@@ -23,22 +23,15 @@ public class Role implements Serializable {
      * 唯一ID
      */
     @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
+    private String id;
 
-    /**
-     * 角色名
-     */
+
     private String name;
 
-    /**
-     * 关键词
-     */
-    private String keyword;
 
-    /**
-     * 角色描述
-     */
-    private String description;
+    private String data;
 
+    private String root;
 
+    private String auth;
 }
