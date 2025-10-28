@@ -25,13 +25,13 @@
 
 oatpp::List<OrganizationListDTO::Wrapper> OrganizationService::listOrganization()
 {
-	// ��ȡ��֯����
+	// 获取组织数据
 	std::list<PtrOrganizationDO> listData = OrganizationDAO().selectAll();
 
-	// ת��Ϊ���νṹ
+	// 转换为树形结构
 	std::list<shared_ptr<TreeNode>> res = TreeUtil::listToTree<PtrOrganizationDO>(listData, TreeOrganizationMapper());
 
-	// �����ڵ�洢���б���
+	// 将节点存储到列表中
 	auto data = oatpp::List<OrganizationListDTO::Wrapper>::createShared();
 	for (auto one : res)
 	{
@@ -50,32 +50,47 @@ OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oat
 	auto dto = OrganizationDetailDTO::createShared();
 	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, data, id, Id, pid, Pid, name, Name, sort, Sort, remark, Data);
 
-	// 获取所有组织然后过滤出当前组织的子组织
-	std::list<PtrOrganizationDO> allOrgs = od.selectAll();
-	for (const auto& org : allOrgs) {
-		// 检查是否是当前组织的子组织（pid等于当前组织的id）
-		if (org->getPid() == id.getValue("")) {
-			// 创建精简的子节点DTO，只包含id和name
-			auto childDTO = OrganizationTreeDTO::createShared();
-			childDTO->id = org->getId();
-			childDTO->name = org->getName();
-			// 添加到children列表
-			dto->children->push_back(childDTO);
-		}
-	}
-
 	return dto;
 }
 
+//OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oatpp::String& id) {
+//	OrganizationDAO od;
+//	auto data = od.selectById(id.getValue(""));
+//	if (!data) return nullptr;
+//
+//	auto dto = OrganizationDetailDTO::createShared();
+//	// 映射当前组织的基本字段（id、name、pid等）
+//	dto->id = data->getId();
+//	dto->name = data->getName();
+//	dto->pid = data->getPid();
+//	dto->sort = data->getSort();
+//	dto->remark = data->getData();
+//
+//	// 查询子组织并转换为树结构的DTO
+//	auto childrenDO = od.selectChildren(); // 查询直接子组织
+//	for (const auto& childDO : childrenDO) {
+//		// 创建子节点DTO并设置name
+//		// 直接使用OrganizationTreeDTO确保正确继承TreeNode
+//		auto childDTO = OrganizationTreeDTO::createShared();
+//		childDTO->name = childDO->getName();
+//		auto treeNode = dynamic_pointer_cast<TreeNode>(childDTO);
+//		if (treeNode) {
+//			dto->addChild(treeNode);
+//		}
+//	}
+//
+//	return dto;
+//}
+
 oatpp::List<OrganizationTreeDTO::Wrapper> OrganizationService::treeOrganization()
 {
-	// ��ȡ��֯����
+	// 获取组织数据
 	std::list<PtrOrganizationDO> listData = OrganizationDAO().selectAll();
 
-	// ת��Ϊ���νṹ
+	// 转换为树形结构
 	std::list<shared_ptr<TreeNode>> res = TreeUtil::listToTree<PtrOrganizationDO>(listData, TreeOrganizationMapper1());
 
-	// �����ڵ�洢���б���
+	// 将节点存储到列表中
 	auto data = oatpp::List<OrganizationTreeDTO::Wrapper>::createShared();
 	for (auto one : res)
 	{
@@ -85,9 +100,21 @@ oatpp::List<OrganizationTreeDTO::Wrapper> OrganizationService::treeOrganization(
 }
 std::string OrganizationService::saveOrganization(const OrganizationAddDTO::Wrapper& dto)
 {
+	// 业务逻辑验证：检查父组织是否存在
+	if (dto->pid && !dto->pid->empty()) {
+		OrganizationDAO dao;
+		auto parentOrg = dao.selectById(dto->pid.getValue(""));
+		if (!parentOrg) {
+			// 父组织不存在
+			return ""; // 返回空表示验证失败
+		}
+	}
+
+	// 生成唯一ID
 	UuidFacade uf;
 	auto id = uf.genUuid();
 
+	// 数据传输与保存
 	OrganizationDO odo;
 	odo.setId(id);
 	ZO_STAR_DOMAIN_DTO_TO_DO(odo, dto, Pid, pid, Name, name, Sort, sort, Data, remark);
@@ -95,11 +122,32 @@ std::string OrganizationService::saveOrganization(const OrganizationAddDTO::Wrap
 	if (od.insertOrganization(odo)) return id;
 	return "";
 }
-bool OrganizationService::updataOrganization(const OrganizationDetailDTO::Wrapper& dto)
+bool OrganizationService::updataOrganization(const OrganizationUpdateDTO::Wrapper& dto, const oatpp::String& id)
 {
+	// 字段验证
+	// 验证组织名称
+	if (!dto->name || dto->name->empty()) {
+		return false; // 组织名称不能为空
+	}
+	
+	// 验证排序值
+	if (dto->sort && (dto->sort < 1 || dto->sort > 9999)) {
+		return false; // 排序值必须在1-9999之间
+	}
+	
+	// 业务逻辑验证：检查父组织是否存在
+	if (dto->pid && !dto->pid->empty()) {
+		OrganizationDAO dao;
+		auto parentOrg = dao.selectById(dto->pid.getValue(""));
+		if (!parentOrg) {
+			// 父组织不存在
+			return false; // 返回false表示验证失败
+		}
+	}
+
 	OrganizationDO data;
-	// Set id field - id is a direct String property
-	data.setId(dto->id);
+	// Set id field from URL parameter
+	data.setId(id);
 	// Map other fields from DTO to DO
 	ZO_STAR_DOMAIN_DTO_TO_DO(data, dto, Pid, pid, Name, name, Sort, sort, Data, remark);
 

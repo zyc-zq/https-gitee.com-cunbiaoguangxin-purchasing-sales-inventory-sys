@@ -24,25 +24,25 @@
 #include "../../domain/dto/Organization/OrganizationDTO.h"
 
 /*
-* ?????????
+* ï¿½ï¿½Ö¯Òµï¿½ï¿½ï¿½ß¼ï¿½
 */
 class OrganizationService
 {
 public:
-    //???????§Ò?
+    //ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½Ğ±ï¿½
     oatpp::List<OrganizationListDTO::Wrapper> listOrganization();
-    //??????????
+    //ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½ï¿½ï¿½ï¿½
     OrganizationDetailDTO::Wrapper DatailOrganization(const oatpp::String &id);
-    //??????????
+    //ï¿½ï¿½È¡ï¿½ï¿½Ö¯ï¿½á¹¹ï¿½ï¿½
     oatpp::List<OrganizationTreeDTO::Wrapper> treeOrganization();
-    // ???????
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¯
     std::string saveOrganization(const OrganizationAddDTO::Wrapper& dto);
-    // ??????
-    bool updataOrganization(const OrganizationDetailDTO::Wrapper& dto);
-    // ?????? - ·µ»ØÖµ£º1-É¾³ı³É¹¦£¬2-´æÔÚ×Ó×éÖ¯£¬3-×éÖ¯²»´æÔÚ£¬0-É¾³ıÊ§°Ü
+    // ä¿®æ”¹ç»„ç»‡
+    bool updataOrganization(const OrganizationUpdateDTO::Wrapper& dto, const oatpp::String& id);
+    // É¾ï¿½ï¿½ï¿½ï¿½Ö¯ - è¿”å›å€¼ï¼š1-åˆ é™¤æˆåŠŸï¼Œ2-å­˜åœ¨å­ç»„ç»‡ï¼Œ3-ç»„ç»‡ä¸å­˜åœ¨ï¼Œ0-åˆ é™¤å¤±è´¥
     int removeOrganization(const oatpp::String& id);
     
-    // ÅúÁ¿É¾³ı×éÖ¯£¨±£ÁôÔ­·½·¨ÒÔ±£³Ö¼æÈİĞÔ£©
+    // æ‰¹é‡åˆ é™¤ç»„ç»‡ï¼ˆä¿ç•™åŸæ–¹æ³•ä»¥ä¿æŒå…¼å®¹æ€§ï¼‰
     bool removeOrganization(const oatpp::List<oatpp::String>& ids);
 };
 
