@@ -274,6 +274,10 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Person
 	// 查询数据
 	auto result = service.exportPeopleToExcel(ids);
 
+	//int totalCnt = ids->size();
+	//int resultCnt = result->size();
+	//int failedCnt = totalCnt - resultCnt;
+
 	// 将数据写入到Excel中
 	auto buff = ExcelComponent().writeVectorToBuff("people",
 		[result](ExcelComponent* ex) {
@@ -389,7 +393,14 @@ PersonnelImportJsonVO::Wrapper PersonnelController::execImportPeople(std::shared
 		dto->py = rows[i][1];
 		dto->number = rows[i][2];
 		dto->frame = rows[i][3];
-		dto->sex = (int8_t)(rows[i][4] == u8"1"? 1 : 0);
+		if (rows[i][4] == u8"1") {
+			dto->sex = (int8_t)1;
+		}else if (rows[i][4] == u8"0") {
+			dto->sex = (int8_t)0;
+		}
+		else {
+			dto->sex = (int8_t)-1;
+		}
 		dto->tel = rows[i][5];
 		dto->add = rows[i][6];
 		dto->card = rows[i][7];
