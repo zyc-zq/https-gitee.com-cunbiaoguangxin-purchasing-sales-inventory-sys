@@ -42,9 +42,6 @@ class ReceiptPageJsonVO : public JsonVO<ReceiptPageDTO::Wrapper>
 
 };
 
-/**
-* 定义一个插入单据编号的数据传输模型
-*/
 
 #include OATPP_CODEGEN_END(DTO)
 
