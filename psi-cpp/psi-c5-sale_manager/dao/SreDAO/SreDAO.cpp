@@ -35,23 +35,23 @@ std::string SreDAO::queryConditionBuilder(const SreListQuery::Wrapper& query, Sq
 	}
 	if (query->examine){
 		sqlCondition << " AND examine=?";
-		SQLPARAMS_PUSH(params, "i", int, query->examine.getValue(0));
+		SQLPARAMS_PUSH(params, "i", int32_t, query->examine.getValue(0));
 	}
 	if (query->nucleus) {
 		sqlCondition << " AND nucleus=?";
-		SQLPARAMS_PUSH(params, "i", int, query->nucleus.getValue(0));
+		SQLPARAMS_PUSH(params, "i", int32_t, query->nucleus.getValue(0));
 	}
 	if (query->cse) {
 		sqlCondition << " AND cse=?";
-		SQLPARAMS_PUSH(params, "i", int, query->cse.getValue(0));
+		SQLPARAMS_PUSH(params, "i", int32_t, query->cse.getValue(0));
 	}
 	if (query->invoice) {
 		sqlCondition << " AND invoice=?";
-		SQLPARAMS_PUSH(params, "i", int, query->invoice.getValue(0));
+		SQLPARAMS_PUSH(params, "i", int32_t, query->invoice.getValue(0));
 	}
 	if (query->check) {
 		sqlCondition << " AND check=?";
-		SQLPARAMS_PUSH(params, "i", int, query->check.getValue(0));
+		SQLPARAMS_PUSH(params, "i", int32_t, query->check.getValue(0));
 	}
 	if (query->data) {
 		sqlCondition << " AND `data` LIKE CONCAT('%',?,'%')";
