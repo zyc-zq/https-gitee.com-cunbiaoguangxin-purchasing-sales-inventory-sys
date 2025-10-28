@@ -13,6 +13,8 @@ public interface AttrMapper extends BaseMapper<AttrDO> {
     List<AttrStockDTO> selectAttrStockByGoodsIds(@Param("goodsIds") List<String> goodsIds);
 
     @Select("SELECT name FROM attr WHERE id = #{attrId}")
-    String selectAttrName(String attrId);
+    String selectAttrNameById(String attrId);
+
+
 
 }
