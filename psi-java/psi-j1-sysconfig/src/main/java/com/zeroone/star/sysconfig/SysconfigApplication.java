@@ -2,6 +2,7 @@ package com.zeroone.star.sysconfig;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.ComponentScan;
 
 /**
  * <p>
@@ -12,7 +13,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author 阿伟学长
  * @version 1.0.0
  */
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {
+        "com.zeroone.star.sysconfig",
+        "com.zeroone.star.project.config"
+})
 public class SysconfigApplication {
 
     public static void main(String[] args) {

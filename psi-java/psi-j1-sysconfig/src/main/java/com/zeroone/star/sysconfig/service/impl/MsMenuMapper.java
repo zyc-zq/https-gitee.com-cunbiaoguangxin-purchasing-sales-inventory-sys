@@ -1,6 +1,8 @@
 package com.zeroone.star.sysconfig.service.impl;
 
+import com.zeroone.star.project.dto.j1.sysconfig.MenuAddDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.MenuUpdateDTO;
+import com.zeroone.star.project.vo.j1.sysconfig.MenuDetailVO;
 import com.zeroone.star.sysconfig.entity.MenuDO;
 import org.mapstruct.Mapper;
 
@@ -14,5 +16,8 @@ public interface MsMenuMapper {
      * @return
      */
     MenuDO DTO_DO(MenuUpdateDTO src);
+
+    MenuDO AddDtoToMenu(MenuAddDTO dto);
+    MenuDetailVO MenuToDetailVO(MenuDO menuDO);
 
 }

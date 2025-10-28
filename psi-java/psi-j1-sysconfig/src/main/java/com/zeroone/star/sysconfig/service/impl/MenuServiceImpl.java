@@ -3,8 +3,10 @@ package com.zeroone.star.sysconfig.service.impl;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zeroone.star.project.dto.j1.sysconfig.MenuDeleteDTO;
+import com.zeroone.star.project.dto.j1.sysconfig.MenuAddDTO;
+
 import com.zeroone.star.project.dto.j1.sysconfig.MenuUpdateDTO;
+
 import com.zeroone.star.project.utils.tree.TreeNode;
 import com.zeroone.star.project.utils.tree.TreeNodeMapper;
 import com.zeroone.star.project.utils.tree.TreeUtils;
@@ -15,11 +17,23 @@ import com.zeroone.star.sysconfig.entity.MenuDO;
 import com.zeroone.star.sysconfig.mapper.MenuMapper;
 import com.zeroone.star.sysconfig.service.MenuService;
 import lombok.extern.slf4j.Slf4j;
+
+import com.zeroone.star.project.vo.j1.sysconfig.MenuDetailVO;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 
 
 @Service
@@ -32,6 +46,9 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
 
     @Autowired
     private MsMenuMapper msMenuMapper;
+
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
 
     /**
      * 内部适配器类：将 MenuNameTreeVO 适配为 TreeNode
@@ -373,5 +390,33 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
         } else {
             return "0";
         }
+    }
+
+    @Override
+    public MenuDetailVO getMenuById(Integer id) {
+        String key = "menu:" + id;
+        MenuDetailVO menu = (MenuDetailVO) redisTemplate.opsForValue().get(key);
+        if (menu != null) {
+            return menu; // 缓存命中
+        }
+        MenuDO menuDO = menuMapper.selectById(id);
+        if (menuDO != null){
+            redisTemplate.opsForValue().set(key,msMenuMapper.MenuToDetailVO(menuDO));
+        }
+        return msMenuMapper.MenuToDetailVO(menuDO);
+
+
+    }
+
+    @Override
+    public String addMenu(MenuAddDTO dto) {
+        MenuDO menuDO = msMenuMapper.AddDtoToMenu(dto);
+        boolean saved = this.save(menuDO);
+        if (!saved) {
+            return "FAIL";
+        }
+        Set<String> keys = redisTemplate.keys("menu:*");
+        redisTemplate.delete(keys);
+        return String.valueOf(menuDO.getId()); // 返回新增菜单id
     }
 }

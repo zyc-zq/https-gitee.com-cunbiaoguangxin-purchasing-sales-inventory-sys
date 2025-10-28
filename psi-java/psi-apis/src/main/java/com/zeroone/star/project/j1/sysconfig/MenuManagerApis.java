@@ -14,6 +14,8 @@ import com.zeroone.star.project.dto.j1.sysconfig.MenuAddDTO;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j1.sysconfig.MenuDetailVO;
 
+import javax.validation.Valid;
+
 
 /**
  * <p>
@@ -58,7 +60,7 @@ public interface MenuManagerApis {
     /**
     * 新增菜单
     */
-    JsonVO<String> addMenu(MenuAddDTO dto);
+    JsonVO<String> addMenu(@Valid MenuAddDTO dto);
 
 
     /**
