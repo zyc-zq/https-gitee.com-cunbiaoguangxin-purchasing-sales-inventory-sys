@@ -6,7 +6,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-
+@ApiModel("导出条码对象")
 public class ExportDTO {
 
     private String path;
