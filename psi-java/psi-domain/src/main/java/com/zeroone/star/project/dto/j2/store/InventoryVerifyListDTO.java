@@ -22,6 +22,8 @@ public class InventoryVerifyListDTO {
 
     @ApiModelProperty(value = "库存盘点id", example = "1")
     private Integer id;
+    @ApiModelProperty(value = "商品id", example = "3")
+    private Integer goodId;
     @ApiModelProperty(value = "商品名称", example = "刀具")
     private String name;
     @ApiModelProperty(value = "库存数量", example = "122")
@@ -29,7 +31,7 @@ public class InventoryVerifyListDTO {
     @ApiModelProperty(value = "该属性的仓库库存明细",example = "1号仓库：111,2号仓库：10...")
     private List<WarehouseStockDTO> warehouses;
     @ApiModelProperty(value = "盘盈盘亏", example = "120")
-    private BigDecimal InventoryDifference;
+    private BigDecimal inventoryDifference;
     @ApiModelProperty(value="商品编号",example = "0003")
     private String number;
     @ApiModelProperty(value = "规格型号", example = "DJ-111")

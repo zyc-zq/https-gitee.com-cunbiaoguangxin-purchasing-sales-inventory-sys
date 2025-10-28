@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 @Data
 public class GoodsDO {
 
-    private String id;
+    private int id;
 
     private String name;
 
