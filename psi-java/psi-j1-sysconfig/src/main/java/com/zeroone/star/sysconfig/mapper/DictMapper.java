@@ -1,8 +1,12 @@
 package com.zeroone.star.sysconfig.mapper;
 
+import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
+import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.sysconfig.entity.Dict;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * <p>
@@ -14,5 +18,9 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface DictMapper extends BaseMapper<Dict> {
+    /**
+     * 获取字典列表
+     * */
+    List<DictDTO> selectByCondition(DictQuery condition);
 
 }

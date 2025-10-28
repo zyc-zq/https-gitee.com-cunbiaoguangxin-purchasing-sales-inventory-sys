@@ -42,7 +42,7 @@ public interface DictionaryManagerApis {
      * @param condition 查询条件
      * @return 查询结果
      */
-    public JsonVO<DictDTO> queryList(DictQuery condition);
+    public JsonVO<PageDTO<DictDTO>> queryList(DictQuery condition);
 
     /**
      * 增加字典
