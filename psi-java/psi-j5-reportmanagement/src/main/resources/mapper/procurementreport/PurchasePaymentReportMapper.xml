@@ -2,7 +2,7 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.zeroone.star.reportmanagement.mapper.PurchasePaymentReportMapper">
+<mapper namespace="com.zeroone.star.reportmanagement.mapper.procurementreport.PurchasePaymentReportMapper">
 
     <!-- 查询条件 -->
     <sql id="whereConditions">
