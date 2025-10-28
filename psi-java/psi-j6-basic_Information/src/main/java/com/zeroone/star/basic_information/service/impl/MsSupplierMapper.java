@@ -8,6 +8,10 @@ import com.zeroone.star.project.dto.j6.basic_information.supplier_management.Sup
 import com.zeroone.star.project.vo.j6.basic_information.supplier_management.SupplierExportVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * @author 趣味生煎
@@ -59,5 +63,26 @@ public interface MsSupplierMapper {
      */
     Supplier supplierImportDtoToSupplier(SupplierImportDTO dto);
 
+    /**
+     * 实体转换为导出VO
+     * @param entity 实体
+     * @return 导出VO
+     */
+    SupplierExportVO supplierToExportVO(Supplier entity);
 
+    /**
+     * Double转BigDecimal
+     */
+    @Named("doubleToBigDecimal")
+    default BigDecimal doubleToBigDecimal(Double value) {
+        return value != null ? BigDecimal.valueOf(value) : BigDecimal.ZERO;
+    }
+
+    /**
+     * BigDecimal转Double
+     */
+    @Named("bigDecimalToDouble")
+    default Double bigDecimalToDouble(BigDecimal value) {
+        return value != null ? value.doubleValue() : 0.0;
+    }
 }

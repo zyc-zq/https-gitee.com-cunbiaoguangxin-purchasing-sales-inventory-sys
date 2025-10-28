@@ -3,8 +3,8 @@ package com.zeroone.star.project.j6.basic_information;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierAddDTO;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.j6.basic_information.ImportResultVO;
 import com.zeroone.star.project.vo.j6.basic_information.supplier_management.ExportResultVO;
+import com.zeroone.star.project.vo.j6.basic_information.supplier_management.ImportResultVO;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
