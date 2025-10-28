@@ -22,6 +22,8 @@ public class InventoryVerifyListDTO {
 
     @ApiModelProperty(value = "库存盘点id", example = "1")
     private Integer id;
+    @ApiModelProperty(value = "商品id", example = "1")
+    private Integer goodId;
     @ApiModelProperty(value = "商品名称", example = "刀具")
     private String name;
     @ApiModelProperty(value = "库存数量", example = "122")
