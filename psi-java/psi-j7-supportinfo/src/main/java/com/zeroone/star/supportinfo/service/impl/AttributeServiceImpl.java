@@ -103,7 +103,7 @@ public class AttributeServiceImpl extends ServiceImpl<AttributeMapper, Attribute
     }
 
     @Override
-    public boolean saveAttribute(AddAttributeDTO addAttributeDTO) {
+    public String saveAttribute(AddAttributeDTO addAttributeDTO) {
         // 插入辅助属性[基础]表
         Attribute attribute = new Attribute();
         attribute.setId(addAttributeDTO.getId());
@@ -124,7 +124,8 @@ public class AttributeServiceImpl extends ServiceImpl<AttributeMapper, Attribute
                 .collect(Collectors.toList());
         baseMapper.insertBatchAttributeInfo(infos);
 
-        return res > 0;
+        if(res>0)return attribute.getId();
+        else return null;
     }
 
     @Override

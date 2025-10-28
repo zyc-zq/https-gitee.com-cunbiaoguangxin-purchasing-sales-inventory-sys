@@ -40,10 +40,8 @@ public class AttributeController implements AttributeApis {
     @ApiOperation("添加辅助属性")
     @Override
     public JsonVO<String> addSupportAttri(@RequestBody AddAttributeDTO addAttributeDTO) {
-        if (service.saveAttribute(addAttributeDTO)) {
-            return JsonVO.success(addAttributeDTO.getId());
-        }
-        return JsonVO.fail("添加失败");
+
+       return JsonVO.success(service.saveAttribute(addAttributeDTO));
     }
 
     @DeleteMapping

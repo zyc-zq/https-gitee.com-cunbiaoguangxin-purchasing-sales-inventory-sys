@@ -42,7 +42,7 @@ public interface IAttributeService extends IService<Attribute> {
      * @param AddAttributeDTO 新增数据
      * @return 新增结果
      */
-    public boolean saveAttribute(AddAttributeDTO AddAttributeDTO);
+    public String saveAttribute(AddAttributeDTO AddAttributeDTO);
 
     /**
      * 删除指定属性

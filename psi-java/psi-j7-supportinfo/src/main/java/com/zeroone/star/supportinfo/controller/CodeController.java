@@ -59,9 +59,6 @@ public class CodeController implements CodeApis {
     @ApiOperation("新增条码")
     @PostMapping("/addCode")
     public JsonVO<String> addCode(@Validated  @RequestBody CodeDTO codeDTO) {
-        codeDTO.setData("测试新增条码");
-        codeDTO.setInfo("111222");
-        codeDTO.setType(1);
         return JsonVO.success(codeService.saveCode(codeDTO));
     }
 
