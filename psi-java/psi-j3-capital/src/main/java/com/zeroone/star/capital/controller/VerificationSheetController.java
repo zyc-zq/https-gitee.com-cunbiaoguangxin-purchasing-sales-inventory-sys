@@ -1,5 +1,6 @@
 package com.zeroone.star.capital.controller;
 
+import com.zeroone.star.capital.service.IBillService;
 import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
 import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
@@ -14,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
@@ -42,6 +44,9 @@ import java.util.List;
 @Validated
 public class VerificationSheetController implements VerificationSheetApis {
 
+    @Resource
+    private IBillService billService;
+
     /**
      * 批量审核与反审核核销单
      *
@@ -54,7 +59,22 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("approve")
     @Override
     public JsonVO<BatchOperateResultVO> approve(@Validated @RequestBody VerificationAuditDTO dto) {
-        return null;
+        try {
+            // 根据备注判断是审核还是反审核
+            // 如果备注包含"反审核"关键字，则执行反审核操作
+            boolean isApprove = dto.getRemark() == null || !dto.getRemark().contains("反审核");
+            BatchOperateResultVO result = billService.batchApprove(dto, isApprove);
+            return JsonVO.success(result);
+        } catch (Exception e) {
+            log.error("批量审核/反审核核销单失败", e);
+            // 返回空结果对象，并在message中包含错误信息
+            BatchOperateResultVO emptyResult = BatchOperateResultVO.builder()
+                    .successCount(0)
+                    .failCount(0)
+                    .totalCount(0)
+                    .build();
+            return JsonVO.create(emptyResult, 500, e.getMessage());
+        }
     }
 
     /**
@@ -69,7 +89,19 @@ public class VerificationSheetController implements VerificationSheetApis {
     @DeleteMapping("delete-batch")
     @Override
     public JsonVO<BatchOperateResultVO> deleteBatch(@Validated @RequestBody VerificationBatchDeleteDTO dto) {
-        return null;
+        try {
+            BatchOperateResultVO result = billService.batchDelete(dto);
+            return JsonVO.success(result);
+        } catch (Exception e) {
+            log.error("批量删除核销单失败", e);
+            // 返回空结果对象，并在message中包含错误信息
+            BatchOperateResultVO emptyResult = BatchOperateResultVO.builder()
+                    .successCount(0)
+                    .failCount(0)
+                    .totalCount(0)
+                    .build();
+            return JsonVO.create(emptyResult, 500, e.getMessage());
+        }
     }
 
     /**
@@ -87,7 +119,40 @@ public class VerificationSheetController implements VerificationSheetApis {
     public JsonVO<ImportResultVO> importData(
             @RequestParam("file") MultipartFile file,
             VerificationImportQuery query) {
-        return null;
+        try {
+            // 验证文件
+            if (file == null || file.isEmpty()) {
+                ImportResultVO emptyResult = ImportResultVO.builder()
+                        .successCount(0)
+                        .failCount(0)
+                        .totalCount(0)
+                        .build();
+                return JsonVO.create(emptyResult, 400, "上传文件不能为空");
+            }
+            
+            // 验证文件类型
+            String filename = file.getOriginalFilename();
+            if (filename == null || (!filename.endsWith(".xlsx") && !filename.endsWith(".xls"))) {
+                ImportResultVO emptyResult = ImportResultVO.builder()
+                        .successCount(0)
+                        .failCount(0)
+                        .totalCount(0)
+                        .build();
+                return JsonVO.create(emptyResult, 400, "只支持Excel文件格式(.xlsx或.xls)");
+            }
+            
+            ImportResultVO result = billService.importData(file, query);
+            return JsonVO.success(result);
+        } catch (Exception e) {
+            log.error("导入核销单数据失败", e);
+            // 返回空结果对象，并在message中包含错误信息
+            ImportResultVO emptyResult = ImportResultVO.builder()
+                    .successCount(0)
+                    .failCount(0)
+                    .totalCount(0)
+                    .build();
+            return JsonVO.create(emptyResult, 500, e.getMessage());
+        }
     }
 
     /**
