@@ -66,6 +66,29 @@ saleOrder:
 export:
  simple: 导出简易报表
  detail: 导出详细报表
+
+# 销售订单详情部分
+detailSaleOrder:
+ tag: 销售订单详情
+ field:
+  id: ID
+  pid: 所属ID
+  goods: 所属商品
+  attr: 辅助属性
+  unit: 单位
+  warehouse: 仓库 
+  price: 单价
+  nums: 数量
+  discount: 折扣率
+  dsc: 折扣额
+  total: 金额
+  tax: 税率
+  tat: 税额
+  tpt: 价税合计
+  data: 备注信息
+  handle: 出库数量
+  
+
 #退货单部分
 saleReturnOrder:
  tag: 销售退货单

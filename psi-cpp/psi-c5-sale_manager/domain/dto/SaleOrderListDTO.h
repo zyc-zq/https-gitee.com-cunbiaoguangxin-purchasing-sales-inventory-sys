@@ -119,9 +119,6 @@ class addSO_by_saleDTO : public oatpp::DTO
 	// ÷∆µ•»À
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("saleOrder.field.user"));
 
-
-	
-
 };
 
 /*
