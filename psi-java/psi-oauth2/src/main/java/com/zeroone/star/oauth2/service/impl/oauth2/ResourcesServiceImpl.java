@@ -1,10 +1,15 @@
 package com.zeroone.star.oauth2.service.impl.oauth2;
 
+
+
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
 import com.zeroone.star.oauth2.entity.Menu;
 import com.zeroone.star.oauth2.entity.Role;
 import com.zeroone.star.oauth2.service.IMenuService;
 import com.zeroone.star.oauth2.service.IRoleService;
 import com.zeroone.star.project.constant.RedisConstant;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +30,7 @@ import java.util.TreeMap;
  * @version 1.0.0
  */
 @Service
+@Slf4j
 public class ResourcesServiceImpl {
     @Resource
     private RedisTemplate<String, Object> redisTemplate;
@@ -44,6 +50,7 @@ public class ResourcesServiceImpl {
         }
 
         // TODO：缓存权限资源逻辑,需要根据自己数据库设计来初始化--start
+        /*
         // 定义缓存map
         Map<String, List<String>> resourceRolesMap = new TreeMap<>();
         // 1 获取所有菜单
@@ -54,7 +61,41 @@ public class ResourcesServiceImpl {
             List<String> roles = new ArrayList<>();
             rolesMenu.forEach(role -> roles.add(role.getKeyword()));
             resourceRolesMap.put(menu.getLinkUrl(), roles);
+        });*/
+        // 定义缓存map：key=菜单标识（menu.key），value=角色名称列表（role.name）
+        Map<String, List<String>> resourceRolesMap = new TreeMap<>();
+
+        // 1. 获取所有菜单
+        List<Menu> tMenus = menuService.listAllLinkUrl();
+        tMenus.forEach(menu -> {
+            // 2. 获取菜单对应的角色
+            List<Role> rolesMenu = roleService.listRoleByMenuPath(menu.getResource());
+            List<String> roles = new ArrayList<>();
+
+            rolesMenu.forEach(role -> {
+                try {
+                    // 解析 role.getRoot() 的 JSON 数据
+                    JSONArray rootArray = new JSONArray(role.getRoot());
+                    for (int i = 0; i < rootArray.size(); i++) {
+                        JSONObject moduleObj = rootArray.getJSONObject(i);
+                        String module = moduleObj.getStr("module"); // 提取模块标识（如 "bor"）
+
+                        // 如果角色有该菜单的权限（menu.key 匹配 module）
+                        if (menu.getKey().equals(module)) {
+                            roles.add(role.getName()); // 添加角色名称（如 "管理员"）
+                        }
+                    }
+                } catch (Exception e) {
+                    log.error("解析角色权限JSON失败: roleId={}, root={}", role.getId(), role.getRoot(), e);
+                }
+            });
+
+            // 将菜单标识和角色列表存入Map
+            if (!roles.isEmpty()) {
+                resourceRolesMap.put(menu.getKey(), roles);
+            }
         });
+
         // TODO：缓存权限资源逻辑,需要根据自己数据库设计来初始化--end
 
         // 将资源缓存到redis

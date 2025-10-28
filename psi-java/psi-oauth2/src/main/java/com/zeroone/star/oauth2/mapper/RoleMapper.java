@@ -26,5 +26,5 @@ public interface RoleMapper extends BaseMapper<Role> {
      * @param path 菜单路径
      * @return 角色列表
      */
-    List<Role> selectByMenuPath(String path);
+//    List<Role> selectByMenuPath(String path);
 }
