@@ -15,6 +15,7 @@ import com.zeroone.star.project.query.j1.sysconfig.DictTypeQury;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.sysconfig.entity.Dict;
 import com.zeroone.star.sysconfig.entity.DictType;
+import com.zeroone.star.sysconfig.service.IDictService;
 import com.zeroone.star.sysconfig.service.IDictTypeService;
 import com.zeroone.star.sysconfig.service.impl.DictServiceImpl;
 import io.swagger.annotations.Api;
@@ -33,6 +34,7 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 
 @RestController
 @RequestMapping("/dictionary-manager")
@@ -43,21 +45,23 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     DictServiceImpl dictServiceImpl;
     @Resource
     private IDictTypeService dictTypeService;
+    @Resource
+    IDictService dictService;
 
     @GetMapping("/dict-getNames")
     @ApiOperation(value = "获取字典名称列表")
     @Override
     public JsonVO<List<DictNamesDTO>> getDictNameList(
             @ApiParam(value = "字典类型名称", required = true, example = "文件存储类型")
-            String type_name) {
-        return null;
+            String typeId) {
+        return JsonVO.success(dictService.selectByTid(typeId));
     }
 
     @GetMapping("/dict-queryList")
     @ApiOperation(value = "获取字典列表（条件+分页）")
     @Override
-    public JsonVO<DictDTO> queryList(@Validated @RequestBody DictQuery condition) {
-        return null;
+    public JsonVO<PageDTO<DictDTO>> queryList(@Validated DictQuery condition) {
+        return JsonVO.success(dictService.selectByCondition(condition));
     }
 
 

@@ -19,7 +19,7 @@ import lombok.EqualsAndHashCode;
 public class DictQuery extends PageQuery {
 
     @ApiModelProperty(value = "字典类型名称", example = "文件存储方式")
-    String type_name;
+    String tid;
 
     @ApiModelProperty(value = "字典名称", example = "fastdfs")
     String name;
