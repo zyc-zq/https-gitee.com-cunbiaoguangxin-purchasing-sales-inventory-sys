@@ -66,6 +66,15 @@ oatpp::Int32 UserDAO::countByColumn(const string columnName,const string& column
 	return sqlSession->executeQueryOne<oatpp::Int32>(sql, IntMapper(), params);
 	//return 0;
 }
+
+
+oatpp::Int32 UserDAO::countByColumn(const string columnName,const string& columnValue) {
+	string sql = "SELECT COUNT(1) FROM `user` WHERE " + columnName + " = ? LIMIT 1";
+	SqlParams params;
+	SQLPARAMS_PUSH(params, "s", std::string, columnValue);
+	return sqlSession->executeQueryOne<oatpp::Int32>(sql, IntMapper(), params);
+	//return 0;
+}
 bool UserDAO::insertOne(const PtrUserDO& user)
 {
 	// 构建插入SQL，使用?作为参数占位符
