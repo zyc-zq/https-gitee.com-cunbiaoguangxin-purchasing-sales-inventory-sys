@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.procurementreport.PaymentFormFormDTO;
 import com.zeroone.star.project.query.j5.procurementreport.PaymentFormQuery;
-import com.zeroone.star.reportmanagement.mapper.PurchasePaymentReportMapper;
+import com.zeroone.star.reportmanagement.mapper.procurementreport.PurchasePaymentReportMapper;
 import com.zeroone.star.reportmanagement.service.PaymentFormService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
