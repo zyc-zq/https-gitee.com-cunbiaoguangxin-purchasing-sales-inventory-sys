@@ -50,37 +50,22 @@ OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oat
 	auto dto = OrganizationDetailDTO::createShared();
 	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, data, id, Id, pid, Pid, name, Name, sort, Sort, remark, Data);
 
+	// 获取所有组织然后过滤出当前组织的子组织
+	std::list<PtrOrganizationDO> allOrgs = od.selectAll();
+	for (const auto& org : allOrgs) {
+		// 检查是否是当前组织的子组织（pid等于当前组织的id）
+		if (org->getPid() == id.getValue("")) {
+			// 创建精简的子节点DTO，只包含id和name
+			auto childDTO = OrganizationTreeDTO::createShared();
+			childDTO->id = org->getId();
+			childDTO->name = org->getName();
+			// 添加到children列表
+			dto->children->push_back(childDTO);
+		}
+	}
+
 	return dto;
 }
-
-//OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oatpp::String& id) {
-//	OrganizationDAO od;
-//	auto data = od.selectById(id.getValue(""));
-//	if (!data) return nullptr;
-//
-//	auto dto = OrganizationDetailDTO::createShared();
-//	// ӳ�䵱ǰ��֯�Ļ����ֶΣ�id��name��pid�ȣ�
-//	dto->id = data->getId();
-//	dto->name = data->getName();
-//	dto->pid = data->getPid();
-//	dto->sort = data->getSort();
-//	dto->remark = data->getData();
-//
-//	// ��ѯ����֯��ת��Ϊ�������Ƶ�DTO
-//	auto childrenDO = od.selectChildren(); // ��ѯֱ������֯
-//	for (const auto& childDO : childrenDO) {
-//		// �����ӽڵ�DTO������name��
-//		// ֱ��ʹ��OrganizationTreeDTO��ȷ����̳���TreeNode
-//		auto childDTO = OrganizationTreeDTO::createShared();
-//		childDTO->name = childDO->getName();
-//		auto treeNode = dynamic_pointer_cast<TreeNode>(childDTO);
-//		if (treeNode) {
-//			dto->addChild(treeNode);
-//		}
-//	}
-//
-//	return dto;
-//}
 
 oatpp::List<OrganizationTreeDTO::Wrapper> OrganizationService::treeOrganization()
 {

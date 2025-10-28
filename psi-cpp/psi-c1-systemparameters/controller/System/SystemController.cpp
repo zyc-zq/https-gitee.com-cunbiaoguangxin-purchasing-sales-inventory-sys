@@ -29,12 +29,6 @@ SystemJsonVO::Wrapper SystemController::executeQueryAll() {
 	return responseVO;
 }
 SystemRespJsonVO::Wrapper SystemController::executeModifyAll(const Vector<SystemDTO::Wrapper>& dto) {
-
-	for (auto& it : *dto) {
-		printf("id: %s; name: %s; info:%s; data: %s\n", it->id, it->name, it->info, it->remark);
-	}
-	cout << endl;
-
 	SystemService systemService;
 	auto responseVO = SystemRespJsonVO::createShared();
 	// 检查参数是否为空
