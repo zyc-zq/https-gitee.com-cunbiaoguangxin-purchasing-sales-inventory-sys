@@ -20,6 +20,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.beans.BeanUtils;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.spring.web.json.Json;
 
@@ -56,8 +57,8 @@ public class CodeController implements CodeApis {
      * @return
      */
     @ApiOperation("新增条码")
-    @PostMapping("/add")
-    public JsonVO<String> addCode(@RequestBody CodeDTO codeDTO) {
+    @PostMapping("/addCode")
+    public JsonVO<String> addCode(@Validated  @RequestBody CodeDTO codeDTO) {
         codeDTO.setData("测试新增条码");
         codeDTO.setInfo("111222");
         codeDTO.setType(1);
@@ -69,9 +70,9 @@ public class CodeController implements CodeApis {
      * @param codeTO
      * @return
      */
-    @ApiOperation(("更改条码"))
-    @PutMapping ("/update")
-    public JsonVO<String> modifyCode(@RequestBody CodeDTO codeTO) {
+    @ApiOperation(("修改指定条码"))
+    @PutMapping ("/updateCode")
+    public JsonVO<String> modifyCode(@Validated @RequestBody CodeDTO codeTO) {
 
         return JsonVO.success( codeService.updateCode(codeTO));
     }
@@ -81,8 +82,8 @@ public class CodeController implements CodeApis {
      * @param ids
      * @return
      */
-    @ApiOperation("删除条码")
-    @DeleteMapping ("/delete")
+    @ApiOperation("删除指定条码")
+    @DeleteMapping ("/deleteCode")
     public JsonVO<List<String>> removeCodes(@ApiParam(
             value = "条码id列表（多个ID用逗号分隔）",
             required = true,

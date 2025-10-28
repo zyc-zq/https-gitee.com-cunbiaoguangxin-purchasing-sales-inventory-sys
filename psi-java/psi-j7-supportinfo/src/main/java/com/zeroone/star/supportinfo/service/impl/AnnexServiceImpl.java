@@ -34,6 +34,10 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
     @Resource
     private FastdfsClientService dfs;
 
+    @Resource
+    private MsAnnexMapper msAnnexMapper;
+    @Resource
+    private AnnexMapper annexMapper;
     @Override
     public PageDTO<AnnexDTO> listByPage(AnnexQuery query) {
         QueryWrapper<Annex> wrapper = new QueryWrapper<>();
@@ -75,84 +79,81 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
         save(annex);
     }
 
+
+
     @Override
-    public String deleteById(String id){
+    public boolean deleteById(String id){
         //查询附件
-        Annex annex = getById(id);
-        if (annex == null) {
-            return "附件不存在";
-        }
-        // 删
-        String filePath = annex.getSavePath();
-        File file = new File(filePath);
-        if (file.exists() && !file.delete()) {
-            return "文件删除失败";
-        }
-        // 删除数据库记录
-        return removeById(id) ? "附件删除成功" : "附件删除失败";
-    }
-    @Override
-    public String update(AnnexDTO dto) {
         try {
-            // 校验参数
-            if (dto == null || dto.getId() == null) {
-                return "参数不能为空";
-            }
+            Annex annex = annexMapper.selectById(id);
+            if (annex == null) {
+                throw new Exception("附件不存在");
+            }//删
 
-            // 查询原附件
-            Annex oldAnnex = getById(dto.getId());
-            if (oldAnnex == null) {
-                return "附件不存在";
-            }
-
-            // 如果新文件路径与旧文件路径不同，删除旧文件
-            if (!oldAnnex.getSavePath().equals(dto.getSavePath())) {
-                File oldFile = new File(oldAnnex.getSavePath());
-                if (oldFile.exists()) {
-                    boolean deleted = oldFile.delete();
-                    if (!deleted) {
-                        return "旧文件删除失败";
-                    }
+            String filePath = annex.getSavePath();
+            File file = new File(filePath);
+            if (file.exists()) {
+                boolean deleted = file.delete();
+                if (!deleted) {
+                    throw new Exception("附件删除失败");
                 }
             }
 
+            //删除数据库
+            return annexMapper.deleteById(id) > 0;
+        }catch (Exception e){
+            throw new RuntimeException("附件删除失败: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public boolean update(AnnexDTO dto) throws Exception {
+        try {
+            // 查询原附件
+            Annex oldAnnex = annexMapper.selectById(dto.getId());
+            if (oldAnnex == null) {
+                throw new Exception("附件不存在");
+            }
+
+            //为什么新增时候要创建新的对象阿
             // 创建新的附件对象
-            Annex annex = dtoToEntity(dto);
+//            Annex newAnnex = newAnnexDetail(dto, oldAnnex);----你原本有，我给你注释掉了
 
-            // 保留原附件ID
-            annex.setId(oldAnnex.getId());
-
-            // 验证文件路径
-            if (annex.getSavePath() == null || annex.getSavePath().trim().isEmpty()) {
-                return "文件保存路径不能为空";
-            }
-
-            // 验证文件是否存在
-            File newFile = new File(annex.getSavePath());
-            if (!newFile.exists()) {
-                return "新文件不存在: " + annex.getSavePath();
-            }
-
+            Annex annex=msAnnexMapper.annexDtoToAnnex(dto);
+            int res=baseMapper.updateById(annex);
             // 更新附件
-            boolean result = updateById(annex);
-            return result ? "附件更新成功" : "附件更新失败";
+//            return annexMapper.updateById(newAnnex) > 0;---你原本有，我给你注释掉了
+            return  res>0;
         } catch (Exception e) {
-            return "附件更新失败: " + e.getMessage();
+            throw new Exception("更新附件失败: " + e.getMessage());
         }
     }
 
     /**
-     * DTO 转 entity - 复用控制器的逻辑
-     * @param dto
-     * @return
+     * 附件修改详细
+     * @param dto  附件数据传输对象
+     * @param oldAnnex 原附件对象
+     * @return 新的附件对象
+     * @throws Exception
      */
-    private Annex dtoToEntity(AnnexDTO dto) {
-        if (dto == null) {
-            return null;
+    private Annex newAnnexDetail(AnnexDTO dto, Annex oldAnnex) throws Exception{
+        Annex newAnnex = new Annex();
+        newAnnex.setId(oldAnnex.getId());
+        newAnnex.setName(dto.getName());
+        newAnnex.setFileType(dto.getFileType());
+        newAnnex.setSaveType(dto.getSaveType());
+        newAnnex.setSavePath(dto.getSavePath());
+        newAnnex.setRemark(dto.getRemark());
+        newAnnex.setStatus(dto.getStatus());
+        if (newAnnex.getSavePath() == null || newAnnex.getSavePath().trim().isEmpty()) {
+            throw new Exception("文件保存路径不能为空");
         }
-        Annex annex = new Annex();
-        // BeanUtils.copyProperties(目标对象, 源对象) 即可自动复制同名属性
-        BeanUtils.copyProperties(dto, annex);
-        return annex;
+        // 验证文件是否存在
+        File newFile = new File(newAnnex.getSavePath());
+        if (!newFile.exists()) {
+            throw new Exception("新文件不存在: " + newAnnex.getSavePath());
+        }
+        return newAnnex;
     }
+
 }

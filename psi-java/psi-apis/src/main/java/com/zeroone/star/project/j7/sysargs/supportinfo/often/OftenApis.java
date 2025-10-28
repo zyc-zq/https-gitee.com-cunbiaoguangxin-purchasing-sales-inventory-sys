@@ -1,4 +1,5 @@
 package com.zeroone.star.project.j7.sysargs.supportinfo.often;
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.MenuDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.SaveOftenReqDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.SaveOftenRespDTO;
@@ -30,7 +31,7 @@ public interface OftenApis {
      * @param query 用户 ID 查询参数（包含 userId）
      * @return 用户已设置的常用功能对象
      */
-    JsonVO<UserOftenDTO> getConfiguredOftenMenus(UserOftenQuery query);
+    JsonVO<PageDTO<UserOftenDTO>> getConfiguredOftenMenus(UserOftenQuery query);
     /**
      * 保存用户常用菜单配置
      * @param reqDTO 待保存的用户 ID 和菜单 ID 列表

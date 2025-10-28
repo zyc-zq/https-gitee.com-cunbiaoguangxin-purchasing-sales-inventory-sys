@@ -24,8 +24,8 @@ import java.util.List;
 @RequestMapping("/allot-info")
 public class AllotInfoController {
     //书写新增allot_info的方法
-    @Resource
-    IAllotInfoService allotInfoService;
+//    @Resource
+//    IAllotInfoService allotInfoService;
 
 //    @GetMapping("/listAllotInfo")
 //    public List<String> getAccountsName(){

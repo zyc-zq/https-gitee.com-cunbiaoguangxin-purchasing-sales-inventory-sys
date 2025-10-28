@@ -12,5 +12,5 @@ import lombok.Data;
 @ApiModel("查询用户常用功能的参数")
 public class UserOftenQuery extends PageQuery {
     @ApiModelProperty(value = "用户ID", example = "1001", required = true)
-    private Integer userId;
+    private String userId;
 }

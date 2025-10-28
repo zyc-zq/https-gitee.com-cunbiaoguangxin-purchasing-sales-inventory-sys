@@ -5,6 +5,7 @@ package com.zeroone.star.supportinfo.controller;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AnnexDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.UpdateDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.UpdateQuery;
+import com.zeroone.star.supportinfo.entity.Annex;
 import com.zeroone.star.supportinfo.service.IAnnexService;
 import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
 import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
@@ -75,29 +76,70 @@ public class AnnexController implements AttachApis {
 
     }
 
-    @PutMapping("/update")
+    @SneakyThrows
+    @PutMapping
     @ApiOperation("修改附件")
-    public JsonVO<String> updateAnnex(UpdateQuery query, AnnexDTO annexDTO){
+    public JsonVO<String> updateAnnex(UpdateQuery query, @RequestBody AnnexDTO annexDTO) {
+        if(annexService.update(annexDTO)){
+            return JsonVO.success(annexDTO.getId());
+        }else return JsonVO.fail("修改失败");
 
-        String result = annexService.update(annexDTO);
-        // 根据Service返回的字符串判断操作结果
-        if (result.contains("成功")) {
-            return JsonVO.success(result);
-        } else {
-            return JsonVO.fail(result);
-        }
     }
 
+    @SneakyThrows
     @DeleteMapping("/{id}")
     @ApiOperation("删除附件")
     public JsonVO<String> deleteAnnex(@PathVariable String id) {
-        // 直接调用Service层方法
-        String result = annexService.deleteById(id);
-        // 根据Service返回的字符串判断操作结果
-        if (result.contains("成功")) {
-            return JsonVO.success(result);
-        } else {
-            return JsonVO.fail(result);
+        Annex annex = annexService.getById(id);
+        if (annex == null) return JsonVO.fail("删除失败");
+        String savePath = annex.getSavePath();
+//        if (savePath != null && savePath.contains("/")) {
+//            String[] parts = savePath.split("/");
+//            FastDfsFileInfo fileInfo = FastDfsFileInfo.builder()
+//                    .group(parts[0])
+//                    .storageId(parts[1])
+//                    .build();
+//            try {
+//                dfs.deleteFile(fileInfo);
+//                annexService.removeById(id);
+//            } catch (Exception e) {
+//                e.printStackTrace();
+//                return JsonVO.fail("删除失败");
+//            }
+//        }
+//        return JsonVO.success(id);
+        String pathWithoutExtName = savePath;
+        int lastDotIndex = savePath.lastIndexOf(".");
+        if (lastDotIndex != -1) {
+            pathWithoutExtName = savePath.substring(0, lastDotIndex);
+        }
+
+        //拆一下group和storageId
+        String[] parts = pathWithoutExtName.split("/");
+        String group = parts[0]; // group1
+
+        // 拼接 group 之后的所有部分作为 storageId
+        StringBuilder storageIdBuilder = new StringBuilder();
+        for (int i = 1; i < parts.length; i++) {
+            if (i > 1) {
+                storageIdBuilder.append("/"); // 拼接分隔符
+            }
+            storageIdBuilder.append(parts[i]);
+        }
+        String storageId = storageIdBuilder.toString();
+
+        // 调用组件删除
+        FastDfsFileInfo fileInfo = FastDfsFileInfo.builder()
+                .group(group)
+                .storageId(storageId)
+                .build();
+        try {
+            dfs.deleteFile(fileInfo); // 此时参数正确
+            annexService.removeById(id); // 数据库删除
+            return JsonVO.success(id);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return JsonVO.fail("删除文件失败：" + e.getMessage());
         }
     }
 
