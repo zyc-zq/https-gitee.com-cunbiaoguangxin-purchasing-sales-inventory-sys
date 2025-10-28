@@ -3,7 +3,7 @@
 #ifndef _DETAILSALEORDER_QUERY_
 #define _DETAILSALEORDER_QUERY_
 
-#include "../../GlobalInclude.h"
+#include "../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
@@ -11,9 +11,9 @@
 /*
 	销售订单详情查询对象
 */
-class DetailSaleOrderQuery : public PageQuery
+class SorInfoQuery : public PageQuery
 {
-	DTO_INIT(DetailSaleOrderQuery, PageQuery);
+	DTO_INIT(SorInfoQuery, PageQuery);
 	// ID
 	DTO_FIELD(String, id);
 	DTO_FIELD_INFO(id) {

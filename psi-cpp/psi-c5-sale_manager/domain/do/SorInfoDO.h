@@ -52,4 +52,4 @@ public:
 };
 typedef std::shared_ptr<SorInfoDO> PtrSor_infoDO;
 
-#endif // !_SOR_DO_
+#endif 

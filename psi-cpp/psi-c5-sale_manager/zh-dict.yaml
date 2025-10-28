@@ -68,7 +68,7 @@ export:
  detail: 导出详细报表
 
 # 销售订单详情部分
-detailSaleOrder:
+SorInfo:
  tag: 销售订单详情
  field:
   id: ID
