@@ -11,11 +11,15 @@ import com.zeroone.star.sysconfig.mapper.MenuMapper;
 import com.zeroone.star.sysconfig.service.MenuService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 
 @Service
@@ -27,6 +31,8 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
 
     @Autowired
     private MsMenuMapper msMenuMapper;
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
 
     @Override
     public String updateMenu(MenuUpdateDTO menuUpdateDTO) {
@@ -82,8 +88,15 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
 
     @Override
     public MenuDetailVO getMenuById(Integer id) {
+        String key = "menu:" + id;
+        MenuDetailVO menu = (MenuDetailVO) redisTemplate.opsForValue().get(key);
+        if (menu != null) {
+            return menu; // 缓存命中
+        }
         MenuDO menuDO = menuMapper.selectById(id);
-        if (menuDO == null) return null;
+        if (menuDO != null){
+            redisTemplate.opsForValue().set(key,msMenuMapper.MenuToDetailVO(menuDO));
+        }
         return msMenuMapper.MenuToDetailVO(menuDO);
 
 
@@ -96,6 +109,8 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
         if (!saved) {
             return "FAIL";
         }
+        Set<String> keys = redisTemplate.keys("menu:*");
+        redisTemplate.delete(keys);
         return String.valueOf(menuDO.getId()); // 返回新增菜单id
     }
 }
