@@ -22,41 +22,125 @@
 #include "dao/user/UserDAO.h"
 #include "NacosClient.h"
 #include "Macros.h"
+#include"../../../lib-common/include/bcrypt/bcrypt.h"
 using namespace oatpp;
+
 bool UserService::checkUserExists(const String& user) {
-	return true;
+	UserDAO ud;
+	return ud.countByColumn("user",std::string(user->c_str()))>0;
+	//return true;
 }
-bool UserService::checkTelExists(const String& user)  {
-	return true;
+bool UserService::checkTelExists(const String& tel)  {
+	UserDAO ud;
+	return ud.countByColumn("tel", std::string(tel->c_str())) > 0;
+	//return true;
 }
-bool UserService::checkFrameExists(const String& user) {
-	return true;
+bool UserService::checkFrameExists(const String& frame) {
+	UserDAO ud;
+	return ud.countByColumn("frame", std::string(frame->c_str())) > 0;
+	//return true;
 }
 bool UserService::checkIdExists(const String& id) {
-	return true;
-}
-String UserService::getUserIdByUser(const String& user)  {
-	return "";
+	UserDAO ud;
+	return ud.countByColumn("id", std::string(id->c_str())) > 0;
+	//return true;
 }
 String UserService::addUser(const UserAddDTO::Wrapper& dto) {
+	PtrUserDO udo=std::make_shared<UserDO>();;
+	//å¿…å¡«å­—æ®µ
+	udo->setName(dto->name);
+	udo->setPy(dto->py);
+	udo->setTel(dto->tel);
+	udo->setFrame(dto->frame);
+	udo->setRole(dto->role);
+	udo->setUser(dto->user);
+
+//--------è¿™ä¿©å­—æ®µä¸å½’æˆ‘ä»¬ç®¡ç†ï¼Œæ‰€ä»¥éšä¾¿å¡«å€¼äº†-------//
+	udo->setToken("");
+	udo->setExpire(0);
+//--------è¿™ä¿©å­—æ®µä¸å½’æˆ‘ä»¬ç®¡ç†ï¼Œæ‰€ä»¥éšä¾¿å¡«å€¼äº†-------//
+
+	//éå¿…å¡«å­—æ®µï¼Œæ£€æŸ¥æ˜¯å¦ä¸ºç©ºï¼Œç©ºåˆ™å¡«é»˜è®¤å€¼
+	//å¯†ç 
+	if (dto->pwd == nullptr || dto->pwd->empty()) {
+		udo->setPwd("");
+	}
+	else {
+		//åŠ å¯†å¯†ç 
+		dto->pwd = bcrypt::generateHash(dto->pwd);
+		udo->setPwd(dto->pwd);
+	}
+	//å¤´åƒ
+	if (dto->img == nullptr || dto->img->empty()) {
+		udo->setImg("");
+	}
+	else {
+		udo->setImg(dto->img);
+	}
+	//å¤‡æ³¨
+	if (dto->data == nullptr || dto->data->empty()) {
+		udo->setData("");
+	}
+	else {
+		udo->setData(dto->data);
+	}
+	//æ›´å¤šä¿¡æ¯
+	if (dto->more == nullptr || dto->more->empty()) {
+		udo->setMore("");
+	}
+	else {
+		udo->setMore(dto->more);
+	}
+	//è‡ªåŠ¨ç”ŸæˆID
+	UuidFacade uf;
+	auto id = uf.genUuid();
+	udo->setId(id);
+	//æ“ä½œæ•°æ®åº“
+	UserDAO ud;bool result=ud.insertOne(udo);if(result)return oatpp::String(id);
+	/*if(ud.insertOne(udo)) {
+		return oatpp::String(id);
+	}*/
 	return "";
 }
-bool UserService::modUser(const UserAddDTO::Wrapper& dto) {
-	return "";
+bool UserService::modUser(const UserModDTO::Wrapper& dto) {
+	PtrUserDO udo = std::make_shared<UserDO>();
+	//å°†dtoä¸­çš„æ•°æ®å¤åˆ¶åˆ°udoä¸­
+	udo->setId(dto->id->c_str());
+	udo->setName(dto->name->c_str());
+	udo->setPy(dto->py->c_str());
+	udo->setTel(dto->tel->c_str());
+	udo->setFrame(dto->frame->c_str());
+	udo->setRole(dto->role->c_str());
+	udo->setUser(dto->user->c_str());
+	//è‹¥å¯†ç ä¸ä¸ºç©ºï¼Œåˆ™åŠ å¯†å¯†ç 
+	if (dto->pwd != nullptr) {
+		std::string hash = bcrypt::generateHash(dto->pwd->c_str());
+		udo->setPwd(hash);
+	}
+	else {
+		udo->setPwd(dto->pwd->c_str());
+	}
+	udo->setImg(dto->img->c_str());
+	udo->setData(dto->data->c_str());
+	udo->setMore(dto->more->c_str());
+	UserDAO ud;
+	return ud.updateOne(udo);
 }
+
 bool UserService::delUser(const String& id) {
-	return "";
+	UserDAO ud;
+	return ud.deleteOneById(string(id->c_str()));
 }
 
 std::string UserService::getDfsServerAddrssUrl()
 {
-	/** ¶¨ÒåÒ»¸öNacos¿Í»§¶Ë¶ÔÏó£¬ÓÃÓÚ»ñÈ¡ÅäÖÃ */
+	/** å®šä¹‰ä¸€ä¸ªNacoså®¢æˆ·ç«¯å¯¹è±¡ï¼Œç”¨äºè·å–é…ç½® */
 	NacosClient _ns(ServerInfo::getInstance().getNacosAddr(), ServerInfo::getInstance().getNacosNs());
 #ifdef LINUX
-	/** ¶ÁÈ¡ÅäÖÃÊı¾İ½Úµã */
+	/** è¯»å–é…ç½®æ•°æ®èŠ‚ç‚¹ */
 	auto _thirdServerConfig = _ns.getConfig("third-services.yaml");
 #else
-	/** ¶ÁÈ¡ÅäÖÃÊı¾İ½Úµã */
+	/** è¯»å–é…ç½®æ•°æ®èŠ‚ç‚¹ */
 	auto _thirdServerConfig = _ns.getConfig("./conf/third-services.yaml");
 #endif
 	return "http://" + YamlHelper().getString(&_thirdServerConfig, "fastdfs.nginx-servers") + "/";
@@ -64,12 +148,12 @@ std::string UserService::getDfsServerAddrssUrl()
 
 UserPageDTO::Wrapper UserService::listAll(const UserQuery::Wrapper& query)
 {
-	// ¶¨ÒåÒ»¸ö·ÖÒ³¶ÔÏó
+	// å®šä¹‰ä¸€ä¸ªåˆ†é¡µå¯¹è±¡
 	auto page = UserPageDTO::createShared();
 	page->pageIndex = query->pageIndex;
 	page->pageSize = query->pageSize;
 
-	// »ñÈ¡Êı¾İ×ÜÌõÊı
+	// è·å–æ•°æ®æ€»æ¡æ•°
 	UserDAO ud;
 	auto count = ud.count(query);
 	if (count <= 0)
@@ -77,31 +161,35 @@ UserPageDTO::Wrapper UserService::listAll(const UserQuery::Wrapper& query)
 	page->total = count;
 	page->calcPages();
 
-	// »ñÈ¡·ÖÒ³Êı¾İ
+	// è·å–æ–‡ä»¶æœåŠ¡å™¨åœ°å€
+	std::string urlPrefix = getDfsServerAddrssUrl();
+	// è·å–åˆ†é¡µæ•°æ®
 	auto list = ud.selectAll(query);
 	for (auto one : list)
 	{
 		auto user = UserDTO::createShared();
-		ZO_STAR_DOMAIN_DO_TO_DTO_1(user, one, name, Name, tel, Tel, frame, Frame, role, Role, user,User,data, Data);
-        page->addData(user);
+		ZO_STAR_DOMAIN_DO_TO_DTO_1(user, one, id, Id, name, Name, py, Py, tel, Tel, frame, Frame, role, Role, user,User, img, Img, data, Data, more, More);
+		if (one->getFile())
+		{
+			user->imgUrl = urlPrefix + one->getFile()->getSavePath();
+		}
+		page->addData(user);
 	}
-
-	
 	return page;
 }
 
 std::string UserService::saveUser(const UserAddDTO::Wrapper& dto)
 {
-	// Éú³ÉÎ¨Ò»±êÊ¶
+	// ç”Ÿæˆå”¯ä¸€æ ‡è¯†
 	UuidFacade uf;
 	auto id = uf.genUuid();
 
-	// Êı¾İ×ª»»
+	// æ•°æ®è½¬æ¢
 	UserDO udo;
 	udo.setId(id);
 	ZO_STAR_DOMAIN_DTO_TO_DO(udo, dto, Name, name, Py, py, Tel, tel, Frame, frame, Role, role, User,user, Img, img, Data, data, More, more);
 
-	// ±£´æÊı¾İ
+	// ä¿å­˜æ•°æ®
 	UserDAO ud;
 	if (ud.insert(udo)) return id;
 	return "";
@@ -109,17 +197,17 @@ std::string UserService::saveUser(const UserAddDTO::Wrapper& dto)
 
 UserDetailDTO::Wrapper UserService::getUserDetail(const oatpp::String& id)
 {
-	// »ñÈ¡ÓÃ»§Ö÷Êı¾İ
+	// è·å–ç”¨æˆ·ä¸»æ•°æ®
 	UserDAO ud;
 	auto data = ud.selectById(id.getValue(""));
 	if (!data)
 		return nullptr;
 	auto dto = UserDetailDTO::createShared();
-	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, data,name, Name, tel, Tel, frame, Frame, role, Role, user,User,img, Img, data, Data);
+	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, data, id, Id, name, Name, py, Py, tel, Tel, frame, Frame, role, Role, user,User,img, Img, data, Data, more, More);
 	if (data->getFile())
 	{
 		dto->imgUrl = getDfsServerAddrssUrl() + data->getFile()->getSavePath();
 	}
-	// ·µ»ØÊı¾İ
+	// è¿”å›æ•°æ®
 	return dto;
 }

@@ -30,12 +30,15 @@
 class UserDAO : public BaseDAO
 {
 public:
+	//UserDAO(){}
 	// 获取数据条数
 	uint64_t count(const UserQuery::Wrapper& query);
 	// 获取用户列表
 	std::list<PtrUserDO> selectAll(const UserQuery::Wrapper& query);
 	// 通过编号获取指定用户
 	PtrUserDO selectById(const string& id);
+	//查询某字段是否已经存在
+	oatpp::Int32 countByColumn(const string columnName, const string& columnValue);
 	//新增用户
 	bool insertOne(const PtrUserDO& user);
 	bool updateOne(const PtrUserDO& user);
