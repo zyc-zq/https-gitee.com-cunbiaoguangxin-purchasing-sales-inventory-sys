@@ -69,11 +69,11 @@ public:
 		MYSQL_ADD_FIELD("data", "s", data);
 		MYSQL_ADD_FIELD("more", "s", more);
 
-		MYSQL_ADD_FIELD_NULLABLE("examine", "c", examine, false);
-		MYSQL_ADD_FIELD_NULLABLE("nucleus", "c", nucleus, false);
-		MYSQL_ADD_FIELD_NULLABLE("cse", "c", cse, false);
-		MYSQL_ADD_FIELD_NULLABLE("invoice", "c", invoice, false);
-		MYSQL_ADD_FIELD_NULLABLE("check", "c", check, false);
+		MYSQL_ADD_FIELD_NULLABLE("examine", "i", examine, false);
+		MYSQL_ADD_FIELD_NULLABLE("nucleus", "i", nucleus, false);
+		MYSQL_ADD_FIELD_NULLABLE("cse", "i", cse, false);
+		MYSQL_ADD_FIELD_NULLABLE("invoice", "i", invoice, false);
+		MYSQL_ADD_FIELD_NULLABLE("check", "i", check, false);
 		MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
 	}
 };
