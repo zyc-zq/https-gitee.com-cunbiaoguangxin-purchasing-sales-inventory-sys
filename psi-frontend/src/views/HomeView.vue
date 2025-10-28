@@ -76,7 +76,7 @@
                   <span>{{ i.text }}</span>
                 </div>
                 <el-button
-                  v-if="i.hasReport"
+                  v-if="(i as any).hasReport"
                   class="report-btn"
                   type="primary"
                   size="small"
@@ -245,7 +245,7 @@ function openReport(menuItem: any) {
   // 构建报表路径，例如：/purchase-order -> /purchase-order-report
   const reportPath = menuItem.href + '-report'
   const reportLabel = menuItem.text + '报表'
-  
+
   // 添加到标签页
   tabstore.addTab({ path: reportPath, label: reportLabel })
   // 设置为活跃标签页

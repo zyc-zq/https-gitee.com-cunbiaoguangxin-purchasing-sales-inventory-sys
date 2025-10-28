@@ -52,36 +52,16 @@
         <div class="action-buttons-container">
           <!-- 未审核状态：显示保存和刷新 -->
           <ButtonGroup v-if="!isAudited" align="right" gap="0px">
-            <BusinessButton 
-              action-type="save"
-              @action="handleSave"
-            />
-            <BusinessButton 
-              action-type="refresh"
-              @action="handleRefresh"
-            />
+            <BusinessButton action-type="save" @action="handleSave" />
+            <BusinessButton action-type="refresh" @action="handleRefresh" />
           </ButtonGroup>
-          
+
           <!-- 已审核状态：显示核对/反核对、反审核和刷新 -->
           <ButtonGroup v-else align="right" gap="0px">
-            <BusinessButton 
-              v-if="!isChecked"
-              action-type="check"
-              @action="handleCheck"
-            />
-            <BusinessButton 
-              v-else
-              action-type="uncheck"
-              @action="handleUncheck"
-            />
-            <BusinessButton 
-              action-type="unaudit"
-              @action="handleUnaudit"
-            />
-            <BusinessButton 
-              action-type="refresh"
-              @action="handleRefresh"
-            />
+            <BusinessButton v-if="!isChecked" action-type="check" @action="handleCheck" />
+            <BusinessButton v-else action-type="uncheck" @action="handleUncheck" />
+            <BusinessButton action-type="unaudit" @action="handleUnaudit" />
+            <BusinessButton action-type="refresh" @action="handleRefresh" />
           </ButtonGroup>
         </div>
       </div>
@@ -89,7 +69,7 @@
       <!-- AG-Grid 表格 -->
       <ag-grid-vue
         class="ag-theme-alpine"
-        style="height: 500px; width: 100%;"
+        style="height: 500px; width: 100%"
         :columnDefs="grid.column"
         :rowData="rowData"
         :defaultColDef="grid.coldef"
@@ -103,26 +83,24 @@
         @quickEnter="onQuickEnter"
         @openProductPopup="handleOpenProductPopup"
       ></ag-grid-vue>
-      
+
       <!-- 状态栏 -->
       <div class="grid-status">
         <span v-for="(item, index) in grid.status" :key="index" class="status-item">
           {{ item.text }}: {{ getStatusValue(item) }}
         </span>
       </div>
-      
+
       <!-- 已审核标记 -->
-      <div v-if="isAudited" class="audit-stamp">
-        已审核
-      </div>
+      <div v-if="isAudited" class="audit-stamp">已审核</div>
     </div>
 
     <!-- 底部表单 -->
     <DocumentForm :fields="purchaseReturnFields" />
 
     <!-- 商品选择弹窗 -->
-    <OperationPopTable 
-      v-if="showProductPopup" 
+    <OperationPopTable
+      v-if="showProductPopup"
       @confirm="handleProductConfirm"
       @close="handleProductPopupClose"
     />
@@ -181,15 +159,15 @@ interface ExtendedColDef extends ColDef {
 
 // 采购退货单需要的字段
 const purchaseReturnFields = [
-  'documentCost',      // 单据金额
-  'actualAmount',      // 实际金额
-  'receivedAmount',    // 实收金额
-  'documentFee',       // 单据费用
+  'documentCost', // 单据金额
+  'actualAmount', // 实际金额
+  'receivedAmount', // 实收金额
+  'documentFee', // 单据费用
   'settlementAccount', // 结算账户
-  'relatedPerson',     // 关联人员
-  'logistics',         // 物流信息
+  'relatedPerson', // 关联人员
+  'logistics', // 物流信息
   'documentAttachment', // 单据附件
-  'remarks'            // 备注信息
+  'remarks' // 备注信息
 ]
 
 // 头部表单数据
@@ -207,7 +185,7 @@ const rowData = ref<any[]>([])
 
 // 表单数据
 const form = reactive({
-  supplier: null // 供应商
+  supplier: ref<string | null>(null) // 供应商
 })
 
 // 商品弹窗控制
@@ -279,85 +257,85 @@ const grid = reactive({
   },
   column: [
     {
-      headerName: "序号",
+      headerName: '序号',
       width: 50,
-      field: "sequence",
-      headerComponent: "dispose",
-      headerComponentParams: { dispose: { key: "bor" } },
+      field: 'sequence',
+      headerComponent: 'dispose',
+      headerComponentParams: { dispose: { key: 'bor' } },
       valueGetter: (params: any) => params.node.rowIndex + 1,
       hide: false,
       dispose: false
     },
     {
-      headerName: "商品名称",
+      headerName: '商品名称',
       width: 150,
-      field: "name",
-      headerComponent: "scheme",
-      headerComponentParams: { dispose: { title: "商品名称" } },
+      field: 'name',
+      headerComponent: 'scheme',
+      headerComponentParams: { dispose: { title: '商品名称' } },
       editable: true,
-      cellEditor: "quickInput",
+      cellEditor: 'quickInput',
       hide: false,
       dispose: true
     },
     {
-      headerName: "商品编号",
+      headerName: '商品编号',
       width: 120,
-      field: "number",
+      field: 'number',
       hide: false,
       dispose: true
     },
     {
-      headerName: "规格型号",
+      headerName: '规格型号',
       width: 120,
-      field: "spec",
+      field: 'spec',
       hide: false,
       dispose: true
     },
     {
-      headerName: "辅助属性",
+      headerName: '辅助属性',
       width: 120,
-      field: "attr",
+      field: 'attr',
       hide: false,
       dispose: true
     },
     {
-      headerName: "单位",
+      headerName: '单位',
       width: 120,
-      field: "unit",
+      field: 'unit',
       editable: true,
-      cellEditor: "company",
+      cellEditor: 'company',
       hide: false,
       dispose: true
     },
     {
-      headerName: "仓库",
+      headerName: '仓库',
       width: 120,
-      field: "warehouse",
-      headerComponent: "storeroom",
+      field: 'warehouse',
+      headerComponent: 'storeroom',
       headerComponentParams: {
-        dispose: { title: "仓库", key: "warehouseId", text: "warehouse" }
+        dispose: { title: '仓库', key: 'warehouseId', text: 'warehouse' }
       },
-      cellRenderer: "depot",
+      cellRenderer: 'depot',
       cellRendererParams: {
-        dispose: { key: "warehouseId", text: "warehouse" }
+        dispose: { key: 'warehouseId', text: 'warehouse' }
       },
       editable: true,
-      cellEditor: "storehouse",
+      cellEditor: 'storehouse',
       cellEditorParams: {
-        dispose: { key: "warehouseId", text: "warehouse" }
+        dispose: { key: 'warehouseId', text: 'warehouse' }
       },
       hide: false,
       dispose: true
     },
     {
-      headerName: "单价",
+      headerName: '单价',
       width: 90,
-      field: "price",
+      field: 'price',
       editable: true,
-      cellEditor: "price",
+      cellEditor: 'price',
       cellEditorParams: {
         dispose: {
-          model: "bor",
+          model: 'bor',
           source: () => {
             return form.supplier
           }
@@ -367,85 +345,85 @@ const grid = reactive({
       dispose: true
     },
     {
-      headerName: "数量",
+      headerName: '数量',
       width: 90,
-      field: "nums",
+      field: 'nums',
       editable: true,
       hide: false,
       dispose: true
     },
     {
-      headerName: "出库数量",
+      headerName: '出库数量',
       width: 90,
-      field: "handle",
+      field: 'handle',
       hide: true,
       dispose: false
     },
     {
-      headerName: "折扣率(%)",
+      headerName: '折扣率(%)',
       width: 90,
-      field: "discount",
-      headerComponent: "allowance",
+      field: 'discount',
+      headerComponent: 'allowance',
       headerComponentParams: {
-        dispose: { title: "折扣率(%)", key: "discount" }
+        dispose: { title: '折扣率(%)', key: 'discount' }
       },
       editable: true,
       hide: true,
       dispose: true
     },
     {
-      headerName: "折扣额",
+      headerName: '折扣额',
       width: 90,
-      field: "dsc",
+      field: 'dsc',
       hide: true,
       dispose: true
     },
     {
-      headerName: "金额",
+      headerName: '金额',
       width: 120,
-      field: "total",
+      field: 'total',
       hide: false,
       dispose: true
     },
     {
-      headerName: "税率(%)",
+      headerName: '税率(%)',
       width: 90,
-      field: "tax",
-      headerComponent: "taxRate",
+      field: 'tax',
+      headerComponent: 'taxRate',
       headerComponentParams: {
-        dispose: { title: "税率(%)", key: "tax" }
+        dispose: { title: '税率(%)', key: 'tax' }
       },
       editable: true,
       hide: false,
       dispose: true
     },
     {
-      headerName: "税额",
+      headerName: '税额',
       width: 90,
-      field: "tat",
+      field: 'tat',
       hide: false,
       dispose: true
     },
     {
-      headerName: "价税合计",
+      headerName: '价税合计',
       width: 120,
-      field: "tpt",
+      field: 'tpt',
       hide: true,
       dispose: false
     },
     {
-      headerName: "备注信息",
+      headerName: '备注信息',
       width: 120,
-      field: "data",
+      field: 'data',
       editable: true,
       hide: false,
       dispose: true
     },
     {
-      headerName: "操作",
+      headerName: '操作',
       width: 68,
-      field: "operation",
-      cellRenderer: "operationButton",
+      field: 'operation',
+      cellRenderer: 'operationButton',
       pinned: 'right', // 固定在右侧
       hide: false,
       dispose: false,
@@ -454,8 +432,8 @@ const grid = reactive({
     }
   ] as ExtendedColDef[],
   status: [
-    { text: "总条数", type: "count" },
-    { text: "总合计", type: "sum", key: "tpt" }
+    { text: '总条数', type: 'count' },
+    { text: '总合计', type: 'sum', key: 'tpt' }
   ]
 }) as {
   options: ExtendedGridOptions
@@ -471,20 +449,20 @@ const grid = reactive({
 const onGridReady = (params: GridReadyEvent) => {
   grid.options.api = params.api
   // Note: columnApi 在 ag-Grid v31+ 已被弃用，所有功能都合并到 api 中
-  
+
   // 优先级1: 检查是否需要接收传输数据（从其他页面跳转过来）
   if (route.query.dataTransfer === 'true' && params.api) {
     console.log('🔍 检测到数据传输请求，尝试从 Store 获取数据...')
-    
+
     // 从 Pinia Store 获取传输数据
     const transferData = purchaseStore.getTransferData
-    
+
     if (transferData) {
       console.log('📥 [PurchaseReturn] 接收到传输数据:', transferData)
       console.log('  - 来源:', transferData.from)
       console.log('  - 数据条数:', transferData.tableData?.length || 0)
       console.log('  - 时间戳:', transferData.timestamp)
-      
+
       // 填充表头数据
       if (transferData.supplier) {
         headerForm.supplier = transferData.supplier
@@ -496,11 +474,11 @@ const onGridReady = (params: GridReadyEvent) => {
       if (transferData.documentNumber) {
         headerForm.documentNumber = transferData.documentNumber
       }
-      
+
       // 填充表格数据
       if (transferData.tableData && Array.isArray(transferData.tableData)) {
         console.log('📋 开始填充表格数据，共', transferData.tableData.length, '条')
-        
+
         // 先清空现有数据
         const allRows: any[] = []
         params.api.forEachNode((node: any) => {
@@ -512,21 +490,21 @@ const onGridReady = (params: GridReadyEvent) => {
           console.log('🧹 清空现有数据，共', allRows.length, '条')
           params.api.applyTransaction({ remove: allRows })
         }
-        
+
         // 添加新数据，确保每行有唯一ID
         const newRows = transferData.tableData.map((item: any) => ({
           ...item,
           uniqid: item.uniqid || getUniqid() // 保留原有ID或生成新ID
         }))
-        
+
         params.api.applyTransaction({ add: newRows })
-        
+
         // 重新计算网格数据
         handleGrid()
-        
+
         const fromText = transferData.from === 'purchase-order' ? '采购单' : '其他页面'
         ElMessage.success(`✅ 已从${fromText}导入 ${newRows.length} 条数据`)
-        
+
         // 接收完成后清空 Store 中的传输数据
         console.log('🧹 [Store] 清空传输数据')
         purchaseStore.clearTransferData()
@@ -548,13 +526,13 @@ const onGridReady = (params: GridReadyEvent) => {
     }
     return
   }
-  
+
   // 优先级2: 尝试从 Store 恢复之前保存的数据（返回本页面）
   const savedData = purchaseStore.getPurchaseReturnData
   if (savedData && params.api) {
     console.log('🔄 [PurchaseReturn] 检测到已保存的数据，恢复中...')
     console.log('  - 数据条数:', savedData.tableData?.length || 0)
-    
+
     // 恢复表头数据
     if (savedData.headerForm.supplier) {
       headerForm.supplier = savedData.headerForm.supplier
@@ -566,13 +544,17 @@ const onGridReady = (params: GridReadyEvent) => {
     if (savedData.headerForm.documentNumber) {
       headerForm.documentNumber = savedData.headerForm.documentNumber
     }
-    
+
     // 恢复审核和核对状态
     isAudited.value = savedData.isAudited || false
     isChecked.value = savedData.isChecked || false
-    
+
     // 恢复表格数据
-    if (savedData.tableData && Array.isArray(savedData.tableData) && savedData.tableData.length > 0) {
+    if (
+      savedData.tableData &&
+      Array.isArray(savedData.tableData) &&
+      savedData.tableData.length > 0
+    ) {
       // 清空现有数据
       const allRows: any[] = []
       params.api.forEachNode((node: any) => {
@@ -583,18 +565,18 @@ const onGridReady = (params: GridReadyEvent) => {
       if (allRows.length > 0) {
         params.api.applyTransaction({ remove: allRows })
       }
-      
+
       // 恢复数据
       const restoredRows = savedData.tableData.map((item: any) => ({
         ...item,
         uniqid: item.uniqid || getUniqid()
       }))
-      
+
       params.api.applyTransaction({ add: restoredRows })
-      
+
       // 重新计算网格数据
       handleGrid()
-      
+
       console.log('✅ [PurchaseReturn] 已恢复 ' + restoredRows.length + ' 条数据')
       // 静默恢复数据，不显示提示信息
     } else {
@@ -603,7 +585,7 @@ const onGridReady = (params: GridReadyEvent) => {
     }
     return
   }
-  
+
   // 优先级3: 正常初始化：添加一行空白数据
   if (params.api) {
     console.log('🆕 [PurchaseReturn] 初始化空白表格')
@@ -642,46 +624,46 @@ const addGridRow = (api: GridApi) => {
 // 处理表格数据变化
 const handleGrid = () => {
   if (!grid.options.api) return
-  
+
   const allRows: any[] = []
   grid.options.api.forEachNode((node: any) => {
     if (node.data) {
       allRows.push(node.data)
     }
   })
-  
+
   // 计算每行的金额、税额、价税合计
-  allRows.forEach(row => {
+  allRows.forEach((row) => {
     if (row.key != null) {
       // 金额 = 单价 * 数量
       const price = parseFloat(row.price) || 0
       const nums = parseFloat(row.nums) || 0
       row.total = price * nums
-      
+
       // 折扣额 = 金额 * 折扣率
       const discount = parseFloat(row.discount) || 0
       row.dsc = row.total * (discount / 100)
-      
+
       // 折后金额
       const discountedTotal = row.total - row.dsc
-      
+
       // 税额 = 折后金额 * 税率
       const taxRate = parseFloat(row.tax) || 0
       row.tat = discountedTotal * (taxRate / 100)
-      
+
       // 价税合计 = 折后金额 + 税额
       row.tpt = discountedTotal + row.tat
     }
   })
-  
+
   // 刷新表格显示
   grid.options.api.refreshCells()
-  
+
   // 同步数据到 Pinia store，用于底部表单的单据金额计算
   syncGridDataToStore(allRows)
-  
+
   // 确保至少有一个空行用于输入
-  const hasEmptyRow = allRows.some(row => row.key == null)
+  const hasEmptyRow = allRows.some((row) => row.key == null)
   if (!hasEmptyRow) {
     addGridRow(grid.options.api)
   }
@@ -693,7 +675,7 @@ const handleGrid = () => {
  */
 const syncGridDataToStore = (allRows: any[]) => {
   // 只同步有效的商品行（key 不为 null 的行）
-  const validRows = allRows.filter(row => row.key != null)
+  const validRows = allRows.filter((row) => row.key != null)
   purchaseStore.setItems(validRows)
   console.log('同步数据到 store，有效商品数:', validRows.length)
 }
@@ -701,20 +683,22 @@ const syncGridDataToStore = (allRows: any[]) => {
 // 获取状态栏的值
 const getStatusValue = (item: any) => {
   if (!grid.options.api) return 0
-  
+
   const allRows: any[] = []
   grid.options.api.forEachNode((node: any) => {
     if (node.data && node.data.key != null) {
       allRows.push(node.data)
     }
   })
-  
+
   if (item.type === 'count') {
     return allRows.length
   } else if (item.type === 'sum' && item.key) {
-    return allRows.reduce((sum, row) => {
-      return sum + (parseFloat(row[item.key]) || 0)
-    }, 0).toFixed(2)
+    return allRows
+      .reduce((sum, row) => {
+        return sum + (parseFloat(row[item.key]) || 0)
+      }, 0)
+      .toFixed(2)
   }
   return 0
 }
@@ -765,7 +749,7 @@ const handleProductConfirm = (selectedProducts: any[]) => {
   console.log('选中的商品:', selectedProducts)
   console.log('当前行索引:', currentRowIndex.value)
   console.log('Grid API 状态:', !!grid.options.api)
-  
+
   if (!grid.options.api || currentRowIndex.value === null) {
     console.warn('Grid API 未初始化或未选择行')
     return
@@ -775,12 +759,12 @@ const handleProductConfirm = (selectedProducts: any[]) => {
   const rowNode = grid.options.api.getDisplayedRowAtIndex(currentRowIndex.value)
   console.log('当前行节点:', rowNode)
   console.log('当前行数据:', rowNode?.data)
-  
+
   if (rowNode && selectedProducts.length > 0) {
     // 取第一个选中的商品填充当前行
     const firstProduct = selectedProducts[0]
     console.log('第一个商品数据:', firstProduct)
-    
+
     // 更新当前行数据
     const updatedData = {
       ...rowNode.data,
@@ -797,7 +781,7 @@ const handleProductConfirm = (selectedProducts: any[]) => {
     }
     console.log('更新后的行数据:', updatedData)
     rowNode.setData(updatedData)
-    
+
     // 如果选择了多个商品，为其他商品添加新行
     for (let i = 1; i < selectedProducts.length; i++) {
       const product = selectedProducts[i]
@@ -814,7 +798,7 @@ const handleProductConfirm = (selectedProducts: any[]) => {
         barcode: product.barcode,
         nums: product.quantity || 1
       }
-      
+
       // 在当前行后插入新行
       console.log(`添加第 ${i} 个商品:`, newRow)
       const result = grid.options.api.applyTransaction({
@@ -823,13 +807,13 @@ const handleProductConfirm = (selectedProducts: any[]) => {
       })
       console.log('添加结果:', result)
     }
-    
+
     // 重新计算网格数据
     console.log('调用 handleGrid 重新计算')
     handleGrid()
     console.log('=== 商品确认处理完成 ===')
   }
-  
+
   // 关闭弹窗并重置状态
   showProductPopup.value = false
   currentRowIndex.value = null
@@ -849,7 +833,7 @@ function handleOpenSupplierPopup() {
 function handleSave() {
   console.log('保存数据')
   console.log('头部表单数据:', headerForm)
-  
+
   // 获取当前表格数据
   const tableData: any[] = []
   if (grid.options.api) {
@@ -859,7 +843,7 @@ function handleSave() {
       }
     })
   }
-  
+
   // 保存到 Pinia store
   purchaseStore.savePurchaseReturnData({
     headerForm: {
@@ -871,9 +855,9 @@ function handleSave() {
     isAudited: true,
     isChecked: isChecked.value
   })
-  
+
   console.log('💾 已保存到 store:', tableData.length, '条数据')
-  
+
   // 保存成功后，设置为已审核状态
   isAudited.value = true
   ElMessage.success(`保存成功，已保存 ${tableData.length} 条数据`)
@@ -884,10 +868,10 @@ function handleSave() {
  */
 function handleRefresh() {
   console.log('刷新数据')
-  
+
   // 从 store 恢复数据
   const savedData = purchaseStore.getPurchaseReturnData
-  
+
   if (savedData && grid.options.api) {
     // 恢复表头数据
     if (savedData.headerForm.supplier) {
@@ -900,7 +884,7 @@ function handleRefresh() {
     if (savedData.headerForm.documentNumber) {
       headerForm.documentNumber = savedData.headerForm.documentNumber
     }
-    
+
     // 清空现有表格数据
     const rowsToRemove: any[] = []
     grid.options.api.forEachNode((node: any) => {
@@ -911,7 +895,7 @@ function handleRefresh() {
     if (rowsToRemove.length > 0) {
       grid.options.api.applyTransaction({ remove: rowsToRemove })
     }
-    
+
     // 恢复表格数据
     if (savedData.tableData && savedData.tableData.length > 0) {
       const restoredRows = savedData.tableData.map((item: any) => ({
@@ -919,17 +903,17 @@ function handleRefresh() {
         uniqid: item.uniqid || getUniqid()
       }))
       grid.options.api.applyTransaction({ add: restoredRows })
-      
+
       // 重新计算网格数据
       handleGrid()
-      
+
       ElMessage.success(`已恢复 ${restoredRows.length} 条数据`)
     } else {
       // 如果没有保存的数据，添加一行空白
       addGridRow(grid.options.api)
       ElMessage.success('已刷新为空白数据')
     }
-    
+
     // 恢复审核和核对状态
     isAudited.value = savedData.isAudited || false
     isChecked.value = savedData.isChecked || false
@@ -972,7 +956,7 @@ function handleCheck() {
   // 1. 检查表格数据完整性
   // 2. 校验金额计算是否正确
   // 3. 核对底部表单的各项金额
-  
+
   // 设置为已核对状态
   isChecked.value = true
   ElMessage.success('数据核对完成')
@@ -997,7 +981,7 @@ onMounted(() => {
       handleOpenProductPopup: handleOpenProductPopup
     }
   }
-  
+
   // 初始化一些示例数据（可选）
   // 如果需要从后端加载数据，可以在这里调用 API
 })
