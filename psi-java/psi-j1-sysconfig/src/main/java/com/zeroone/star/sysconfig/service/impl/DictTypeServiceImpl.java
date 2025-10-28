@@ -33,7 +33,13 @@ public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> i
 
     @Override
     public JsonVO<String> addDictType(DictTypeDTO dictTypeDTO) {
+        if (dictTypeDTO.getName() == null || dictTypeDTO.getName().trim().isEmpty()) {
+            return JsonVO.fail("字典类型名称不能为空");
+        }
 
+        if (dictTypeDTO.getCode() == null || dictTypeDTO.getCode().trim().isEmpty()) {
+            return JsonVO.fail("字典类型编码不能为空");
+        }
         QueryWrapper<DictType> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("code", dictTypeDTO.getCode());
         DictType isexist = this.getOne(queryWrapper);
