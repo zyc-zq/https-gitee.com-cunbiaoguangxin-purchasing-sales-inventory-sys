@@ -128,7 +128,38 @@ class addPO_by_saleDTO : public oatpp::DTO
 {
 	DTO_INIT(addPO_by_saleDTO, DTO);
 
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("PO.field.name"));
+	// ID
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("saleOrder.field.id"));
+	//组织
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("saleOrder.field.frame"));
+	// 客户
+	API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("saleOrder.field.customer"));
+	// 单据时间
+	API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("saleOrder.field.time"));
+	// 单据编号
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("saleOrder.field.number"));
+	// 单据金额
+	API_DTO_FIELD_DEFAULT(Int32, total, ZH_WORDS_GETTER("saleOrder.field.total"));
+	// 实际金额
+	API_DTO_FIELD_DEFAULT(Int32, actual, ZH_WORDS_GETTER("saleOrder.field.actual"));
+	// 关联人员
+	API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("saleOrder.field.people"));
+	// 到货日期
+	API_DTO_FIELD_DEFAULT(String, arrival, ZH_WORDS_GETTER("saleOrder.field.arrival"));
+	// 物流信息
+	API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("saleOrder.field.logistics"));
+	// 单据附件
+	API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("saleOrder.field.file"));
+	// 备注信息
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("saleOrder.field.data"));
+	// 扩展信息
+	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("saleOrder.field.more"));
+	// 审核状态[0:未审核 | 1:已审核]
+	API_DTO_FIELD_DEFAULT(Int8, examine, ZH_WORDS_GETTER("saleOrder.field.examine"));
+	// 出库状态[0:未出库 | 1:部分出库 | 2:已出库 | 3:关闭]
+	API_DTO_FIELD_DEFAULT(Int8, state, ZH_WORDS_GETTER("saleOrder.field.state"));
+	// 制单人
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("saleOrder.field.user"));
 };
 
 // 删除销售订单（支持批量）
