@@ -211,11 +211,11 @@ private://3.定义接口执行函数
 	//3.3新增退货单
 	SreAddJsonVO::Wrapper execSreAddList(const SreAddDTO::Wrapper& dto);
 
-	// 接口执行函数声明（空实现）返回“字符串类型”的响应
+	// 修改退货单接口    执行函数声明（空实现）返回“字符串类型”的响应
 	StringJsonVO::Wrapper executeUpdateSre(const SreUpdateDTO::Wrapper& sreUpdateDto);
-
+	//导出简单报表
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportSreSimple(const SreExportSimpleQuery::Wrapper& query);
-
+	//导出详细报表
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportSreDetail(const  SreExportDetailQuery::Wrapper& query);
 
 	BatchOperationVO::Wrapper executeAudit(const SreAuditDTO::Wrapper& dto);
