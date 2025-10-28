@@ -30,73 +30,81 @@ public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> i
 
     @Resource
     private DictMapper dictMapper;
+
     @Override
     public JsonVO<String> addDictType(DictTypeDTO dictTypeDTO) {
 
         QueryWrapper<DictType> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("code", dictTypeDTO.getCode());
-        DictType isexist=this.getOne(queryWrapper);
-        if(isexist!=null){
+        DictType isexist = this.getOne(queryWrapper);
+        if (isexist != null) {
             return JsonVO.fail("此编码已存在");
         }
-        DictType dictType=new DictType();
-        BeanUtils.copyProperties(dictTypeDTO,dictType);
+        DictType dictType = new DictType();
+        BeanUtils.copyProperties(dictTypeDTO, dictType);
         dictType.setId(java.util.UUID.randomUUID().toString().replace("-", ""));
 
         boolean result = this.save(dictType);
-        if(result){
+        if (result) {
             return JsonVO.success("新增成功");
-        }
-        else {
+        } else {
             return JsonVO.fail("新增失败");
         }
     }
 
     @Override
-    public JsonVO<String> updateDictType(DictTypeUpdateDTO updateDTO) {
+    public JsonVO<String> updateDictType(String id, DictTypeUpdateDTO updateDTO) {
         DictType exist = this.getById(updateDTO.getId());
         if (exist == null) {
             return JsonVO.fail("字典类型不存在");
         }
 
-        Boolean nameexist=this.lambdaQuery()
-                .eq(DictType::getName,updateDTO.getName())
+        Boolean nameexist = this.lambdaQuery()
+                .eq(DictType::getName, updateDTO.getName())
                 .ne(DictType::getId, updateDTO.getId())
                 .exists();
 
-        if(nameexist) {
+        if (nameexist) {
             return JsonVO.fail("字典类型已经存在");
         }
-        DictType dictType=new DictType();
-        BeanUtils.copyProperties(updateDTO,dictType);
+        DictType dictType = new DictType();
+        BeanUtils.copyProperties(updateDTO, dictType);
         boolean result = this.updateById(dictType);
-        if(result){
+        if (result) {
             return JsonVO.success("修改成功");
-        }
-        else {
+        } else {
             return JsonVO.fail("修改失败");
         }
     }
 
     @Override
-    public JsonVO<String> deleteDictType(DictTypeDeleteDTO deleteDTO) {
-        DictType exist=this.getById(deleteDTO.getId());
-        if(exist==null){
+    public JsonVO<String> deleteDictType(String id) {
+        // 参数校验
+        if (id == null || id.trim().isEmpty()) {
+            return JsonVO.fail("ID参数不能为空");
+        }
+
+        // 检查字典类型是否存在
+        DictType exist = this.getById(id);
+        if (exist == null) {
             return JsonVO.fail("字典类型不存在");
         }
+
+        // 检查是否存在关联字典项
         QueryWrapper<Dict> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("tid", deleteDTO.getId());
-        Dict isexist = dictMapper.selectOne(queryWrapper);
-        if(isexist!=null){
-            return JsonVO.fail("该字典类型下存在关联字典项，无法删除");
+        queryWrapper.eq("tid", id);
+        Long dictCount = dictMapper.selectCount(queryWrapper);
+
+        if (dictCount > 0) {
+            return JsonVO.fail("该字典类型下存在 " + dictCount + " 个关联字典项，无法删除");
         }
-        else {
-            boolean result = this.removeById(deleteDTO.getId());
-            if(result){
-                return JsonVO.success("删除成功");
-            }
-            else {
-                return  JsonVO.fail("删除失败");
-            }
-    }}
+
+        // 执行删除
+        try {
+            boolean result = this.removeById(id);
+            return result ? JsonVO.success("删除成功") : JsonVO.fail("删除失败");
+        } catch (Exception e) {
+            return JsonVO.fail("删除过程中发生错误: " + e.getMessage());
+        }
+    }
 }

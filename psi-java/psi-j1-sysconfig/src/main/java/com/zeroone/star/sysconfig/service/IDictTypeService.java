@@ -19,7 +19,7 @@ public interface IDictTypeService extends IService<DictType> {
 
     JsonVO<String> addDictType(DictTypeDTO dictTypeDTO);
 
-    JsonVO<String> updateDictType(DictTypeUpdateDTO updateDTO);
+    JsonVO<String> updateDictType(String id,DictTypeUpdateDTO updateDTO);
 
-    JsonVO<String> deleteDictType(DictTypeDeleteDTO deleteDTO);
+    JsonVO<String> deleteDictType(String id);
 }
