@@ -20,6 +20,14 @@ class ReviewDTO : public oatpp::DTO {
     API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("reviewRetrunOrder.field.id"), true);
     // 单据ID
     API_DTO_FIELD_REQUIRE(String, source, ZH_WORDS_GETTER("reviewRetrunOrder.field.source"), true);
+    //// 实收金额
+    //API_DTO_FIELD_REQUIRE(Double, money, ZH_WORDS_GETTER("reviewRetrunOrder.field.money"), true);
+    //// 结算账号
+    //API_DTO_FIELD_REQUIRE(String, account , ZH_WORDS_GETTER("reviewRetrunOrder.field.money"), true);
+
+
+
+
     //// 关联人员
     //API_DTO_FIELD_REQUIRE(String, people, ZH_WORDS_GETTER("reviewRetrunOrder.field.people"), false);
     //// 备注

@@ -46,13 +46,14 @@ vector<pair<bool,string>> ReviewOrderService::reviewOrder(const List<ReviewDTO::
 		// 3.查询单据的审核状态
 		ReviewOrderDAO dao;
 		auto res = dao.selectById(dto->id);
-
+		auto list = dao.selectByPid(dto->id);
 		// 没有找到目标
-		if (!res)
+		if (!res || list.empty())
 		{
 			ret.push_back({ 0,"id:" + dto->id + " can't find the order" });
 			continue;
 		}
+
 
 		int exam = res->getExamine();
 
@@ -63,9 +64,8 @@ vector<pair<bool,string>> ReviewOrderService::reviewOrder(const List<ReviewDTO::
 
 			// 检查数据是否合法
 
-			// 检查 id 和 source 和数据库是否对应
-
 			// 检查库存
+
 
 
 			// 检查余额
