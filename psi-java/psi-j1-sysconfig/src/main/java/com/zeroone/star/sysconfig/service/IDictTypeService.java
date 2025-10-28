@@ -29,12 +29,12 @@ public interface IDictTypeService extends IService<DictType> {
 
     JsonVO<String> addDictType(DictTypeDTO dictTypeDTO);
 
-    JsonVO<String> updateDictType(DictTypeUpdateDTO updateDTO);
-
-    JsonVO<String> deleteDictType(DictTypeDeleteDTO deleteDTO);
+    JsonVO<String> updateDictType(String id,DictTypeUpdateDTO updateDTO);
 
     PageDTO<DictTypeDTO> getDictTypeList(DictTypeQury dictTypeQury);
 
     List<DictTypeNameQuery> getDictTypeNameList();
+
+    JsonVO<String> deleteDictType(String id);
 
 }

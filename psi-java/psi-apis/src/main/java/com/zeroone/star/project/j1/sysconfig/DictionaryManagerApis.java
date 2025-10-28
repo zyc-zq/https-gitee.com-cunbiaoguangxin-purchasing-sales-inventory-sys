@@ -80,16 +80,16 @@ public interface DictionaryManagerApis {
      * @return 修改结果
      * @author Allure1
      */
-    JsonVO<String> updateDictType(DictTypeUpdateDTO updateDTO);
+    JsonVO<String> updateDictType(String id,DictTypeUpdateDTO updateDTO);
 
     /**
      * 删除字典类型
      * 根据ID删除字典类型，如果存在关联字典项需要先处理关联数据
-     * @param deleteDTO 字典类型删除数据
+     * @param id 字典类型删除数据
      * @return 删除结果
      * @author Allure1
      */
-    JsonVO<String> deleteDictType(DictTypeDeleteDTO deleteDTO);
+    JsonVO<String> deleteDictType(String id);
 
     /**
      * 获取字典类型名称类型
