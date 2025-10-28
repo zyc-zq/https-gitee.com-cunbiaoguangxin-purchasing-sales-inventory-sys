@@ -14,17 +14,22 @@ public:
 	{
 		GoodsDO data;
 
-		//data.setId(resultSet->getString(1));
-		//data.setName(resultSet->getString(2));
-		//data.setSex(resultSet->getString(3));
-		//data.setAge(resultSet->getInt(4));
+		data.setName(resultSet->getString("name"));
+		data.setNumber(resultSet->getString("number"));
+		data.setSpec(resultSet->getString("spec"));
+		data.setCategory(resultSet->getString("category"));
+		data.setBrand(resultSet->getString("brand"));
+		data.setUnit(resultSet->getString("unit"));
+		data.setCode(resultSet->getString("code"));
+		data.setType(resultSet->getDouble("type"));
+		data.setData(resultSet->getString("data"));
 
 		return data;
 	}
 };
 
 /**
- * 示例表字段匹配映射-创建智能指针对象
+ * 商品表字段匹配映射-创建智能指针对象
  */
 class PtrGoodsMapper : public Mapper<PtrGoodsDO>
 {
@@ -32,10 +37,17 @@ public:
 	PtrGoodsDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<GoodsDO>();
-		data->setId(resultSet->getString(1));
-		data->setName(resultSet->getString(2));
-		//data->setSex(resultSet->getString(3));
-		//data->setAge(resultSet->getInt(4));
+
+		data->setName(resultSet->getString("name"));
+		data->setNumber(resultSet->getString("number"));
+		data->setSpec(resultSet->getString("spec"));
+		data->setCategory(resultSet->getString("category"));
+		data->setBrand(resultSet->getString("brand"));
+		data->setUnit(resultSet->getString("unit"));
+		data->setCode(resultSet->getString("code"));
+		data->setType(resultSet->getDouble("type"));
+		data->setData(resultSet->getString("data"));
+
 		return data;
 	}
 };

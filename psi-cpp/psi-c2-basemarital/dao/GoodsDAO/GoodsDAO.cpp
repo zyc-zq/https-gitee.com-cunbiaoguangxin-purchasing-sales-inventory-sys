@@ -67,7 +67,7 @@ uint64_t GoodsDAO::count(const GoodsQuery::Wrapper& query)
 std::list<GoodsDO> GoodsDAO::selectWithPage(const GoodsQuery::Wrapper& query)
 {
 	SqlParams params;
-	string sql = "SELECT name,number,spec,category,brand,unit,code,tpye,data FROM is_goods ";
+	string sql = "SELECT name,number,spec,category,brand,unit,code,type,data FROM is_goods ";
 	// 构建查询条件
 	sql += queryConditionBuilder(query, params);
 	// 构建排序语句
