@@ -25,7 +25,7 @@ public class PaymentFormQuery extends PageQuery {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate endTime;
     @ApiModelProperty(value = "核销状态", example = "0", allowableValues = "0,1,2")
-    private int nucleus;
+    private Integer nucleus;
     @ApiModelProperty(value = "单据类型", example = "采购单", allowableValues = "采购单,采购退货单")
     private String type;
 }
