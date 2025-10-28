@@ -92,13 +92,24 @@ class GoodsDetailDTO :public GoodsAddDTO
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("goods.field.id"));
 
 };
-class GoodsSpecDTO : public oatpp::DTO {
-	DTO_INIT(GoodsSpecDTO, DTO);
-	API_DTO_FIELD_DEFAULT(Int32, id, ZH_WORDS_GETTER("goods.field.id"));
+//class GoodsSpecDTO : public oatpp::DTO {
+//	DTO_INIT(GoodsSpecDTO, DTO);
+//	API_DTO_FIELD_DEFAULT(Int32, id, ZH_WORDS_GETTER("goods.field.id"));
+//	API_DTO_FIELD_DEFAULT(Int32, type, ZH_WORDS_GETTER("goods.field.type"));
+//	API_DTO_FIELD_DEFAULT(String, code, ZH_WORDS_GETTER("goods.field.code"));
+//	API_DTO_FIELD_DEFAULT(List<String>, specs, ZH_WORDS_GETTER("goods.field.spec"));
+//};
+class GoodsSpecItemDTO : public oatpp::DTO {
+	DTO_INIT(GoodsSpecItemDTO, DTO);
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("goods.field.id"));
 	API_DTO_FIELD_DEFAULT(Int32, type, ZH_WORDS_GETTER("goods.field.type"));
 	API_DTO_FIELD_DEFAULT(String, code, ZH_WORDS_GETTER("goods.field.code"));
 };
 
+class GoodsSpecDTO : public oatpp::DTO {
+	DTO_INIT(GoodsSpecDTO, DTO);
+	API_DTO_FIELD_DEFAULT(List<GoodsSpecItemDTO::Wrapper>, specs, ZH_WORDS_GETTER("goods.field.spec"));
+};
 
 /**
  * 添加文件表单数据

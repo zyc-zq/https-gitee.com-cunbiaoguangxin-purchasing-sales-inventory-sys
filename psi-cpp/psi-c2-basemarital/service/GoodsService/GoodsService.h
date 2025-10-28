@@ -10,6 +10,7 @@ public:
 	GoodsListPageDTO::Wrapper listAll(const GoodsQuery::Wrapper& query);
 	// 通过ID查询详细数据
 	GoodsDetailDTO::Wrapper getById(std::string id);
-	GoodsSpecDTO::Wrapper getSpecById(int id);
+	GoodsSpecDTO::Wrapper getSpec(const GoodsQuery::Wrapper& query);
+
 };
 #endif 

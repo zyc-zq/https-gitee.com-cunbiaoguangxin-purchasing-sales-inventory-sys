@@ -1,5 +1,8 @@
 #include "GoodsService.h"
 #include "../../Macros.h"
+#include <set>
+#include <string>
+
 // 分页查询所有数据
 GoodsListPageDTO::Wrapper GoodsService::listAll(const GoodsQuery::Wrapper& query) {
 	// 构建返回对象
@@ -48,5 +51,37 @@ GoodsDetailDTO::Wrapper GoodsService::getById(std::string id) {
 	,data,Data1,imgs,Imgs,details,Details,units,Units, strategy, Strategy
 	,serial,Serial,batch,Batch,validity, Validity,protect,Protect, threshold,
 		Threshold,more,More);
+	return dto;
+}
+
+GoodsSpecDTO::Wrapper GoodsService::getSpec(const GoodsQuery::Wrapper& query) {
+	GoodsDAO dao;
+	std::list<GoodsDO> result = dao.selectWithPage(query);
+
+	auto dto = GoodsSpecDTO::createShared();
+
+	// 初始化列表
+	if (!dto->specs) {
+		dto->specs = oatpp::List<GoodsSpecItemDTO::Wrapper>::createShared();
+	}
+
+	// 去重 key： id|type|code
+	std::set<std::string> seen;
+	for (const auto &g : result) {
+		std::string sid = g.getId();
+		int type = g.getType();
+		std::string code = g.getCode();
+
+		std::string key = sid + "|" + std::to_string(type) + "|" + code;
+		if (seen.find(key) != seen.end()) continue;
+		seen.insert(key);
+
+		auto item = GoodsSpecItemDTO::createShared();
+		item->id = oatpp::String(sid);   
+		item->type = type;
+		item->code = oatpp::String(code);
+		dto->specs->push_back(item);
+	}
+
 	return dto;
 }

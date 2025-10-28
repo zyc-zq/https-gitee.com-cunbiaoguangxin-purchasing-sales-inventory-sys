@@ -62,9 +62,11 @@ GoodsDetailJsonVO::Wrapper GoodsController::executeQueryOne(const oatpp::String&
 	return jvo;
 }
 
-GoodsSpecJsonVO::Wrapper GoodsController::executeGetSpecs(const oatpp::String& id) {
+GoodsSpecJsonVO::Wrapper GoodsController::executeGetSpecs(const GoodsQuery::Wrapper& query) {
+
 	auto jvo = GoodsSpecJsonVO::createShared();
 	GoodsService service;
-
-	return {};
+	auto res = service.getSpec(query);
+	jvo->success(res);
+	return jvo;
 }

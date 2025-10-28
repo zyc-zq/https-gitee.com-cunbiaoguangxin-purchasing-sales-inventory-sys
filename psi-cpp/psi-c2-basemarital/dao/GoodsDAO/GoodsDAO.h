@@ -16,6 +16,7 @@ public:
 	//查询详细信息
 	PtrGoodsDO selectById(std::string id);
 	//查询商品选择列表
+	
 
 };
 #endif // !GOODSDAO_H
