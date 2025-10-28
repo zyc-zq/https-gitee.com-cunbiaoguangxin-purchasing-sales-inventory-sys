@@ -86,8 +86,8 @@ public class AllotController implements AllotApis {
     }
 
 
-    @GetMapping("/listAllot")
-    @ApiOperation("转账单列表")
+    @GetMapping("/getAllotList")
+    @ApiOperation("获取转账单列表")
     @Override
     public JsonVO<PageDTO<AllotListDTO>> allotList(AllotQuery query) {
         return JsonVO.success(allotService.listAllot(query));
@@ -97,14 +97,12 @@ public class AllotController implements AllotApis {
     @ApiOperation("新增转账单")
     @Override
     public JsonVO<String> addAllot(@Validated @RequestBody AddAllotDTO addAllotDTO) {
-        //新增allot又新增allot_info
-        //需要自己生成time,user，number，
         //新增包含allot表和allotinfo表的变化
         return JsonVO.success(allotService.saveAllot(addAllotDTO));
     }
 
-    @GetMapping("/detail")
-    @ApiOperation(("获取转账单详情"))
+    @GetMapping("/getAllotDetail")
+    @ApiOperation(("获取指定转账单详情"))
     @Override
     public JsonVO<AllotInfoDTO> queryDetail(String id) {
         AllotInfoDTO allotInfoDTO=allotService.getAllotdetail(id);
@@ -112,7 +110,7 @@ public class AllotController implements AllotApis {
         else return null;
     }
 
-    @DeleteMapping("/deletelist")
+    @DeleteMapping("/deleteAllots")
     @ApiOperation("批量删除")
     @Override
     public JsonVO<List<String>> deleteallots(@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@RequestBody List<String> ids) {
@@ -123,7 +121,7 @@ public class AllotController implements AllotApis {
     }
 
     @ApiOperation("批量审核/反审核")
-    @PutMapping("/examine")
+    @PutMapping("/examineAllots")
     @Override
     public JsonVO<List<String>> examine(AllotExamineQuery query, @ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@RequestBody List<String> ids) {
         if(allotService.examine(query,ids)) {
@@ -133,7 +131,7 @@ public class AllotController implements AllotApis {
     }
 
     @ApiOperation("修改转账单")
-    @PutMapping("/update")
+    @PutMapping("/updateAllot")
     @Override
     public JsonVO<String> updateAllot(@RequestBody AllotModifyDTO allotModifyDTO) {
         if(allotService.updateAllot(allotModifyDTO)) {

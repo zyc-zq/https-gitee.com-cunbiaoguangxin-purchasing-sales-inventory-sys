@@ -5,6 +5,10 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -21,13 +25,15 @@ import java.time.LocalDate;
 public class AddAllotDTO   {
 
     //新增时候，同时新增allot_info，所以信息一起收集
-    @ApiModelProperty(value = "主键ID", example = "123456")
+    @NotBlank(message = "id不能为空")
+    @ApiModelProperty(value = "主键ID", example = "123456",required = true)
     private String id;
 
     /**
      * 所属组织
      */
-    @ApiModelProperty(value = "所属组织", example = "技术研发中心")
+    @NotBlank(message = "所属组织不能为空")
+    @ApiModelProperty(value = "所属组织", example = "技术研发中心",required = true)
     private String frame;
 
     /**
@@ -39,19 +45,23 @@ public class AddAllotDTO   {
     /**
      * 单据编号
      */
-    @ApiModelProperty(value = "单据编号", example = "ALLOT20251027001")
+    @NotBlank(message = "单据编号不能为空")
+    @ApiModelProperty(value = "单据编号", example = "ALLOT20251027001",required = true)
     private String number;
 
     /**
      * 单据金额
      */
-    @ApiModelProperty(value = "单据金额", example = "5680.30")
+    @NotNull(message = "单据金额不能为空")
+    @Min(value = 0, message = "金额不能小于0")
+    @ApiModelProperty(value = "单据金额", example = "5680.30",required = true)
     private BigDecimal total;
 
     /**
      * 关联人员
      */
-    @ApiModelProperty(value = "关联人员", example = "张三,李四,王五")
+    @NotBlank(message = "关联人员不能为空")
+    @ApiModelProperty(value = "关联人员", example = "张三",required = true)
     private String people;
 
     /**
@@ -75,13 +85,16 @@ public class AddAllotDTO   {
     /**
      * 审核状态[0:未审核|1:已审核]
      */
-    @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]", example = "0")
+    @Min(value = 0, message = "审核状态不能小于0")
+    @Max(value = 1, message = "审核状态不能大于1")
+    @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]", example = "0",required = true)
     private Integer examine;
 
     /**
      * 制单人
      */
-    @ApiModelProperty(value = "制单人", example = "赵六")
+    @NotBlank(message = "制单人不能为空")
+    @ApiModelProperty(value = "制单人", example = "赵六",required = true)
     private String user;
 
 
@@ -90,13 +103,16 @@ public class AddAllotDTO   {
      * 转出账户
      * 转出账户姓名还是编号呢
      */
-    @ApiModelProperty(value = "转出账户", example = "工行-营业部-6222021234567890123")
+    @NotBlank(message = "转出账户不能为空")
+    @ApiModelProperty(value = "转出账户", example = "工行-营业部-6222021234567890123",required = true)
     private String account;
 
     /**
      * 转入账户
      */
-    @ApiModelProperty(value = "转入账户", example = "建行-科技支行-6217001234567890123")
+
+    @NotBlank(message = "转入账户不能为空")
+    @ApiModelProperty(value = "转入账户", example = "建行-科技支行-6217001234567890123",required = true)
     private String tat;
 
     /**

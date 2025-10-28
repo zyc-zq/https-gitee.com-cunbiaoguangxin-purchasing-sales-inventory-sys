@@ -27,13 +27,13 @@ public class PageDTO<T> implements Serializable {
     /**
      * 当前页码
      */
-    @ApiModelProperty(value = "当前页码", example = "1")
+    @ApiModelProperty(value = "当前页码", example = "1",required = true)
     protected Long pageIndex;
 
     /**
      * 每页显示最大数据条数
      */
-    @ApiModelProperty(value = "每页显示最大数据条数", example = "10")
+    @ApiModelProperty(value = "每页显示最大数据条数", example = "10",required = true)
     protected Long pageSize;
 
     /**

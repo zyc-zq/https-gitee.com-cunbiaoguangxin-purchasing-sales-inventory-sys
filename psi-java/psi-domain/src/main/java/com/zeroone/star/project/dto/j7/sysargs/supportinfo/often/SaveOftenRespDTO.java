@@ -14,11 +14,9 @@ import java.util.List;
 @Data
 @ApiModel("保存用户常用功能的响应数据对象")
 public class SaveOftenRespDTO {
-    @NotNull(message = "用户ID不能为空")
-    @ApiModelProperty(value = "用户ID", example = "1001")
-    private String  userId;
+    @ApiModelProperty(value = "操作是否成功", example = "true")
+    private Boolean success;
 
-    @Valid
-    @ApiModelProperty(value = "用户标记的常用功能菜单列表", example = "[{\"id\":1,\"name\":\"系统参数\"}]")
-    private List<MenuDTO> menus;
+    @ApiModelProperty(value = "提示信息", example = "保存成功!")
+    private String message;
 }

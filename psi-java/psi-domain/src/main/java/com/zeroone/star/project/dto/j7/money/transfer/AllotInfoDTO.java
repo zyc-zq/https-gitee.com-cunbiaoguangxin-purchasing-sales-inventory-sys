@@ -7,7 +7,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
+import javax.xml.bind.annotation.XmlElementWrapper;
 import java.math.BigDecimal;
 
 /**
@@ -22,32 +24,36 @@ import java.math.BigDecimal;
 @ApiModel("转账单详情对象")
 public class AllotInfoDTO {
     @NotBlank(message = "id不能为空")
-    @ApiModelProperty(value = "主键ID", example = "789012")
+    @ApiModelProperty(value = "主键ID", example = "789012",required = true)
     private String id;
 
     /**
      * 所属ID
      */
     @NotBlank(message = "所属id不能为空")
-    @ApiModelProperty(value = "所属ID（关联主单据ID）", example = "123456")
+    @ApiModelProperty(value = "所属ID（关联主单据ID）", example = "123456",required = true)
     private String pid;
 
     /**
      * 转出账户
      */
-    @ApiModelProperty(value = "转出账户", example = "工行-营业部-6222021234567890123")
+    @NotBlank(message = "转出账户不能为空")
+    @ApiModelProperty(value = "转出账户", example = "工行-营业部-6222021234567890123",required = true)
     private String account;
 
     /**
      * 转入账户
      */
-    @ApiModelProperty(value = "转入账户", example = "建行-科技支行-6217001234567890123")
+    @NotBlank(message = "转入账户不能为空")
+    @ApiModelProperty(value = "转入账户", example = "建行-科技支行-6217001234567890123",required = true)
     private String tat;
 
     /**
      * 结算金额
      */
-    @ApiModelProperty(value = "结算金额", example = "3500.80")
+    @Min(value = 0, message = "金额不能小于0")
+    @NotBlank(message = "结算金额不能为0")
+    @ApiModelProperty(value = "结算金额", example = "3500.80",required = true)
     private BigDecimal money;
 
     /**
