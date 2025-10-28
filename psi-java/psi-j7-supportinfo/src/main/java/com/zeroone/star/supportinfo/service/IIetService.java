@@ -3,7 +3,9 @@ package com.zeroone.star.supportinfo.service;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetListDTO;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetAddQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetUpdateQuery;
 import com.zeroone.star.supportinfo.entity.Iet;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -38,4 +40,8 @@ public interface IIetService extends IService<Iet> {
      * @return
      */
     IetDetailDTO getInandexDetail(String id);
+
+    public boolean insertIet(IetAddQuery categoryAddQuery);
+    public boolean updateIet(IetUpdateQuery query);
+    public boolean deleteIet(String id);
 }

@@ -1,8 +1,10 @@
 package com.zeroone.star.moneytransfer;
 
+import com.zeroone.star.project.config.mybatis.MybatisPlusConfig;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Import;
 
 
 /**
@@ -14,7 +16,7 @@ import org.springframework.context.annotation.ComponentScan;
  * @author 阿伟学长
  * @version 1.0.0
  */
-
+@Import(MybatisPlusConfig.class)
 @SpringBootApplication
 public class MoneytransferApplication {
     public static void main(String[] args) {

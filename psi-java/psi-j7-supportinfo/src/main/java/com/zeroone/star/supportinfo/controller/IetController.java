@@ -6,7 +6,9 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetListDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.inandexpend.InandExApis;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetAddQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetUpdateQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.supportinfo.service.IIetService;
 import com.zeroone.star.supportinfo.service.impl.MsIetMapper;
@@ -14,6 +16,9 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import  java.util.List;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -92,8 +97,15 @@ public class IetController implements InandExApis {
     @PostMapping
     @ApiOperation("新增收支类别")
     @Override
-    public JsonVO<String> addInandex(@RequestBody IetAddDTO ietAddDTO) {
-        return null;
+    public JsonVO<String> addInandex(@Validated @RequestBody IetAddDTO ietAddDTO) {
+        IetAddQuery addIetAddQuery=new IetAddQuery();
+        //把dto转换为query
+        BeanUtils.copyProperties(ietAddDTO,addIetAddQuery);
+        if(iIetService.insertIet(addIetAddQuery)){
+            return JsonVO.success(ietAddDTO.toString());
+        }else{
+            return JsonVO.fail(ietAddDTO.toString());
+        }
     }
 
     /**
@@ -102,11 +114,22 @@ public class IetController implements InandExApis {
      * @param ietDTO 查询参数
      * @return
      */
+
+
+
+
+
     @PutMapping
     @ApiOperation("更新收支类别")
     @Override
     public JsonVO<String> updateInandex(@RequestBody IetDTO ietDTO) {
-        return null;
+        IetUpdateQuery query=new IetUpdateQuery();
+        BeanUtils.copyProperties(ietDTO,query);
+        if(iIetService.updateIet(query)){
+            return JsonVO.success(ietDTO.toString());
+        }else{
+            return JsonVO.fail(ietDTO.toString());
+        }
     }
 
     /**
@@ -119,6 +142,14 @@ public class IetController implements InandExApis {
     @ApiOperation("删除收支类别")
     @Override
     public JsonVO<String> deleteInandex(String id) {
-        return null;
+        try {
+            if (iIetService.deleteIet(id)) {
+                return JsonVO.success(id);
+            } else {
+                return JsonVO.fail("试图删除此id时失败"+id);
+            }
+        } catch (NumberFormatException e) {
+            return JsonVO.fail("id格式错误，必须为数字");
+        }
     }
 }

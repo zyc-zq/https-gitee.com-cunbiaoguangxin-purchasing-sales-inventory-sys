@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 @ApiModel("添加收支类别数据对象")
 public class IetAddDTO extends IetDTO {
-    @ApiModelProperty(value = "收支类别id",example = "类别id",required = true)
+    @ApiModelProperty(value = "收支类别id",example = "1",required = true)
     private String id;
     @ApiModelProperty(value = "类别名称", example = "销售收入" ,required = true)
     private String name;

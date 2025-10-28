@@ -5,11 +5,15 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetListDTO;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetAddQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetQuery;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetUpdateQuery;
 import com.zeroone.star.supportinfo.entity.Iet;
+import com.zeroone.star.supportinfo.exception.ResourceNotFoundException;
 import com.zeroone.star.supportinfo.mapper.IetMapper;
 import com.zeroone.star.supportinfo.service.IIetService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -78,5 +82,34 @@ public class IetServiceImpl extends ServiceImpl<IetMapper, Iet> implements IIetS
             return dto;
         }
         return null;
+    }
+
+    @Override
+    public boolean insertIet(IetAddQuery ietAddQuery) {
+        Iet iet = new Iet();
+        BeanUtils.copyProperties(ietAddQuery, iet);
+
+        return this.save(iet);
+    }
+
+    @Override
+    public boolean updateIet(IetUpdateQuery query) {
+        Iet iet = new Iet();
+        BeanUtils.copyProperties(query, iet);
+        boolean success = this.updateById(iet);
+        if (!success &&  iet.getId() != null) {
+            throw new ResourceNotFoundException("修改失败：ID为" + iet.getId() + "的类别不存在");
+        }
+        return success;
+    }
+
+    @Override
+    public boolean deleteIet(String id) {
+        Iet iet = super.getById(id);
+        if (iet == null && id != null) {
+            throw new ResourceNotFoundException("查询失败：ID为" + id + "的收支类别不存在");
+        }
+        return this.removeById(id);
+
     }
 }
