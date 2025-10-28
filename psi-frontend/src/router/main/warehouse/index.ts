@@ -8,7 +8,7 @@ const routes = [
     meta: {
       label: '库存查询'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/warehouse/inventory/InventoryQuery.vue')
   },
   {
     path: '/batch-query',
