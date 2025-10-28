@@ -3,7 +3,7 @@ package com.zeroone.star.storemanagement.entity;
 import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Data;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -32,16 +32,16 @@ public class EntryInfoDO {
     private LocalDate mfd;
 
     @ExcelProperty(value = "成本", index = 6)
-    private double price;
+    private BigDecimal price;
 
     @ExcelProperty(value = "数量", index = 7)
-    private double nums;
+    private BigDecimal nums;
 
     @ExcelProperty(value = "序列号", index = 8)
     private String serial;
 
     @ExcelProperty(value = "总成本", index = 9)
-    private double total;
+    private BigDecimal total;
 
     @ExcelProperty(value = "备注信息", index = 10)
     private String data;
