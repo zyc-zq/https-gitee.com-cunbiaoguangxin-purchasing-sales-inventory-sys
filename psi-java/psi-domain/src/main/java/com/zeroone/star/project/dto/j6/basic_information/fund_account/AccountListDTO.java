@@ -1,10 +1,15 @@
 package com.zeroone.star.project.dto.j6.basic_information.fund_account;
 
+
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -19,6 +24,8 @@ import java.util.Date;
 
 @ApiModel(description = "资金账户列表")
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class AccountListDTO {
 
     @ApiModelProperty(value = "资金账户ID",required = true)
@@ -28,13 +35,15 @@ public class AccountListDTO {
     @ApiModelProperty("资金账户名称")
     private String name;
 
-    @ApiModelProperty("资金账户编号")
+    @ApiModelProperty(value = "资金账户编号",example = "T0004")
     private String number;
 
     @ApiModelProperty("所属组织")
     private String frame;
 
-    @ApiModelProperty("余额日期")
+    @NotNull(message = "时间不能为空")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @ApiModelProperty(value = "余额日期",example = "2023-01-01",required = true)
     private Date time;
 
     @ApiModelProperty("账户余额")

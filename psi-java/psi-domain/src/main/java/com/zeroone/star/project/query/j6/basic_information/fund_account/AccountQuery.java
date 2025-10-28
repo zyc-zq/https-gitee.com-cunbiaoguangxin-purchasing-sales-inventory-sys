@@ -3,6 +3,7 @@ package com.zeroone.star.project.query.j6.basic_information.fund_account;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.Getter;
 
 /**
  * <p>
@@ -24,6 +25,7 @@ public class AccountQuery {
 
     @ApiModelProperty("备注信息")
     private String data;
+
 
 
 }
