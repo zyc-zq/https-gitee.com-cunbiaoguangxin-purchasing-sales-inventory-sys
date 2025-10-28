@@ -2,14 +2,23 @@
 
 CustomerDO CustomerDAO::selectByCode(const string& customerCode)
 {
-	return CustomerDO();
+	string sql = "SELECT id,name, py,number, frame, user, category, grade, bank, "
+		"account, tax, data, contacts,balance,more "
+		"FROM customer WHERE `id` = ?";
+	
+	SqlSession sqlSession;
+
+	return sqlSession.executeQueryOne<CustomerDO>(sql, CustomerMapper(), "%s", customerCode);
+	
+	
+
 }
 
 int CustomerDAO::insert(const CustomerDO& Data)
 {
-	string sql = "INSERT INTO is_customer(name, number, frame, user, "
-		"category, grade, bank, account, tax, data, contacts ,py,more"
-		") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)";
+	string sql = "INSERT INTO customer(name, number, frame, user, "
+		"category, grade, bank, account, tax, data, contacts ,py,more,id,balance"
+		") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
 	//根据number防止重复插入--》未完成
 
@@ -19,114 +28,138 @@ int CustomerDAO::insert(const CustomerDO& Data)
 
 #define GET_STR(a) string a = Data.get##a##Ptr() ? Data.get##a() : ""
 
-	string frame_val = Data.getframePtr() ? Data.getframe() : "0";
-	string user_val = Data.getuserPtr() ? Data.getuser() : "0";
+	GET_STR(Id);
+	GET_STR(Frame);
+	GET_STR(User);
+	GET_STR(Py);
+	GET_STR(More);
+	GET_STR(Name);
+	GET_STR(Number);
+	GET_STR(Category);
+	GET_STR(Grade);
+	GET_STR(Bank);
+	GET_STR(Account);
+	GET_STR(Tax);
+	GET_STR(Data_);
+	GET_STR(Contacts);
 
-
-	
-	GET_STR(name);
-	GET_STR(number);
-	GET_STR(category);
-	GET_STR(grade);
-	GET_STR(bank);
-	GET_STR(account);
-	GET_STR(tax);
-	GET_STR(data_);
-	GET_STR(contacts);
+	auto balance =std::to_string( Data.getBalancePtr() ? Data.getBalance() : 0.0);
 #undef GET_STR
 	// 执行插入操作
-	return sqlSession.executeInsert(sql, "%s%s%s%s%s%s%s%s%s%s%s%s%s", 
-		name, number, frame_val, user_val, 
-		category, grade, bank, account, 
-		tax, data_, contacts,std::string(),std::string());
+	return sqlSession.executeUpdate(sql, "%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s", 
+		Name, Number, Frame, User, 
+		Category, Grade, Bank, Account, 
+		Tax, Data_, Contacts,Py,More,Id,balance);
 
 
 }
 
-int CustomerDAO::modifyCustomer(const CustomerDO& Data)
+int CustomerDAO::modifyCustomer(const CustomerDO& data)
 {
-	if (Data.getid().empty())
+	
+	if (data.getId().empty())
 	{
 		return 0;
 	}
-	string sql = "UPDATE customer SET ";
+	string sql = "UPDATE customer SET";
 	SqlParams params;
+    string delete_param;
+	if (data.getNamePtr())
+	{
+		delete_param.append(" name = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getName());
+	}
+	if (data.getPyPtr())
+	{
+		delete_param.append(" py = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getPy());
+	}
+	if (data.getNumberPtr())
+	{
+		delete_param.append(" number = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getNumber());
+	}
+	if (data.getFramePtr())
+	{
+		delete_param.append(" frame = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getFrame());
+	}
+	if (data.getUserPtr())
+	{
+		delete_param.append(" user = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getUser());
+	}
+	if (data.getCategoryPtr())
+	{
+		delete_param.append(" category = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getCategory());
+	}
+	if (data.getGradePtr())
+	{
+		delete_param.append(" grade = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getGrade());
+	}
+	if (data.getBankPtr())
+	{
+		delete_param.append(" bank = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getBank());
+	}
+	if (data.getAccountPtr())
+	{
+		delete_param.append(" account = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getAccount());
+	}
+	if (data.getTaxPtr())
+	{
+		delete_param.append(" tax = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getTax());
+	}
+	if (data.getData_Ptr())
+	{
+		delete_param.append(" data = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getData_());
+	}
+	if (data.getContactsPtr())
+	{
+		delete_param.append(" contacts = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getContacts());
+	}
+	if (data.getBalancePtr())
+	{
+		delete_param.append(" balance = ?,");
+		SQLPARAMS_PUSH(params, "d", double, data.getBalance());
+	}
+	if (data.getMorePtr())
+	{
+		delete_param.append(" more = ?,");
+		SQLPARAMS_PUSH(params, "s", string, data.getMore());
+	}
 
-	list<string> setData;
-    if (!Data.getname().empty()) {
-        setData.push_back("name = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.getname());
-    }
-
-    if (!Data.getnumber().empty()) {
-        setData.push_back("number = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.getnumber());
-    }
-
-    if (!Data.getframe().empty()) {
-        setData.push_back("frame = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.getframe());
-    }
-
-    if (!Data.getuser().empty()) {
-        setData.push_back("user = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.getuser());
-    }
-
-    if (!Data.getcategory().empty()) {
-        setData.push_back("category = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.getcategory());
-    }
-
-    if (!Data.getgrade().empty()) {
-        setData.push_back("grade = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.getgrade());
-    }
-
-    if (!Data.getbank().empty()) {
-        setData.push_back("bank = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.getbank());
-    }
-
-    if (!Data.getaccount().empty()) {
-        setData.push_back("account = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.getaccount());
-    }
-
-    if (!Data.gettax().empty()) {
-        setData.push_back("tax = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.gettax());
-    }
-
-    if (!Data.getdata_().empty()) {
-        setData.push_back("data = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.getdata_());
-    }
-
-    if (!Data.getcontacts().empty()) {
-        setData.push_back("contacts = ?");
-        SQLPARAMS_PUSH(params, "s", std::string, Data.getcontacts());
-    }
-    int i = 0;
-    for (const auto& d: setData) {
-        sql += d;
-        if (i < setData.size() - 1) {
-            sql += ", ";
-        }
-        i++;
-    }
+	delete_param.empty() ?void():delete_param.pop_back();
+	sql = sql + delete_param;
+	sql += " WHERE id = ?";
+	SQLPARAMS_PUSH(params, "s", string, data.getId());
     return sqlSession->executeUpdate(sql, params);
 }
 
 
 int CustomerDAO::deleteCustomer(const list<string>& ids)
 {
-	string base_sql = "DELETE FROM customer WHERE id = ?";
+    if (ids.size() == 0)
+    {
+        return 0;
+    }
+	string sql = "DELETE FROM customer WHERE id IN ";
+    string delete_customer = "(";
+    SqlParams params;
 	for (const auto& id : ids)
 	{
-		SqlParams params;
+        delete_customer.append(" ?,");
 		SQLPARAMS_PUSH(params, "s", string, id);
-		sqlSession->executeUpdate(base_sql, params);
+		
 	}
-	return 0;
+    ids.empty()?void():delete_customer.pop_back();
+    delete_customer.append(" )");
+    sql = sql + delete_customer;
+    return sqlSession->executeUpdate(sql, params);
 }

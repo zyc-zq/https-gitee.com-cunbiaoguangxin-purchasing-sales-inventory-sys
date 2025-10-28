@@ -4,45 +4,71 @@
 
 std::shared_ptr<CustomerAddResponseVO> CustomerService::addCustomer(const CustomerDTO::Wrapper& dto)
 {
-//CustomerDO _do;
-//ZO_STAR_DOMAIN_DTO_TO_DO(_do,dto,name,name,number,number,frame,frame,user,user,category,category,grade,grade,bank,bank,account,account,tax,tax,data_,data_);
-//
-//CustomerDAO dao;
-//
-//auto id = dao.insert(_do);
-//
-//auto res = std::make_shared<CustomerAddResponseVO>(); 
-//	
-//res->data = CustomerAddResponseDTO::createShared();
-//res->data->Id = id;
-//
-//return res;
-	return { };
-}
+	CustomerDO _do;
+ZO_STAR_DOMAIN_DTO_TO_DO(_do,dto,Name,name,Number,number,Frame,frame,User,user,Category,category,Grade,grade,Bank,bank,Account,account,Tax,tax,Data_,data_,Py,py,Balance,balance,More,more,Contacts,contacts);
 
-std::string CustomerService::modifyCustomer(const CustomerModifyDTO::Wrapper& dto)
-{
-	CustomerDO DO;
-	ZO_STAR_DOMAIN_DTO_TO_DO(DO, dto, name, name, number, number, frame, frame, user, user, category, category, grade, grade, bank, bank, account, account, tax, tax, id,id);
+CustomerDAO dao;
 
-	CustomerDAO dao;
-	if (dao.modifyCustomer(DO) > 0)
-	{
-		return DO.getid();
-	}
+UuidFacade u(1);
+auto id = u.genUuid();
+_do.setId(id);
+
+dao.insert(_do);
+
+auto res = std::make_shared<CustomerAddResponseVO>(); 
 	
 
 	return {};
 }
 
-std::string CustomerService::deleteCustomer(const oatpp::List<oatpp::String>& ids)
+std::string CustomerService::modifyCustomer(const CustomerModifyDTO::Wrapper& dto)
 {
-	CustomerDAO dao;
-	list<string> li;
-	for (auto it{ids->begin()};it != ids->end();++it)
+	CustomerDO cus_do;
+	CustomerDAO cus_dao;
+	ZO_STAR_DOMAIN_DTO_TO_DO(cus_do, dto, Id,id,Name, name, Number, number, Frame, frame, User, user, Category, category, Grade, grade, Bank, bank, Account, account, Tax, tax, Data_, data, Py, py, Balance, balance, More, more, Contacts, contacts)
+    int modify_rows = cus_dao.modifyCustomer(cus_do);
+	if (modify_rows > 0)
 	{
-		li.emplace_back(it->getValue(""));
+		return cus_do.getId();
 	}
+	return {};
+}
+
+uint64_t CustomerService::deleteCustomer(const oatpp::List<oatpp::String>& ids)
+{
+	CustomerDAO cus_dao;
+	list<string> id_map;
+	for (auto it{ids->begin()}; it != ids->end(); ++it)
+	{
+		id_map.push_back(it->getValue(""));
+	}
+	//删除无效id
+	id_map.remove_if([=](const string& s)-> bool
+		{
+			return s.empty();
+		});
+	return cus_dao.deleteCustomer(id_map);
 	
-	return std::to_string(dao.deleteCustomer(li));
+}
+
+std::shared_ptr<CustomerGetResponseVO> CustomerService::getCustomerInfo(const CustomerGetDTO::Wrapper& dto)
+{
+	auto res = std::make_shared<CustomerGetResponseVO>();
+
+	res->data = CustomerGetResponseDTO::createShared();
+
+	CustomerDAO dao;
+
+	string id_ = dto->id;
+
+	CustomerDO _do = dao.selectByCode(id_);
+
+	if (_do.getIdPtr() == nullptr)
+	{
+		return res;
+	}
+
+	ZO_STAR_DOMAIN_DO_TO_DTO(res->data, _do, id, Id, name, Name, number, Number, frame, Frame, user, User, category, Category, grade, Grade, bank, Bank, account, Account, tax, Tax, data_, Data_, contacts, Contacts,py,Py,balance,Balance,more,More);
+
+	return res;
 }

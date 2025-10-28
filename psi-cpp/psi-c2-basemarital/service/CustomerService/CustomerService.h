@@ -25,17 +25,25 @@ public:
 	std::shared_ptr<CustomerAddResponseVO> addCustomer(const CustomerDTO::Wrapper& dto);
 
 	/**
-	 * 修改客户
-	 * @param dto 客户信息
+	 * 获取客户信息
+	 * @param dto 查询条件
 	 * @return 响应结果
 	 */
+	std::shared_ptr<CustomerGetResponseVO> CustomerService::getCustomerInfo(const CustomerGetDTO::Wrapper& dto);
+
+	/**
+     * 修改客户
+     * @param dto 客户信息
+     * @return 修改的客户id
+     */
+
 	std::string modifyCustomer(const CustomerModifyDTO::Wrapper& dto);
 	/**
-	 * 删除客户
-	 * @param dto 客户信息
-	 * @return 响应结果
+	 * 删除客户（支持批量）
+	 * @param ids 客户id
+	 * @return 删除行数
 	 */
-	std::string deleteCustomer(const oatpp::List<oatpp::String>& ids);
+	uint64_t deleteCustomer(const oatpp::List<oatpp::String>& ids);
 };
 
 

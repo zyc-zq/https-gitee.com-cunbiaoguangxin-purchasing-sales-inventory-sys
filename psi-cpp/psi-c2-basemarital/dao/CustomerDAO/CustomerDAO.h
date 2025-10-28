@@ -3,7 +3,7 @@
 
 
 
-
+#include"CustomerMapper.h"
 #include "domain/do/CustomerDO.h"
 #include <list>
 #include"BaseDAO.h"

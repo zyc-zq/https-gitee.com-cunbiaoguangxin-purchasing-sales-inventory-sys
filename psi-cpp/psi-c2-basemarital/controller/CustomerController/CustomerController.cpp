@@ -1,12 +1,35 @@
 ﻿#include "stdafx.h"
 #include "CustomerController.h"
+#include "service/CustomerService/CustomerService.h"
 
 StringJsonVO::Wrapper CustomerController::executeModifyCustomer(const CustomerModifyDTO::Wrapper& dto) {
-    return {};
+	CustomerService cs;
+	auto res = StringJsonVO::createShared();
+	auto res_id = cs.modifyCustomer(dto);
+	if (res_id == dto->id.getValue("") && res_id != ""s)
+	{
+		res->success(res_id);
+	}
+    else
+    {
+		res->fail("");
+    }
+    return res;
 }
 
 StringJsonVO::Wrapper CustomerController::executeDeleteCustomer(const List<String>& ids) {
-    return {};
+	CustomerService cs;
+	auto res = StringJsonVO::createShared();
+	auto res_num = cs.deleteCustomer(ids);
+	if (res_num != 0)
+	{
+		res->success(to_string(res_num));
+	}
+	else
+	{
+		res->fail("");
+	}
+	return res;
 }
 
 
@@ -64,7 +87,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Custom
 
     auto vo = CustomerAddResponseVO::createShared();
 
-    if (!dto->user || !dto->name || !dto->frame || !dto->grade || !dto->number || !dto->category) {
+    if (!dto->user || !dto->name || !dto->frame || !dto->grade || !dto->number || !dto->category||!dto->py) {
         vo->init(nullptr, RS_PARAMS_INVALID);
         return createDtoResponse(Status::CODE_400, vo);
     }
@@ -77,17 +100,21 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Custom
 
 // 修改客户接口
 
-std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> CustomerController::getCustomerInfo(const CustomerGetDTO::Wrapper& dto, const std::shared_ptr<CustomerAuthorizeObject>& authObject)
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> CustomerController::getCustomerInfo(const oatpp::String& customerId, const std::shared_ptr<CustomerAuthorizeObject>& authObject)
 {
-    //CustomerService customerService;
+    CustomerService customerService;
 
     auto vo = CustomerGetResponseVO::createShared();
 
-    //if (!dto->user || !dto->name || !dto->frame || !dto->grade || !dto->number || !dto->category) {
-    //    vo->init(nullptr, RS_PARAMS_INVALID);
-    //    return createDtoResponse(Status::CODE_400, vo);
-    //}
+	if (customerId == nullptr||customerId->size() == 0) {
+		vo->init(nullptr, RS_PARAMS_INVALID);
+		return createDtoResponse(Status::CODE_200, vo);
+	}
 
-    ////vo = customerService.updateCustomer(dto);
+	auto dto = CustomerGetDTO::createShared();
+
+	dto->id = customerId;
+
+	vo = customerService.getCustomerInfo(dto);
     return createDtoResponse(Status::CODE_200, vo);
 }

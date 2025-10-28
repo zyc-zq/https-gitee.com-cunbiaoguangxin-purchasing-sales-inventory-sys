@@ -47,13 +47,13 @@ public:
 		info->addResponse<oatpp::Object<CustomerGetResponseVO>>(Status::CODE_200, "application/json");
 		API_DEF_ADD_AUTH();
 	}
-	ENDPOINT("GET", "customer/get", getCustomerInfo, BODY_DTO(CustomerGetDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
+	ENDPOINT("GET", "customer/get/{customerId}", getCustomerInfo, PATH(oatpp::String,customerId), API_HANDLER_AUTH_PARAME);
 
 
-	//修改
+	//修改客户接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("cus.modify.summary"),modifyCustomer,StringJsonVO::Wrapper,API_TAG);
-	//修改
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/cus/modify-customer", modifyCustomer, BODY_DTO(CustomerModifyDTO::Wrapper,dto),executeModifyCustomer(dto));
+	//修改客户接口端点
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/cus/modify", modifyCustomer, BODY_DTO(CustomerModifyDTO::Wrapper,dto),executeModifyCustomer(dto));
 
 
 	//  定义导入客户列表文件接口描述，用于批量增加客户@快乐五香蛋
@@ -71,10 +71,10 @@ public:
 	API_HANDLER_ENDPOINT_OPTION(API_M_GET, "/cus/cusManager/DownloadTemFile", downloadFile, QUERY(String, filename), return execDownloadFile(filename););
 
 
-	//删除
+	//删除客户接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("cus.delete.summary"),deleteCustomer,StringJsonVO::Wrapper,API_TAG);
-	//删除
-	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/cus/delete-customer", deleteCustomer,BODY_DTO(List<String>,ids), executeDeleteCustomer(ids));
+	//删除客户接口端点
+	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/cus/delete", deleteCustomer,BODY_DTO(List<String>,ids), executeDeleteCustomer(ids));
 
 
 	// 查询所有客户接口描述
