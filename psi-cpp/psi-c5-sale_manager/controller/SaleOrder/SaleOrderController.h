@@ -200,8 +200,8 @@ private:
 	///反审核（支持批量）
 	SorAuditResultVO::Wrapper mockBatchUnapprove(const SorAuditDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeUpdateSor(const SorUpdateDTO::Wrapper& dto);
-	StringJsonVO::Wrapper executeExportSimple(const String docuId);
-	StringJsonVO::Wrapper executeExportDetail(const String docuId);
+	SorExportJsonVO::Wrapper executeExportSimple(const String docuId);
+	SorExportJsonVO::Wrapper executeExportDetail(const String docuId);
 	Boolean execSorImport(const SorImportDTO::Wrapper& dto);
 };
 

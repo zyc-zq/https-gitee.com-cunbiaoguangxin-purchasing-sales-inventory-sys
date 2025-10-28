@@ -40,23 +40,17 @@ SorAuditResultVO::Wrapper SaleOrderController::mockBatchUnapprove(const SorAudit
 
 StringJsonVO::Wrapper SaleOrderController::executeUpdateSor(const SorUpdateDTO::Wrapper& dto)
 {
-    auto jvo = StringJsonVO::createShared();
-    jvo->success("update success");
-    return jvo;
+    
 }
 
-StringJsonVO::Wrapper SaleOrderController::executeExportSimple(const SorExportSimpleDTO::Wrapper& dto)
+SorExportJsonVO::Wrapper SaleOrderController::executeExportSimple(const String docuId)
 {
-    auto jvo = StringJsonVO::createShared();
-    jvo->success("export simple success");
-    return jvo;
+    
 }
 
-StringJsonVO::Wrapper SaleOrderController::executeExportDetail(const SorExportDetailDTO::Wrapper& dto)
+SorExportJsonVO::Wrapper SaleOrderController::executeExportDetail(const String docuId)
 {
-    auto jvo = StringJsonVO::createShared();
-    jvo->success("export detail success");
-    return jvo;
+    
 }
 
 Boolean SaleOrderController::execSorImport(const SorImportDTO::Wrapper& dto)
