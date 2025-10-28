@@ -137,12 +137,14 @@
             :placeholder="field.label"
             clearable
             class="full-width-select"
+            @click.stop
           >
             <el-option
               v-for="option in field.options"
               :key="option.value"
               :label="option.label"
               :value="option.value"
+              @click.stop
             ></el-option>
           </el-select>
 

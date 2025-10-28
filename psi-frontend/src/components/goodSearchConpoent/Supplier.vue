@@ -2,9 +2,9 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-28 08:50:05
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-28 09:37:27
+ * @LastEditTime: 2025-10-28 21:06:36
  * @FilePath: \psi-frontend\src\components\goodSearchConpoent\Supplier.vue
- * @Description: 搜索组件-获取供应商列表
+ * @Description: 搜索组件-获取供应商列表（条件+分页）
 -->
 <template>
   <GoodSearchForm v-model="searchForm" :config="searchConfig" @search="handleSearch" />
@@ -14,6 +14,23 @@
 import { ref, reactive } from 'vue'
 import GoodSearchForm from './GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
+
+// 定义分页数据类型
+interface PaginationModel {
+  pageIndex: number
+  pageSize: number
+}
+
+// 定义 props
+const props = defineProps<{
+  pagination?: PaginationModel
+}>()
+
+// 定义 emits
+const emit = defineEmits<{
+  'update:pagination': [value: PaginationModel]
+  search: [params: any]
+}>()
 
 /**
  * 搜索表单数据
@@ -89,9 +106,7 @@ const searchConfig = reactive<GoodSearchConfig>({
 /**
  * 处理搜索事件
  */
-const handleSearch = (formData: SearchFormData) => {
-  console.log('搜索参数:', formData)
-
+function handleSearch(formData: SearchFormData) {
   // 在这里处理搜索逻辑，比如调用API
   // 可以根据实际需求将参数转换为后端需要的格式
   const searchParams = {
@@ -101,20 +116,27 @@ const handleSearch = (formData: SearchFormData) => {
     contacts: formData.contactPerson, // 联系人员
     tel: formData.contactPhone, // 联系电话
     user: formData.belongUser, // 所属用户（使用 nodList 的值）
-    data: formData.remark // 备注信息
+    data: formData.remark, // 备注信息
+    pageIndex: props.pagination?.pageIndex || 1, // 当前页码
+    pageSize: props.pagination?.pageSize || 20 // 每页数据条数
   }
 
-  console.log('转换后的搜索参数:', searchParams)
+  // 触发搜索事件，将参数传递给父组件
+  emit('search', searchParams)
 
   // 调用搜索API
   // searchSupplier(searchParams)
 }
 
-// 如果需要，可以暴露方法给父组件
+// 暴露方法给父组件
 defineExpose({
   getFormData: () => searchForm.value,
   resetSearch: () => {
     searchForm.value = {}
-  }
+  },
+  triggerSearch: () => {
+    handleSearch(searchForm.value)
+  },
+  searchForm
 })
 </script>
