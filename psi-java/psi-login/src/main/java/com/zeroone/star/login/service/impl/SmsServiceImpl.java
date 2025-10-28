@@ -45,7 +45,7 @@ public class SmsServiceImpl implements SmsService {
         String code = new Random().nextInt(999999) + "";
         params.put("code", code);
 
-        SmsResult smsResult = sms.sendSms(phone, "阿里云短信测试", "SMS_153999999", params);
+        SmsResult smsResult = sms.sendSms(phone, "阿里云短信测试", "SMS_154950909", params);
         //发送成功存入redis
         if ("OK".equalsIgnoreCase(smsResult.getCode())) {
             String redisKey = SMS_REDIS_KEY_PREFIX + phone;
