@@ -71,45 +71,58 @@ OrganizationTreeJsonVO::Wrapper OrganizationController::executeQueryTree()
 
 StringJsonVO::Wrapper OrganizationController::execAdd(const OrganizationAddDTO::Wrapper& dto)
 {
-	// 创建响应对象
+	
 	auto jvo = StringJsonVO::createShared();
 	
-	// 调用服务层进行新增操作
-	OrganizationService service;
-	std::string id = service.saveOrganization(dto);
-	
-	// 根据结果返回不同的响应
-	if (!id.empty()) {
-		jvo->success(id);
-	} else {
-		// 返回更明确的错误信息
+	if (!dto->pid || !dto->name || !dto->sort )
+	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+	if (dto->pid->empty() || dto->name->empty() || dto->sort < 0)
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+	OrganizationService service;
+
+	std::string id = service.saveOrganization(dto);
+	if (id != "") {
+		jvo->success(id);
+	}
+	else
+	{
+		jvo->fail("");
 	}
 
 	return jvo;
+	
 }
-StringJsonVO::Wrapper OrganizationController::execcha(const String& id, const OrganizationUpdateDTO::Wrapper& dto)
+StringJsonVO::Wrapper OrganizationController::execcha(const String& id, const OrganizationDetailDTO::Wrapper& dto)
 {
-    // 创建响应对象
-    auto jvo = StringJsonVO::createShared();
     
-    if (id == nullptr || id->empty())
-    {
-        jvo->init(nullptr, RS_PARAMS_INVALID);
-        return jvo;
-    }
-    
-    OrganizationService service;
-    
-    if (service.updataOrganization(dto, id)) {
-        jvo->success(id);
-    }
-    else
-    {
-        jvo->init(nullptr, RS_FAIL);
-    }
-    
-    return jvo;
+	auto jvo = StringJsonVO::createShared();
+
+	if (id->empty())
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+
+	// 确保dto中的id与URL路径中的id一致
+	dto->id = id;
+
+	OrganizationService service;
+
+	if (service.updataOrganization(dto)) {
+		jvo->success(id);
+	}
+	else
+	{
+		jvo->fail(id);
+	}
+	
+	return jvo;
 }
 BooleanJsonVO::Wrapper OrganizationController::execdel(const String& id)
 {

@@ -25,22 +25,22 @@
 #include "domain/query/Organization/OrganizationQuery.h"
 
 /*
-* 组织数据操作类
+* ��֯���ݷ��ʶ���
 */
 class OrganizationDAO : public BaseDAO
 {
 public:
-    //获取所有组织
+    //��ȡ������֯
     std::list<PtrOrganizationDO> selectAll();
-    //获取组织详情
+    //��ȡ��֯����
     PtrOrganizationDO selectById(const string& id);
-    //获取子组织列表
+    //��ȡ������֯����
     std::list<PtrOrganizationDO> selectChildren();
-    //新增组织结构
+    //������֯�ṹ
     bool insertOrganization(const OrganizationDO& OrganizationDO);
-    //修改组织结构
+    //�޸���֯�ṹ
     int updataOrganization(const OrganizationDO& data);
-    //删除组织结构
+    //ɾ����֯�ṹ
     int removeOrganization(const std::string& id);
 };
 
