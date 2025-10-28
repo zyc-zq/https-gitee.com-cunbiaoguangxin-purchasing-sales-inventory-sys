@@ -96,7 +96,7 @@ public class MenuManagerController implements MenuManagerApis {
     @PostMapping("/add-menu")
     @ApiOperation(value = "新增菜单")
     @Override
-    public JsonVO<String> addMenu(@RequestBody @Valid MenuAddDTO dto) {
+    public JsonVO<String> addMenu(@Valid MenuAddDTO dto) {
         String result = menuService.addMenu(dto);
         if (!"FAIL".equals(result)) {
             return JsonVO.success(result);//返回新增菜单id

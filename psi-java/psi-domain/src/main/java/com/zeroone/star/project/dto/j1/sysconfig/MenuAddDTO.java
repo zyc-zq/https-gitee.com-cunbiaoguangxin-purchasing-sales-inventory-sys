@@ -60,7 +60,7 @@ public class MenuAddDTO {
     /**
      * 菜单排序
      */
-    @ApiModelProperty(value = "菜单排序",example = "1")
+    @ApiModelProperty(value = "菜单排序",example = "1",required = true)
     @NotNull(message = "菜单排序不能为空")
     private Integer sort;
 
