@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "SreDAO.h"
 #include "SreMapper.h"
+//转化数字为排序方式(0：降序1:升序)
+#define SORT_ORDER(x) ((x)?"ASC":"DESC")
 
 std::string SreDAO::queryConditionBuilder(const SreListQuery::Wrapper& query, SqlParams& params) {
 	stringstream sqlCondition;
@@ -58,4 +60,31 @@ std::string SreDAO::queryConditionBuilder(const SreListQuery::Wrapper& query, Sq
 		SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
 	}
 	return sqlCondition.str();
+}
+
+std::string SreDAO::queryOrderBuilder(const SreListQuery::Wrapper& query, SqlParams& params) {
+	stringstream sqlOrder;
+	sqlOrder << " ORDER BY";
+	if (query->timeSortOrder) {
+		sqlOrder << " time " << SORT_ORDER(query->timeSortOrder.getValue(false));
+	}
+	else if (query->numberSortOrder) {
+		sqlOrder << " number " << SORT_ORDER(query->numberSortOrder.getValue(false));
+	}
+	else if (query->totalSortOrder) {
+		sqlOrder << " total " << SORT_ORDER(query->totalSortOrder.getValue(false));
+	}
+	else if (query->actualSortOrder) {
+		sqlOrder << " actual " << SORT_ORDER(query->actualSortOrder.getValue(false));
+	}
+	else if (query->moneySortOrder) {
+		sqlOrder << " money " << SORT_ORDER(query->moneySortOrder.getValue(false));
+	}
+	else if (query->costSortOrder) {
+		sqlOrder << " cost " << SORT_ORDER(query->costSortOrder.getValue(false));
+	}
+	else {
+		sqlOrder << " NULL";
+	}
+	return sqlOrder.str();
 }

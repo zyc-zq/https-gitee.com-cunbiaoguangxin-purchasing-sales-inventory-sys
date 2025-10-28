@@ -15,6 +15,7 @@ class SreDAO : public BaseDAO
 	// Description: 查询条件构建器，根据SampleQuery对象动态构建查询条件相关参数
 	//************************************
 	inline std::string queryConditionBuilder(const SreListQuery::Wrapper& query, SqlParams& params);
+	inline std::string queryOrderBuilder(const SreListQuery::Wrapper& query, SqlParams& params);
 public:
 
 };
