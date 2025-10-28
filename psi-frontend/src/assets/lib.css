@@ -327,10 +327,6 @@
   }
 }
 
-.el-popover.el-popper {
-  width: 218px !important;
-}
-
 /* 表格多选居中样式[ELEMENT-BUG] */
 .el-table .el-table-column--selection .cell {
   padding: 0 10px !important;

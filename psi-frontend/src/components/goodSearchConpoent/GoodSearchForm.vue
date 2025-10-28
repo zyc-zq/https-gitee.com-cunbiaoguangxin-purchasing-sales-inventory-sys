@@ -162,7 +162,6 @@
             :placeholder="field.label"
             :action="field.nodListConfig.action"
             :scene="field.nodListConfig.scene"
-            trigger="click"
           ></nodList>
         </el-form-item>
       </template>
@@ -323,7 +322,7 @@ defineExpose({
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .searchFrom {
   max-width: 800px;
 }
