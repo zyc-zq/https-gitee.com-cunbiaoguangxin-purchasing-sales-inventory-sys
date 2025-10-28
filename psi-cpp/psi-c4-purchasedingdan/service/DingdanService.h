@@ -13,7 +13,7 @@
 
 #include "NacosClient.h"
 /**
- * ¶©µ¥ÒµÎñÂß¼­Àà
+ * è®¢å•ä¸šåŠ¡é€»è¾‘ç±»
  */
 class DingdanService {
 
@@ -21,20 +21,20 @@ private:
 	inline string getDfsServerAddrssUrl();
 
 public:
-	//// ²éÑ¯ËùÓĞ¶©µ¥
+	//// æŸ¥è¯¢æ‰€æœ‰è®¢å•
 	//DingdanListPageJsonVO::Wrapper queryAllDingdan(const DingdanQuery::Wrapper& query);
 
-	//// ²éÑ¯¶©µ¥ÏêÏ¸ĞÅÏ¢
+	//// æŸ¥è¯¢è®¢å•è¯¦ç»†ä¿¡æ¯
 	//DingdanDetailJsonVO::Wrapper queryOneDingdan(const String& id);
 
-	// ĞŞ¸Ä¶©µ¥£¨ĞÂµÄ¶à±í¸üĞÂ·½·¨£©
+	// ä¿®æ”¹è®¢å•ï¼ˆæ–°çš„å¤šè¡¨æ›´æ–°æ–¹æ³•ï¼‰
 	bool modifyDingdanMultiTable(const DingdanDetailDTO::Wrapper& dto);
 
-	// ÉóºËºÍ·´ÉóºË¶©µ¥
+	// å®¡æ ¸å’Œåå®¡æ ¸è®¢å•
 	StringJsonVO::Wrapper examineDingdan(const DingdanExamineDTO::Wrapper& dto);
 
 private:
-	// ¸¨Öú·½·¨£º½«DTO×ª»»Îª¶à¸öDO¶ÔÏó
+	// è¾…åŠ©æ–¹æ³•ï¼šå°†DTOè½¬æ¢ä¸ºå¤šä¸ªDOå¯¹è±¡
 	bool convertDtoToDos(const DingdanDetailDTO::Wrapper& dto,
 		PtrBorDO& borDO,
 		PtrBorInfoDO& borInfoDO,

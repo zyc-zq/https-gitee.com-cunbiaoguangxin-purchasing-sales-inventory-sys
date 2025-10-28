@@ -8,14 +8,14 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
- * 采购订单列表分页显示JsonVO
+ * 閲囪喘璁㈠崟鍒楄〃鍒嗛〉鏄剧ずJsonVO
  */
 class DingdanListPageJsonVO : public JsonVO<DingdanListPageDTO::Wrapper> {
 	DTO_INIT(DingdanListPageJsonVO, JsonVO<DingdanListPageDTO::Wrapper>);
 };
 
 /**
- * 采购订单详情显示JsonVO
+ * 閲囪喘璁㈠崟璇︽儏鏄剧ずJsonVO
  */
 class DingdanDetailJsonVO : public JsonVO<DingdanDetailDTO::Wrapper> {
 	DTO_INIT(DingdanDetailJsonVO, JsonVO<DingdanDetailDTO::Wrapper>);

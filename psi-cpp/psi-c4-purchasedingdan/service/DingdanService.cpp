@@ -11,13 +11,13 @@ using oatpp::String;
 
 std::string DingdanService::getDfsServerAddrssUrl()
 {
-	/** ¶¨ÒåÒ»¸öNacos¿Í»§¶Ë¶ÔÏó£¬ÓÃÓÚ»ñÈ¡ÅäÖÃ */
+	/** å®šä¹‰ä¸€ä¸ªNacoså®¢æˆ·ç«¯å¯¹è±¡ï¼Œç”¨äºè·å–é…ç½® */
 	NacosClient _ns(ServerInfo::getInstance().getNacosAddr(), ServerInfo::getInstance().getNacosNs());
 #ifdef LINUX
-	/** ¶ÁÈ¡ÅäÖÃÊı¾İ½Úµã */
+	/** è¯»å–é…ç½®æ•°æ®èŠ‚ç‚¹ */
 	auto _thirdServerConfig = _ns.getConfig("third-services.yaml");
 #else
-	/** ¶ÁÈ¡ÅäÖÃÊı¾İ½Úµã */
+	/** è¯»å–é…ç½®æ•°æ®èŠ‚ç‚¹ */
 	auto _thirdServerConfig = _ns.getConfig("./conf/third-services.yaml");
 #endif
 	return "http://" + YamlHelper().getString(&_thirdServerConfig, "fastdfs.nginx-servers") + "/";
@@ -25,12 +25,12 @@ std::string DingdanService::getDfsServerAddrssUrl()
 
 bool DingdanService::modifyDingdanMultiTable(const DingdanDetailDTO::Wrapper& dto)
 {
-	// ¿ªÊ¼ÊÂÎñ
+	// å¼€å§‹äº‹åŠ¡
 	BorDAO dao;
 	dao.getSqlSession()->beginTransaction();
 
 	try {
-		// 1. ½«DTO×ª»»Îª¶à¸öDO¶ÔÏó
+		// 1. å°†DTOè½¬æ¢ä¸ºå¤šä¸ªDOå¯¹è±¡
 		PtrBorDO borDO;
 		PtrBorInfoDO borInfoDO;
 		PtrGoodsDO goodsDO;
@@ -40,50 +40,50 @@ bool DingdanService::modifyDingdanMultiTable(const DingdanDetailDTO::Wrapper& dt
 			return false;
 		}
 
-		// 2. ¸üĞÂ¸÷¸ö±í
+		// 2. æ›´æ–°å„ä¸ªè¡¨
 		bool borResult = true;
 		bool borInfoResult = true;
 		bool goodsResult = true;
 
-		// ¸üĞÂbor±í£¨½öµ±ÓĞÏà¹Ø×Ö¶ÎÊ±£©
+		// æ›´æ–°borè¡¨ï¼ˆä»…å½“æœ‰ç›¸å…³å­—æ®µæ—¶ï¼‰
 		if (borDO) {
 			BorDAO borDao;
 			borResult = borDao.updateBor(borDO);
 		}
 
-		// ¸üĞÂbor_info±í
+		// æ›´æ–°bor_infoè¡¨
 		if (borInfoDO) {
 			BorInfoDAO borInfoDao;
 			borInfoResult = borInfoDao.updateBorInfo(borInfoDO);
 		}
 
-		// ¸üĞÂgoods±í£¨½öµ±ÓĞÉÌÆ·ĞÅÏ¢Ê±£©
+		// æ›´æ–°goodsè¡¨ï¼ˆä»…å½“æœ‰å•†å“ä¿¡æ¯æ—¶ï¼‰
 		if (goodsDO) {
 			GoodsDAO goodsDao;
 			goodsResult = goodsDao.updateGoods(goodsDO);
 		}
 
-		// 3. ¼ì²é¸üĞÂ½á¹û
+		// 3. æ£€æŸ¥æ›´æ–°ç»“æœ
 		if (!borResult || !borInfoResult || !goodsResult) {
 			dao.getSqlSession()->rollbackTransaction();
 			return false;
 		}
 
-		// 4. Ìá½»ÊÂÎñ
+		// 4. æäº¤äº‹åŠ¡
 		dao.getSqlSession()->commitTransaction();
 
-		// 5. ¼ÇÂ¼²Ù×÷ÈÕÖ¾
+		// 5. è®°å½•æ“ä½œæ—¥å¿—
 		LogDO log;
 		UuidFacade uuidGen;
 		log.setId(uuidGen.genUuid());
 		log.setTime(SimpleDateTimeFormat::format());
 		log.setUser(dto->getPayload()->getUsername());
-		log.setInfo("ĞŞ¸Ä²É¹º¶©µ¥ÏêÇé£¬ID: " + dto->id.getValue("") +
-			", ÉÌÆ·: " + dto->goodsName.getValue("") +
-			", ÊıÁ¿: " + std::to_string(dto->qty.getValue(0)) +
-			", µ¥¼Û: " + std::to_string(dto->price.getValue(0)));
+		log.setInfo("ä¿®æ”¹é‡‡è´­è®¢å•è¯¦æƒ…ï¼ŒID: " + dto->id.getValue("") +
+			", å•†å“: " + dto->goodsName.getValue("") +
+			", æ•°é‡: " + std::to_string(dto->qty.getValue(0)) +
+			", å•ä»·: " + std::to_string(dto->price.getValue(0)));
 
-		// ²åÈëÈÕÖ¾¼ÇÂ¼µ½log±í
+		// æ’å…¥æ—¥å¿—è®°å½•åˆ°logè¡¨
 		std::string logSql = "INSERT INTO log (id, time, user, info) VALUES (?, ?, ?, ?)";
 		SqlParams logParams;
 		SQLPARAMS_PUSH(logParams, "s", std::string, log.getId());
@@ -91,14 +91,14 @@ bool DingdanService::modifyDingdanMultiTable(const DingdanDetailDTO::Wrapper& dt
 		SQLPARAMS_PUSH(logParams, "s", std::string, log.getUser());
 		SQLPARAMS_PUSH(logParams, "s", std::string, log.getInfo());
 
-		// Ö´ĞĞÈÕÖ¾²åÈë
+		// æ‰§è¡Œæ—¥å¿—æ’å…¥
 		dao.getSqlSession()->executeUpdate(logSql, logParams);
 
 		return true;
 
 	}
 	catch (const std::exception& e) {
-		// ·¢ÉúÒì³££¬»Ø¹öÊÂÎñ
+		// å‘ç”Ÿå¼‚å¸¸ï¼Œå›æ»šäº‹åŠ¡
 		dao.getSqlSession()->rollbackTransaction();
 		return false;
 	}
@@ -115,11 +115,11 @@ bool DingdanService::convertDtoToDos(const DingdanDetailDTO::Wrapper& dto,
 
 	std::string orderId = dto->id->c_str();
 
-	// 1. ´´½¨BorDO¶ÔÏó£¨¶©µ¥Ö÷±í£©
+	// 1. åˆ›å»ºBorDOå¯¹è±¡ï¼ˆè®¢å•ä¸»è¡¨ï¼‰
 	borDO = std::make_shared<BorDO>();
 	borDO->setId(orderId);
 
-	// ½öµ±DTOÖĞÓĞÏà¹Ø×Ö¶ÎÊ±²ÅÉèÖÃ
+	// ä»…å½“DTOä¸­æœ‰ç›¸å…³å­—æ®µæ—¶æ‰è®¾ç½®
 	if (!dto->supplier.getValue("").empty()) {
 		borDO->setSupplier(dto->supplier->c_str());
 	}
@@ -142,18 +142,18 @@ bool DingdanService::convertDtoToDos(const DingdanDetailDTO::Wrapper& dto,
 		borDO->setFile(dto->file->c_str());
 	}
 
-	// 2. ´´½¨BorInfoDO¶ÔÏó£¨¶©µ¥ÏêÇé±í£©
+	// 2. åˆ›å»ºBorInfoDOå¯¹è±¡ï¼ˆè®¢å•è¯¦æƒ…è¡¨ï¼‰
 	borInfoDO = std::make_shared<BorInfoDO>();
 	borInfoDO->setPid(orderId);
 
-	// Ê×ÏÈ¸ù¾İ¶©µ¥ID²éÕÒ¶ÔÓ¦µÄÉÌÆ·ID
+	// é¦–å…ˆæ ¹æ®è®¢å•IDæŸ¥æ‰¾å¯¹åº”çš„å•†å“ID
 	BorInfoDAO tempBorInfoDao;
 	auto existingBorInfo = tempBorInfoDao.selectByPid(orderId);
 	if (existingBorInfo) {
 		borInfoDO->setGoods(existingBorInfo->getGoods());
 	}
 
-	// ÉèÖÃÏêÇé×Ö¶Î
+	// è®¾ç½®è¯¦æƒ…å­—æ®µ
 	if (!dto->attr.getValue("").empty()) {
 		borInfoDO->setAttr(dto->attr->c_str());
 	}
@@ -182,19 +182,19 @@ bool DingdanService::convertDtoToDos(const DingdanDetailDTO::Wrapper& dto,
 		borInfoDO->setHandle(dto->inQty);
 	}
 
-	// 3. ´´½¨GoodsDO¶ÔÏó£¨ÉÌÆ·±í£©
+	// 3. åˆ›å»ºGoodsDOå¯¹è±¡ï¼ˆå•†å“è¡¨ï¼‰
 	if (!dto->goodsName.getValue("").empty() ||
 		!dto->goodsNo.getValue("").empty() ||
 		!dto->specModel.getValue("").empty()) {
 
 		goodsDO = std::make_shared<GoodsDO>();
 
-		// »ñÈ¡ÉÌÆ·ID
+		// è·å–å•†å“ID
 		if (borInfoDO && !borInfoDO->getGoods().empty()) {
 			goodsDO->setId(borInfoDO->getGoods());
 		}
 
-		// ÉèÖÃÉÌÆ·×Ö¶Î
+		// è®¾ç½®å•†å“å­—æ®µ
 		if (!dto->goodsName.getValue("").empty()) {
 			goodsDO->setName(dto->goodsName->c_str());
 		}
@@ -211,33 +211,33 @@ bool DingdanService::convertDtoToDos(const DingdanDetailDTO::Wrapper& dto,
 
 StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wrapper& dto)
 {
-	// ¶¨Òå·µ»Ø¶ÔÏó
+	// å®šä¹‰è¿”å›å¯¹è±¡
 	auto jvo = StringJsonVO::createShared();
 
-	// Ö´ĞĞÅúÁ¿ÉóºË/·´ÉóºË
+	// æ‰§è¡Œæ‰¹é‡å®¡æ ¸/åå®¡æ ¸
 	BorDAO dao;
 	bool success;
 	std::string actionDesc;
 	std::string successMsg;
 	std::string failMsg;
 
-	// ¸ù¾İstatusÖµÅĞ¶Ï²Ù×÷ÀàĞÍ
+	// æ ¹æ®statuså€¼åˆ¤æ–­æ“ä½œç±»å‹
 	if (dto->status == 1) {
-		// statusÎª1Ê±£¬Ö´ĞĞÉóºË£¨½«ÉóºË×´Ì¬ÉèÎª1-ÒÑÉóºË£©
+		// statusä¸º1æ—¶ï¼Œæ‰§è¡Œå®¡æ ¸ï¼ˆå°†å®¡æ ¸çŠ¶æ€è®¾ä¸º1-å·²å®¡æ ¸ï¼‰
 		success = dao.batchUpdateExamineStatus(dto->ids, 1);
 		actionDesc = ZH_WORDS_GETTER("dingdan.examine.detail.actionDesc1");
 		successMsg = ZH_WORDS_GETTER("dingdan.examine.detail.successMsg1");
 		failMsg = ZH_WORDS_GETTER("dingdan.examine.detail.failMsg1");
 	}
 	else if (dto->status == 0 || !dto->status) {
-		// statusÎª0»ò²»´«Ê±£¬Ö´ĞĞ·´ÉóºË£¨½«ÉóºË×´Ì¬ÉèÎª0-Î´ÉóºË£©
+		// statusä¸º0æˆ–ä¸ä¼ æ—¶ï¼Œæ‰§è¡Œåå®¡æ ¸ï¼ˆå°†å®¡æ ¸çŠ¶æ€è®¾ä¸º0-æœªå®¡æ ¸ï¼‰
 
-		// Ö±½ÓÊ¹ÓÃDTOÖĞµÄids£¬²»ĞèÒª¶îÍâµÄvector
-		// ²éÑ¯Ã¿¸ö¶©µ¥µÄÈë¿â×´Ì¬£¬·ÖÀà´æ´¢
+		// ç›´æ¥ä½¿ç”¨DTOä¸­çš„idsï¼Œä¸éœ€è¦é¢å¤–çš„vector
+		// æŸ¥è¯¢æ¯ä¸ªè®¢å•çš„å…¥åº“çŠ¶æ€ï¼Œåˆ†ç±»å­˜å‚¨
 		auto canUnExamineList = List<String>::createShared();
 		auto cannotUnExamineList = List<String>::createShared();
 
-		// ´´½¨mapperÀ´»ñÈ¡state×Ö¶Î
+		// åˆ›å»ºmapperæ¥è·å–stateå­—æ®µ
 		class StateMapper : public Mapper<int> {
 		public:
 			int mapper(ResultSet* rs) const override {
@@ -251,10 +251,10 @@ StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wr
 			SqlParams checkParams;
 			SQLPARAMS_PUSH(checkParams, "s", std::string, id);
 
-			// Ê¹ÓÃmapper¶ÔÏóÀ´»ñÈ¡state×Ö¶Î
+			// ä½¿ç”¨mapperå¯¹è±¡æ¥è·å–stateå­—æ®µ
 			auto result = dao.getSqlSession()->executeQueryOne<int>(checkSql, stateMapper, checkParams);
 
-			// state=2»ò3±íÊ¾ÒÑÈë¿â»ò¹Ø±Õ£¬²»ÄÜ·´ÉóºË
+			// state=2æˆ–3è¡¨ç¤ºå·²å…¥åº“æˆ–å…³é—­ï¼Œä¸èƒ½åå®¡æ ¸
 			if (result == 2 || result == 3) {
 				cannotUnExamineList->push_back(String(id));
 			}
@@ -263,7 +263,7 @@ StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wr
 			}
 		}
 
-		// Èç¹ûÓĞÒÑÈë¿â»ò¹Ø±ÕµÄ¶©µ¥£¬·µ»Ø´íÎó
+		// å¦‚æœæœ‰å·²å…¥åº“æˆ–å…³é—­çš„è®¢å•ï¼Œè¿”å›é”™è¯¯
 		if (!cannotUnExamineList->empty()) {
 			std::string errorMsg = ZH_WORDS_GETTER("dingdan.examine.errmsg1");
 			for (v_int32 i = 0; i < cannotUnExamineList->size(); ++i) {
@@ -277,7 +277,7 @@ StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wr
 			return jvo;
 		}
 
-		// Ö´ĞĞ·´ÉóºË
+		// æ‰§è¡Œåå®¡æ ¸
 		if (!canUnExamineList->empty()) {
 
 			success = dao.batchUpdateExamineStatus(canUnExamineList, 0);
@@ -286,29 +286,29 @@ StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wr
 			failMsg = ZH_WORDS_GETTER("dingdan.examine.detail.failMsg2");
 		}
 		else {
-			// Ã»ÓĞ¿É·´ÉóºËµÄ¶©µ¥
+			// æ²¡æœ‰å¯åå®¡æ ¸çš„è®¢å•
 			auto errorMsg = String(ZH_WORDS_GETTER("dingdan.examine.detail.nothing"));
 			jvo->init(errorMsg, RS_FORBIDDEN);
 			return jvo;
 		}
 	}
 	else {
-		// ÆäËû×´Ì¬ÖµÎŞĞ§
+		// å…¶ä»–çŠ¶æ€å€¼æ— æ•ˆ
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
 
 	if (success) {
-		// ¼ÇÂ¼²Ù×÷ÈÕÖ¾
+		// è®°å½•æ“ä½œæ—¥å¿—
 		for (const auto& id : *dto->ids) {
 			LogDO log;
 			UuidFacade uuidGen;
 			log.setId(uuidGen.genUuid());
 			log.setTime(SimpleDateTimeFormat::format());
 			log.setUser(dto->getPayload()->getUsername());
-			log.setInfo("¶©µ¥" + actionDesc + "£¬¶©µ¥ID: " + id);
+			log.setInfo("è®¢å•" + actionDesc + "ï¼Œè®¢å•ID: " + id);
 
-			// ²åÈëÈÕÖ¾¼ÇÂ¼µ½log±í
+			// æ’å…¥æ—¥å¿—è®°å½•åˆ°logè¡¨
 			std::string logSql = "INSERT INTO log (id, time, user, info) VALUES (?, ?, ?, ?)";
 			SqlParams logParams;
 			SQLPARAMS_PUSH(logParams, "s", std::string, log.getId());

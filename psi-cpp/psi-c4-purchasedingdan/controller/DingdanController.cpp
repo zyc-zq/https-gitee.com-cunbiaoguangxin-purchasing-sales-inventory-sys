@@ -4,17 +4,17 @@
 //
 StringJsonVO::Wrapper DingdanController::executeModifyDingdan(const DingdanDetailDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-	// ¶¨Òå·µ»Ø¶ÔÏó
+	// å®šä¹‰è¿”å›žå¯¹è±¡
 	auto jvo = StringJsonVO::createShared();
-	// ²ÎÊýÐ£Ñé
+	// å‚æ•°æ ¡éªŒ
 	if (!dto->id)
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
-	// µ÷ÓÃ·þÎñ²ãÐÞ¸Ä¶©µ¥
+	// è°ƒç”¨æœåŠ¡å±‚ä¿®æ”¹è®¢å•
 	DingdanService service;
-	// Ö´ÐÐÐÞ¸Ä
+	// æ‰§è¡Œä¿®æ”¹
 	dto->setPayload(&payload);
 	if (service.modifyDingdanMultiTable(dto)) {
 		jvo->success(dto->id);
@@ -29,19 +29,19 @@ StringJsonVO::Wrapper DingdanController::executeModifyDingdan(const DingdanDetai
 
 StringJsonVO::Wrapper DingdanController::execExamine(const DingdanExamineDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-	// ¶¨Òå·µ»Ø¶ÔÏó
+	// å®šä¹‰è¿”å›žå¯¹è±¡
 	auto jvo = StringJsonVO::createShared();
 
-	// ²ÎÊýÐ£Ñé
+	// å‚æ•°æ ¡éªŒ
 	if (!dto->ids || dto->ids->size() == 0) {
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
 
-	// ÉèÖÃpayloadÐÅÏ¢µ½DTO
+	// è®¾ç½®payloadä¿¡æ¯åˆ°DTO
 	dto->setPayload(&payload);
 
-	// µ÷ÓÃServiceÖ´ÐÐÉóºË
+	// è°ƒç”¨Serviceæ‰§è¡Œå®¡æ ¸
 	DingdanService service;
 	return service.examineDingdan(dto);
 }

@@ -6,15 +6,15 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
- * 订单审核数据传输模型
+ * 璁㈠崟瀹℃牳鏁版嵁浼犺緭妯″瀷
  */
 class DingdanExamineDTO : public oatpp::DTO {
 	DTO_INIT(DingdanExamineDTO, oatpp::DTO);
 
-	// 订单ID列表（支持批量审核）
+	// 璁㈠崟ID鍒楄〃锛堟敮鎸佹壒閲忓鏍革級
 	API_DTO_FIELD_DEFAULT(List<String>, ids, ZH_WORDS_GETTER("dingdan.examine.ids"));
 
-	// 审核状态[1:审核通过|2:审核拒绝]
+	// 瀹℃牳鐘舵�乕1:瀹℃牳閫氳繃|2:瀹℃牳鎷掔粷]
 	API_DTO_FIELD_DEFAULT(Int32, status, ZH_WORDS_GETTER("dingdan.examine.status"));
 
 	CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);

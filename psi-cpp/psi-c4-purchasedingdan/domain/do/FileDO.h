@@ -5,22 +5,22 @@
 #include "./DoInclude.h"
 
 /**
- * µ¥¾İ¸½¼şÎÄ¼ş´æ´¢Êı¾İÄ£ĞÍ
+ * å•æ®é™„ä»¶æ–‡ä»¶å­˜å‚¨æ•°æ®æ¨¡å‹
  */
 class FileDO : public BaseDO {
-	// ÎÄ¼şÎ¨Ò»±êÊ¶
+	// æ–‡ä»¶å”¯ä¸€æ ‡è¯†
 	MYSQL_SYNTHESIZE(string, id, Id);
-	// ÎÄ¼şÃû³Æ
+	// æ–‡ä»¶åç§°
 	MYSQL_SYNTHESIZE(string, name, Name);
-	// ÎÄ¼ş´æ´¢ÀàĞÍ±àÂë
+	// æ–‡ä»¶å­˜å‚¨ç±»å‹ç¼–ç 
 	MYSQL_SYNTHESIZE(string, fileType, FileType);
-	// ÎÄ¼ş´æ´¢·½Ê½±àÂë
+	// æ–‡ä»¶å­˜å‚¨æ–¹å¼ç¼–ç 
 	MYSQL_SYNTHESIZE(string, saveType, SaveType);
-	// ÎÄ¼ş´æ´¢Â·¾¶
+	// æ–‡ä»¶å­˜å‚¨è·¯å¾„
 	MYSQL_SYNTHESIZE(string, savePath, SavePath);
-	// ±¸×¢
+	// å¤‡æ³¨
 	MYSQL_SYNTHESIZE(string, remark, Remark);
-	// Êı¾İ×´Ì¬
+	// æ•°æ®çŠ¶æ€
 	MYSQL_SYNTHESIZE(int, status, Status);
 public:
 	FileDO() : BaseDO("annex")
@@ -35,20 +35,20 @@ public:
 	}
 };
 
-// ¶¨ÒåÒ»¸öÖÇÄÜÖ¸Õë±ğÃû·½±ãÊ¹ÓÃ
+// å®šä¹‰ä¸€ä¸ªæ™ºèƒ½æŒ‡é’ˆåˆ«åæ–¹ä¾¿ä½¿ç”¨
 typedef std::shared_ptr<FileDO> PtrFileDO;
 
 /**
- * ÎÄ¼şÊÓÍ¼¶ÔÏó£¬¹ØÁªÒ»Ğ©Íâ±íµÄ×Ö¶Î
+ * æ–‡ä»¶è§†å›¾å¯¹è±¡ï¼Œå…³è”ä¸€äº›å¤–è¡¨çš„å­—æ®µ
  */
 class FileViewDO : public FileDO {
-	// ÎÄ¼şÀàĞÍÃû³Æ
+	// æ–‡ä»¶ç±»å‹åç§°
 	MYSQL_SYNTHESIZE(string, fileTypeName, FileTypeName);
-	// ÎÄ¼ş±£´æÀàĞÍÃû³Æ
+	// æ–‡ä»¶ä¿å­˜ç±»å‹åç§°
 	MYSQL_SYNTHESIZE(string, saveTypeName, SaveTypeName);
 };
 
-// ¶¨ÒåÒ»¸öÖÇÄÜÖ¸Õë±ğÃû·½±ãÊ¹ÓÃ
+// å®šä¹‰ä¸€ä¸ªæ™ºèƒ½æŒ‡é’ˆåˆ«åæ–¹ä¾¿ä½¿ç”¨
 typedef std::shared_ptr<FileViewDO> PtrFileViewDO;
 
 
