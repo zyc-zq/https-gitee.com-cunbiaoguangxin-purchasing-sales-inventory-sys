@@ -32,7 +32,7 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted, getCurrentInstance } from 'vue'
 import draggable from 'vuedraggable'
-import NodUpload from "@/components/lib/NodUpload"
+import NodUpload from "@/components/lib/NodUpload.vue"
 
 const props = defineProps({
 	value: {

@@ -16,11 +16,11 @@
 	/**
 	 * Cell Editor Component | 仓库组件 (Vue 3)
 	 * 用途：在 ag-Grid 单元格中选择仓库。
-	 * 依赖：Vuex store / Element Plus。
+	 * 依赖：Pinia store / Element Plus。
 	 * 参数：props.params 由 ag-Grid 注入，包含 node、data、api、dispose({ key, text }) 等。
 	 */
 	import { ref, computed, onMounted, nextTick, getCurrentInstance } from 'vue'
-	import { useStore } from 'vuex'
+	import { useCommonStore } from '@/stores/common'
 
 	// ag-Grid 传入的参数对象
 	const props = defineProps({ params: { type: Object, required: true } })
@@ -31,9 +31,9 @@
 	const visible = ref(false)
 	const popover = ref(null)
 
-	// 访问 Vuex store
-	const store = useStore()
-	const warehouse = computed(() => store.state.warehouse)
+	// 访问 Pinia store
+	const commonStore = useCommonStore()
+	const warehouse = computed(() => commonStore.warehouses)
 
 	// 获取当前实例
 	const instance = getCurrentInstance()

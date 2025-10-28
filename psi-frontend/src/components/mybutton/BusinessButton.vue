@@ -27,7 +27,7 @@ import { DocumentAdd, Refresh, Check, Close, Document } from '@element-plus/icon
 
 interface BusinessButtonProps {
   // 业务类型
-  actionType: 'save' | 'refresh' | 'unaudit' | 'check' | 'generate'
+  actionType: 'save' | 'refresh' | 'unaudit' | 'check' | 'uncheck' | 'generate'
   // 按钮尺寸
   size?: 'large' | 'default' | 'small'
   // 加载状态
@@ -74,6 +74,13 @@ const buttonConfigMap = {
     text: '核对',
     icon: Check,
     confirmMessage: '确定要核对这条记录吗？',
+    customClass: ''
+  },
+  uncheck: {
+    type: 'warning' as const,
+    text: '反核对',
+    icon: Close,
+    confirmMessage: '确定要取消核对吗？',
     customClass: ''
   },
   generate: {

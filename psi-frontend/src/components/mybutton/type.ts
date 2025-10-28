@@ -24,7 +24,7 @@ export interface MyButtonProps {
  * 业务按钮属性
  */
 export interface BusinessButtonProps {
-  actionType: 'save' | 'refresh' | 'unaudit' | 'check' | 'generate'
+  actionType: 'save' | 'refresh' | 'unaudit' | 'check' | 'uncheck' | 'generate'
   size?: 'large' | 'default' | 'small'
   loading?: boolean
   disabled?: boolean

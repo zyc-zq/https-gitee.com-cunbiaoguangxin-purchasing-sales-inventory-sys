@@ -79,10 +79,9 @@
 	</div>
 </template>
 <script setup>
-	import { ref, reactive, computed, onMounted } from 'vue'
-	import { useStore } from 'vuex'
+	import { ref, reactive, onMounted } from 'vue'
 	import { ElMessage } from 'element-plus'
-	import NodList from "@/components/lib/NodList"
+	import NodList from "@/components/lib/NodList.vue"
 
 	const props = defineProps({
 		parm:{
@@ -92,8 +91,6 @@
 	})
 
 	const emit = defineEmits(['choice', 'destroy'])
-
-	const store = useStore()
 
 	const dialog = ref(true)
 	const group = reactive({})
@@ -116,9 +113,6 @@
 
 	const dataTable = ref(null)
 	const searchPopover = ref(null)
-
-	//读取数据中心
-	const storeState = computed(() => store.state)
 
 	//获取数据
 	const init = () => {
