@@ -19,109 +19,53 @@
 #include "stdafx.h"
 #include "UserDAO.h"
 #include "UserMapper.h"
-#include "UserDetailMapper.h"
+
 uint64_t UserDAO::count(const UserQuery::Wrapper& query)
 {
 	string sql = "SELECT count(id) FROM `user` ";
 	SqlParams params;
-	bool hasCondition = false;
-
-	// 拼接多条件（与查询所有用户保持一致的条件逻辑）
 	if (query->name)
 	{
-		sql += hasCondition ? "AND" : "WHERE";
-		sql += " `name` LIKE CONCAT('%',?,'%') ";
+		sql += "WHERE name LIKE CONCAT('%',?,'%') ";
 		SQLPARAMS_PUSH(params, "s", std::string, query->name.getValue(""));
-		hasCondition = true;
 	}
-	if (query->tel)
-	{
-		sql += hasCondition ? "AND" : "WHERE";
-		sql += " tel LIKE CONCAT('%',?,'%') ";
-		SQLPARAMS_PUSH(params, "s", std::string, query->tel.getValue(""));
-		hasCondition = true;
-	}
-	if (query->user)
-	{
-		sql += hasCondition ? "AND" : "WHERE";
-		sql += " `user` LIKE CONCAT('%',?,'%') ";
-		SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
-		hasCondition = true;
-	}
-	if (query->data)
-	{
-		sql += hasCondition ? "AND" : "WHERE";
-		sql += " `data` LIKE CONCAT('%',?,'%') ";
-		SQLPARAMS_PUSH(params, "s", std::string, query->data.getValue(""));
-		hasCondition = true;
-	}
-
 	return sqlSession->executeQueryNumerical(sql, params);
 }
 
 std::list<PtrUserDO> UserDAO::selectAll(const UserQuery::Wrapper& query)
 {
-	// 查询字段：用户名称、所属组织、所属角色、登录账号、手机号码、备注信息
-	string sql = "SELECT su.`name`, su.frame, su.role, su.`user`, su.tel, su.`data` "
-		"FROM `user` su ";
-
+	string sql = "SELECT su.id, su.name, su.py, su.tel, su.frame, su.role, su.user, su.pwd, su.img, "
+		"sf.save_path AS avatar_save_path, sf.name AS avatar_name "  // 别名区分user.name和annex.name
+		"FROM `user` su "
+		"LEFT JOIN annex sf ON sf.id = su.img ";
 	SqlParams params;
-	bool hasCondition = false;
-
-	// 拼接查询条件：用户名称、手机号码、用户账号、备注信息（均为模糊查询）
 	if (query->name)
 	{
-		sql += hasCondition ? "AND" : "WHERE";
-		sql += " su.`name` LIKE CONCAT('%',?,'%') ";
+		sql += "WHERE su.name LIKE CONCAT('%',?,'%') ";
 		SQLPARAMS_PUSH(params, "s", std::string, query->name.getValue(""));
-		hasCondition = true;
 	}
-	if (query->tel)
-	{
-		sql += hasCondition ? "AND" : "WHERE";
-		sql += " su.tel LIKE CONCAT('%',?,'%') ";
-		SQLPARAMS_PUSH(params, "s", std::string, query->tel.getValue(""));
-		hasCondition = true;
-	}
-	if (query->user)
-	{
-		sql += hasCondition ? "AND" : "WHERE";
-		sql += " su.`user` LIKE CONCAT('%',?,'%') ";
-		SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
-		hasCondition = true;
-	}
-	if (query->data)
-	{
-		sql += hasCondition ? "AND" : "WHERE";
-		sql += " su.`data` LIKE CONCAT('%',?,'%') ";
-		SQLPARAMS_PUSH(params, "s", std::string, query->data.getValue(""));
-		hasCondition = true;
-	}
-
-	// 保留分页逻辑
 	sql += "LIMIT ?,?";
 	SQLPARAMS_PUSH(params, "ull", uint64_t, (query->pageIndex.getValue(1) - 1) * query->pageSize.getValue(10));
 	SQLPARAMS_PUSH(params, "ull", uint64_t, query->pageSize.getValue(10));
-
 	return sqlSession->executeQuery<PtrUserDO>(sql, UserMapper(), params);
 }
 
 PtrUserDO UserDAO::selectById(const string& id)
 {
-	// 查询字段：用户名称、所属组织、所属角色、用户账号、手机号码、用户密码、用户头像、备注信息
-	string sql = "SELECT su.`name`, su.frame, su.role, su.`user`, su.tel, su.pwd, su.img, su.`data`, "
-		"an.save_path AS avatar_save_path, an.`name` AS avatar_name "  // 保留头像关联信息
+	string sql ="SELECT su.id, su.name, su.py, su.tel, su.frame, su.role, su.user, su.pwd, su.img, "
+		"sf.save_path AS avatar_save_path, sf.name AS avatar_name "  
 		"FROM `user` su "
-		"LEFT JOIN annex an ON su.img = an.id "  // 关联附件表获取头像路径
-		"WHERE su.id = ?";  // 修正原代码的字符串拼接错误
-
-	return sqlSession->executeQueryOne<PtrUserDO>(sql, UserDetailMapper(), "%s", id);
+		"LEFT JOIN annex sf ON sf.id = su.img "  
+		"WHERE su.id = ?";
+	return sqlSession->executeQueryOne<PtrUserDO>(sql, UserMapper(), "%s", id);
 }
-
-
-
-
-
+oatpp::Int32 UserDAO::countByColumn(const string columnName,const string& columnValue) {
+	string sql = "SELECT COUNT(1) FROM `user` WHERE " + columnName + " = ? LIMIT 1";
+	SqlParams params;
+	SQLPARAMS_PUSH(params, "s", std::string, columnValue);
+	return sqlSession->executeQueryOne<oatpp::Int32>(sql, IntMapper(), params);
+	//return 0;
+}
 bool UserDAO::insertOne(const PtrUserDO& user)
 {
 	// 构建插入SQL，使用?作为参数占位符
@@ -147,9 +91,10 @@ bool UserDAO::insertOne(const PtrUserDO& user)
 	SQLPARAMS_PUSH(params, "s", std::string, user->getMore());          // 扩展
 
 	// 执行插入操作，返回是否成功（影响行数>0则视为成功）
-	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
+	int affectedRows = sqlSession->executeUpdate(sql, params);
 
 	return affectedRows > 0;
+	//return true;
 }
 bool UserDAO::updateOne(const PtrUserDO& user)
 {
@@ -158,62 +103,62 @@ bool UserDAO::updateOne(const PtrUserDO& user)
 	bool isChanged = false;
 	SqlParams params;
 	// 绑定参数（顺序与SQL中?的顺序一致）
-	if (!user->getName().empty()) {
+	if (user->getName()!=nullptr) {
 		sql += "name = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getName());         // 用户名
 		isChanged = true;
 	}
-	if (!user->getPy().empty()) {	
+	if (user->getPy() != nullptr) {
 		sql += "py = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getPy());           // 拼音（假设py是拼音字段）
 		isChanged = true;
 	}
-	if (!user->getTel().empty()) {
+	if (user->getTel() != nullptr) {
 		sql += "tel = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getTel());          // 电话
 		isChanged = true;
 	}
-	if (!user->getFrame().empty()) {
+	if (user->getFrame() != nullptr) {
 		sql += "frame = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getFrame());        // 组织
 		isChanged = true;
 	}
-	if (!user->getRole().empty()) {
+	if (user->getRole() != nullptr) {
 		sql += "role = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getRole());         // 角色
 		isChanged = true;
 	}
-	if (!user->getUser().empty()) {
+	if (user->getUser() != nullptr) {
 		sql += "`user` = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getUser());         // 账号（注意字段名是user）
 		isChanged = true;
 	}
-	if (!user->getPwd().empty()) {
+	if (user->getPwd() != nullptr) {
 		sql += "pwd = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getPwd());          // 密码
 		isChanged = true;
 	}
-	if (!user->getImg().empty()) {
+	if (user->getImg() != nullptr) {
 		sql += "img = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getImg());          // 头像附件ID（关联annex表的id）
 		isChanged = true;
 	}
-	if (!user->getData().empty()) {
+	if (user->getData() != nullptr) {
 		sql += "data = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getData());          // 备注
 		isChanged = true;
 	}
-	if (!user->getToken().empty()) {
-		sql += "token = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getToken());          // 密钥
-		isChanged = true;
-	}
-	if (user->getExpire() > 0) {
-		sql += "expire = ? , ";
-		SQLPARAMS_PUSH(params, "i", std::int32_t, user->getExpire());          // 密钥时长
-		isChanged = true;
-	}
-	if (!user->getMore().empty()) {
+	//if (!user->getToken().empty()) {
+	//	sql += "token = ? , ";
+	//	SQLPARAMS_PUSH(params, "s", std::string, user->getToken());          // 密钥
+	//	isChanged = true;
+	//}
+	//if (user->getExpire() > 0) {
+	//	sql += "expire = ? , ";
+	//	SQLPARAMS_PUSH(params, "i", std::int32_t, user->getExpire());          // 密钥时长
+	//	isChanged = true;
+	//}
+	if (user->getMore() != nullptr) {
 		sql += "more = ? , ";
 		SQLPARAMS_PUSH(params, "s", std::string, user->getMore());          // 扩展
 		isChanged = true;
@@ -230,6 +175,7 @@ bool UserDAO::updateOne(const PtrUserDO& user)
 	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
 
 	return affectedRows > 0;
+	//return true;
 }
 bool UserDAO::deleteOneById(const std::string& id) {
 	if (id.empty()) {
@@ -242,5 +188,6 @@ bool UserDAO::deleteOneById(const std::string& id) {
 
 	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
 	return affectedRows > 0;
+	//return true;
 }
 

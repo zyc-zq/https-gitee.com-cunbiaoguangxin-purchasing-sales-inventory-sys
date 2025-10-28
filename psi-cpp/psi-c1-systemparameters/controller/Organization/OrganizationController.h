@@ -37,60 +37,60 @@
 
 class OrganizationController : public oatpp::web::server::api::ApiController
 {
-    // 控制器访问声明
+    // ����������������
     API_ACCESS_DECLARE(OrganizationController);
 
-public: //公共接口
+public: //����ӿ�
 
-    // 获取组织列表接口描述
+    // ��ȡ��֯�б��ӿ�����
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("organization.query-all.summary"), queryAllorganization, OrganizationListJsonVO::Wrapper, API_TAG);
-    //获取组织列表接口定义
+    // ��ȡ��֯�б��ӿڶ˵�
     API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/organization", queryAllorganization, executeQueryAll());
 
-    //获取组织详细信息接口描述 
+    // ��ȡ��֯��ϸ��Ϣ�ӿ����� 
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("organization.query-one.summary"), queryOneOrganization, OrganizationDetailJsonVO::Wrapper, API_TAG,
         API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("cus.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
     );
-    //获取组织详细信息接口定义
+    // ��ȡ��֯��ϸ��Ϣ�ӿڶ˵�
     API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/organization/detail", queryOneOrganization, QUERY(String, id), executeQueryOne(id));
 
-    //获取组织结构树接口描述
+    //��ȡ��֯�ṹ���ӿ�����
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("organization.query-tree.summary"), queryOrganizationTree, OrganizationTreeJsonVO::Wrapper, API_TAG);
-    //获取组织结构树接口定义
+    //��ȡ��֯�ṹ���ӿڶ˿�
     API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/organization/tree", queryOrganizationTree, executeQueryTree());
 
-    //添加组织接口描述
+    //������֯�ӿ�����
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.add"), addOrganization, StringJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
-    //添加组织接口定义
+    //������֯�ӿڶ˵�
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/org", addOrganization, BODY_DTO(OrganizationAddDTO::Wrapper, dto), execAdd(dto));
-    //修改组织接口描述
+    //�޸���֯�ӿ�����
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.cha"), chaOrganization, StringJsonVO::Wrapper, API_TAG, 
         API_DEF_ADD_PATH_PARAMS(String, "id", ZH_WORDS_GETTER("organization.field.id"), "", true);
         API_DEF_ADD_AUTH();
     );
-    //修改组织接口定义
-    ENDPOINT(API_M_PUT, "/org/{id}", chaOrganization, PATH(String, id), BODY_DTO(OrganizationUpdateDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+    ////�޸���֯�ӿڶ˵�
+    ENDPOINT(API_M_PUT, "/org/{id}", chaOrganization, PATH(String, id), BODY_DTO(OrganizationDetailDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
         API_HANDLER_RESP_VO(execcha(id, dto));
     }
-    //删除组织接口描述
+    ////ɾ����֯�ӿ�����
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.del"), delOrganization, BooleanJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
-    //删除组织接口定义
+    ////ɾ����֯�ӿڶ˵�
     API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/org/{id}", delOrganization, PATH(String, id), execdel(id));
 
-private: // 内部接口实现方法
+private: // ����ӿ�ִ�к���
 
-    //添加组织
+    //������֯
     StringJsonVO::Wrapper execAdd(const OrganizationAddDTO::Wrapper& dto);
-    //修改组织
-    StringJsonVO::Wrapper execcha(const String& id, const OrganizationUpdateDTO::Wrapper& dto);
-    //删除组织
+    //�޸���֯
+    StringJsonVO::Wrapper execcha(const String& id, const OrganizationDetailDTO::Wrapper& dto);
+    //ɾ����֯
     BooleanJsonVO::Wrapper execdel(const String& id);
 
-   // 获取所有组织
+   // ��ȡ������֯
     OrganizationListJsonVO::Wrapper executeQueryAll();
-    // 获取组织详细信息
+    // ��ȡ��֯��ϸ��Ϣ
     OrganizationDetailJsonVO::Wrapper executeQueryOne(const String& id);
-    //获取组织结构树
+    //��ȡ��֯�ṹ��
     OrganizationTreeJsonVO::Wrapper executeQueryTree();
 
 };

@@ -29,12 +29,12 @@ class TreeOrganizationMapper : public TreeNodeMapper<PtrOrganizationDO>
 public:
 	shared_ptr<TreeNode> objectMapper(PtrOrganizationDO source) const override
 	{
-		// åˆ›å»ºç»„ç»‡DTOå¯¹è±¡
+		// ´´½¨½á¹ûÊý¾Ý¶ÔÏó
 		auto res = make_shared<OrganizationListDTO>();
-		// æ ‘å½¢èŠ‚ç‚¹ç»“æž„å±žæ€§æ˜ å°„
+		// ¼ÆËã²ã¼¶½á¹¹ÊôÐÔÓ³Éä
 		res->_id(source->getId());
 		res->_pid(source->getPid());
-		// æ‰©å±•å±žæ€§æ˜ å°„
+		// À©Õ¹ÊôÐÔÓ³Éä
 		res->name = source->getName();
 		res->sort = source->getSort();
 		res->remark = source->getData();
@@ -48,12 +48,12 @@ class TreeOrganizationMapper1 : public TreeNodeMapper<PtrOrganizationDO>
 public:
 	shared_ptr<TreeNode> objectMapper(PtrOrganizationDO source) const override
 	{
-		// åˆ›å»ºç»„ç»‡DTOå¯¹è±¡
+		// ´´½¨½á¹ûÊý¾Ý¶ÔÏó
 		auto res = make_shared<OrganizationTreeDTO>();
-		// æ ‘å½¢èŠ‚ç‚¹ç»“æž„å±žæ€§æ˜ å°„
+		// ¼ÆËã²ã¼¶½á¹¹ÊôÐÔÓ³Éä
 		res->_id(source->getId());
 		res->_pid(source->getPid());
-		// æ‰©å±•å±žæ€§æ˜ å°„
+		// À©Õ¹ÊôÐÔÓ³Éä
 		res->name = source->getName();
 		res->id = source->getId();
 		return res;

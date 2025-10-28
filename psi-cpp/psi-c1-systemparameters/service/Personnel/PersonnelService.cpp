@@ -2,7 +2,6 @@
 #include "PersonnelService.h"
 #include "dao/Personnel/PersonnelDAO.h"
 #include "id/UuidFacade.h"
-#include <regex>
 
 PeopleDeleteReportDTO::Wrapper PersonnelService::removePeopleByIds(const oatpp::List<oatpp::String>& ids)
 {
@@ -25,7 +24,7 @@ PeopleDeleteReportDTO::Wrapper PersonnelService::removePeopleByIds(const oatpp::
 			}
 			else {
 				detail->success = false;
-				detail->message = u8"id不存在，删除失败";
+				detail->message = u8"删除失败";
 				result->failed = result->failed + 1;
 			}
 		}
@@ -43,10 +42,11 @@ PeopleDeleteReportDTO::Wrapper PersonnelService::removePeopleByIds(const oatpp::
 
 PeopleImportReportDTO::Wrapper PersonnelService::importPeopleFromExcel(const oatpp::List<PersonnelImportDTO::Wrapper>& dtolist)
 {
+	//返回第一个参数为成功的条数 第二个参数为失败的条数
 	int successCnt = 0;
 	int failCnt = 0;
 	std::vector<PeopleImportErrorDTO::Wrapper> errorList;
-	UuidFacade uf(1);
+	UuidFacade uf;
 	PersonnelDAO dao;
 
 	int rowIndex = 1;
@@ -57,102 +57,6 @@ PeopleImportReportDTO::Wrapper PersonnelService::importPeopleFromExcel(const oat
 		//生成唯一标识
 		std::string id = uf.genUuid();
 		da.setId(id);
-		// 检查参数是否为空
-		//姓名为空
-		if (dto->name->empty()) {
-			failCnt++;
-			auto err = PeopleImportErrorDTO::createShared();
-			err->row = rowIndex;
-			err->field = "name";
-			err->value = dto->name;
-			err->message = "name is empty";
-			errorList.push_back(err);
-			continue; 
-		}else if ( dto->py->empty()) {//拼音信息为空
-			failCnt++;
-			auto err = PeopleImportErrorDTO::createShared();
-			err->row = rowIndex;
-			err->field = "py";
-			err->value = dto->py;
-			err->message = "py is empty";
-			errorList.push_back(err);
-			continue; 
-		}
-		else if ( dto->number->empty()) {//编号为空
-			failCnt++;
-			auto err = PeopleImportErrorDTO::createShared();
-			err->row = rowIndex;
-			err->field = "number";
-			err->value = dto->number;
-			err->message = "number is empty";
-			errorList.push_back(err);
-			continue; 
-		}
-		else if (dto->sex == -1) {//性别为空或者格式错误
-			failCnt++;
-			auto err = PeopleImportErrorDTO::createShared();
-			err->row = rowIndex;
-			err->field = "sex";
-			err->value = std::to_string(dto->sex);
-			err->message = "sex is empty or format error";
-			errorList.push_back(err);
-			continue; 
-		}
-		else if ( dto->tel->empty()) {//联系电话为空
-			failCnt++;
-			auto err = PeopleImportErrorDTO::createShared();
-			err->row = rowIndex;
-			err->field = "tel";
-			err->value = dto->tel;
-			err->message = "tel is empty";
-			errorList.push_back(err);
-			continue; 
-		}
-		else if (dto->frame->empty()) {//所属组织为空
-			failCnt++;
-			auto err = PeopleImportErrorDTO::createShared();
-			err->row = rowIndex;
-			err->field = "frame";
-			err->value = dto->frame;
-			err->message = "frameis empty";
-			errorList.push_back(err);
-			continue; 
-		}
-		//编号重复
-		if (checkNumberExists(dto->number)) {
-			failCnt++;
-			auto err = PeopleImportErrorDTO::createShared();
-			err->row = rowIndex;
-			err->field = "number";
-			err->value = dto->number;
-			err->message = "number already exists in the database";
-			errorList.push_back(err);
-			continue; 
-		}
-		 // 检查手机号格式
-		std::regex phonePattern(R"(^1[3-9]\d{9}$)");
-		if (!std::regex_match(*dto->tel, phonePattern)) {
-			failCnt++;
-			auto err = PeopleImportErrorDTO::createShared();
-			err->row = rowIndex;
-			err->field = "tel";
-			err->value = dto->tel;
-			err->message = "Invalid phone number format";
-			errorList.push_back(err);
-			continue; 
-		}
-		// 检查身份证号格式
-		std::regex idCardPattern(R"(^\d{17}[\dXx]$)");
-		if (!std::regex_match(*dto->card, idCardPattern)) {
-			failCnt++;
-			auto err = PeopleImportErrorDTO::createShared();
-			err->row = rowIndex;
-			err->field = "card";
-			err->value = dto->card;
-			err->message = "Invalid ID card number format";
-			errorList.push_back(err);
-			continue;
-		}
 	
 		ZO_STAR_DOMAIN_DTO_TO_DO(da, dto, Name, name, Py, py, Number, number, Frame, frame, Sex, sex, Tel, tel, Add, add, Card, card, Data, data, More, more);
 		try {
@@ -162,8 +66,8 @@ PeopleImportReportDTO::Wrapper PersonnelService::importPeopleFromExcel(const oat
 				failCnt++;
 				auto err = PeopleImportErrorDTO::createShared();
 				err->row = rowIndex;
-				err->field = "";
-				err->value = "";
+				err->field = "dato";
+				err->value = dto->name;// 如何判断哪个参数出错
 				err->message = "insert failed";
 				errorList.push_back(err);
 			}
@@ -172,8 +76,8 @@ PeopleImportReportDTO::Wrapper PersonnelService::importPeopleFromExcel(const oat
 			failCnt++;
 			auto err = PeopleImportErrorDTO::createShared();
 			err->row = rowIndex;
-			err->field = "";
-			err->value = "";
+			err->field = "dato";
+			err->value = dto->name;// 如何判断哪个参数出错
 			err->message = e.what();
 			errorList.push_back(err);
 		}
@@ -182,7 +86,6 @@ PeopleImportReportDTO::Wrapper PersonnelService::importPeopleFromExcel(const oat
 	report->total = successCnt + failCnt;
 	report->success = successCnt;
 	report->failed = failCnt;
-	report->errors = oatpp::List<PeopleImportErrorDTO::Wrapper>::createShared();
 	for (auto& e : errorList) {
 		report->errors->push_back(e);
 	}
@@ -195,12 +98,10 @@ oatpp::List<PersonnelExportDTO::Wrapper> PersonnelService::exportPeopleToExcel(c
 	auto list = oatpp::List<PersonnelExportDTO::Wrapper>::createShared();
 	PersonnelDAO dao;
 	for (auto one : *ids) {
-		if (dao.existsById(one)) {//只导出存在的id的信息
-			auto dto = PersonnelExportDTO::createShared();
-			auto res = dao.selectById(one);
-			ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, res, id, Id, name, Name, py, Py, number, Number, frame, Frame, sex, Sex, tel, Tel, add, Add, card, Card, data, Data ,more, More);
-			list->push_back(dto);
-		}
+		auto dto = PersonnelExportDTO::createShared();
+		auto res = dao.selectById(one);
+		ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, res, id, Id, name, Name, py, Py, number, Number, frame, Frame, sex, Sex, tel, Tel, add, Add, card, Card, data, Data ,more, More);
+		list->push_back(dto);
 	}
 	return list;
 }
