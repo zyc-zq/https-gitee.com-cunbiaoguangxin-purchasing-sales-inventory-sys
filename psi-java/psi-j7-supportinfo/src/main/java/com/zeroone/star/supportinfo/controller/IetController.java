@@ -8,12 +8,16 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetListDT
 import com.zeroone.star.project.j7.sysargs.supportinfo.inandexpend.InandExApis;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.supportinfo.service.IIetService;
+import com.zeroone.star.supportinfo.service.impl.MsIetMapper;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import  java.util.List;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
 import javax.validation.constraints.Pattern;
 
 /**
@@ -28,28 +32,55 @@ import javax.validation.constraints.Pattern;
 @RequestMapping("/iet")
 @Api(tags="收支类别")
 public class IetController implements InandExApis {
-    @GetMapping("/query-by-type")
-    @ApiOperation(value = "获取收支类别名称列表")
+    @Resource
+    private IIetService iIetService;
+
+    @Resource
+    private MsIetMapper msIetMapper;
+
+    /**
+     * 按收支类别查询收支名称
+     * @param type 查询参数——收支类型
+     * @return
+     */
+    @GetMapping("/queryByType")
+    @ApiOperation(value = "获取指定类别名称列表（条件）")
     @Override
     public JsonVO<List<String>> listInandexName(
             @Pattern(regexp = "0|1", message = "状态只能是收入或支出")
             @RequestParam(required = true)
-            String type) {
-        return null;
-    }
-    @GetMapping("/query-list")
-    @ApiOperation(value = "获取收支类别列表")
-    @ApiImplicitParam(name = "id", value = "编号", required = true, example = "b9d12ede0de378b0c0d9da3a8bdd22e8")
-    @Override
-    public JsonVO<PageDTO<IetListDTO>> listInandex(IetQuery query) {
-        return null;
+            Integer type) {
+        List<String> names = iIetService.selectIetName(type);
+        return JsonVO.success(names);
     }
 
-    @GetMapping("/query-detail")
-    @ApiOperation(value = "获取收支类别详情")
+
+    /**
+     * 查询收支类别列表
+     * @param query 查询参数
+     * @return
+     */
+    @GetMapping("/queryList")
+    @ApiOperation(value = "获取收支类别列表（条件+分页）")
     @Override
-    public JsonVO<IetDetailDTO> getInandexDetail(String id) {
-        return null;
+    public JsonVO<PageDTO<IetListDTO>> listInandex(@Valid IetQuery query) {
+        PageDTO<IetListDTO> listDTOPageDTO = iIetService.listAll(query);
+        return JsonVO.success(listDTOPageDTO);
+    }
+
+
+    /**
+     * 获取收支类别详情
+     * @param id
+     * @return
+     */
+    @GetMapping("/queryDetail")
+    @ApiOperation(value = "获取指定类别详情")
+    @ApiImplicitParam(name = "id", value = "编号", required = true, example = "b9d12ede0de378b0c0d9da3a8bdd22e8")
+    @Override
+    public JsonVO<IetDetailDTO> getInandexDetail( String id) {
+        IetDetailDTO ietDetailDTO = iIetService.getInandexDetail(id);
+        return JsonVO.success(ietDetailDTO);
     }
 
     /**

@@ -5,7 +5,6 @@ import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotModifyDTO;
-import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import com.zeroone.star.project.vo.JsonVO;

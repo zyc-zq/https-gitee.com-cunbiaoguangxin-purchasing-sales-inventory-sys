@@ -1,15 +1,10 @@
 package com.zeroone.star.project.dto.j7.money.transfer;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import javax.validation.constraints.DecimalMin;
-import javax.validation.constraints.NotNull;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -90,9 +85,10 @@ public class AddAllotDTO   {
     private String user;
 
 
-    //添加allotInfo的字段
+    //添加allotInfo的字段,结算金额和备注信息是共用的
     /**
      * 转出账户
+     * 转出账户姓名还是编号呢
      */
     @ApiModelProperty(value = "转出账户", example = "工行-营业部-6222021234567890123")
     private String account;
@@ -102,12 +98,6 @@ public class AddAllotDTO   {
      */
     @ApiModelProperty(value = "转入账户", example = "建行-科技支行-6217001234567890123")
     private String tat;
-
-    /**
-     * 结算金额
-     */
-    @ApiModelProperty(value = "结算金额", example = "3500.80")
-    private BigDecimal money;
 
     /**
      * 结算号

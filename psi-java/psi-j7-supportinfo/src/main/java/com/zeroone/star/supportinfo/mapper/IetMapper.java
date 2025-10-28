@@ -1,8 +1,13 @@
 package com.zeroone.star.supportinfo.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.zeroone.star.supportinfo.entity.Iet;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 /**
  * <p>
@@ -15,4 +20,11 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface IetMapper extends BaseMapper<Iet> {
 
+    /**
+     * 按收支类别查询收支名称
+     * @param queryWrapper
+     * @return
+     */
+    @Select("select name from iet ${ew.customSqlSegment}")
+    List<String> selectNameByType(@Param("ew") QueryWrapper<Iet> queryWrapper);
 }

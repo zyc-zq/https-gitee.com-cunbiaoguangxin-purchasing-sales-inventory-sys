@@ -12,7 +12,7 @@ public class IetAddDTO extends IetDTO {
     @ApiModelProperty(value = "类别名称", example = "销售收入" ,required = true)
     private String name;
     @ApiModelProperty(value = "收支类型", example = "0",required = true)
-    private String type;
+    private Integer type;
     @ApiModelProperty(value = "类别排序", example = "1",required = true)
     private String sort;
     @ApiModelProperty(value = "备注信息", example = "提供服务所得收入")

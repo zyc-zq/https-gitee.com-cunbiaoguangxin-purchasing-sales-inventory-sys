@@ -25,7 +25,7 @@ public class IetAddQuery extends PageQuery {
      * 收支类型
      */
     @ApiModelProperty(value = "收支类型", example = "0")
-    private String type;
+    private Integer type;
     /**
      * 排序顺序
      */

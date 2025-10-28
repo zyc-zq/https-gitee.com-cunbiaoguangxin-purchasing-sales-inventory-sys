@@ -14,7 +14,7 @@ public class IetDTO {
     private String name;
     @ApiModelProperty(value = "收支类型", example = "0")
     @NotBlank(message = "收支类型不能为空")
-    private String type;
+    private Integer type;
     @ApiModelProperty(value = "类别排序", example = "1")
     @NotBlank(message = "类别排序不能为空")
     private String sort;

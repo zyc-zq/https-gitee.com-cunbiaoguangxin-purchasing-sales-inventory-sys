@@ -14,5 +14,4 @@ import lombok.Data;
 @Data
 @ApiModel("辅助属性详情对象")
 public class UpdateAttributeDTO extends AttributeDetailDTO {
-
 }

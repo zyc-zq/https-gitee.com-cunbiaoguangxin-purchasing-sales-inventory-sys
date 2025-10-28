@@ -10,14 +10,12 @@ import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotModifyDTO;
 import com.zeroone.star.project.j7.money.transfer.AllotApis;
-import com.zeroone.star.project.query.j7.money.transfer.AllotDetailQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -145,14 +143,14 @@ public class AllotController implements AllotApis {
     }
 
 
-    //获取账户名称列表
-    @GetMapping("/accountList")
-    public JsonVO<List<String>> getAccounts(){
-        return JsonVO.success(allotService.getAccounts());
-    }
-
-    @GetMapping("/peopleList")
-    public JsonVO<List<String>> getPeople(){
-        return JsonVO.success(allotService.getPeopleList());
-    }
+//    //获取账户名称列表
+//    @GetMapping("/accountList")
+//    public JsonVO<List<String>> getAccounts(){
+//        return JsonVO.success(allotService.getAccounts());
+//    }
+//
+//    @GetMapping("/peopleList")
+//    public JsonVO<List<String>> getPeople(){
+//        return JsonVO.success(allotService.getPeopleList());
+//    }
 }

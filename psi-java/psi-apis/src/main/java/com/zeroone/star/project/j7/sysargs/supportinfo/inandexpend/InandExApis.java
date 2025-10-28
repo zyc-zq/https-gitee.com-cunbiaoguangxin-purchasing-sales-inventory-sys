@@ -25,7 +25,7 @@ public interface InandExApis {
      * @param type 查询参数——收支类型
      * @return 类别名称列表
      */
-    JsonVO<List<String>> listInandexName(String type);
+    JsonVO<List<String>> listInandexName(Integer type);
     /**
      * 查询收支类别列表
      * @param query 查询参数

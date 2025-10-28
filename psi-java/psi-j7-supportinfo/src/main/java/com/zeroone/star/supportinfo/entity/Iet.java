@@ -36,7 +36,7 @@ public class Iet implements Serializable {
      * 收支类型[0:收入:1支出]
      */
     @TableField("type")
-    private Boolean type;
+    private Integer type;
 
     /**
      * 类别排序

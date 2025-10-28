@@ -19,7 +19,7 @@ import java.math.BigDecimal;
  * 版本号：V1.0
  */
 @Data
-@ApiModel("allot_info数据对象")
+@ApiModel("转账单详情对象")
 public class AllotInfoDTO {
     @NotBlank(message = "id不能为空")
     @ApiModelProperty(value = "主键ID", example = "789012")

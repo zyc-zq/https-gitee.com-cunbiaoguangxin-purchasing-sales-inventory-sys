@@ -4,6 +4,7 @@ import com.zeroone.star.moneytransfer.entity.AllotInfo;
 import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 /**
  * 类名：AllotInfoMapper
@@ -19,5 +20,7 @@ public interface MsAllotInfoMapper {
 
     AllotInfo allotInfoDTOToAllotInfo(AllotInfoDTO allotInfoDTO);
 
+    //allot里的total和allotinfo里的money一致
+    @Mapping(target = "money",source = "total")
     AllotInfo addAllotDTOToAllotInfo(AddAllotDTO addAllotDTO);
 }

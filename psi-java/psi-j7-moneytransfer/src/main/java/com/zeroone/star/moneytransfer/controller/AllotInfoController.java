@@ -27,8 +27,8 @@ public class AllotInfoController {
     @Resource
     IAllotInfoService allotInfoService;
 
-    @GetMapping("/listAllotInfo")
-    public List<String> getAccountsName(){
-        return allotInfoService.getAccountStringList();
-    }
+//    @GetMapping("/listAllotInfo")
+//    public List<String> getAccountsName(){
+//        return allotInfoService.getAccountStringList();
+//    }
 }
