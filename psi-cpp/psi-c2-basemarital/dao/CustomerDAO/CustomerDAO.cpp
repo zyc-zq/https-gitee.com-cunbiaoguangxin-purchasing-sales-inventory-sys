@@ -1,5 +1,24 @@
 ﻿#include"CustomerDAO.h"
 
+inline std::string CustomerDAO::queryConditionBuilder(const CustomerQuery::Wrapper& query, SqlParams& params)
+{
+	stringstream sqlCondition;
+	sqlCondition << " WHERE 1=1";
+	if (query->name) {
+
+		sqlCondition << " AND name=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->name.getValue(""));
+	}
+	if (query->number) {
+
+		sqlCondition << " AND number=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->number.getValue(""));
+	}
+
+
+	return sqlCondition.str();
+}
+
 CustomerDO CustomerDAO::selectByCode(const string& customerCode)
 {
 	return CustomerDO();
@@ -19,26 +38,26 @@ int CustomerDAO::insert(const CustomerDO& Data)
 
 #define GET_STR(a) string a = Data.get##a##Ptr() ? Data.get##a() : ""
 
-	string frame_val = std::to_string(Data.getframePtr() ? Data.getframe() : 0);
-	string user_val = std::to_string(Data.getuserPtr() ? Data.getuser() : 0);
+	string frame_val = Data.getFramePtr() ? Data.getFrame() : 0;
+	string user_val = Data.getUserPtr() ? Data.getUser() : 0;
 
 
 	
-	GET_STR(name);
-	GET_STR(number);
-	GET_STR(category);
-	GET_STR(grade);
-	GET_STR(bank);
-	GET_STR(account);
-	GET_STR(tax);
-	GET_STR(data_);
-	GET_STR(contacts);
+	GET_STR(Name);
+	GET_STR(Number);
+	GET_STR(Category);
+	GET_STR(Grade);
+	GET_STR(Bank);
+	GET_STR(Account);
+	GET_STR(Tax);
+	GET_STR(Data_);
+	GET_STR(Contacts);
 #undef GET_STR
 	// 执行插入操作
 	return sqlSession.executeInsert(sql, "%s%s%s%s%s%s%s%s%s%s%s%s%s", 
-		name, number, frame_val, user_val, 
-		category, grade, bank, account, 
-		tax, data_, contacts,std::string(),std::string());
+		Name, Number, frame_val, user_val, 
+		Category, Grade, Bank, Account, 
+		Tax, Data_, Contacts,std::string(),std::string());
 
 
 }
@@ -55,20 +74,20 @@ int CustomerDAO::update(const CustomerDO& Data)
 	SqlSession sqlSession;
 #define GET_STR(a) string a = Data.get##a##Ptr() ? Data.get##a() : ""
 
-	string frame_val = std::to_string(Data.getframePtr() ? Data.getframe() : 0);
-	string user_val = std::to_string(Data.getuserPtr() ? Data.getuser() : 0);
-	string id_val = std::to_string(Data.getidPtr() ? Data.getid() : 0);
+	string frame_val = Data.getFramePtr() ? Data.getFrame() : 0;
+	string user_val = Data.getUserPtr() ? Data.getUser() : 0;
+	string id_val = Data.getIdPtr() ? Data.getId() : 0;
 
 
-	GET_STR(name);
-	GET_STR(number);
-	GET_STR(category);
-	GET_STR(grade);
-	GET_STR(bank);
-	GET_STR(account);
-	GET_STR(tax);
-	GET_STR(data_);
-	GET_STR(contacts);
+	GET_STR(Name);
+	GET_STR(Number);
+	GET_STR(Category);
+	GET_STR(Grade);
+	GET_STR(Bank);
+	GET_STR(Account);
+	GET_STR(Tax);
+	GET_STR(Data_);
+	GET_STR(Contacts);
 #undef GET_STR
 
 	// 执行插入操作
@@ -80,4 +99,14 @@ int CustomerDAO::update(const CustomerDO& Data)
 int CustomerDAO::deleteContactByCode(const string& customerCode)
 {
 	return 0;
+}
+
+uint64_t CustomerDAO::count(const CustomerQuery::Wrapper& query)
+{
+	SqlParams params;
+	string sql = "SELECT COUNT(*) FROM is_customer ";
+	// 构建查询条件
+	sql += queryConditionBuilder(query, params);
+	// 执行查询
+	return sqlSession->executeQueryNumerical(sql, params);
 }

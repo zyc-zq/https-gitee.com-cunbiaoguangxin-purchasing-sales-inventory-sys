@@ -9,6 +9,7 @@
 #include <memory>
 #include"dao/CustomerDAO/CustomerDAO.h"
 #include"domain/vo/CustomerVO/CustomerVO.h"
+#include"domain/query/CustomerQuery/CustomerQuery.h"
 using namespace oatpp::web::mime::multipart;
 
 /**
@@ -31,6 +32,13 @@ public:
 	 * @return 响应结果
 	 */
 	std::shared_ptr<CustomerUpdateResponseDTO> updateCustomer(const CustomerDTO::Wrapper& dto);
+
+	/**
+	 * 获取客户列表
+	 * @param dto 客户信息
+	 * @return 响应结果
+	 */
+	CustomerListPageDTO::Wrapper listAll(const CustomerQuery::Wrapper& query);
 };
 
 
