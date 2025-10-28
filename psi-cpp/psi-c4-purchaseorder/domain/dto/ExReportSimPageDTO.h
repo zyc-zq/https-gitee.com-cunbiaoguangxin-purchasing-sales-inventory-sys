@@ -26,18 +26,22 @@
 /**
  * 采购订单添加条件ExBuyQuery字段说明，不含id
  */
+
+/**
+ * 采购订单添加条件，不含id
+ */
 class ExReportSimAddDTO : public oatpp::DTO
 {
     DTO_INIT(ExReportSimAddDTO, DTO);
 
     // 所属组织
-    DTO_FIELD(Int32, frame);
+    DTO_FIELD(String, frame);
     DTO_FIELD_INFO(frame) {
         info->description = ZH_WORDS_GETTER("bor.field.frame");
     }
 
     // 供应商
-    DTO_FIELD(Int32, supplier);
+    DTO_FIELD(String, supplier);
     DTO_FIELD_INFO(supplier) {
         info->description = ZH_WORDS_GETTER("bor.field.supplier");
     }
@@ -55,31 +59,31 @@ class ExReportSimAddDTO : public oatpp::DTO
     }
 
     // 订单总额
-    DTO_FIELD(String, total);
+    DTO_FIELD(Float64, total);
     DTO_FIELD_INFO(total) {
         info->description = ZH_WORDS_GETTER("bor.field.total");
     }
 
-    // 实际数量
-    DTO_FIELD(String, actual);
+    // 实际金额
+    DTO_FIELD(Float64, actual);
     DTO_FIELD_INFO(actual) {
         info->description = ZH_WORDS_GETTER("bor.field.actual");
     }
 
-    // 实际金额
-    DTO_FIELD(String, money);
+    // 实付金额
+    DTO_FIELD(Float64, money);
     DTO_FIELD_INFO(money) {
         info->description = ZH_WORDS_GETTER("bor.field.money");
     }
 
     // 订单成本
-    DTO_FIELD(String, cost);
+    DTO_FIELD(Float64, cost);
     DTO_FIELD_INFO(cost) {
         info->description = ZH_WORDS_GETTER("bor.field.cost");
     }
 
     // 采购人员
-    DTO_FIELD(Int32, people);
+    DTO_FIELD(String, people);
     DTO_FIELD_INFO(people) {
         info->description = ZH_WORDS_GETTER("bor.field.people");
     }
@@ -90,32 +94,32 @@ class ExReportSimAddDTO : public oatpp::DTO
         info->description = ZH_WORDS_GETTER("bor.field.examine");
     }
 
-    // 核价状态[0:未核价|1:待核价|2:已核价]
+    // 核销状态[0:未核销|1:部分核销|2:已核销]
     DTO_FIELD(Int8, nucleus);
     DTO_FIELD_INFO(nucleus) {
         info->description = ZH_WORDS_GETTER("bor.field.nucleus");
     }
 
-    // 验收状态[0:未验收|1:待验收|2:已验收|3:验收合格]
+    // 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
     DTO_FIELD(Int8, cse);
     DTO_FIELD_INFO(cse) {
         info->description = ZH_WORDS_GETTER("bor.field.cse");
     }
 
-    // 发票状态[0:未开票|1:待开票|2:已开票|3:开票完成]
+    // 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
     DTO_FIELD(Int8, invoice);
     DTO_FIELD_INFO(invoice) {
         info->description = ZH_WORDS_GETTER("bor.field.invoice");
     }
 
-    // 付款状态[0:未付款|1:已付款]
+    // 核对状态[0:未核对|1:已核对]
     DTO_FIELD(Int8, check);
     DTO_FIELD_INFO(check) {
         info->description = ZH_WORDS_GETTER("bor.field.check");
     }
 
-    // 归属人
-    DTO_FIELD(Int32, user);
+    // 制单人
+    DTO_FIELD(String, user);
     DTO_FIELD_INFO(user) {
         info->description = ZH_WORDS_GETTER("bor.field.user");
     }
@@ -126,12 +130,42 @@ class ExReportSimAddDTO : public oatpp::DTO
         info->description = ZH_WORDS_GETTER("bor.field.data");
     }
 
+    // 关联单据
+    DTO_FIELD(String, source);
+    DTO_FIELD_INFO(source) {
+        info->description = "关联单据";
+    }
+
+    // 结算账户
+    DTO_FIELD(String, account);
+    DTO_FIELD_INFO(account) {
+        info->description = "结算账户";
+    }
+
+    // 物流信息
+    DTO_FIELD(String, logistics);
+    DTO_FIELD_INFO(logistics) {
+        info->description = "物流信息";
+    }
+
+    // 单据附件
+    DTO_FIELD(String, file);
+    DTO_FIELD_INFO(file) {
+        info->description = "单据附件";
+    }
+
+    // 扩展信息
+    DTO_FIELD(String, more);
+    DTO_FIELD_INFO(more) {
+        info->description = "扩展信息";
+    }
+
     // 关联PayloadDTO对象
     CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
 };
 
 /**
- * 采购订单信息（含id），继承添加DTO
+ * 采购订单信息（含id）
  */
 class ExReportSimDTO : public ExReportSimAddDTO
 {
