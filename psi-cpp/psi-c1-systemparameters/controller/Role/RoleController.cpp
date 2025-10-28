@@ -41,6 +41,11 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 	}
 
 	RoleService  service;
+	// 检查角色名称是否已存在
+	if (service.isRoleNameExists(dto->name)) {
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
 	// 执行数据新增
 	dto->setPayload(&payload);
 	std::string id = service.saveData(dto);
@@ -77,18 +82,28 @@ ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(con
 	}
 
 	RoleService service;
+	// 为每个删除的ID创建删除结果DTO
+	for (const auto& id : *ids) {
+		auto resultDTO = DeleteResultDTO::createShared();
+		// 设置删除的ID
+		resultDTO->deletedId = id;
+
+		// 在删除前调用getById方法获取角色名称
+		auto roleDetail = service.getById(id);
+		if (roleDetail && roleDetail->name) {
+			resultDTO->deletedName = roleDetail->name;
+		}
+		else {
+			// 如果无法获取角色名称，仍使用ID作为名称
+			resultDTO->deletedName = id;
+		}
+		// 添加到响应列表中
+		jvo->addData(resultDTO);
+	}
+
+
 	// 执行数据删除
 	if (service.removeData(ids)) {
-		// 为每个删除的ID创建删除结果DTO
-		for (const auto& id : *ids) {
-			auto resultDTO = DeleteResultDTO::createShared();
-			// 设置删除的ID和名称
-			// 由于没有直接获取角色名称的信息，这里使用ID作为名称
-			resultDTO->deletedId = id;
-			resultDTO->deletedName = id;
-			// 添加到响应列表中
-			jvo->addData(resultDTO);
-		}
 		// 设置成功状态
 		jvo->setStatus(RS_SUCCESS);
 	}
@@ -112,8 +127,10 @@ StringJsonVO::Wrapper RoleController::execModifyRole(const RoleListDTO::Wrapper&
 		return jvo;
 	}
 	RoleService service;
+
 	// 执行数据修改
 	dto->setPayload(&payload);
+
 	if (service.updateData(dto)) {
 		jvo->success(dto->id);
 	}

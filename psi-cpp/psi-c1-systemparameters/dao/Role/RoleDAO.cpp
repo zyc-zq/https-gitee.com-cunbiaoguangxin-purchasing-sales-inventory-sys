@@ -15,14 +15,46 @@ std::list<RoleDO> RoleDAO::selectWithPage(const RoleQuery::Wrapper& query)
 
 std::list<RoleDO> RoleDAO::selectByName(const string& name)
 {
-	return std::list<RoleDO>();
+    std::ostringstream sql;
+    sql << "SELECT id, name, data, root, auth FROM role WHERE name = ?";
+
+    SqlParams params;
+    SQLPARAMS_PUSH(params, "s", std::string, name);
+
+    RoleMapper mapper;
+    return sqlSession->executeQuery<RoleDO, RoleMapper>(sql.str(), mapper, params);
 }
 
 PtrRoleDO RoleDAO::selectById(std::string id)
 {
-	return PtrRoleDO();
+	// 参数验证
+	if (id.empty()) return nullptr;
+
+	try {
+		std::ostringstream sql;
+		sql << "SELECT id, name, data, root, auth FROM role WHERE id = ?";
+
+		// 创建Mapper对象和参数
+		RoleMapper mapper;
+		SqlParams params;
+		SQLPARAMS_PUSH(params, "s", std::string, id);
+
+		// 执行查询获取单个角色对象
+		RoleDO result = sqlSession->executeQueryOne<RoleDO, RoleMapper>(sql.str(), mapper, params);
+
+		// 检查查询结果是否有效
+		if (!result.getId().empty()) {
+			return std::make_shared<RoleDO>(std::move(result));
+		}
+	}
+	catch (const std::exception& e) {
+		// 捕获异常，避免程序崩溃
+		return nullptr;
+	}
+
+	return nullptr;
 }
-// 分页查询角色列表，支持名称和描述查询
+// ??????????б??????????????????
 std::list<RoleDO> RoleDAO::selectRole(const RoleQuery::Wrapper& query)
 {
     std::ostringstream sql;
@@ -30,41 +62,41 @@ std::list<RoleDO> RoleDAO::selectRole(const RoleQuery::Wrapper& query)
 
     SqlParams params;
 
-    // 添加查询条件 - 按名称模糊查询
+    // ?????????? - ????????????
     if (query->name) {
         sql << " AND name LIKE ?";
         SQLPARAMS_PUSH(params, "s", std::string, "%" + *query->name + "%");
     }
 
-    // 添加查询条件 - 按数据描述查询
+    // ?????????? - ?????????????
     if (query->data) {
         sql << " AND data LIKE ?";
         SQLPARAMS_PUSH(params, "s", std::string, "%" + *query->data + "%");
     }
 
-    // 添加分页
+    // ??????
     sql << " LIMIT ? OFFSET ?";
     SQLPARAMS_PUSH(params, "ull", uint64_t, query->pageSize);
     SQLPARAMS_PUSH(params, "ull", uint64_t, (query->pageIndex - 1) * query->pageSize);
 
-    // 使用 Mapper 和 SqlParams 执行查询
+    // ??? Mapper ?? SqlParams ??в??
     RoleMapper mapper;
     return sqlSession->executeQuery<RoleDO, RoleMapper>(sql.str(), mapper, params);
 }
 
 
-// 根据 ID 查询角色
+// ???? ID ??????
 PtrRoleDO RoleDAO::selectByIdtwo(std::string id)
 {
     std::ostringstream sql;
     sql << "SELECT id, name, data, root, auth FROM role WHERE id = ?";
 
-    // 使用参数化查询
+    // ??ò????????
     RoleMapper mapper;
     SqlParams params;
     SQLPARAMS_PUSH(params, "s", std::string, id);
 
-    // 调用 executeQueryOne 获取 RoleDO 对象
+    // ???? executeQueryOne ??? RoleDO ????
     RoleDO result = sqlSession->executeQueryOne<RoleDO, RoleMapper>(sql.str(), mapper, params);
 
     if (!result.getId().empty()) {
@@ -74,7 +106,7 @@ PtrRoleDO RoleDAO::selectByIdtwo(std::string id)
     return nullptr;
 }
 
-// 根据 keyword 查询角色列表
+// ???? keyword ???????б?
 std::list<RoleDO> RoleDAO::selectByKeyword(const string& keyword)
 {
     std::ostringstream sql;
@@ -82,13 +114,13 @@ std::list<RoleDO> RoleDAO::selectByKeyword(const string& keyword)
     
     SqlParams params;
     
-    // 判断 keyword 是否为空，添加查询条件
+    // ?ж? keyword ?????????????????
     if (!keyword.empty()) {
         sql << " WHERE name LIKE ?";
         SQLPARAMS_PUSH(params, "s", std::string, "%" + keyword + "%");
     }
     
-    // 使用 Mapper 执行查询
+    // ??? Mapper ??в??
     RoleMapper mapper;
     return sqlSession->executeQuery<RoleDO, RoleMapper>(sql.str(), mapper, params);
 }
