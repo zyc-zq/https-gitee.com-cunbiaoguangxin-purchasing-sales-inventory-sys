@@ -343,6 +343,7 @@ receipt:
  field:
   NumberType: 单据类型
   number: 编号
+  Create_time: 创建时间
    
 # user:
 #  tag: 用户示例接口

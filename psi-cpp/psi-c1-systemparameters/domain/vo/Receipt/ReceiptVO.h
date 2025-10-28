@@ -42,6 +42,7 @@ class ReceiptPageJsonVO : public JsonVO<ReceiptPageDTO::Wrapper>
 
 };
 
+
 #include OATPP_CODEGEN_END(DTO)
 
 #endif // !_SAMPLECONTROLLER_H_
