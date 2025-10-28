@@ -32,10 +32,10 @@ public class PaymentFormFormDTO {
     @ApiModelProperty(value = "应付款余额", example = "10000.0000")
     private BigDecimal balance;
     // 付款率
-    @ApiModelProperty(value = "付款率", example = "100.00%")
+    @ApiModelProperty(value = "付款率", example = "100%")
     private String rate;
     @ApiModelProperty(value = "核销状态", example = "0", allowableValues = "0,1,2")
-    private int nucleus;
+    private Integer nucleus;
     @ApiModelProperty(value = "备注信息", example = "备注信息")
     private String data;
 }
