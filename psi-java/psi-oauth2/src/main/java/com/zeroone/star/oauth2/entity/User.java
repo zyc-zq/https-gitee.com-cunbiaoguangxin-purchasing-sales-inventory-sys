@@ -2,6 +2,7 @@ package com.zeroone.star.oauth2.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import io.swagger.models.auth.In;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -26,14 +27,36 @@ public class User implements Serializable {
     private Integer id;
 
     /**
-     * 账户名
+     * 用户名称
      */
-    private String username;
+    private String name;
+
+    private String py;
+
+    private String tel;
+
+    private String frame;
+
+    /**
+     * 登录账号
+     */
+    private String user;
 
     /**
      * 密码
      */
-    private String password;
+    private String pwd;
 
+    private String role;
+
+    private String img;
+
+    private String token;
+
+    private Integer expire;
+
+    private String data;
+
+    private String more;
 
 }

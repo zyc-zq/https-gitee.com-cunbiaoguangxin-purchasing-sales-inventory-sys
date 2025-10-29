@@ -1,11 +1,13 @@
 package com.zeroone.star.login.controller;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.zeroone.cloud.oauth2.entity.Oauth2Token;
 import com.zeroone.star.login.service.IMenuService;
 import com.zeroone.star.login.service.OauthService;
 import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
+import com.zeroone.star.project.constant.RedisConstant;
 import com.zeroone.star.project.dto.login.LoginDTO;
 import com.zeroone.star.project.dto.login.Oauth2TokenDTO;
 import com.zeroone.star.project.dto.login.RefreshTokenDTO;
@@ -16,7 +18,9 @@ import com.zeroone.star.project.vo.login.LoginVO;
 import com.zeroone.star.project.vo.login.MenuTreeVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +30,7 @@ import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * <p>
@@ -44,17 +49,34 @@ public class LoginController implements LoginApis {
     OauthService oAuthService;
     @Resource
     UserHolder userHolder;
+    @Resource
+    RedisTemplate<String, Object> redisTemplate;
+
     @Value("${zo.cloud.starter.oauth2.mgr-id}")
     String clientId;
     @Value("${zo.cloud.starter.oauth2.mgr-password}")
     String clientPassword;
+    @Value("${zo.captcha.enabled:true}")
+    Boolean captchaEnabled;
 
     @ApiOperation(value = "授权登录")
     @PostMapping("auth-login")
     @Override
     public JsonVO<Oauth2TokenDTO> authLogin(LoginDTO loginDTO) {
         // TODO:未实现验证码验证,注意：接入验证码后需要加一个启动或关闭验证码验证功能的开关，此开关可以在Nacos配置中心中动态的调整
+        if (captchaEnabled){
+            //校验LoginDTO
+            if(StrUtil.isBlank(loginDTO.getCode())){
+                JsonVO.create(null, ResultStatus.FAIL.getCode(), "验证码不能为空");
+            }
 
+            //校验验证码
+
+            //比较验证码和loginDTO.getCode()
+
+            //验证成功,删除验证码
+
+        }
         // 账号密码认证
         Map<String, String> params = new HashMap<>(5);
         params.put("grant_type", "password");
@@ -70,9 +92,17 @@ public class LoginController implements LoginApis {
         }
 
         // TODO:未实现认证成功后如何实现注销凭证（如记录凭证到内存数据库）
+        Oauth2TokenDTO tokenDTO = BeanUtil.toBean(oauth2Token, Oauth2TokenDTO.class);
+        //缓存token到白名单
+        redisTemplate.opsForValue().set(
+                RedisConstant.LOGOUT_TOKEN_PREFIX + tokenDTO.getToken(),
+                RedisConstant.TOKEN_STATUS_ACTIVE,
+                oauth2Token.getExpiresIn(),
+                TimeUnit.SECONDS
+        );
 
         // 响应认证成功数据
-        return JsonVO.success(BeanUtil.toBean(oauth2Token, Oauth2TokenDTO.class));
+        return JsonVO.success(tokenDTO);
     }
 
     @ApiOperation(value = "刷新登录")
@@ -80,7 +110,6 @@ public class LoginController implements LoginApis {
     @Override
     public JsonVO<Oauth2TokenDTO> refreshToken(RefreshTokenDTO refreshTokenDTO) {
         // TODO:未实现注销凭证验证
-
         // 刷新凭证
         Map<String, String> params = new HashMap<>(4);
         params.put("grant_type", "refresh_token");
@@ -94,10 +123,12 @@ public class LoginController implements LoginApis {
             return JsonVO.create(null, ResultStatus.FAIL.getCode(), oauth2Token.getErrorMsg());
         }
 
+        Oauth2TokenDTO tokenDTO = BeanUtil.toBean(oauth2Token, Oauth2TokenDTO.class);
+
         // TODO:未实现刷新成功后如何刷新注销凭证（如删除与更新内存数据库）
 
         // 响应刷新成功数据
-        return JsonVO.success(BeanUtil.toBean(oauth2Token, Oauth2TokenDTO.class));
+        return JsonVO.success(tokenDTO);
     }
 
     @ApiOperation(value = "获取当前用户")
@@ -128,6 +159,10 @@ public class LoginController implements LoginApis {
         String token = userHolder.getCurrentToken();
         if (token != null){
             // TODO:登出逻辑，需要配合登录逻辑实现
+            // 构造 Redis 中存储 token 的 key
+            String redisKey = RedisConstant.LOGOUT_TOKEN_PREFIX + token;
+            // 删除 Redis 中的 token 记录
+            redisTemplate.delete(redisKey);
             return JsonVO.success("退出成功");
         }
         return JsonVO.fail("获取凭证失败，退出失败");

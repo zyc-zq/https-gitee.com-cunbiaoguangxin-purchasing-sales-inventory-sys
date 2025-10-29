@@ -23,6 +23,8 @@ public class MenuListVO {
     private String name;
     @ApiModelProperty(value = "菜单标识",example = "log")
     private String key;
+    @ApiModelProperty(value="菜单模式",example = "1")
+    private Integer model;
     @ApiModelProperty(value = "菜单类型",example = "1")
     private Integer type;
     @ApiModelProperty(value = "菜单地址",example = "/home")

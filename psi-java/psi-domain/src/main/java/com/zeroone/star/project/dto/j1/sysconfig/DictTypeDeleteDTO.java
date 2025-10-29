@@ -14,9 +14,5 @@ public class DictTypeDeleteDTO {
     @ApiModelProperty(value = "字典类型ID",required = true,  example = "61f3bbc90b904b51890448968afc106f")
     private String id;
 
-    /**
-     * 是否确认删除
-     */
-    @ApiModelProperty(value = "是否确认删除",required = true, example = "false")
-    private Boolean isDelete ;
+
 }

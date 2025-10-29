@@ -14,4 +14,16 @@ public interface RedisConstant {
      * 角色资源映射Map的key
      */
     String RESOURCE_ROLES_MAP = "AUTH:RESOURCE_ROLES";
+
+    /**
+     * 注销凭证的key前缀
+     */
+    String LOGOUT_TOKEN_PREFIX = "AUTH:LOGOUT_TOKEN";
+
+
+    /**
+     * 凭证白名单状态
+     * */
+    String TOKEN_STATUS_ACTIVE = "ACTIVE";
+
 }

@@ -15,13 +15,15 @@ import java.time.LocalDate;
 @ApiModel(description = "首页-数据概览-销售单查询query")
 public class SalesDailyTotalQuery {
 
-    @ApiModelProperty(required = true, value = "从哪一天开始统计 传入string就行", example = "2025-10-08")
+    @ApiModelProperty(required = true,value = "具体类型",example = "销售单")
+    @NotNull(message = "类型不能为空")
+    private String type;
+
+    @ApiModelProperty(value = "从哪一天开始统计 传入string就行", example = "2025-10-08")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @NotNull(message = "开始日期不能为空")
     private LocalDate startDate;
 
-    @ApiModelProperty(required = true, value = "统计到哪一天 传入string就行", example = "2025-10-13")
+    @ApiModelProperty(value = "统计到哪一天 传入string就行", example = "2025-10-13")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @NotNull(message = "结束日期不能为空")
     private LocalDate endDate;
 }

@@ -1,6 +1,7 @@
 package com.zeroone.star.project.j1.sysconfig;
 
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictAddDTO;
 
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
@@ -31,17 +32,17 @@ public interface DictionaryManagerApis {
 
     /**
      * 获取字典名称列表
-     * @param type_name 字典类型名称
+     * @param typeId 字典类型唯一标识
      * @return 查询结果
      */
-    public JsonVO<List<DictNamesDTO>> getDictNameList(String type_name);
+    public JsonVO<List<DictNamesDTO>> getDictNameList(String typeId);
 
     /**
      * 获取字典列表(条件+分页)
      * @param condition 查询条件
      * @return 查询结果
      */
-    public JsonVO<DictDTO> queryList(DictQuery condition);
+    public JsonVO<PageDTO<DictDTO>> queryList(DictQuery condition);
 
     /**
      * 增加字典
@@ -79,16 +80,16 @@ public interface DictionaryManagerApis {
      * @return 修改结果
      * @author Allure1
      */
-    JsonVO<String> updateDictType(DictTypeUpdateDTO updateDTO);
+    JsonVO<String> updateDictType(String id,DictTypeUpdateDTO updateDTO);
 
     /**
      * 删除字典类型
      * 根据ID删除字典类型，如果存在关联字典项需要先处理关联数据
-     * @param deleteDTO 字典类型删除数据
+     * @param id 字典类型删除数据
      * @return 删除结果
      * @author Allure1
      */
-    JsonVO<String> deleteDictType(DictTypeDeleteDTO deleteDTO);
+    JsonVO<String> deleteDictType(String id);
 
     /**
      * 获取字典类型名称类型
@@ -102,6 +103,6 @@ public interface DictionaryManagerApis {
      * @return 查询结果
       * @author ZGjie20
      */
-    public JsonVO<List<DictTypeQury>> getDictTypeList();
+    public JsonVO<PageDTO<DictTypeDTO>> getDictTypeList(DictTypeQury dictTypeQury);
 
 }

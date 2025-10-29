@@ -2,7 +2,11 @@ package com.zeroone.star.homepage.mapper;
 
 import com.zeroone.star.homepage.entity.AccountInfo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zeroone.star.project.dto.j1.homepage.DailyIncome;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.math.BigDecimal;
 
 /**
  * <p>
@@ -14,5 +18,5 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface AccountInfoMapper extends BaseMapper<AccountInfo> {
-
+    BigDecimal getDailyIncome(@Param("todayDate") String todayDate);
 }

@@ -24,9 +24,9 @@ public class LoginVO {
     @ApiModelProperty(value = "用户名", example = "admin")
     private String username;
 
-    @ApiModelProperty(value = "是否启用 1 启用 0 禁用 ", example = "1")
-    private Byte isEnabled;
-
     @ApiModelProperty(value = "用户角色列表", example = "['ADMIN','MANAGER']")
     private List<String> roles;
+
+    @ApiModelProperty(value = "用户头像",example = "https://img95.699pic.com/photo/60112/3125.jpg_wh860.jpg")
+    private String avatar;
 }
