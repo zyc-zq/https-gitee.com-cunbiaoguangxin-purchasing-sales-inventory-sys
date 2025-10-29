@@ -5,7 +5,7 @@
 #include "id/UuidFacade.h"
 #include "SimpleDateTimeFormat.h"
 #include"../../domain/dto/Role/RoleDTO.h"
-#include"../../domain/VO/Role/RoleVO.h"
+#include"../../domain/vo/Role/RoleVO.h"
 #include "../../../lib-mysql/include/SqlSession.h"
 
 

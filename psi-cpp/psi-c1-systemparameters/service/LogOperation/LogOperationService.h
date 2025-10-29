@@ -3,7 +3,7 @@
 
 #include "../../domain/dto/LogOperation/LogOperationDTO.h"
 #include "../../domain/query/LogOperation/LogOperationQuery.h"
-#include "../../domain/VO/LogOperation/LogOperationVO.h"
+#include "../../domain/vo/LogOperation/LogOperationVO.h"
 
 class LogOperationService
 {

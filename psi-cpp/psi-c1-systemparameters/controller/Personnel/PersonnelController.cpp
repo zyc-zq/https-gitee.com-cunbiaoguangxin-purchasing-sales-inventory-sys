@@ -245,6 +245,11 @@ PersonnelJsonVO::Wrapper PersonnelController::executeModPersonnel(const Personne
 }
 
 
+PersonnelJsonVO::Wrapper PersonnelController::executeModPersonnel(const oatpp::List<PersonnelEditDTO::Wrapper>& dtoList)
+{
+	return {};
+}
+
 PersonnelDeleteJsonVO::Wrapper PersonnelController::execRemovePeople(const String& ids)
 // ListJsonVO<String>::Wrapper PersonnelController::execRemovePeople(const List<String>& ids)
 {

@@ -1,6 +1,7 @@
 #pragma once
-#include "domain/do/Receipt/ReceiptDo.h"
+#include "domain/do/Receipt/ReceiptDO.h"
 #include"Mapper.h"
+
 
 //ReceiptMapper映射分页查询数据
 class ReceiptMapper : public Mapper<numberDO>
@@ -36,7 +37,7 @@ public:
 };
 
 //CountMapper映射查询总数据数的数据映射
-class CountMapper : public Mapper<INT>
+class CountMapper : public Mapper<int>
 {
 public:
 	/**
