@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zeroone.star.reportmanagement.mapper.procurementreport.PurchaseOrderSummaryFormMapper">
+
+    <resultMap id="PurchaseOrderSummaryMap" type="com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderSummaryFormDTO">
+        <result column="goodsName" property="goodsName"/>
+        <result column="attr" property="attr"/>
+        <result column="warehouse" property="warehouse"/>
+        <result column="unit" property="unit"/>
+
+        <!-- 采购单信息 -->
+        <result column="purchase_price" property="purchaseOrderPrice"/>
+        <result column="purchase_quantity" property="purchaseOrderQuantity"/>
+        <result column="purchase_amount" property="purchaseOrderAmount"/>
+
+        <!-- 采购退货单信息 -->
+        <result column="return_price" property="purchaseReturnOrderPrice"/>
+        <result column="return_quantity" property="purchaseReturnOrderQuantity"/>
+        <result column="return_amount" property="purchaseReturnOrderAmount"/>
+
+        <!-- 汇总信息 -->
+        <result column="summary_quantity" property="summaryQuantity"/>
+        <result column="summary_amount" property="summaryAmount"/>
+    </resultMap>
+
+    <!-- ====================== 主查询 SQL ====================== -->
+    <select id="listPurchaseSummary"
+            parameterType="com.zeroone.star.project.query.j5.procurementreport.PurchaseOrderSummaryFormQuery"
+            resultMap="PurchaseOrderSummaryMap">
+
+        SELECT
+        bi.goods AS goodsName,
+        bi.attr AS attr,
+        bi.warehouse AS warehouse,
+        bi.unit AS unit,
+
+        -- 采购单信息
+        ROUND(AVG(bi.price), 4) AS purchase_price,
+        SUM(bi.nums) AS purchase_quantity,
+        SUM(bi.total) AS purchase_amount,
+
+        -- 采购退货单信息
+        ROUND(AVG(br.price), 4) AS return_price,
+        IFNULL(SUM(br.nums), 0) AS return_quantity,
+        IFNULL(SUM(br.total), 0) AS return_amount,
+
+        -- 汇总信息
+        (SUM(bi.nums) - IFNULL(SUM(br.nums), 0)) AS summary_quantity,
+        (SUM(bi.total) - IFNULL(SUM(br.total), 0)) AS summary_amount
+
+        FROM buy_info bi
+        LEFT JOIN bor bo ON bi.pid = bo.id
+        LEFT JOIN bre_info br ON br.source = bi.id
+
+        WHERE 1=1
+
+        <if test="query.goods != null and query.goods != ''">
+            AND bi.goods LIKE CONCAT('%', #{query.goods}, '%')
+        </if>
+        <if test="query.warehouse != null and query.warehouse != ''">
+            AND bi.warehouse LIKE CONCAT('%', #{query.warehouse}, '%')
+        </if>
+        <if test="query.supplier != null and query.supplier != ''">
+            AND bo.supplier LIKE CONCAT('%', #{query.supplier}, '%')
+        </if>
+        <if test="query.user != null and query.user != ''">
+            AND bo.user LIKE CONCAT('%', #{query.user}, '%')
+        </if>
+        <if test="query.people != null and query.people != ''">
+            AND bo.people LIKE CONCAT('%', #{query.people}, '%')
+        </if>
+        <if test="query.startTime != null and query.startTime != ''">
+            AND bo.time &gt;= #{query.startTime}
+        </if>
+        <if test="query.endTime != null and query.endTime != ''">
+            AND bo.time &lt;= #{query.endTime}
+        </if>
+
+        GROUP BY
+        <choose>
+            <when test="query.summaryType == 'supplier'">
+                bo.supplier, bi.attr, bi.warehouse, bi.unit
+            </when>
+            <when test="query.summaryType == 'person'">
+                bo.people, bi.attr, bi.warehouse, bi.unit
+            </when>
+            <when test="query.summaryType == 'user'">
+                bo.user, bi.attr, bi.warehouse, bi.unit
+            </when>
+            <otherwise>
+                bi.goods, bi.attr, bi.warehouse, bi.unit
+            </otherwise>
+        </choose>
+
+        ORDER BY bi.goods
+    </select>
+
+</mapper>
