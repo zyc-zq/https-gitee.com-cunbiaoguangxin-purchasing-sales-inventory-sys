@@ -37,7 +37,7 @@ public class PurchaseReturnAddDTO {
      /**
      * 单据日期
      */
-    @ApiModelProperty(value = "单据时间",example = "2025-10-19")
+    @ApiModelProperty(value = "单据时间",example = "2025-10-19T14:30:00")
     @NotNull(message = "单据时间不能为空")
     private LocalDateTime time;
 
@@ -125,7 +125,27 @@ public class PurchaseReturnAddDTO {
     /**
      * 采购退货详细列表：PurchaseReturnDetailDTO
      */
-    @ApiModelProperty(value = "采购退货详细列表",example = "PurchaseReturnDetailDTO")
+    @ApiModelProperty(
+            value = "采购退货详细列表",
+            example = "[{\n" +
+                    "  \"id\": \"212122\",\n" +
+                    "  \"pid\": \"212122\",\n" +
+                    "  \"goods\": \"A4纸\",\n" +
+                    "  \"number\": \"P001\",\n" +
+                    "  \"spec\": \"80g\",\n" +
+                    "  \"attr\": \"白色\",\n" +
+                    "  \"unit\": \"包\",\n" +
+                    "  \"warehouse\": \"一仓\",\n" +
+                    "  \"price\": 10.0,\n" +
+                    "  \"nums\": 2.0,\n" +
+                    "  \"total\": 20.0,\n" +
+                    "  \"tax\": 0.0,\n" +
+                    "  \"tat\": 0.0,\n" +
+                    "  \"tpt\": 20.0,\n" +
+                    "  \"data\": \"退货测试备注\"\n" +
+                    "}]",
+            required = true
+    )
     @NotEmpty(message = "退货明细不能为空")
     @Valid // 确保嵌套校验
     private List<PurchaseReturnDetailDTO> details;
