@@ -13,6 +13,7 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictNamesDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictUpdateDTO;
 import com.zeroone.star.project.j1.sysconfig.DictionaryManagerApis;
+import com.zeroone.star.project.query.j1.sysconfig.DictNameQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeNameQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeQury;
@@ -38,11 +39,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDTO;
-import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
 
 import javax.annotation.Resource;
-
 import javax.validation.constraints.NotBlank;
 
 
@@ -63,10 +62,8 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @GetMapping("/dict-getNames")
     @ApiOperation(value = "获取字典名称列表")
     @Override
-    public JsonVO<List<DictNamesDTO>> getDictNameList(
-            @ApiParam(value = "字典类型唯一标识", required = true, example = "f42afd7d846248528fe72d62c01e9d1e")
-            String typeId) {
-        return JsonVO.success(dictService.selectByTid(typeId));
+    public JsonVO<List<DictNamesDTO>> getDictNameList(@Validated DictNameQuery dictNameQuery) {
+        return JsonVO.success(dictService.selectByTid(dictNameQuery.getTypeId()));
     }
 
     @GetMapping("/dict-queryList")
