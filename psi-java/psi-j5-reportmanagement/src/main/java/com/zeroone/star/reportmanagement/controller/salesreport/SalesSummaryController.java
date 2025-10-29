@@ -63,21 +63,18 @@ public class SalesSummaryController {
         // 1、查询数据(不使用分页查询)
         List<SalesSummaryExportDTO> data = salesSummaryService.queryForExport(query);
 
-        // 定义输出流
+        // 2. 生成 Excel 流（直接输出到内存流）
         ByteArrayOutputStream out = new ByteArrayOutputStream();
+        excel.export("销售汇总报表", out, SalesSummaryExportDTO.class, data);
+        byte[] excelBytes = out.toByteArray(); // 获取字节数组
 
-        // 生成Excel
-        excel.export("销售汇总报表",out,SalesSummaryExportDTO.class,data);
-
-        // 上传到FastDFS服务器
-        dfs.uploadFile(out.toByteArray(),"xlsx");
-
-        // 响应给前端
+        // 3. 设置响应头（关键修改：直接返回字节数组）
         HttpHeaders headers = new HttpHeaders();
-        String fileNanme = "rep-" + DateTime.now().toString("yyyyMMddHHmmss") + ".xlsx";
-        headers.setContentDispositionFormData("attachment",fileNanme);
+        String fileName = "rep_" + DateTime.now().toString("yyyyMMddHHmmss") + ".xlsx";
+        headers.setContentDispositionFormData("attachment", fileName);
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        ResponseEntity<byte[]> res = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.CREATED);
-        return res;
+
+        // 4. 直接返回字节数组（无需 FastDFS 上传）
+        return new ResponseEntity<>(excelBytes, headers, HttpStatus.OK);
     }
 }

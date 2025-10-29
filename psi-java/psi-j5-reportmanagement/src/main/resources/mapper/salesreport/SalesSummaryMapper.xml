@@ -6,7 +6,7 @@
     <select id="selectSalesSummaryPage" resultType="com.zeroone.star.reportmanagement.entity.SalesSummaryDO">
         select
             goods.name as productName,
-            sell_info.attr as attribute,
+        COALESCE(sell_info.attr, '') as attribute,
             warehouse.name as warehouse,
             goods.unit as unit,
             sell_info.price as salesPrice,
