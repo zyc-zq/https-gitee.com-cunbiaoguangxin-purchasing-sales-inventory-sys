@@ -1,8 +1,10 @@
 sales_detail_repory:
   get:
-    summary: 查询导出
+    summary: 获取报表（条件+分页）
   tags:
-    t1: 采购明细表查询导出
+    t1: 采购明细表
+  exportxlsx:
+    summary: 导出数据
   field:
     id: 编号
     bill_type: 单据类型

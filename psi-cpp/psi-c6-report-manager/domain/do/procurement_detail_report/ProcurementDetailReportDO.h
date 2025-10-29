@@ -9,7 +9,7 @@
  *  采购明细表视图类
  */
 
-class ProcurementDetailReportViewDO : public BaseDO 
+class ProcurementDetailReportViewDO : public BaseDO
 {
 	//编号
 	MYSQL_SYNTHESIZE(string, id, Id);
@@ -31,6 +31,8 @@ class ProcurementDetailReportViewDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, unit, Unit);
 	//仓库
 	MYSQL_SYNTHESIZE(string, warehouse, Warehouse);
+	// 单价
+	MYSQL_SYNTHESIZE(double, price, Price);
 	//数量
 	MYSQL_SYNTHESIZE(double, nums, Nums);
 	//折扣额
@@ -42,11 +44,14 @@ class ProcurementDetailReportViewDO : public BaseDO
 	//价税合计
 	MYSQL_SYNTHESIZE(double, tpt, Tpt);
 	//备注信息
-	MYSQL_SYNTHESIZE(string, data, Data);
+	MYSQL_SYNTHESIZE(string, datas, Data);
 public:
 	//构造函数
 	ProcurementDetailReportViewDO() : BaseDO(std::string("")) {}
 };
+
+
+
 
 
 

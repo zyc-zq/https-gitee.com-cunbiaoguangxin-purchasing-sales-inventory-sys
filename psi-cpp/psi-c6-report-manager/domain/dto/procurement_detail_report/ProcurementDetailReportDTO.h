@@ -25,8 +25,8 @@ class ProcurementDetailReportDTO : public oatpp::DTO
 	}
 
 	//单据类型
-	DTO_FIELD(String, bill_type);
-	DTO_FIELD_INFO(bill_type) {
+	DTO_FIELD(String, billType);
+	DTO_FIELD_INFO(billType) {
 		info->description = ZH_WORDS_GETTER("sales_detail_repory.field.bill_type");
 	}
 	//所属组织
@@ -100,8 +100,8 @@ class ProcurementDetailReportDTO : public oatpp::DTO
 		info->description = ZH_WORDS_GETTER("sales_detail_repory.field.tpt");
 	}
 	//备注信息
-	DTO_FIELD(String, data);
-	DTO_FIELD_INFO(data) {
+	DTO_FIELD(String, datas);
+	DTO_FIELD_INFO(datas) {
 		info->description = ZH_WORDS_GETTER("sales_detail_repory.field.data");
 	}
 };

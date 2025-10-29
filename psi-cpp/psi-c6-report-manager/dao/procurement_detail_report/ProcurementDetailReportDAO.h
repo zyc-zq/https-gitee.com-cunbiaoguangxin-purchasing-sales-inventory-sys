@@ -23,6 +23,7 @@ private:
 	//************************************
 	inline std::string queryConditionBuilder(const ProcurementDetailReportQuery::Wrapper& query, SqlParams& params);
 public:
+	uint64_t count(const ProcurementDetailReportQuery::Wrapper& query);
 	//统计数据条数
 	//uint64_t count(const ProcurementDetailReportQuery::Wrapper& query);
 	// 分页查询数据
