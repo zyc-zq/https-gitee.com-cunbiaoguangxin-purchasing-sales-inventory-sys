@@ -30,7 +30,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/j5-reportmanagement/purchase-order-summary-form")
-@Api(tags = "采购订单汇总表")
+@Api(tags = "采购汇总表")
 public class PurchaseOrderSummaryFormController implements PurchaseOrderSummaryFormApi {
 
     @Resource
