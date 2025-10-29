@@ -44,7 +44,7 @@ public class LoadUserDetailServiceImpl implements LoadUserDetailService {
         // 2 通过用户ID获取角色列表
         List<Role> roles = roleService.listRoleByUserId(user.getId());
         // 3 构建权限角色对象
-        return SecurityUser.create(user, user.getUser(), user.getPwd(), roles.stream().map(Role::getRoot).collect(Collectors.toList()));
+        return SecurityUser.create(user, user.getUser(), user.getPwd(), roles.stream().map(Role::getName).collect(Collectors.toList()));
     }
 
     @Override
