@@ -23,11 +23,10 @@ public:
 	// 分页查询供应商数据
 	std::list<SupplierDO> selectWithPage(const SupplierQuery::Wrapper& query);
 
-	// 根据供应商名称查询数据（模糊匹配）
-	std::list<SupplierDO> selectByName(const std::string& name);
+	// 根据供应商名称查询数据
+	PtrSupplierDO selectByName(const std::string& name);
 
 	// 根据供应商ID查询单条数据
 	PtrSupplierDO selectById(const std::string& id);
 };
-
 #endif // !_SUPPLIER_DAO_
