@@ -78,9 +78,6 @@ public:
 	}
 };
 
-class SreDO : public SreDO {
-	//子商品名称
-	MYSQL_SYNTHESIZE(vector<string>, goodsNames, GoodsNames);
-};
+
 
 typedef std::shared_ptr<SreDO> PtrSreDO;
