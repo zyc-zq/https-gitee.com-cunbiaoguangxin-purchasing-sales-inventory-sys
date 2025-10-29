@@ -184,7 +184,9 @@ sup:
   id: ID
   name: 供应商名称
   number: 供应商编号
+  py: 拼音信息
   category: 供应商类别
+  more: 扩展信息
   rate: 增值税税率
   bank: 开户银行
   account: 银行账号
