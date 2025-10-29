@@ -6,7 +6,7 @@
 class GoodsListDTO : public oatpp::DTO
 {
 	DTO_INIT(GoodsListDTO, DTO);
-	//商品名称  
+	//商品名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.field.name"));
 	//商品编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("goods.field.number"));

@@ -23,6 +23,7 @@ goods:
   goods_unit: 商品单位
   term: 商品条款
   type: 商品类型
+  kinds: 商品分类
   memo: 商品备注
   model: 商品型号
   brand: 商品品牌

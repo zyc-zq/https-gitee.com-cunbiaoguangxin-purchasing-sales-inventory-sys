@@ -9,29 +9,36 @@ class CustomerDO : public BaseDO
 {
 public:
 	//自增id
-	MYSQL_SYNTHESIZE(int, id, id);
+	MYSQL_SYNTHESIZE(string, id, Id);
 	// 客户编号
-	MYSQL_SYNTHESIZE(string, number, number);
+	MYSQL_SYNTHESIZE(string, number, Number);
 	// 客户名称
-	MYSQL_SYNTHESIZE(string, name, name);
+	MYSQL_SYNTHESIZE(string, name, Name);
 	// 所属组织
-	MYSQL_SYNTHESIZE(int, frame, frame);
+	MYSQL_SYNTHESIZE(string, frame, Frame);
 	// 所属用户群
-	MYSQL_SYNTHESIZE(int, user, user);
+	MYSQL_SYNTHESIZE(string, user, User);
 	// 客户类别
-	MYSQL_SYNTHESIZE(string, category, category);
+	MYSQL_SYNTHESIZE(string, category, Category);
 	// 客户等级
-	MYSQL_SYNTHESIZE(string, grade, grade);
+	MYSQL_SYNTHESIZE(string, grade, Grade);
 	// 开户银行
-	MYSQL_SYNTHESIZE(string, bank, bank);
+	MYSQL_SYNTHESIZE(string, bank, Bank);
 	// 银行账号
-	MYSQL_SYNTHESIZE(string, account, account);
+	MYSQL_SYNTHESIZE(string, account, Account);
 	// 纳税号码
-	MYSQL_SYNTHESIZE(string, tax, tax);
+	MYSQL_SYNTHESIZE(string, tax, Tax);
 	// 备注信息
-	MYSQL_SYNTHESIZE(string, data_, data_);
+	MYSQL_SYNTHESIZE(string, data_, Data_);
 	// 联系资料
-	MYSQL_SYNTHESIZE(string, contacts, contacts);
+	MYSQL_SYNTHESIZE(string, contacts, Contacts);
+	//拼音简写
+	MYSQL_SYNTHESIZE(string, py, Py);
+	// 账户余额
+	MYSQL_SYNTHESIZE(double, balance, Balance);
+	// 扩展信息
+	MYSQL_SYNTHESIZE(string, more, More);
+
 
 
 public:
@@ -52,7 +59,7 @@ public:
 	}
 };
 
-typedef std::shared_ptr<CustomerDO> CustomerDOPtr;
+typedef std::shared_ptr<CustomerDO> PtrCustomerDO;
 
 
 
