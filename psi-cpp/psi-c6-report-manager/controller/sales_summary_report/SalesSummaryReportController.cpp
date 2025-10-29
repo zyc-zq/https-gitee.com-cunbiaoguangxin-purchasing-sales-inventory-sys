@@ -7,7 +7,8 @@ SalesSummaryReportPageVO::Wrapper SalesSummaryReportController::execQuerySSR(con
 
 	// 参数校验
 	// 非空校验
-	if (!query->according)
+	int i = query->according;
+	if (i<0 || i>3)
 	{
 		pageVo->init(nullptr, RS_PARAMS_INVALID);
 		return pageVo;
