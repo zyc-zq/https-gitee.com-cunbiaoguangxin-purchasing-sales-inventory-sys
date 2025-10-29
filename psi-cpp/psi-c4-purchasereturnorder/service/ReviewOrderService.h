@@ -12,6 +12,9 @@
  */
 class ReviewOrderService
 {
+
+	static std::string format(const std::string& fmt = "%Y-%m-%d %H:%M:%S");
+	
 public:
 
 	// 根据ID修改采购退货单的审核状态
