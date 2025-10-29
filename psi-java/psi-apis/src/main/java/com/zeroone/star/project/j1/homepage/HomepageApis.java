@@ -113,7 +113,7 @@ public interface HomepageApis {
      */
     JsonVO<TotalSummaryDTO> querySummaryInfo();
 
-    /*
+    /**
      * 资产数据
      * @author: Duuuuuu
      * @return
