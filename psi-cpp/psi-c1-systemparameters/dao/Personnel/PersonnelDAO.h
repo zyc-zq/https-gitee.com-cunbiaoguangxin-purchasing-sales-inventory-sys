@@ -36,6 +36,9 @@ public:
 	bool updateById(const std::shared_ptr<PersonnelFileDO>& po);
 	
 	bool existsByNumber(const oatpp::String& number);
+
+	//idÊÇ·ñ´æÔÚ
+	bool existsById(const oatpp::String& id);
 };
 
 
