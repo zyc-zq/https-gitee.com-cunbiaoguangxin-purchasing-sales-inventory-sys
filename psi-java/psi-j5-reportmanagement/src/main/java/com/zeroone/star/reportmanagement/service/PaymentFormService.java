@@ -12,4 +12,12 @@ public interface PaymentFormService {
      * @return 付款单列表
      */
     PageDTO<PaymentFormFormDTO> listPaymentForm(PaymentFormQuery query);
+
+    /**
+     * 导出付款单数据到Excel
+     *
+     * @param query    查询参数
+     * @return Excel文件字节数组
+     */
+    byte[] exportPaymentFormToExcel(PaymentFormQuery query);
 }

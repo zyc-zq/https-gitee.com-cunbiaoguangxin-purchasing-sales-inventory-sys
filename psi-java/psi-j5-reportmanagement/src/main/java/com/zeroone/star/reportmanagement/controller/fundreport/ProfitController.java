@@ -18,14 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProfitController implements ProfitApi {
 
     @GetMapping
-    @ApiOperation(value = "查询利润表信息")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
     public JsonVO<PageDTO<ProfitReportDTO>> listProfitReportForm(ProfitQuery query) {
         return null;
     }
 
     @GetMapping("/export")
-    @ApiOperation(value = "导出利润表信息到Excel")
+    @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportProfitReportToExcel(ProfitQuery query) {
         return null;
