@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,12 +24,10 @@ import java.util.stream.Collectors;
  */
 @Service
 public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements IRoomService {
+    @Resource
+    RoomMapper roomMapper;
     @Override
     public List<WareHouseRoomDataDto> listWareHouseRoomData() {
-        QueryWrapper<Room> wrapper = new QueryWrapper<>();
-        wrapper.select("warehouse, SUM(nums) AS nums")
-                .groupBy("warehouse");
-        List<Room> raw = baseMapper.selectList(wrapper);
-        return raw.stream().map(room ->  new WareHouseRoomDataDto(room.getWarehouse(),room.getNums().longValue())).collect(Collectors.toList());
+        return roomMapper.selectWareHouseRoomDto();
     }
 }
