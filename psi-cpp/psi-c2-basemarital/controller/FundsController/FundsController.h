@@ -7,6 +7,7 @@
 #include "domain/query/FundsQuery/FundsQuery.h"
 #include "domain/vo/FundsVO/FundsVO.h"
 #include "domain/dto/FundsDTO/FundsDTO.h"
+#include "service/FundsService/FundsService.h"
 
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
@@ -44,12 +45,12 @@ public:
 
 	//新增账户
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("funds.field.addAccount"), AddAccount, StringJsonVO::Wrapper, API_TAG);
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/funds/add-account", AddAccount, BODY_DTO(AddAccountDTO::Wrapper, dto), excuteAdd(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/funds/add-account", AddAccount, BODY_DTO(AddAccountDTO::Wrapper, dto), excuteAdd(dto, authObject->getPayload()));
 
 
 	//修改指定账户
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("funds.field.modify"), ModifyAccount, StringJsonVO::Wrapper, API_TAG);
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/funds/modify-account", ModifyAccount, BODY_DTO(AccountDetailDTO::Wrapper, dto), excuteModify(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/funds/modify-account", ModifyAccount, BODY_DTO(AccountDetailDTO::Wrapper, dto), excuteModify(dto, authObject->getPayload()));
 
 
 	//定义删除资金账户接口描述@快乐五香蛋
@@ -60,8 +61,8 @@ private:
 	//定义删除资金账户接口函数@快乐五香蛋
 	ListJsonVO<String>::Wrapper execRemoveFund(const List<String>& ids);
 	AccountDetailJsonVO::Wrapper excuteQueryDetail(const String& id);
-	StringJsonVO::Wrapper excuteAdd(const AddAccountDTO::Wrapper& dto);
-	StringJsonVO::Wrapper excuteModify(const AccountDetailDTO::Wrapper& dto);
+	StringJsonVO::Wrapper excuteAdd(const AddAccountDTO::Wrapper& dto, const PayloadDTO& payload);
+	StringJsonVO::Wrapper excuteModify(const AccountDetailDTO::Wrapper& dto, const PayloadDTO& payload);
 	FundsPageJsonVO::Wrapper execQueryFunds(const FundsQuery::Wrapper& query);
 };
 	

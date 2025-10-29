@@ -1,6 +1,6 @@
 #ifndef  ACCOUNT_H
 #define ACCOUNT_H
-#include "../DoInclude.h"
+#include "DoInclude.h"
 
 class AccountDO :public  BaseDO
 {
@@ -17,9 +17,9 @@ class AccountDO :public  BaseDO
 	//期初余额
 	MYSQL_SYNTHESIZE(double, initial, Initial);
 	//账户余额
-	MYSQL_SYNTHESIZE(double, balance, Banlance);
+	MYSQL_SYNTHESIZE(double, balance, Balance);
 	//备注信息
-	MYSQL_SYNTHESIZE(string, data, data);
+	MYSQL_SYNTHESIZE(string, data, Data);
 
 public:
 	AccountDO() :BaseDO("account") {
