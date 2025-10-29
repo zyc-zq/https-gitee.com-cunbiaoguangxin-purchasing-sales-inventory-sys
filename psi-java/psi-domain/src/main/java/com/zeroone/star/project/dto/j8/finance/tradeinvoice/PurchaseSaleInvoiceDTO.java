@@ -38,10 +38,10 @@ public class PurchaseSaleInvoiceDTO {
     @ApiModelProperty(value = "单据金额", example="8000")
     private Double total;
     // 已开票金额
-    @ApiModelProperty(value = "已开票金额", example="30000")             //自定义
+    @ApiModelProperty(value = "已开票金额", example="30000")               //自定义
     private Double invoicedAmount;
     // 未开票金额
-    @ApiModelProperty(value = "未开票金额", example="50000")                 //自定义
+    @ApiModelProperty(value = "未开票金额", example="50000")               //自定义
     private Double uninvoicedAmount;
     //开票金额
     @ApiModelProperty(value = "开票金额", example="100000")

@@ -67,16 +67,28 @@
                     <!-- 数据库连接信息配置 -->
                     <dbConfig>
                         <!-- 数据库主机地址 -->
-                        <host>192.168.220.128</host>
+                        <host>127.0.0.1</host>
                         <!-- 数据库端口 -->
                         <port>3306</port>
                         <!-- 数据库名称 -->
-                        <dbname>test</dbname>
+                        <dbname>zo_psi</dbname>
                         <!-- 数据库用户名 -->
                         <username>root</username>
                         <!-- 数据库密码 -->
-                        <password>123456</password>
+                        <password>root</password>
+
+                        <!-- 新增：指定数据库类型（以MySQL为例，根据实际数据库调整） -->
+                        <dbType>MYSQL</dbType>
+                        <!-- 新增：设置查询包含视图（关键配置） -->
+                        <queryType>com.baomidou.mybatisplus.generator.query.MySqlQuery</queryType>
+                        <!-- 新增：允许处理视图（视图表类型） -->
+                        <tableType>VIEW</tableType>
+
+
                     </dbConfig>
+
+
+
                     <!-- 生成代码输出根目录 -->
                     <outDir>${project.basedir}/src/main/java</outDir>
                 </configuration>
