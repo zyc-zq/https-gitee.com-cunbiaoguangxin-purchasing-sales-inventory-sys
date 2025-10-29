@@ -83,12 +83,11 @@ public:
 		executeAdd(dto)
 	);
 
-	//修改仓库
+	// WarehouseController.h 中修改 update 接口的声明
 	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("ware.update.summary"), 
+		ZH_WORDS_GETTER("ware.update.summary"),
 		update, 
-		StringJsonVO::Wrapper, 
-		//WarehouseDetailJsonVO::Wrapper, 
+		WarehouseDetailJsonVO::Wrapper, // 改为与实现一致的类型
 		API_TAG
 	);
 	// 修改仓库
@@ -102,18 +101,11 @@ public:
 
 	//删除仓库
 	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("ware.remove.summary"), 
-		remove,
-		StringJsonVO::Wrapper,
-		API_TAG
+		ZH_WORDS_GETTER("ware.remove.summary"), remove,StringJsonVO::Wrapper,API_TAG
 	);
 	//删除仓库
 	API_HANDLER_ENDPOINT_AUTH(
-		API_M_DEL, 
-		"/ware/remove",
-		remove, 
-		BODY_DTO(String, ids),
-		execRemove(ids)
+		API_M_DEL, "/ware/remove",remove, BODY_DTO(String, ids),execRemove(ids)
 	);
 
 private: 

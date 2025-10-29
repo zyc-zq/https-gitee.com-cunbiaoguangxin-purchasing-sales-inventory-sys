@@ -30,7 +30,7 @@ public:
 
 /*
 * 仓库表字段匹配映射-创建智能指针对象 
-*/
+ */
 class PtrWarehouseMapper : public Mapper<PtrWarehouseDO>
 {
 public:
@@ -45,7 +45,6 @@ public:
 		data->setTel(resultSet->getString(6));
 		data->setAdd(resultSet->getString(7));
 		data->setData(resultSet->getString(8));
-		
 
 		return data;
 	}

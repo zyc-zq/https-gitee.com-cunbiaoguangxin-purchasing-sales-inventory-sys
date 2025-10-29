@@ -75,3 +75,8 @@ PtrWarehouseDO WarehouseDAO::selectWareDetailById(std::string id)
 	return sqlSession->executeQueryOne<PtrWarehouseDO>(sql, PtrWarehouseMapper(), "%s", id);
 }
 
+int WarehouseDAO::WarehouseDelete_is_warehouse_ById(std::string id)
+{
+	string sql = "DELETE FROM `is_warehouse` WHERE `id` = ?;";
+	return sqlSession->executeUpdate(sql, "%s", id);
+}

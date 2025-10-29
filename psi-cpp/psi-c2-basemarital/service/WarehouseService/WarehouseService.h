@@ -23,6 +23,11 @@ public:
 	// 新增仓库
 	string addWarehouse(const WarehouseAddDTO::Wrapper& dto);
 
+	// 修改数据
+	bool updateData(const WarehouseDetailDTO::Wrapper& dto);
+	// 通过ID删除数据
+	bool removeData(const string& ids);
+
 };
 
 #endif 

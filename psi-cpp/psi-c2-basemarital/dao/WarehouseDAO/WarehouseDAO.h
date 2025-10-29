@@ -32,6 +32,13 @@ public:
 	//通过ID查询仓库详情数据
 	PtrWarehouseDO selectWareDetailById(std::string id);
 	//新增仓库——调用基类BaseDO的Insert
+
+	// 统计数据条数
+	uint64_t count(const WarehouseQuery::Wrapper& query);
+	// 分页查询数据
+	std::list<WarehouseDO> selectWithPage(const WarehouseQuery::Wrapper& query);
+	// 通过ID删除数据
+	int WarehouseDelete_is_warehouse_ById(std::string id);
 };
 
 
