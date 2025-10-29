@@ -37,8 +37,12 @@ const searchForm = ref<SearchFormData>({})
 
 // 搜索配置
 const searchConfig = reactive<GoodSearchConfig>({
+  // 使用内联模式（不显示popover触发按钮）
+  inline: true,
+  
   // 隐藏不需要的字段
   showSupplier: false,
+  showCustomer: false,
   showGoods: false,
   showNumber: false,
   showBillDate: false,

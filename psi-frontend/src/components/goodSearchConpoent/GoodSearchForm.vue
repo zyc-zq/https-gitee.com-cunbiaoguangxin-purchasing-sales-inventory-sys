@@ -1,10 +1,6 @@
 <template>
-  <el-popover
-    ref="searchPopover"
-    popper-class="searchPopover"
-    placement="bottom-start"
-    trigger="click"
-  >
+  <!-- 内联模式：直接显示表单 -->
+  <div v-if="config.inline" class="inline-search-form">
     <el-form class="searchFrom" ref="searchFormRef" inline>
       <!-- 商品名称 -->
       <el-form-item v-if="config.showGoods !== false">
@@ -16,24 +12,58 @@
         <el-input placeholder="请输入单据编号" v-model="formData.number" clearable></el-input>
       </el-form-item>
 
-      <!-- 供应商 -->
+      <!-- 供应商（点击弹出供应商高级搜索） -->
       <el-form-item v-if="config.showSupplier !== false">
-        <nodList
+        <el-input
           v-model="formData.supplier"
           placeholder="请选择供应商"
-          action="service/supplierRecord"
-          scene="supplier"
-        ></nodList>
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handleSupplierInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handleSupplierInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
       </el-form-item>
 
-      <!-- 关联人员 -->
+      <!-- 客户（点击弹出客户高级搜索） -->
+      <el-form-item v-if="config.showCustomer === true">
+        <el-input
+          v-model="formData.customer"
+          placeholder="请选择客户"
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handleCustomerInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handleCustomerInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- 关联人员（点击弹出人员高级搜索） -->
       <el-form-item v-if="config.showPeople !== false">
-        <nodList
+        <el-input
           v-model="formData.people"
           placeholder="请选择关联人员"
-          action="service/peopleRecord"
-          scene="people"
-        ></nodList>
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handlePeopleInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handlePeopleInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
       </el-form-item>
 
       <!-- 单据开始日期 -->
@@ -76,14 +106,22 @@
         ></el-date-picker>
       </el-form-item>
 
-      <!-- 制单人 -->
+      <!-- 制单人（点击弹出用户高级搜索） -->
       <el-form-item v-if="config.showUser !== false">
-        <nodList
+        <el-input
           v-model="formData.user"
-          placeholder="请选择制单人"
-          action="service/userRecord"
-          scene="user"
-        ></nodList>
+          :placeholder="config.userPlaceholder || '请选择制单人'"
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handleUserInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handleUserInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
       </el-form-item>
 
       <!-- 审核状态 -->
@@ -175,6 +213,235 @@
         <el-icon><Search /></el-icon>
       </el-button>
     </el-form>
+  </div>
+
+  <!-- Popover模式：带触发按钮 -->
+  <el-popover
+    v-else
+    ref="searchPopover"
+    v-model:visible="popoverVisible"
+    popper-class="searchPopover"
+    placement="bottom-start"
+    trigger="click"
+    :hide-after="0"
+    :popper-options="{ modifiers: [{ name: 'eventListeners', options: { scroll: false } }] }"
+  >
+    <el-form class="searchFrom" ref="searchFormRef" inline>
+      <!-- 商品名称 -->
+      <el-form-item v-if="config.showGoods !== false">
+        <el-input placeholder="请输入商品名称" v-model="formData.goods" clearable></el-input>
+      </el-form-item>
+
+      <!-- 单据编号 -->
+      <el-form-item v-if="config.showNumber !== false">
+        <el-input placeholder="请输入单据编号" v-model="formData.number" clearable></el-input>
+      </el-form-item>
+
+      <!-- 供应商（点击弹出供应商高级搜索） -->
+      <el-form-item v-if="config.showSupplier !== false">
+        <el-input
+          v-model="formData.supplier"
+          placeholder="请选择供应商"
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handleSupplierInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handleSupplierInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- 客户（点击弹出客户高级搜索） -->
+      <el-form-item v-if="config.showCustomer === true">
+        <el-input
+          v-model="formData.customer"
+          placeholder="请选择客户"
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handleCustomerInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handleCustomerInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- 关联人员（点击弹出人员高级搜索） -->
+      <el-form-item v-if="config.showPeople !== false">
+        <el-input
+          v-model="formData.people"
+          placeholder="请选择关联人员"
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handlePeopleInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handlePeopleInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- 单据开始日期 -->
+      <el-form-item v-if="config.showBillDate !== false">
+        <el-date-picker
+          v-model="formData.startTime"
+          placeholder="单据开始日期"
+          value-format="yyyy-MM-dd"
+          type="date"
+        ></el-date-picker>
+      </el-form-item>
+
+      <!-- 单据结束日期 -->
+      <el-form-item v-if="config.showBillDate !== false">
+        <el-date-picker
+          v-model="formData.endTime"
+          placeholder="单据结束日期"
+          value-format="yyyy-MM-dd"
+          type="date"
+        ></el-date-picker>
+      </el-form-item>
+
+      <!-- 到货开始日期 -->
+      <el-form-item v-if="config.showArrivalDate !== false">
+        <el-date-picker
+          v-model="formData.startArrival"
+          placeholder="到货开始日期"
+          value-format="yyyy-MM-dd"
+          type="date"
+        ></el-date-picker>
+      </el-form-item>
+
+      <!-- 到货结束日期 -->
+      <el-form-item v-if="config.showArrivalDate !== false">
+        <el-date-picker
+          v-model="formData.endArrival"
+          placeholder="到货结束日期"
+          value-format="yyyy-MM-dd"
+          type="date"
+        ></el-date-picker>
+      </el-form-item>
+
+      <!-- 制单人（点击弹出用户高级搜索） -->
+      <el-form-item v-if="config.showUser !== false">
+        <el-input
+          v-model="formData.user"
+          :placeholder="config.userPlaceholder || '请选择制单人'"
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handleUserInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handleUserInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- 审核状态 -->
+      <el-form-item v-if="config.showExamine !== false">
+        <el-select
+          v-model="formData.examine"
+          placeholder="请选择审核状态"
+          clearable
+          class="full-width-select"
+        >
+          <el-option label="未审核" :value="1"></el-option>
+          <el-option label="已审核" :value="2"></el-option>
+        </el-select>
+      </el-form-item>
+
+      <!-- 入库状态 -->
+      <el-form-item v-if="config.showState !== false">
+        <el-select
+          v-model="formData.state"
+          placeholder="请选择入库状态"
+          clearable
+          class="full-width-select"
+        >
+          <el-option label="未入库" :value="1"></el-option>
+          <el-option label="部分入库" :value="2"></el-option>
+          <el-option label="已入库" :value="3"></el-option>
+          <el-option label="关闭" :value="4"></el-option>
+        </el-select>
+      </el-form-item>
+
+      <!-- 备注信息 -->
+      <el-form-item v-if="config.showRemark !== false">
+        <el-input placeholder="请输入备注信息" v-model="formData.data" clearable></el-input>
+      </el-form-item>
+
+      <!-- 自定义字段 -->
+      <template v-if="config.customFields && config.customFields.length > 0">
+        <el-form-item v-for="field in config.customFields" :key="field.key">
+          <!-- 输入框类型 -->
+          <el-input
+            v-if="field.type === 'input'"
+            v-model="formData[field.key]"
+            :placeholder="field.label"
+            clearable
+          ></el-input>
+
+          <!-- 下拉选择类型 -->
+          <el-select
+            v-else-if="field.type === 'select'"
+            v-model="formData[field.key]"
+            :placeholder="field.label"
+            clearable
+            class="full-width-select"
+            @click.stop
+          >
+            <el-option
+              v-for="option in field.options"
+              :key="option.value"
+              :label="option.label"
+              :value="option.value"
+              @click.stop
+            ></el-option>
+          </el-select>
+
+          <!-- 日期选择类型 -->
+          <el-date-picker
+            v-else-if="field.type === 'date'"
+            v-model="formData[field.key]"
+            :placeholder="field.label"
+            value-format="yyyy-MM-dd"
+            type="date"
+          ></el-date-picker>
+
+          <!-- NodList类型 -->
+          <nodList
+            v-else-if="field.type === 'nodList' && field.nodListConfig"
+            v-model="formData[field.key]"
+            :placeholder="field.label"
+            :action="field.nodListConfig.action"
+            :scene="field.nodListConfig.scene"
+          ></nodList>
+        </el-form-item>
+      </template>
+
+      <el-divider></el-divider>
+
+      <!-- 搜索按钮 -->
+      <el-button class="searchBtn" @click="handleSearch">
+        <el-icon><Search /></el-icon>
+      </el-button>
+      <!-- 关闭按钮 -->
+      <el-button class="closeBtn" @click="handleClosePopover">
+        关闭
+      </el-button>
+    </el-form>
 
     <!-- 触发按钮 -->
     <template #reference>
@@ -183,13 +450,113 @@
       </el-button>
     </template>
   </el-popover>
+
+  <!-- 供应商高级搜索弹窗 -->
+  <el-dialog 
+    :model-value="showSupplierDialog"
+    @update:model-value="handleSupplierDialogUpdate"
+    title="供应商搜索" 
+    width="720px" 
+    append-to-body
+    :close-on-click-modal="false"
+    :modal="true"
+    :modal-append-to-body="true"
+    destroy-on-close
+    @open="handleSupplierDialogOpen"
+    @closed="handleSupplierDialogClosed"
+  >
+    <div @click.stop @mousedown.stop @mouseup.stop>
+      <Supplier @search="handleSupplierDialogSearch" />
+    </div>
+    <template #footer>
+      <div @click.stop @mousedown.stop @mouseup.stop>
+        <el-button @click="handleCloseSupplierDialog">关闭</el-button>
+      </div>
+    </template>
+  </el-dialog>
+
+  <!-- 人员高级搜索弹窗 -->
+  <el-dialog 
+    :model-value="showPeopleDialog"
+    @update:model-value="handlePeopleDialogUpdate"
+    title="人员搜索" 
+    width="720px" 
+    append-to-body
+    :close-on-click-modal="false"
+    :modal="true"
+    :modal-append-to-body="true"
+    destroy-on-close
+    @open="handlePeopleDialogOpen"
+    @closed="handlePeopleDialogClosed"
+  >
+    <div @click.stop @mousedown.stop @mouseup.stop>
+      <PeopleList @search="handlePeopleDialogSearch" />
+    </div>
+    <template #footer>
+      <div @click.stop @mousedown.stop @mouseup.stop>
+        <el-button @click="handleClosePeopleDialog">关闭</el-button>
+      </div>
+    </template>
+  </el-dialog>
+
+  <!-- 用户高级搜索弹窗 -->
+  <el-dialog 
+    :model-value="showUserDialog"
+    @update:model-value="handleUserDialogUpdate"
+    title="用户搜索" 
+    width="720px" 
+    append-to-body
+    :close-on-click-modal="false"
+    :modal="true"
+    :modal-append-to-body="true"
+    destroy-on-close
+    @open="handleUserDialogOpen"
+    @closed="handleUserDialogClosed"
+  >
+    <div @click.stop @mousedown.stop @mouseup.stop>
+      <UserList @search="handleUserDialogSearch" />
+    </div>
+    <template #footer>
+      <div @click.stop @mousedown.stop @mouseup.stop>
+        <el-button @click="handleCloseUserDialog">关闭</el-button>
+      </div>
+    </template>
+  </el-dialog>
+
+  <!-- 客户高级搜索弹窗 -->
+  <el-dialog 
+    :model-value="showCustomerDialog"
+    @update:model-value="handleCustomerDialogUpdate"
+    title="客户搜索" 
+    width="720px" 
+    append-to-body
+    :close-on-click-modal="false"
+    :modal="true"
+    :modal-append-to-body="true"
+    destroy-on-close
+    @open="handleCustomerDialogOpen"
+    @closed="handleCustomerDialogClosed"
+  >
+    <div @click.stop @mousedown.stop @mouseup.stop>
+      <Customer @search="handleCustomerDialogSearch" />
+    </div>
+    <template #footer>
+      <div @click.stop @mousedown.stop @mouseup.stop>
+        <el-button @click="handleCloseCustomerDialog">关闭</el-button>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted } from 'vue'
+import { ref, reactive, watch, onMounted, nextTick } from 'vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
 import NodList from '@/components/lib/NodList.vue'
 import { Search, MoreFilled } from '@element-plus/icons-vue'
+import Supplier from '@/components/goodSearchConpoent/Supplier.vue'
+import Customer from '@/components/goodSearchConpoent/Customer.vue'
+import PeopleList from '@/components/goodSearchConpoent/PeopleList.vue'
+import UserList from '@/components/goodSearchConpoent/UserList.vue'
 
 /**
  * 组件属性
@@ -228,6 +595,7 @@ const formData = reactive<SearchFormData>({
   goods: '',
   number: '',
   supplier: null,
+  customer: null,
   people: null,
   user: null,
   startTime: '',
@@ -238,6 +606,33 @@ const formData = reactive<SearchFormData>({
   state: '',
   data: ''
 })
+
+// Popover 显示控制
+const popoverVisible = ref(false)
+// 锁定 popover，防止被意外关闭
+const popoverLocked = ref(false)
+// 标记是否有对话框打开（用于禁用 popover 的自动触发）
+const hasDialogOpen = ref(false)
+
+// 供应商弹窗控制
+const showSupplierDialog = ref(false)
+// 标记是否正在处理供应商对话框关闭，防止重复触发
+const isClosingSupplierDialog = ref(false)
+
+// 人员弹窗控制
+const showPeopleDialog = ref(false)
+// 标记是否正在处理人员对话框关闭，防止重复触发
+const isClosingPeopleDialog = ref(false)
+
+// 用户弹窗控制
+const showUserDialog = ref(false)
+// 标记是否正在处理用户对话框关闭，防止重复触发
+const isClosingUserDialog = ref(false)
+
+// 客户弹窗控制
+const showCustomerDialog = ref(false)
+// 标记是否正在处理客户对话框关闭，防止重复触发
+const isClosingCustomerDialog = ref(false)
 
 /**
  * 初始化表单数据
@@ -276,10 +671,27 @@ const handleSearch = () => {
   emit('update:modelValue', formData)
   emit('search', formData)
 
-  // 关闭弹窗
-  if (searchPopover.value) {
-    searchPopover.value.showPopper = false
+  // 搜索后不再自动关闭弹窗，改为手动关闭
+  // if (!props.config.inline) {
+  //   popoverVisible.value = false
+  // }
+}
+
+/**
+ * 手动切换 popover 显示/隐藏
+ */
+const handleTogglePopover = () => {
+  // 只有在没有子对话框打开时才允许切换
+  if (!hasDialogOpen.value) {
+    popoverVisible.value = !popoverVisible.value
   }
+}
+
+/**
+ * 手动关闭 popover
+ */
+const handleClosePopover = () => {
+  popoverVisible.value = false
 }
 
 /**
@@ -312,6 +724,124 @@ watch(
   { deep: true }
 )
 
+// 监听 popoverVisible 的变化，如果被锁定则阻止关闭
+watch(popoverVisible, (newVal, oldVal) => {
+  if (!newVal && oldVal && popoverLocked.value) {
+    // 如果 popover 被锁定，立即阻止关闭
+    nextTick(() => {
+      popoverVisible.value = true
+    })
+  }
+}, { flush: 'sync' })
+
+// 监听供应商对话框状态，控制 popover 的显示
+watch(showSupplierDialog, (newVal, oldVal) => {
+  if (newVal && !oldVal) {
+    // 供应商对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    // 确保 popover 保持可见
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+  } else if (!newVal && oldVal) {
+    // 供应商对话框关闭时，标记正在关闭
+    isClosingSupplierDialog.value = true
+    
+    // 延迟解锁 popover 并恢复触发功能
+    setTimeout(() => {
+      popoverLocked.value = false
+      hasDialogOpen.value = false
+      isClosingSupplierDialog.value = false
+      // 确保 popover 保持可见
+      if (!props.config.inline) {
+        popoverVisible.value = true
+      }
+    }, 200)
+  }
+}, { flush: 'sync' })
+
+// 监听人员对话框状态，控制 popover 的显示
+watch(showPeopleDialog, (newVal, oldVal) => {
+  if (newVal && !oldVal) {
+    // 人员对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    // 确保 popover 保持可见
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+  } else if (!newVal && oldVal) {
+    // 人员对话框关闭时，标记正在关闭
+    isClosingPeopleDialog.value = true
+    
+    // 延迟解锁 popover 并恢复触发功能
+    setTimeout(() => {
+      popoverLocked.value = false
+      hasDialogOpen.value = false
+      isClosingPeopleDialog.value = false
+      // 确保 popover 保持可见
+      if (!props.config.inline) {
+        popoverVisible.value = true
+      }
+    }, 200)
+  }
+}, { flush: 'sync' })
+
+// 监听用户对话框状态，控制 popover 的显示
+watch(showUserDialog, (newVal, oldVal) => {
+  if (newVal && !oldVal) {
+    // 用户对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    // 确保 popover 保持可见
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+  } else if (!newVal && oldVal) {
+    // 用户对话框关闭时，标记正在关闭
+    isClosingUserDialog.value = true
+    
+    // 延迟解锁 popover 并恢复触发功能
+    setTimeout(() => {
+      popoverLocked.value = false
+      hasDialogOpen.value = false
+      isClosingUserDialog.value = false
+      // 确保 popover 保持可见
+      if (!props.config.inline) {
+        popoverVisible.value = true
+      }
+    }, 200)
+  }
+}, { flush: 'sync' })
+
+// 监听客户对话框状态，控制 popover 的显示
+watch(showCustomerDialog, (newVal, oldVal) => {
+  if (newVal && !oldVal) {
+    // 客户对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    // 确保 popover 保持可见
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+  } else if (!newVal && oldVal) {
+    // 客户对话框关闭时，标记正在关闭
+    isClosingCustomerDialog.value = true
+    
+    // 延迟解锁 popover 并恢复触发功能
+    setTimeout(() => {
+      popoverLocked.value = false
+      hasDialogOpen.value = false
+      isClosingCustomerDialog.value = false
+      // 确保 popover 保持可见
+      if (!props.config.inline) {
+        popoverVisible.value = true
+      }
+    }, 200)
+  }
+}, { flush: 'sync' })
+
 // 初始化
 onMounted(() => {
   initFormData()
@@ -322,6 +852,270 @@ defineExpose({
   resetForm,
   formData
 })
+
+/**
+ * 处理供应商输入框获得焦点：直接打开供应商搜索对话框
+ */
+function handleSupplierInputFocus() {
+  // 如果正在关闭对话框，不重新打开
+  if (!isClosingSupplierDialog.value) {
+    // 在打开对话框前，先锁定 popover
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+    // 然后打开对话框
+    showSupplierDialog.value = true
+  }
+}
+
+/**
+ * 关闭供应商搜索对话框
+ */
+function handleCloseSupplierDialog() {
+  showSupplierDialog.value = false
+}
+
+/**
+ * 处理供应商对话框的 model-value 更新
+ * 当点击叉号或其他方式关闭对话框时，这个函数会被调用
+ */
+function handleSupplierDialogUpdate(val: boolean) {
+  showSupplierDialog.value = val
+}
+
+/**
+ * 处理供应商弹窗内的搜索：取回供应商名称填入当前表单
+ * 说明：Supplier 组件会以 { name, number, ... } 形式回传搜索条件
+ */
+function handleSupplierDialogSearch(params: any) {
+  // 以供应商名称作为本表单的 supplier 显示值
+  if (params && typeof params === 'object') {
+    // 优先使用 name，其次尝试 supplierName
+    const name = params.name || params.supplierName || ''
+    formData.supplier = name
+  }
+  showSupplierDialog.value = false
+}
+
+/**
+ * 供应商对话框打开时的回调
+ */
+function handleSupplierDialogOpen() {
+  // 对话框打开时，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 供应商对话框完全关闭后的回调
+ */
+function handleSupplierDialogClosed() {
+  // 对话框关闭后，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 处理人员输入框获得焦点：直接打开人员搜索对话框
+ */
+function handlePeopleInputFocus() {
+  // 如果正在关闭对话框，不重新打开
+  if (!isClosingPeopleDialog.value) {
+    // 在打开对话框前，先锁定 popover
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+    // 然后打开对话框
+    showPeopleDialog.value = true
+  }
+}
+
+/**
+ * 关闭人员搜索对话框
+ */
+function handleClosePeopleDialog() {
+  showPeopleDialog.value = false
+}
+
+/**
+ * 处理人员对话框的 model-value 更新
+ * 当点击叉号或其他方式关闭对话框时，这个函数会被调用
+ */
+function handlePeopleDialogUpdate(val: boolean) {
+  showPeopleDialog.value = val
+}
+
+/**
+ * 处理人员弹窗内的搜索：取回人员名称填入当前表单
+ * 说明：PeopleList 组件会以 { name, number, ... } 形式回传搜索条件
+ */
+function handlePeopleDialogSearch(params: any) {
+  // 以人员名称作为本表单的 people 显示值
+  if (params && typeof params === 'object') {
+    // 优先使用 name，其次尝试 peopleName
+    const name = params.name || params.peopleName || ''
+    formData.people = name
+  }
+  showPeopleDialog.value = false
+}
+
+/**
+ * 人员对话框打开时的回调
+ */
+function handlePeopleDialogOpen() {
+  // 对话框打开时，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 人员对话框完全关闭后的回调
+ */
+function handlePeopleDialogClosed() {
+  // 对话框关闭后，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 处理用户输入框获得焦点：直接打开用户搜索对话框
+ */
+function handleUserInputFocus() {
+  // 如果正在关闭对话框，不重新打开
+  if (!isClosingUserDialog.value) {
+    // 在打开对话框前，先锁定 popover
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+    // 然后打开对话框
+    showUserDialog.value = true
+  }
+}
+
+/**
+ * 关闭用户搜索对话框
+ */
+function handleCloseUserDialog() {
+  showUserDialog.value = false
+}
+
+/**
+ * 处理用户对话框的 model-value 更新
+ * 当点击叉号或其他方式关闭对话框时，这个函数会被调用
+ */
+function handleUserDialogUpdate(val: boolean) {
+  showUserDialog.value = val
+}
+
+/**
+ * 处理用户弹窗内的搜索：取回用户名称填入当前表单
+ * 说明：UserList 组件会以 { name, number, ... } 形式回传搜索条件
+ */
+function handleUserDialogSearch(params: any) {
+  // 以用户名称作为本表单的 user 显示值
+  if (params && typeof params === 'object') {
+    // 优先使用 name，其次尝试 userName
+    const name = params.name || params.userName || ''
+    formData.user = name
+  }
+  showUserDialog.value = false
+}
+
+/**
+ * 用户对话框打开时的回调
+ */
+function handleUserDialogOpen() {
+  // 对话框打开时，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 用户对话框完全关闭后的回调
+ */
+function handleUserDialogClosed() {
+  // 对话框关闭后，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 处理客户输入框获得焦点：直接打开客户搜索对话框
+ */
+function handleCustomerInputFocus() {
+  // 如果正在关闭对话框，不重新打开
+  if (!isClosingCustomerDialog.value) {
+    // 在打开对话框前，先锁定 popover
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+    // 然后打开对话框
+    showCustomerDialog.value = true
+  }
+}
+
+/**
+ * 关闭客户搜索对话框
+ */
+function handleCloseCustomerDialog() {
+  showCustomerDialog.value = false
+}
+
+/**
+ * 处理客户对话框的 model-value 更新
+ * 当点击叉号或其他方式关闭对话框时，这个函数会被调用
+ */
+function handleCustomerDialogUpdate(val: boolean) {
+  showCustomerDialog.value = val
+}
+
+/**
+ * 处理客户弹窗内的搜索：取回客户名称填入当前表单
+ * 说明：Customer 组件会以 { name, number, ... } 形式回传搜索条件
+ */
+function handleCustomerDialogSearch(params: any) {
+  // 以客户名称作为本表单的 customer 显示值
+  if (params && typeof params === 'object') {
+    // 优先使用 name，其次尝试 customerName
+    const name = params.name || params.customerName || ''
+    formData.customer = name
+  }
+  showCustomerDialog.value = false
+}
+
+/**
+ * 客户对话框打开时的回调
+ */
+function handleCustomerDialogOpen() {
+  // 对话框打开时，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 客户对话框完全关闭后的回调
+ */
+function handleCustomerDialogClosed() {
+  // 对话框关闭后，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
 </script>
 
 <style lang="scss" scoped>
@@ -333,4 +1127,5 @@ defineExpose({
 .full-width-select {
   width: 200px;
 }
+
 </style>

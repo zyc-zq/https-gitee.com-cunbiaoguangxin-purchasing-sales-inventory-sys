@@ -45,6 +45,16 @@
                 <span class="tab-label">人员搜索</span>
               </template>
             </el-tab-pane>
+            <el-tab-pane label="账户搜索" name="demo10">
+              <template #label>
+                <span class="tab-label">账户搜索</span>
+              </template>
+            </el-tab-pane>
+            <el-tab-pane label="客户搜索" name="demo11">
+              <template #label>
+                <span class="tab-label">客户搜索</span>
+              </template>
+            </el-tab-pane>
             <el-tab-pane label="使用说明" name="demo7">
               <template #label>
                 <span class="tab-label">使用说明</span>
@@ -140,6 +150,16 @@
             <PeopleListSample />
           </div>
 
+          <!-- 演示10: 账户搜索组件 -->
+          <div v-show="activeTab === 'demo10'" class="demo-panel">
+            <AccountSample />
+          </div>
+
+          <!-- 演示11: 客户搜索组件 -->
+          <div v-show="activeTab === 'demo11'" class="demo-panel">
+            <CustomerSample />
+          </div>
+
           <!-- 组件说明 -->
           <div v-show="activeTab === 'demo7'" class="demo-panel">
             <div class="panel-header">
@@ -210,6 +230,8 @@ import SupplierSample from './SupplierSample.vue'
 import UserListSample from './UserListtSample.vue'
 import WarehouseSample from './WarehouseSample.vue'
 import PeopleListSample from './PeopleListSample.vue'
+import AccountSample from './AccountSample.vue'
+import CustomerSample from './CustomerSample.vue'
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
 import { ElMessage } from 'element-plus'
 

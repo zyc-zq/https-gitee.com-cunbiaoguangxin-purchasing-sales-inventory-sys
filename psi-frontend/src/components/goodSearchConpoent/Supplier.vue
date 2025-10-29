@@ -41,8 +41,12 @@ const searchForm = ref<SearchFormData>({})
  * 搜索配置
  */
 const searchConfig = reactive<GoodSearchConfig>({
+  // 使用内联模式（不显示popover触发按钮）
+  inline: true,
+  
   // 隐藏不需要的字段
   showSupplier: false,
+  showCustomer: false,
   showGoods: false,
   showNumber: false,
   showBillDate: false,
@@ -50,7 +54,8 @@ const searchConfig = reactive<GoodSearchConfig>({
   showExamine: false,
   showState: false,
   showPeople: false,
-  showUser: false,
+  showUser: true,  // 启用用户搜索（所属用户）
+  userPlaceholder: '请选择所属用户',  // 自定义用户字段的占位符
   showRemark: false,
 
   // 自定义字段
@@ -87,15 +92,6 @@ const searchConfig = reactive<GoodSearchConfig>({
       type: 'input'
     },
     {
-      key: 'belongUser',
-      label: '请选择所属用户',
-      type: 'nodList',
-      nodListConfig: {
-        action: 'service/userRecord',
-        scene: 'user'
-      }
-    },
-    {
       key: 'remark',
       label: '请输入备注信息',
       type: 'input'
@@ -115,7 +111,7 @@ function handleSearch(formData: SearchFormData) {
     category: formData.supplierCategory, // 供应商类别
     contacts: formData.contactPerson, // 联系人员
     tel: formData.contactPhone, // 联系电话
-    user: formData.belongUser, // 所属用户（使用 nodList 的值）
+    user: formData.user, // 所属用户（使用 UserList 组件选择）
     data: formData.remark, // 备注信息
     pageIndex: props.pagination?.pageIndex || 1, // 当前页码
     pageSize: props.pagination?.pageSize || 20 // 每页数据条数

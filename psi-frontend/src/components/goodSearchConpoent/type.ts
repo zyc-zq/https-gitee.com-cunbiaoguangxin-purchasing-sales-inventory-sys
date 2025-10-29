@@ -8,6 +8,8 @@ export interface SearchFormData {
   number?: string
   /** 供应商ID */
   supplier?: string | null
+  /** 客户ID */
+  customer?: string | null
   /** 关联人员ID */
   people?: string | null
   /** 制单人ID */
@@ -40,6 +42,8 @@ export interface GoodSearchConfig {
   showNumber?: boolean
   /** 是否显示供应商选择 */
   showSupplier?: boolean
+  /** 是否显示客户选择 */
+  showCustomer?: boolean
   /** 是否显示关联人员选择 */
   showPeople?: boolean
   /** 是否显示单据日期范围 */
@@ -48,6 +52,8 @@ export interface GoodSearchConfig {
   showArrivalDate?: boolean
   /** 是否显示制单人选择 */
   showUser?: boolean
+  /** 制单人字段的占位符文本 */
+  userPlaceholder?: string
   /** 是否显示审核状态选择 */
   showExamine?: boolean
   /** 是否显示入库状态选择 */
@@ -56,6 +62,8 @@ export interface GoodSearchConfig {
   showRemark?: boolean
   /** 自定义字段配置 */
   customFields?: CustomField[]
+  /** 是否使用内联模式（不显示popover触发器） */
+  inline?: boolean
 }
 
 /**
