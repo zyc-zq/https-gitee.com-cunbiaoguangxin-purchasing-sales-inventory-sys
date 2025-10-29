@@ -85,6 +85,7 @@ cus:
   frame: 所属组织
   user: 所属用户
   bank: 开户银行
+  data: 备注信息
   account: 银行账号
   contacts: 联系资料
   balance: 应收款余额
@@ -229,7 +230,10 @@ Customer:
             tax : 税号账户
             data : 备注信息
             contacts: 联系资料
-            id: 数据库内自增序号
+            id: 数据库内序号
+            py: 拼音
+            more: 扩展信息
+            balance: 应收款余额
         get:
             add : 新增客户接口
             get: 获取用户详情接口

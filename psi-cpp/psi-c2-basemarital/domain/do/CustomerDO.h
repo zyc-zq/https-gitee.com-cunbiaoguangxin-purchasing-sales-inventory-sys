@@ -40,26 +40,27 @@ public:
 	MYSQL_SYNTHESIZE(string, more, More);
 
 
-
 public:
 	CustomerDO() :BaseDO("Customer") {
-		MYSQL_ADD_FIELD_NULLABLE("id", "i", id, false);
+		MYSQL_ADD_FIELD_NULLABLE("id", "s", id, false);
 		MYSQL_ADD_FIELD_PK("number", "s", number);
 		MYSQL_ADD_FIELD_NULLABLE("name", "s", name, false);
-		MYSQL_ADD_FIELD_NULLABLE("frame", "i", frame, false);
-		MYSQL_ADD_FIELD_NULLABLE("user", "i", user, false);
+		MYSQL_ADD_FIELD_NULLABLE("frame", "s", frame, false);
+		MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
 		MYSQL_ADD_FIELD_NULLABLE("category", "s", category, false);
 		MYSQL_ADD_FIELD_NULLABLE("grade", "s", grade, false);
 		MYSQL_ADD_FIELD("bank", "s", bank);
 		MYSQL_ADD_FIELD("account", "s", account);
 		MYSQL_ADD_FIELD("tax", "s", tax);
 		MYSQL_ADD_FIELD("data", "s", data_);
-		MYSQL_ADD_FIELD_NULLABLE("contacts", "s", contacts, false);
-
+		MYSQL_ADD_FIELD("contacts", "s", contacts);
+		MYSQL_ADD_FIELD_NULLABLE("py", "s", py, false);
+		MYSQL_ADD_FIELD("balance", "d", balance);
+		MYSQL_ADD_FIELD("more", "s", more);
 	}
 };
 
-typedef std::shared_ptr<CustomerDO> PtrCustomerDO;
+using CustomerDOPtr = std::shared_ptr<CustomerDO>;
 
 
 

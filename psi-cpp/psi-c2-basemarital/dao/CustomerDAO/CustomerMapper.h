@@ -10,46 +10,57 @@
 class CustomerMapper : public Mapper<CustomerDO>
 {
 public:
-	CustomerDO mapper(ResultSet* resultSet) const override
+	CustomerDO mapper(ResultSet* result) const override
 	{
-		CustomerDO data;
-
-		data.setName(resultSet->getString("name"));
-		data.setNumber(resultSet->getString("number"));
-		data.setCategory(resultSet->getString("category"));
-		data.setGrade(resultSet->getString("grade"));
-		data.setBalance(resultSet->getDouble("balance"));
-		//--------------客户积分--------------------//
-		data.setFrame(resultSet->getString("frame"));
-		data.setUser(resultSet->getString("user"));
-		data.setData_(resultSet->getString("data"));
-
-		return data;
+		CustomerDO customer;
+		customer.setId(result->getString("id"));
+		customer.setName(result->getString("name"));
+		customer.setPy(result->getString("py"));
+		customer.setNumber(result->getString("number"));
+		customer.setFrame(result->getString("frame"));
+		customer.setUser(result->getString("user"));
+		customer.setCategory(result->getString("category"));
+		customer.setGrade(result->getString("grade"));
+		customer.setBank(result->getString("bank"));
+		customer.setAccount(result->getString("account"));
+		customer.setTax(result->getString("tax"));
+		customer.setData_(result->getString("data"));
+		customer.setContacts(result->getString("contacts"));
+		customer.setBalance(result->getDouble("balance"));
+		customer.setMore(result->getString("more"));
+		return customer;
 	}
 };
 
 /**
- * 商品表字段匹配映射-创建智能指针对象
+ * 示例表字段匹配映射-创建智能指针对象
  */
-class PtrCustomerMapper : public Mapper<PtrCustomerDO>
+class PtrCustomerMapper : public Mapper<CustomerDOPtr>
 {
 public:
-	PtrCustomerDO mapper(ResultSet* resultSet) const override
+	CustomerDOPtr mapper(ResultSet* result) const override
 	{
-		auto data = std::make_shared<CustomerDO>();
 
-		data->setName(resultSet->getString("name"));
-		data->setNumber(resultSet->getString("number"));
-		data->setCategory(resultSet->getString("category"));
-		data->setGrade(resultSet->getString("grade"));
-		data->setBalance(resultSet->getDouble("balance"));
-		//---------------客户积分--------------------//
-		data->setFrame(resultSet->getString("frame"));
-		data->setUser(resultSet->getString("user"));
-		data->setData_(resultSet->getString("data"));
-
-		return data;
+		auto customer = std::make_shared<CustomerDO>();
+		customer->setId(result->getString("id"));
+		customer->setName(result->getString("name"));
+		customer->setPy(result->getString("py"));
+		customer->setNumber(result->getString("number"));
+		customer->setFrame(result->getString("frame"));
+		customer->setUser(result->getString("user"));
+		customer->setCategory(result->getString("category"));
+		customer->setGrade(result->getString("grade"));
+		customer->setBank(result->getString("bank"));
+		customer->setAccount(result->getString("account"));
+		customer->setTax(result->getString("tax"));
+		customer->setData_(result->getString("data"));
+		customer->setContacts(result->getString("contacts"));
+		customer->setBalance(result->getDouble("balance"));
+		customer->setMore(result->getString("more"));
+		
+		
+		return customer;
 	}
 };
 
-#endif // !_CUSTOMER_MAPPER_
+#endif // !_SAMPLE_MAPPER_
