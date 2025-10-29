@@ -63,14 +63,29 @@ PtrUserDO UserDAO::selectById(const string& id)
 
 
 PtrUserDO UserDAO::countByColumn(const string columnName,const string& columnValue) {
-	string sql = "SELECT COUNT(1) FROM `user` WHERE " + columnName + " = ? LIMIT 1";
-	if (columnName == "frame") {
-		sql = "SELECT name FROM frame WHERE id = ? LIMIT 1";
-	}
-	
+	string sql = "";
 	SqlParams params;
+	//frame字段要去frame表查
+	if (columnName == "frame") {
+		sql = "SELECT name FROM frame WHERE name = ? LIMIT 1";
+		SQLPARAMS_PUSH(params, "s", std::string, columnValue);
+		return sqlSession->executeQueryOne<PtrUserDO>(sql, FrameOnlyUserMapper(), params);
+	}
+	//role字段要去role表查
+	if (columnName == "role") {
+		sql = "SELECT name FROM role WHERE name = ? LIMIT 1";
+		SQLPARAMS_PUSH(params, "s", std::string, columnValue);
+		return sqlSession->executeQueryOne<PtrUserDO>(sql, RoleOnlyUserMapper(), params);
+	}
+	//user字段是sql关键字，需要特殊处理
+	if (columnName == "user") {
+		sql = "SELECT name,tel,`user`,frame,role,data,id FROM `user` WHERE `user` = ? LIMIT 1";
+		SQLPARAMS_PUSH(params, "s", std::string, columnValue);
+		return sqlSession->executeQueryOne<PtrUserDO>(sql, UserMapper(), params);
+	}
+	//其他字段去user表查
+	sql = "SELECT name,tel,`user`,frame,role,data,id FROM `user` WHERE " + columnName + " = ? LIMIT 1";
 	SQLPARAMS_PUSH(params, "s", std::string, columnValue);
-	cout << "find frame" << endl;
 	return sqlSession->executeQueryOne<PtrUserDO>(sql, UserMapper(), params);
 	//return 0;
 }

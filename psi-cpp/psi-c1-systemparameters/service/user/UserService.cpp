@@ -26,24 +26,6 @@
 #include"../../../lib-common/include/bcrypt/bcrypt.h"
 using namespace oatpp;
 
-// 宏定义：参数为字段名（如 img），自动处理 dto->字段 到 udo->set字段 的赋值
-#define SET_FIELD_IF_NOT_EMPTY(field,Field) {\
-    if (dto->field == nullptr || dto->field->empty()) { \
-        udo->set##Field(""); \
-    } else { \
-        udo->set##Field(dto->field); \
-    }\
-}
-//自动检查密码是否为空，非空则加密
-#define SET_PWD_IF_NOT_EMPTY(pwd) {\
-    if (dto->pwd == nullptr || dto->pwd->empty()) {\
-		udo->setPwd("");\
-	}\
-	else {\
-		std::string hash = bcrypt::generateHash(dto->pwd->c_str()); \
-		udo->setPwd(hash); \
-	}\
-}
 
 std::string UserService::getDfsServerAddrssUrl()
 {
@@ -123,34 +105,60 @@ UserDetailDTO::Wrapper UserService::getUserDetail(const oatpp::String& id)
 
 bool UserService::checkUserExists(const String& user) {
 	UserDAO ud;
-	return ud.countByColumn("user",std::string(user->c_str()))->getUser()=="";
-	//return true;
-}
-
-bool UserService::checkFrameExists(const String& frame) {
-	UserDAO ud;
-	return ud.countByColumn("frame", std::string(frame->c_str())) ->getFrame()=="";
-	//return true;
-}
-bool UserService::checkIdExists(const String& id) {
-	UserDAO ud;
-	return ud.countByColumn("id", std::string(id->c_str())) ->getId() =="";
+	return ud.countByColumn("user", std::string(user->c_str())) != nullptr;
 	//return true;
 }
 bool UserService::checkTelExists(const String& tel) {
 	UserDAO ud;
-	return ud.countByColumn("tel", std::string(tel->c_str()))->getTel() == "";
+	return ud.countByColumn("tel", std::string(tel->c_str())) != nullptr;
 	//return true;
 }
+bool UserService::checkFrameExists(const String& frame) {
+	UserDAO ud;
+	return ud.countByColumn("frame", std::string(frame->c_str()))!= nullptr;
+	//return true;
+}
+bool UserService::checkRoleExists(const String& role) {
+	UserDAO ud;
+	return ud.countByColumn("role", std::string(role->c_str()))!= nullptr;
+	//return true;
+}
+
+bool UserService::checkIdExists(const String& id) {
+	UserDAO ud;
+	return ud.countByColumn("id", std::string(id->c_str()))!= nullptr;
+	//return true;
+}
+
+// 宏定义：参数为字段名（如 img），自动处理 dto->字段 到 udo->set字段 的赋值
+#define SET_FIELD_IF_NOT_EMPTY(field, Field) \
+    do { \
+        if ((dto)->field == nullptr || (dto)->field->empty()) { \
+            (udo)->set##Field(""); \
+        } else { \
+            (udo)->set##Field((dto)->field->c_str()); \
+        } \
+    } while(0)
+//自动检查密码是否为空，非空则加密
+#define SET_PWD_IF_NOT_EMPTY(pwd) \
+    do { \
+        if ((dto)->pwd == nullptr || (dto)->pwd->empty()) { \
+            (udo)->setPwd(""); \
+        } else { \
+            std::string hash = bcrypt::generateHash((dto)->pwd->c_str()); \
+            (udo)->setPwd(hash); \
+        } \
+    } while(0)
+
 String UserService::addUser(const UserAddDTO::Wrapper& dto) {
-	PtrUserDO udo=std::make_shared<UserDO>();;
+	PtrUserDO udo=std::make_shared<UserDO>();
 	//必填字段
-	udo->setName(dto->name);
-	udo->setPy(dto->py);
-	udo->setTel(dto->tel);
-	udo->setFrame(dto->frame);
-	udo->setRole(dto->role);
-	udo->setUser(dto->user);
+	udo->setName(dto->name->c_str());
+	udo->setPy(dto->py->c_str());
+	udo->setTel(dto->tel->c_str());
+	udo->setFrame(dto->frame->c_str());
+	udo->setRole(dto->role->c_str());
+	udo->setUser(dto->user->c_str());
 
 //--------这俩字段不归我们管理，所以随便填值了-------//
 	udo->setToken("");
@@ -158,7 +166,7 @@ String UserService::addUser(const UserAddDTO::Wrapper& dto) {
 //--------这俩字段不归我们管理，所以随便填值了-------//
 
 	//非必填字段，检查是否为空，空则填默认值
-	//密码需要加密，所以不调用宏来处理
+	//非空密码需要加密
 	SET_PWD_IF_NOT_EMPTY(pwd);
 	SET_FIELD_IF_NOT_EMPTY(img, Img);
 	SET_FIELD_IF_NOT_EMPTY(data, Data);
@@ -189,9 +197,9 @@ String UserService::addUser(const UserAddDTO::Wrapper& dto) {
 	auto id = uf.genUuid();
 	udo->setId(id);
 	//操作数据库
-	UserDAO ud;//bool result=ud.insertOne(udo);if(result)return oatpp::String(id);
+	UserDAO ud;
 	if(ud.insertOne(udo)) {
-		cout << "successfully insert" << endl;
+		//cout << "successfully insert" << endl;
 		return oatpp::String(id);
 	}
 	return "";
