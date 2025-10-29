@@ -42,6 +42,10 @@ class SalesSummaryReportDO :public BaseDO
 	MYSQL_SYNTHESIZE(string, end_time, EndTime);
 	//关联人员
 	MYSQL_SYNTHESIZE(string, people, People);
+	//总数量
+	MYSQL_SYNTHESIZE(int, total_nums, TotalNums);
+	//总金额
+	MYSQL_SYNTHESIZE(double, total_amount, TotalAmount);
 public:
 	SalesSummaryReportDO() : BaseDO("sales_summary_report")
 	{
@@ -62,6 +66,8 @@ public:
 		MYSQL_ADD_FIELD("start_time", "s", start_time);
 		MYSQL_ADD_FIELD("end_time", "s", end_time);
 		MYSQL_ADD_FIELD("people", "s", people);
+		MYSQL_ADD_FIELD("total_nums", "s", total_nums);
+		MYSQL_ADD_FIELD("total_amount", "s", total_amount);
 	}
 };
 
