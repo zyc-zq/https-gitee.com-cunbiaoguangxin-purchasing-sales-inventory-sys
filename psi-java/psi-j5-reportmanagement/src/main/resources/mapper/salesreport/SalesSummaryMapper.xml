@@ -16,12 +16,12 @@
             sre_info.nums as returnCount,
             sre_info.total as returnTotalPrice
         from
-            is_goods goods
-        left join  is_sell_info sell_info on goods.id = sell_info.goods
-        left join is_sell sell on sell.id = sell_info.pid
-        left join is_warehouse warehouse on sell_info.warehouse = warehouse.id
-        left join is_sre sre on sre.source = sell.id
-        left join is_sre_info sre_info on sre_info.pid = sre.id
+            goods
+        left join  sell_info on goods.id = sell_info.goods
+        left join sell on sell.id = sell_info.pid
+        left join warehouse on sell_info.warehouse = warehouse.id
+        left join sre on sre.source = sell.id
+        left join sre_info on sre_info.pid = sre.id
         <where>
             <if test="query.productName != null and query.productName != ''">
                 AND goods.name LIKE CONCAT('%', #{query.productName}, '%')
