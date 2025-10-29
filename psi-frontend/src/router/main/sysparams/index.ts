@@ -139,7 +139,7 @@ const routes = [
     meta: {
       label: '商品管理'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/basicdata/product/ProductList.vue')
   },
   {
     path: '/customer-manage',
@@ -147,7 +147,7 @@ const routes = [
     meta: {
       label: '客户管理'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/basicdata/customer/CustomerList.vue')
   },
   {
     path: '/supplier-manage',
@@ -155,7 +155,7 @@ const routes = [
     meta: {
       label: '供应商管理'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/basicdata/supplier/SupplierList.vue')
   },
   {
     path: '/warehouse-manage',
@@ -163,7 +163,7 @@ const routes = [
     meta: {
       label: '仓库管理'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/basicdata/warehouse/WarehouseList.vue')
   },
   {
     path: '/fund-account',
@@ -171,7 +171,7 @@ const routes = [
     meta: {
       label: '资金账户'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/basicdata/account/AccountList.vue')
   },
   {
     path: '/basic-data',
