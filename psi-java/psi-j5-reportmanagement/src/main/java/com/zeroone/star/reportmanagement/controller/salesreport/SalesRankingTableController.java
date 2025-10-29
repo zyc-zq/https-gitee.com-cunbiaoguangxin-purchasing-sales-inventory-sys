@@ -1,10 +1,12 @@
 package com.zeroone.star.reportmanagement.controller.salesreport;
 import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.lang.Assert;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.salesreport.SalesRankingTableDTO;
 import com.zeroone.star.project.j5.salesreport.SalesRankingTableApi;
+import com.zeroone.star.project.query.j5.salesreport.RequiredSalesRankingTableQuery;
 import com.zeroone.star.project.query.j5.salesreport.SalesRankingTableQury;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.reportmanagement.service.salesreport.SalesRankingTableService;
@@ -39,7 +41,8 @@ public class SalesRankingTableController implements SalesRankingTableApi {
     @GetMapping()
     @ApiOperation(value = "销售排行报表")
     @Override
-    public JsonVO<PageDTO<SalesRankingTableDTO>> listSalesRankingTableDTO(SalesRankingTableQury query) {
+    public JsonVO<PageDTO<SalesRankingTableDTO>> listSalesRankingTableDTO(RequiredSalesRankingTableQuery query) {
+
 
         String beginTime = query.getBegintime();
         String endTime = query.getEndtime();
