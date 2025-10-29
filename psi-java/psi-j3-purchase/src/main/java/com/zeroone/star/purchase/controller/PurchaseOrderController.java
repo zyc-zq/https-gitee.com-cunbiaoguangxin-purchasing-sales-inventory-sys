@@ -5,6 +5,7 @@ import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.j3.purchase.PurchaseOrderApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.purchase.service.IBorService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.annotation.Resource;
 
 /**
  * @Author: 小夏
@@ -25,15 +28,18 @@ import org.springframework.web.multipart.MultipartFile;
 @Validated
 public class PurchaseOrderController implements PurchaseOrderApis {
 
+    @Resource
+    private IBorService borService;
+
     /**
      * 新增采购订单
      * @param purchaseOrderAddDTO 采购订单数据
-     * @return 新增结果
+     * @return 新增采购订单id
      */
     @PostMapping("add")
     @ApiOperation("新增采购订单")
     public JsonVO<String> addPurchaseOrder(@Validated @RequestBody PurchaseOrderAddDTO purchaseOrderAddDTO) {
-        return null;
+        return borService.addPurchaseOrder(purchaseOrderAddDTO);
     }
 
     /**

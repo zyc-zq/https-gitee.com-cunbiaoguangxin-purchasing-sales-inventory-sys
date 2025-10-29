@@ -1,10 +1,22 @@
 package com.zeroone.star.purchase.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
+import com.zeroone.star.project.components.user.UserHolder;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderAddDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderInfoDTO;
+import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.purchase.DO.BorDO;
+import com.zeroone.star.purchase.DO.BorInfoDO;
 import com.zeroone.star.purchase.mapper.BorMapper;
+import com.zeroone.star.purchase.service.IBorInfoService;
 import com.zeroone.star.purchase.service.IBorService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * <p>
@@ -16,5 +28,46 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBorService {
+
+    @Resource
+    private IBorInfoService borInfoService;
+    @Resource
+    private UserHolder userHolder;
+
+    /**
+     * 新增采购订单
+     * @param purchaseOrderAddDTO
+     * @return
+     */
+    @Transactional
+    public JsonVO<String> addPurchaseOrder(PurchaseOrderAddDTO purchaseOrderAddDTO) {
+        BorDO bor = BeanUtil.copyProperties(purchaseOrderAddDTO, BorDO.class);
+
+        List<PurchaseOrderInfoDTO> borInfoDTOList = purchaseOrderAddDTO.getPurchaseOrderInfoDTOList();
+
+        // 1、将bor插入数据库中，并返回生成的id
+        bor.setExamine(0);      // 设置审核状态为未审核
+        bor.setState(0);        // 设置入库状态为未入库
+        try {
+            bor.setUser(userHolder.getCurrentUser().getId());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        save(bor);
+
+        String id = bor.getId();
+
+        // 2、将borInfo插入到数据库中
+        ArrayList<BorInfoDO> borInfoList = new ArrayList<>();
+        for (PurchaseOrderInfoDTO borInfoDTO : borInfoDTOList) {
+            BorInfoDO borInfo = BeanUtil.copyProperties(borInfoDTO, BorInfoDO.class);
+            borInfo.setPid(id);    // 设置所属id
+            borInfoList.add(borInfo);
+        }
+        borInfoService.saveBatch(borInfoList);
+
+        return JsonVO.success(id);
+    }
+
 
 }
