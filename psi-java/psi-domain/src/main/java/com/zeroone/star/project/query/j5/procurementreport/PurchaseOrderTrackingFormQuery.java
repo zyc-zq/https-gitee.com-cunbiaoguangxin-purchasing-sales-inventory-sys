@@ -4,6 +4,9 @@ import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
+
 
 /**
  * 采购订单跟踪表查询类
@@ -14,23 +17,27 @@ import lombok.Data;
 @ApiModel("采购订单跟踪表查询参数")
 public class PurchaseOrderTrackingFormQuery extends PageQuery {
 
-    @ApiModelProperty(value = "供应商", example = "工厂")
+    @ApiModelProperty(value = "供应商", example = "上海五金有限公司")
     private String supplier;
-    @ApiModelProperty(value = "商品名称", example = "衬衫")
+    @ApiModelProperty(value = "商品名称", example = "不锈钢螺丝")
     private String goods;
-    @ApiModelProperty(value = "订单编号", example = "1000001")
+    @ApiModelProperty(value = "订单编号", example = "BOR-20231001-001")
     private String number;
     @ApiModelProperty(value = "入库状态", example = "0",allowableValues = "0,1,2,3")
-    private int state;
-    @ApiModelProperty(value = "单据开始时间", example = "2025-10-01")
-    private String begintime;
-    @ApiModelProperty(value = "单据结束时间", example = "2025-10-31")
-    private String endtime;
-    @ApiModelProperty(value = "到货开始时间", example = "2025-10-01")
-    private String beginarrival;
-    @ApiModelProperty(value = "到货结束时间", example = "2025-10-31")
-    private String endarrival;
-    @ApiModelProperty(value = "仓库", example = "1号仓库")
+    private Integer state;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @ApiModelProperty(value = "单据开始时间", example = "2023-10-01")
+    private LocalDate begintime;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @ApiModelProperty(value = "单据结束时间", example = "2023-10-05")
+    private LocalDate endtime;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @ApiModelProperty(value = "到货开始时间", example = "2023-10-01")
+    private LocalDate beginarrival;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @ApiModelProperty(value = "到货结束时间", example = "2023-10-05")
+    private LocalDate endarrival;
+    @ApiModelProperty(value = "仓库", example = "上海主原料仓")
     private String warehouse;
 
 }

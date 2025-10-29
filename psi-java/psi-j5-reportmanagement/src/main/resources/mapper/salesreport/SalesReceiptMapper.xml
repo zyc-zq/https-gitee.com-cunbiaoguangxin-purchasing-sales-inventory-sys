@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zeroone.star.reportmanagement.mapper.salesreport.SalesReceiptMapper">
+
+    <select id="selectSalesReceipt" resultType="com.zeroone.star.project.dto.j5.salesreport.SalesReceiptDTO">
+        select
+        imy_bill.type,
+        imy.frame,
+        imy.customer,
+        imy.time,
+        imy.number,
+        imy.total,
+        imy_bill.money as actual,
+        imy_info.money as invoice_collection,
+        imy_info.money - imy_bill.money as accounts_receivable_balance,
+        (imy_info.money / imy_bill.money) * 100 as collection_rate,
+        imy.nucleus,
+        imy.data
+        from imy
+        left join imy_bill on imy.id = imy_bill.pid
+        left join imy_info on imy.id = imy_info.pid
+
+        <where>
+            <if test="query.customer != null and query.customer != ''">
+                and imy.customer like concat('%', #{query.customer}, '%')
+            </if>
+            <if test="query.number != null and query.number != ''">
+                and imy.number = #{query.number}
+            </if>
+            <if test="query.begintime != null and query.begintime != ''">
+                and imy.time &gt;= #{query.begintime}
+            </if>
+            <if test="query.endtime != null and query.endtime != ''">
+                and imy.time &lt;= #{query.endtime}
+            </if>
+            <if test="query.nucleus != null">
+                and imy.nucleus = #{query.nucleus}
+            </if>
+            <if test="query.type != null and query.type != ''">
+                and imy_bill.type = #{query.type}
+            </if>
+        </where>
+        order by imy.time desc
+    </select>
+
+
+    <select id="selectAllWithCondition"
+            resultType="com.zeroone.star.project.dto.j5.salesreport.SalesReceiptDTO">
+        select
+        imy_bill.type,
+        imy.frame,
+        imy.customer,
+        imy.time,
+        imy.number,
+        imy.total,
+        imy_bill.money as actual,
+        imy_info.money as invoice_collection,
+        imy_info.money - imy_bill.money as accounts_receivable_balance,
+        (imy_info.money / imy_bill.money) * 100 as collection_rate,
+        imy.nucleus,
+        imy.data
+        from imy
+        left join imy_bill on imy.id = imy_bill.pid
+        left join imy_info on imy.id = imy_info.pid
+
+        <where>
+            <if test="customer != null and customer != ''">
+                and imy.customer like concat('%', #{customer}, '%')
+            </if>
+            <if test="number != null and number != ''">
+                and imy.number = #{number}
+            </if>
+            <if test="begintime != null and begintime != ''">
+                and imy.time &gt;= #{begintime}
+            </if>
+            <if test="endtime != null and endtime != ''">
+                and imy.time &lt;= #{endtime}
+            </if>
+            <if test="nucleus != null">
+                and imy.nucleus = #{nucleus}
+            </if>
+            <if test="type != null and type != ''">
+                and imy_bill.type = #{type}
+            </if>
+        </where>
+        order by imy.time desc
+    </select>
+</mapper>
