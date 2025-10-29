@@ -71,7 +71,7 @@ public:
 		MYSQL_ADD_FIELD("actual", "d", actual);
 		MYSQL_ADD_FIELD("money", "d", money);
 		//加入核销金额字段
-		MYSQL_ADD_FIELD("money1", "d", money1);
+		MYSQL_ADD_FIELD("money", "d", money1);
 
 		MYSQL_ADD_FIELD("cost", "d", cost);
 		MYSQL_ADD_FIELD("account", "s", account);

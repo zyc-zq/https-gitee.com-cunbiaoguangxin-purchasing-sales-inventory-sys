@@ -53,11 +53,7 @@ public:
         data.setUser(resultSet->getString(17));
         data.setData(resultSet->getString(18));
 
-        //// ÏµÍ³×Ö¶Î
-        //data.setMore(resultSet->getString(14));
-        //data.setExamine(resultSet->getInt(15));
-        //data.setState(resultSet->getInt(16));
-        //data.setUser(resultSet->getString(17));
+     
 
         return data;
     }

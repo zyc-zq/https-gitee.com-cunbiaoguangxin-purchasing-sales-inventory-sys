@@ -155,7 +155,9 @@ std::list<BreDO> SimpleReportDAO::selectWithPage(const ExReportSimQuery::Wrapper
    /* string sql = "SELECT b.id,b.frame,b.supplier,b.time,b.number,b.total,b.actual,b.money,g.money1,b.cost,b.people,b.examine,b.nucleus,b.cse,b.invoice,b.check,b.user,b.data FROM bre b "
         "LEFT JOIN bre_bill g ON b.id=g.id";*/
     
-    string sql = "SELECT id,frame,supplier,time,number,total,actual,money,money1,cost,people,examine,nucleus,cse,invoice,check,user,data FROM bre";
+    string sql = "SELECT b.id,b.frame,b.supplier,b.time,b.number,b.total,b.actual,b.money,g.money,b.cost,b.people,b.examine,b.nucleus,b.cse,b.invoice,b.check,b.user,b.data "
+        " FROM bre b"
+        "LEFT JOIN bre_bill g ON b.source = g.pid";  // 关联goods表";
     // 构建查询条件
     sql += queryConditionBuilder(query, params);
     // 构建排序语句

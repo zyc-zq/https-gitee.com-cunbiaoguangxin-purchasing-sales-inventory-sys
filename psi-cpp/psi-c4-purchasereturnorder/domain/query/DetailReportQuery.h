@@ -17,13 +17,13 @@ class DetailReportQuery : public PageQuery
     // 商品名称   是否多表一起查？？？
     DTO_FIELD(String, name);
     DTO_FIELD_INFO(name) {
-        info->description = ZH_WORDS_GETTER("bre_info.goods");
+        info->description = ZH_WORDS_GETTER("goods.name");
     }
 
     // 规格型号
     DTO_FIELD(String, spec);
     DTO_FIELD_INFO(spec) {
-        info->description = ZH_WORDS_GETTER("bre_info.spec");
+        info->description = ZH_WORDS_GETTER("goods.spec");
     }
 
     // 辅助属性

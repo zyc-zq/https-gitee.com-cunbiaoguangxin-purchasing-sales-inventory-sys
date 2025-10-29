@@ -34,20 +34,28 @@ public:
         data.setPid(resultSet->getString(2));     // 所属ID（外键到主表）
 
         // 业务字段
-        data.setGoods(resultSet->getString(3));   // 所属商品
-        data.setAttr(resultSet->getString(4));     // 辅助属性
-        data.setUnit(resultSet->getString(5));     // 单位
-        data.setWarehouse(resultSet->getString(6));// 仓库
-        data.setPrice(resultSet->getDouble(7));    // 单价 decimal(12,4)
-        data.setNums(resultSet->getDouble(8));     // 数量 decimal(12,4)
-        data.setDiscount(resultSet->getDouble(9)); // 折扣率 decimal(5,2)
-        data.setDsc(resultSet->getDouble(10));     // 折扣额 decimal(12,4)
-        data.setTotal(resultSet->getDouble(11));   // 金额 decimal(12,4)
-        data.setTax(resultSet->getDouble(12));     // 税率 decimal(5,2)
-        data.setTat(resultSet->getDouble(13));     // 税额 decimal(12,4)
-        data.setTpt(resultSet->getDouble(14));     // 价税合计 decimal(12,4)
-        data.setData(resultSet->getString(15));    // 备注信息
-       /* data.setHandle(resultSet->getDouble(16));*/
+        data.setName(resultSet->getString(3));
+        data.setSpec(resultSet->getString(4));   
+        data.setSource(resultSet->getString(5));
+        data.setGoods(resultSet->getString(6));
+
+        data.setAttr(resultSet->getString(7));     // 辅助属性
+        data.setUnit(resultSet->getString(8));     // 单位
+        data.setWarehouse(resultSet->getString(9));// 仓库
+        data.setBatch(resultSet->getString(10));
+        data.setMfd(resultSet->getString(11));
+        data.setPrice(resultSet->getDouble(12));    // 单价 decimal(12,4)
+        data.setNums(resultSet->getDouble(13));     // 数量 decimal(12,4)
+        data.setSerial(resultSet->getString(14));
+        data.setDiscount(resultSet->getDouble(15)); // 折扣率 decimal(5,2)
+        
+        data.setDsc(resultSet->getDouble(16));     // 折扣额 decimal(12,4)
+        data.setTotal(resultSet->getDouble(17));   // 金额 decimal(12,4)
+        data.setTax(resultSet->getDouble(18));     // 税率 decimal(5,2)
+        data.setTat(resultSet->getDouble(19));     // 税额 decimal(12,4)
+        data.setTpt(resultSet->getDouble(20));     // 价税合计 decimal(12,4)
+        data.setData(resultSet->getString(21));    // 备注信息
+       
 
         return data;
     }
@@ -62,24 +70,36 @@ public:
     {
         auto data = std::make_shared<BreInfoDo>(); // 创建智能指针
         // 正确映射字段
-        data->setId(resultSet->getString(1));
-        data->setPid(resultSet->getString(2));
+        data->setId(resultSet->getString(1));      // 主键ID
+        data->setPid(resultSet->getString(2));     // 所属ID（外键到主表）
+
+        // 业务字段
         data->setGoods(resultSet->getString(3));
-        data->setAttr(resultSet->getString(4));
-        data->setUnit(resultSet->getString(5));
-        data->setWarehouse(resultSet->getString(6));
-        data->setPrice(resultSet->getDouble(7));
-        data->setNums(resultSet->getDouble(8));
-        data->setDiscount(resultSet->getDouble(9));
-        data->setDsc(resultSet->getDouble(10));
-        data->setTotal(resultSet->getDouble(11));
-        data->setTax(resultSet->getDouble(12));
-        data->setTat(resultSet->getDouble(13));
-        data->setTpt(resultSet->getDouble(14));
-        data->setData(resultSet->getString(15));
+        data->setName(resultSet->getString(4));
+        data->setSpec(resultSet->getString(5));
+        /*data->setSource(resultSet->getString(6));*/
+        data->setAttr(resultSet->getString(6));     // 辅助属性
+        data->setUnit(resultSet->getString(7));     // 单位
+        data->setWarehouse(resultSet->getString(8));// 仓库
+        /*data->setBatch(resultSet->getString(10));
+        data->setMfd(resultSet->getString(11));*/
+        data->setPrice(resultSet->getDouble(9));    // 单价 decimal(12,4)
+        data->setNums(resultSet->getDouble(10));     // 数量 decimal(12,4)
+        /*data->setSerial(resultSet->getString(14));*/
+        data->setDiscount(resultSet->getDouble(11)); // 折扣率 decimal(5,2)
+        data->setDsc(resultSet->getDouble(12));     // 折扣额 decimal(12,4)
+        data->setTotal(resultSet->getDouble(13));   // 金额 decimal(12,4)
+        data->setTax(resultSet->getDouble(14));     // 税率 decimal(5,2)
+        data->setTat(resultSet->getDouble(15));     // 税额 decimal(12,4)
+        data->setTpt(resultSet->getDouble(16));     // 价税合计 decimal(12,4)
+        data->setData(resultSet->getString(17));    // 备注信息
+
+       
+        
         return data; // 返回智能指针
     }
 };
+
 //class PtrExReportDeMapper : public Mapper<BreInfoDo>
 //{
 //public:

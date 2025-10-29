@@ -126,7 +126,7 @@ std::string DetailReportDAO::queryConditionBuilder(const DetailReportQuery::Wrap
 uint64_t DetailReportDAO::count(const DetailReportQuery::Wrapper& query)
 {
     SqlParams params;
-    string sql = "SELECT COUNT(*) FROM ex_report_sim ";
+    string sql = "SELECT COUNT(*) FROM bre_info ";
     // 构建查询条件
     sql += queryConditionBuilder(query, params);
     // 执行查询
@@ -136,11 +136,15 @@ uint64_t DetailReportDAO::count(const DetailReportQuery::Wrapper& query)
 std::shared_ptr<BreInfoDo> DetailReportDAO::selectOne(const DetailReportQuery::Wrapper& query)
 {
     SqlParams params;
-    string sql = "SELECT b.id, b.pid, b.goods,g.spec,b.attr, b.unit, b.warehouse,b.price, b.nums, b.discount, b.dsc, b.total,b.tax, b.tat, b.tpt, b.data "
-        "g.name AS goods_name "
-        "g.spec AS goods_spec"// 从goods表获取name字段
-        "FROM bor_info b "        // 主表是bre_info
-        "LEFT JOIN goods g ON b.pid = g.id ";  // 关联goods表
+    
+    // 修改后的 SQL（添加空格）
+    string sql = "SELECT b.id, b.pid, b.goods, g.name AS goods_name, g.spec AS goods_spec, "
+        "b.attr, b.unit, b.warehouse, b.price, b.nums, b.discount, b.dsc, "
+        "b.total, b.tax, b.tat, b.tpt, b.data "  // 末尾添加空格
+        "FROM bre_info b "  // 末尾添加空格
+        "LEFT JOIN goods g ON b.pid = g.id";
+    
+
 
     // 构建查询条件
     sql += queryConditionBuilder(query, params);
@@ -155,3 +159,40 @@ std::shared_ptr<BreInfoDo> DetailReportDAO::selectOne(const DetailReportQuery::W
     }
     return result.front();
 }
+//    std::cout << "=== 详细调试 ===" << std::endl;
+//    std::cout << "SQL: " << sql << std::endl;
+//   
+//    // 1. 先执行原始查询，查看返回的所有数据
+//    auto rawResults = sqlSession->executeQuery<std::shared_ptr<BreInfoDo>, PtrExReportDeMapper>(
+//        sql, PtrExReportDeMapper(), params);
+//    if (rawResults.empty()) {
+//        std::cout << "查询返回空结果集!" << std::endl;
+//        throw std::runtime_error("No record found");
+//    }
+//
+//    auto& firstRow = rawResults.front();
+//    std::cout << "原始结果所有字段:" << std::endl;
+//    std::cout << "  name: " << firstRow->getName() << std::endl;
+//    std::cout << "  spec: " << firstRow->getSpec() << std::endl;
+//
+//    // 2. 再执行对象映射
+//    auto result = sqlSession->executeQuery<std::shared_ptr<BreInfoDo>, PtrExReportDeMapper>(
+//        sql, PtrExReportDeMapper(), params);
+//
+//    if (result.empty()) {
+//        throw std::runtime_error("No record found");
+//    }
+//
+//    auto firstResult = result.front();
+//
+//    // 3. 检查映射后的对象
+//    std::cout << "映射后对象字段值:" << std::endl;
+//    std::cout << "  id: " << firstResult->getId() << std::endl;
+//    std::cout << "  name: " << firstResult->getName() << std::endl;
+//    std::cout << "  spec: " << firstResult->getSpec() << std::endl; // 关联ID
+//    
+//
+//    return firstResult;
+//}
+
+
