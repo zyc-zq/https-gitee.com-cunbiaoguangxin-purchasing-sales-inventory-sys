@@ -14,8 +14,8 @@ class SrebillDAO : public BaseDAO
 {
 public:
 	//*************以下都是业务功能*******************
-	// 统计数据条数
-	uint64_t count(const SreListQuery::Wrapper& query);
+	//// 统计数据条数
+	//uint64_t count(const SreListQuery::Wrapper& query);
 	// 插入数据
 	uint64_t insert(const PtSrebillDO& dto);
 	// 修改数据
