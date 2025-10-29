@@ -3,14 +3,13 @@ package com.zeroone.star.purchase.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.purchase.DO.BreDO;
 import com.zeroone.star.purchase.DO.BreInfoDO;
 import com.zeroone.star.purchase.mapper.BreInfoMapper;
 import com.zeroone.star.purchase.service.IBreInfoService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeansException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -28,32 +27,40 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 public class BreInfoServiceImpl extends ServiceImpl<BreInfoMapper, BreInfoDO> implements IBreInfoService {
     private final BreServiceImpl breServiceImpl;
+
     /**
      * 更新采购退货单 实现
+     *
      * @param purchaseUpdateDTO 要更新的参数列表
      * @return 状态码 1成功 0失败
      * @author 景旭
      */
+    @Transactional
     public JsonVO<Integer> updateBreInfoDo(PurchaseUpdateDTO purchaseUpdateDTO) {
-        String source = purchaseUpdateDTO.getPid();
+        String pid = purchaseUpdateDTO.getPid();
         BreInfoDO breInfoDO = new BreInfoDO();
+
         try {
             copy(purchaseUpdateDTO, breInfoDO);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+
         try {
-            this.update(breInfoDO, new LambdaQueryWrapper<BreInfoDO>().eq(BreInfoDO::getSource, source));
-            breServiceImpl.updateBreDo(purchaseUpdateDTO);
+            updateDO(purchaseUpdateDTO, breInfoDO, pid);
         } catch (Exception e) {
-            return JsonVO.fail(0);
+            throw new RuntimeException(e);
         }
+
         return JsonVO.success(1);
     }
 
+    private void updateDO(PurchaseUpdateDTO purchaseUpdateDTO, BreInfoDO breInfoDO, String pid) {
+        this.update(breInfoDO, new LambdaQueryWrapper<BreInfoDO>().eq(BreInfoDO::getPid, pid));
+        breServiceImpl.updateBreDo(purchaseUpdateDTO);
+    }
+
     private void copy(PurchaseUpdateDTO purchaseUpdateDTO, BreInfoDO breInfoDO) {
-        //todo  所属ID
-        breInfoDO.setSource(purchaseUpdateDTO.getPid());
         breInfoDO.setGoods(purchaseUpdateDTO.getGoods());
         breInfoDO.setAttr(purchaseUpdateDTO.getAttr());
         breInfoDO.setUnit(purchaseUpdateDTO.getUnit());
@@ -62,8 +69,8 @@ public class BreInfoServiceImpl extends ServiceImpl<BreInfoMapper, BreInfoDO> im
         breInfoDO.setMfd(LocalDate.from(purchaseUpdateDTO.getMfd()));
         breInfoDO.setPrice(purchaseUpdateDTO.getPrice());
         breInfoDO.setNums(purchaseUpdateDTO.getNums());
+        //前端没有这个字段，暂时填null
         breInfoDO.setSerial(null);
-
         BigDecimal dsc = purchaseUpdateDTO.getActual().subtract(purchaseUpdateDTO.getMoney());
         breInfoDO.setDsc(dsc);
         breInfoDO.setDiscount(dsc.divide(purchaseUpdateDTO.getActual(), 2, RoundingMode.HALF_UP));

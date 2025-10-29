@@ -19,32 +19,29 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBreService {
-
+    /**
+     * 更新 bre
+     */
     public void updateBreDo(PurchaseUpdateDTO purchaseUpdateDTO) {
         BreDO breDO = new BreDO();
-        String source = purchaseUpdateDTO.getPid();
-        copy(purchaseUpdateDTO, breDO);
+        String id = purchaseUpdateDTO.getPid();
         try {
-            this.update(breDO, new LambdaQueryWrapper<BreDO>().eq(BreDO::getSource, source));
+            copy(purchaseUpdateDTO, breDO);
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
+        this.update(breDO, new LambdaQueryWrapper<BreDO>().eq(BreDO::getId, id));
     }
 
     private void copy(PurchaseUpdateDTO purchaseUpdateDTO, BreDO breDO) {
-        breDO.setSource(purchaseUpdateDTO.getPid());
         breDO.setFrame(null);
         breDO.setSupplier(null);
         breDO.setTime(purchaseUpdateDTO.getTime());
         breDO.setNumber(purchaseUpdateDTO.getNumber());
-        double total = purchaseUpdateDTO.getTotal_money().doubleValue();
-        breDO.setTotal(total);
-        double actual = purchaseUpdateDTO.getActual().doubleValue();
-        breDO.setActual(actual);
-        double money = purchaseUpdateDTO.getMoney().doubleValue();
-        breDO.setMoney(money);
-        double cost = purchaseUpdateDTO.getCost().doubleValue();
-        breDO.setCost(cost);
+        breDO.setTotal(purchaseUpdateDTO.getTotal_money());
+        breDO.setActual(purchaseUpdateDTO.getActual());
+        breDO.setMoney(purchaseUpdateDTO.getMoney());
+        breDO.setCost(purchaseUpdateDTO.getCost());
         breDO.setAccount(purchaseUpdateDTO.getAccount());
         breDO.setPeople(purchaseUpdateDTO.getPeople());
         breDO.setLogistics(purchaseUpdateDTO.getLogistics());

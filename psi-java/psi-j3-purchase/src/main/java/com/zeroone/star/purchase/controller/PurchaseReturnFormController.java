@@ -3,8 +3,11 @@ package com.zeroone.star.purchase.controller;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.purchase.service.impl.BreInfoServiceImpl;
+import com.zeroone.star.purchase.service.impl.BreServiceImpl;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,74 +36,82 @@ import java.util.List;
 @RestController
 @RequestMapping("purchase-return-form")
 @Api(tags = "采购管理-采购退货单")
+@RequiredArgsConstructor
 public class PurchaseReturnFormController implements PurchaseReturnFormApis {
+    private final BreInfoServiceImpl breInfoService;
+
     /**
      * 删除采购退货单接口
+     *
      * @param pid 需要删除的订单 id
      * @return 删除状态 0表示失败 1表示成功
-     * */
+     *
+     */
     @DeleteMapping("/delete")
     @ApiOperation(value = "删除采购退货单 (支持批量)")
-    public JsonVO<Integer> deletePurchaseReturnForm(@RequestBody List<String> pid){
+    public JsonVO<Integer> deletePurchaseReturnForm(@RequestBody List<String> pid) {
         return null;
     }
 
     /**
      * 更新采购退货单接口
+     *
      * @param purchaseUpdateDTO 前端更新之后的 DTO 对象
      * @return 在数据库的更新状态 0表示失败 1表示成功
-     * */
+     *
+     */
     @PutMapping("/update")
     @ApiOperation(value = "修改采购退货单")
-    public JsonVO<Integer> updatePurchaseReturnForm(@RequestBody PurchaseUpdateDTO purchaseUpdateDTO){
-        return null;
+    public JsonVO<Integer> updatePurchaseReturnForm(@Validated @RequestBody PurchaseUpdateDTO purchaseUpdateDTO) {
+        return breInfoService.updateBreInfoDo(purchaseUpdateDTO);
     }
 
     /**
      * @param pid 需要核对或者反核对的订单
      * @return 核对或反核对之后的状态 0表示失败 1表示成功
-     * */
+     *
+     */
     @ApiOperation(value = "核对/反核对 (支持批量)")
     @PostMapping("/checkout")
-    public JsonVO<Integer> checkOut(@RequestBody List<String> pid){
+    public JsonVO<Integer> checkOut(@RequestBody List<String> pid) {
         return null;
     }
 
     /**
+     * @param purchaseReturnQuery
+     * @return
      * @Author: xiaoliu
      * @CreateTime: 2025-10-20
      * 获取采购退货单列表（条件+分页）
-     * @param purchaseReturnQuery
-     * @return
      */
     @Override
     @GetMapping("/list")
-    @ApiOperation(value= "获取采购退货单列表")
+    @ApiOperation(value = "获取采购退货单列表")
     public JsonVO<PageDTO<PurchaseReturnListDTO>> listPurchaseReturns(PurchaseReturnQuery purchaseReturnQuery) {
         return null;
     }
 
     /**
+     * @param id 采购退货单id
+     * @return 采购退货单详情
      * @Author: xiaoliu
      * @CreateTime: 2025-10-20
      * 获取采购退货单详情
-     * @param id 采购退货单id
-     * @return 采购退货单详情
      */
     @Override
     @GetMapping("/detail")
     @ApiOperation(value = "获取采购退货单详情")
-    @ApiImplicitParam(name= "id",value = "采购退货单id",required = true,example = "1111212121212")
+    @ApiImplicitParam(name = "id", value = "采购退货单id", required = true, example = "1111212121212")
     public JsonVO<List<PurchaseReturnDetailDTO>> getPurchaseReturnDetail(String id) {
         return null;
     }
 
     /**
+     * @param purchaseReturnAddDTO 采购退货单详情
+     * @return 采购退货单id
      * @Author: xiaoliu
      * @CreateTime: 2025-10-20
      * 新增采购退货单
-     * @param purchaseReturnAddDTO 采购退货单详情
-     * @return 采购退货单id
      */
     @Override
     @PostMapping("/add")
@@ -110,10 +121,10 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     }
 
     /**
-     * @author 斗气化码
-     * 批量审核/反审核
      * @param ids 待审核采购退货单id
      * @return 审核结果
+     * @author 斗气化码
+     * 批量审核/反审核
      */
     @PostMapping("/approve")
     @ApiOperation(value = "批量审核/反审核")
@@ -124,11 +135,11 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     }
 
     /**
-     * @author 斗气化码
-     * 导入数据
-     * @param file 导入文件
+     * @param file  导入文件
      * @param query 导入查询参数
      * @return 导入结果
+     * @author 斗气化码
+     * 导入数据
      */
     @PostMapping("/import")
     @ApiOperation(value = "导入数据")
@@ -138,10 +149,10 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     }
 
     /**
-     * @author 斗气化码
-     * 导出简单报表
      * @param breDTOList 导出采购退货单简单报表列表
      * @return 带有导出报表信息的响应实体
+     * @author 斗气化码
+     * 导出简单报表
      */
     @GetMapping("/bre-export")
     @ApiOperation(value = "导出简单报表")
@@ -152,10 +163,10 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     }
 
     /**
-     * @author 斗气化码
-     * 导出详细报表
      * @param breInfoDTOList 导出采购退货单详细报表列表
      * @return 带有导出报表信息的响应实体
+     * @author 斗气化码
+     * 导出详细报表
      */
     @GetMapping("/breInfo-export")
     @ApiOperation(value = "导出详细报表")
