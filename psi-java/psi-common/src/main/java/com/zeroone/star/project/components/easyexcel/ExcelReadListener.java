@@ -3,6 +3,7 @@ package com.zeroone.star.project.components.easyexcel;
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.read.listener.ReadListener;
 import lombok.Getter;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.List;
  * @author 阿伟学长
  * @version 1.0.0
  */
+@Component
 public class ExcelReadListener<T> implements ReadListener<T> {
     @Getter
     private final List<T> dataList = new ArrayList<>();
