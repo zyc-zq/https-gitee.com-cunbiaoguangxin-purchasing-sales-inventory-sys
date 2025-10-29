@@ -1,8 +1,8 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeexpense.BillDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeexpense.BillInfoDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.OceInfoDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseReportDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.BillQuery;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
@@ -36,7 +36,7 @@ public interface TradeExpenseApis {
      * @param ids 操作ID集合
      * @return 结算单数据详情
      */
-    JsonVO<List<BillInfoDTO>> getSettles(List<Integer> ids);
+    JsonVO<List<OceInfoDTO>> getSettles(List<Integer> ids);
 
     /**
      * 3.导出费用数据（Excel/CSV）
@@ -51,7 +51,7 @@ public interface TradeExpenseApis {
      * @param query 查询参数
      * @return 购销费用列表
      */
-    JsonVO<PageDTO<BillDTO>> listBill(BillQuery query);
+    JsonVO<PageDTO<TradeExpenseReportDTO>> listBill(BillQuery query);
 
     /**
      * 5.导出报表数据

@@ -1,9 +1,10 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.finance.entity.OceInfo;
 import com.zeroone.star.finance.service.tradeexpense.TradeExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeexpense.BillDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeexpense.BillInfoDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.OceInfoDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseReportDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
 import com.zeroone.star.project.j8.finance.TradeExpenseApis;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.BillQuery;
@@ -57,7 +58,7 @@ public class TradeExpenseController implements TradeExpenseApis {
      */
     @GetMapping("/getSettles")
     @ApiOperation("获取结算单数据")
-    public JsonVO<List<BillInfoDTO>> getSettles(List<Integer> ids) {
+    public JsonVO<List<OceInfoDTO>> getSettles(List<Integer> ids) {
         return null;
     }
 
@@ -70,8 +71,8 @@ public class TradeExpenseController implements TradeExpenseApis {
      */
     @GetMapping("/list")
     @ApiOperation(value = "获取购销费用报表")
-    public JsonVO<PageDTO<BillDTO>> listBill(BillQuery query) {
-        return null;
+    public JsonVO<PageDTO<TradeExpenseReportDTO>> listBill(BillQuery query) {
+        return JsonVO.success(tradeExpenseService.queryTradeExpenseReportPage(query));
     }
 
     /**
