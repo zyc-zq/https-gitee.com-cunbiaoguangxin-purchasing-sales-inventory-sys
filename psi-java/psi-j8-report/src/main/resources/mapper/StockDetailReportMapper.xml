@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zeroone.star.report.mapper.StockDetailReportMapper">
+
+    <select id="pageQuery" resultType="com.zeroone.star.project.vo.j8.report.StockDetailReportVO">
+        SELECT
+        pid, type, class, info, time, goods, attr, warehouse, batch, mfd, serial,
+        direction, price, nums, uct, bct, exist, balance, handle
+        FROM summary
+        <where>
+            <!-- 单据类型查询 -->
+            <if test="query.mold != null and query.mold.size() > 0">
+                AND type IN
+                <foreach collection="query.mold" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+
+            <!-- 时间范围查询 -->
+            <if test="query.startTime != null">
+                AND time &gt;= #{query.startTime}
+            </if>
+            <if test="query.endTime != null">
+                AND time &lt;= #{query.endTime}
+            </if>
+
+            <!-- 商品查询 -->
+            <if test="query.goods != null and query.goods != ''">
+                AND goods = #{query.goods}
+            </if>
+
+            <!-- 仓库查询 -->
+            <if test="query.warehouse != null and query.warehouse != ''">
+                AND warehouse = #{query.warehouse}
+            </if>
+        </where>
+
+        ORDER BY time DESC
+    </select>
+</mapper>
+   
