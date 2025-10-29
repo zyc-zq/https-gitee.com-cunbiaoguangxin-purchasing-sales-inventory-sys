@@ -1,8 +1,11 @@
 package com.zeroone.star.finance.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.Ice;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zeroone.star.project.query.j8.finance.otherincome.OtherIncomeQuery;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * <p>
@@ -14,5 +17,11 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface IceMapper extends BaseMapper<Ice> {
-
+    /**
+     * 分页查询收入单列表
+     * @param page 分页对象
+     * @param query 查询条件
+     * @return 分页结果
+     */
+    Page<Ice> selectOtherIncomePage(@Param("page") Page<Ice> page, @Param("query") OtherIncomeQuery query);
 }

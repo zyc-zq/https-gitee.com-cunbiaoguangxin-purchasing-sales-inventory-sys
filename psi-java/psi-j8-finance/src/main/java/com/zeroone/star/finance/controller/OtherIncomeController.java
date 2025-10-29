@@ -2,6 +2,7 @@ package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.entity.Otherincomeexportsimplereportview;
 import com.zeroone.star.finance.service.IOtherincomeexportsimplereportviewService;
+import com.zeroone.star.finance.service.impl.IceServiceImpl;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherincome.*;
@@ -42,6 +43,8 @@ import java.util.stream.Collectors;
 @Api(tags = "资金管理 - 其它收入单")
 public class OtherIncomeController implements OtherIncomeApis {
 
+    @Resource
+    private IceServiceImpl incomeOrderService;
     /**
      * 1. 获取收入单列表（支持条件查询 + 分页）
      *
@@ -53,7 +56,8 @@ public class OtherIncomeController implements OtherIncomeApis {
     public JsonVO<PageDTO<OtherIncomeDTO>> getIncomeList(@RequestBody OtherIncomeQuery query) {
         // TODO: 注入Service，并调用其方法实现查询逻辑（分页、条件查询）
         // 例如: return service.listIncomes(query);
-        return null;
+        return JsonVO.success(incomeOrderService.listIncomeOrders(query));
+
     }
 
     /**
@@ -67,7 +71,8 @@ public class OtherIncomeController implements OtherIncomeApis {
     public JsonVO<OtherIncomeDetailDTO> getDetailIncomeById(@PathVariable String id) {
         // TODO: 注入Service，并调用其方法实现根据ID查询详情的逻辑
         // 例如: return service.getIncomeDetail(id);
-        return null;
+        OtherIncomeDetailDTO vo = incomeOrderService.getIncomeOrder(id);
+        return JsonVO.success(vo);
     }
 
     /**
@@ -82,7 +87,8 @@ public class OtherIncomeController implements OtherIncomeApis {
         // TODO: 注入Service，并调用其方法实现新增逻辑，并返回新记录的ID
         // 例如: String newId = service.createIncome(dto);
         //       return JsonVO.success(newId);
-        return null;
+        String id = incomeOrderService.addIncomeOrder(dto);
+        return JsonVO.success(id);
     }
 
 
