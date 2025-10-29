@@ -17,19 +17,19 @@ public interface MsCustomerMapper {
      * @param entity 实体
      * @return DTO
      */
-    CustomerDTO customerToSupplierDto(Customer entity);
+    CustomerDTO customerToCustomerDTO(Customer entity);
 
     /**
      * 映射实体
      * @param dto CustomerAddDTO
      * @return 实体
      */
-    Customer addDtoToSupplier(CustomerAddDTO dto);
+    Customer addDtoToCustomer(CustomerAddDTO dto);
 
     /**
      * 映射实体
      * @param dto CustomerDTO
      * @return 实体
      */
-    Customer supplierDtoToSupplier(CustomerDTO dto);
+    Customer customerDtoToCustomer(CustomerDTO dto);
 }
