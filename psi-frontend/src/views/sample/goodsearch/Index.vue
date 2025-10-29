@@ -35,6 +35,16 @@
                 <span class="tab-label">用户列表</span>
               </template>
             </el-tab-pane>
+            <el-tab-pane label="仓库搜索" name="demo8">
+              <template #label>
+                <span class="tab-label">仓库搜索</span>
+              </template>
+            </el-tab-pane>
+            <el-tab-pane label="人员搜索" name="demo9">
+              <template #label>
+                <span class="tab-label">人员搜索</span>
+              </template>
+            </el-tab-pane>
             <el-tab-pane label="使用说明" name="demo7">
               <template #label>
                 <span class="tab-label">使用说明</span>
@@ -120,6 +130,16 @@
             <UserListSample />
           </div>
 
+          <!-- 演示8: 仓库搜索组件 -->
+          <div v-show="activeTab === 'demo8'" class="demo-panel">
+            <WarehouseSample />
+          </div>
+
+          <!-- 演示9: 人员搜索组件 -->
+          <div v-show="activeTab === 'demo9'" class="demo-panel">
+            <PeopleListSample />
+          </div>
+
           <!-- 组件说明 -->
           <div v-show="activeTab === 'demo7'" class="demo-panel">
             <div class="panel-header">
@@ -159,6 +179,22 @@
                 <el-table-column prop="type" label="类型" width="120" />
                 <el-table-column prop="desc" label="说明" />
               </el-table>
+
+              <h3 style="margin-top: 20px">仓库搜索组件字段说明</h3>
+              <el-table :data="warehouseFieldTableData" border style="margin-top: 10px">
+                <el-table-column prop="field" label="字段名" width="150" />
+                <el-table-column prop="key" label="数据键名" width="150" />
+                <el-table-column prop="type" label="类型" width="120" />
+                <el-table-column prop="desc" label="说明" />
+              </el-table>
+
+              <h3 style="margin-top: 20px">人员搜索组件字段说明</h3>
+              <el-table :data="peopleListFieldTableData" border style="margin-top: 10px">
+                <el-table-column prop="field" label="字段名" width="150" />
+                <el-table-column prop="key" label="数据键名" width="150" />
+                <el-table-column prop="type" label="类型" width="120" />
+                <el-table-column prop="desc" label="说明" />
+              </el-table>
             </div>
           </div>
         </div>
@@ -172,6 +208,8 @@ import { ref, reactive } from 'vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import SupplierSample from './SupplierSample.vue'
 import UserListSample from './UserListtSample.vue'
+import WarehouseSample from './WarehouseSample.vue'
+import PeopleListSample from './PeopleListSample.vue'
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
 import { ElMessage } from 'element-plus'
 
@@ -349,6 +387,24 @@ const userListFieldTableData = [
   { field: '用户名称', key: 'name', type: 'input', desc: '输入用户名称进行搜索' },
   { field: '用户账号', key: 'user', type: 'input', desc: '输入用户账号进行搜索' },
   { field: '手机号码', key: 'tel', type: 'input', desc: '输入手机号码进行搜索' },
+  { field: '备注信息', key: 'data', type: 'input', desc: '输入备注信息进行搜索' }
+]
+
+// 仓库搜索组件字段说明
+const warehouseFieldTableData = [
+  { field: '仓库唯一标识', key: 'id', type: 'input', desc: '输入仓库唯一标识进行搜索' },
+  { field: '仓库名称', key: 'name', type: 'input', desc: '输入仓库名称进行搜索' },
+  { field: '仓库编号', key: 'number', type: 'input', desc: '输入仓库编号进行搜索' }
+]
+
+// 人员搜索组件字段说明
+const peopleListFieldTableData = [
+  { field: '人员名称', key: 'name', type: 'input', desc: '输入人员名称进行搜索' },
+  { field: '人员编号', key: 'number', type: 'input', desc: '输入人员编号进行搜索' },
+  { field: '性别', key: 'gender', type: 'select', desc: '选择性别：男/女' },
+  { field: '联系电话', key: 'tel', type: 'input', desc: '输入联系电话进行搜索' },
+  { field: '联系地址', key: 'address', type: 'input', desc: '输入联系地址进行搜索' },
+  { field: '身份证号', key: 'idCard', type: 'input', desc: '输入身份证号进行搜索' },
   { field: '备注信息', key: 'data', type: 'input', desc: '输入备注信息进行搜索' }
 ]
 </script>
