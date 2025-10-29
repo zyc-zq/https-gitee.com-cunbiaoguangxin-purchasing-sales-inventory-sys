@@ -49,12 +49,6 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
 
     @GetMapping()
     @ApiOperation(value = "获取报表（条件+分页）")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "pageIndex", value = "查询页码", example = "1",
-                    required = true, dataType = "long", paramType = "query"),
-            @ApiImplicitParam(name = "pageSize", value = "查询条数", example = "10",
-                    required = true, dataType = "long", paramType = "query")
-    })
     @Override
     public JsonVO<PageDTO<PurchaseOrderTrackingFormDTO>> listPurchaseOrderTrackingForm(
             @Validated PurchaseOrderTrackingFormQuery query
