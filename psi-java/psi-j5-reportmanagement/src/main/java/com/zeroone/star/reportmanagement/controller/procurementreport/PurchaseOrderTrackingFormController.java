@@ -48,10 +48,16 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
     PurchaseOrderTrackingFormService service;
 
     @GetMapping()
-    @ApiOperation(value = "查询采购订单跟踪表")
+    @ApiOperation(value = "获取报表（条件+分页）")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "pageIndex", value = "查询页码", example = "1",
+                    required = true, dataType = "long", paramType = "query"),
+            @ApiImplicitParam(name = "pageSize", value = "查询条数", example = "10",
+                    required = true, dataType = "long", paramType = "query")
+    })
     @Override
     public JsonVO<PageDTO<PurchaseOrderTrackingFormDTO>> listPurchaseOrderTrackingForm(
-            @Valid PurchaseOrderTrackingFormQuery query
+            @Validated PurchaseOrderTrackingFormQuery query
     ){
         PageDTO<PurchaseOrderTrackingFormDTO> dtoPageDTO = service.listPurchaseOrderTrackingForm(query);
         if (query.getBegintime() != null && query.getEndtime() != null &&
@@ -65,7 +71,7 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
     EasyExcelComponent excel;
 
     @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出采购订单跟踪表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportPurchaseOrderTrackingFormToExcel(
             PurchaseOrderTrackingFormQuery query
