@@ -1,91 +1,145 @@
 <!--
  * @Author: f1-duanhong 1271736670@qq.com
- * @Date: 2025-10-24 13:30:12
+ * @Date: 2025-10-29 07:56:03
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-24 17:25:19
- * @FilePath: src\views\warehouse\inventory\SearchPopover.vue
- * @Description: 仓库管理-库存查询-搜索弹出框组件
+ * @LastEditTime: 2025-10-29 08:12:41
+ * @FilePath: \psi-frontend\src\views\warehouse\inventory\SearchPopover.vue
+ * @Description: 仓库管理-库存查询-搜索弹窗
 -->
 <template>
-  <el-popover
-    ref="searchPopover"
-    popper-class="searchPopover"
-    placement="bottom-start"
-    trigger="click"
-  >
-    <template #reference>
-      <el-button>
-        <el-icon><MoreFilled /></el-icon>
-      </el-button>
-    </template>
-    <el-form class="searchFrom" ref="searchFrom" inline>
-      <el-form-item>
-        <el-input placeholder="请输入字典名称" v-model="searchForm.name" clearable />
-      </el-form-item>
-      <el-form-item>
-        <el-input placeholder="请输入字典类型名称" v-model="searchForm.type_name" clearable />
-      </el-form-item>
-      <el-form-item>
-        <el-input placeholder="请输入字典值" v-model="searchForm.value" clearable />
-      </el-form-item>
-      <el-divider></el-divider>
-      <el-button class="searchBtn" @click="handleSearch">
-        <el-icon><Search /></el-icon>
-      </el-button>
-    </el-form>
-  </el-popover>
+  <GoodSearchForm v-model="searchForm" :config="searchConfig" @search="handleSearch" />
 </template>
 
-<script lang="ts" setup>
-import { ref, watch } from 'vue'
+<script setup lang="ts">
+import { reactive, ref } from 'vue'
+import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
+import type { GoodSearchConfig, SearchFormData } from '@/components/goodSearchConpoent/type'
 
-// 定义接口
-export interface SearchForm {
-  name: string
-  type_name: string
-  value: string
+// 定义分页数据类型
+interface PaginationModel {
+  pageIndex: number
+  pageSize: number
 }
 
-// 定义组件属性
-interface Props {
-  modelValue: SearchForm
-}
+// 定义 props
+const props = defineProps<{
+  pagination?: PaginationModel
+}>()
 
-// 定义组件事件
-interface Emits {
-  (e: 'update:modelValue', value: SearchForm): void
-  (e: 'search'): void
-  (e: 'reset'): void
-}
+// 定义 emits
+const emit = defineEmits<{
+  'update:pagination': [value: PaginationModel]
+  search: [params: any]
+}>()
 
-// 组件属性和事件
-const props = defineProps<Props>()
-const emit = defineEmits<Emits>()
+// 搜索表单数据
+const searchForm = ref<SearchFormData>({})
 
-// 本地搜索表单数据
-const searchForm = ref<SearchForm>({ ...props.modelValue })
+// 搜索配置
+const searchConfig = reactive<GoodSearchConfig>({
+  // 显示需要的字段
+  showGoods: true, // 显示商品名称
+  // 隐藏其他不需要的字段
+  showNumber: false,
+  showSupplier: false,
+  showPeople: false,
+  showBillDate: false,
+  showArrivalDate: false,
+  showUser: false,
+  showExamine: false,
+  showState: false,
+  showRemark: false,
 
-// 只监听父组件到子组件的单向数据流
-watch(
-  () => props.modelValue,
-  (newValue) => {
-    searchForm.value = { ...newValue }
-  },
-  { deep: true }
-)
+  // 自定义字段
+  customFields: [
+    {
+      key: 'goodsNumber',
+      label: '请输入商品编号',
+      type: 'input'
+    },
+    {
+      key: 'goodsSpec',
+      label: '请输入商品型号',
+      type: 'input'
+    },
+    {
+      key: 'goodsCategoryId',
+      label: '请选择商品类别',
+      type: 'select',
+      options: [
+        { label: '类别1', value: '1' },
+        { label: '类别2', value: '2' },
+        { label: '类别3', value: '3' }
+        // 可根据实际业务补充类别选项
+      ]
+    },
+    {
+      key: 'goodsBrand',
+      label: '请选择商品品牌',
+      type: 'select',
+      options: [
+        { label: '品牌A', value: 'A' },
+        { label: '品牌B', value: 'B' },
+        { label: '品牌C', value: 'C' }
+        // 可根据实际业务补充品牌选项
+      ]
+    },
+    {
+      key: 'goodsCode',
+      label: '请输入商品条码',
+      type: 'input'
+    },
+    {
+      key: 'warehouseId',
+      label: '请选择仓库信息',
+      type: 'select',
+      options: [
+        { label: '仓库1', value: 'warehouse1' },
+        { label: '仓库2', value: 'warehouse2' },
+        { label: '仓库3', value: 'warehouse3' }
+      ]
+    },
+    {
+      key: 'stockState',
+      label: '请选择库存类型',
+      type: 'select',
+      options: [
+        { label: '常规库存', value: 0 },
+        { label: '非零库存', value: 1 },
+        { label: '预警库存', value: 2 }
+      ]
+    }
+  ]
+})
 
-// 搜索方法
-const handleSearch = (): void => {
-  // 搜索时一次性提交数据
-  emit('update:modelValue', { ...searchForm.value })
-  emit('search')
+// 处理搜索事件
+function handleSearch(formData: SearchFormData) {
+  const searchParams = {
+    goodsName: formData.goodsName,
+    goodsNumber: formData.goodsNumber,
+    goodsSpec: formData.goodsSpec,
+    goodsCategoryId: formData.goodsCategoryId,
+    goodsBrand: formData.goodsBrand,
+    goodsCode: formData.goodsCode,
+    warehouseId: formData.warehouseId ? [formData.warehouseId] : undefined,
+    stockState: formData.stockState ? Number(formData.stockState) : undefined,
+    pageIndex: props.pagination?.pageIndex || 1,
+    pageSize: props.pagination?.pageSize || 20
+  }
+
+  console.log('搜索参数：', searchParams)
+  emit('search', searchParams)
 }
 
 // 暴露方法给父组件
 defineExpose({
-  getFormData: () => ({ ...searchForm.value }),
-  setFormData: (data: Partial<SearchForm>) => {
-    searchForm.value = { ...searchForm.value, ...data }
-  }
+  getFormData: () => searchForm.value,
+  resetSearch: () => {
+    searchForm.value = {}
+  },
+  triggerSearch: () => {
+    handleSearch(searchForm.value)
+  },
+  searchForm
 })
 </script>

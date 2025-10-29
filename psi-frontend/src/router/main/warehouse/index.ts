@@ -24,7 +24,7 @@ const routes = [
     meta: {
       label: '库存盘点'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/warehouse/check/InventoryCheck.vue')
   },
   {
     path: '/other-inbound',

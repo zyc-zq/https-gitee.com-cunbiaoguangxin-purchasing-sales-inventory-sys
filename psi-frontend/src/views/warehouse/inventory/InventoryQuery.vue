@@ -2,145 +2,168 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-26 01:49:50
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-27 21:34:20
+ * @LastEditTime: 2025-10-29 09:30:44
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\InventoryQuery.vue
  * @Description: 仓库管理-库存查询主页面
 -->
 <template>
-  <div class="menu area">
+  <div class="stock area">
     <div class="layout">
-      <SearchPopover v-model="searchFrom" @search="handleSearch(1)" @reset="handleReset" />
+      <SearchPopover v-model="searchFrom" @search="handleSearch(1)" />
       <el-button-group>
-        <el-button @click="handleAdd">新增</el-button>
+        <el-button @click="handleExport">导出</el-button>
         <el-button @click="handleReload">刷新</el-button>
       </el-button-group>
     </div>
     <el-divider />
 
     <NormalTable
-      :tabdatacolumns="tableColumns"
       :tabdata="tablePageData"
       :taboperbtns="tableOperBtns"
+      :istabexpand="false"
+      :istabmultiple="false"
+      :tabattr="tableAttr"
       @page-change="handlePageChange"
       @taboper-click="handleTableOperClick"
     >
-      <!-- 自定义操作列插槽 -->
+      <!-- 多级表头定义 -->
+      <template #columns>
+        <el-table-column prop="goodsName" label="商品名称" width="160px" fixed="left" />
+        <el-table-column prop="totalStock" label="库存数量" width="120px" />
+        <el-table-column label="仓库">
+          <template v-for="wh in tableColumn" :key="wh.warehouseId">
+            <el-table-column
+              :prop="`warehouse_${wh.warehouseId}.stockCount`"
+              :label="wh.name"
+              width="90px"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column prop="stock" label="预警阈值" width="120px" />
+        <el-table-column prop="goodsNumber" label="商品编号" width="160px" />
+        <el-table-column prop="goodsSpec" label="规格型号" width="160px" />
+        <el-table-column prop="categoryName" label="商品分类" width="120px" />
+        <el-table-column prop="goodsBrand" label="商品品牌" width="120px" />
+        <el-table-column prop="goodsUnit" label="商品单位" width="120px" />
+        <el-table-column prop="goodsCode" label="商品条码" width="160px" />
+        <el-table-column prop="remark" label="商品备注" width="160px" />
+
+        <!-- 操作列 - 使用自定义模板 -->
+        <el-table-column label="相关操作" align="center" min-width="100px" fixed="right">
+          <template #default="scope">
+            <el-button @click="showStockDetail(scope.row)" size="mini">详情</el-button>
+          </template>
+        </el-table-column>
+      </template>
+
+      <!-- 自定义单元格内容 -->
       <template #customercell="{ column, prop, row }">
-        <template v-if="prop === 'operate'">
-          <el-button-group>
-            <el-button @click="handleDetail(row.id)" size="small">详情</el-button>
-            <el-button @click="handleEdit(row.id)" size="small">编辑</el-button>
-            <el-button
-              @click="handleToggleStatus(row)"
-              :style="row.status === 1 ? 'color: #F56C6C;' : 'color: #67C23A;'"
-              size="small"
-              plain
-            >
-              {{ row.status === 1 ? '停用' : '启用' }}
-            </el-button>
-            <el-button @click="handleDelete(row.savePath)" size="small">删除</el-button>
-          </el-button-group>
+        <!-- 仓库库存显示 -->
+        <template v-if="prop.startsWith('warehouse_') && prop.endsWith('.stockCount')">
+          <template v-if="row.hasOwnProperty('attr') && row.attr && row.attr.length > 0">
+            <span>-</span>
+          </template>
+          <template v-else>
+            {{ row[prop] }}
+          </template>
         </template>
-        <template v-else-if="prop === 'saveType'">
-          {{ getStorageTypeText(row.saveType) }}
-        </template>
-        <template v-else-if="prop === 'status'">
-          <el-tag :type="row.status === 1 ? 'success' : 'info'">
-            {{ getDataStatusText(row.status) }}
-          </el-tag>
-        </template>
+
+        <!-- 默认显示 -->
         <template v-else>
           {{ row[prop] }}
         </template>
       </template>
     </NormalTable>
 
-    <!-- 详情弹窗 -->
-    <DetailDialog
-      v-model:visible="detailDialogVisible"
-      :form-data="currentDetailData"
-      @close="handleDetailClose"
-    />
+    <!-- 库存详情弹窗 -->
+    <DetailDialog v-if="stockDetailDialog.show" />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, type Ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, reactive, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
-import type { MyTableColumn, MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
-import DetailDialog from './DetailDialog.vue' // 导入详情弹窗
-import SearchPopover, { type SearchForm } from './SearchPopover.vue'
-import {
-  getTemplateList,
-  importTemplate,
-  downloadTemplate,
-  updateTemplate,
-  deleteTemplate,
-  type Request
-} from '@/apis/sysmanage/import/index'
-import type { ImportTemplateList } from '@/apis/sysmanage/import/type'
+import type { MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
+import SearchPopover from './SearchPopover.vue'
+import type { SearchForm } from './SearchPopover.vue'
+import DetailDialog from './DetailDialog.vue' // 导入库存详情组件
+import { getInventoryList } from '@/apis/warehouse/inventory/index'
 
 // 响应式数据
-const tableData: Ref<ImportTemplateList[]> = ref([])
-const createDialogVisible = ref(false) // 新增/编辑弹窗显示状态
-const detailDialogVisible = ref(false) // 详情弹窗显示状态
-const dialogMode = ref<'add' | 'edit'>('add')
-const currentFormData = ref<ImportTemplateList>() // 编辑表单数据
-const currentDetailData = ref<ImportTemplateList>() // 详情数据
+const tableData = ref([])
+const tableColumn = ref([])
 
-// 搜索表单 - 根据接口字段结构调整
-const searchFrom = ref<SearchForm>({
-  templateName: '',
-  templateCode: '',
-  saveType: null,
-  status: null
+// 库存详情弹窗
+const stockDetailDialog = reactive({
+  show: false,
+  condition: null
 })
 
-// 表格分页数据
-const tablePageData = ref<PageDTO<ImportTemplateList>>({
+// 分页数据 - 使用 NormalTable 的 PageDTO 格式
+const tablePageData = reactive<PageDTO<any>>({
   rows: [],
   total: 0,
   pageIndex: 1,
   pageSize: 30
 })
 
-// 表格列配置 - 使用接口字段名
-const tableColumns = ref<MyTableColumn[]>([
-  { prop: 'templateName', label: '模板名称', 'min-width': '120px', align: 'center' },
-  { prop: 'templateCode', label: '模板编码', 'min-width': '120px', align: 'center' },
-  { prop: 'saveType', label: '存储方式', 'min-width': '120px', align: 'center' },
-  { prop: 'status', label: '数据状态', 'min-width': '120px', align: 'center' },
-  { prop: 'createTime', label: '创建时间', 'min-width': '120px', align: 'center' },
-  { prop: 'operate', label: '操作', 'min-width': '220px', align: 'center' } // 增加宽度以容纳更多按钮
-])
+// 搜索表单
+const searchFrom = ref<SearchForm>({
+  goodsName: '',
+  goodsNumber: '',
+  goodsSpec: '',
+  goodsCategoryId: '',
+  goodsBrand: '',
+  goodsCode: '',
+  warehouseId: '',
+  stockState: ''
+})
 
-// 表格操作按钮配置
+// 表格属性配置
+const tableAttr = reactive({
+  'header-cell-style': { textAlign: 'center', backgroundColor: '#f5f7fa' },
+  'cell-style': { textAlign: 'center' },
+  height: 'calc(100vh - 250px)'
+})
+
+// 表格操作按钮配置（在使用columns插槽时，这个配置可能不会被使用）
 const tableOperBtns = ref<MyTableOperationsBtn[]>([
-  { text: '详情', evtname: 'detail', attr: { size: 'small', type: 'primary' } },
-  { text: '编辑', evtname: 'edit', attr: { size: 'small', type: 'warning' } },
-  { text: '删除', evtname: 'delete', attr: { size: 'small', type: 'danger' } }
+  { text: '详情', evtname: 'detail', attr: { size: 'small', type: 'primary' } }
 ])
 
-// 计算属性
-const treeData = computed(() => [
-  {
-    id: 0,
-    templateName: '默认模板',
-    templateCode: 'DEFAULT',
-    saveType: 'local',
-    status: 1,
-    createTime: new Date().toISOString()
+// 处理数据，将仓库记录转换为表格列数据
+const processInventoryData = (data: any[]) => {
+  return data.map((item) => {
+    const processedItem = { ...item }
+
+    // 处理仓库数据
+    if (item.warehouseRecords && Array.isArray(item.warehouseRecords)) {
+      item.warehouseRecords.forEach((wh) => {
+        // 为每个仓库创建对应的属性
+        processedItem[`warehouse_${wh.warehouseId}.stockCount`] = wh.stockCount
+      })
+    }
+
+    return processedItem
+  })
+}
+
+// 显示库存详情
+const showStockDetail = (row: any) => {
+  stockDetailDialog.condition = {
+    goodsId: row.goodsId,
+    goodsName: row.goodsName
   }
-])
+  stockDetailDialog.show = true
+}
 
-// 方法
-const fetchMenuData = async (): Promise<void> => {
+// 获取库存数据
+const fetchInventoryData = async (): Promise<void> => {
   try {
-    // 构建请求参数 - 使用接口字段名
     const params = {
-      page: tablePageData.value.pageIndex,
-      limit: tablePageData.value.pageSize,
+      pageIndex: tablePageData.pageIndex,
+      pageSize: tablePageData.pageSize,
       ...searchFrom.value
     }
 
@@ -151,16 +174,23 @@ const fetchMenuData = async (): Promise<void> => {
       }
     })
 
-    const result = await getTemplateList(params)
+    const result = await getInventoryList(params)
     if (result.code === 200 && result.data) {
-      tableData.value = result.data
-      // 更新 NormalTable 的数据
-      tablePageData.value.rows = result.data
-      tablePageData.value.total = result.data.length || 0
+      // 处理数据格式
+      const processedData = processInventoryData(result.data.rows || [])
+
+      // 转换数据格式适配 NormalTable
+      tablePageData.rows = processedData
+      tablePageData.total = result.data.total || 0
+
+      // 设置表格列（仓库列）
+      if (result.data.warehouseColumns) {
+        tableColumn.value = result.data.warehouseColumns
+      }
     } else {
       ElMessage({
         type: 'warning',
-        message: result.message || '获取数据失败'
+        message: result.message || '获取库存数据失败'
       })
     }
   } catch (error) {
@@ -168,256 +198,56 @@ const fetchMenuData = async (): Promise<void> => {
       type: 'error',
       message: '服务器响应超时!'
     })
-    console.error('Error fetching template data:', error)
+    console.error('Error fetching inventory data:', error)
   }
 }
 
 // 搜索方法
-const handleSearch = (currentPage?: number): void => {
-  if (currentPage) {
-    tablePageData.value.pageIndex = currentPage
+const handleSearch = (resetPage?: number): void => {
+  if (resetPage) {
+    tablePageData.pageIndex = 1
   }
-  fetchMenuData()
-}
-
-// 重置搜索
-const handleReset = (): void => {
-  tablePageData.value.pageIndex = 1
-  fetchMenuData()
-  ElMessage({
-    type: 'success',
-    message: '搜索条件已重置!'
-  })
+  fetchInventoryData()
 }
 
 // NormalTable 分页变化处理
-const handlePageChange = (data: PageDTO<ImportTemplateList>): void => {
-  tablePageData.value = data
-  fetchMenuData()
+const handlePageChange = (data: PageDTO<any>): void => {
+  tablePageData.pageIndex = data.pageIndex
+  tablePageData.pageSize = data.pageSize
+  fetchInventoryData()
 }
 
-// NormalTable 操作按钮点击处理
-const handleTableOperClick = (index: number, row: ImportTemplateList, evtname: string): void => {
+// NormalTable 操作按钮点击处理（在使用columns插槽时，这个事件可能不会被触发）
+const handleTableOperClick = (index: number, row: any, evtname: string): void => {
   switch (evtname) {
     case 'detail':
-      handleDetail(row.id)
-      break
-    case 'edit':
-      handleEdit(row.id)
-      break
-    case 'delete':
-      handleDelete(row.savePath || '')
+      showStockDetail(row)
       break
     default:
       console.warn('未知的操作类型:', evtname)
   }
 }
 
-// 存储方式文本转换
-const getStorageTypeText = (saveType: string): string => {
-  const storageTypeMap: { [key: string]: string } = {
-    local: '本地存储',
-    cloud: '云存储',
-    database: '数据库存储',
-    filesystem: '文件系统'
-  }
-  return storageTypeMap[saveType] || saveType || '未知'
+// 导出
+const handleExport = (): void => {
+  ElMessage({
+    type: 'info',
+    message: '导出功能开发中...'
+  })
 }
 
-// 数据状态文本转换
-const getDataStatusText = (status: number): string => {
-  const dataStatusMap: { [key: number]: string } = {
-    0: '未使用',
-    1: '使用中'
-  }
-  return dataStatusMap[status] || '未知'
-}
-
-// 启用/停用模板
-const handleToggleStatus = async (row: ImportTemplateList): Promise<void> => {
-  try {
-    const newStatus = row.status === 1 ? 0 : 1
-    const actionText = newStatus === 1 ? '启用' : '停用'
-
-    await ElMessageBox.confirm(`您确定要${actionText}该模板吗?`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-
-    const requestData: Request = {
-      templateName: row.templateName,
-      templateCode: row.templateCode,
-      saveType: row.saveType,
-      status: newStatus,
-      remark: row.remark,
-      savePath: row.savePath
-    }
-
-    const result = await updateTemplate(row.id, requestData)
-    if (result.code === 200) {
-      await fetchMenuData()
-      ElMessage({
-        type: 'success',
-        message: `${actionText}成功!`
-      })
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || `${actionText}失败`
-      })
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage({
-        type: 'error',
-        message: '操作失败，请重试!'
-      })
-      console.error('Error toggling template status:', error)
-    }
-  }
-}
-
-// 新增模板
-const handleAdd = (): void => {
-  dialogMode.value = 'add'
-  currentFormData.value = undefined
-  createDialogVisible.value = true
-}
-
-// 编辑模板
-const handleEdit = async (id: number): Promise<void> => {
-  dialogMode.value = 'edit'
-  const template = tableData.value.find((item) => item.id === id)
-  if (template) {
-    currentFormData.value = { ...template }
-    createDialogVisible.value = true
-  } else {
-    ElMessage({
-      type: 'warning',
-      message: '未找到模板信息'
-    })
-  }
-}
-
-// 查看详情
-const handleDetail = async (id: number): Promise<void> => {
-  const template = tableData.value.find((item) => item.id === id)
-  if (template) {
-    currentDetailData.value = { ...template }
-    detailDialogVisible.value = true
-  } else {
-    ElMessage({
-      type: 'warning',
-      message: '未找到模板信息'
-    })
-  }
-}
-
-// 详情弹窗关闭处理
-const handleDetailClose = (): void => {
-  detailDialogVisible.value = false
-  currentDetailData.value = undefined
-}
-
-// 保存模板（新增/编辑）
-const handleSave = async (formData: any): Promise<void> => {
-  try {
-    let result
-    if (dialogMode.value === 'add') {
-      // 新增模板
-      const requestData: Request = {
-        templateName: formData.templateName,
-        templateCode: formData.templateCode || `TEMP_${Date.now()}`,
-        saveType: formData.saveType || 'local',
-        status: formData.status || 1,
-        remark: formData.remark,
-        savePath: formData.file ? `/templates/${formData.file.name}` : ''
-      }
-      result = await importTemplate(requestData)
-    } else {
-      // 修改模板
-      const requestData: Request = {
-        templateName: formData.templateName,
-        templateCode: formData.templateCode,
-        saveType: formData.saveType,
-        status: formData.status,
-        remark: formData.remark,
-        savePath: formData.savePath
-      }
-      result = await updateTemplate(formData.id, requestData)
-    }
-
-    if (result.code === 200) {
-      await fetchMenuData()
-      createDialogVisible.value = false
-      ElMessage({
-        type: 'success',
-        message: `模板${dialogMode.value === 'add' ? '新增' : '编辑'}成功!`
-      })
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '保存失败'
-      })
-    }
-  } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '服务器响应超时!'
-    })
-    console.error('Error saving template:', error)
-  }
-}
-
-const handleDelete = async (savePath: string): Promise<void> => {
-  try {
-    await ElMessageBox.confirm('您确定要删除该模板吗?', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-
-    const result = await deleteTemplate(savePath)
-    if (result.code === 200) {
-      await fetchMenuData()
-      ElMessage({
-        type: 'success',
-        message: '删除成功!'
-      })
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '删除失败'
-      })
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage({
-        type: 'error',
-        message: '服务器响应超时!'
-      })
-      console.error('Error deleting template:', error)
-    }
-  }
-}
-
+// 刷新
 const handleReload = (): void => {
-  fetchMenuData()
+  fetchInventoryData()
   ElMessage({
     type: 'success',
     message: '页面刷新成功!'
   })
 }
 
-const handleDialogCancel = (): void => {
-  createDialogVisible.value = false
-  currentFormData.value = undefined
-}
-
 // 生命周期
 onMounted(() => {
-  fetchMenuData()
+  fetchInventoryData()
 })
 </script>
 
@@ -425,5 +255,6 @@ onMounted(() => {
 .layout {
   display: flex;
   justify-content: space-between;
+  align-items: center;
 }
 </style>

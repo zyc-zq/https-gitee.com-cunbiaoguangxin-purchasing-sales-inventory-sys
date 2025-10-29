@@ -38,40 +38,48 @@
         align="center"
         :index="index"
       />
-      <!-- 数据列 -->
-      <el-table-column
-        v-for="(column, index) in tabdatacolumns"
-        :key="column.prop || index"
-        :="column"
-      >
-        <template #default="scope">
-          <!-- 声明一个具名插槽，用于支持外部自定义单元格显示内容 -->
-          <slot
-            name="customercell"
-            :column="column"
-            :prop="column.prop"
-            :index="scope.$index"
-            :row="scope.row"
-          >
-            <!-- 数据列 -->
-            <template v-if="column.prop !== 'operate'">
-              {{ scope.row[column.prop] }}
-            </template>
-            <!-- 操作列 -->
-            <template v-else>
-              <el-button
-                v-for="(btn, index) in taboperbtns"
-                :key="btn.text || index"
-                :size="btn.attr?.size || tabopercolumnattr?.size"
-                :="btn.attr"
-                @click="emit('taboper-click', scope.$index, scope.row, btn.evtname)"
-              >
-                {{ btn.text }}
-              </el-button>
-            </template>
-          </slot>
-        </template>
-      </el-table-column>
+
+      <!-- 支持多级表头的列定义 -->
+      <template v-if="hasCustomColumns">
+        <!-- 使用插槽方式定义多级表头 -->
+        <slot name="columns"></slot>
+      </template>
+      <template v-else>
+        <!-- 原有的单级表头支持 -->
+        <el-table-column
+          v-for="(column, index) in tabdatacolumns"
+          :key="column.prop || index"
+          :="column"
+        >
+          <template #default="scope">
+            <!-- 声明一个具名插槽，用于支持外部自定义单元格显示内容 -->
+            <slot
+              name="customercell"
+              :column="column"
+              :prop="column.prop"
+              :index="scope.$index"
+              :row="scope.row"
+            >
+              <!-- 数据列 -->
+              <template v-if="column.prop !== 'operate'">
+                {{ scope.row[column.prop] }}
+              </template>
+              <!-- 操作列 -->
+              <template v-else>
+                <el-button
+                  v-for="(btn, index) in taboperbtns"
+                  :key="btn.text || index"
+                  :size="btn.attr?.size || tabopercolumnattr?.size"
+                  :="btn.attr"
+                  @click="emit('taboper-click', scope.$index, scope.row, btn.evtname)"
+                >
+                  {{ btn.text }}
+                </el-button>
+              </template>
+            </slot>
+          </template>
+        </el-table-column>
+      </template>
 
       <!-- 空状态 -->
       <template #empty>
@@ -110,7 +118,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends Object">
-import { type PropType, computed, ref } from 'vue'
+import { type PropType, computed, ref, useSlots } from 'vue'
 import type { TableInstance } from 'element-plus'
 import {
   type MyTableAttr,
@@ -124,6 +132,14 @@ import {
 
 // el-table的引用
 const tableRef = ref<TableInstance>()
+
+// 获取插槽
+const slots = useSlots()
+
+// 检查是否有自定义列插槽
+const hasCustomColumns = computed(() => {
+  return !!slots.columns
+})
 
 // 组件属性定义
 const props = defineProps({
