@@ -10,6 +10,8 @@ import com.zeroone.star.project.query.j5.procurementreport.PurchaseOrderSummaryF
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.reportmanagement.service.PurchaseOrderSummaryFormService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
 import org.springframework.http.HttpHeaders;
@@ -40,6 +42,12 @@ public class PurchaseOrderSummaryFormController implements PurchaseOrderSummaryF
     @GetMapping()
     @ApiOperation(value = "查询采购汇总表")
     @Override
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "pageIndex", value = "查询页码", example = "1",
+                    required = true, dataType = "long", paramType = "query"),
+            @ApiImplicitParam(name = "pageSize", value = "查询条数", example = "10",
+                    required = true, dataType = "long", paramType = "query")
+    })
     public JsonVO<PageDTO<PurchaseOrderSummaryFormDTO>> listPurchaseOrderSummaryForm(PurchaseOrderSummaryFormQuery query) {
         return JsonVO.success(service.listPurchaseSummary(query));
     }
