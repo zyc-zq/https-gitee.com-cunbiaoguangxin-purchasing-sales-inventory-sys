@@ -1,121 +1,168 @@
 <template>
   <div class="good-search-demo">
     <el-card header="商品搜索组件演示 - GoodSearchForm">
-      <el-space direction="vertical" :size="20" style="width: 100%">
-        
-        <!-- 演示1: 默认配置 -->
-        <el-card class="demo-card">
-          <template #header>
-            <div class="card-header">
-              <span>演示1：默认配置（显示所有字段）</span>
+      <div class="demo-container">
+        <!-- 左侧 Tab 导航 -->
+        <div class="tab-nav">
+          <el-tabs v-model="activeTab" tab-position="left" class="demo-tabs">
+            <el-tab-pane label="默认配置" name="demo1">
+              <template #label>
+                <span class="tab-label">默认配置</span>
+              </template>
+            </el-tab-pane>
+            <el-tab-pane label="自定义字段" name="demo2">
+              <template #label>
+                <span class="tab-label">自定义字段</span>
+              </template>
+            </el-tab-pane>
+            <el-tab-pane label="自定义配置" name="demo3">
+              <template #label>
+                <span class="tab-label">自定义配置</span>
+              </template>
+            </el-tab-pane>
+            <el-tab-pane label="日期范围" name="demo4">
+              <template #label>
+                <span class="tab-label">日期范围</span>
+              </template>
+            </el-tab-pane>
+            <el-tab-pane label="供应商搜索" name="demo5">
+              <template #label>
+                <span class="tab-label">供应商搜索</span>
+              </template>
+            </el-tab-pane>
+            <el-tab-pane label="用户列表" name="demo6">
+              <template #label>
+                <span class="tab-label">用户列表</span>
+              </template>
+            </el-tab-pane>
+            <el-tab-pane label="使用说明" name="demo7">
+              <template #label>
+                <span class="tab-label">使用说明</span>
+              </template>
+            </el-tab-pane>
+          </el-tabs>
+        </div>
+
+        <!-- 右侧内容区域 -->
+        <div class="tab-content">
+          <!-- 演示1: 默认配置 -->
+          <div v-show="activeTab === 'demo1'" class="demo-panel">
+            <div class="panel-header">
+              <h3>演示1：默认配置（显示所有字段）</h3>
             </div>
-          </template>
-          <div class="demo-content">
-            <GoodSearchForm
-              v-model="searchData1"
-              @search="handleSearch1"
-            />
-            <el-divider />
-            <div class="result-box">
-              <strong>搜索结果：</strong>
-              <pre>{{ JSON.stringify(searchData1, null, 2) }}</pre>
+            <div class="panel-content">
+              <GoodSearchForm v-model="searchData1" @search="handleSearch1" />
+              <el-divider />
+              <div class="result-box">
+                <strong>搜索结果：</strong>
+                <pre>{{ JSON.stringify(searchData1, null, 2) }}</pre>
+              </div>
             </div>
           </div>
-        </el-card>
 
-        <!-- 演示2: 自定义显示字段 -->
-        <el-card class="demo-card">
-          <template #header>
-            <div class="card-header">
-              <span>演示2：只显示部分字段（商品名称、单据编号、供应商、日期）</span>
+          <!-- 演示2: 自定义显示字段 -->
+          <div v-show="activeTab === 'demo2'" class="demo-panel">
+            <div class="panel-header">
+              <h3>演示2：只显示部分字段（商品名称、单据编号、供应商、日期）</h3>
             </div>
-          </template>
-          <div class="demo-content">
-            <GoodSearchForm
-              v-model="searchData2"
-              :config="config2"
-              @search="handleSearch2"
-            />
-            <el-divider />
-            <div class="result-box">
-              <strong>搜索结果：</strong>
-              <pre>{{ JSON.stringify(searchData2, null, 2) }}</pre>
+            <div class="panel-content">
+              <GoodSearchForm v-model="searchData2" :config="config2" @search="handleSearch2" />
+              <el-divider />
+              <div class="result-box">
+                <strong>搜索结果：</strong>
+                <pre>{{ JSON.stringify(searchData2, null, 2) }}</pre>
+              </div>
             </div>
           </div>
-        </el-card>
 
-        <!-- 演示3: 带自定义字段 -->
-        <el-card class="demo-card">
-          <template #header>
-            <div class="card-header">
-              <span>演示3：带自定义字段（商品类型、品牌、仓库等）</span>
+          <!-- 演示3: 带自定义字段 -->
+          <div v-show="activeTab === 'demo3'" class="demo-panel">
+            <div class="panel-header">
+              <h3>演示3：带自定义字段（商品类型、品牌、仓库等）</h3>
             </div>
-          </template>
-          <div class="demo-content">
-            <GoodSearchForm
-              v-model="searchData3"
-              :config="config3"
-              @search="handleSearch3"
-            />
-            <el-divider />
-            <div class="result-box">
-              <strong>搜索结果：</strong>
-              <pre>{{ JSON.stringify(searchData3, null, 2) }}</pre>
+            <div class="panel-content">
+              <GoodSearchForm v-model="searchData3" :config="config3" @search="handleSearch3" />
+              <el-divider />
+              <div class="result-box">
+                <strong>搜索结果：</strong>
+                <pre>{{ JSON.stringify(searchData3, null, 2) }}</pre>
+              </div>
             </div>
           </div>
-        </el-card>
 
-        <!-- 演示4: 自定义默认日期范围 -->
-        <el-card class="demo-card">
-          <template #header>
-            <div class="card-header">
-              <span>演示4：自定义默认日期范围（最近7天）</span>
+          <!-- 演示4: 自定义默认日期范围 -->
+          <div v-show="activeTab === 'demo4'" class="demo-panel">
+            <div class="panel-header">
+              <h3>演示4：自定义默认日期范围（最近7天）</h3>
             </div>
-          </template>
-          <div class="demo-content">
-            <GoodSearchForm
-              v-model="searchData4"
-              :config="config4"
-              :defaultDays="7"
-              @search="handleSearch4"
-            />
-            <el-divider />
-            <div class="result-box">
-              <strong>搜索结果：</strong>
-              <pre>{{ JSON.stringify(searchData4, null, 2) }}</pre>
+            <div class="panel-content">
+              <GoodSearchForm
+                v-model="searchData4"
+                :config="config4"
+                :defaultDays="7"
+                @search="handleSearch4"
+              />
+              <el-divider />
+              <div class="result-box">
+                <strong>搜索结果：</strong>
+                <pre>{{ JSON.stringify(searchData4, null, 2) }}</pre>
+              </div>
             </div>
           </div>
-        </el-card>
 
-        <!-- 组件说明 -->
-        <el-card class="demo-card">
-          <template #header>
-            <div class="card-header">
-              <span>📖 组件使用说明</span>
-            </div>
-          </template>
-          <div class="usage-content">
-            <h3>基本用法</h3>
-            <div class="code-block">
-              <pre><code>{{ basicUsage }}</code></pre>
-            </div>
-            
-            <h3 style="margin-top: 20px">配置项说明</h3>
-            <el-table :data="configTableData" border style="margin-top: 10px">
-              <el-table-column prop="field" label="字段名" width="180" />
-              <el-table-column prop="type" label="类型" width="120" />
-              <el-table-column prop="default" label="默认值" width="100" />
-              <el-table-column prop="desc" label="说明" />
-            </el-table>
+          <!-- 演示5: 供应商搜索组件 -->
+          <div v-show="activeTab === 'demo5'" class="demo-panel">
+            <SupplierSample />
+          </div>
 
-            <h3 style="margin-top: 20px">自定义字段配置</h3>
-            <div class="code-block">
-              <pre><code>{{ customFieldUsage }}</code></pre>
+          <!-- 演示6: 用户列表搜索组件（带分页） -->
+          <div v-show="activeTab === 'demo6'" class="demo-panel">
+            <UserListSample />
+          </div>
+
+          <!-- 组件说明 -->
+          <div v-show="activeTab === 'demo7'" class="demo-panel">
+            <div class="panel-header">
+              <h3>📖 组件使用说明</h3>
+            </div>
+            <div class="panel-content usage-content">
+              <h3>基本用法</h3>
+              <div class="code-block">
+                <pre><code>{{ basicUsage }}</code></pre>
+              </div>
+
+              <h3 style="margin-top: 20px">配置项说明</h3>
+              <el-table :data="configTableData" border style="margin-top: 10px">
+                <el-table-column prop="field" label="字段名" width="180" />
+                <el-table-column prop="type" label="类型" width="120" />
+                <el-table-column prop="default" label="默认值" width="100" />
+                <el-table-column prop="desc" label="说明" />
+              </el-table>
+
+              <h3 style="margin-top: 20px">自定义字段配置</h3>
+              <div class="code-block">
+                <pre><code>{{ customFieldUsage }}</code></pre>
+              </div>
+
+              <h3 style="margin-top: 20px">供应商组件字段说明</h3>
+              <el-table :data="supplierFieldTableData" border style="margin-top: 10px">
+                <el-table-column prop="field" label="字段名" width="150" />
+                <el-table-column prop="key" label="数据键名" width="150" />
+                <el-table-column prop="type" label="类型" width="120" />
+                <el-table-column prop="desc" label="说明" />
+              </el-table>
+
+              <h3 style="margin-top: 20px">用户列表组件字段说明</h3>
+              <el-table :data="userListFieldTableData" border style="margin-top: 10px">
+                <el-table-column prop="field" label="字段名" width="150" />
+                <el-table-column prop="key" label="数据键名" width="150" />
+                <el-table-column prop="type" label="类型" width="120" />
+                <el-table-column prop="desc" label="说明" />
+              </el-table>
             </div>
           </div>
-        </el-card>
-
-      </el-space>
+        </div>
+      </div>
     </el-card>
   </div>
 </template>
@@ -123,8 +170,13 @@
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
+import SupplierSample from './SupplierSample.vue'
+import UserListSample from './UserListtSample.vue'
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
 import { ElMessage } from 'element-plus'
+
+// 当前激活的 Tab
+const activeTab = ref('demo1')
 
 // 演示1：默认配置
 const searchData1 = ref<SearchFormData>({})
@@ -275,6 +327,30 @@ const configTableData = [
   { field: 'customFields', type: 'array', default: '[]', desc: '自定义字段配置数组' },
   { field: 'defaultDays', type: 'number', default: '30', desc: '默认日期范围（天数）' }
 ]
+
+// 供应商组件字段说明
+const supplierFieldTableData = [
+  { field: '供应商名称', key: 'supplier', type: 'nodList', desc: '输入供应商名称进行搜索' },
+  { field: '供应商编号', key: 'supplierCode', type: 'input', desc: '输入供应商编号进行搜索' },
+  {
+    field: '供应商类别',
+    key: 'supplierCategory',
+    type: 'select',
+    desc: '选择供应商类别：常规类别、本地、电商、成都'
+  },
+  { field: '联系人员', key: 'people', type: 'nodList', desc: '通过 nodList 组件选择联系人员' },
+  { field: '联系电话', key: 'contactPhone', type: 'input', desc: '输入联系电话进行搜索' },
+  { field: '所属用户', key: 'user', type: 'nodList', desc: '通过 nodList 组件选择所属用户' },
+  { field: '备注信息', key: 'data', type: 'input', desc: '输入备注信息进行搜索' }
+]
+
+// 用户列表组件字段说明
+const userListFieldTableData = [
+  { field: '用户名称', key: 'name', type: 'input', desc: '输入用户名称进行搜索' },
+  { field: '用户账号', key: 'user', type: 'input', desc: '输入用户账号进行搜索' },
+  { field: '手机号码', key: 'tel', type: 'input', desc: '输入手机号码进行搜索' },
+  { field: '备注信息', key: 'data', type: 'input', desc: '输入备注信息进行搜索' }
+]
 </script>
 
 <style scoped>
@@ -282,17 +358,51 @@ const configTableData = [
   padding: 20px;
 }
 
-.demo-card {
+.demo-container {
+  display: flex;
+  min-height: 600px;
+}
+
+.tab-nav {
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.demo-tabs {
+  height: 100%;
+}
+
+.tab-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tab-content {
+  flex: 1;
+  padding: 0 20px;
+  min-height: 500px;
+}
+
+.demo-panel {
+  height: 100%;
+}
+
+.panel-header {
   margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e4e7ed;
 }
 
-.card-header {
-  font-weight: bold;
-  font-size: 16px;
+.panel-header h3 {
+  margin: 0;
+  color: #303133;
+  font-size: 18px;
+  font-weight: 600;
 }
 
-.demo-content {
-  padding: 10px 0;
+.panel-content {
+  height: calc(100% - 60px);
+  overflow-y: auto;
 }
 
 .result-box {
@@ -339,5 +449,88 @@ const configTableData = [
   color: #303133;
   white-space: pre;
 }
-</style>
 
+/* 供应商演示特定样式 */
+.supplier-demo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.supplier-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.supplier-info {
+  margin-top: 16px;
+}
+
+/* 用户列表演示特定样式 */
+.userlist-demo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.userlist-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.userlist-info {
+  margin-top: 16px;
+}
+
+/* 分页演示样式 */
+.pagination-demo {
+  margin-top: 20px;
+}
+
+.pagination-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.pagination-info {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .demo-container {
+    flex-direction: column;
+  }
+
+  .tab-nav {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .tab-content {
+    padding: 0;
+  }
+
+  .supplier-demo,
+  .userlist-demo {
+    flex-direction: column;
+  }
+
+  .supplier-actions,
+  .userlist-actions {
+    flex-direction: row;
+    min-width: auto;
+    margin-top: 16px;
+  }
+}
+</style>

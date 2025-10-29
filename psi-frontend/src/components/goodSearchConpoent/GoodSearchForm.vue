@@ -8,20 +8,12 @@
     <el-form class="searchFrom" ref="searchFormRef" inline>
       <!-- 商品名称 -->
       <el-form-item v-if="config.showGoods !== false">
-        <el-input
-          placeholder="请输入商品名称"
-          v-model="formData.goods"
-          clearable
-        ></el-input>
+        <el-input placeholder="请输入商品名称" v-model="formData.goods" clearable></el-input>
       </el-form-item>
 
       <!-- 单据编号 -->
       <el-form-item v-if="config.showNumber !== false">
-        <el-input
-          placeholder="请输入单据编号"
-          v-model="formData.number"
-          clearable
-        ></el-input>
+        <el-input placeholder="请输入单据编号" v-model="formData.number" clearable></el-input>
       </el-form-item>
 
       <!-- 供应商 -->
@@ -124,19 +116,12 @@
 
       <!-- 备注信息 -->
       <el-form-item v-if="config.showRemark !== false">
-        <el-input
-          placeholder="请输入备注信息"
-          v-model="formData.data"
-          clearable
-        ></el-input>
+        <el-input placeholder="请输入备注信息" v-model="formData.data" clearable></el-input>
       </el-form-item>
 
       <!-- 自定义字段 -->
       <template v-if="config.customFields && config.customFields.length > 0">
-        <el-form-item
-          v-for="field in config.customFields"
-          :key="field.key"
-        >
+        <el-form-item v-for="field in config.customFields" :key="field.key">
           <!-- 输入框类型 -->
           <el-input
             v-if="field.type === 'input'"
@@ -152,12 +137,14 @@
             :placeholder="field.label"
             clearable
             class="full-width-select"
+            @click.stop
           >
             <el-option
               v-for="option in field.options"
               :key="option.value"
               :label="option.label"
               :value="option.value"
+              @click.stop
             ></el-option>
           </el-select>
 
@@ -182,12 +169,9 @@
       </template>
 
       <el-divider></el-divider>
-      
+
       <!-- 搜索按钮 -->
-      <el-button
-        class="searchBtn"
-        @click="handleSearch"
-      >
+      <el-button class="searchBtn" @click="handleSearch">
         <el-icon><Search /></el-icon>
       </el-button>
     </el-form>
@@ -264,7 +248,7 @@ const initFormData = () => {
     const today = new Date()
     const startDate = new Date()
     startDate.setDate(today.getDate() - props.defaultDays)
-    
+
     formData.startTime = formatDate(startDate)
     formData.endTime = formatDate(today)
   }
@@ -291,7 +275,7 @@ const formatDate = (date: Date): string => {
 const handleSearch = () => {
   emit('update:modelValue', formData)
   emit('search', formData)
-  
+
   // 关闭弹窗
   if (searchPopover.value) {
     searchPopover.value.showPopper = false
@@ -340,7 +324,7 @@ defineExpose({
 })
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .searchFrom {
   max-width: 800px;
 }
@@ -350,4 +334,3 @@ defineExpose({
   width: 200px;
 }
 </style>
-
