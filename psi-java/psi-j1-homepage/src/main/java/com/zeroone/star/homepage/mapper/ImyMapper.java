@@ -19,9 +19,9 @@ import java.util.List;
 @Mapper
 public interface ImyMapper extends BaseMapper<Imy> {
     /**
-     * 获取对应表中的审核状态，如果审核状态为已审核就查询出当天的金额
-     * @return
+     * 获取对应表中的审核状态，如果审核状态为已审核就查询出当天的结算金额
+     * @return 某一天总和金额
      */
-    @Select("SELECT sre.time days,sre.actual count FROM sre where sre.examine = 1")
+    @Select("SELECT time days,total count FROM imy where examine = 1")
     List<ImyCountsDTO> ImyCount();
 }

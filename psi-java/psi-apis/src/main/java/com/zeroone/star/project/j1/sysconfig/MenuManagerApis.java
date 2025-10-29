@@ -14,6 +14,8 @@ import com.zeroone.star.project.dto.j1.sysconfig.MenuAddDTO;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j1.sysconfig.MenuDetailVO;
 
+import javax.validation.Valid;
+
 
 /**
  * <p>
@@ -34,7 +36,7 @@ public interface MenuManagerApis {
     JsonVO<List<MenuNameTreeVO>> queryMenuNameTree();
 
     /**
-     * 查询菜单列表（带过滤条件）
+     * 查询菜单列表
      * @return 菜单列表
      * @author ye
      */
@@ -50,15 +52,15 @@ public interface MenuManagerApis {
 
     /**
      * 删除指定菜单
-     * @param dto 删除对象
+     * @param id 删除对象
      * @return
      */
-    JsonVO<String> deleteMenu(MenuDeleteDTO dto);
+    JsonVO<String> deleteMenu(Integer id);
 
     /**
     * 新增菜单
     */
-    JsonVO<String> addMenu(MenuAddDTO dto);
+    JsonVO<String> addMenu(@Valid MenuAddDTO dto);
 
 
     /**

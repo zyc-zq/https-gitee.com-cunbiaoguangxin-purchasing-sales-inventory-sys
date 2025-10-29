@@ -30,7 +30,7 @@ public class ImyServiceImpl extends ServiceImpl<ImyMapper, Imy> implements IImyS
 
     /**
      * 从数据库中获取数据并且统计同一天的总和金额
-     * @return
+     * @return 同一天的总和金额
      */
     @Override
     public List<ImyCountsDTO> Imycounts() {
@@ -39,8 +39,8 @@ public class ImyServiceImpl extends ServiceImpl<ImyMapper, Imy> implements IImyS
         Map<LocalDate, BigDecimal> map = new HashMap<>();
         // 按日期汇总金额
         for(ImyCountsDTO x : imyCountsDTOS){
-            LocalDate date = x.getDays();
-            BigDecimal decimal =  x.getCount();
+            LocalDate date = x.getDate();
+            BigDecimal decimal =  x.getValue();
             map.put(date,map.getOrDefault(date,BigDecimal.ZERO).add(decimal));
         }
         // 将Map转换回List<SreCountsDTO>

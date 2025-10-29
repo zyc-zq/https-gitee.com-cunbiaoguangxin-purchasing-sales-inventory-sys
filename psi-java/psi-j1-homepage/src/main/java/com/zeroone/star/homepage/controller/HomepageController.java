@@ -1,40 +1,43 @@
 package com.zeroone.star.homepage.controller;
 
 
+
 import com.zeroone.star.homepage.service.IOmyService;
 import com.zeroone.star.homepage.service.IRoomService;
+import com.zeroone.star.homepage.service.impl.OftenServiceImpl;
+import com.zeroone.star.homepage.service.impl.SellInfoServiceImpl;
 import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
 import com.zeroone.star.project.dto.j1.homepage.*;
-
+import com.zeroone.star.homepage.service.IImyService;
 import com.zeroone.star.homepage.service.ISreService;
+import com.zeroone.star.project.dto.ImyOfJson;
+import com.zeroone.star.project.dto.SreOfJson;
 import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
 import com.zeroone.star.project.dto.j1.homepage.SreCountsDTO;
 import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
 import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
-
 import com.zeroone.star.project.j1.homepage.HomepageApis;
 import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
-
 import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
 import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
 import com.zeroone.star.project.vo.ResultStatus;
 import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
-import com.zeroone.star.project.vo.j1.homepage.BalanceSumVO;
-
+import com.zeroone.star.project.vo.j1.homepage.OmyTotalVo;
+import com.zeroone.star.project.vo.j1.homepage.WareHouseRoomVo;
+import com.zeroone.star.project.vo.j1.homepage.BalanceVO;
+import com.zeroone.star.project.vo.j1.homepage.ListVO;
 import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -47,8 +50,8 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/data-overview-omy")
     @Override
     @ApiOperation(value = "付款单",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期,最多查询最近1年数据")
-    @ApiImplicitParam(value = "日期范围",required = true)
-    public JsonVO<List<OmyDailyTotalDto>> queryOmyTotalDailySum (@RequestBody  OmyDailyTotalQuery query) {
+//    @ApiImplicitParam(value = "日期范围",required = true)
+    public JsonVO<OmyTotalVo> queryOmyTotalDailySum (OmyDailyTotalQuery query) {
         //解析-校验
         if (query==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数不完整");
         LocalDate from = LocalDateUtil.parse(query.getFrom()),to = LocalDateUtil.parse(query.getTo());
@@ -57,20 +60,24 @@ public class HomepageController implements HomepageApis {
         if (to.isAfter(LocalDate.now()))to = LocalDate.now();
         if (from.isBefore(LocalDate.now().minusYears(1)))from = LocalDate.now().minusYears(1);
         List<OmyDailyTotalDto> dtos = iOmyService.listOmyDailyTotal(from,to);
-        return JsonVO.success(dtos);
+        OmyTotalVo vo = new OmyTotalVo("付款单",dtos);
+        return JsonVO.success(vo);
     }
     @Resource
     IRoomService iRoomService;
     @GetMapping("/data-overview-room")
     @Override
     @ApiOperation(value = "库存数据",produces = "application/json")
-    public JsonVO<List<WareHouseRoomDataDto>> queryWareHouseRoomData() {
+    public JsonVO<WareHouseRoomVo> queryWareHouseRoomData() {
         List<WareHouseRoomDataDto> res = iRoomService.listWareHouseRoomData();
-        return JsonVO.success(res);
+        return JsonVO.success(new WareHouseRoomVo(res));
 
     }
 
 
+
+    @Resource
+    private SellInfoServiceImpl sellInfoService;
     /**
      * 数据统计
      * @author heavydrink
@@ -80,8 +87,16 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "数据统计")
     @Override
     public JsonVO<DataStatisticsDTO> queryDataStatistics() {
-        return null;
+        try{
+            DataStatisticsDTO dataStatisticsDTO = sellInfoService.getDataStatisticsDTO();
+            return JsonVO.success(dataStatisticsDTO);
+        }catch (Exception e){
+            return JsonVO.create(null, ResultStatus.FAIL.getCode(), e.getMessage());
+        }
     }
+
+    @Resource
+    private OftenServiceImpl oftenService;
 
     /**
      * 常用功能
@@ -92,26 +107,71 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "常用功能")
     @Override
     public JsonVO<List<CommonMenuDTO>> queryCommonMenus() {
-        return null;
+        try{
+            List<CommonMenuDTO> commonMenus = oftenService.getCommonMenus();
+            return JsonVO.success(commonMenus);
+        }catch (Exception e){
+            return JsonVO.create(null, ResultStatus.FAIL.getCode(), e.getMessage());
+        }
     }
 
+
+    @Resource
+    IImyService iImyService;
+    /**
+     * 收款单
+     * @author MRME39
+     * @return 响应的数据
+     */
 
     @GetMapping("/query-show-omy")
     @ApiOperation(value = "收款单")
     @Override
-    public JsonVO<List<ImyCountsDTO>> queryimyCounts() {
-        return null;
+    public JsonVO<ImyOfJson> queryimyCounts() {
+        ImyOfJson responseData = new ImyOfJson();
+        responseData.setType("收款单");
+        List<ImyCountsDTO> imycounts = iImyService.Imycounts();
+        // 响应数据校验
+        if (imycounts == null) {
+            return JsonVO.success(responseData);
+        }
+        // 验证响应数据的完整性，如果有null就fail
+        for (ImyCountsDTO dto : imycounts) {
+            if (dto.getDate() == null || dto.getValue() == null) {
+                return JsonVO.fail(responseData);
+            }
+        }
+        responseData.setList(imycounts);
+        return JsonVO.success(responseData);
     }
 
     @Resource
     ISreService iSreService;
 
+    /**
+     * 销售退货单
+     * @author MRME39
+     * @return 响应的数据
+     */
     @GetMapping("/query-show-Imy")
     @Override
     @ApiOperation(value = "销售退货单")
-    public JsonVO<List<SreCountsDTO>> querySreCounts(){
+    public JsonVO<SreOfJson> querySreCounts(){
+        SreOfJson responseData = new SreOfJson();
+        responseData.setType("销售退货单");
         List<SreCountsDTO> srecounts = iSreService.Srecounts();
-        return JsonVO.success(srecounts);
+        // 响应数据校验
+        if (srecounts == null) {
+            return JsonVO.success(responseData);
+        }
+        // 验证响应数据的完整性，如果有null就fail
+        for (SreCountsDTO dto : srecounts) {
+            if (dto.getDate() == null || dto.getValue() == null) {
+                return JsonVO.fail(responseData);
+            }
+        }
+        responseData.setList(srecounts);
+        return JsonVO.success(responseData);
     }
 
     /**
@@ -131,14 +191,13 @@ public class HomepageController implements HomepageApis {
 
     /**
      * 资产数据
-     * @auther Duuuuuu
-     * @return
+     * @author Duuuuuu
+     * @return 响应的数据
      */
     @GetMapping("/query-balance/sum")
     @ApiOperation("资产数据")
     @Override
-    public JsonVO<BalanceSumVO> queryBalanceSum() {
-
+    public JsonVO<ListVO<BalanceVO>> queryBalanceSum() {
         return null;
     }
 
@@ -162,7 +221,7 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-overview-purchase")
     @ApiOperation(value = "采购单")
     @Override
-    public JsonVO<List<PurchaseDailyTotalQueryDTO>> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query) {
+    public JsonVO<PurchaseDTO> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query) {
         return null;
     }
 
@@ -172,20 +231,20 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-summary-info")
     @ApiOperation(value = "汇总信息")
     @Override
-    public JsonVO<TotalSummaryDTO> querySummaryInfo() {
+    public JsonVO<List<SummaryDTO>> querySummaryInfo() {
         return null;
     }
 
 
     /*
      * 资金数据
-     * @auther Duuuuuu
-     * @return
+     * @author Duuuuuu
+     * @return 响应的数据
      */
     @GetMapping("/query-balance/account")
     @Override
     @ApiOperation("资金数据")
-    public JsonVO<List<AccountBalanceVO>> queryAccountBalance() {
+    public JsonVO<ListVO<AccountBalanceVO>> queryAccountBalance() {
         return null;
     }
 

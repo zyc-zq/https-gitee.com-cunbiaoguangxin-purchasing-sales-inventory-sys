@@ -4,6 +4,8 @@ import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.context.annotation.Bean;
+import org.springframework.stereotype.Component;
 
 /**
  * <p>
@@ -15,6 +17,7 @@ import lombok.Data;
  */
 @Data
 @ApiModel("字典类型查询数据对象")
+
 public class DictTypeQury extends PageQuery {
     @ApiModelProperty(value = "字典类型id"  ,example = "61f3bbc90b904b51890448968afc106f")
     String id;

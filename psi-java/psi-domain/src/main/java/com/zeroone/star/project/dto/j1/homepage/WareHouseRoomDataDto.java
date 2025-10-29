@@ -13,10 +13,10 @@ public class WareHouseRoomDataDto {
     仓库名
      */
     @ApiModelProperty(value = "仓库名",example = "1号仓")
-    String wareHouseName;
+    String name;
     /**
     仓库所有商品库存数量总和
      */
     @ApiModelProperty(value = "该仓库所有商品库存数量总和",example = "2000")
-    Long room;
+    Long value;
 }
