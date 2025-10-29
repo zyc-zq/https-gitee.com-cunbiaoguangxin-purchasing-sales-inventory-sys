@@ -1,5 +1,6 @@
 package com.zeroone.star.project.dto.j3.purchase;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -7,6 +8,7 @@ import java.math.BigDecimal;
 
 @Data
 @ApiModel(description = "商品基础信息（数据库表goods字段）")
+@TableName("`goods`")
 public class GoodsDataDTO {
     @ApiModelProperty(value = "商品ID", example = "3")
     private Integer id;

@@ -6,6 +6,10 @@ import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 
 import java.time.LocalDateTime;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,6 +25,7 @@ import org.hibernate.validator.constraints.Length;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@TableName("log")
 public class LogDO implements Serializable {
 
     /**
@@ -29,6 +34,7 @@ public class LogDO implements Serializable {
     @NotBlank(message="[]不能为空")
     @ApiModelProperty("操作ID")
     @Length(max= 32,message="编码长度不能超过32")
+    @TableId(type = IdType.INPUT)
     private String id;
     /**
     * 操作时间

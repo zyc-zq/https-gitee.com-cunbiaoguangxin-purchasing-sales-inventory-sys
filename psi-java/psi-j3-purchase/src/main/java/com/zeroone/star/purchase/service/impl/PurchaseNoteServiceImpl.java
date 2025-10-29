@@ -1,0 +1,580 @@
+package com.zeroone.star.purchase.service.impl;
+
+import cn.hutool.core.lang.UUID;
+import com.zeroone.star.project.dto.j3.purchase.*;
+import com.zeroone.star.purchase.DO.BuyDO;
+import com.zeroone.star.purchase.DO.BuyInfoDO;
+import com.zeroone.star.purchase.DO.LogDO;
+import com.zeroone.star.purchase.DO.RecordDO;
+import com.zeroone.star.purchase.mapper.BuyInfoMapper;
+import com.zeroone.star.purchase.mapper.BuyMapper;
+import com.zeroone.star.purchase.mapper.LogMapper;
+import com.zeroone.star.purchase.mapper.RecordMapper;
+import com.zeroone.star.purchase.service.PurchaseNoteService;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import java.util.stream.Collectors;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuildDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBorDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuilInfoDTO;
+import com.zeroone.star.project.dto.j3.purchase.GoodsDataDTO;
+import com.zeroone.star.project.dto.j3.purchase.WarehouseDataDTO;
+import com.zeroone.star.purchase.DO.GoodsDO;
+import com.zeroone.star.purchase.DO.WarehouseDO;
+import com.zeroone.star.purchase.mapper.GoodsMapper;
+import com.zeroone.star.purchase.mapper.WarehouseMapper;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@Slf4j
+public class PurchaseNoteServiceImpl implements PurchaseNoteService {
+
+    @Autowired
+    private BuyMapper buyMapper;
+
+    @Autowired
+    private BuyInfoMapper buyInfoMapper;
+
+    @Autowired
+    private RecordMapper recordMapper;
+
+    @Autowired
+    private LogMapper logMapper;
+
+    @Autowired
+    private GoodsMapper goodsMapper;
+
+    @Autowired
+    private WarehouseMapper warehouseMapper;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String addPurchaseNote(PurchaseNoteAddDTO purchaseNoteAddDTO) {
+        try {
+            // 1. 转换并保存采购单主表数据
+            BuyDO buyDO = convertToBuyDO(purchaseNoteAddDTO.getPurchaseNoteBuyDTO());
+            int buyResult = buyMapper.insert(buyDO);
+            if (buyResult <= 0) {
+                throw new RuntimeException("保存采购单主表失败");
+            }
+
+            // 2. 转换并保存采购单明细数据
+            List<BuyInfoDO> buyInfoDOList = convertToBuyInfoDOList(
+                    purchaseNoteAddDTO.getPurchaseNoteInfoDTOS(),
+                    buyDO.getId() // 使用数据库自增返回的ID
+            );
+
+            for (BuyInfoDO buyInfoDO : buyInfoDOList) {
+                int infoResult = buyInfoMapper.insert(buyInfoDO);
+                if (infoResult <= 0) {
+                    throw new RuntimeException("保存采购单明细失败");
+                }
+            }
+
+            // 3. 插入操作记录到 record 表
+            insertRecord(buyDO);
+
+            // 4. 插入操作日志到 log 表
+            insertLog(buyDO);
+
+            log.info("采购单新增成功，单号：{}，主表ID：{}", buyDO.getNumber(), buyDO.getId());
+            return buyDO.getId();
+
+        } catch (Exception e) {
+            log.error("采购单新增失败：{}", e.getMessage(), e);
+            throw new RuntimeException("采购单新增失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 转换采购单主表DTO为DO
+     */
+    private BuyDO convertToBuyDO(PurchaseNoteBuyDTO buyDTO) {
+        BuyDO buyDO = new BuyDO();
+
+
+        // 字段映射
+        buyDO.setSource(String.valueOf(buyDTO.getSource()));
+        buyDO.setFrame(String.valueOf(buyDTO.getFrame()));
+        buyDO.setSupplier(String.valueOf(buyDTO.getSupplier()));
+        buyDO.setTime(convertTimestampToLocalDateTime(buyDTO.getTime()));
+        buyDO.setNumber(buyDTO.getNumber());
+        buyDO.setTotal(buyDTO.getTotal());
+        buyDO.setActual(buyDTO.getActual());
+        buyDO.setMoney(buyDTO.getMoney());
+        buyDO.setCost(buyDTO.getCost());
+        buyDO.setAccount(buyDTO.getAccount() != null ? String.valueOf(buyDTO.getAccount()) : null);
+        buyDO.setPeople(buyDTO.getPeople() != null ? String.valueOf(buyDTO.getPeople()) : null);
+        buyDO.setLogistics(buyDTO.getLogistics());
+        buyDO.setFile(buyDTO.getFile());
+        buyDO.setData(buyDTO.getData());
+        buyDO.setMore(buyDTO.getMore());
+        buyDO.setExamine(buyDTO.getExamine() != 0 ? buyDTO.getExamine() : 0);
+        buyDO.setNucleus(buyDTO.getNucleus() != 0 ? buyDTO.getNucleus()  : 0);
+        buyDO.setCse(buyDTO.getCse() );
+        buyDO.setInvoice(buyDTO.getInvoice() != 0 ? buyDTO.getInvoice() : 0);
+        buyDO.setCheck(buyDTO.getCheck() !=0 ? buyDTO.getCheck() : 0);
+        buyDO.setUser(String.valueOf(buyDTO.getUser()));
+
+        return buyDO;
+    }
+
+    /**
+     * 转换采购单明细DTO列表为DO列表
+     */
+    private List<BuyInfoDO> convertToBuyInfoDOList(List<PurchaseNoteInfoDTO> infoDTOList, String pid) {
+        List<BuyInfoDO> buyInfoDOList = new ArrayList<>();
+
+        for (PurchaseNoteInfoDTO infoDTO : infoDTOList) {
+            BuyInfoDO buyInfoDO = new BuyInfoDO();
+
+            // 注意：不设置ID，让数据库自增生成
+            buyInfoDO.setPid(pid); // 使用主表返回的ID作为外键
+
+            // 字段映射
+            buyInfoDO.setSource(String.valueOf(infoDTO.getSource()));
+            buyInfoDO.setGoods(String.valueOf(infoDTO.getGoods()));
+            buyInfoDO.setAttr(infoDTO.getAttr());
+            buyInfoDO.setUnit(infoDTO.getUnit());
+            buyInfoDO.setWarehouse(String.valueOf(infoDTO.getWarehouse()));
+            buyInfoDO.setBatch(infoDTO.getBatch());
+            buyInfoDO.setMfd(convertTimestampToLocalDateTime(infoDTO.getMfd()));
+            buyInfoDO.setPrice(infoDTO.getPrice());
+            buyInfoDO.setNums(infoDTO.getNums());
+            buyInfoDO.setSerial(infoDTO.getSerial());
+            buyInfoDO.setDiscount(infoDTO.getDiscount());
+            buyInfoDO.setDsc(infoDTO.getDsc());
+            buyInfoDO.setTotal(infoDTO.getTotal());
+            buyInfoDO.setTax(infoDTO.getTax());
+            buyInfoDO.setTat(infoDTO.getTat());
+            buyInfoDO.setTpt(infoDTO.getTpt());
+            buyInfoDO.setData(infoDTO.getData());
+            buyInfoDO.setRetreat(BigDecimal.ZERO); // 默认退货数量为0
+
+            buyInfoDOList.add(buyInfoDO);
+        }
+
+        return buyInfoDOList;
+    }
+
+    /**
+     * 时间戳转LocalDateTime
+     */
+    private LocalDateTime convertTimestampToLocalDateTime(Integer timestamp) {
+        if (timestamp == null || timestamp == 0) {
+            return LocalDateTime.now();
+        }
+        return LocalDateTime.ofInstant(Instant.ofEpochSecond(timestamp), ZoneId.systemDefault());
+    }
+
+    /**
+     * 插入操作记录到 record 表
+     */
+    private void insertRecord(BuyDO buyDO) {
+        RecordDO recordDO = new RecordDO();
+
+        // 生成32位ID
+        recordDO.setId(generate32Id());
+
+        // 设置记录信息
+        recordDO.setType("buy"); // 单据类型为采购单
+        recordDO.setSource(String.valueOf(buyDO.getId())); // 关联单据为采购单ID
+        recordDO.setTime(buyDO.getTime()); // 使用采购单时间
+        recordDO.setUser(String.valueOf(buyDO.getUser())); // 制单人
+        recordDO.setInfo("新增单据"); // 操作内容
+
+        int recordResult = recordMapper.insert(recordDO);
+        if (recordResult <= 0) {
+            throw new RuntimeException("保存操作记录失败");
+        }
+    }
+
+    /**
+     * 插入操作日志到 log 表
+     */
+    private void insertLog(BuyDO buyDO) {
+        LogDO logDO = new LogDO();
+
+        // 生成32位ID
+        logDO.setId(generate32Id());
+
+        // 设置日志信息
+        logDO.setTime(LocalDateTime.now()); // 操作时间为当前时间
+        logDO.setUser(String.valueOf(buyDO.getUser())); // 所属用户
+        logDO.setInfo("新增采购单，单号：" + buyDO.getNumber()); // 操作内容
+
+        int logResult = logMapper.insert(logDO);
+        if (logResult <= 0) {
+            throw new RuntimeException("保存操作日志失败");
+        }
+    }
+    /**
+     * 生成32位ID
+     */
+    private String generate32Id() {
+        return UUID.randomUUID().toString().replace("-", "").substring(0, 32);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String deletePurchase(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new RuntimeException("删除的采购单ID列表不能为空");
+        }
+
+        try {
+            // 1. 检查采购单状态
+            checkPurchaseStatus(ids);
+
+            // 2. 删除采购单明细
+            deletePurchaseDetails(ids);
+
+            // 3. 删除采购单主表
+            deletePurchaseMains(ids);
+
+            // 4. 删除相关记录
+            deleteRelatedRecords(ids);
+
+            // 5. 记录操作日志
+            logDeleteOperation(ids);
+
+            log.info("成功删除采购单，ID列表：{}", ids);
+            return "成功删除 " + ids.size() + " 个采购单";
+
+        } catch (Exception e) {
+            log.error("删除采购单失败：{}", e.getMessage(), e);
+            throw new RuntimeException("删除采购单失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 检查采购单状态
+     */
+    private void checkPurchaseStatus(List<String> ids) {
+        // 查询所有采购单的状态
+        List<BuyDO> purchaseList = buyMapper.selectBatchIds(ids);
+
+        if (purchaseList.size() != ids.size()) {
+            throw new RuntimeException("部分采购单不存在，请检查ID列表");
+        }
+
+        // 检查每个采购单的状态
+        for (BuyDO purchase : purchaseList) {
+            StringBuilder errorMsg = new StringBuilder();
+            errorMsg.append("采购单 ").append(purchase.getNumber()).append(" 无法删除，原因：");
+
+            boolean hasError = false;
+
+            // 检查审核状态 [0:未审核|1:已审核]
+            if (purchase.getExamine() != null && purchase.getExamine() == 1) {
+                errorMsg.append("已审核; ");
+                hasError = true;
+            }
+
+            // 检查核销状态 [0:未核销|1:部分核销|2:已核销]
+            if (purchase.getNucleus() != null && purchase.getNucleus() > 0) {
+                String nucleusStatus = "";
+                switch (purchase.getNucleus()) {
+                    case 1: nucleusStatus = "部分核销"; break;
+                    case 2: nucleusStatus = "已核销"; break;
+                    default: nucleusStatus = "已核销";
+                }
+                errorMsg.append(nucleusStatus).append("; ");
+                hasError = true;
+            }
+
+            // 检查费用状态 [0:未结算|1:部分结算|2:已结算|3:无需结算]
+            if (purchase.getCse() != null && purchase.getCse() > 0) {
+                String cseStatus = "";
+                switch (purchase.getCse()) {
+                    case 1: cseStatus = "部分结算"; break;
+                    case 2: cseStatus = "已结算"; break;
+                    case 3: cseStatus = "无需结算"; break;
+                    default: cseStatus = "已结算";
+                }
+                errorMsg.append(cseStatus).append("; ");
+                hasError = true;
+            }
+
+            // 检查发票状态 [0:未开票|1:部分开票|2:已开票|3:无需开具]
+            if (purchase.getInvoice() != null && purchase.getInvoice() > 0) {
+                String invoiceStatus = "";
+                switch (purchase.getInvoice()) {
+                    case 1: invoiceStatus = "部分开票"; break;
+                    case 2: invoiceStatus = "已开票"; break;
+                    case 3: invoiceStatus = "无需开具"; break;
+                    default: invoiceStatus = "已开票";
+                }
+                errorMsg.append(invoiceStatus).append("; ");
+                hasError = true;
+            }
+
+            // 检查核对状态 [0:未核对|1:已核对]
+            if (purchase.getCheck() != null && purchase.getCheck() == 1) {
+                errorMsg.append("已核对; ");
+                hasError = true;
+            }
+
+            if (hasError) {
+                throw new RuntimeException(errorMsg.toString());
+            }
+        }
+    }
+
+    /**
+     * 删除采购单明细
+     */
+    private void deletePurchaseDetails(List<String> ids) {
+        // 构建查询条件：pid在ids列表中
+        QueryWrapper<BuyInfoDO> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in("pid", ids);
+
+        // 查询需要删除的明细数量（用于日志）
+        int detailCount = Math.toIntExact(buyInfoMapper.selectCount(queryWrapper));
+
+        // 执行删除
+        int deleteCount = buyInfoMapper.delete(queryWrapper);
+
+        if (deleteCount < detailCount) {
+            log.warn("删除采购单明细数量不匹配，期望删除：{}，实际删除：{}", detailCount, deleteCount);
+        }
+
+        log.info("删除采购单明细，主表ID：{}，删除明细数量：{}", ids, deleteCount);
+    }
+
+    /**
+     * 删除采购单主表
+     */
+    private void deletePurchaseMains(List<String> ids) {
+        int deleteCount = buyMapper.deleteBatchIds(ids);
+
+        if (deleteCount != ids.size()) {
+            throw new RuntimeException("删除采购单主表失败，期望删除：" + ids.size() + "，实际删除：" + deleteCount);
+        }
+
+        log.info("删除采购单主表，ID列表：{}，删除数量：{}", ids, deleteCount);
+    }
+
+    /**
+     * 删除相关记录
+     */
+    private void deleteRelatedRecords(List<String> ids) {
+        // 将Integer ID列表转换为String列表，用于record表查询
+        List<String> stringIds = ids.stream()
+                .map(String::valueOf)
+                .collect(Collectors.toList());
+
+        // 删除record表中的相关记录
+        QueryWrapper<RecordDO> recordWrapper = new QueryWrapper<>();
+        recordWrapper.in("source", stringIds).eq("type", "buy");
+
+        int recordDeleteCount = recordMapper.delete(recordWrapper);
+        log.info("删除操作记录，关联单据：{}，删除数量：{}", stringIds, recordDeleteCount);
+    }
+
+    /**
+     * 记录删除操作日志
+     */
+    private void logDeleteOperation(List<String> ids) {
+        // 这里可以记录删除操作的日志
+        // 例如：插入到log表中，记录批量删除操作
+
+        LogDO logDO = new LogDO();
+        logDO.setId(generate32Id());
+        logDO.setTime(LocalDateTime.now());
+        logDO.setUser("system"); // 这里应该是当前登录用户，需要从上下文获取
+        logDO.setInfo("批量删除采购单，ID列表：" + String.join(",", ids));
+
+        logMapper.insert(logDO);
+    }
+
+    @Override
+    public PurchaseNoteBuildDTO getBuildBreData(String id) {
+        if (StringUtils.isBlank(id)) {
+            throw new RuntimeException("采购单ID不能为空");
+        }
+
+        try {
+            // 1. 查询采购单主表信息
+            BuyDO buyDO = buyMapper.selectById(id);
+            if (buyDO == null) {
+                throw new RuntimeException("采购单不存在，ID：" + id);
+            }
+
+            // 2. 构建采购单核心信息
+            PurchaseNoteBorDTO borDTO = buildPurchaseNoteBorDTO(buyDO);
+
+            // 3. 查询采购单明细并构建返回数据
+            List<PurchaseNoteBuilInfoDTO> builInfoDTOList = buildPurchaseNoteBuilInfoDTOList(id);
+
+            // 4. 构建返回结果
+            PurchaseNoteBuildDTO buildDTO = new PurchaseNoteBuildDTO();
+            buildDTO.setPurchaseNoteBorDTO(borDTO);
+            buildDTO.setPurchaseNoteBuilInfoDTOS(builInfoDTOList);
+
+            return buildDTO;
+
+        } catch (Exception e) {
+            log.error("获取生成采购退货单数据失败：{}", e.getMessage(), e);
+            throw new RuntimeException("获取生成采购退货单数据失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 构建采购单核心信息
+     */
+    private PurchaseNoteBorDTO buildPurchaseNoteBorDTO(BuyDO buyDO) {
+        PurchaseNoteBorDTO borDTO = new PurchaseNoteBorDTO();
+
+        // 设置关联上游单据ID（采购单ID）
+        borDTO.setSource(Integer.valueOf(buyDO.getId()));
+
+        // 设置供应商ID
+        borDTO.setSupplier(Integer.valueOf(buyDO.getSupplier()));
+
+        // 设置采购单总金额
+        borDTO.setTotal(buyDO.getTotal());
+
+        return borDTO;
+    }
+
+    /**
+     * 构建采购单明细列表
+     */
+    private List<PurchaseNoteBuilInfoDTO> buildPurchaseNoteBuilInfoDTOList(String pid) {
+        // 查询采购单明细
+        QueryWrapper<BuyInfoDO> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("pid", pid);
+        List<BuyInfoDO> buyInfoList = buyInfoMapper.selectList(queryWrapper);
+
+        if (buyInfoList.isEmpty()) {
+            throw new RuntimeException("采购单明细不存在，采购单ID：" + pid);
+        }
+
+        List<PurchaseNoteBuilInfoDTO> resultList = new ArrayList<>();
+
+        for (BuyInfoDO buyInfo : buyInfoList) {
+            PurchaseNoteBuilInfoDTO builInfoDTO = new PurchaseNoteBuilInfoDTO();
+
+            // 设置基本信息
+            builInfoDTO.setId(Integer.valueOf(buyInfo.getId()));
+            builInfoDTO.setPid(Integer.valueOf(buyInfo.getPid()));
+            builInfoDTO.setSource(Integer.valueOf(buyInfo.getSource()));
+            builInfoDTO.setGoods(Integer.valueOf(buyInfo.getGoods()));
+            builInfoDTO.setAttr(buyInfo.getAttr());
+            builInfoDTO.setUnit(buyInfo.getUnit());
+            builInfoDTO.setWarehouse(Integer.valueOf(buyInfo.getWarehouse()));
+            builInfoDTO.setBatch(buyInfo.getBatch());
+
+            // 转换生产日期格式
+            if (buyInfo.getMfd() != null) {
+                builInfoDTO.setMfd(buyInfo.getMfd().toString());
+            }
+
+            builInfoDTO.setPrice(buyInfo.getPrice());
+            builInfoDTO.setNums(buyInfo.getNums());
+            builInfoDTO.setSerial(buyInfo.getSerial());
+            builInfoDTO.setDiscount(buyInfo.getDiscount());
+            builInfoDTO.setDsc(buyInfo.getDsc());
+            builInfoDTO.setTotal(buyInfo.getTotal());
+            builInfoDTO.setTax(buyInfo.getTax());
+            builInfoDTO.setTat(buyInfo.getTat());
+            builInfoDTO.setTpt(buyInfo.getTpt());
+            builInfoDTO.setData(buyInfo.getData());
+            builInfoDTO.setRetreat(buyInfo.getRetreat());
+
+            // 查询并设置商品信息
+            GoodsDataDTO goodsData = getGoodsData(buyInfo.getGoods());
+            builInfoDTO.setGoodsData(goodsData);
+
+            // 查询并设置仓库信息
+            WarehouseDataDTO warehouseData = getWarehouseData(buyInfo.getWarehouse());
+            builInfoDTO.setWarehouseData(warehouseData);
+
+            resultList.add(builInfoDTO);
+        }
+
+        return resultList;
+    }
+
+    /**
+     * 获取商品信息
+     */
+    private GoodsDataDTO getGoodsData(String goodsId) {
+        GoodsDO goodsDO = goodsMapper.selectById(goodsId);
+        if (goodsDO == null) {
+            return null;
+        }
+
+        GoodsDataDTO goodsData = new GoodsDataDTO();
+        goodsData.setId(Integer.valueOf(goodsDO.getId()));
+        goodsData.setName(goodsDO.getName());
+        goodsData.setPy(goodsDO.getPy());
+        goodsData.setNumber(goodsDO.getNumber());
+        goodsData.setSpec(goodsDO.getSpec());
+        goodsData.setCategory(Integer.valueOf(goodsDO.getCategory()));
+        goodsData.setBrand(goodsDO.getBrand());
+        goodsData.setUnit(goodsDO.getUnit());
+        goodsData.setBuy(goodsDO.getBuy());
+        goodsData.setSell(goodsDO.getSell());
+        goodsData.setCode(goodsDO.getCode());
+        goodsData.setLocation(goodsDO.getLocation());
+        goodsData.setStock(goodsDO.getStock().intValue());
+        goodsData.setType(goodsDO.getType());
+        goodsData.setData(goodsDO.getData());
+        goodsData.setImgs(goodsDO.getImgs());
+        goodsData.setDetails(goodsDO.getDetails());
+        goodsData.setUnits(goodsDO.getUnits());
+        goodsData.setStrategy(goodsDO.getStrategy());
+        goodsData.setSerial(goodsDO.getSerial() == 1);
+        goodsData.setBatch(goodsDO.getBatch() == 1);
+        goodsData.setValidity(goodsDO.getValidity() == 1);
+        goodsData.setProtect(goodsDO.getProtect());
+        goodsData.setThreshold(goodsDO.getThreshold());
+        goodsData.setMore(goodsDO.getMore());
+
+        return goodsData;
+    }
+
+    /**
+     * 获取仓库信息
+     */
+    private WarehouseDataDTO getWarehouseData(String warehouseId) {
+        QueryWrapper<WarehouseDO> queryWrapper = new QueryWrapper<>();
+        queryWrapper.select("id", "name", "number", "frame", "contacts", "tel", "`add`", "data")
+                .eq("id", warehouseId);
+
+        WarehouseDO warehouseDO = warehouseMapper.selectOne(queryWrapper);
+        if (warehouseDO == null) {
+            return null;
+        }
+
+        WarehouseDataDTO warehouseData = new WarehouseDataDTO();
+        try {
+            warehouseData.setId(Integer.valueOf(warehouseDO.getId()));
+            warehouseData.setName(warehouseDO.getName());
+            warehouseData.setNumber(warehouseDO.getNumber());
+            warehouseData.setFrame(Integer.valueOf(warehouseDO.getFrame()));
+            warehouseData.setContacts(warehouseDO.getContacts());
+            warehouseData.setTel(warehouseDO.getTel());
+            warehouseData.setAdd(warehouseDO.getAdd());
+            warehouseData.setData(warehouseDO.getData());
+        } catch (NumberFormatException e) {
+            log.warn("仓库ID格式转换失败：{}", warehouseId);
+            return null;
+        }
+
+        return warehouseData;
+    }
+}

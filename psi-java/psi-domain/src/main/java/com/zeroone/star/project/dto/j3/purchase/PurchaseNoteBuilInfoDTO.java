@@ -6,7 +6,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@ApiModel(description = "采购商品明细（关联is_buy_info表及关联数据）")
+@ApiModel(description = "采购商品明细（关联buy_info表及关联数据）")
 public class PurchaseNoteBuilInfoDTO {
     @ApiModelProperty(value = "明细ID", example = "6")
     private Integer id;

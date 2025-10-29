@@ -21,7 +21,7 @@ public class RecordDO {
      * 主键ID
      * 对应表字段：id（varchar(32)，非空）
      */
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.INPUT)
     private String id;
 
     /**

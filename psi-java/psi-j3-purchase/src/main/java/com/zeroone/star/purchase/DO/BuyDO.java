@@ -1,5 +1,9 @@
 package com.zeroone.star.purchase.DO;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,10 +21,12 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
+@TableName("`buy`")
 public class BuyDO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    @TableId(value = "id", type = IdType.ASSIGN_ID) // 配置自增主键
     private String id;
 
     /**
@@ -101,31 +107,33 @@ public class BuyDO implements Serializable {
     /**
      * 审核状态[0:未审核|1:已审核]
      */
-    private Boolean examine;
+    private Integer examine;
 
     /**
-     * 核销状态[0:未核销|1:部分核销|2:已核销]
+     * 核销状态[0:未核销|1:部分核销|2:已核销] Boolean怎么对应3种状态呀
      */
-    private Boolean nucleus;
+    private Integer nucleus;
 
     /**
      * 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
      */
-    private Boolean cse;
+    private Integer cse;
 
     /**
      * 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
      */
-    private Boolean invoice;
+    private Integer invoice;
 
     /**
      * 核对状态[0:未核对|1:已核对]
      */
-    private Boolean check;
+    @TableField("`check`") // 解决关键字冲突
+    private Integer check;
 
     /**
      * 制单人
      */
+    @TableField("`user`") // 解决关键字冲突
     private String user;
 
 
