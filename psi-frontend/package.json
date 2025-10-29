@@ -13,7 +13,8 @@
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix",
     "format": "prettier --write src/",
-    "up-taze": "pnpm -w up @ruan-cat/taze-config -L && npx taze -r"
+    "up-taze": "pnpm -w up @ruan-cat/taze-config -L && npx taze -r",
+    "gen:api": "openapi"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
