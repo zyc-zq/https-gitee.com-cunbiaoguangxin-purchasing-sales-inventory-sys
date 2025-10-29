@@ -48,5 +48,7 @@ public:
 	std::list<SampleDO> selectByName(const string& name);
 	// 通过ID查询数据
 	PtrSampleDO selectById(std::string id);
+	//
+
 };
 #endif // !_SAMPLE_DAO_

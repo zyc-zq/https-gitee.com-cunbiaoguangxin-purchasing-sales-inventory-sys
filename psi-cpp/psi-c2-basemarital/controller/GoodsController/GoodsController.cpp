@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "GoodsController.h"
+#include "service/GoodsService/GoodsService.h"
 
 StringJsonVO::Wrapper GoodsController::executeAdd(const GoodsAddDTO::Wrapper& dto)
 {
@@ -27,16 +28,45 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> GoodsC
 }
 
 GoodsListPageJsonVO::Wrapper GoodsController::executeQueryAll(const GoodsQuery::Wrapper& query) {
-
-	return {};
+	// 定义一个Service
+	GoodsService service;
+	// 查询数据
+	auto result = service.listAll(query);
+	// 响应结果
+	auto jvo = GoodsListPageJsonVO::createShared();
+	jvo->success(result);
+	return jvo;
+	
 }
 
 
 GoodsDetailJsonVO::Wrapper GoodsController::executeQueryOne(const oatpp::String& id) {
-	
-	return {}; 
+	// 定义返回数据对象
+	auto jvo = GoodsDetailJsonVO::createShared();
+
+	// 参数校验
+	// 非空校验
+	if (!id)
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
+
+	// 定义一个Service
+	GoodsService service;
+	// 执行数据新增
+	auto res = service.getById(id.getValue({}));
+	jvo->success(res);
+
+	//响应结果
+	return jvo;
 }
 
-GoodsSpecJsonVO::Wrapper GoodsController::executeGetSpecs(const oatpp::String& id) {
-	return {};
+GoodsSpecJsonVO::Wrapper GoodsController::executeGetSpecs(const GoodsQuery::Wrapper& query) {
+
+	auto jvo = GoodsSpecJsonVO::createShared();
+	GoodsService service;
+	auto res = service.getSpec(query);
+	jvo->success(res);
+	return jvo;
 }
