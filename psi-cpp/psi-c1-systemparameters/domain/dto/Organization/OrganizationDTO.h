@@ -74,17 +74,64 @@ class OrganizationAddDTO : public oatpp::DTO
 {
 	DTO_INIT(OrganizationAddDTO, DTO);
 	//新添组织名称
-	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("organization.field.name"),true);
+	DTO_FIELD(String, name);
+	//名称长度限制：2-50个字符
+	DTO_FIELD_INFO(name) {
+		info->description = ZH_WORDS_GETTER("organization.field.name");
+		info->required = true;
+	};
 	//新添组织排序
-	API_DTO_FIELD_REQUIRE(Int64, sort, ZH_WORDS_GETTER("organization.field.sort"),true);
+	DTO_FIELD(Int64, sort);
+	//排序值范围限制：1-9999
+	DTO_FIELD_INFO(sort) {
+		info->description = ZH_WORDS_GETTER("organization.field.sort");
+		info->required = true;
+	};
 	//新添组织备注信息
-	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("organization.field.data"));
+	DTO_FIELD(String, remark);
+	//备注长度限制：不超过200个字符
+	DTO_FIELD_INFO(remark) {
+		info->description = ZH_WORDS_GETTER("organization.field.data");
+	};
 	//新添所属组织
-	API_DTO_FIELD_REQUIRE(String, pid, ZH_WORDS_GETTER("organization.field.pid"),true);
-
+	DTO_FIELD(String, pid);
+	//PID格式验证：不能为空且必须是有效的ID格式
+	DTO_FIELD_INFO(pid) {
+		info->description = ZH_WORDS_GETTER("organization.field.pid");
+		info->required = true;
+	};
 };
 
-
+/*
+* 组织更新数据传输模型（不包含id字段，id通过URL路径参数传递）
+*/
+class OrganizationUpdateDTO : public oatpp::DTO
+{
+	DTO_INIT(OrganizationUpdateDTO, DTO);
+	//组织名称
+	DTO_FIELD(String, name);
+	DTO_FIELD_INFO(name) {
+		info->description = ZH_WORDS_GETTER("organization.field.name");
+		info->required = true;
+	};
+	//所属组织
+	DTO_FIELD(String, pid);
+	DTO_FIELD_INFO(pid) {
+		info->description = ZH_WORDS_GETTER("organization.field.pid");
+		info->required = true;
+	};
+	//组织排序
+	DTO_FIELD(Int64, sort);
+	DTO_FIELD_INFO(sort) {
+		info->description = ZH_WORDS_GETTER("organization.field.sort");
+		info->required = true;
+	};
+	//组织备注信息
+	DTO_FIELD(String, remark);
+	DTO_FIELD_INFO(remark) {
+		info->description = ZH_WORDS_GETTER("organization.field.remark");
+	};
+};
 /*
 * 组织详情数据传输模型
 */

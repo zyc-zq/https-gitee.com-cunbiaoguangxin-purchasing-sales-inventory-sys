@@ -55,12 +55,12 @@ bool OrganizationDAO::insertOrganization(const OrganizationDO& organizationDO)
     int sort = organizationDO.getSort();
     string pid = organizationDO.getPid();
     string name = organizationDO.getName();
-    
+
     if (id.empty() || sort < 0 || pid.empty() || name.empty())
     {
         return false;
     }
-    
+
     char sqlBuffer[1024] = { 0 };
     string sqlTemplate = "INSERT INTO `frame` (`id`,`pid`,`name`,`sort`,`data`) VALUES('%s','%s','%s',%d,'%s')";
     snprintf(
@@ -73,7 +73,7 @@ bool OrganizationDAO::insertOrganization(const OrganizationDO& organizationDO)
         sort,
         remark.c_str()
     );
-    
+
     SqlSession* session = getSqlSession();
     int affectedRows = session->executeUpdate(sqlBuffer);
     return affectedRows > 0;
@@ -88,7 +88,7 @@ int OrganizationDAO::updataOrganization(const OrganizationDO& organizationDO)
         std::cerr << "Organization ID cannot be empty." << std::endl;
         return 0;
     }
-    
+
     try
     {
         // Get values from OrganizationDO
@@ -96,11 +96,11 @@ int OrganizationDAO::updataOrganization(const OrganizationDO& organizationDO)
         string name = organizationDO.getName();
         int sort = organizationDO.getSort();
         string remark = organizationDO.getData();
-        
+
         // Create update SQL statement
         char sqlBuffer[1024] = { 0 };
         string sqlTemplate = "UPDATE `frame` SET `pid`='%s', `name`='%s', `sort`=%d, `Data`='%s' WHERE `id`='%s'";
-        
+
         snprintf(
             sqlBuffer,
             sizeof(sqlBuffer),
@@ -111,11 +111,11 @@ int OrganizationDAO::updataOrganization(const OrganizationDO& organizationDO)
             remark.c_str(),
             id.c_str()
         );
-        
+
         // Execute update
         SqlSession* session = getSqlSession();
         int affectedRows = session->executeUpdate(sqlBuffer);
-        
+
         // Log result
         if (affectedRows > 0)
         {
@@ -125,7 +125,7 @@ int OrganizationDAO::updataOrganization(const OrganizationDO& organizationDO)
         {
             std::cout << "No organization found with ID " << id << "." << std::endl;
         }
-        
+
         return affectedRows;
     }
     catch (const std::exception& e)
@@ -142,22 +142,22 @@ int OrganizationDAO::removeOrganization(const std::string& id)
         std::cerr << "Organization ID cannot be empty." << std::endl;
         return 0;
     }
-    
+
     try
     {
         char sqlBuffer[1024] = { 0 };
         string sqlTemplate = "DELETE FROM `frame` WHERE `id`='%s'";
-        
+
         snprintf(
             sqlBuffer,
             sizeof(sqlBuffer),
             sqlTemplate.c_str(),
             id.c_str()
         );
-        
+
         SqlSession* session = getSqlSession();
         int affectedRows = session->executeUpdate(sqlBuffer);
-        
+
         return affectedRows;
     }
     catch (const std::exception& e)
