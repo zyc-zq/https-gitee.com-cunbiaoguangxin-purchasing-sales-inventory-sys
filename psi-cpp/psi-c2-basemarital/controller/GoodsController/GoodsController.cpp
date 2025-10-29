@@ -73,12 +73,12 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> GoodsC
 	const char* charData = reinterpret_cast<const char*>(buff.data());
 	auto fstring = String(charData, buff.size());
 
-	// 测试将报表上传到fastdfs
-	ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
-	string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
-	// 打印文件上传成功后的下载地址
-	string downloadUrl = urlPrefix + filepath;
-	OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
+	//// 测试将报表上传到fastdfs
+	//ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
+	//string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
+	//// 打印文件上传成功后的下载地址
+	//string downloadUrl = urlPrefix + filepath;
+	//OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
 
 	// 创建响应头
 	auto response = createResponse(Status::CODE_200, fstring);
