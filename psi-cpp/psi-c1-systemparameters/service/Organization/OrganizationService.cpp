@@ -50,18 +50,14 @@ OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oat
 	auto dto = OrganizationDetailDTO::createShared();
 	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, data, id, Id, pid, Pid, name, Name, sort, Sort, remark, Data);
 
-	// 获取所有组织然后过滤出当前组织的子组织
-	std::list<PtrOrganizationDO> allOrgs = od.selectAll();
-	for (const auto& org : allOrgs) {
-		// 检查是否是当前组织的子组织（pid等于当前组织的id）
-		if (org->getPid() == id.getValue("")) {
-			// 创建精简的子节点DTO，只包含id和name
-			auto childDTO = OrganizationTreeDTO::createShared();
-			childDTO->id = org->getId();
-			childDTO->name = org->getName();
-			// 添加到children列表
-			dto->children->push_back(childDTO);
-		}
+	// 获取所有组织数据
+	std::list<PtrOrganizationDO> allOrgs = OrganizationDAO().selectAll();
+	
+	std::list<shared_ptr<TreeNode>> res = TreeUtil::listToTree<PtrOrganizationDO>(allOrgs, TreeOrganizationMapper1());
+	
+	for (auto one : res)
+	{
+		dto->children->push_back(OrganizationTreeDTO::Wrapper(dynamic_pointer_cast<OrganizationTreeDTO>(one), OrganizationTreeDTO::Wrapper::Class::getType()));
 	}
 
 	return dto;
@@ -83,6 +79,7 @@ oatpp::List<OrganizationTreeDTO::Wrapper> OrganizationService::treeOrganization(
 	}
 	return data;
 }
+
 std::string OrganizationService::saveOrganization(const OrganizationAddDTO::Wrapper& dto)
 {
 	UuidFacade uf;
