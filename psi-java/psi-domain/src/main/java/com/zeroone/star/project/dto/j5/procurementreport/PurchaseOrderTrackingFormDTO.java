@@ -4,8 +4,11 @@ import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * 采购订单跟踪表对象
@@ -35,16 +38,25 @@ public class PurchaseOrderTrackingFormDTO {
     @ApiModelProperty(value = "单价", example = "2")
     private String price;
     @ApiModelProperty(value = "数量", example = "1000")
-    private int nums;
+    private Integer nums;
     @ApiModelProperty(value = "金额", example = "2000.00")
     private BigDecimal total;
     @ApiModelProperty(value = "入库状态", example = "0",allowableValues = "0,1,2,3")
-    private int state;
+    private Integer state;
     @ApiModelProperty(value = "未入库数量", example = "2000")
-    private int unstockedQuantity;
+    private Integer unstockedQuantity;
     @ApiModelProperty(value = "未入库金额", example = "2000.00")
     private BigDecimal unstockedAmount;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @ApiModelProperty(value = "到货日期", example = "2025-10-31")
-    private String arrival;
+    private LocalDate arrival;
 
+    @ApiModelProperty(value = "备注信息")
+    private String itemRemark;
+    @ApiModelProperty(value = "供应商名称")
+    private String supplierName;
+    @ApiModelProperty(value = "商品名称")
+    private String goodsName;
+    @ApiModelProperty(value = "仓库名称")
+    private String warehouseName;
 }
