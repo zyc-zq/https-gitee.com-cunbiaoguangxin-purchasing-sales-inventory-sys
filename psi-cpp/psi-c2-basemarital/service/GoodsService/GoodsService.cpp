@@ -48,7 +48,7 @@ GoodsDetailDTO::Wrapper GoodsService::getById(std::string id) {
 	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, res, id, Id,name,Name,py,Py,
 		number,Number,spec,Spec,category,Category,brand,Brand,unit,Unit
 	,buy,Buy,sell,Sell,code,Code,location,Location,stock,Stock,type,Type
-	,data,Data1,imgs,Imgs,details,Details,units,Units, strategy, Strategy
+	,data,Data,imgs,Imgs,details,Details,units,Units, strategy, Strategy
 	,serial,Serial,batch,Batch,validity, Validity,protect,Protect, threshold,
 		Threshold,more,More);
 	return dto;
@@ -85,7 +85,6 @@ GoodsSpecDTO::Wrapper GoodsService::getSpec(const GoodsQuery::Wrapper& query) {
 
 	return dto;
 }
-#include "GoodsService.h"
 
 //商品删除(批量)
 bool GoodsService::removeGoodsData(const oatpp::List<oatpp::String>& ids) {
