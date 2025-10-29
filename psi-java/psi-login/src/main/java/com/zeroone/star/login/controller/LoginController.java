@@ -169,7 +169,12 @@ public class LoginController implements LoginApis {
 
     }
 
-    @PostMapping("/login")
+    /**
+     * 验证码校验 获取验证码使用默认依赖包中的controller
+     * @param code
+     * @return
+     */
+    @PostMapping("/captcha/check")
     public ResponseModel get(String code) {
         CaptchaVO captchaVO = new CaptchaVO();
         captchaVO.setCaptchaVerification(code);

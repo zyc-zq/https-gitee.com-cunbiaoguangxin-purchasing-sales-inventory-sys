@@ -78,8 +78,7 @@
         <!-- captcha starter -->
         <dependency>
             <groupId>com.anji-plus</groupId>
-            <artifactId>captcha-spring-boot-starter</artifactId>
-            <version>1.4.0</version>
+            <artifactId>spring-boot-starter-captcha</artifactId>
         </dependency>
     </dependencies>
     <build>
