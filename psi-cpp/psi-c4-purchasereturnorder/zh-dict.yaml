@@ -159,6 +159,7 @@ bre:
   total: 单据金额
   actual: 实际金额
   money: 单据收款
+  money1: 核销金额
   cost: 单据费用
   people: 关联人员
   examine: 审核状态
@@ -258,6 +259,7 @@ import_order:
   t1: 导入数据
  import_one:
   summary: 导入单个数据
+  
 file:
  field:
   filename: 文件名

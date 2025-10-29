@@ -1,9 +1,9 @@
 #pragma once
-#ifndef _EXREPORTSIMVO_H_
-#define _EXREPORTSIMVO_H_
+#ifndef _SIMPLEREPORT_VO_H_
+#define _SIMPLEREPORT_VO_H_
 
 #include "../GlobalInclude.h"
-#include "../dto/SimpleReportDTO.h"
+#include "domain/dto/SimpleReportDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
