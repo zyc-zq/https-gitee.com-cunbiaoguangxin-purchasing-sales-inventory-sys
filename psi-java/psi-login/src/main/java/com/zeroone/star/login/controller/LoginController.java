@@ -110,8 +110,6 @@ public class LoginController implements LoginApis {
     @Override
     public JsonVO<Oauth2TokenDTO> refreshToken(RefreshTokenDTO refreshTokenDTO) {
         // TODO:未实现注销凭证验证
-
-
         // 刷新凭证
         Map<String, String> params = new HashMap<>(4);
         params.put("grant_type", "refresh_token");
@@ -161,7 +159,6 @@ public class LoginController implements LoginApis {
         String token = userHolder.getCurrentToken();
         if (token != null){
             // TODO:登出逻辑，需要配合登录逻辑实现
-
             // 构造 Redis 中存储 token 的 key
             String redisKey = RedisConstant.LOGOUT_TOKEN_PREFIX + token;
             // 删除 Redis 中的 token 记录

@@ -8,6 +8,7 @@ import com.nimbusds.jose.JWSVerifier;
 import com.zeroone.star.project.components.jwt.JwtComponent;
 import com.zeroone.star.project.components.jwt.exception.JwtInvalidException;
 import com.zeroone.star.project.constant.RedisConstant;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
  * @version 1.0.0
  */
 @Component
+@Slf4j
 public class UserHolder {
     @Resource
     JwtComponent jwtComponent;
@@ -49,6 +51,7 @@ public class UserHolder {
         // 不是通过网关过来的，那么执行解析验证JWT
         if (userStr == null) {
             //从token中解析用户信息并设置到Header中去
+            log.info("Authrization = "+ request.getHeader("Authorization"));
             String realToken = request.getHeader("Authorization").replace("Bearer ", "");
             userStr = jwtComponent.defaultRsaVerify(realToken);
         } else {
