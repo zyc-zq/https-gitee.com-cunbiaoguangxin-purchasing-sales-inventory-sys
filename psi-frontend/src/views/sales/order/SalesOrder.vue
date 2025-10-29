@@ -463,7 +463,7 @@ onMounted(() => {
 })
 const tableData = ref([
   {
-    productName: '九九',
+    productName: '九八',
     productCode: '2233535',
     spec: '',
     attr: '',

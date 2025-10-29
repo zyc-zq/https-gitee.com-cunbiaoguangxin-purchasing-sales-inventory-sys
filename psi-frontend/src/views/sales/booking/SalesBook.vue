@@ -67,24 +67,6 @@
         </div>
       </div>
 
-      <!-- AG-Grid 表格 该部分是页面的表格模块-->
-      <!-- <ag-grid-vue
-        class="ag-theme-alpine"
-        style="height: 500px; width: 100%"
-        :columnDefs="grid.column"
-        :rowData="rowData"
-        :defaultColDef="grid.coldef"
-        :gridOptions="grid.options"
-        :getRowNodeId="grid.getRowNodeId"
-        :components="grid.components"
-        :context="grid.context"
-        @grid-ready="onGridReady"
-        @setter="onSetterClick"
-        @schemeChange="onSchemeChange"
-        @quickEnter="onQuickEnter"
-        @openProductPopup="handleOpenProductPopup"
-      ></ag-grid-vue> -->
-
       <!-- 表格（固定高度，内部滚动，不挤占下面状态栏） -->
       <div class="table-wrapper">
         <el-table :data="tableData" border highlight-current-row style="width: 100%">
@@ -298,13 +280,6 @@
 
     <!-- 底部表单 -->
     <DocumentForm :fields="purchaseBookFields" />
-
-    <!-- 商品选择弹窗
-    <OperationPopTable
-      v-if="showProductPopup"
-      @confirm="handleProductConfirm"
-      @close="handleProductPopupClose"
-    /> -->
 
     <!-- 生成单据弹窗 -->
     <el-dialog
