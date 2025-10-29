@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class SummaryDTO {
+public class StockDetailDTO {
     @ApiModelProperty(value = "仓储详情", example = "STO001", required = false)
     private String pid;           // 仓储详情
 

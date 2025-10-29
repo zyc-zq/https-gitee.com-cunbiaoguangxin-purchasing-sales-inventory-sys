@@ -1,9 +1,9 @@
 package com.zeroone.star.project.j8.report;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.query.j8.report.DetailReportQuery;
+import com.zeroone.star.project.query.j8.report.StockDetailReportQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.j8.report.DetailReportVO;
+import com.zeroone.star.project.vo.j8.report.StockDetailReportVO;
 
 /**
  * 商品收发明细报表接口
@@ -18,7 +18,7 @@ public interface StockDetailReportApis {
      * @param query 查询条件
      * @return 报表数据
      */
-    JsonVO<PageDTO<DetailReportVO>> getDetailList(DetailReportQuery query);
+    JsonVO<PageDTO<StockDetailReportVO>> getDetailList(StockDetailReportQuery query);
 
     /**
      * 导出数据（Excel / CSV）

@@ -2,9 +2,9 @@ package com.zeroone.star.report.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.j8.report.StockDetailReportApis;
-import com.zeroone.star.project.query.j8.report.DetailReportQuery;
+import com.zeroone.star.project.query.j8.report.StockDetailReportQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.j8.report.DetailReportVO;
+import com.zeroone.star.project.vo.j8.report.StockDetailReportVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,7 +25,7 @@ public class StockDetailReportController implements StockDetailReportApis {
      */
     @GetMapping("/list")
     @ApiOperation("获取商品收发明细列表")
-    public JsonVO<PageDTO<DetailReportVO>> getDetailList(DetailReportQuery query) {
+    public JsonVO<PageDTO<StockDetailReportVO>> getDetailList(StockDetailReportQuery query) {
         return null;
     }
 

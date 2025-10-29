@@ -17,7 +17,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class DetailReportQuery extends PageQuery {
+public class StockDetailReportQuery extends PageQuery {
     @ApiModelProperty(value = "单据类型", example = "[\"bre\", \"buy\"]", required = false)
     private List<String> mold;          // 单据类型
 
