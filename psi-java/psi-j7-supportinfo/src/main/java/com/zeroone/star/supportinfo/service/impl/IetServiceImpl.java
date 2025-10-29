@@ -3,8 +3,10 @@ package com.zeroone.star.supportinfo.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetAddDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetListDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetUpdateDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetAddQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetUpdateQuery;
@@ -37,6 +39,7 @@ public class IetServiceImpl extends ServiceImpl<IetMapper, Iet> implements IIetS
 
     /**
      * 按收支类别查询收支名称
+     *
      * @param type
      * @return
      */
@@ -50,6 +53,7 @@ public class IetServiceImpl extends ServiceImpl<IetMapper, Iet> implements IIetS
 
     /**
      * 查询收支类别列表
+     *
      * @param query
      * @return
      */
@@ -71,6 +75,7 @@ public class IetServiceImpl extends ServiceImpl<IetMapper, Iet> implements IIetS
 
     /**
      * 获取收支类别详情
+     *
      * @param id
      * @return
      */
@@ -85,31 +90,43 @@ public class IetServiceImpl extends ServiceImpl<IetMapper, Iet> implements IIetS
     }
 
     @Override
-    public boolean insertIet(IetAddQuery ietAddQuery) {
-        Iet iet = new Iet();
-        BeanUtils.copyProperties(ietAddQuery, iet);
-
-        return this.save(iet);
-    }
-
-    @Override
-    public boolean updateIet(IetUpdateQuery query) {
-        Iet iet = new Iet();
-        BeanUtils.copyProperties(query, iet);
-        boolean success = this.updateById(iet);
-        if (!success &&  iet.getId() != null) {
-            throw new ResourceNotFoundException("修改失败：ID为" + iet.getId() + "的类别不存在");
+    public String insertIet(IetAddDTO ietAddDto) {
+        if (ietAddDto.getName() == null || ietAddDto.getType() == null) {
+            throw new IllegalArgumentException("名称和类型为必填项");
         }
-        return success;
+
+        Iet iet = new Iet();
+        BeanUtils.copyProperties(ietAddDto, iet);
+        this.save(iet);
+        return iet.getId();
     }
 
     @Override
-    public boolean deleteIet(String id) {
+    public String  updateIet(IetUpdateDTO updateDTO) {
+        // 1. 校验 ID 是否存在（更新必须有 ID）
+        if (updateDTO.getId() == null) {
+            throw new IllegalArgumentException("更新失败：ID 不能为空");
+        }
+
+        // 2. DTO 转换为实体
+        Iet iet = new Iet();
+        BeanUtils.copyProperties(updateDTO, iet);
+
+
+        // 3. 返回是否更新成功（影响行数 > 0 表示成功）
+        this.updateById(iet);
+        return iet.getId();
+    }
+
+
+    @Override
+    public String  deleteIet(String id) {
         Iet iet = super.getById(id);
         if (iet == null && id != null) {
             throw new ResourceNotFoundException("查询失败：ID为" + id + "的收支类别不存在");
         }
-        return this.removeById(id);
+        this.removeById(id);
+        return id;
 
     }
 }

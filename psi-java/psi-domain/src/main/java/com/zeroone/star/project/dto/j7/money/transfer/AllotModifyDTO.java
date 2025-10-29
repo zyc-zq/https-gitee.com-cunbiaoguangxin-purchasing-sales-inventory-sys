@@ -51,9 +51,6 @@ public class AllotModifyDTO {
     @ApiModelProperty(value = "备注信息", example = "信息")
     private String data;
 
-    @ApiModelProperty(value = "总金额", example = "100.00")
-    private BigDecimal sumMoney;
-
     @ApiModelProperty(value = "表单详询")
-    private List<AddAllotDTO> allotList;
+    private List<AllotInfoDTO> allotList;
 }

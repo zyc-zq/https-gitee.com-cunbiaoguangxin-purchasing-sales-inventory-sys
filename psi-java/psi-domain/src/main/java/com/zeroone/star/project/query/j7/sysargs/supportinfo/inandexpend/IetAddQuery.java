@@ -3,12 +3,14 @@ package com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend;
 import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import io.swagger.models.auth.In;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 
 @Getter
 @Setter
@@ -30,8 +32,8 @@ public class IetAddQuery extends PageQuery {
      * 排序顺序
      */
     @ApiModelProperty(value = "类别排序", example = "1")
-    @NotBlank(message = "类别排序不能为空")
-    private String sort;
+    @NotNull(message = "类别排序不能为空")
+    private Integer sort;
     /**
      * 备注信息
      */

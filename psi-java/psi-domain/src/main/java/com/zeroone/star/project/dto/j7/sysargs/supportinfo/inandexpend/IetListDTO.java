@@ -14,7 +14,7 @@ public class IetListDTO extends IetDetailDTO {
     @ApiModelProperty(value = "收支类型", example = "0")
     private Integer type;
     @ApiModelProperty(value = "类别排序", example = "1")
-    private String sort;
+    private Integer sort;
     @ApiModelProperty(value = "备注信息", example = "提供服务所得收入")
     private String data;
 }

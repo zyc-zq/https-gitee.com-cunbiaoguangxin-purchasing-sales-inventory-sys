@@ -1,10 +1,7 @@
 package com.zeroone.star.project.j7.sysargs.supportinfo.inandexpend;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDetailDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetListDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.*;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetQuery;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetAddDTO;
 import com.zeroone.star.project.vo.JsonVO;
 
 import java.util.List;
@@ -49,14 +46,15 @@ public interface InandExApis {
 
     /**
      * 修改指定类别
-     * @param ietDTO 查询参数
+     * @param ietUpdateDTO 查询参数
      * @return
      */
-    JsonVO<String> updateInandex(IetDTO ietDTO);
+    JsonVO<String> updateInandex(IetUpdateDTO ietUpdateDTO);
 
     /**
      * 删除指定类别
      * @param id 删除的收支类别id
      * @return
      */
-    JsonVO<String> deleteInandex(String id);}
+    JsonVO<String> deleteInandex(String id);
+}
