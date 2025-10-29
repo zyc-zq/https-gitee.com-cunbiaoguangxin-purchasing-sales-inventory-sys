@@ -23,19 +23,22 @@ export const useUserStore = defineStore('user', {
             id: 'sysmanage-1',
             text: '字典管理',
             icon: 'IconBook',
-            href: '/sysmanage/dictionary'
+            href: '/sysmanage/dictionary',
+            hideReport: true
           },
           {
             id: 'sysmanage-2',
             text: '导入模板',
             icon: 'IconUpload',
-            href: '/sysmanage/import'
+            href: '/sysmanage/import',
+            hideReport: true
           },
           {
             id: 'sysmanage-3',
             text: '菜单管理',
             icon: 'IconMenu',
-            href: '/sysmanage/menu'
+            href: '/sysmanage/menu',
+            hideReport: true
           }
         ]
       },
@@ -63,7 +66,7 @@ export const useUserStore = defineStore('user', {
               },
               {
                 id: 'sysparams-auxiliary-3',
-                text: '备忘管理',
+                text: '条码管理',
                 icon: 'IconDocument',
                 href: '/memo-manage'
               },
@@ -75,7 +78,7 @@ export const useUserStore = defineStore('user', {
               },
               {
                 id: 'sysparams-auxiliary-5',
-                text: '附件管理',
+                text: '常用功能',
                 icon: 'IconDocument',
                 href: '/attachment-manage'
               }

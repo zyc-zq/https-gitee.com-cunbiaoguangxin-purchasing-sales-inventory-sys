@@ -29,6 +29,12 @@ importers:
       '@wangeditor/editor-for-vue':
         specifier: ^5.1.12
         version: 5.1.12(@wangeditor/editor@5.1.23)(vue@3.5.22(typescript@5.8.3))
+      ag-grid-community:
+        specifier: ^34.3.0
+        version: 34.3.0
+      ag-grid-vue3:
+        specifier: ^34.3.0
+        version: 34.3.0(vue@3.5.22(typescript@5.8.3))
       axios:
         specifier: ^1.7.2
         version: 1.12.2(debug@4.4.3)
@@ -65,6 +71,9 @@ importers:
       vue-router:
         specifier: ^4.5.0
         version: 4.6.0(vue@3.5.22(typescript@5.8.3))
+      vuedraggable:
+        specifier: ^4.1.0
+        version: 4.1.0(vue@3.5.22(typescript@5.8.3))
       xlsx:
         specifier: https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz
         version: https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz
@@ -1446,6 +1455,17 @@ packages:
     resolution: {integrity: sha512-NZyJarBfL7nWwIq+FDL6Zp/yHEhePMNnnJ0y3qfieCrmNvYct8uvtiV41UvlSe6apAfk0fY1FbWx+NwfmpvtTg==}
     engines: {node: '>=0.4.0'}
     hasBin: true
+
+  ag-charts-types@12.3.0:
+    resolution: {integrity: sha512-wvlhAgQNkXrmSSJJqeEMP4a8WJviAgphuMtNt7073sBOI0LVdcgAV7kyyJOYjbYB8S1SqKyPP0jdbwROOmQBCQ==}
+
+  ag-grid-community@34.3.0:
+    resolution: {integrity: sha512-Y1N4C5aNrY3e/ORFBcanD8eT4BcA5IrnGMB7iIet3rd749dKZ8KX3Cg7+sdKnRev3IGw0L2JbX7AYNgdNxsbpA==}
+
+  ag-grid-vue3@34.3.0:
+    resolution: {integrity: sha512-aS2/Ha4QW4JpH2XyOrSqP03VDNtQWvHjL3YKUs5VlKazr0WU0fp6oU9KzyYtpQhAWm1eu1WRnVyb/20m/v5iqw==}
+    peerDependencies:
+      vue: ^3.5.0
 
   agent-base@7.1.4:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
@@ -5071,6 +5091,17 @@ snapshots:
       acorn: 8.15.0
 
   acorn@8.15.0: {}
+
+  ag-charts-types@12.3.0: {}
+
+  ag-grid-community@34.3.0:
+    dependencies:
+      ag-charts-types: 12.3.0
+
+  ag-grid-vue3@34.3.0(vue@3.5.22(typescript@5.8.3)):
+    dependencies:
+      ag-grid-community: 34.3.0
+      vue: 3.5.22(typescript@5.8.3)
 
   agent-base@7.1.4: {}
 

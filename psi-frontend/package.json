@@ -23,6 +23,8 @@
     "@logicflow/extension": "^2.0.9",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "^5.1.12",
+    "ag-grid-community": "^34.3.0",
+    "ag-grid-vue3": "^34.3.0",
     "axios": "^1.7.2",
     "crypto-js": "^4.2.0",
     "echarts": "^5.5.0",
@@ -35,6 +37,7 @@
     "vue": "^3.5.13",
     "vue-plugin-hiprint": "^0.0.56",
     "vue-router": "^4.5.0",
+    "vuedraggable": "^4.1.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   },
   "devDependencies": {

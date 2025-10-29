@@ -89,9 +89,9 @@
 </template>
 <script setup>
 	import { ref, reactive, computed, onMounted } from 'vue'
-	import { useStore } from 'vuex'
+	import { useCommonStore } from '@/stores/common'
 	import { ElMessage } from 'element-plus'
-	import NodTree from "@/components/lib/NodTree"
+	import NodTree from "@/components/lib/NodTree.vue"
 
 	const props = defineProps({
 		parm:{
@@ -102,7 +102,7 @@
 
 	const emit = defineEmits(['choice', 'destroy'])
 
-	const store = useStore()
+	const commonStore = useCommonStore()
 
 	const dialog = ref(true)
 	const tableData = ref([])
@@ -125,8 +125,11 @@
 	const dataTable = ref(null)
 	const searchPopover = ref(null)
 
-	//读取数据中心
-	const storeState = computed(() => store.state)
+	//读取数据中心 - 现在使用 Pinia store
+	const storeState = computed(() => ({
+		// 如果需要访问其他 store 状态，可以在这里添加
+		// 例如：warehouse: commonStore.warehouses
+	}))
 
 	//切换页面
 	const switchPage = (key) => {

@@ -8,7 +8,7 @@ const routes = [
     meta: {
       label: '销售订单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/sales/booking/SalesBook.vue')
   },
   {
     path: '/sales-booking-report',
@@ -16,7 +16,7 @@ const routes = [
     meta: {
       label: '销售订单报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/sales/booking/SalesBookForm.vue')
   },
   {
     path: '/sales-order',
@@ -24,7 +24,7 @@ const routes = [
     meta: {
       label: '销售单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/sales/order/SalesOrder.vue')
   },
   {
     path: '/sales-order-report',
@@ -40,7 +40,7 @@ const routes = [
     meta: {
       label: '销售退货单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/sales/return/SalesReturn.vue')
   },
   {
     path: '/sales-return-report',
@@ -53,4 +53,3 @@ const routes = [
 ]
 
 export default routes
-

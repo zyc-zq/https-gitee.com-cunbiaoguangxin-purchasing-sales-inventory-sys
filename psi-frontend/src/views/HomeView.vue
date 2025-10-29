@@ -67,7 +67,7 @@
               </el-menu-item>
             </el-sub-menu>
             <!-- 如果没有子菜单，直接渲染为 menu-item -->
-            <el-menu-item v-else :index="i.href" class="menu-item-with-report">
+            <el-menu-item v-else :index="i.href" :class="i.hideReport ? 'menu-item-centered' : 'menu-item-with-report'">
               <div class="menu-item-content">
                 <div class="menu-item-left">
                   <el-icon>
@@ -76,7 +76,7 @@
                   <span>{{ i.text }}</span>
                 </div>
                 <el-button
-                  v-if="i.hasReport"
+                  v-if="(i as any).hasReport"
                   class="report-btn"
                   type="primary"
                   size="small"
@@ -245,7 +245,7 @@ function openReport(menuItem: any) {
   // 构建报表路径，例如：/purchase-order -> /purchase-order-report
   const reportPath = menuItem.href + '-report'
   const reportLabel = menuItem.text + '报表'
-  
+
   // 添加到标签页
   tabstore.addTab({ path: reportPath, label: reportLabel })
   // 设置为活跃标签页
@@ -352,6 +352,16 @@ function openReport(menuItem: any) {
 /* 菜单项报表按钮样式 */
 .menu-item-with-report {
   padding: 0 !important;
+}
+
+/* 居中显示的菜单项（无报表按钮） */
+.menu-item-centered {
+  padding: 0 !important;
+}
+
+.menu-item-centered .menu-item-content {
+  padding-left: 60px;
+  justify-content: flex-start;
 }
 
 .menu-item-content {

@@ -3,13 +3,15 @@ import type {
   Dict,
   OrgTreeNode,
   PaymentCategory,
-  ProductCategory
+  ProductCategory,
+  Warehouse
 } from '@/apis/common/type'
 import { useHttp } from '@/plugins/http'
 import {
   getOrgTree,
   getPaymentCategories,
-  getProductCategories
+  getProductCategories,
+  getWarehouseList
 } from '@/apis/common'
 
 /**
@@ -24,7 +26,14 @@ export const useCommonStore = defineStore('common', {
     /** 收支类别列表 */
     paymentCategories: [] as PaymentCategory[],
     /** 商品类别列表 */
-    productCategories: [] as ProductCategory[]
+    productCategories: [] as ProductCategory[],
+    /** 仓库列表 */
+    warehouses: [] as Warehouse[],
+    /** 收支类型数据（用于兼容旧的 Vuex iet 结构） */
+    iet: {
+      income: [] as PaymentCategory[],
+      expense: [] as PaymentCategory[]
+    }
   }),
   getters: {
     /** 通过类型编码获取字典数据 */
@@ -36,7 +45,13 @@ export const useCommonStore = defineStore('common', {
     /** 获取收支类别列表 */
     getPaymentCategories: (state) => state.paymentCategories,
     /** 获取商品类别列表 */
-    getProductCategories: (state) => state.productCategories
+    getProductCategories: (state) => state.productCategories,
+    /** 获取仓库列表 */
+    getWarehouses: (state) => state.warehouses,
+    /** 获取收支类型（兼容旧的 Vuex iet） */
+    getIet: (state) => state.iet,
+    /** 兼容旧 Vuex 的 warehouse 访问 */
+    warehouse: (state) => state.warehouses
   },
   actions: {
     /**
@@ -102,12 +117,45 @@ export const useCommonStore = defineStore('common', {
       this.productCategories = data
     },
 
+    /**
+     * 加载仓库列表
+     * @param force 是否强制刷新
+     */
+    async loadWarehouses(force: boolean = false) {
+      if (this.warehouses.length > 0 && !force) {
+        return
+      }
+      const data = await getWarehouseList()
+      this.warehouses = data
+    },
+
+    /**
+     * 加载收支类型（收入和支出）
+     * @param force 是否强制刷新
+     */
+    async loadIet(force: boolean = false) {
+      if ((this.iet.income.length > 0 || this.iet.expense.length > 0) && !force) {
+        return
+      }
+      // 加载收入类型
+      const incomeData = await getPaymentCategories({ type: 'income' })
+      this.iet.income = incomeData
+      // 加载支出类型
+      const expenseData = await getPaymentCategories({ type: 'expense' })
+      this.iet.expense = expenseData
+    },
+
     /** 重置所有数据 */
     reset() {
       this.dicts = {}
       this.orgTree = []
       this.paymentCategories = []
       this.productCategories = []
+      this.warehouses = []
+      this.iet = {
+        income: [],
+        expense: []
+      }
     }
   }
 })

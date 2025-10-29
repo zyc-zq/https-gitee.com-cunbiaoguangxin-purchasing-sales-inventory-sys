@@ -52,4 +52,6 @@ export interface Menu {
   pid?: string
   /** 子菜单 */
   children?: Array<Menu>
+  /** 是否隐藏报表按钮 */
+  hideReport?: boolean
 }
