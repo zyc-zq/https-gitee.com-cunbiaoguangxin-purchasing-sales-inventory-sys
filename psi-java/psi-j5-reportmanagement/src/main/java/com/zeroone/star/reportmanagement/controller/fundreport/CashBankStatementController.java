@@ -16,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,7 +38,7 @@ public class CashBankStatementController implements CashBankStatementApi {
     ICashBankStatementService service;
 
     @GetMapping()
-    @ApiOperation(value = "查询现金银行报表")
+    @ApiOperation(value = "获取报表(条件+分页)")
     @Override
     public JsonVO<PageDTO<CashBankStatementDTO>> listCashBankStatement(CashBankStatementQuery query) {
         return JsonVO.success(service.listCashBankStatement(query));
@@ -48,9 +49,9 @@ public class CashBankStatementController implements CashBankStatementApi {
 
     @SneakyThrows
     @GetMapping(value =  "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出现金银行报表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
-    public ResponseEntity<byte[]> exportCashBankStatementToExcel(CashBankStatementQuery query) {
+    public ResponseEntity<byte[]> exportCashBankStatementToExcel(@Validated CashBankStatementQuery query) {
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         List<CashBankStatementDTO> list = service.listAllCashBankStatement(query);

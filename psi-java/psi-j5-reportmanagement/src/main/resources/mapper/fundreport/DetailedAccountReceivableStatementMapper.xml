@@ -3,34 +3,57 @@
 <mapper namespace="com.zeroone.star.reportmanagement.mapper.fundreport.DetailedAccountReceivableStatementMapper">
     <select id="selectByQuery" resultType="com.zeroone.star.project.dto.j5.fundreport.DetailedAccountReceivableStatementDTO">
         SELECT
-            i.customer AS 客户,
-            '收款单' AS 单据类型,
-            i.frame AS 所属组织,
-            i.time AS 单据时间,
-            i.number AS 单据编号,
-            0 AS 增加应收款,
-            0 AS 增加预收款,
-            c.balance AS 应收款余额
-        FROM imy i JOIN customer c ON i.customer = c.`name`
-        WHERE i.customer = #{query.customer}
-          AND c.category = #{query.category}
-          AND i.time BETWEEN #{query.startTime} AND #{query.endTime}
+        i.customer AS customer,
+        '收款单' AS type,
+        i.frame AS frame,
+        i.time AS time,
+        i.number AS number,
+        0 AS increaseAccountsReceivable,
+        0 AS increaseAdvanceReceipts,
+        c.balance AS balance,
+        i.data AS data
+        FROM imy i
+        JOIN customer c ON i.customer = c.`name`
+        WHERE 1=1
+        <if test="query.customer != null and query.customer != ''">
+            AND i.customer = #{query.customer}
+        </if>
+        <if test="query.category != null and query.category != ''">
+            AND c.category = #{query.category}
+        </if>
+        <if test="query.startTime != null">
+            AND i.time >= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            AND i.time &lt;= #{query.endTime}
+        </if>
     </select>
 
     <select id="selectAllByQuery" resultType="com.zeroone.star.project.dto.j5.fundreport.DetailedAccountReceivableStatementDTO">
         SELECT
-            i.customer AS 客户,
-            '收款单' AS 单据类型,
-            i.frame AS 所属组织,
-            i.time AS 单据时间,
-            i.number AS 单据编号,
-            0 AS 增加应收款,
-            0 AS 增加预收款,
-            c.balance AS 应收款余额
+        i.customer AS customer,
+        '收款单' AS type,
+        i.frame AS frame,
+        i.time AS time,
+        i.number AS number,
+        0 AS increaseAccountsReceivable,
+        0 AS increaseAdvanceReceipts,
+        c.balance AS balance,
+        i.data AS data
         FROM imy i JOIN customer c ON i.customer = c.`name`
-        WHERE i.customer = #{query.customer}
-          AND c.category = #{query.category}
-          AND i.time BETWEEN #{query.startTime} AND #{query.endTime}
+        WHERE 1=1
+        <if test="query.customer != null and query.customer != ''">
+            AND i.customer = #{query.customer}
+        </if>
+        <if test="query.category != null and query.category != ''">
+            AND c.category = #{query.category}
+        </if>
+        <if test="query.startTime != null">
+            AND i.time >= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            AND i.time &lt;= #{query.endTime}
+        </if>
     </select>
 
 </mapper>

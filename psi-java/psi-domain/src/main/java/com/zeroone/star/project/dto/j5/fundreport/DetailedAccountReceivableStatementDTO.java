@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * 应收款明细表对象
  */
 @Data
-@ApiModel("应收账明细表数据对象")
+@ApiModel("应收款明细表数据对象")
 public class DetailedAccountReceivableStatementDTO {
 
     @ExcelProperty(value = "客户", index = 0)
@@ -36,11 +36,11 @@ public class DetailedAccountReceivableStatementDTO {
 
     @ExcelProperty(value = "增加应收款", index = 5)
     @ApiModelProperty(value = "增加应收款", example = "1000.0")
-    private BigDecimal IncreaseAccountsReceivable;
+    private BigDecimal increaseAccountsReceivable;
 
     @ExcelProperty(value = "增加预收款", index = 6)
     @ApiModelProperty(value = "增加预收款", example = "1000.0")
-    private BigDecimal IncreaseAdvanceReceipts;
+    private BigDecimal increaseAdvanceReceipts;
 
     @ExcelProperty(value = "应收款余额", index = 7)
     @ApiModelProperty(value = "应收款余额", example = "1000,0")

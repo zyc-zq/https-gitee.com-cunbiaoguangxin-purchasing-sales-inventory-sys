@@ -17,6 +17,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,9 +38,9 @@ public class DetailedListOfAccountsReceivableController implements DetailedAccou
     IDetailedAccountReceivableStatementService service;
 
     @GetMapping()
-    @ApiOperation(value = "查询应收款明细表")
+    @ApiOperation(value = "获取报表(条件+分页)")
     @Override
-    public JsonVO<PageDTO<DetailedAccountReceivableStatementDTO>> listDetailedAccountReceivableStatement(DetailedAccountReceivableStatementQuery query) {
+    public JsonVO<PageDTO<DetailedAccountReceivableStatementDTO>> listDetailedAccountReceivableStatement(@Validated DetailedAccountReceivableStatementQuery query) {
         return JsonVO.success(service.listDetailedAccountReceivableStatement(query));
     }
 
@@ -48,7 +49,7 @@ public class DetailedListOfAccountsReceivableController implements DetailedAccou
 
     @SneakyThrows
     @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出应收款明细表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportDetailedAccountReceivableStatementToExcel(DetailedAccountReceivableStatementQuery query) {
         // 定义输出流

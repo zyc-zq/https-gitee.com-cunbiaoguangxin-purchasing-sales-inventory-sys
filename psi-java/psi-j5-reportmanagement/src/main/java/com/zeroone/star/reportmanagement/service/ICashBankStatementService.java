@@ -22,5 +22,5 @@ public interface ICashBankStatementService extends IService<CashBankStatementDTO
      * @param query 查询条件
      * @return
      */
-    List<CashBankStatementDTO> listAllCashBankStatement(@Param("query") CashBankStatementQuery query);
+    List<CashBankStatementDTO> listAllCashBankStatement(CashBankStatementQuery query);
 }

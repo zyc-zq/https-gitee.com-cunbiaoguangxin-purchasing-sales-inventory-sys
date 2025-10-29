@@ -12,7 +12,10 @@ import java.util.List;
 @Mapper
 public interface CashBankStatementMapper extends BaseMapper<CashBankStatementDTO> {
 
-    Page<CashBankStatementDTO> selectByQuery(Page<CashBankStatementDTO> page, @Param("query") CashBankStatementQuery query);
+    Page<CashBankStatementDTO> selectByQuery(
+            @Param("page") Page<CashBankStatementDTO> page,
+            @Param("query") CashBankStatementQuery query
+    );
 
     List<CashBankStatementDTO> selectAllByQuery(@Param("query") CashBankStatementQuery query);
 }

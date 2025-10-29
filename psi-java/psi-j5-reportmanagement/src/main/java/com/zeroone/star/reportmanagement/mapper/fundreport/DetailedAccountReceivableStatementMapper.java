@@ -12,7 +12,10 @@ import java.util.List;
 @Mapper
 public interface DetailedAccountReceivableStatementMapper extends BaseMapper<DetailedAccountReceivableStatementDTO> {
 
-    Page<DetailedAccountReceivableStatementDTO> selectByQuery(Page<DetailedAccountReceivableStatementDTO> page, @Param("query") DetailedAccountReceivableStatementQuery query);
+    Page<DetailedAccountReceivableStatementDTO> selectByQuery(
+            @Param("page") Page<DetailedAccountReceivableStatementDTO> page,
+            @Param("query") DetailedAccountReceivableStatementQuery query
+    );
 
     List<DetailedAccountReceivableStatementDTO> selectAllByQuery(@Param("query") DetailedAccountReceivableStatementQuery query);
 }
