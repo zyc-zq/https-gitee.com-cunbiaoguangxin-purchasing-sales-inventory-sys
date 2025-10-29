@@ -49,6 +49,7 @@ uint64_t WarehouseDAO::countW(const WarehouseQuery::Wrapper& query)
 	return sqlSession->executeQueryNumerical(sql, params);
 }
 
+// 获取仓库列表
 std::list<WarehouseDO> WarehouseDAO::selectWarehouseList(const WarehouseQuery::Wrapper& query)
 {
 	SqlParams params;
@@ -61,6 +62,7 @@ std::list<WarehouseDO> WarehouseDAO::selectWarehouseList(const WarehouseQuery::W
 	return sqlSession->executeQuery<WarehouseDO>(sql, WarehouseMapper(), params);
 }
 
+// 获取仓库名称列表
 std::list<WarehouseDO> WarehouseDAO::selectWarehouseNameList()
 {
 	string sql = "SELECT id,name,number,NULL,NULL,NULL,NULL,NULL FROM warehouse";
@@ -75,8 +77,9 @@ PtrWarehouseDO WarehouseDAO::selectWareDetailById(std::string id)
 	return sqlSession->executeQueryOne<PtrWarehouseDO>(sql, PtrWarehouseMapper(), "%s", id);
 }
 
-int WarehouseDAO::WarehouseDelete_is_warehouse_ById(std::string id)
+// 删除指定仓库
+int WarehouseDAO::WarehouseDelete_is_warehouse_ById(const std::string id)
 {
-	string sql = "DELETE FROM `is_warehouse` WHERE `id` = ?;";
+	string sql = "DELETE FROM `warehouse` WHERE `id` = ?;";
 	return sqlSession->executeUpdate(sql, "%s", id);
 }

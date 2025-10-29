@@ -87,7 +87,8 @@ public:
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.update.summary"),
 		update, 
-		WarehouseDetailJsonVO::Wrapper, // 改为与实现一致的类型
+		//WarehouseDetailJsonVO::Wrapper, // 改为与实现一致的类型
+		StringJsonVO::Wrapper,//改为只返回id
 		API_TAG
 	);
 	// 修改仓库
@@ -118,7 +119,7 @@ private:
 	//添加仓库
 	StringJsonVO::Wrapper executeAdd(const WarehouseAddDTO::Wrapper& dto);
 	//修改仓库
-	WarehouseDetailJsonVO::Wrapper execUpdate(const WarehouseDetailDTO::Wrapper& dto, const PayloadDTO& payload);
+	StringJsonVO::Wrapper execUpdate(const WarehouseDetailDTO::Wrapper& dto, const PayloadDTO& payload);
 	//删除仓库
 	StringJsonVO::Wrapper execRemove(const String& ids);
 };

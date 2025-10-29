@@ -81,10 +81,10 @@ StringJsonVO::Wrapper WarehouseController::executeAdd(const WarehouseAddDTO::Wra
 
 // 修改仓库
 // WarehouseController.cpp 中修改 execUpdate 函数
-WarehouseDetailJsonVO::Wrapper WarehouseController::execUpdate(const WarehouseDetailDTO::Wrapper& dto, const PayloadDTO& payload)
+StringJsonVO::Wrapper WarehouseController::execUpdate(const WarehouseDetailDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 	// 1. 创建与声明一致的返回对象（WarehouseDetailJsonVO）
-	auto jvo = WarehouseDetailJsonVO::createShared();
+	auto jvo = StringJsonVO::createShared();
 
 	// 2. 参数校验（注意：oatpp String 是 ObjectWrapper，需用 get() 判断是否为空）
 	if (!dto->id || dto->id->empty()) { // 确保 id 不为空且非空字符串
@@ -93,11 +93,12 @@ WarehouseDetailJsonVO::Wrapper WarehouseController::execUpdate(const WarehouseDe
 	}
 
 	// 3. 调用服务层更新
-	WareHouseService service;
+	WarehouseService service;
 	dto->setPayload(&payload);
 	if (service.updateData(dto)) {
 		// 成功时返回更新后的完整 DTO（符合 WarehouseDetailJsonVO 对 WarehouseDetailDTO 的包装）
-		jvo->success(dto);
+		// 改：成功时只返回id
+		jvo->success(dto->id);
 	}
 	else {
 		// 失败时返回空数据+错误状态
@@ -109,9 +110,9 @@ WarehouseDetailJsonVO::Wrapper WarehouseController::execUpdate(const WarehouseDe
 
 // 删除仓库
 // WarehouseController.cpp 中修改 execRemove 函数
-ListJsonVO<String>::Wrapper WarehouseController::execRemove(const List<String>& ids)
+StringJsonVO::Wrapper WarehouseController::WarehouseController::execRemove(const String& ids)
 {
-	auto jvo = ListJsonVO<String>::createShared();
+	auto jvo = StringJsonVO::createShared();
 
 	// 参数校验：判断 ids 列表是否为空
 	if (ids->empty()) {
@@ -119,8 +120,8 @@ ListJsonVO<String>::Wrapper WarehouseController::execRemove(const List<String>& 
 		return jvo;
 	}
 
-	WareHouseService service;
-	if (service.removeData(ids)) {
+	WarehouseService service;
+	if (service.removeData(ids.getValue("")) ){
 		jvo->success(ids); // 成功返回删除的 id 列表
 	}
 	else {

@@ -99,36 +99,38 @@ string WarehouseService::addWarehouse(const WarehouseAddDTO::Wrapper& dto)
 }
 
 
-bool WareHouseService::updateData(const WarehouseAddDTO::Wrapper& dto)
+bool WarehouseService::updateData(const WarehouseDetailDTO::Wrapper& dto)
 {
 	//雪花算法
 	SnowFlake snowFlake(1, 1);
 	// 组装DO数据
 	WarehouseDO data;
-	ZO_STAR_DOMAIN_DTO_TO_DO(data, dto, Id, id, Name, name, Number, number, Tel, tel, Add, add, Data, data);
+	ZO_STAR_DOMAIN_DTO_TO_DO(data, dto, Id, id, Name, name, Number, number, Frame, frame, Contacts, contacts, Tel, tel, Add, add, Data, data);
 	// 执行数据修改
 	WarehouseDAO dao;
 	return dao.update(data) == 1;
 }
 
-bool WareHouseService::removeData(const oatpp::List<oatpp::String>& ids)
+bool WarehouseService::removeData(const string& ids)
 {
 	WarehouseDAO dao;
-	// 开启事务
-	dao.getSqlSession()->beginTransaction();
-	// 循环删除
-	int rows = 0;
-	for (auto one : *ids.get())
-	{
-		rows += dao.WarehouseDelete_is_warehouse_ById(one.getValue({}));
-	}
-	// 判断是否全部删除成功
-	if (rows == ids->size()) {
-		// 提交事务
-		dao.getSqlSession()->commitTransaction();
-		return true;
-	}
-	// 回滚事务
-	dao.getSqlSession()->rollbackTransaction();
-	return false;
+	//// 开启事务
+	//dao.getSqlSession()->beginTransaction();
+	//// 循环删除
+	//int rows = 0;
+	//for (auto one : *ids.get())
+	//{
+	//	rows += dao.WarehouseDelete_is_warehouse_ById(one.getValue({}));
+	//}
+	//// 判断是否全部删除成功
+	//if (rows == ids->size()) {
+	//	// 提交事务
+	//	dao.getSqlSession()->commitTransaction();
+	//	return true;
+	//}
+	//// 回滚事务
+	//dao.getSqlSession()->rollbackTransaction();
+
+	//改：直接删除
+	return dao.WarehouseDelete_is_warehouse_ById(ids) == 1;
 }
