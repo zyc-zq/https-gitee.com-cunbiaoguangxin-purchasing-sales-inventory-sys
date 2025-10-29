@@ -10,13 +10,13 @@ class SreDO : public BaseDO {
 	//所属组织
 	MYSQL_SYNTHESIZE(string, frame, Frame);
 	//客户
-	MYSQL_SYNTHESIZE(string, customer, customer);
+	MYSQL_SYNTHESIZE(string, customer, Customer);
 	//单据时间
 	MYSQL_SYNTHESIZE(string, time, Time);
 	//单据编号
 	MYSQL_SYNTHESIZE(string, number, Number);
 	//单据金额
-	MYSQL_SYNTHESIZE(string, total, Total);
+	MYSQL_SYNTHESIZE(double, total, Total);
 	//实际金额
 	MYSQL_SYNTHESIZE(double, actual, Actual);
 	//实付金额
@@ -36,15 +36,15 @@ class SreDO : public BaseDO {
 	//扩展信息
 	MYSQL_SYNTHESIZE(string, more, More);
 	//审核状态[0:未审核|1:已审核]
-	MYSQL_SYNTHESIZE(char, examine, Examine);
+	MYSQL_SYNTHESIZE(int32_t, examine, Examine);
 	//核销状态[0:未核销|1:部分核销|2:已核销]
-	MYSQL_SYNTHESIZE(char, nucleus, Nucleus);
+	MYSQL_SYNTHESIZE(int32_t, nucleus, Nucleus);
 	//费用状态[0:未结算|1:部分解释|2:已结算|3:无需结算]
-	MYSQL_SYNTHESIZE(char, cse, Cse);
+	MYSQL_SYNTHESIZE(int32_t, cse, Cse);
 	//发票状态[0:未开票|1:部分开票|2:已开票|3:无需开票]
-	MYSQL_SYNTHESIZE(char, invoice, Invoice);
+	MYSQL_SYNTHESIZE(int32_t, invoice, Invoice);
 	//核对状态[0:未核对|1:已核对]
-	MYSQL_SYNTHESIZE(char, check, Check);
+	MYSQL_SYNTHESIZE(int32_t, check, Check);
 	//制单人
 	MYSQL_SYNTHESIZE(string, user, User);
 
@@ -79,8 +79,8 @@ public:
 };
 
 class SreViewDO : public SreDO {
-	//子商品名称
-	MYSQL_SYNTHESIZE(vector<string>, goodsNames, GoodsNames);
+	//核销金额
+	MYSQL_SYNTHESIZE(double, writeOffMoney, WriteOffMoney);
 };
 
 typedef std::shared_ptr<SreDO> PtrSreDO;
