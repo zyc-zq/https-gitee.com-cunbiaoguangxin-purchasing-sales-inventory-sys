@@ -1,5 +1,7 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.finance.service.IInvoiceService;
+import com.zeroone.star.finance.service.impl.InvoiceServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
@@ -16,7 +18,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import javax.annotation.Resource;
+import java.io.IOException;
 
 /**
  * 购销发票controller
@@ -32,6 +35,10 @@ import java.util.List;
 @RequestMapping("/finance/invoice")
 @Api(tags = "资金管理 - 购销发票接口")
 public class TradeInvoiceController implements TradeInvoiceApis {
+
+    @Resource
+    private IInvoiceService invoiceService;
+
     /**
      * 1.获取发票列表（支持条件查询 + 分页）
      *
@@ -66,8 +73,8 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      */
     @ApiOperation("导出购销发票（Excel）")
     @GetMapping(value = "/export/excel", produces = "application/octet-stream")
-    public JsonVO<byte[]> exportExcel() {
-        return null;
+    public ResponseEntity<Object> exportExcel() throws IOException {
+        return invoiceService.exportInvoiceExcel();
     }
 
     /**
@@ -78,8 +85,8 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      */
     @ApiOperation("导出购销发票（CSV）")
     @GetMapping(value = "/export/CSV", produces = "application/octet-stream")
-    public JsonVO<byte[]> exportCsv() {
-        return null;
+    public ResponseEntity<Object> exportCsv() {
+        return invoiceService.exportInvoiceCsv();
     }
 
     /**
@@ -90,7 +97,6 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     @GetMapping("/list/report")
     @ApiOperation("获取发票列表")
     public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query) {
-
         return null;
     }
 

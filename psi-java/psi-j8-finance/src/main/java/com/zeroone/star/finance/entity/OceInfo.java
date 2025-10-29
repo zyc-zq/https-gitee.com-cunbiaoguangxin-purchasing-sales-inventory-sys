@@ -1,5 +1,6 @@
 package com.zeroone.star.finance.entity;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -21,31 +22,23 @@ public class OceInfo implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+
+    @ExcelProperty(value = "详情ID", index = 0)
     private String id;
 
-    /**
-     * 所属ID
-     */
+    @ExcelProperty(value = "所属单据ID", index = 1)
     private String pid;
 
-    /**
-     * 所属费用
-     */
+    @ExcelProperty(value = "所属费用", index = 2)
     private String source;
 
-    /**
-     * 收支类型
-     */
+    @ExcelProperty(value = "收支类型", index = 3)
     private String iet;
 
-    /**
-     * 结算金额
-     */
+    @ExcelProperty(value = "结算金额", index = 4)
     private BigDecimal money;
 
-    /**
-     * 备注信息
-     */
+    @ExcelProperty(value = "备注信息", index = 5)
     private String data;
 
 
