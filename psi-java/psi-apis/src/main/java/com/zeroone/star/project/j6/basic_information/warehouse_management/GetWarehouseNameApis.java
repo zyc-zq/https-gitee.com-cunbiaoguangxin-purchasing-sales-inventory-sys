@@ -1,4 +1,4 @@
-package com.zeroone.star.project.j6.basic_information;
+package com.zeroone.star.project.j6.basic_information.warehouse_management;
 
 import com.zeroone.star.project.dto.j6.basic_information.warehouse_management.WarehouseNameDTO;
 import com.zeroone.star.project.vo.JsonVO;
