@@ -38,6 +38,8 @@ export interface MyTableColumn {
   'show-overflow-tooltip'?: boolean
   /** 列对齐方式 */
   align?: 'left' | 'center' | 'right'
+  /** 自定义格式化函数 */
+  formatter?: (row: any) => string
 }
 ```
 
@@ -163,24 +165,55 @@ export interface PageDTO<T> {
 </template>
 ```
 
-### 2. 扩展属性配置
+## 扩展属性配置
 
-#### 2.1 表格标题
+### 2.1 表格标题
 
 ```html
 <normal-table tabtitle="用户列表" ... />
 ```
 
-#### 2.2 表格属性
+### 2.2 表格高度控制
+
+新增了灵活的高度控制属性：
+
+```html
+<script setup lang="ts">
+  // 使用默认高度（calc(100vh - 205px)）
+  <normal-table ... />
+
+  // 自定义固定高度
+  <normal-table height="500px" ... />
+
+  // 使用数字高度（自动转换为px）
+  <normal-table :height="600" ... />
+
+  // 设置最小和最大高度
+  <normal-table
+    height="auto"
+    min-height="400px"
+    max-height="800px"
+    ...
+  />
+
+  // 在弹窗中使用较小高度
+  <normal-table
+    height="400px"
+    ...
+  />
+</script>
+```
+
+### 2.3 表格属性
 
 ```typescript
 export interface MyTableAttr {
   /** 分页组件大小, 默认default */
   psize?: 'large' | 'default' | 'small'
   /** 表格高度，不指定自动适配表格高度 */
-  height?: number
+  height?: number | string
   /** 表格最大高度 */
-  'max-height'?: number
+  'max-height'?: number | string
   /** 是否显示斑马纹, 默认显示 */
   stripe?: boolean
   /** 是否显示纵向边框, 默认不显示 */
@@ -212,7 +245,7 @@ export interface MyTableAttr {
 </template>
 ```
 
-#### 2.3 功能属性
+### 2.4 功能属性
 
 ```html
 <normal-table
@@ -226,9 +259,141 @@ export interface MyTableAttr {
 
 ## 高级功能
 
-### 3. 自定义列
+### 3. 数据格式化功能
 
-通过 `customercell` 插槽自定义单元格内容：
+新增了 `formatter` 属性，支持对单元格数据进行格式化处理：
+
+#### 3.1 基础格式化使用
+
+```typescript
+const columns: MyTableColumn[] = [
+  {
+    prop: 'time',
+    label: '操作时间',
+    align: 'center',
+    minWidth: '150',
+    formatter: (row: any) => {
+      if (!row.time) return '-'
+      const date = new Date(row.time)
+      const year = date.getFullYear()
+      const month = String(date.getMonth() + 1).padStart(2, '0')
+      const day = String(date.getDate()).padStart(2, '0')
+      const hours = String(date.getHours()).padStart(2, '0')
+      const minutes = String(date.getMinutes()).padStart(2, '0')
+      const seconds = String(date.getSeconds()).padStart(2, '0')
+      return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
+    }
+  },
+  {
+    prop: 'status',
+    label: '状态',
+    align: 'center',
+    width: '100',
+    formatter: (row: any) => {
+      const statusMap = {
+        '1': '启用',
+        '0': '禁用',
+        '2': '待审核'
+      }
+      return statusMap[row.status] || '未知'
+    }
+  },
+  {
+    prop: 'amount',
+    label: '金额',
+    align: 'right',
+    width: '120',
+    formatter: (row: any) => {
+      return `¥${(row.amount || 0).toFixed(2)}`
+    }
+  }
+]
+```
+
+#### 3.2 复杂数据格式化
+
+```typescript
+const columns: MyTableColumn[] = [
+  {
+    prop: 'costData.frameData.name',
+    label: '所属组织',
+    align: 'center',
+    minWidth: '120',
+    formatter: (row: any) => {
+      return row.costData?.frameData?.name || '-'
+    }
+  },
+  {
+    prop: 'type',
+    label: '单据类型',
+    align: 'center',
+    minWidth: '120',
+    formatter: (row: any) => {
+      const typeMap: Record<string, string> = {
+        buy: '采购单',
+        bre: '采购退货单',
+        sell: '销售单',
+        sre: '销售退货单',
+        swapOut: '调拨单-出',
+        swapEnter: '调拨单-入',
+        entry: '其它入库单',
+        extry: '其它出库单'
+      }
+      return typeMap[row.type || ''] || row.type || '-'
+    }
+  },
+  {
+    prop: 'direction',
+    label: '操作类型',
+    align: 'center',
+    minWidth: '100',
+    formatter: (row: any) => {
+      return row.direction === 1 ? '入库' : '出库'
+    }
+  },
+  {
+    prop: 'nums',
+    label: '操作数量',
+    align: 'center',
+    minWidth: '100',
+    formatter: (row: any) => {
+      const num = row.nums || 0
+      const direction = row.direction
+      const prefix = direction === 1 ? '+' : '-'
+      return `${prefix}${num}`
+    }
+  }
+]
+```
+
+### 4. 多级表头支持
+
+通过 `columns` 插槽定义多级表头：
+
+```html
+<template>
+  <normal-table ...>
+    <template #columns>
+      <el-table-column prop="name" label="商品名称" width="160px" fixed="left" />
+      <el-table-column prop="totalStock" label="库存数量" width="120px" />
+      <el-table-column label="仓库">
+        <el-table-column prop="warehouse_001.stockNum" label="主仓库" width="90px" />
+        <el-table-column prop="warehouse_002.stockNum" label="分仓A" width="90px" />
+        <el-table-column prop="warehouse_003.stockNum" label="分仓B" width="90px" />
+      </el-table-column>
+      <el-table-column label="操作" align="center" min-width="100px" fixed="right">
+        <template #default="scope">
+          <el-button @click="showDetail(scope.row)" size="mini">详情</el-button>
+        </template>
+      </el-table-column>
+    </template>
+  </normal-table>
+</template>
+```
+
+### 5. 自定义单元格内容
+
+通过 `customercell` 插槽自定义单元格内容（与 formatter 共存）：
 
 ```html
 <template>
@@ -244,12 +409,27 @@ export interface MyTableAttr {
         <el-icon v-if="row[prop] === '1'"><Check /></el-icon>
         <el-icon v-else><Close /></el-icon>
       </template>
+
+      <!-- 对嵌套属性处理 -->
+      <template v-else-if="prop === 'categoryData.name'">
+        {{ row.categoryData?.name || '-' }}
+      </template>
+
+      <!-- 仓库库存特殊显示 -->
+      <template v-else-if="prop.startsWith('warehouse_') && prop.endsWith('.stockNum')">
+        <template v-if="row.attrs && row.attrs.length > 0">
+          <span>-</span>
+        </template>
+        <template v-else> {{ row[prop] }} </template>
+      </template>
     </template>
   </normal-table>
 </template>
 ```
 
-### 4. 多选功能
+**注意**：`formatter` 和 `customercell` 插槽可以同时使用，`formatter` 用于简单的数据转换，`customercell` 用于复杂的 UI 渲染。
+
+### 6. 多选功能
 
 ```html
 <template>
@@ -267,9 +447,9 @@ export interface MyTableAttr {
 </script>
 ```
 
-### 5. 自定义页眉页脚
+### 7. 自定义页眉页脚
 
-#### 5.1 自定义页眉
+#### 7.1 自定义页眉
 
 ```html
 <template>
@@ -288,7 +468,7 @@ export interface MyTableAttr {
 </template>
 ```
 
-#### 5.2 自定义页脚
+#### 7.2 自定义页脚
 
 ```html
 <template>
@@ -318,7 +498,7 @@ export interface MyTableAttr {
 </script>
 ```
 
-### 6. 展开行功能
+### 8. 展开行功能
 
 ```html
 <template>
@@ -336,7 +516,7 @@ export interface MyTableAttr {
 </template>
 ```
 
-### 7. 树形表格
+### 9. 树形表格
 
 ```html
 <script setup lang="ts">
@@ -406,6 +586,12 @@ export interface MyTableAttr {
 :deep(.el-table .el-table__row--striped) {
   background-color: #fafafa;
 }
+
+/* 自定义表格容器样式 */
+.table-container {
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+}
 ```
 
 ## 注意事项
@@ -414,37 +600,112 @@ export interface MyTableAttr {
 2. **列定义**：操作列的 `prop` 必须为 `'operate'`
 3. **树形表格**：使用树形表格时必须指定 `row-key` 属性
 4. **性能优化**：大数据量时建议开启虚拟滚动或分页
+5. **高度控制**：默认高度为 `calc(100vh - 205px)`，可根据需要自定义
+6. **格式化优先级**：`formatter` 函数优先于 `customercell` 插槽，建议根据复杂度选择使用
 
 ## 完整示例
 
 ```html
 <template>
   <normal-table
-    tabtitle="用户管理"
+    tabtitle="库存详情"
     :istabseq="true"
-    :istabmultiple="true"
     :istabpage="true"
-    :tabattr="tabattr"
-    :tabdatacolumns="tabdatacolumns"
-    :tabdata="tabdata"
-    :taboperbtns="taboperbtns"
+    :height="400"
+    :tabdatacolumns="columns"
+    :tabdata="tableData"
     @page-change="handlePageChange"
-    @selection-change="handleSelectionChange"
-    @row-dbclick="handleRowDbclick"
-    @taboper-click="handleOperation"
   >
-    <template #header>
-      <el-input v-model="keywords" placeholder="搜索用户..." style="width: 300px" />
-      <el-button type="primary" @click="handleSearch">搜索</el-button>
-    </template>
-
-    <template #customercell="{ prop, row }">
-      <template v-if="prop === 'status'">
-        <el-tag :type="row.status === '1' ? 'success' : 'danger'">
-          {{ row.status === '1' ? '启用' : '禁用' }}
-        </el-tag>
-      </template>
+    <template #footer>
+      <el-button @click="handleExport" type="primary">导出数据</el-button>
     </template>
   </normal-table>
 </template>
+
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import NormalTable from '@/components/normal-table/NormalTable.vue'
+  import type { PageDTO, MyTableColumn } from '@/components/normal-table/type'
+  import { formatDateTime } from '@/utils/time'
+
+  const columns: MyTableColumn[] = [
+    {
+      prop: 'name',
+      label: '所属组织',
+      align: 'center',
+      minWidth: '120',
+      formatter: (row: any) => {
+        return row.costData?.frameData?.name || '-'
+      }
+    },
+    {
+      prop: 'time',
+      label: '操作时间',
+      align: 'center',
+      minWidth: '150',
+      formatter: (row: any) => {
+        return formatDateTime(row.time)
+      }
+    },
+    {
+      prop: 'type',
+      label: '单据类型',
+      align: 'center',
+      minWidth: '120',
+      formatter: (row: any) => {
+        const typeMap = {
+          buy: '采购单',
+          sell: '销售单',
+          entry: '入库单',
+          extry: '出库单'
+        }
+        return typeMap[row.type] || row.type || '-'
+      }
+    },
+    {
+      prop: 'nums',
+      label: '操作数量',
+      align: 'center',
+      minWidth: '100',
+      formatter: (row: any) => {
+        const num = row.nums || 0
+        const direction = row.direction
+        const prefix = direction === 1 ? '+' : '-'
+        return `${prefix}${num}`
+      }
+    }
+  ]
+
+  const tableData = ref<PageDTO<any>>({
+    rows: [],
+    total: 0,
+    pageIndex: 1,
+    pageSize: 20
+  })
+
+  function handlePageChange(data: PageDTO<any>) {
+    tableData.value.pageIndex = data.pageIndex
+    tableData.value.pageSize = data.pageSize
+    loadData()
+  }
+
+  function handleExport() {
+    // 导出逻辑
+  }
+</script>
 ```
+
+## 更新日志
+
+### v2.1.0
+
+- **新增**：`formatter` 格式化函数支持，简化数据展示逻辑
+- **新增**：灵活的高度控制属性：`height`、`minHeight`、`maxHeight`
+- **增强**：支持多级表头渲染
+- **优化**：样式和布局改进
+
+### v2.0.0
+
+- 基础表格功能封装
+- 分页、多选、操作栏支持
+- 自定义插槽支持
