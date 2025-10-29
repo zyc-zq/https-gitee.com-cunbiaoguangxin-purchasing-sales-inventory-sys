@@ -22,6 +22,7 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sales_ranking_report.summary"), getSalesRankingTable, SalesRankingTableQuery, SalesRankingReportJsonVO::Wrapper, API_TAG_1);
 	ENDPOINT(API_M_GET, "report/sor-ranking", getSalesRankingTable,QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, SalesRankingTableQuery, queryParams);
+
 		API_HANDLER_RESP_VO(execSalesRankingTableQuery(query));
 	};
 

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mysql:*)",
+      "mcp__your_mcp_name__read_query",
+      "mcp__your_mcp_name__write_query",
+      "mcp__your_mcp_name__list_tables",
+      "Bash(git add:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

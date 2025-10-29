@@ -4,10 +4,11 @@
 
 GoodsSummaryReportJsonVO::Wrapper GoodsSummaryReport::execGoodsSummaryReportQuery(const GoodsSummaryReportQuery::Wrapper& query)
 {
-	// TODO: 实现商品收发汇总表查询逻辑
-	// 1. 参数验证
-	// 2. 调用Service层查询数据
-	// 3. 构建响应VO
+	auto jvo = GoodsSummaryReportJsonVO::createShared();
+	if (!query->pageIndex || !query->pageSize) {
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
 	return nullptr;
 }
 

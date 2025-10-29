@@ -9,26 +9,26 @@
 
 
 /**
- * ä½™é¢ç»Ÿè®¡DTO
+ * Óà¶îÍ³¼ÆDTO
  */
 class Balance : public oatpp::DTO
 {
-	// åˆå§‹åŒ–
+	// ³õÊ¼»¯
 	DTO_INIT(Balance, DTO);
 
-	// å•ä½æˆæœ¬
+	// µ¥Î»³É±¾
 	DTO_FIELD(Float64, uct);
 	DTO_FIELD_INFO(uct) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.balance.uct");
 	}
 
-	// æ•°é‡
+	// ÊıÁ¿
 	DTO_FIELD(Int64, uns);
 	DTO_FIELD_INFO(uns) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.balance.uns");
 	}
 
-	// æˆæœ¬æ€»é¢
+	// ³É±¾×Ü¶î
 	DTO_FIELD(Float64, bct);
 	DTO_FIELD_INFO(bct) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.balance.bct");
@@ -36,105 +36,105 @@ class Balance : public oatpp::DTO
 };
 
 /**
- * å•†å“æ”¶å‘æ±‡æ€»è¡¨æ•°æ®DTO
+ * ÉÌÆ·ÊÕ·¢»ã×Ü±íÊı¾İDTO
  */
 class GoodsSummaryReportDTO : public oatpp::DTO
 {
-	// åˆå§‹åŒ–
+	// ³õÊ¼»¯
 	DTO_INIT(GoodsSummaryReportDTO, DTO);
 
-	//å•†å“ç¼–å·
+	//ÉÌÆ·±àºÅ
 	DTO_FIELD(String, name);
 	DTO_FIELD_INFO(name) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.name");
 	}
-	//å•†å“ç¼–å·
+	//ÉÌÆ·±àºÅ
 	DTO_FIELD(String, warehouse);
 	DTO_FIELD_INFO(warehouse) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.warehouse");
 	}
 
-	//å•†å“ç¼–å·
+	//ÉÌÆ·±àºÅ
 	DTO_FIELD(String, number);
 	DTO_FIELD_INFO(number) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.number");
 	}
 
-	// å•†å“è§„æ ¼å‹å·
+	// ÉÌÆ·¹æ¸ñĞÍºÅ
 	DTO_FIELD(String, spec);
 	DTO_FIELD_INFO(spec) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.spec");
 	}
 
-	// å•ä½
+	// µ¥Î»
 	DTO_FIELD(String, unit);
 	DTO_FIELD_INFO(unit) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.unit");
 	}
 	
-	// æ±‡æ€»
+	// »ã×Ü
 	DTO_FIELD(Object<Balance>, sum);
 	DTO_FIELD_INFO(sum) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.sum");
 	}
 
 
-	// æœŸåˆ
+	// ÆÚ³õ
 	DTO_FIELD(Object<Balance>, state);
 	DTO_FIELD_INFO(state) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.state");
 	}
 
-	// é‡‡è´­å•
+	// ²É¹ºµ¥
 	DTO_FIELD(Object<Balance>, buy);
 	DTO_FIELD_INFO(buy) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.buy");
 	}
 
-	// é‡‡è´­é€€è´§å•
+	// ²É¹ºÍË»õµ¥
 	DTO_FIELD(Object<Balance>, bre);
 	DTO_FIELD_INFO(bre) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.bre");
 	}
 
-	// é”€å”®å•
+	// ÏúÊÛµ¥
 	DTO_FIELD(Object<Balance>, sell);
 	DTO_FIELD_INFO(sell) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.sell");
 	}
 
-	// é”€å”®é€€è´§å•
+	// ÏúÊÛÍË»õµ¥
 	DTO_FIELD(Object<Balance>, sre);
 	DTO_FIELD_INFO(sre) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.sre");
 	}
 
-	// è°ƒæ‹¨å•-å‡º
+	// µ÷²¦µ¥-³ö
 	DTO_FIELD(Object<Balance>, swapOut);
 	DTO_FIELD_INFO(swapOut) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.swapOut");
 	}
 
-	// è°ƒæ‹¨å•-å…¥
+	// µ÷²¦µ¥-Èë
 	DTO_FIELD(Object<Balance>, swapEnter);
 	DTO_FIELD_INFO(swapEnter) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.swapEnter");
 	}
 
-	// å…¶å®ƒå…¥åº“
+	// ÆäËüÈë¿â
 	DTO_FIELD(Object<Balance>, entry);
 	DTO_FIELD_INFO(entry) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.entry");
 	}
 
-	// å…¶å®ƒå‡ºåº“
+	// ÆäËü³ö¿â
 	DTO_FIELD(Object<Balance>, extry);
 	DTO_FIELD_INFO(extry) {
 		info->description = ZH_WORDS_GETTER("goods_summary_report.field.extry");
 	}
 };
 
-// åˆ†é¡µDTO
+// ·ÖÒ³DTO
 class GoodsSummaryReportPageDTO : public PageDTO<GoodsSummaryReportDTO::Wrapper>
 {
 	DTO_INIT(GoodsSummaryReportPageDTO, PageDTO<GoodsSummaryReportDTO::Wrapper>);
