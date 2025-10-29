@@ -31,10 +31,16 @@
 class PersonnelQuery : public PageQuery
 {
 	DTO_INIT(PersonnelQuery, PageQuery);
+	// id
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("per.field.id"));
 	// 人员名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("per.field.name"));
+	// 拼音信息
+	API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("per.field.py"));
 	// 人员编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("per.field.number"));
+	// 所属组织
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("per.field.frame"));
 	// 人员性别
 	API_DTO_FIELD_DEFAULT(String, sex, ZH_WORDS_GETTER("per.field.sex"));
 	// 人员联系电话
@@ -45,6 +51,7 @@ class PersonnelQuery : public PageQuery
 	API_DTO_FIELD_DEFAULT(String, card, ZH_WORDS_GETTER("per.field.card"));
 	// 备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("per.field.data"));
+
 
 };
 
