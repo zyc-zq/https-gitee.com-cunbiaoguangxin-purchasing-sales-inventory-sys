@@ -37,11 +37,11 @@ public:
     oatpp::List<OrganizationTreeDTO::Wrapper> treeOrganization();
     // ???????
     std::string saveOrganization(const OrganizationAddDTO::Wrapper& dto);
-    // ??????
-    bool updataOrganization(const OrganizationDetailDTO::Wrapper& dto);
+    // 修改组织
+    bool updataOrganization(const OrganizationUpdateDTO::Wrapper& dto, const oatpp::String& id);
     // ?????? - 返回值：1-删除成功，2-存在子组织，3-组织不存在，0-删除失败
     int removeOrganization(const oatpp::String& id);
-    
+
     // 批量删除组织（保留原方法以保持兼容性）
     bool removeOrganization(const oatpp::List<oatpp::String>& ids);
 };

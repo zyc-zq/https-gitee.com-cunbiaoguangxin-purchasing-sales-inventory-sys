@@ -71,85 +71,76 @@ OrganizationTreeJsonVO::Wrapper OrganizationController::executeQueryTree()
 
 StringJsonVO::Wrapper OrganizationController::execAdd(const OrganizationAddDTO::Wrapper& dto)
 {
-	
-	auto jvo = StringJsonVO::createShared();
-	
-	if (!dto->pid || !dto->name || !dto->sort )
-	{
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		return jvo;
-	}
-	if (dto->pid->empty() || dto->name->empty() || dto->sort < 0)
-	{
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		return jvo;
-	}
-	OrganizationService service;
+    // 创建响应对象
+    auto jvo = StringJsonVO::createShared();
 
-	std::string id = service.saveOrganization(dto);
-	if (id != "") {
-		jvo->success(id);
-	}
-	else
-	{
-		jvo->fail("");
-	}
+    // 调用服务层进行新增操作
+    OrganizationService service;
+    std::string id = service.saveOrganization(dto);
 
-	return jvo;
-	
+    // 根据结果返回不同的响应
+    if (!id.empty()) {
+        jvo->success(id);
+    }
+    else {
+        // 返回更明确的错误信息
+        jvo->init(nullptr, RS_PARAMS_INVALID);
+    }
+
+    return jvo;
 }
-StringJsonVO::Wrapper OrganizationController::execcha(const String& id, const OrganizationDetailDTO::Wrapper& dto)
+StringJsonVO::Wrapper OrganizationController::execcha(const String& id, const OrganizationUpdateDTO::Wrapper& dto)
 {
-    
-	auto jvo = StringJsonVO::createShared();
+    // 创建响应对象
+    auto jvo = StringJsonVO::createShared();
 
-	if (id->empty())
-	{
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		return jvo;
-	}
+    if (id == nullptr || id->empty())
+    {
+        jvo->init(nullptr, RS_PARAMS_INVALID);
+        return jvo;
+    }
 
-	// 确保dto中的id与URL路径中的id一致
-	dto->id = id;
+    OrganizationService service;
 
-	OrganizationService service;
+    if (service.updataOrganization(dto, id)) {
+        jvo->success(id);
+    }
+    else
+    {
+        jvo->init(nullptr, RS_FAIL);
+    }
 
-	if (service.updataOrganization(dto)) {
-		jvo->success(id);
-	}
-	else
-	{
-		jvo->fail(id);
-	}
-	
-	return jvo;
+    return jvo;
 }
 BooleanJsonVO::Wrapper OrganizationController::execdel(const String& id)
 {
     auto jvo = BooleanJsonVO::createShared();
-    
+
     if (id->empty())
     {
         jvo->init(nullptr, RS_PARAMS_INVALID);
         jvo->message = "Organization ID cannot be empty";
         return jvo;
     }
-    
+
     OrganizationService service;
-    
+
     try {
         int result = service.removeOrganization(id);
         if (result == 1) {
             jvo->init(true, RS_SUCCESS);
             jvo->message = "Delete successful";
-        } else if (result == 2) {
+        }
+        else if (result == 2) {
             jvo->init(false, RS_FAIL);
             jvo->message = "Cannot delete because there are sub-organizations";
-        } else {
+        }
+        else {
             jvo->init(false, RS_FAIL);
             jvo->message = "Organization does not exist";
         }
-    } catch (const std::exception& e) {
+    }
+    catch (const std::exception& e) {
         jvo->init(false, RS_SERVER_ERROR);
         jvo->message = "Delete failed: " + std::string(e.what());
     }
