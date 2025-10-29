@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zeroone.star.reportmanagement.mapper.procurementreport.PurchaseOrderTrackingFormMapper">
+
+    <select id="selectPurchaseOrderTrackingForm"
+            resultType="com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderTrackingFormDTO">
+        SELECT
+        -- bor
+        b.frame AS frame,
+        b.supplier AS supplier,
+        s.name AS supplierName,
+        b.time AS time,
+        b.number AS number,
+        b.state AS state,
+        b.arrival AS arrival,
+
+        -- bor_info
+        bi.goods AS goods,
+        g.name AS goodsName,
+        bi.attr AS attr,
+        bi.warehouse AS warehouse,
+        w.name AS warehouseName,
+        bi.unit AS unit,
+        bi.price AS price,
+        bi.nums AS nums,
+        bi.total AS total,
+        bi.data AS itemRemark,
+
+        (bi.nums - bi.handle) AS unstockedQuantity,
+        (bi.nums - bi.handle) * bi.price AS unstockedAmount
+
+        FROM
+        bor b
+        JOIN
+        bor_info bi ON b.id = bi.pid
+
+        LEFT JOIN
+        supplier s ON b.supplier = s.id
+        LEFT JOIN
+        goods g ON bi.goods = g.id
+        LEFT JOIN
+        warehouse w ON bi.warehouse = w.id
+
+        <where>
+            <if test="query.supplier != null and query.supplier != ''">
+                AND s.name LIKE CONCAT('%', #{query.supplier}, '%')
+            </if>
+
+            <if test="query.goods != null and query.goods != ''">
+                AND g.name LIKE CONCAT('%', #{query.goods}, '%')
+            </if>
+
+            <if test="query.number != null and query.number != ''">
+                AND b.number LIKE CONCAT('%', #{query.number}, '%')
+            </if>
+
+            <if test="query.warehouse != null and query.warehouse != ''">
+                AND w.name LIKE CONCAT('%', #{query.warehouse}, '%')
+            </if>
+
+            <if test="query.state != null">
+                AND b.state = #{query.state}
+            </if>
+
+            <if test="query.begintime != null">
+                AND b.time &gt;= #{query.begintime}
+            </if>
+            <if test="query.endtime != null">
+                AND b.time &lt; DATE_ADD(#{query.endtime}, INTERVAL 1 DAY)
+            </if>
+
+            <if test="query.beginarrival != null">
+                AND b.arrival &gt;= #{query.beginarrival}
+            </if>
+            <if test="query.endarrival != null">
+                AND b.arrival &lt; DATE_ADD(#{query.endarrival}, INTERVAL 1 DAY)
+            </if>
+        </where>
+
+        ORDER BY
+        b.time DESC
+    </select>
+
+    <select id="selectAllForExport"
+            resultType="com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderTrackingFormDTO">
+        SELECT
+        -- bor
+        b.frame AS frame,
+        b.supplier AS supplier,
+        s.name AS supplierName,
+        b.time AS time,
+        b.number AS number,
+        b.state AS state,
+        b.arrival AS arrival,
+
+        -- bor_info
+        bi.goods AS goods,
+        g.name AS goodsName,
+        bi.attr AS attr,
+        bi.warehouse AS warehouse,
+        w.name AS warehouseName,
+        bi.unit AS unit,
+        bi.price AS price,
+        bi.nums AS nums,
+        bi.total AS total,
+        bi.data AS itemRemark,
+
+        (bi.nums - bi.handle) AS unstockedQuantity,
+        (bi.nums - bi.handle) * bi.price AS unstockedAmount
+
+        FROM
+        bor b
+        JOIN
+        bor_info bi ON b.id = bi.pid
+
+        LEFT JOIN
+        supplier s ON b.supplier = s.id
+        LEFT JOIN
+        goods g ON bi.goods = g.id
+        LEFT JOIN
+        warehouse w ON bi.warehouse = w.id
+
+        <where>
+            <if test="query.supplier != null and query.supplier != ''">
+                AND s.name LIKE CONCAT('%', #{query.supplier}, '%')
+            </if>
+
+            <if test="query.goods != null and query.goods != ''">
+                AND g.name LIKE CONCAT('%', #{query.goods}, '%')
+            </if>
+
+            <if test="query.number != null and query.number != ''">
+                AND b.number LIKE CONCAT('%', #{query.number}, '%')
+            </if>
+
+            <if test="query.warehouse != null and query.warehouse != ''">
+                AND w.name LIKE CONCAT('%', #{query.warehouse}, '%')
+            </if>
+
+            <if test="query.state != null">
+                AND b.state = #{query.state}
+            </if>
+
+            <if test="query.begintime != null">
+                AND b.time &gt;= #{query.begintime}
+            </if>
+            <if test="query.endtime != null">
+                AND b.time &lt; DATE_ADD(#{query.endtime}, INTERVAL 1 DAY)
+            </if>
+
+            <if test="query.beginarrival != null">
+                AND b.arrival &gt;= #{query.beginarrival}
+            </if>
+            <if test="query.endarrival != null">
+                AND b.arrival &lt; DATE_ADD(#{query.endarrival}, INTERVAL 1 DAY)
+            </if>
+        </where>
+
+        ORDER BY
+        b.time DESC
+    </select>
+</mapper>
