@@ -126,7 +126,7 @@ const routes = [
     meta: {
       label: '商品库存余额表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/warehouse/InventorySummary.vue')
   },
   {
     path: '/report/warehouse/receipt-detail',
