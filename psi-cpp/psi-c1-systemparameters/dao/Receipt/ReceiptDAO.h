@@ -2,9 +2,9 @@
 #ifndef _RECEIPTDAO_H_
 #define _RECEIPTDAO_H_
 #pragma once
-#include"../../../lib-mysql/include/BaseDAO.h"
-#include"../../domain/query/Receipt/ReceiptQuery.h"
-#include"../../domain/do/Receipt/ReceiptDO.h"
+#include"..\..\..\lib-mysql\include\BaseDAO.h"
+#include"..\..\domain\query\Receipt\ReceiptQuery.h"
+#include"..\..\domain\do\Receipt\ReceiptDO.h"
 
 //DAO层与数据库交互
 class ReceiptDAO : public BaseDAO 

@@ -19,6 +19,9 @@
 #include "domain/dto/Personnel/PersonnelImportReportDTO.h"
 #include "domain/dto/Personnel/PersonnelDeleteDTO.h"
 
+#include "domain/vo/Personnel/PersonnelVO.h"
+#include "domain/query/Personnel/PersonnelQuery.h"
+#include "oatpp/core/Types.hpp" 
 /**
  * 人员管理服务实现
  */
@@ -41,6 +44,11 @@ public:
 
 	// 检查编号是否存在
 	bool checkNumberExists(const oatpp::String& number);
+
+	// 分页查询所有数据
+	PersonnelListPageDTO::Wrapper listAll(const PersonnelQuery::Wrapper& query);
+	// 通过ID查询单个数据
+	PersonnelDetailDTO::Wrapper getById(const oatpp::String& id);
 
 };
 

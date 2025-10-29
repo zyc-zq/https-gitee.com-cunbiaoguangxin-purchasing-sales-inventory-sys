@@ -45,7 +45,7 @@ class PersonnelFileDO :public BaseDO
 	// 身份证号
 	MYSQL_SYNTHESIZE(string, card, Card);
 	// 备注信息
-	MYSQL_SYNTHESIZE(string, data, Data);
+	MYSQL_SYNTHESIZE(string, data_, Data);
 	// 扩展信息
 	MYSQL_SYNTHESIZE(string, more, More);
 public:
@@ -60,7 +60,7 @@ public:
 		MYSQL_ADD_FIELD("tel", "s", tel);
 		MYSQL_ADD_FIELD("add", "s", add);
 		MYSQL_ADD_FIELD("card", "s", card);
-		MYSQL_ADD_FIELD("data", "s", data);
+		MYSQL_ADD_FIELD("data", "s", data_);
 		MYSQL_ADD_FIELD("more", "s", more);
 	}
 };
