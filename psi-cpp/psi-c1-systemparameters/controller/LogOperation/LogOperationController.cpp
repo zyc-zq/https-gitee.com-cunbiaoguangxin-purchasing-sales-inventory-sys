@@ -20,7 +20,6 @@
 #include "LogOperationController.h"
 #include "../../service/LogOperation/LogOperationService.h"
 #include "SimpleDateTimeFormat.h"
-#include <iostream>
 
 LogOperationPageJsonVO::Wrapper LogOperationController::execQueryLog(const LogOperationQuery::Wrapper& query)
 {
