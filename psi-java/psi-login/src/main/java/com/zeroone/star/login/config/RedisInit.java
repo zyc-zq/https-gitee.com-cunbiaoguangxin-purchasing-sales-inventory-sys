@@ -3,6 +3,7 @@ package com.zeroone.star.login.config;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
+
 /**
  * <p>
  * 描述：Redis初始化

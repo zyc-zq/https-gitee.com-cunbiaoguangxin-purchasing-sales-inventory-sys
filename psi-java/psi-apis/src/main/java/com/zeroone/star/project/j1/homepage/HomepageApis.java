@@ -3,7 +3,6 @@ package com.zeroone.star.project.j1.homepage;
 import com.zeroone.star.project.dto.ImyOfJson;
 import com.zeroone.star.project.dto.SreOfJson;
 import com.zeroone.star.project.dto.j1.homepage.*;
-import com.zeroone.star.project.query.j1.homepage.OmyDailyTotalQuery;
 
 import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -20,9 +19,6 @@ import com.zeroone.star.project.vo.j1.homepage.ListVO;
 
 import javax.validation.Valid;
 
-import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
-import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
 import com.zeroone.star.project.vo.j1.homepage.OmyTotalVo;
 import com.zeroone.star.project.vo.j1.homepage.WareHouseRoomVo;
 
@@ -41,11 +37,10 @@ public interface HomepageApis {
     /**
      * 首页-数据概览-付款单
      * 查询一段时间中，每天的付款单金额
-     * @param query 日期范围
      * @return 每天付款单金额 的 列表
      * Fantasy-hv
      */
-    JsonVO<OmyTotalVo> queryOmyTotalDailySum(OmyDailyTotalQuery query);
+    JsonVO<OmyTotalVo> queryOmyTotalDailySum(String from,String to,String type);
 
     /**
      * 首页-数据概览-库存数据 查询接口
