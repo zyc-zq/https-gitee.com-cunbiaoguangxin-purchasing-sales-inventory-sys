@@ -8,7 +8,7 @@
 
 /*
 * ²Ö¿â±í×Ö¶ÎÆ¥ÅäÓ³Éä
-*/
+ */
 class WarehouseMapper : public Mapper<WarehouseDO>
 {
 public:

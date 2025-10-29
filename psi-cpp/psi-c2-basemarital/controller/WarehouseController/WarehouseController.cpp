@@ -4,14 +4,24 @@
 #include "../ApiDeclarativeServicesHelper.h"
 
 
+//获取分页查询仓库列表
 WareListPageJsonVO::Wrapper WarehouseController::executequeryWare(const WarehouseQuery::Wrapper& query)
 {
-	return {};
+	WarehouseService service;
+	auto dto = service.WarehouselistAll(query);
+	auto jvo = WareListPageJsonVO::createShared();
+	jvo->success(dto);
+	return jvo;
 }
 
+//获取仓库名称列表
 WareNameListJsonVO::Wrapper WarehouseController::executeWarename()
 {
-	return {};
+	WarehouseService service;
+	auto dto = service.WareNameList();
+	auto jvo = WareNameListJsonVO::createShared();
+	jvo->success(dto);
+	return jvo;
 }
 
 // 获取仓库详情

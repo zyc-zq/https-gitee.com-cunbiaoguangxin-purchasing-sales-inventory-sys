@@ -25,7 +25,7 @@ public:
 		WareListPageJsonVO::Wrapper, 
 		API_TAG
 	);
-	// 3.2获取仓库列表（条件+分页）
+	// 3.1获取仓库列表（条件+分页）
 	API_HANDLER_ENDPOINT_QUERY_AUTH(
 		API_M_GET, 
 		"/ware/query", 
@@ -34,7 +34,7 @@ public:
 		executequeryWare(query)
 	);
 
-	// 3.1 获取仓库名称列表
+	// 3.2 获取仓库名称列表
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.get.name.summary"),
 		queryWarename,

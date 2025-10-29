@@ -3,6 +3,49 @@
 #include "dao/WarehouseDAO/WarehouseDAO.h"
 #include "id/UuidFacade.h"
 
+WareListPageDTO::Wrapper WarehouseService::WarehouselistAll(const WarehouseQuery::Wrapper& query)
+{
+
+	// 构建返回对象
+	auto pages = WareListPageDTO::createShared();
+	pages->pageIndex = query->pageIndex;
+	pages->pageSize = query->pageSize;
+
+	// 查询数据总条数
+	WarehouseDAO dao;
+	uint64_t count = dao.countW(query);
+	if (count <= 0)
+	{
+		return pages;
+	}
+
+	// 分页查询数据
+	pages->total = count;
+	pages->calcPages();
+	list<WarehouseDO> result = dao.selectWarehouseList(query);
+	// 将DO转换成DTO
+	for (auto& res : result) {
+		auto dto = WareListDTO::createShared();
+		ZO_STAR_DOMAIN_DO_TO_DTO(dto, res, id,Id,name, Name, number, Number, frame, Frame, data, Data);
+		pages->addData(dto);
+	}
+	return pages;
+}
+
+oatpp::List<WareNameListDTO::Wrapper> WarehouseService::WareNameList()
+{
+	//构建返回对象
+	auto ll = oatpp::List<WareNameListDTO::Wrapper>::createShared();
+	WarehouseDAO dao;
+	list<WarehouseDO> result = dao.selectWarehouseNameList();
+	for (auto& res : result) {
+		auto dto = WareNameListDTO::createShared();
+		ZO_STAR_DOMAIN_DO_TO_DTO(dto, res, id, Id, name, Name,number,Number);
+		ll->push_back(dto);
+	}
+	return ll;
+}
+
 // 根据Id查询指定仓库详情信息
 WarehouseDetailDTO::Wrapper WarehouseService::getWarehouseDetailById(const string& id)
 {
