@@ -24,8 +24,8 @@ public interface MenuMapper extends BaseMapper<Menu> {
     List<Menu> selectByRoleName(String roleName);
     /**
      * 通过id来获取对应包含的子节点
-     * @param pid 所属菜单id
+     * @param id 父节点菜单id
      * @return 返回菜单列表
      */
-    List<MenuTreeVO> selectChildrenById(@Param("pid") String pid);
+    List<MenuTreeVO> selectChildrenById(String id);
 }

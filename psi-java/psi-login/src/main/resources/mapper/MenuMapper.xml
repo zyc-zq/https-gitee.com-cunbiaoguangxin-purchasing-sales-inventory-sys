@@ -5,16 +5,22 @@
     <resultMap id="BaseResultMap" type="com.zeroone.star.login.entity.Menu">
         <id column="id" jdbcType="VARCHAR" property="id" />
         <result column="pid" jdbcType="VARCHAR" property="pid" />
+        <result column="resource" jdbcType="VARCHAR" property="resource" />
+        <result column="ico" jdbcType="VARCHAR" property="ico" />
+        <result column="name" jdbcType="VARCHAR" property="name" />
+    </resultMap>
+    <select id="selectByRoleName" resultMap="BaseResultMap">
+        SELECT id,resource,name,ico,pid FROM menu WHERE resource IS NOT NULL AND root = #{roleName}
+    </select>
+
+    <resultMap id="BaseResultMap2" type="com.zeroone.star.project.vo.login.MenuTreeVO">
+        <id column="id" jdbcType="VARCHAR" property="id" />
+        <result column="pid" jdbcType="VARCHAR" property="pid" />
         <result column="resource" jdbcType="VARCHAR" property="href" />
         <result column="ico" jdbcType="VARCHAR" property="ico" />
-        <result column="data" jdbcType="VARCHAR" property="text" />
-        <collection property="children" ofType="com.zeroone.star.project.vo.login.MenuTreeVO"
-                    column="pid=id,roleName=#{roleName}" select="selectChildrenById"></collection>
+        <result column="name" jdbcType="VARCHAR" property="text" />
     </resultMap>
-    <select id="selectByRoleName" resultType="BaseResultMap">
-        SELECT id,resource,data,ico,pid FROM menu WHERE resource IS NOT NULL AND root = #{roleName}
-    </select>
-    <select id="selectChildrenById" resultType="com.zeroone.star.project.vo.login.MenuTreeVO">
-        SELECT id,resource,data,ico,pid FROM menu WHERE resource IS NOT NULL AND root = #{roleName} AND pid = #{pid}
+    <select id="selectChildrenById" resultMap="BaseResultMap2">
+        SELECT id,resource,name,ico,pid FROM menu WHERE resource IS NOT NULL AND pid = #{id}
     </select>
 </mapper>

@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -30,10 +31,10 @@ public class MenuTreeVO extends TreeNode {
     @ApiModelProperty(value = "父级菜单编号", example = "000")
     private String pid;
     @ApiModelProperty(value = "节点包含的子节点")
-    private List<MenuTreeVO> children;
+    private List<MenuTreeVO> children = new ArrayList<>();
 
-    public List<MenuTreeVO> getchildren() {
-        return childrenElementTrans();
-    }
+//    public List<MenuTreeVO> getchildren() {
+//        return childrenElementTrans();
+//    }
 
 }

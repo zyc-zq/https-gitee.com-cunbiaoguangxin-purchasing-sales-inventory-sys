@@ -22,27 +22,26 @@ import java.util.List;
  * @author 阿伟学长
  * @version 1.0.0
  */
-class MenuTreeNodMapper implements TreeNodeMapper<Menu> {
-    @Override
-    public TreeNode objectMapper(Menu menu) {
-        MenuTreeVO treeNode = new MenuTreeVO();
-        // 首先设置TreeNode计算层数使用属性
-        treeNode.setTnId(menu.getId());
-        if (menu.getPid() == null) {
-            treeNode.setTnPid(null);
-        } else {
-            treeNode.setTnPid(menu.getPid());
-        }
-        // 设置扩展属性
-        treeNode.setId(menu.getId());
-        treeNode.setIco(menu.getIco());
-        treeNode.setText(menu.getName());
-        treeNode.setHref(menu.getResource());
-        treeNode.setPid(menu.getPid());
-        treeNode.setChildren(menu.getChildren());
-        return treeNode;
-    }
-}
+//class MenuTreeNodMapper implements TreeNodeMapper<Menu> {
+//    @Override
+//    public TreeNode objectMapper(Menu menu) {
+//        MenuTreeVO treeNode = new MenuTreeVO();
+//        // 首先设置TreeNode计算层数使用属性
+//        treeNode.setTnId(menu.getId());
+//        if (menu.getPid() == null) {
+//            treeNode.setTnPid(null);
+//        } else {
+//            treeNode.setTnPid(menu.getPid());
+//        }
+//        // 设置扩展属性
+//        treeNode.setId(menu.getId());
+//        treeNode.setIco(menu.getIco());
+//        treeNode.setText(menu.getName());
+//        treeNode.setHref(menu.getResource());
+//        treeNode.setPid(menu.getPid());
+//        return treeNode;
+//    }
+//}
 
 /**
  * <p>
@@ -56,16 +55,23 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     @Override
     public List<MenuTreeVO> listMenuByRoleName(List<String> roleNames) {
         //1 定义一个存储数据库查询菜单数据的容器
-        List<Menu> menus = new ArrayList<>();
+        List<MenuTreeVO> menus = new ArrayList<>();
         //2 遍历获取权限标识获取所有的菜单列表
         roleNames.forEach(roleName -> {
-            //通过权限标识获取菜单列表
             List<Menu> tMenus = baseMapper.selectByRoleName(roleName);
-            if (tMenus != null && !tMenus.isEmpty()) {
-                menus.addAll(tMenus);
+            //获取子节点
+            for(Menu m : tMenus){
+                MenuTreeVO temp = new MenuTreeVO();
+                m.setChildren(baseMapper.selectChildrenById(m.getId()));
+                temp.setId(m.getId());
+                temp.setPid(m.getPid());
+                temp.setText(m.getName());
+                temp.setHref(m.getResource());
+                temp.setIco(m.getIco());
+                temp.setChildren(m.getChildren());
+                menus.add(temp);
             }
         });
-        //3 转换树形结构并返回
-        return TreeUtils.listToTree(menus, new MenuTreeNodMapper());
+        return menus;
     }
 }

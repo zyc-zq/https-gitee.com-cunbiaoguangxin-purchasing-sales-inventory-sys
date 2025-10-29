@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -72,6 +73,6 @@ public class Menu implements Serializable {
     /**
      * 节点包含的子节点
      */
-    private List<MenuTreeVO> children;
+    private List<MenuTreeVO> children = new ArrayList<>();
 
 }
