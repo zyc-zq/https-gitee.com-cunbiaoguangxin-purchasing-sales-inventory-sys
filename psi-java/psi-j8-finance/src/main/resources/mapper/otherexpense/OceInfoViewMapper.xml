@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zeroone.star.finance.mapper.otherexpense.OceInfoViewMapper">
+    <select id="selectByPid" resultType="com.zeroone.star.finance.entity.OceInfoViewDO">
+        SELECT o.id,
+               i.name as ietName,
+               o.money,
+               o.data
+        FROM oce_info o
+                 INNER JOIN iet i ON i.id = o.iet
+        WHERE o.pid = #{pid}
+    </select>
+</mapper>

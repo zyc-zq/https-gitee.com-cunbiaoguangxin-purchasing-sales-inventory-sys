@@ -22,7 +22,7 @@
             <artifactId>spring-web</artifactId>
             <scope>provided</scope>
         </dependency>
-        <!-- knife4j -->
+        <!--knife4j-->
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
             <artifactId>knife4j-spring-boot-starter</artifactId>
