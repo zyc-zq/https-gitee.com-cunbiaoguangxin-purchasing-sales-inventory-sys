@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
  * @author 小夏
  * @since 2025-10-27
  */
-@Service
+@Service("purchaseIBuyService")
 public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBuyService {
 
 }

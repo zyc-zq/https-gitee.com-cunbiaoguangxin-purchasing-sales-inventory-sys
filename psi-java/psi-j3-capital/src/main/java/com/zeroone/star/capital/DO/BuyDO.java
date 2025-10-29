@@ -1,7 +1,7 @@
 package com.zeroone.star.capital.DO;
 
-import lombok.Getter;
-import lombok.Setter;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
  * @author xiaoliu
  * @since 2025-10-24
  */
-@Getter
-@Setter
+@Data
+@TableName("buy")
 public class BuyDO implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -101,27 +101,27 @@ public class BuyDO implements Serializable {
     /**
      * 审核状态[0:未审核|1:已审核]
      */
-    private Boolean examine;
+    private Integer examine;
 
     /**
      * 核销状态[0:未核销|1:部分核销|2:已核销]
      */
-    private Boolean nucleus;
+    private Integer nucleus;
 
     /**
      * 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
      */
-    private Boolean cse;
+    private Integer cse;
 
     /**
      * 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
      */
-    private Boolean invoice;
+    private Integer invoice;
 
     /**
      * 核对状态[0:未核对|1:已核对]
      */
-    private Boolean check;
+    private Integer check;
 
     /**
      * 制单人

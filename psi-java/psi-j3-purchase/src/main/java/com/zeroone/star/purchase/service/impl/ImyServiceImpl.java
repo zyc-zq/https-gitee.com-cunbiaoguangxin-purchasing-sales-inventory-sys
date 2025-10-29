@@ -1,6 +1,6 @@
 package com.zeroone.star.purchase.service.impl;
 
-import com.zeroone.star.purchase.DO.imyDO;
+import com.zeroone.star.purchase.DO.ImyDO;
 import com.zeroone.star.purchase.mapper.ImyMapper;
 import com.zeroone.star.purchase.service.IImyService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -15,6 +15,6 @@ import org.springframework.stereotype.Service;
  * @since 2025-10-27
  */
 @Service
-public class ImyServiceImpl extends ServiceImpl<ImyMapper, imyDO> implements IImyService {
+public class ImyServiceImpl extends ServiceImpl<ImyMapper, ImyDO> implements IImyService {
 
 }

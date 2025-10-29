@@ -108,7 +108,7 @@ public class VerificationSheetAddDetailDTO {
     /**
      * 扩展信息
      */
-    @ApiModelProperty(value = "扩展信息", example = "{\"bill\": \"预收\"\"mold\":\"收款单\"}")
+    @ApiModelProperty(value = "扩展信息")
     private String more;
 
     /**

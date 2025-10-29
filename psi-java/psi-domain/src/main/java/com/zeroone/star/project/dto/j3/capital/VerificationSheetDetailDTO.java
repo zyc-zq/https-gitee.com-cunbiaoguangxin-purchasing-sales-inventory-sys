@@ -1,5 +1,6 @@
 package com.zeroone.star.project.dto.j3.capital;
 
+import com.zeroone.star.project.vo.j3.capital.SourceData;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -53,7 +54,14 @@ public class VerificationSheetDetailDTO {
     /**
      * 扩展信息
      */
-    @ApiModelProperty(value = "扩展信息", example = "{\"bill\": \"预收\"\"mold\":\"收款单\"}")
+    @ApiModelProperty(value = "扩展信息")
     @NotBlank(message = "扩展信息不能为空")
     private Map<String, String> extension;
+
+    /**
+     * 关联单据数据
+     */
+    @ApiModelProperty(value = "关联单据数据")
+    @NotBlank(message = "关联单据数据不能为空")
+    private SourceData sourceData;
 }

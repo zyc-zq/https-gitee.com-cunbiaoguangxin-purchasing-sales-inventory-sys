@@ -3,6 +3,7 @@ package com.zeroone.star.capital.mapper;
 import com.zeroone.star.capital.DO.SerialDO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.springframework.stereotype.Component;
 
 /**
  * <p>
@@ -13,6 +14,7 @@ import org.apache.ibatis.annotations.Mapper;
  * @since 2025-10-27
  */
 @Mapper
+@Component("capitalSerialMapper")
 public interface SerialMapper extends BaseMapper<SerialDO> {
 
 }

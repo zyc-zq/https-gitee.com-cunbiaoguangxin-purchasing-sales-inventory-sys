@@ -19,9 +19,9 @@ import java.time.LocalDateTime;
  * @Description: 采购单的 do
  * @Version 1.0.0
  */
-@TableName("ice")
+@TableName("imy")
 @Data
-public class imyDO {
+public class ImyDO {
     @TableId(value = "id", type = IdType.AUTO)
     private String id;
 
@@ -63,11 +63,11 @@ public class imyDO {
 
     @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]")
     @TableField("examine")
-    private Boolean examine;
+    private Integer examine;
 
     @ApiModelProperty(value = "核销状态[0:未核销|1:部分核销|2:已核销]")
     @TableField("nucleus")
-    private Boolean nucleus;
+    private Integer nucleus;
 
     @ApiModelProperty(value = "制单人")
     @TableField("user")

@@ -1,6 +1,7 @@
 package com.zeroone.star.capital.DO;
 
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
  **/
 @Data
 @ApiModel("核销单实体")
+@TableName("bill")
 public class BillDO {
 
     @ApiModelProperty(value = "客户", example = "张三客户")

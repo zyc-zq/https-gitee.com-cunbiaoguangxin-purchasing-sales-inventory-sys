@@ -19,8 +19,11 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @EnableFeignClients
 @EnableDiscoveryClient
 @SpringBootApplication
+@MapperScan({
+        "com.zeroone.star.capital.mapper",
+        "com.zeroone.star.purchase.mapper"
+})
 public class CapitalApplication {
-
     public static void main(String[] args) {
         SpringApplication.run(CapitalApplication.class, args);
     }
