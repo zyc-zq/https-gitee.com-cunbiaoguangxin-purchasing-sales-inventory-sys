@@ -10,20 +10,20 @@ import com.zeroone.star.project.query.j5.procurementreport.PurchaseOrderSummaryF
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.reportmanagement.service.PurchaseOrderSummaryFormService;
 import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -42,7 +42,7 @@ public class PurchaseOrderSummaryFormController implements PurchaseOrderSummaryF
     @GetMapping()
     @ApiOperation(value = "获取报表（条件+分页）")
     @Override
-    public JsonVO<PageDTO<PurchaseOrderSummaryFormDTO>> listPurchaseOrderSummaryForm(PurchaseOrderSummaryFormQuery query) {
+    public JsonVO<PageDTO<PurchaseOrderSummaryFormDTO>> listPurchaseOrderSummaryForm(@Validated PurchaseOrderSummaryFormQuery query) {
         return JsonVO.success(service.listPurchaseSummary(query));
     }
 
@@ -57,7 +57,10 @@ public class PurchaseOrderSummaryFormController implements PurchaseOrderSummaryF
         PageDTO<PurchaseOrderSummaryFormDTO> pageDTO = service.listPurchaseSummary(query);
         List<PurchaseOrderSummaryFormDTO> rows = pageDTO.getRows();
         if(CollUtil.isEmpty(rows)){
-            rows.add(new PurchaseOrderSummaryFormDTO());
+            List<PurchaseOrderSummaryFormDTO> temp = new ArrayList<>();
+            temp.add(new PurchaseOrderSummaryFormDTO());
+            //避免导出空值,导致的excel损坏
+            rows = temp;
         }
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
