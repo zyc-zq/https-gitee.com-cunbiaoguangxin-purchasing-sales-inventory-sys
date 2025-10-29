@@ -18,6 +18,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -40,9 +41,9 @@ public class UnitArrearsReportController implements UnitArrearsReportApi {
     private UnitArrearsReportService unitArrearsReportService;
 
     @GetMapping()
-    @ApiOperation(value = "查询往来单位欠款表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
-    public JsonVO<PageDTO<UnitArrearsReportDTO>> listUnitArrearsReportForm(UnitReceiptQuery query) {
+    public JsonVO<PageDTO<UnitArrearsReportDTO>> listUnitArrearsReportForm(@Validated UnitReceiptQuery query) {
         return JsonVO.success(unitArrearsReportService.query(query));
     }
 
@@ -51,9 +52,9 @@ public class UnitArrearsReportController implements UnitArrearsReportApi {
 
     @SneakyThrows
     @GetMapping(value = "/export")
-    @ApiOperation(value = "导出采购订单跟踪表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
-    public ResponseEntity<byte[]> exportUnitArrearsReportFormToExcel(UnitReceiptQuery query) {
+    public ResponseEntity<byte[]> exportUnitArrearsReportFormToExcel(@Validated UnitReceiptQuery query) {
         PageDTO<UnitArrearsReportDTO> pageDTO = unitArrearsReportService.query(query);
         List<UnitArrearsReportDTO> rows = pageDTO.getRows();
         // 定义输出流

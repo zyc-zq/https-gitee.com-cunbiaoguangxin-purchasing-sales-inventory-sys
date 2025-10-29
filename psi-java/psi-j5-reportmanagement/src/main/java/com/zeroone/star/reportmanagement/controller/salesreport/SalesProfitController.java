@@ -19,6 +19,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,9 +43,9 @@ public class SalesProfitController implements SalesProfitApi {
     private SalesProfitService salesProfitService;
 
     @GetMapping()
-    @ApiOperation(value = "查询销售利润表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
-    public JsonVO<PageDTO<Object>> listSalesProfitForm(SalesQuery query) {
+    public JsonVO<PageDTO<Object>> listSalesProfitForm(@Validated SalesQuery query) {
         return JsonVO.success(salesProfitService.query(query));
     }
 
@@ -53,9 +54,9 @@ public class SalesProfitController implements SalesProfitApi {
 
     @SneakyThrows
     @GetMapping(value = "/export")
-    @ApiOperation(value = "导出销售利润表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
-    public ResponseEntity<byte[]> exportSalesProfitFormToExcel(SalesQuery query) {
+    public ResponseEntity<byte[]> exportSalesProfitFormToExcel(@Validated SalesQuery query) {
         PageDTO<Object> pageDTO = salesProfitService.query(query);
         List<Object> rows = pageDTO.getRows();
         // 定义输出流
