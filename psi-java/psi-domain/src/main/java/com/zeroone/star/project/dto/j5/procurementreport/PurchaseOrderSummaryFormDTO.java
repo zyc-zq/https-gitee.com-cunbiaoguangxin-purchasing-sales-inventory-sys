@@ -8,7 +8,7 @@ import com.alibaba.excel.annotation.ExcelProperty;
 
 
 @Data
-@ApiModel("采购订单汇总表数据对象")
+@ApiModel("采购汇总表数据对象")
 public class PurchaseOrderSummaryFormDTO {
 
     @ApiModelProperty(value = "商品名称", example = "衬衫")

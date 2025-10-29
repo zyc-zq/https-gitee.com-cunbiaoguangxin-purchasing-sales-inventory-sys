@@ -1,5 +1,6 @@
 package com.zeroone.star.reportmanagement.controller.procurementreport;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateTime;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
@@ -24,20 +25,20 @@ import java.io.ByteArrayOutputStream;
 import java.util.List;
 
 /**
- * 采购订单汇总表控制器类
+ * 采购汇总表控制器类
  * @author yu
  * @date 2025/10/18
  */
 @RestController
 @RequestMapping("/j5-reportmanagement/purchase-order-summary-form")
-@Api(tags = "采购订单汇总表")
+@Api(tags = "采购汇总表")
 public class PurchaseOrderSummaryFormController implements PurchaseOrderSummaryFormApi {
 
     @Resource
     private PurchaseOrderSummaryFormService service;
 
     @GetMapping()
-    @ApiOperation(value = "查询采购订单汇总表")
+    @ApiOperation(value = "查询采购汇总表")
     @Override
     public JsonVO<PageDTO<PurchaseOrderSummaryFormDTO>> listPurchaseOrderSummaryForm(PurchaseOrderSummaryFormQuery query) {
         return JsonVO.success(service.listPurchaseSummary(query));
@@ -48,15 +49,18 @@ public class PurchaseOrderSummaryFormController implements PurchaseOrderSummaryF
 
     @SneakyThrows
     @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出采购订单汇总表为Excel")
+    @ApiOperation(value = "导出采购汇总表为Excel")
     @Override
     public ResponseEntity<byte[]> exportPurchaseOrderSummaryFormToExcel(PurchaseOrderSummaryFormQuery query) {
         PageDTO<PurchaseOrderSummaryFormDTO> pageDTO = service.listPurchaseSummary(query);
         List<PurchaseOrderSummaryFormDTO> rows = pageDTO.getRows();
+        if(CollUtil.isEmpty(rows)){
+            rows.add(new PurchaseOrderSummaryFormDTO());
+        }
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         // 生成Excel
-        excel.export("采购订单汇总表", out, PurchaseOrderSummaryFormDTO.class, rows);
+        excel.export("采购汇总表", out, PurchaseOrderSummaryFormDTO.class, rows);
         // 响应给前端
         HttpHeaders headers = new HttpHeaders();
         String filename = "rep-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";

@@ -8,7 +8,7 @@ import java.util.List;
 
 
 /**
- * 采购订单汇总表服务接口
+ * 采购汇总表服务接口
  */
 public interface PurchaseOrderSummaryFormService {
 

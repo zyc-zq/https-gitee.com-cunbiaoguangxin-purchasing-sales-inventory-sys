@@ -8,18 +8,18 @@ import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 
 /**
- * 采购订单汇总表Api
+ * 采购汇总表Api
  */
 public interface PurchaseOrderSummaryFormApi {
     /**
-     * 查询采购订单汇总表
+     * 查询采购汇总表
      * @param query 查询参数
      * @return 采购订单跟踪列表
      */
     JsonVO<PageDTO<PurchaseOrderSummaryFormDTO>> listPurchaseOrderSummaryForm(PurchaseOrderSummaryFormQuery query);
 
     /**
-     * 导出采购订单汇总表
+     * 导出采购汇总表
      * @param query 查询参数
      * @return 采购订单跟踪列表
      */
