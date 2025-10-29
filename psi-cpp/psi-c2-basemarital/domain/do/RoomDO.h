@@ -3,7 +3,7 @@
 #ifndef _ROOM_DO_
 #define _ROOM_DO_
 
-#include "../DoInclude.h"
+#include "DoInclude.h"
 
 /**
 *  room数据对象
