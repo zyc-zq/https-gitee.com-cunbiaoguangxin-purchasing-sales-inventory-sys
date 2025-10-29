@@ -1,5 +1,4 @@
-package com.zeroone.star.project.entity;
-
+package com.zeroone.star.project.entity.j6.payment_order;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
