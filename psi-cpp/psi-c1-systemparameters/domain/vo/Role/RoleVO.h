@@ -41,10 +41,10 @@ class RoleListPageJsonVO : public JsonVO<RoleListPageDTO::Wrapper> {
 */
 
 /**
- * 功能权限数据显示JsonVO，用于像一个给客户端的Json对象
+ * 功能权限数据显示JsonVO，用于像一个给客户端的Json对象，一定不要删除(10/29，伞)
 */
-class RoleFunctionPermissionsJsonVO : public JsonVO<RoleFunctionPermissionsDTO::Wrapper> {
-	DTO_INIT(RoleFunctionPermissionsJsonVO, JsonVO<RoleFunctionPermissionsDTO::Wrapper>);
+class RoleFunctionPermissionsJsonVO : public JsonVO<RoleFunctionPermissionseDTO::Wrapper> {
+	DTO_INIT(RoleFunctionPermissionsJsonVO, JsonVO<RoleFunctionPermissionseDTO::Wrapper>);
 };
 
 /**

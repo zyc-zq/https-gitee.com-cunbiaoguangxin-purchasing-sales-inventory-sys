@@ -22,7 +22,7 @@
 
 
 
-#include"user/UserController.h"
+#include "user/UserController.h"
 #include "System/SystemController.h"
 #include "LogOperation/LogOperationController.h"
 #include "Role/RoleController.h"
@@ -56,7 +56,7 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(OrganizationController);
 	ROUTER_SIMPLE_BIND(RoleController);
 	ROUTER_SIMPLE_BIND(UserController);
-	ROUTER_SIMPLE_BIND(PersonnelController);
+	//ROUTER_SIMPLE_BIND(PersonnelController);
 	ROUTER_SIMPLE_BIND(LogOperationController);
 	ROUTER_SIMPLE_BIND(PeriodController);
 	ROUTER_SIMPLE_BIND(ReceiptController);	

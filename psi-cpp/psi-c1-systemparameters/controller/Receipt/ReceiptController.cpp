@@ -18,8 +18,8 @@
 */
 #include "stdafx.h"
 #include "ReceiptController.h"
-#include"..\..\service\Receipt\ReceiptService.h"
-#include"..\..\domain\vo\Receipt\ReceiptVO.h"
+#include"../../service/Receipt/ReceiptService.h"
+#include"../../domain/vo/Receipt/ReceiptVO.h"
 //查询单据信息
 ReceiptPageJsonVO::Wrapper ReceiptController::executeQueryAll(const ReceiptQuery::Wrapper& receiptQuery)
 {

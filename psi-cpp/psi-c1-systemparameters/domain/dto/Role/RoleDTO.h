@@ -50,46 +50,52 @@ class RoleDetailDTO : public RoleAddDTO {
     API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("common.field.id"));
 };
 
-/**
- * 权限操作项数据传输模型
-*/
-class PermissionOperationDTO : public oatpp::DTO
+// 权限树权限项节点的DTO，一定不要删除(10/29，伞)
+class PermissionTreeItemsNodeDTO : public oatpp::DTO
 {
-    DTO_INIT(PermissionOperationDTO, DTO);
-    // 操作项列表
-    API_DTO_FIELD_DEFAULT(List<String>, operations, ZH_WORDS_GETTER("role.field.operations"));
-    // 是否选中
-    API_DTO_FIELD_DEFAULT(Boolean, checked, ZH_WORDS_GETTER("role.field.checked"));
+    DTO_INIT(PermissionTreeItemsNodeDTO, DTO);
+    // 权限ID
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permissionitemfieldid"));
+    // 权限名称
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permissionitemfieldname"));
+    // 权限是否禁用
+    API_DTO_FIELD_DEFAULT(Boolean, disabled, ZH_WORDS_GETTER("role.field.permissionitemfielddisabled"));
+    // 权限是否选了
+    API_DTO_FIELD_DEFAULT(Boolean, checked, ZH_WORDS_GETTER("role.field.permissionitemfieldchecked"));
 };
 
-/**
- * 权限树节点数据传输模型
-*/
-class PermissionTreeNodeDTO : public oatpp::DTO
+// 权限树子模块节点的DTO，一定不要删除(10/29，伞)
+class PermissionTreeSubModuleNodeDTO : public oatpp::DTO
 {
-    DTO_INIT(PermissionTreeNodeDTO, DTO);
-    // 节点ID
-    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.id"));
-    // 节点名称
-    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.name"));
-    // 节点类型
-    API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("role.field.type"));
-    // 操作项列表
-    API_DTO_FIELD_DEFAULT(List<String>, operations, ZH_WORDS_GETTER("role.field.operations"));
-    // 是否选中
-    API_DTO_FIELD_DEFAULT(Boolean, checked, ZH_WORDS_GETTER("role.field.checked"));
-    // 子节点
-    API_DTO_FIELD_DEFAULT(List<PermissionTreeNodeDTO::Wrapper>, children, ZH_WORDS_GETTER("role.field.children"));
+    DTO_INIT(PermissionTreeSubModuleNodeDTO, DTO);
+    // 子模块ID
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permissionsubmodulefieldid"));
+    // 子模块名称
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permissionsubmodulefieldname"));
+    // 权限项列表
+    API_DTO_FIELD_DEFAULT(List<PermissionTreeItemsNodeDTO::Wrapper>, children, ZH_WORDS_GETTER("role.field.permissionsubmodulefieldchildren"));
 };
 
-/**
+// 角色权限树模块节点的DTO，一定不要删除(10/29，伞)
+class RoleFunctionPermissionseDTO : public oatpp::DTO
+{
+    DTO_INIT(RoleFunctionPermissionseDTO, DTO);
+    // 主模块ID
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permissionmainmodulefieldid"));
+    // 主模块名称
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permissionmainmodulefieldname"));
+    // 子模块
+    API_DTO_FIELD_DEFAULT(List<PermissionTreeSubModuleNodeDTO::Wrapper>, children, ZH_WORDS_GETTER("role.field.permissionmainmodulefieldchildren"));
+};
+
+/**一定不要删除(10/29，伞)
  * 获取角色功能权限数据传输模型
 */
 class RoleFunctionPermissionsDTO : public oatpp::DTO
 {
     DTO_INIT(RoleFunctionPermissionsDTO, DTO);
-    // 权限树
-    API_DTO_FIELD_DEFAULT(List<PermissionTreeNodeDTO::Wrapper>, permissionTree, ZH_WORDS_GETTER("role.field.permissionTree"));
+    // 功能权限的json格式字符串
+    API_DTO_FIELD_DEFAULT(String, functionPermissions, ZH_WORDS_GETTER("role.field.fieldfunctionPermissions"));
 };
 
 /**伞 一定要保留这个

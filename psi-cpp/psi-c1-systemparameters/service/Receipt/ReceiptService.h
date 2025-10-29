@@ -1,11 +1,11 @@
 #ifndef _RECEIPTSERVICE_H
 #define _RECEIPTSERVICE_H
 #pragma once
-#include"..\..\domain\dto\Receipt\ReceiptDTO.h"
-#include"..\..\domain\query\Receipt\ReceiptQuery.h"
-#include"..\..\dao\Receipt\ReceiptDAO.h"
+#include "../../domain/dto/Receipt/ReceiptDTO.h"
+#include "../../domain/query/Receipt/ReceiptQuery.h"
+#include "../../dao/Receipt/ReceiptDAO.h"
 #include "../../../arch-skeleton/Macros.h"
-#include"..\..\domain\do\Receipt\ReceiptDO.h"
+#include "../../domain/do/Receipt/ReceiptDO.h"
 class ReceiptService
 {
 public:
