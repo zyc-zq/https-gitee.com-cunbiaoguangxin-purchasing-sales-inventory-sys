@@ -96,3 +96,15 @@ bool PersonnelDAO::existsById(const oatpp::String& id)
     uint64_t count = session.executeQueryNumerical(sql, params);
     return count > 0;
 }
+
+bool PersonnelDAO::isFrameExist(const oatpp::String& frame)
+{
+    if (!frame || frame->empty()) return false;
+    SqlSession session;
+    std::string sql = "SELECT COUNT(*) FROM frame WHERE `name`=?";
+
+    SqlParams params;
+    SQLPARAMS_PUSH(params, "s", std::string, frame->c_str());
+    uint64_t count = session.executeQueryNumerical(sql, params);
+    return count > 0;
+}

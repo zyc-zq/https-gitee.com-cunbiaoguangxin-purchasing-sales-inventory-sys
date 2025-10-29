@@ -129,6 +129,17 @@ PeopleImportReportDTO::Wrapper PersonnelService::importPeopleFromExcel(const oat
 			errorList.push_back(err);
 			continue; 
 		}
+		//所属组织frame不存在
+		if (!dao.isFrameExist(dto->frame)) {
+			failCnt++;
+			auto err = PeopleImportErrorDTO::createShared();
+			err->row = rowIndex;
+			err->field = "frame";
+			err->value = dto->frame;
+			err->message = "frame does not exist";
+			errorList.push_back(err);
+			continue;
+		}
 		 // 检查手机号格式
 		std::regex phonePattern(R"(^1[3-9]\d{9}$)");
 		if (!std::regex_match(*dto->tel, phonePattern)) {
