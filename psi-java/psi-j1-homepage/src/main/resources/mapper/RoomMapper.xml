@@ -7,7 +7,7 @@
     </resultMap>
     <select id="selectWareHouseRoomDto" resultMap="WareHouseRoomDtoMap">
         select warehouse.name as warehouse ,SUM(nums) AS value
-        from room  join warehouse on warehouse = warehouse.id
+        from room  join warehouse on room.warehouse = warehouse.id
         group by warehouse.name
     </select>
 </mapper>
