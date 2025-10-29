@@ -2,4 +2,143 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.finance.mapper.InvoiceMapper">
 
+
+    <select id="selectInvoiceOneResult" resultType="com.zeroone.star.finance.entity.InvoiceOneResult">
+        WITH merged_purchase AS (
+            SELECT
+                id AS purchase_id,  -- 采购单ID（用于关联发票表）
+                frame,              -- 所属组织
+                supplier AS business_contacts,  -- 往来单位（供应商）
+                bill_time AS invoiced_date,     -- 单据时间
+                bill_number AS bill_number      -- 单据编号
+            FROM bill  -- 第一张采购表：原材料采购
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM bor  -- 第二张采购表：设备采购
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM bre
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM buy
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM cost
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM entry
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM extry
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM ice
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM imy
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM oce
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM omy
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM sell
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM sor
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM sre
+            UNION ALL
+            SELECT
+                id AS purchase_id,
+                frame,
+                supplier AS business_contacts,
+                bill_time AS invoiced_date,
+                bill_number AS bill_number
+            FROM swap
+        )
+        SELECT
+            im.id AS id,
+            im.type AS type,
+            mp.frame AS frame,
+            mp.business_contacts AS businessContacts,
+            mp.invoiced_date AS invoicedDate,
+            mp.bill_number AS number,
+            im.money AS money,
+            im.invoice_time AS time,
+  im.invoice_number AS phoneNumber,
+  im.title AS title
+        FROM merged_purchase mp
+            JOIN invoice_main im
+        ON mp.purchase_id = im.purchase_id;
+    </select>
+
 </mapper>

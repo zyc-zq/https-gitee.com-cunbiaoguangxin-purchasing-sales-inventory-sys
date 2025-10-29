@@ -90,6 +90,7 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     @GetMapping("/list/report")
     @ApiOperation("获取发票列表")
     public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query) {
+
         return null;
     }
 
