@@ -120,7 +120,7 @@ public class OtherExpenseController implements OtherExpenseApis {
     @DeleteMapping("/batch-delete")
     @ApiOperation("批量删除支出单")
     public JsonVO<String> deleteExpenseForm(@RequestBody @ApiParam(value = "删除的id列表", required = true, example = "[\"1\" , \"2\" ]") List<String> ids) {
-        //调用service
+        //调用service层的方法
         return oceService.deleteOtherExpenseForm(ids);
 
     }
