@@ -2,6 +2,7 @@
 #include "id/UuidFacade.h"
 #include "domain/do/SupplierDO.h"
 #include "dao/SuplierDAO/SuplierDAO.h"
+
 std::string SupplierService::saveSupplier(const SupplierAddDTO::Wrapper& dto)
 {
   // 生成uuid
@@ -9,12 +10,18 @@ std::string SupplierService::saveSupplier(const SupplierAddDTO::Wrapper& dto)
   auto id = uf.genUuid();
 
   // dto 转换成do
-  SupplierDO sdo; 
+  SupplierDO sdo;
 
   sdo.setId(id);
+
   // 先给一个空串
-  sdo.setPy("");
-  if (dto->name) sdo.setName(dto->name.getValue({})); 
+
+  if (dto->name)
+  {
+    sdo.setName(dto->name.getValue({}));
+    sdo.setPy(dto->name.getValue({}));
+  }
+
   if (dto->number) sdo.setNumber(dto->number.getValue({})); 
    
   if (dto->frame) sdo.setFrame(to_string(dto->frame.getValue({})));
@@ -27,7 +34,6 @@ std::string SupplierService::saveSupplier(const SupplierAddDTO::Wrapper& dto)
   if (dto->tax) sdo.setTax(dto->tax.getValue({})); 
   if (dto->data) sdo.setData(dto->data.getValue({})); 
   if (dto->contacts) sdo.setContacts(dto->contacts.getValue({}));
-
   // 保存数据
   SupplierDAO sd;
   if (sd.insert(sdo)) return id;
