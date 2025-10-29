@@ -24,7 +24,10 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -71,19 +74,20 @@ public class SupplierStatementController implements SupplierStatementApi {
     @Override
     @ApiOperation(value = "供应商对账单导出")
     @GetMapping(value = "/export",produces = "application/octet-stream")
-    public ResponseEntity<byte[]> supplierStatementExport(SupplierStatementQuery query, OutputStream outputStream) {
+    public ResponseEntity<byte[]> supplierStatementExport(SupplierStatementQuery query) {
 
-        ByteArrayOutputStream byteArrayOutputStream=new ByteArrayOutputStream();
+        ByteArrayOutputStream outputStream=new ByteArrayOutputStream();
 
         List<SupplierStatementMainDTO> list=supplierStatementService.exportSupplierStatement(query);
 
         easyExcelComponent.export("客户对账单",outputStream,SupplierStatementMainDTO.class,list);
 
         HttpHeaders headers=new HttpHeaders();
-        String fileName="sup"+ LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"))+".xlsx";
+        String fileName= URLEncoder.encode("sup"+ LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))+".xlsx",
+                StandardCharsets.UTF_8.name());
         headers.setContentDispositionFormData("attachment",fileName);
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
 
-        return new  ResponseEntity<>(byteArrayOutputStream.toByteArray(),headers, HttpStatus.OK);
+        return new  ResponseEntity<>(outputStream.toByteArray(),headers, HttpStatus.OK);
     }
 }

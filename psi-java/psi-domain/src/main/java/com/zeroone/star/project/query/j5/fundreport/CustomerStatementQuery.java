@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -19,11 +20,11 @@ public class CustomerStatementQuery {
 
     @DateTimeFormat(pattern = "yyyy-M-d")
     @ApiModelProperty(value = "开始时间",example = "2023-10-01")
-    private LocalDateTime beginTime;
+    private LocalDate beginTime;
 
     @DateTimeFormat(pattern = "yyyy-M-d")
     @ApiModelProperty(value = "结束时间",example = "2025-10-10")
-    private LocalDateTime endTime;
+    private LocalDate endTime;
 
     @ApiModelProperty(value = "页码",example = "1")
     private Integer pageNum;

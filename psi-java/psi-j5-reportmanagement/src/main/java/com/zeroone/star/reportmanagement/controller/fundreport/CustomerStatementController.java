@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -75,6 +77,7 @@ public class CustomerStatementController implements CustomerStatementApi {
 
 //        目前先将理想化情况都写出
 
+
         Page<CustomerStatementMainDTO> page = customerStatementService.listCustomerStatement(query);
 
         PageDTO<CustomerStatementMainDTO> pageDTO=PageDTO.create(page);
@@ -101,7 +104,8 @@ public class CustomerStatementController implements CustomerStatementApi {
         easyExcelComponent.export("客户对账单",outputStream, CustomerStatementMainDTO.class,list);
 
         HttpHeaders headers = new HttpHeaders();
-        String filename ="cus-"+LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))+".xlsx";
+        String filename = URLEncoder.encode("cus-"+LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))+".xlsx",
+                StandardCharsets.UTF_8.name());
         headers.setContentDispositionFormData("attachment",filename);
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
 

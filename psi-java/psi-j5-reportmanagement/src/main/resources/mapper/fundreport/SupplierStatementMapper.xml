@@ -22,8 +22,8 @@
             id
         from buy
         <where>
-            supplier like #{query.name}
-            and time between #{query.beginTime} and #{query.endTime}
+            supplier like #{name}
+            and time between #{beginTime} and #{endTime}
         </where>
         union all
         select
@@ -40,8 +40,8 @@
         id
         from bre
         <where>
-            supplier like #{query.name}
-            and time between #{query.beginTime} and #{query.endTime}
+            supplier like #{name}
+            and time between #{beginTime} and #{endTime}
         </where>
         union all
         select
@@ -58,8 +58,8 @@
         id
         from bor
         <where>
-            supplier like #{query.name}
-            and time between #{query.beginTime} and #{query.endTime}
+            supplier like #{name}
+            and time between #{beginTime} and #{endTime}
         </where>
     </select>
 

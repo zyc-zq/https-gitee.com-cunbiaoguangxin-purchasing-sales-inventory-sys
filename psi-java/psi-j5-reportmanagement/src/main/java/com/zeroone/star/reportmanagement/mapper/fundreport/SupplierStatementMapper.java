@@ -3,7 +3,7 @@ package com.zeroone.star.reportmanagement.mapper.fundreport;
 
 import com.zeroone.star.project.dto.j5.fundreport.SupplierStatementMainDTO;
 import com.zeroone.star.project.query.j5.fundreport.SupplierStatementQuery;
-import org.mapstruct.Mapper;
+import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
 
@@ -20,7 +20,6 @@ public interface SupplierStatementMapper {
     /**
      * 查询供应商对账单
      * @param query
-     * @return
      */
     List<SupplierStatementMainDTO> selectSupplierStatementMain(SupplierStatementQuery query);
 }

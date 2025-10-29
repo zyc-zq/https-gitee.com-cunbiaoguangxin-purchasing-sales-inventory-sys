@@ -27,5 +27,5 @@ public interface SupplierStatementApi {
      * @param query
      * @return
      */
-    ResponseEntity<byte[]> supplierStatementExport(SupplierStatementQuery query, OutputStream outputStream);
+    ResponseEntity<byte[]> supplierStatementExport(SupplierStatementQuery query);
 }
