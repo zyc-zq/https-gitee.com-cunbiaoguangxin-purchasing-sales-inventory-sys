@@ -115,7 +115,7 @@ uint64_t CustomerDAO::count(const CustomerQuery::Wrapper& query)
 std::list<CustomerDO> CustomerDAO::selectWithPage(const CustomerQuery::Wrapper& query)
 {
 	SqlParams params;
-	string sql = "SELECT name,number FROM is_goods ";  //------------------需要补充---------------//
+	string sql = "SELECT name,number,category,grade,balance,frame,user,data FROM is_customer ";  //属性 "客户积分" 没找到对应//
 	// 构建查询条件
 	sql += queryConditionBuilder(query, params);
 	// 构建排序语句

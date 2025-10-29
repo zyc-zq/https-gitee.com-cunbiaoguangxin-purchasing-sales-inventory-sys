@@ -55,24 +55,32 @@ public:
 class CustomerListDTO : public oatpp::DTO
 {
 	DTO_INIT(CustomerListDTO, DTO);
-	// 客户ID
+	// 自增ID
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("cus.field.id"));
-	// 客户名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("cus.field.name"));
 	// 客户编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("cus.field.number"));
+	// 客户名称
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("cus.field.name"));
 	// 客户类别
 	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("cus.field.category"));
 	// 客户等级
 	API_DTO_FIELD_DEFAULT(String, grade, ZH_WORDS_GETTER("cus.field.grade"));
-	// 联系人员
-	API_DTO_FIELD_DEFAULT(String, contact_person, ZH_WORDS_GETTER("cus.field.contact_person"));
-	// 联系电话
-	API_DTO_FIELD_DEFAULT(String, telephone, ZH_WORDS_GETTER("cus.field.telephone"));
+	// 开户银行
+	API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("cus.field.bank"));
+	// 银行账号
+	API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("cus.field.account"));
+	//// 联系人员
+	//API_DTO_FIELD_DEFAULT(String, contact_person, ZH_WORDS_GETTER("cus.field.contact_person"));
+	//// 联系电话
+	//API_DTO_FIELD_DEFAULT(String, telephone, ZH_WORDS_GETTER("cus.field.telephone"));
+	// 应收款余额
+	API_DTO_FIELD_DEFAULT(String, balance, ZH_WORDS_GETTER("cus.field.balance"));
+	// 所属组织
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("cus.field.frame"));
 	// 所属用户
-	API_DTO_FIELD_DEFAULT(String, username, ZH_WORDS_GETTER("cus.field.username"));
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("cus.field.user"));
 	// 备注信息
-	API_DTO_FIELD_DEFAULT(String, memo, ZH_WORDS_GETTER("cus.field.memo"));
+	API_DTO_FIELD_DEFAULT(String, data_, ZH_WORDS_GETTER("cus.field.memo"));
 };
 
 /**

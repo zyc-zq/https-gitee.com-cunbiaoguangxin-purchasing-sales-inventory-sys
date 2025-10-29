@@ -52,7 +52,8 @@ CustomerListPageDTO::Wrapper CustomerService::listAll(const CustomerQuery::Wrapp
 	for (CustomerDO& sub : result)
 	{
 		auto dto = CustomerListDTO::createShared();
-		dto->id = sub.getId(); dto->name = sub.getName();; //----------------需要补充--------------//
+		dto->balance = std::to_string(sub.getBalance());  //balance需要把double类型转为string
+		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub, number, Number, name, Name, category, Category, grade, Grade, frame, Frame, user, User, data_, Data_);
 		pages->addData(dto);
 	}
 	return pages;
