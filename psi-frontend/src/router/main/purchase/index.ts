@@ -8,7 +8,7 @@ const routes = [
     meta: {
       label: '采购订单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/purchase/booking/PurchaseBook.vue')
   },
   {
     path: '/purchase-booking-report',
@@ -16,7 +16,7 @@ const routes = [
     meta: {
       label: '采购订单报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/purchase/booking/PurchaseBookForm.vue')
   },
   {
     path: '/purchase-order',
@@ -24,13 +24,13 @@ const routes = [
     meta: {
       label: '采购单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/purchase/order/PurchaseOrder.vue')
   },
   {
     path: '/purchase-order-report',
     name: 'PurchaseOrderReport',
     meta: {
-      label: '采购单报表'
+      label: '采购订单报表'
     },
     component: () => import('@/views/status/404.vue')
   },
@@ -40,7 +40,7 @@ const routes = [
     meta: {
       label: '采购退货单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/purchase/return/PurchaseReturn.vue')
   },
   {
     path: '/purchase-return-report',

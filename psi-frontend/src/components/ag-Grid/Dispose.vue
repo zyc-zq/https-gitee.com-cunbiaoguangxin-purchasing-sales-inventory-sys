@@ -2,24 +2,16 @@
     <!-- 字段配置组件 -->
     <div class="dispose">
 		<!-- 配置按钮 -->
-		<i class="ico el-icon-s-tools" @click="dialog=true"></i>
-		<!-- 字段配置弹窗 -->
-		<el-dialog v-model:visible="dialog" class="disposeTable" title="字段配置" width="390px" :append-to-body="true" v-madeDialog>
-			<transition name="el-fade-in">
-				<template v-if="dialog">
-					<!-- 字段配置表格 -->
-					<el-table :data="list" row-key="key" size="small" border>
-					    <el-table-column prop="name" label="名称" align="center"></el-table-column>
-						<el-table-column label="显示" align="center" width="120px">
-							<template #default="{ row }">
-								<!-- 显示/隐藏开关 -->
-								<el-switch v-model="row.show" @change="(val)=>{hideChange(row.key,val)}"></el-switch>
-							</template>
-						</el-table-column>
-					</el-table>
-				</template>
-			</transition>
-		</el-dialog>
+		<el-icon class="ico" @click="openDialog" style="font-size: 16px; cursor: pointer;" title="字段配置">
+			<setting />
+		</el-icon>
+		<!-- 使用 ColumnFilterDialog 组件 -->
+		<ColumnFilterDialog 
+			v-model="dialogVisible"
+			:allColumns="allColumns"
+			:selectedColumns="selectedColumns"
+			@confirm="handleConfirm"
+		/>
 	</div>
 </template>
 <script setup>
@@ -31,9 +23,12 @@
 	 * - 配置持久化存储（localStorage）
 	 * - 自动检测配置变更并恢复默认
 	 * - 仅处理标记为 dispose=true 的字段
+	 * - 使用 ColumnFilterDialog 组件进行字段筛选
 	 */
-	import { ref, nextTick } from 'vue'
+	import { ref, computed, nextTick } from 'vue'
 	import { ElMessage } from 'element-plus'
+	import { Setting } from '@element-plus/icons-vue'
+	import ColumnFilterDialog from '@/components/common-bai/ColumnFilterDialog.vue'
 
 	// 组件属性定义
 	const props = defineProps({ 
@@ -41,8 +36,9 @@
 	})
 
 	// 响应式数据
-	const dialog = ref(false) // 弹窗显示状态
-	const list = ref([])      // 字段配置列表
+	const dialogVisible = ref(false) // 弹窗显示状态
+	const allColumns = ref([])       // 所有可配置的列
+	const selectedColumns = ref([])  // 当前选中（显示）的列
 
 	/**
 	 * 初始化字段配置
@@ -50,59 +46,108 @@
 	 */
 	function init(){
 		// 从列定义中提取可配置字段
-		props.params.columnApi.columnController.columnDefs.forEach(item=>{
-			if(item.dispose===true){
-				list.value.push({name:item.headerName,key:item.field,show:!item.hide});
+		// ag-Grid v34+ 使用 api.getColumnDefs() 替代 columnApi.columnController.columnDefs
+		const columnDefs = props.params.api.getColumnDefs() || []
+		const tempAllColumns = []
+		const tempSelectedColumns = []
+		
+		columnDefs.forEach(item => {
+			if(item.dispose === true){
+				const column = {
+					title: item.headerName,
+					key: item.field,
+					width: item.width || 120
+				}
+				tempAllColumns.push(column)
+				
+				// 如果列不是隐藏的，添加到选中列表
+				if(!item.hide){
+					tempSelectedColumns.push(column)
+				}
 			}
 		})
 		
+		allColumns.value = tempAllColumns
+		
 		// 尝试加载本地存储的配置
-		let storage = localStorage.getItem(props.params.dispose.key);
+		let storage = localStorage.getItem(props.params.dispose.key)
 		if(storage){
-			storage=JSON.parse(storage);
-			const lib = typeof window !== 'undefined' ? window.$lib : undefined
-			const keys = (arr)=>arr.map(i=>i.key)
-			
-			// 检查配置是否与当前字段匹配
-			const distinct = lib && lib.distinct && lib.arrayColumn
-				? lib.distinct(lib.arrayColumn(list.value,'key').concat(lib.arrayColumn(storage,'key')))
-				: Array.from(new Set(keys(list.value).concat(keys(storage))))
-			
-			if(distinct.length==list.value.length){
-				// 配置匹配，使用存储的配置
-				list.value=storage;
-			}else{
-				// 配置不匹配，清除存储并恢复默认
-				localStorage.removeItem(props.params.dispose.key);
-				ElMessage({ type: 'success', message: '数据表格配置改变,恢复默认配置!' });
+			try {
+				const storedConfig = JSON.parse(storage)
+				const storedKeys = storedConfig.map(item => item.key)
+				const currentKeys = tempAllColumns.map(item => item.key)
+				
+				// 检查配置是否与当前字段匹配
+				const allKeysMatch = storedKeys.every(key => currentKeys.includes(key)) && 
+				                     currentKeys.every(key => storedKeys.includes(key))
+				
+				if(allKeysMatch){
+					// 配置匹配，使用存储的配置
+					selectedColumns.value = tempAllColumns.filter(col => 
+						storedConfig.some(stored => stored.key === col.key && stored.show)
+					)
+				} else {
+					// 配置不匹配，清除存储并恢复默认
+					localStorage.removeItem(props.params.dispose.key)
+					selectedColumns.value = tempSelectedColumns
+					ElMessage({ type: 'success', message: '数据表格配置改变,恢复默认配置!' })
+				}
+			} catch(e) {
+				console.error('解析存储配置失败:', e)
+				selectedColumns.value = tempSelectedColumns
 			}
+		} else {
+			selectedColumns.value = tempSelectedColumns
 		}
 		
 		// 应用字段显示/隐藏配置
-		list.value.forEach(item=>{
-			props.params.columnApi.setColumnVisible(item.key,item.show);
-		});
+		applyColumnVisibility()
+	}
+
+	/**
+	 * 应用列的显示/隐藏配置
+	 */
+	function applyColumnVisibility(){
+		const selectedKeys = selectedColumns.value.map(col => col.key)
+		
+		allColumns.value.forEach(column => {
+			const isVisible = selectedKeys.includes(column.key)
+			props.params.api.setColumnsVisible([column.key], isVisible)
+		})
 	}
 
 	/**
 	 * 保存配置到本地存储
 	 */
 	function writeStorage(){
-		localStorage.setItem(props.params.dispose.key,JSON.stringify(list.value));
+		const selectedKeys = selectedColumns.value.map(col => col.key)
+		const config = allColumns.value.map(col => ({
+			key: col.key,
+			show: selectedKeys.includes(col.key)
+		}))
+		localStorage.setItem(props.params.dispose.key, JSON.stringify(config))
 	}
-	
+
 	/**
-	 * 字段显示/隐藏状态变更处理
-	 * @param {string} key - 字段键名
-	 * @param {boolean} val - 显示状态
+	 * 打开字段配置弹窗
 	 */
-	function hideChange(key,val){
-		props.params.columnApi.setColumnVisible(key,val)
-		writeStorage();
+	function openDialog(){
+		dialogVisible.value = true
+	}
+
+	/**
+	 * 处理确认选择
+	 * @param {Array} columns - 选中的列
+	 */
+	function handleConfirm(columns){
+		selectedColumns.value = columns
+		applyColumnVisibility()
+		writeStorage()
+		ElMessage({ type: 'success', message: '字段配置已更新!' })
 	}
 
 	// 组件挂载后初始化
-	nextTick(()=>{ init() })
+	nextTick(() => { init() })
 </script>
 <style scoped>
 	/* 组件容器样式 */

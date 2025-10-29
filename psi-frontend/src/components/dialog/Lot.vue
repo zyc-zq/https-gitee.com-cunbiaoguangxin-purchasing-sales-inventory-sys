@@ -41,8 +41,7 @@
 	</div>
 </template>
 <script setup>
-	import { ref, reactive, computed, onMounted } from 'vue'
-	import { useStore } from 'vuex'
+	import { ref, reactive, onMounted } from 'vue'
 	import { ElMessage } from 'element-plus'
 
 	const props = defineProps({
@@ -53,8 +52,6 @@
 	})
 
 	const emit = defineEmits(['rowClick', 'destroy'])
-
-	const store = useStore()
 
 	const dialog = ref(true)
 	const searchFrom = reactive({
@@ -70,9 +67,6 @@
 		sizes: [30, 60, 90, 150, 300],
 		count: 5
 	})
-
-	//读取数据中心
-	const storeState = computed(() => store.state)
 
 	//获取数据
 	const record = (pageNum) => {

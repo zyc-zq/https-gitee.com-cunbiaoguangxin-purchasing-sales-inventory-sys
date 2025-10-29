@@ -113,8 +113,7 @@
   </div>
 </template>
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
-import { useStore } from 'vuex'
+import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 
 const props = defineProps({
@@ -125,8 +124,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['destroy'])
-
-const store = useStore()
 
 const dialog = ref(true)
 const searchFrom = reactive({

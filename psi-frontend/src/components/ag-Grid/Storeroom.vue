@@ -19,12 +19,12 @@
 	/**
 	 * Header Component | 批量仓库 (Vue 3)
 	 * 用途：一次性为当前 ag-Grid 网格的所有有效行设置仓库。
-	 * 依赖：window.$grid.updateGridData / Element Plus ElMessage / Vuex store。
+	 * 依赖：window.$grid.updateGridData / Element Plus ElMessage / Pinia store。
 	 * 参数：props.params 由 ag-Grid 注入，包含 api、context、dispose({ title, key, text }) 等。
 	 */
 	import { ref, onMounted, computed } from 'vue'
 	import { ElMessage } from 'element-plus'
-	import { useStore } from 'vuex'
+	import { useCommonStore } from '@/stores/common'
 
 	// ag-Grid 传入的参数对象
 	const props = defineProps({ params: { type: Object, required: true } })
@@ -33,9 +33,9 @@
 	const list = ref([])
 	const visible = ref(false)
 
-	// 访问 Vuex store
-	const store = useStore()
-	const warehouse = computed(() => store.state.warehouse)
+	// 访问 Pinia store
+	const commonStore = useCommonStore()
+	const warehouse = computed(() => commonStore.warehouses)
 
 	// 初始化
 	onMounted(() => {
