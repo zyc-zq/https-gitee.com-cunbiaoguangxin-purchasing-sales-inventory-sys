@@ -1,4 +1,4 @@
-package com.zeroone.star.project.config.executor;
+package com.zeroone.star.sale.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
@@ -18,7 +18,7 @@ public class ImportReturnThreadPoolExecutor {
                 20,
                 5,
                 TimeUnit.SECONDS,
-                new LinkedBlockingQueue<>(),
+                new LinkedBlockingQueue<>(5000),
                 new ThreadPoolExecutor.CallerRunsPolicy());
     }
 }

@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.sale.mapper.SaleReturnMapper">
-    <insert id="insertBath">
-        INSERT INTO sre (
-        id,
-        pid,
+    <insert id="insertBatch">
+        INSERT INTO is_sre_info (
         goods,
         attr,
         unit,
@@ -24,8 +22,6 @@
         ) VALUES
         <foreach collection="list" item="item" separator=",">
             (
-            #{item.id},
-            #{item.pid},
             #{item.goods},
             #{item.attr},
             #{item.unit},
@@ -96,10 +92,28 @@
     </select>
 
     <select id="selectSaleReturnByPage" resultType="com.zeroone.star.sale.entity.SaleReturnInfo">
-        select id, source, frame, customer, time, number, total , actual , money , cost , account , people , logistics, file, data, more, examine, nucleus, cse, invoice, `check`, user
-        from sre
+        select
+            id,
+            pid,
+            goods,
+            attr,
+            unit,
+            warehouse,
+            batch,
+            mfd,
+            price,
+            nums,
+            serial,
+            discount,
+            dsc,
+            total,
+            tax,
+            tat,
+            tpt,
+            data
+        from is_sre_info
         order by id
-        limit #{start} #{batchSize}
+        limit #{start},#{batchSize}
     </select>
 
 

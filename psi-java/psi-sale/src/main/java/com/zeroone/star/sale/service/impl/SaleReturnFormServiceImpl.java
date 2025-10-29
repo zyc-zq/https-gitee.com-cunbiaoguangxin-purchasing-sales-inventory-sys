@@ -1,6 +1,7 @@
 package com.zeroone.star.sale.service.impl;
 
 import cn.hutool.core.date.DateTime;
+import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -25,6 +26,8 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,7 +49,7 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
     private FastDfsClientComponent dfs;
 
     @Resource
-    private ThreadPoolExecutor importReturnThreadPoolExecutor;
+    private ThreadPoolExecutor importReturnThreadPool;
 
     @Value("${fastdfs.nginx-servers}")
     private String fileServerUrl;
@@ -80,9 +83,29 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
             throw new RuntimeException("请上传以.xlsx结尾的Excel文件");
         }
         //上传
-        FastDfsFileInfo info = dfs.uploadFile(file.getBytes(), extName);
-        String path = dfs.fetchUrl(info, fileServerUrl, true);
-        List<SaleReturnInfo> saleReturnInfos = easyExcel.parseExcel(path, SaleReturnInfo.class);
+        String path = null;
+        List<SaleReturnInfo> saleReturnInfos = null;
+        try {
+            FastDfsFileInfo info = dfs.uploadFile(file.getBytes(), extName);
+            path = dfs.fetchUrl(info, fileServerUrl, true);
+            path = path.replaceAll("\\\\\\\\", "/")  // 先替换多个反斜杠
+                    .replaceAll("\\\\", "/")       // 再替换单个反斜杠
+                    .replaceAll("http:/([^/])", "http://$1")  // 修复 http:/ip 为 http://ip
+                    .replaceAll("https:/([^/])", "https://$1");
+            log.info("文件上传成功，路径：{}", path);
+            try (InputStream inputStream = new URL(path).openStream()) {
+                saleReturnInfos = EasyExcel.read(inputStream)
+                        .head(SaleReturnInfo.class)
+                        .sheet()
+                        .doReadSync();
+            } catch (IOException e) {
+                log.error("远程Excel文件读取失败，路径：{},{}", path, e.getMessage());
+                throw new RuntimeException("远程Excel文件读取失败：" + e.getMessage());
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        log.info("Excel文件解析完成，数量：{}", saleReturnInfos);
         if (CollectionUtils.isEmpty(saleReturnInfos)) {
             log.info("Excel文件内容为空");
             return path;
@@ -98,9 +121,9 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
         while (count < size) {
             int end = Math.min(count + batchSize, size);
             List<SaleReturnInfo> tempList = saleReturnInfos.subList(count, end);
-            importReturnThreadPoolExecutor.execute(() -> {
+            importReturnThreadPool.execute(() -> {
                 try {
-                    saleReturnMapper.insertBath(tempList);
+                    saleReturnMapper.insertBatch(tempList);
                     log.info("批量插入成功，数量：{}", tempList.size());
                 } catch (Exception e) {
                     log.error("批量插入失败", e);
@@ -114,8 +137,10 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
         // 等待所有任务完成
         countDownLatch.await();
         log.info("所有数据导入完成，总数量：{}", size);
-        return path;
+        return "上传成功";
     }
+
+
 
     @SneakyThrows
     @Override

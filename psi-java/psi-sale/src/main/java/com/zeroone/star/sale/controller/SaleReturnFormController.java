@@ -45,6 +45,8 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @Resource
     private SaleReturnFormService saleReturnFormService;
 
+
+
     @ApiOperation(value = "获取退货订单")
     @GetMapping("/saleReturnList")
     @Override
@@ -91,7 +93,7 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @ApiOperation("导入销售退货单")
     public ResponseEntity<String> importFund(@ApiParam("导入退货单文件") MultipartFile file) {
         String url = saleReturnFormService.importFund(file);
-        return ResponseEntity.ok( url);
+        return ResponseEntity.ok( "导入成功");
     }
 
     @GetMapping(value = "/exportDetailFund",produces = "application/json")
@@ -99,7 +101,7 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @ApiOperation("导出销售详细退货单")
     public JsonVO<String> exportDetailFund() {
         String url = saleReturnFormService.exportDetailFund();
-        return JsonVO.success( url);
+        return JsonVO.success(url);
     }
     @PostMapping("/return/check")
     @ApiOperation(value = "核对退货单(支持批量)")
