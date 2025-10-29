@@ -76,7 +76,7 @@
           <el-table-column fixed="right" label="相关操作" width="170" align="center">
             <template #default="scope">
               <div class="op-row">
-                <el-button size="small" class="op-btn op-gray" @click="onDetail(scope.row)"
+                <el-button size="small" class="op-btn op-gray" @click="openDetail(scope.row)"
                   >详情</el-button
                 >
                 <el-button size="small" class="op-btn op-gray" @click="onDelete(scope.row)"
@@ -126,7 +126,11 @@
         </div>
       </div>
     </div>
-    <SalesBookDetailDialog v-model="detailVisible" :order="detailOrder" />
+    <SalesBookDetailDialog
+      v-model:visible="detailVisible"
+      :record="currentRow"
+      @save="handleDetailSave"
+    />
   </div>
 </template>
 
@@ -149,11 +153,17 @@ import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import OperationButtons from '@/components/operationbuttons/OperationButtons.vue'
 
 const detailVisible = ref(false)
-const detailOrder = ref<RowData | null>(null)
+const currentRow = ref<RowData | null>(null)
 
-const onDetail = (row: RowData) => {
-  detailOrder.value = row
+const openDetail = (row: RowData) => {
+  currentRow.value = row
   detailVisible.value = true
+}
+const handleDetailSave = (payload: any) => {
+  // 这里按需把修改回写到表格或提交后端
+  // 示例：仅提示并关闭
+  ElMessage.success('详情已保存（示例）')
+  detailVisible.value = false
 }
 
 interface RowData {
