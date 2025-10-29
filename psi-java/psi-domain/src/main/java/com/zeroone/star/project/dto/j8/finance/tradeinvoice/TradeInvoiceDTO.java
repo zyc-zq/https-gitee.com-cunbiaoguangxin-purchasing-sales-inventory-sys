@@ -2,9 +2,10 @@ package com.zeroone.star.project.dto.j8.finance.tradeinvoice;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
 
 import java.time.LocalDateTime;
-
+@Data
 public class TradeInvoiceDTO {
 
     @ApiModelProperty(value = "单据类型", example = "0")

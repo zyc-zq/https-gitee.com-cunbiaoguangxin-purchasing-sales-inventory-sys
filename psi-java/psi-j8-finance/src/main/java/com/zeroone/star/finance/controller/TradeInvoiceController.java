@@ -1,5 +1,6 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.finance.service.IInvoiceService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
@@ -10,6 +11,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,6 +34,8 @@ import java.util.List;
 @RequestMapping("/finance/invoice")
 @Api(tags = "资金管理 - 购销发票接口")
 public class TradeInvoiceController implements TradeInvoiceApis {
+    @Autowired
+    private IInvoiceService iInvoiceService;
     /**
      * 1.获取发票列表（支持条件查询 + 分页）
      *
@@ -41,8 +45,9 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     @GetMapping("/list/invoice")
     @ApiOperation("获取发票列表")
     public JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
-        //TODO 获取发票列表逻辑
-        return null;
+        //获取发票列表逻辑
+        PageDTO<TradeInvoiceVO> pageDTO= iInvoiceService.listTradeInvoice(tradeInvoiceQuery);
+        return JsonVO.success(pageDTO);
     }
 
     /**
@@ -55,7 +60,9 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     @ApiOperation("开票")
     public JsonVO<String> addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO) {
         //TODO 开票逻辑
-        return null;
+        iInvoiceService.addTradeInvoice(tradeInvoiceDTO);
+        return JsonVO.success("开票成功");
+
     }
 
     /**
