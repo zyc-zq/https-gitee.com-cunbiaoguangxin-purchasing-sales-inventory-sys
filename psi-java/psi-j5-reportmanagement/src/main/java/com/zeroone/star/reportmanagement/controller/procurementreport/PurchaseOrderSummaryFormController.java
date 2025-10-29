@@ -40,14 +40,8 @@ public class PurchaseOrderSummaryFormController implements PurchaseOrderSummaryF
     private PurchaseOrderSummaryFormService service;
 
     @GetMapping()
-    @ApiOperation(value = "查询采购汇总表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "pageIndex", value = "查询页码", example = "1",
-                    required = true, dataType = "long", paramType = "query"),
-            @ApiImplicitParam(name = "pageSize", value = "查询条数", example = "10",
-                    required = true, dataType = "long", paramType = "query")
-    })
     public JsonVO<PageDTO<PurchaseOrderSummaryFormDTO>> listPurchaseOrderSummaryForm(PurchaseOrderSummaryFormQuery query) {
         return JsonVO.success(service.listPurchaseSummary(query));
     }
@@ -57,7 +51,7 @@ public class PurchaseOrderSummaryFormController implements PurchaseOrderSummaryF
 
     @SneakyThrows
     @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出采购汇总表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportPurchaseOrderSummaryFormToExcel(PurchaseOrderSummaryFormQuery query) {
         PageDTO<PurchaseOrderSummaryFormDTO> pageDTO = service.listPurchaseSummary(query);
