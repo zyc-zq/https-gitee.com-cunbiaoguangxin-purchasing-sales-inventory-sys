@@ -6,7 +6,11 @@ import com.zeroone.star.project.query.j8.report.StockDetailReportQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.report.StockDetailReportVO;
 
+import javax.servlet.http.HttpServletResponse;
+
 public interface StockDetailReportService {
 
     JsonVO<PageDTO<StockDetailReportVO>> listStockDetail(StockDetailReportQuery stockDetailReportQuery);
+
+    void exportDetailData(HttpServletResponse response);
 }

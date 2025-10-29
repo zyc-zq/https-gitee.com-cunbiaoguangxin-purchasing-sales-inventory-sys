@@ -5,6 +5,8 @@ import com.zeroone.star.project.query.j8.report.StockDetailReportQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.report.StockDetailReportVO;
 
+import javax.servlet.http.HttpServletResponse;
+
 /**
  * 商品收发明细报表接口
  * - 获取报表（支持条件查询 + 分页）
@@ -22,8 +24,8 @@ public interface StockDetailReportApis {
 
     /**
      * 导出数据（Excel / CSV）
-     *
+     *@param response response
      * @return 返回下载链接
      */
-    JsonVO<String> exportDetailData();
+    JsonVO<String> exportDetailData(HttpServletResponse response);
 }

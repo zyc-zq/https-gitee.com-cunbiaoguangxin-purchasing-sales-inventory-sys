@@ -9,10 +9,23 @@ import com.zeroone.star.report.entity.SummaryDO;
 import com.zeroone.star.report.mapper.StockDetailReportMapper;
 import com.zeroone.star.report.service.StockDetailReportService;
 import org.apache.poi.hpsf.Decimal;
+import org.apache.poi.xssf.usermodel.XSSFCell;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class StockDetailReportServiceImpl implements StockDetailReportService {
@@ -24,6 +37,12 @@ public class StockDetailReportServiceImpl implements StockDetailReportService {
     }
 
 
+    /**
+     * 获取商品收发明细列表
+     *
+     * @param stockDetailReportQuery 查询条件
+     * @return null
+     */
     @Override
     public JsonVO<PageDTO<StockDetailReportVO>> listStockDetail(StockDetailReportQuery stockDetailReportQuery) {
         // 使用MyBatis-Plus分页插件
@@ -34,38 +53,218 @@ public class StockDetailReportServiceImpl implements StockDetailReportService {
         PageDTO<StockDetailReportVO> pageDTO = PageDTO.create(resultPage, new DataTransCallBack<StockDetailReportVO, SummaryDO>() {
             @Override
             public StockDetailReportVO executeTrans(SummaryDO src) {
-                // 创建 StockDetailReportVO 实例
-                StockDetailReportVO vo = new StockDetailReportVO();
-
-                // 字段映射
-                vo.setType(src.getType());
-                vo.setClasss(src.getClasss());
-                vo.setInfo(src.getInfo());
-                vo.setTimeStr(src.getTime() != null ? src.getTime().toString() : null);
-                vo.setPid(src.getPid());
-                vo.setGoods(src.getGoods());
-                vo.setAttr(src.getAttr());
-                vo.setWarehouse(src.getWarehouse());
-                BigDecimal price = src.getPrice();
-                BigDecimal nums = src.getNums();
-                BigDecimal bct = price.multiply(nums);
-                if(src.getDirection() == 1){
-                    vo.setNums(price);
-                    vo.setPrice(nums);
-                    vo.setBct(bct);
-                }
-                else{
-                    vo.setOutBct(price);
-                    vo.setOutNums(nums);
-                    vo.setOutUct(bct);
-                }
-                vo.setTotalNums(src.getUct());
-                vo.setTotalBct(src.getBct());
-                vo.setTotalCost(src.getBct().multiply(src.getUct()));
-                return vo;
+                return convertToVO(src);
             }
         });
 
         return JsonVO.success(pageDTO);
     }
+
+    /**
+     * 导出商品收发明细数据
+     *@param response 响应
+     * @return null
+     */
+    @Override
+    public void exportDetailData(HttpServletResponse response) {
+
+        //1. 获取数据
+        List<SummaryDO> list = stockDetailReportMapper.list();
+        List<StockDetailReportVO> listVO = new ArrayList<>();
+        for (SummaryDO summaryDO : list) {
+            listVO.add(convertToVO(summaryDO));
+        }
+
+        //2. 通过POI将数据写入到Excel文件中
+        InputStream in = this.getClass().getClassLoader().getResourceAsStream("template/商品收发明细表模板.xlsx");
+
+
+        try {
+            //基于模板文件创建一个新的Excel文件
+            XSSFWorkbook excel = new XSSFWorkbook(in);
+
+            //获取表格文件的Sheet页
+            XSSFSheet sheet = excel.getSheet("Sheet1");
+
+            for(int i=0; i<listVO.size(); i++) {
+                StockDetailReportVO stockDetailReportVO = listVO.get(i);
+                int rowIndex = i + 2;
+
+                // 获取或创建行
+                XSSFRow row = sheet.getRow(rowIndex);
+                if (row == null) {
+                    row = sheet.createRow(rowIndex);
+                }
+
+                // 填充数据
+                for (int colIndex = 0; colIndex < 18; colIndex++) {
+                    XSSFCell cell = row.getCell(colIndex);
+                    if (cell == null) {
+                        cell = row.createCell(colIndex);
+                    }
+
+                    switch (colIndex) {
+                        case 0:
+                            cell.setCellValue(stockDetailReportVO.getType());
+                            break;
+                        case 1:
+                            cell.setCellValue(stockDetailReportVO.getClasss());
+                            break;
+                        case 2:
+                            cell.setCellValue(stockDetailReportVO.getInfo());
+                            break;
+                        case 3:
+                            cell.setCellValue(stockDetailReportVO.getTimeStr());
+                            break;
+                        case 4:
+                            cell.setCellValue(stockDetailReportVO.getPid());
+                            break;
+                        case 5:
+                            cell.setCellValue(stockDetailReportVO.getGoods());
+                            break;
+                        case 6:
+                            cell.setCellValue(stockDetailReportVO.getAttr());
+                            break;
+                        case 7:
+                            cell.setCellValue(stockDetailReportVO.getWarehouse());
+                            break;
+                        case 8:
+                            cell.setCellValue(stockDetailReportVO.getUnit());
+                            break;
+                        case 9:
+                            BigDecimal price = stockDetailReportVO.getPrice();
+                            if (price != null) {
+                                cell.setCellValue(price.doubleValue());
+                            } else {
+                                cell.setCellValue(0.0);
+                            }
+                            break;
+                        case 10:
+                            BigDecimal nums = stockDetailReportVO.getNums();
+                            if (nums != null) {
+                                cell.setCellValue(nums.doubleValue());
+                            } else {
+                                cell.setCellValue(0.0);
+                            }
+                            break;
+                        case 11:
+                            BigDecimal bct = stockDetailReportVO.getBct();
+                            if (bct != null) {
+                                cell.setCellValue(bct.doubleValue());
+                            } else {
+                                cell.setCellValue(0.0);
+                            }
+                            break;
+                        case 12:
+                            BigDecimal outUct = stockDetailReportVO.getOutUct();
+                            if (outUct != null) {
+                                cell.setCellValue(outUct.doubleValue());
+                            } else {
+                                cell.setCellValue(0.0);
+                            }
+                            break;
+                        case 13:
+                            BigDecimal outNums = stockDetailReportVO.getOutNums();
+                            if (outNums != null) {
+                                cell.setCellValue(outNums.doubleValue());
+                            } else {
+                                cell.setCellValue(0.0);
+                            }
+                            break;
+                        case 14:
+                            BigDecimal outBct = stockDetailReportVO.getOutBct();
+                            if (outBct != null) {
+                                cell.setCellValue(outBct.doubleValue());
+                            } else {
+                                cell.setCellValue(0.0);
+                            }
+                            break;
+                        case 15:
+                            BigDecimal totalBct = stockDetailReportVO.getTotalBct();
+                            if (totalBct != null) {
+                                cell.setCellValue(totalBct.doubleValue());
+                            } else {
+                                cell.setCellValue(0.0);
+                            }
+                            break;
+                        case 16:
+                            BigDecimal totalNums = stockDetailReportVO.getTotalNums();
+                            if (totalNums != null) {
+                                cell.setCellValue(totalNums.doubleValue());
+                            } else {
+                                cell.setCellValue(0.0);
+                            }
+                            break;
+                        case 17:
+                            BigDecimal totalCost = stockDetailReportVO.getTotalCost();
+                            if (totalCost != null) {
+                                cell.setCellValue(totalCost.doubleValue());
+                            } else {
+                                cell.setCellValue(0.0);
+                            }
+                            break;
+                    }
+
+                }
+            }
+
+
+            //3. 通过输出流将Excel文件下载到客户端浏览器
+            //设置响应头信息
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setHeader("Content-Disposition", "attachment; filename=商品收发明细表.xlsx");
+            //创建Excel文件 生成的Excel文件通过HTTP响应输出流写入到客户端浏览器
+            ServletOutputStream out = response.getOutputStream();
+            excel.write(out);
+            //确保所有数据都被写入到输出流中，防止数据丢失。
+            //关闭流
+            out.flush();
+            out.close();
+            excel.close();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    /**
+     * 将SummaryDO转换为StockDetailReportVO
+     * @param src 源数据对象
+     * @return 视图对象
+     */
+    private static StockDetailReportVO convertToVO(SummaryDO src) {
+        StockDetailReportVO vo = new StockDetailReportVO();
+
+        // 字段映射
+        vo.setType(src.getType());
+        vo.setClasss(src.getClasss());
+        vo.setInfo(src.getInfo());
+        vo.setTimeStr(src.getTime() != null ? src.getTime().toString() : null);
+        vo.setPid(src.getPid());
+        vo.setGoods(src.getGoods());
+        vo.setAttr(src.getAttr());
+        vo.setWarehouse(src.getWarehouse());
+
+        BigDecimal price = src.getPrice();
+        BigDecimal nums = src.getNums();
+        BigDecimal bct = price.multiply(nums);
+
+        if (src.getDirection() == 1) {
+            vo.setNums(price);
+            vo.setPrice(nums);
+            vo.setBct(bct);
+        } else {
+            vo.setOutBct(price);
+            vo.setOutNums(nums);
+            vo.setOutUct(bct);
+        }
+
+        vo.setTotalNums(src.getUct());
+        vo.setTotalBct(src.getBct());
+        vo.setTotalCost(src.getBct().multiply(src.getUct()));
+
+        return vo;
+    }
+
 }

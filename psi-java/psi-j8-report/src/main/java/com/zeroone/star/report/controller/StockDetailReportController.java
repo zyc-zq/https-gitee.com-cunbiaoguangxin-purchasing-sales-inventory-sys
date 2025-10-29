@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletResponse;
+
 @RestController
 @RequestMapping("/report/detail")
 @Api(tags = "报表 - 商品收发明细")
@@ -41,7 +43,8 @@ public class StockDetailReportController implements StockDetailReportApis {
      */
     @GetMapping("/export")
     @ApiOperation("导出商品收发明细数据")
-    public JsonVO<String> exportDetailData() {
+    public JsonVO<String> exportDetailData(HttpServletResponse response) {
+        stockDetailReportService.exportDetailData(response);
         return null;
     }
 }
