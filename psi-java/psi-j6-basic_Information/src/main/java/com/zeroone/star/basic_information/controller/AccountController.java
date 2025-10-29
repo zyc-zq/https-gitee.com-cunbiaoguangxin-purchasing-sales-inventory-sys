@@ -4,16 +4,16 @@ import com.zeroone.star.basic_information.service.IAccountService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j6.basic_information.fund_account.AccountDTO;
 import com.zeroone.star.project.dto.j6.basic_information.fund_account.AccountListDTO;
-import com.zeroone.star.project.dto.j6.basic_information.fund_account.FrameDTO;
 import com.zeroone.star.project.dto.j6.basic_information.fund_account.SaveAccountDTO;
 import com.zeroone.star.project.j6.basic_information.fund_account.AccountApis;
+import com.zeroone.star.project.query.PageQuery;
 import com.zeroone.star.project.query.j6.basic_information.fund_account.AccountQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * <p>
@@ -34,9 +34,10 @@ public class AccountController implements AccountApis {
     @ApiOperation("查询账户列表")
     @GetMapping("/list")
     @Override
-    public JsonVO<PageDTO<AccountListDTO>> listAccounts(AccountQuery query)
+    public JsonVO<PageDTO<AccountListDTO>> listAccounts(@ApiParam("账户条件查询参数")AccountQuery accountQuery, PageQuery pageQuery)
     {
-       return null;
+        PageDTO<AccountListDTO> pageDTO =accountService.listAccounts(accountQuery,pageQuery);
+        return JsonVO.success(pageDTO);
     }
 
     @ApiOperation("获取账户详情")
@@ -44,7 +45,8 @@ public class AccountController implements AccountApis {
     @Override
     public JsonVO<AccountDTO> getAccount(String id)
     {
-        return null;
+        AccountDTO accountDTO=accountService.getAccount(id);
+        return JsonVO.success(accountDTO);
     }
 
     @ApiOperation("添加账户")
@@ -52,7 +54,10 @@ public class AccountController implements AccountApis {
     @Override
     public JsonVO<String> addAccount(SaveAccountDTO saveAccountDTO)
     {
-        return null;
+
+        int rows=accountService.addAccount(saveAccountDTO);
+        if(rows==0) return JsonVO.fail("添加失败");
+        return JsonVO.success("添加成功");
     }
 
     @ApiOperation("删除账户")
@@ -60,23 +65,22 @@ public class AccountController implements AccountApis {
     @Override
     public JsonVO<String> deleteAccount(String id)
     {
-        return null;
+        int rows = accountService.deleteAccount(id);
+        if(rows==0) return JsonVO.fail("删除失败");
+        return JsonVO.success("删除成功");
     }
 
     @ApiOperation("修改账户")
     @PutMapping("/update")
     @Override
-    public JsonVO<String> updateAccount(SaveAccountDTO saveAccountDTO)
+    public JsonVO<String> updateAccount(AccountDTO accountDTO)
     {
-        return null;
+        int rows = accountService.updateAccount(accountDTO);
+        if(rows==0) return JsonVO.fail("修改失败");
+        return JsonVO.success("修改成功");
     }
 
-    @ApiOperation("获取组织结构树")
-    @GetMapping("/frame/get")
-    @Override
-    public JsonVO<List<FrameDTO>> getFrames() {
-        return null;
-    }
+
 
 
 }

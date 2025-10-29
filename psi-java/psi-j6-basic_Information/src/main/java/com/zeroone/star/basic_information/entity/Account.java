@@ -3,6 +3,7 @@ package com.zeroone.star.basic_information.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -18,9 +19,10 @@ import java.util.Date;
  */
 @Data
 @TableName("account")
+@Builder
 public class Account {
 
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private String id;
 
     /**

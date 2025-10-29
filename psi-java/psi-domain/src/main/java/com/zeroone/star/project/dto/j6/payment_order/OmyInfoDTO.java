@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 @Data
 @ApiModel("信息表DTO")
 public class OmyInfoDTO {
+
     @NotBlank(message="id不能为空")
     @ApiModelProperty("id")
     private String id;
