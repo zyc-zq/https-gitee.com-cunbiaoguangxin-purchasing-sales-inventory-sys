@@ -45,7 +45,7 @@ public class StockDetailReportVO {
     private String unit = "个";    // 单位（可从基础数量或单价推断，如"件"、"箱"等）???
 
     @ApiModelProperty(value = "入库成本", example = "999.99", required = false)
-    private BigDecimal uct;        // 入库成本（单位成本）
+    private BigDecimal price;        // 入库成本（单位成本）
 
     @ApiModelProperty(value = "入库数量", example = "10.00", required = false)
     private BigDecimal nums;       // 入库数量（基础数量）

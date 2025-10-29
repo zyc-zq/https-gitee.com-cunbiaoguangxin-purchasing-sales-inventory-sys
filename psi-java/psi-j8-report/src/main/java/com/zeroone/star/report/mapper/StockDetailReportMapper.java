@@ -4,6 +4,7 @@ package com.zeroone.star.report.mapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.query.j8.report.StockDetailReportQuery;
 import com.zeroone.star.project.vo.j8.report.StockDetailReportVO;
+import com.zeroone.star.report.entity.SummaryDO;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -14,5 +15,5 @@ public interface StockDetailReportMapper {
      * @param query 查询条件
      * @return 分页结果
      */
-    Page<StockDetailReportVO> pageQuery(Page<StockDetailReportVO> page,StockDetailReportQuery query);
+    Page<SummaryDO> pageQuery(Page<StockDetailReportVO> page, StockDetailReportQuery query);
 }
