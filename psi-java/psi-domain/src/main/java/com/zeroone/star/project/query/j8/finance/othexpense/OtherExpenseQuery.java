@@ -31,9 +31,9 @@ public class OtherExpenseQuery extends PageQuery {
     @ApiModelProperty(value = "制单人", example = "制单人001")
     private String user;
     @ApiModelProperty(value = "审核状态", example = "1")
-    private int examine;
+    private Integer examine;
     @ApiModelProperty(value = "核销状态", example = "0")
-    private int nucleus;
+    private Integer nucleus;
     @ApiModelProperty(value = "备注信息", example = "备注test")
     private String data;
 }

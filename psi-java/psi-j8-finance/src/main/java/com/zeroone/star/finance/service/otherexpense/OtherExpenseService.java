@@ -1,7 +1,11 @@
 package com.zeroone.star.finance.service.otherexpense;
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
+import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
+import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
  * <p>
@@ -12,6 +16,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * @since 2025-10-21
  */
 public interface OtherExpenseService {
+    JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query);
+
+    JsonVO<OtherExpenseDetailDTO> getDetailById(String id);
 
     ResponseEntity<byte[]> export(String date);
 

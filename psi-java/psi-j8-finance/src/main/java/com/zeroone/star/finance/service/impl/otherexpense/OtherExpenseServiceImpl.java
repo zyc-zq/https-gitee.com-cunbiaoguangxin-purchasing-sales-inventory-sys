@@ -2,14 +2,29 @@ package com.zeroone.star.finance.service.impl.otherexpense;
 
 import cn.hutool.core.date.DateTime;
 import com.alibaba.fastjson.JSON;
+import com.zeroone.star.finance.entity.OceDetailViewDO;
+import com.zeroone.star.finance.entity.OceInfoViewDO;
+import com.zeroone.star.finance.entity.OceSimpleViewDO;
+import com.zeroone.star.finance.mapper.otherexpense.OceDetailViewMapper;
+import com.zeroone.star.finance.mapper.otherexpense.OceInfoViewMapper;
+import com.zeroone.star.finance.mapper.otherexpense.OceSimpleViewMapper;
 import com.zeroone.star.finance.service.otherexpense.OtherExpenseService;
-import com.zeroone.star.project.components.easyexcel.*;
+import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.components.pdf.PdfComponent;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OceBillDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseExcelDTO;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.*;
+import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
+import com.zeroone.star.project.vo.JsonVO;
 import lombok.SneakyThrows;
-import org.springframework.http.*;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
 import java.io.*;
@@ -19,17 +34,26 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * <p>
- * 资金详情 服务实现类
- * </p>
- *
- * @author awei
- * @since 2025-10-21
+ * 其它支出单服务实现
+ * ---------------------------------
+ * 功能模块：
+ * 1. 获取支出单列表（支持条件查询 + 分页）
+ * 2. 获取指定支出单详情
+ * 3. 新增支出单
+ * 4. 修改支出单
+ * 5. 审核/反审核支出单（支持批量）
+ * 6. 删除支出单（支持批量）
+ * 7. 导入数据（Excel/CSV）
+ * 8. 导出简表（基础字段）
+ * 9. 导出详表（含明细字段）
  */
+@Slf4j
+@Validated
 @Service
 public class OtherExpenseServiceImpl implements OtherExpenseService {
     @Resource
@@ -38,7 +62,73 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
     @Resource
     private PdfComponent pdfComponent;
 
-    @Override
+    @Resource
+    private OceDetailViewMapper detailMapper;
+
+    @Resource
+    private OceSimpleViewMapper simpleViewMapper;
+
+    @Resource
+    private OceInfoViewMapper infoMapper;
+
+    /**
+     * 1.获取支出单列表（支持条件 + 分页）
+     *
+     * @param query 查询参数
+     * @return 其它支出单列表
+     */
+    public JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query) {
+        log.info("条件查询:{}", query);
+        //获取数据总数
+        long total = simpleViewMapper.countByCondition(query);
+        //转化DO为结果
+        List<OceSimpleViewDO> doList = simpleViewMapper.selectByCondition(query);
+        List<OtherExpenseDTO> dtoList = doList.stream().map(o -> {
+            OtherExpenseDTO dto = new OtherExpenseDTO();
+            BeanUtils.copyProperties(o, dto);
+            return dto;
+        }).collect(Collectors.toList());
+        //构建结果
+        PageDTO<OtherExpenseDTO> pageDTO = new PageDTO<>();
+        pageDTO.setPageIndex(query.getPageIndex());
+        pageDTO.setPageSize(query.getPageSize());
+        pageDTO.setTotal(total);
+        pageDTO.setRows(dtoList);
+        pageDTO.setPages((total + query.getPageSize() - 1) / query.getPageSize());
+        return JsonVO.success(pageDTO);
+    }
+
+    /**
+     * 2.根据ID获取支出单详情
+     *
+     * @param id 查询ID
+     * @return 支出单详情
+     */
+    @Transactional(readOnly = true)
+    public JsonVO<OtherExpenseDetailDTO> getDetailById(String id) {
+        log.info("获取id为{}支出单详情", id);
+        //获取主DO列表,copy值
+        OceDetailViewDO mainDO = detailMapper.selectById(id);
+        //为空说明不存在
+        if (mainDO == null) return JsonVO.create(null, 404, "单据ID不存在");
+        OtherExpenseDetailDTO mainDTO = new OtherExpenseDetailDTO();
+        BeanUtils.copyProperties(mainDO, mainDTO);
+        //获取信息DO列表,转化为信息DTO列表
+        List<OceInfoViewDO> infoDOS = infoMapper.selectByPid(id);
+        mainDTO.setInfo(infoDOS.stream().map(info -> {
+            OtherExpenseInfoDTO dto = new OtherExpenseInfoDTO();
+            BeanUtils.copyProperties(info, dto);
+            return dto;
+        }).collect(Collectors.toList()));
+        return JsonVO.success(mainDTO);
+    }
+
+    /**
+     * 8.导出简表（基础字段）
+     *
+     * @param date
+     * @return 表格
+     */
     @SneakyThrows
     public ResponseEntity<byte[]> export(String date) {
         //处理数据
@@ -57,7 +147,12 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         return res;
     }
 
-    @Override
+    /**
+     * 9. 导出详表（含明细字段）
+     *
+     * @param date
+     * @return 表格
+     */
     @SneakyThrows
     public ResponseEntity<byte[]> exportDetail(String date) {
         List<String> files = new ArrayList<>();
@@ -119,7 +214,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         return new ResponseEntity<>(bytes, headers, HttpStatus.CREATED);
     }
 
-    private void filesToZip(List<String> files,String zipPath) throws IOException {
+    private void filesToZip(List<String> files, String zipPath) throws IOException {
         FileOutputStream fos = new FileOutputStream(zipPath);
         ZipOutputStream zos = new ZipOutputStream(fos);
         for (String file : files) {

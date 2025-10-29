@@ -2,7 +2,10 @@ package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.service.impl.otherexpense.OtherExpenseServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.*;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.AddOtherExpenseDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseImportResultDTO;
 import com.zeroone.star.project.j8.finance.OtherExpenseApis;
 import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -11,6 +14,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.SneakyThrows;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,6 +35,7 @@ import java.util.List;
  * 8. 导出简表（基础字段）
  * 9. 导出详表（含明细字段）
  */
+@Validated
 @RestController
 @RequestMapping("/finance/otherexpense")
 @Api(tags = "资金管理 - 其它支出单")
@@ -47,8 +52,7 @@ public class OtherExpenseController implements OtherExpenseApis {
     @PostMapping("/list")
     @ApiOperation("查询其它支出单列表")
     public JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(@RequestBody OtherExpenseQuery query) {
-        // TODO: 查询逻辑（分页、条件查询）
-        return null;
+        return otherExpenseService.getExpenseList(query);
     }
 
 
@@ -61,7 +65,7 @@ public class OtherExpenseController implements OtherExpenseApis {
     @GetMapping("/{id}")
     @ApiOperation("查询支出单详情")
     public JsonVO<OtherExpenseDetailDTO> getDetailById(@PathVariable String id) {
-        return null;
+        return otherExpenseService.getDetailById(id);
     }
 
     /**
