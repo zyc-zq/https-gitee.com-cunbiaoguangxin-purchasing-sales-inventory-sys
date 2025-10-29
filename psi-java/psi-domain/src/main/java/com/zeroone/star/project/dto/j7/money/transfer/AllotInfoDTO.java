@@ -23,7 +23,6 @@ import java.math.BigDecimal;
 @Data
 @ApiModel("转账单详情对象")
 public class AllotInfoDTO {
-    @NotBlank(message = "id不能为空")
     @ApiModelProperty(value = "主键ID", example = "789012",required = true)
     private String id;
 

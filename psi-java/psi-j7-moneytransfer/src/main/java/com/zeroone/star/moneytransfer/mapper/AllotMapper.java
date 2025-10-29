@@ -1,10 +1,10 @@
 package com.zeroone.star.moneytransfer.mapper;
 
+import com.zeroone.star.moneytransfer.entity.Account;
+import com.zeroone.star.moneytransfer.entity.AccountInfo;
 import com.zeroone.star.moneytransfer.entity.Allot;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -31,5 +31,13 @@ public interface AllotMapper extends BaseMapper<Allot> {
     @Select("select name from people")
    List<String> getPeopleList();
 
+    @Insert("insert into account_info(id,pid,type,`class`,time,direction,money) values(#{id},#{pid},#{type},#{className},#{time},#{direction},#{money})")
+    void insertAccountInfo(AccountInfo accountInfo);
+
+    @Update("update account set time=#{time},balance=#{balance} where id=#{id}")
+    void updateAccount(Account account);
+
+    @Select("select *from account where id =#{id}")
+    Account getAccount(String id);
     String insertBackId(Allot allot);
 }
