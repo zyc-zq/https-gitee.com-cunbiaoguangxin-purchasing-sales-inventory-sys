@@ -19,7 +19,10 @@ ExportSimpleReportController::execExportSim(const ExReportSimQuery::Wrapper& que
     SimpleReportService service;
     // 查询数据
     auto result = service.listAll(query);
-
+    if (!result)
+    {
+        return nullptr;
+    }
     // 将数据写入到Excel中
     auto buff = ExcelComponent().writeVectorToBuff("bre",
         [result](ExcelComponent* ex) {

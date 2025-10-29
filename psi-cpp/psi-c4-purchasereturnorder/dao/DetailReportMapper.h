@@ -61,7 +61,7 @@ public:
     std::shared_ptr<BreInfoDo> mapper(ResultSet* resultSet) const override
     {
         auto data = std::make_shared<BreInfoDo>(); // 创建智能指针
-        // 正确映射字段（与 ExReportDeMapper 逻辑一致）
+        // 正确映射字段
         data->setId(resultSet->getString(1));
         data->setPid(resultSet->getString(2));
         data->setGoods(resultSet->getString(3));

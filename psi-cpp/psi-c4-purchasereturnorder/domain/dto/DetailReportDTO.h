@@ -36,7 +36,7 @@ class DetailReportDTO : public oatpp::DTO
     }
 
     // ¹æ¸ñÐÍºÅ
-    DTO_FIELD(Int32, spec);
+    DTO_FIELD(String, spec);
     DTO_FIELD_INFO(spec) {
         info->description = ZH_WORDS_GETTER("bre_info.spec");
     }

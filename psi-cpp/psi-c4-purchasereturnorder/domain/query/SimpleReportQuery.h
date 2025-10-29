@@ -53,7 +53,7 @@ class ExReportSimQuery : public PageQuery
         info->description = ZH_WORDS_GETTER("bre.field.money");
     }
 
-    // 核销金额  是否需要多表联查？？？  再别的表里吗？
+     /*核销金额  是否需要多表联查？？？  再别的表里吗？*/
     DTO_FIELD(Float64, money1);
     DTO_FIELD_INFO(money1) {
         info->description = ZH_WORDS_GETTER("bre.field.money1");

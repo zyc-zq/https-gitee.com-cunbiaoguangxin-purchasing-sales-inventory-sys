@@ -36,7 +36,7 @@ ExportDetailReportController::execExportDe(const DetailReportQuery::Wrapper& que
             // 写入单条数据（第2行）
             int row = 2;
             ex->setCellValue(row, 1, result->name);
-            ex->setCellValue(row, 2, std::to_string(result->spec));
+            ex->setCellValue(row, 2, result->spec);
             ex->setCellValue(row, 3, result->attr);
             ex->setCellValue(row, 4, result->unit);
             ex->setCellValue(row, 5, result->warehouse);

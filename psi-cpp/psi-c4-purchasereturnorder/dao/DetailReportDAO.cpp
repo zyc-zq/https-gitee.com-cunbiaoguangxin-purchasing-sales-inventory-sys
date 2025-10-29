@@ -32,11 +32,11 @@ std::string DetailReportDAO::queryConditionBuilder(const DetailReportQuery::Wrap
         SQLPARAMS_PUSH(params, "s", std::string, query->name.getValue(""));
     }
 
-    //// 规格型号
-    //if (query->spec) {
-    //    sqlCondition << " AND spec=?";
-    //    SQLPARAMS_PUSH(params, "s", std::string, query->spec.getValue("")); // 改为空字符串默认值
-    //}
+    // 规格型号
+    if (query->spec) {
+        sqlCondition << " AND spec=?";
+        SQLPARAMS_PUSH(params, "s", std::string, query->spec.getValue("")); // 改为空字符串默认值
+    }
 
     // 辅助属性
     if (query->attr) {
@@ -136,8 +136,9 @@ uint64_t DetailReportDAO::count(const DetailReportQuery::Wrapper& query)
 std::shared_ptr<BreInfoDo> DetailReportDAO::selectOne(const DetailReportQuery::Wrapper& query)
 {
     SqlParams params;
-    string sql = "SELECT b.id, b.pid, b.goods,g.spec,b.attr, b.unit, b.warehouse,b.price, b.nums, b.discount, b.dsc, b.total,b.tax, b.tat, b.tpt, b.data, b.handle, "
-        "g.name AS goods_name "   // 从goods表获取name字段
+    string sql = "SELECT b.id, b.pid, b.goods,g.spec,b.attr, b.unit, b.warehouse,b.price, b.nums, b.discount, b.dsc, b.total,b.tax, b.tat, b.tpt, b.data "
+        "g.name AS goods_name "
+        "g.spec AS goods_spec"// 从goods表获取name字段
         "FROM bor_info b "        // 主表是bre_info
         "LEFT JOIN goods g ON b.pid = g.id ";  // 关联goods表
 
