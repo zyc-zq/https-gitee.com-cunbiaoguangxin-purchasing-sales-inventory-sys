@@ -3,7 +3,7 @@
 #include"domain/query/SaleOrderListQuery.h"
 #include"domain/dto/SaleOrderListDTO.h""
 
-class SellService
+class SorService
 {
 public:
     // 分页查询销售订单列表（条件+分页）
