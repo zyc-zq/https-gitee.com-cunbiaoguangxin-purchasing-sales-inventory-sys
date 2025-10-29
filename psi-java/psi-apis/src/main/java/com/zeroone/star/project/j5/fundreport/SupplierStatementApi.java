@@ -6,6 +6,8 @@ import com.zeroone.star.project.query.j5.fundreport.SupplierStatementQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 
+import java.io.OutputStream;
+
 /**
  * 客户对账单表操作接口
  * @author toexpl
@@ -18,12 +20,12 @@ public interface SupplierStatementApi {
      * @param query
      * @return
      */
-    JsonVO<PageDTO<SupplierStatementMainDTO>> SupplierStatementQueryBy(SupplierStatementQuery query);
+    JsonVO<PageDTO<SupplierStatementMainDTO>> supplierStatementQueryBy(SupplierStatementQuery query);
 
     /**
      * 供应商对账单导出
      * @param query
      * @return
      */
-    ResponseEntity<byte[]> SupplierStatementExport(SupplierStatementQuery query);
+    ResponseEntity<byte[]> supplierStatementExport(SupplierStatementQuery query, OutputStream outputStream);
 }

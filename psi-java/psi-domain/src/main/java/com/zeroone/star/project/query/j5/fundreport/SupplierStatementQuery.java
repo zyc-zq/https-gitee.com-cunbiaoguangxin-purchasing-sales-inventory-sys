@@ -16,9 +16,15 @@ public class SupplierStatementQuery {
     @ApiModelProperty(value = "隐藏/显示明细")
     private boolean hideOrShowDetail;
 
-    @ApiModelProperty(value = "开始时间",example = "2000-10-1")
+    @ApiModelProperty(value = "开始时间",example = "2023-10-10")
     private LocalDateTime beginTime;
 
-    @ApiModelProperty(value = "结束时间",example = "2000-10-1")
+    @ApiModelProperty(value = "结束时间",example = "2025-10-10")
     private LocalDateTime endTime;
+
+    @ApiModelProperty(value = "页码",example = "1")
+    private Integer pageNum;
+
+    @ApiModelProperty(value = "每条页数",example = "100")
+    private Integer pageSize;
 }
