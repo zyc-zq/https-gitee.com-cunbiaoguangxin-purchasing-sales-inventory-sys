@@ -220,11 +220,13 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         }
 
         // 插入新的 allot_info
-        List<AddAllotDTO> dtoList = allotModifyDTO.getAllotList();
+        List<AllotInfoDTO> dtoList = allotModifyDTO.getAllotList();
         if(dtoList != null && !dtoList.isEmpty()) {
-            for(AddAllotDTO dto : dtoList) {
-                AllotInfo info = msAllotMapper.addAllotDtoToAllotInfo(dto);
+            for(AllotInfoDTO dto : dtoList) {
+                AllotInfo info = msAllotInfoMapper.allotInfoDTOToAllotInfo(dto);
 //                BeanUtils.copyProperties(dto, info);
+                // 将id设置为null，以便MybatisPlus自动生成
+                info.setId(null);
                 // 设置与主表关联的 id
                 info.setPid(allotModifyDTO.getId());
                 // 如果有任何一条详情插入失败，则事务回滚，最终也会返回 false

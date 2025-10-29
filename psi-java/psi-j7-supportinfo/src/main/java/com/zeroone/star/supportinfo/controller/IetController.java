@@ -1,10 +1,7 @@
 package com.zeroone.star.supportinfo.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetAddDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDetailDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetListDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.*;
 import com.zeroone.star.project.j7.sysargs.supportinfo.inandexpend.InandExApis;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetAddQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetQuery;
@@ -94,62 +91,44 @@ public class IetController implements InandExApis {
      * @param ietAddDTO 查询参数——收支类型
      * @return 类别名称列表
      */
-    @PostMapping
+    @PostMapping("/addIet")
     @ApiOperation("新增收支类别")
     @Override
     public JsonVO<String> addInandex(@Validated @RequestBody IetAddDTO ietAddDTO) {
-        IetAddQuery addIetAddQuery=new IetAddQuery();
-        //把dto转换为query
-        BeanUtils.copyProperties(ietAddDTO,addIetAddQuery);
-        if(iIetService.insertIet(addIetAddQuery)){
-            return JsonVO.success(ietAddDTO.toString());
-        }else{
-            return JsonVO.fail(ietAddDTO.toString());
-        }
+
+//        IetAddDTO addIetAddDto=new IetAddDTO();
+//        BeanUtils.copyProperties(ietAddDTO,addIetAddDto);
+        return JsonVO.success(iIetService.insertIet(ietAddDTO));
     }
 
     /**
      * 修改指定类别
      *
-     * @param ietDTO 查询参数
+     * @param ietUpdateDTO 查询参数
      * @return
      */
 
-
-
-
-
-    @PutMapping
+    @PutMapping("/updateIet")
     @ApiOperation("更新收支类别")
     @Override
-    public JsonVO<String> updateInandex(@RequestBody IetDTO ietDTO) {
-        IetUpdateQuery query=new IetUpdateQuery();
-        BeanUtils.copyProperties(ietDTO,query);
-        if(iIetService.updateIet(query)){
-            return JsonVO.success(ietDTO.toString());
-        }else{
-            return JsonVO.fail(ietDTO.toString());
-        }
-    }
+    public JsonVO<String> updateInandex(@Valid @RequestBody IetUpdateDTO ietUpdateDTO) {
 
+        // 调用Service更新（直接传DTO，Service层按需处理）
+        String id = iIetService.updateIet(ietUpdateDTO);
+
+       return JsonVO.success(id);
+    }
     /**
      * 删除指定类别
      *
      * @param id 删除的收支类别id
      * @return
      */
-    @DeleteMapping
+    @DeleteMapping("/deleteIet")
     @ApiOperation("删除收支类别")
     @Override
     public JsonVO<String> deleteInandex(String id) {
-        try {
-            if (iIetService.deleteIet(id)) {
-                return JsonVO.success(id);
-            } else {
-                return JsonVO.fail("试图删除此id时失败"+id);
-            }
-        } catch (NumberFormatException e) {
-            return JsonVO.fail("id格式错误，必须为数字");
-        }
+        iIetService.deleteIet(id);
+       return JsonVO.success(id);
     }
 }
