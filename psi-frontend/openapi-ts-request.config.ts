@@ -25,6 +25,6 @@ export default defineConfig({
     selectedTags: ['*'],
 
     // API 版本
-    apifoxVersion: '2024-03-28'
+    apifoxVersion: '2025-09-01'
   }
 })
