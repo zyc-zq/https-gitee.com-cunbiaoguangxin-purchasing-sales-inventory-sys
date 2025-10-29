@@ -13,7 +13,7 @@
         c.balance AS balance,
         i.data AS data
         FROM imy i
-        JOIN customer c ON i.customer = c.`name`
+        JOIN customer c ON i.customer = c.id
         WHERE 1=1
         <if test="query.customer != null and query.customer != ''">
             AND i.customer = #{query.customer}
@@ -40,7 +40,7 @@
         0 AS increaseAdvanceReceipts,
         c.balance AS balance,
         i.data AS data
-        FROM imy i JOIN customer c ON i.customer = c.`name`
+        FROM imy i JOIN customer c ON i.customer = c.id
         WHERE 1=1
         <if test="query.customer != null and query.customer != ''">
             AND i.customer = #{query.customer}
