@@ -1,4 +1,4 @@
-﻿goods:
+goods:
  tag: 商品管理
  query-all:
   summary: 获取商品列表（条件+分页）
@@ -17,6 +17,7 @@
  field:
   id: ID
   name: 商品名称
+  py: 商品拼音
   number: 商品编号
   specification_model: 规格型号
   goods_unit: 商品单位
@@ -97,6 +98,8 @@ good:
 goodsfile:
  upload:
   summary: 导入数据
+ download:
+  summary: 下载模版
  field:
   filename: 文件名
   ft: 文件类型编码

@@ -13,7 +13,7 @@ public:
 	//商品删除(批量)
 	bool removeGoodsData(const oatpp::List<oatpp::String>& ids);
 	//商品导入
-	std::string importGoodsExcel(const FileAddFormDTO::Wrapper& dto);
+	std::string importExcelGoods(const vector<vector<std::string>>& data);
 };
 
 

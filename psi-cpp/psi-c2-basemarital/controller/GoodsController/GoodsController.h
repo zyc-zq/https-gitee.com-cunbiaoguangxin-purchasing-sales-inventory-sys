@@ -15,7 +15,8 @@
 #include "NacosClient.h"
 #include "gtest/gtest.h"
 #include "FastDfsClient.h"
-
+//添加excel文件头文件
+#include "ExcelComponent.h"
 
 
 //开始标志

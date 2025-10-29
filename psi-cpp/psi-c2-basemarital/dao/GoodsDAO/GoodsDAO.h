@@ -5,13 +5,16 @@
 #include "../../domain/do/GoodsDO.h"
 #include "../../domain/query/GoodsQuery/GoodsQuery.h"
 
-class DeleteGoods : public BaseDAO
+class GoodsDAO : public BaseDAO
 {
 
 };
 
-
-
+//class ImportGoods : public BaseDAO
+//{
+//
+//};
+//一个就行 
 
 
 #endif 
