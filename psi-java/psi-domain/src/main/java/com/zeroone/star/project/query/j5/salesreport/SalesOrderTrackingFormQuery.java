@@ -22,7 +22,7 @@ public class SalesOrderTrackingFormQuery extends PageQuery {
     @ApiModelProperty(value = "订单编号", example = "1000001")
     private String number;
     @ApiModelProperty(value = "出库状态", example = "0",allowableValues = "0,1,2,3")
-    private int state;
+    private Integer state;
     @ApiModelProperty(value = "单据开始时间", example = "2025-10-01")
     private String begintime;
     @ApiModelProperty(value = "单据结束时间", example = "2025-10-31")
