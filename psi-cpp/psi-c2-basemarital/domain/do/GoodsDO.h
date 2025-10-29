@@ -8,7 +8,6 @@
 
 class GoodsDO : public BaseDO
 {
-public:
   //编号
   MYSQL_SYNTHESIZE(string, id, Id);
   // 姓名
@@ -38,7 +37,7 @@ public:
   // 产品类型[0:常规商品|1:服务商品]
   MYSQL_SYNTHESIZE(int, type, Type);
   // 备注信息
-  MYSQL_SYNTHESIZE(string, data1, Data1);
+  MYSQL_SYNTHESIZE(string, data, Data);
   // 商品图像
   MYSQL_SYNTHESIZE(string, imgs, Imgs);
   // 图文详情
@@ -78,7 +77,7 @@ public:
     MYSQL_ADD_FIELD_NULLABLE("location", "s", location, true);
     MYSQL_ADD_FIELD_NULLABLE("stock", "d", stock, false);
     MYSQL_ADD_FIELD_NULLABLE("type", "i", type, false);
-    MYSQL_ADD_FIELD_NULLABLE("data1", "s", data1, true);
+    MYSQL_ADD_FIELD_NULLABLE("data", "s", this->data, true);
     MYSQL_ADD_FIELD_NULLABLE("imgs", "s", imgs, true);
     MYSQL_ADD_FIELD_NULLABLE("details", "s", details, true);
     MYSQL_ADD_FIELD_NULLABLE("units", "s", units, true);
