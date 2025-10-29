@@ -16,7 +16,7 @@ const routes = [
     meta: {
       label: '批次查询'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/warehouse/batch/BatchQuery.vue')
   },
   {
     path: '/inventory-check',

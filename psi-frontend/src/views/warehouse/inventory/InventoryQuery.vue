@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-26 01:49:50
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-29 22:57:53
+ * @LastEditTime: 2025-10-29 23:53:46
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\InventoryQuery.vue
  * @Description: 仓库管理-库存查询主页面
 -->
@@ -334,5 +334,10 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+/* 覆盖表格样式，让第一列居左，其他列居中 */
+:deep(.el-table .el-table__header-wrapper .el-table__header .el-table__cell:first-child),
+:deep(.el-table .el-table__body-wrapper .el-table__body .el-table__cell:first-child) {
+  text-align: left !important;
 }
 </style>
