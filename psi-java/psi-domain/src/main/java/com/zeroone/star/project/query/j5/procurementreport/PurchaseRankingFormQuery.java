@@ -1,5 +1,6 @@
 package com.zeroone.star.project.query.j5.procurementreport;
 
+import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -12,7 +13,7 @@ import lombok.Data;
  */
 @Data
 @ApiModel(value = "采购排行表查询参数")
-public class PurchaseRankingFormQuery {
+public class PurchaseRankingFormQuery extends PageQuery {
 
     @ApiModelProperty(value = "商品名称", example = "联想笔记本电脑")
     private String goodsName;
