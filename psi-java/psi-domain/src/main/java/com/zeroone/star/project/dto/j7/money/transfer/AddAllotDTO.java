@@ -25,7 +25,7 @@ import java.time.LocalDate;
 public class AddAllotDTO   {
 
     //新增时候，同时新增allot_info，所以信息一起收集
-    @NotBlank(message = "id不能为空")
+
     @ApiModelProperty(value = "主键ID", example = "123456",required = true)
     private String id;
 
