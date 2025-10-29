@@ -1,5 +1,5 @@
 <template>
-  <section class="table-container">
+  <section class="table-container" :style="containerStyle">
     <!-- 表格顶部 -->
     <section class="table-header">
       <h3 v-if="tabtitle">{{ tabtitle }}</h3>
@@ -49,7 +49,7 @@
         <el-table-column
           v-for="(column, index) in tabdatacolumns"
           :key="column.prop || index"
-          :="column"
+          :="getColumnProps(column)"
         >
           <template #default="scope">
             <!-- 声明一个具名插槽，用于支持外部自定义单元格显示内容 -->
@@ -62,7 +62,14 @@
             >
               <!-- 数据列 -->
               <template v-if="column.prop !== 'operate'">
-                {{ scope.row[column.prop] }}
+                <!-- 如果有 formatter 函数，使用格式化后的值 -->
+                <template v-if="column.formatter && typeof column.formatter === 'function'">
+                  {{ column.formatter(scope.row) }}
+                </template>
+                <!-- 否则显示原始值 -->
+                <template v-else>
+                  {{ scope.row[column.prop] }}
+                </template>
               </template>
               <!-- 操作列 -->
               <template v-else>
@@ -188,7 +195,49 @@ const props = defineProps({
   pagerCount: {
     type: Number,
     default: 7
+  },
+  /** 表格容器高度，支持字符串和数字类型 */
+  height: {
+    type: [String, Number],
+    default: 'calc(100vh - 205px)'
+  },
+  /** 最小高度 */
+  minHeight: {
+    type: [String, Number],
+    default: undefined
+  },
+  /** 最大高度 */
+  maxHeight: {
+    type: [String, Number],
+    default: undefined
   }
+})
+
+/**
+ * 获取列属性，排除 formatter 等不支持直接传递的属性
+ */
+const getColumnProps = (column: MyTableColumn) => {
+  const { formatter, ...columnProps } = column
+  return columnProps
+}
+
+/**
+ * 计算容器样式
+ */
+const containerStyle = computed(() => {
+  const style: Record<string, string> = {
+    height: typeof props.height === 'number' ? `${props.height}px` : props.height
+  }
+
+  if (props.minHeight) {
+    style.minHeight = typeof props.minHeight === 'number' ? `${props.minHeight}px` : props.minHeight
+  }
+
+  if (props.maxHeight) {
+    style.maxHeight = typeof props.maxHeight === 'number' ? `${props.maxHeight}px` : props.maxHeight
+  }
+
+  return style
 })
 
 /**
@@ -305,7 +354,6 @@ defineExpose({
 <style lang="scss" scoped>
 .table-container {
   width: 100%;
-  height: calc(100vh - 205px);
   background-color: #ffffff;
   box-sizing: border-box;
   /* 确保表格容器占满剩余空间 */

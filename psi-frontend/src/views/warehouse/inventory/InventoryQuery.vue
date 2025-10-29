@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-26 01:49:50
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-29 09:30:44
+ * @LastEditTime: 2025-10-29 22:57:53
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\InventoryQuery.vue
  * @Description: 仓库管理-库存查询主页面
 -->
@@ -28,24 +28,24 @@
     >
       <!-- 多级表头定义 -->
       <template #columns>
-        <el-table-column prop="goodsName" label="商品名称" width="160px" fixed="left" />
+        <el-table-column prop="name" label="商品名称" width="160px" fixed="left" />
         <el-table-column prop="totalStock" label="库存数量" width="120px" />
         <el-table-column label="仓库">
           <template v-for="wh in tableColumn" :key="wh.warehouseId">
             <el-table-column
-              :prop="`warehouse_${wh.warehouseId}.stockCount`"
+              :prop="`warehouse_${wh.warehouseId}.stockNum`"
               :label="wh.name"
               width="90px"
             />
           </template>
         </el-table-column>
-        <el-table-column prop="stock" label="预警阈值" width="120px" />
-        <el-table-column prop="goodsNumber" label="商品编号" width="160px" />
-        <el-table-column prop="goodsSpec" label="规格型号" width="160px" />
-        <el-table-column prop="categoryName" label="商品分类" width="120px" />
-        <el-table-column prop="goodsBrand" label="商品品牌" width="120px" />
-        <el-table-column prop="goodsUnit" label="商品单位" width="120px" />
-        <el-table-column prop="goodsCode" label="商品条码" width="160px" />
+        <el-table-column prop="threshold" label="预警阈值" width="120px" />
+        <el-table-column prop="number" label="商品编号" width="160px" />
+        <el-table-column prop="spec" label="规格型号" width="160px" />
+        <el-table-column prop="categoryData.name" label="商品分类" width="120px" />
+        <el-table-column prop="brand" label="商品品牌" width="120px" />
+        <el-table-column prop="unit" label="商品单位" width="120px" />
+        <el-table-column prop="code" label="商品条码" width="160px" />
         <el-table-column prop="remark" label="商品备注" width="160px" />
 
         <!-- 操作列 - 使用自定义模板 -->
@@ -59,8 +59,8 @@
       <!-- 自定义单元格内容 -->
       <template #customercell="{ column, prop, row }">
         <!-- 仓库库存显示 -->
-        <template v-if="prop.startsWith('warehouse_') && prop.endsWith('.stockCount')">
-          <template v-if="row.hasOwnProperty('attr') && row.attr && row.attr.length > 0">
+        <template v-if="prop.startsWith('warehouse_') && prop.endsWith('.stockNum')">
+          <template v-if="row.attrs && row.attrs.length > 0">
             <span>-</span>
           </template>
           <template v-else>
@@ -68,15 +68,25 @@
           </template>
         </template>
 
+        <!-- 商品分类显示 -->
+        <template v-else-if="prop === 'categoryData.name'">
+          {{ row.categoryData?.name || '-' }}
+        </template>
+
         <!-- 默认显示 -->
         <template v-else>
-          {{ row[prop] }}
+          {{ row[prop] || '-' }}
         </template>
       </template>
     </NormalTable>
 
     <!-- 库存详情弹窗 -->
-    <DetailDialog v-if="stockDetailDialog.show" />
+    <DetailDialog
+      v-model:visible="stockDetailDialog.visible"
+      :goods-data="stockDetailDialog.goodsData"
+      @closed="handleDetailDialogClose"
+      @export="handleDetailExport"
+    />
   </div>
 </template>
 
@@ -87,8 +97,9 @@ import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
 import SearchPopover from './SearchPopover.vue'
 import type { SearchForm } from './SearchPopover.vue'
-import DetailDialog from './DetailDialog.vue' // 导入库存详情组件
+import DetailDialog from './DetailDialog.vue'
 import { getInventoryList } from '@/apis/warehouse/inventory/index'
+import type { InventoryList, WarehouseDto } from '@/apis/warehouse/inventory/type'
 
 // 响应式数据
 const tableData = ref([])
@@ -96,8 +107,8 @@ const tableColumn = ref([])
 
 // 库存详情弹窗
 const stockDetailDialog = reactive({
-  show: false,
-  condition: null
+  visible: false,
+  goodsData: null as any
 })
 
 // 分页数据 - 使用 NormalTable 的 PageDTO 格式
@@ -123,25 +134,28 @@ const searchFrom = ref<SearchForm>({
 // 表格属性配置
 const tableAttr = reactive({
   'header-cell-style': { textAlign: 'center', backgroundColor: '#f5f7fa' },
-  'cell-style': { textAlign: 'center' },
-  height: 'calc(100vh - 250px)'
+  'cell-style': { textAlign: 'center' }
 })
 
-// 表格操作按钮配置（在使用columns插槽时，这个配置可能不会被使用）
+// 表格操作按钮配置
 const tableOperBtns = ref<MyTableOperationsBtn[]>([
   { text: '详情', evtname: 'detail', attr: { size: 'small', type: 'primary' } }
 ])
 
 // 处理数据，将仓库记录转换为表格列数据
-const processInventoryData = (data: any[]) => {
+const processInventoryData = (data: InventoryList[]) => {
   return data.map((item) => {
-    const processedItem = { ...item }
+    const processedItem = {
+      ...item,
+      // 添加商品ID字段，用于详情弹窗
+      goodsId: item.id
+    }
 
     // 处理仓库数据
-    if (item.warehouseRecords && Array.isArray(item.warehouseRecords)) {
-      item.warehouseRecords.forEach((wh) => {
+    if (item.warehouses && Array.isArray(item.warehouses)) {
+      item.warehouses.forEach((wh: WarehouseDto) => {
         // 为每个仓库创建对应的属性
-        processedItem[`warehouse_${wh.warehouseId}.stockCount`] = wh.stockCount
+        processedItem[`warehouse_${wh.warehouseId}.stockNum`] = wh.stockNum
       })
     }
 
@@ -151,11 +165,37 @@ const processInventoryData = (data: any[]) => {
 
 // 显示库存详情
 const showStockDetail = (row: any) => {
-  stockDetailDialog.condition = {
-    goodsId: row.goodsId,
-    goodsName: row.goodsName
+  console.log('显示详情:', row)
+
+  stockDetailDialog.goodsData = {
+    id: row.id,
+    name: row.name,
+    number: row.number,
+    spec: row.spec,
+    categoryName: row.categoryData?.name,
+    brand: row.brand,
+    unit: row.unit,
+    code: row.code,
+    remark: row.remark,
+    totalStock: row.totalStock,
+    threshold: row.threshold
   }
-  stockDetailDialog.show = true
+  stockDetailDialog.visible = true
+}
+
+// 处理弹窗关闭
+const handleDetailDialogClose = () => {
+  stockDetailDialog.visible = false
+  stockDetailDialog.goodsData = null
+}
+
+// 处理详情弹窗的导出事件
+const handleDetailExport = (exportData: any) => {
+  console.log('处理详情导出:', exportData)
+  ElMessage({
+    type: 'info',
+    message: '正在导出库存详情数据...'
+  })
 }
 
 // 获取库存数据
@@ -167,6 +207,8 @@ const fetchInventoryData = async (): Promise<void> => {
       ...searchFrom.value
     }
 
+    console.log('请求参数:', params) // 添加调试日志
+
     // 清理空值参数
     Object.keys(params).forEach((key) => {
       if (params[key] === '' || params[key] === null || params[key] === undefined) {
@@ -174,7 +216,11 @@ const fetchInventoryData = async (): Promise<void> => {
       }
     })
 
+    console.log('清理后的参数:', params) // 添加调试日志
+
     const result = await getInventoryList(params)
+    console.log('API响应:', result) // 添加调试日志
+
     if (result.code === 200 && result.data) {
       // 处理数据格式
       const processedData = processInventoryData(result.data.rows || [])
@@ -183,9 +229,19 @@ const fetchInventoryData = async (): Promise<void> => {
       tablePageData.rows = processedData
       tablePageData.total = result.data.total || 0
 
+      console.log('更新后的表格数据:', {
+        pageIndex: tablePageData.pageIndex,
+        pageSize: tablePageData.pageSize,
+        total: tablePageData.total,
+        rowsCount: tablePageData.rows.length
+      }) // 添加调试日志
+
       // 设置表格列（仓库列）
       if (result.data.warehouseColumns) {
         tableColumn.value = result.data.warehouseColumns
+      } else {
+        // 如果没有返回仓库列，从数据中提取
+        extractWarehouseColumns(result.data.rows || [])
       }
     } else {
       ElMessage({
@@ -202,6 +258,27 @@ const fetchInventoryData = async (): Promise<void> => {
   }
 }
 
+// 从数据中提取仓库列信息
+const extractWarehouseColumns = (data: InventoryList[]) => {
+  const warehouseMap = new Map()
+
+  data.forEach((item) => {
+    if (item.warehouses && Array.isArray(item.warehouses)) {
+      item.warehouses.forEach((wh) => {
+        if (wh.warehouseId && wh.warehouseName) {
+          warehouseMap.set(wh.warehouseId, {
+            warehouseId: wh.warehouseId,
+            name: wh.warehouseName,
+            key: `warehouse_${wh.warehouseId}`
+          })
+        }
+      })
+    }
+  })
+
+  tableColumn.value = Array.from(warehouseMap.values())
+}
+
 // 搜索方法
 const handleSearch = (resetPage?: number): void => {
   if (resetPage) {
@@ -212,12 +289,13 @@ const handleSearch = (resetPage?: number): void => {
 
 // NormalTable 分页变化处理
 const handlePageChange = (data: PageDTO<any>): void => {
+  // 直接更新分页参数，然后调用数据加载
   tablePageData.pageIndex = data.pageIndex
   tablePageData.pageSize = data.pageSize
   fetchInventoryData()
 }
 
-// NormalTable 操作按钮点击处理（在使用columns插槽时，这个事件可能不会被触发）
+// NormalTable 操作按钮点击处理
 const handleTableOperClick = (index: number, row: any, evtname: string): void => {
   switch (evtname) {
     case 'detail':
@@ -228,7 +306,7 @@ const handleTableOperClick = (index: number, row: any, evtname: string): void =>
   }
 }
 
-// 导出
+// 导出主表格数据
 const handleExport = (): void => {
   ElMessage({
     type: 'info',
