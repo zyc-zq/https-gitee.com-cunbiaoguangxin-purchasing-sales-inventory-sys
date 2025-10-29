@@ -14,7 +14,7 @@ import java.util.List;
  * @date 2025/10/28
  */
 public interface SalesDetailFormMapper {
-    PageDTO<SalesDetailFormDTO> selectSalesDetailForm(Page<SalesDetailFormDTO> page,
+    Page<SalesDetailFormDTO> selectSalesDetailForm(Page<SalesDetailFormDTO> page,
                                                       @Param("query") SalesDetailFormQuery query);
 
     List<SalesDetailFormDTO> selectAllForExcel(@Param("query") SalesDetailFormQuery query);

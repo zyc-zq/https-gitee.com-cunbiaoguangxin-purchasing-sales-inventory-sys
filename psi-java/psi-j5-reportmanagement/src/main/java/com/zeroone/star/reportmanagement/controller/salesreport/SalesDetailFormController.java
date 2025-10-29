@@ -44,7 +44,7 @@ public class SalesDetailFormController implements SalesDetailReportApi {
     EasyExcelComponent excel;
 
     @Override
-    @ApiOperation(value = "查询销售明细表")
+    @ApiOperation(value = "获取报表(条件+分页)")
     @GetMapping("/query")
     public JsonVO<PageDTO<SalesDetailFormDTO>> listSalesDetailForm(SalesDetailFormQuery query) {
         if (query.getStartTime() != null && query.getEndTime() != null){
@@ -61,7 +61,7 @@ public class SalesDetailFormController implements SalesDetailReportApi {
 
     @Override
     @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出订单明细表为Excel")
+    @ApiOperation(value = "导出数据")
     public ResponseEntity<byte[]> exportSalesDetailFormToExcel(SalesDetailFormQuery query) {
         List<SalesDetailFormDTO> list = salesDetailFormService.listAllForExcel(query);
         List<SalesDetailFormExcel> excelList = list.stream().map(dto -> {
