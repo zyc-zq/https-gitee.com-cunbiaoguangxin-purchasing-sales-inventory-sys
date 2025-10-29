@@ -16,8 +16,8 @@ class WareListPageJsonVO : public JsonVO<WareListPageDTO::Wrapper> {
 /**
  * 仓库名称列表显示JsonVO，用于响应给客户端的Json对象
  */
-class WareNameListJsonVO : public JsonVO<List<WareNameListDTO::Wrapper>> { //返回的是一个列表，用List再包装
-	DTO_INIT(WareNameListJsonVO, JsonVO<List<WareNameListDTO::Wrapper>>);
+class WareNameListJsonVO : public JsonVO<WareNameListDTO::Wrapper> { //返回的是一个列表，用List再包装
+	DTO_INIT(WareNameListJsonVO, JsonVO<WareNameListDTO::Wrapper>);
 };
 
 /*

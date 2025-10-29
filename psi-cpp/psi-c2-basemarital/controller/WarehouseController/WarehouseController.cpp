@@ -1,5 +1,8 @@
 #include "stdafx.h"
 #include "WarehouseController.h"
+#include "service/WarehouseService/WarehouseService.h"
+#include "../ApiDeclarativeServicesHelper.h"
+
 
 WareListPageJsonVO::Wrapper WarehouseController::executequeryWare(const WarehouseQuery::Wrapper& query)
 {
@@ -12,16 +15,58 @@ WareNameListJsonVO::Wrapper WarehouseController::executeWarename()
 }
 
 // 获取仓库详情
-WarehouseDetailJsonVO::Wrapper WarehouseController::executeQueryDetail(const string& id)
+WarehouseDetailJsonVO::Wrapper WarehouseController::executeQueryDetail(const String& id)
 {
+	//定义返回到前端的JsonVO对象
+	auto wareDetailJvo = WarehouseDetailJsonVO::createShared();
 
-	return {};
+	//检验参数id是否为空
+	if (!id) {
+		wareDetailJvo->init(nullptr, RS_PARAMS_INVALID);
+		return wareDetailJvo;
+	}
+
+	//定义Service对象，调用服务
+	WarehouseService wareSer;
+	//定义dto接收返回结果
+	auto wareDto = wareSer.getWarehouseDetailById(id.getValue({}));
+	
+	// 将vo状态变为成功，进行返回
+	wareDetailJvo->success(wareDto);
+	return wareDetailJvo;
 }
 
 // 添加仓库
-WarehouseDetailJsonVO::Wrapper WarehouseController::executeAdd(const WarehouseAddDTO::Wrapper& dto)
+StringJsonVO::Wrapper WarehouseController::executeAdd(const WarehouseAddDTO::Wrapper& dto)
 {
-	return {};
+	// 定义返回到前端的JsonVo对象
+	auto wareAddJvo = StringJsonVO::createShared();
+
+	// 检验参数
+	// 非空检验
+	if (!dto->name || !dto->number || !dto->frame)
+	{
+		//有效值检验(无)
+		wareAddJvo->init(nullptr, RS_PARAMS_INVALID);
+		return wareAddJvo;
+	}
+
+	// 定义Service对象，调用服务
+	WarehouseService wareSer;
+	//将前端传入的组装好的dto传入，定义string接收返回的id
+	string id = wareSer.addWarehouse(dto);
+	
+	//判断id是否为空将vo进行成功、失败设置
+	if (id != "")
+	{
+		wareAddJvo->success(id);
+	}
+	else
+	{
+		wareAddJvo->fail("");
+	}
+
+	return wareAddJvo;
 }
 
 // 修改仓库

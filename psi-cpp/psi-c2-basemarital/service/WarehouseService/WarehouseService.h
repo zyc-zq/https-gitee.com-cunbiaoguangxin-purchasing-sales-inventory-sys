@@ -1,0 +1,19 @@
+#pragma
+
+#ifndef _WAREHOUSE_SERVICE_
+#define _WAREHOUSE_SERVICE_
+
+#include "domain/dto/WarehouseDTO/WarehouseDTO.h"
+#include "domain/vo/WarehouseVO/WarehouseVO.h"
+
+class WarehouseService 
+{
+public:
+	// 根据Id查询指定仓库详情信息
+	WarehouseDetailDTO::Wrapper getWarehouseDetailById(const string& id);
+	// 新增仓库
+	string addWarehouse(const WarehouseAddDTO::Wrapper& dto);
+
+};
+
+#endif 

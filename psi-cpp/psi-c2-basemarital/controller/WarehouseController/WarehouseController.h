@@ -71,7 +71,7 @@ public:
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.add.summary"),
 		addWare,
-		WarehouseDetailJsonVO::Wrapper,
+		StringJsonVO::Wrapper,
 		API_TAG
 	);
 	//添加仓库
@@ -122,9 +122,9 @@ private:
 	//获取仓库名称列表
 	WareNameListJsonVO::Wrapper executeWarename();
 	//获取指定仓库详情
-	WarehouseDetailJsonVO::Wrapper executeQueryDetail(const string& id);
+	WarehouseDetailJsonVO::Wrapper executeQueryDetail(const String& id);
 	//添加仓库
-	WarehouseDetailJsonVO::Wrapper executeAdd(const WarehouseAddDTO::Wrapper& dto);
+	StringJsonVO::Wrapper executeAdd(const WarehouseAddDTO::Wrapper& dto);
 	//修改仓库
 	WarehouseDetailJsonVO::Wrapper execUpdate(const WarehouseDetailDTO::Wrapper& dto, const PayloadDTO& payload);
 	//删除仓库
