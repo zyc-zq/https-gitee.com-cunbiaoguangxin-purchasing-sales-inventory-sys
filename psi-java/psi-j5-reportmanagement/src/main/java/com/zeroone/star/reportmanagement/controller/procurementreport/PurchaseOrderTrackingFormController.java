@@ -26,11 +26,8 @@ import org.springframework.web.bind.annotation.RestController;
 import springfox.documentation.spring.web.json.Json;
 
 import javax.annotation.Resource;
-<<<<<<< HEAD
-=======
 import javax.validation.Valid;
 import javax.validation.groups.Default;
->>>>>>> j5
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -53,13 +50,9 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
     @GetMapping()
     @ApiOperation(value = "获取报表（条件+分页）")
     @Override
-<<<<<<< HEAD
-    public JsonVO<PageDTO<PurchaseOrderTrackingFormDTO>> listPurchaseOrderTrackingForm(PurchaseOrderTrackingFormQuery query){
-=======
     public JsonVO<PageDTO<PurchaseOrderTrackingFormDTO>> listPurchaseOrderTrackingForm(
             @Validated PurchaseOrderTrackingFormQuery query
     ){
->>>>>>> j5
         PageDTO<PurchaseOrderTrackingFormDTO> dtoPageDTO = service.listPurchaseOrderTrackingForm(query);
         if (query.getBegintime() != null && query.getEndtime() != null &&
             query.getBegintime().isAfter(query.getEndtime())){
@@ -74,13 +67,9 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
     @GetMapping(value = "/export", produces = "application/octet-stream")
     @ApiOperation(value = "导出数据")
     @Override
-<<<<<<< HEAD
-    public ResponseEntity<byte[]> exportPurchaseOrderTrackingFormToExcel(PurchaseOrderTrackingFormQuery query) {
-=======
     public ResponseEntity<byte[]> exportPurchaseOrderTrackingFormToExcel(
             PurchaseOrderTrackingFormQuery query
     ) {
->>>>>>> j5
         List<PurchaseOrderTrackingFormDTO> listAllForExport = service.listAllForExport(query);
         List<PurchaseOrderTrackingFormExcel> excelDtos = new ArrayList<>(listAllForExport.size());
         for (PurchaseOrderTrackingFormDTO dto : listAllForExport) {
