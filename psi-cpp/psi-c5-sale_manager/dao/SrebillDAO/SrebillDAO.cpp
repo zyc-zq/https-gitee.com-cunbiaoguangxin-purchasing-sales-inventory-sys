@@ -1,13 +1,7 @@
 #include "stdafx.h"
 #include "SrebillDAO.h"
+#include "SrebillMapper.h"
 
-uint64_t SrebillDAO::count(const SreDetailQuery::Wrapper& query) {
-    stringstream sql;
-    sql << "SELECT COUNT(*) FROM sre_bill";
-    SqlParams params;
-    sql << buildQueryCondition(query, params);
-    return sqlSession->executeQueryNumerical(sql.str(), params);
-}
 
 
 uint64_t SrebillDAO::insert(const PtSrebillDO& dto) {
@@ -42,4 +36,5 @@ list<PtSrebillDO> SrebillDAO::selectByPid(const string& pid) {
     string sql = "SELECT * FROM `sre_bill` WHERE `pid`=?";
   SrebillMapper mapper;
     return sqlSession->executeQuery<PtSrebillDO>(sql, mapper, "%s", pid);
+    
 }

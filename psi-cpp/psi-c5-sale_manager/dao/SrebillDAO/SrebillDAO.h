@@ -4,8 +4,8 @@
 
 #include "BaseDAO.h"
 #include "domain/do/SrebillDO.h"
-#include "domain/query/SaleReturnOrderQuery.h" 
 #include "SrebillMapper.h"
+#include "../../domain/query/SaleReturnOrderQuery.h"
 
 /**
  * 销售退货核销数据表操作实现
@@ -13,8 +13,9 @@
 class SrebillDAO : public BaseDAO
 {
 public:
+	//*************以下都是业务功能*******************
 	// 统计数据条数
-	uint64_t count(const SreDetailQuery::Wrapper& query);
+	uint64_t count(const SreListQuery::Wrapper& query);
 	// 插入数据
 	uint64_t insert(const PtSrebillDO& dto);
 	// 修改数据
