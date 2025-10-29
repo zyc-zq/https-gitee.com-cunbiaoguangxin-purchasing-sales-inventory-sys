@@ -10,6 +10,8 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.reportmanagement.entity.PurchaseOrderTrackingFormExcel;
 import com.zeroone.star.reportmanagement.service.PurchaseOrderTrackingFormService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,12 +19,15 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import springfox.documentation.spring.web.json.Json;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
+import javax.validation.groups.Default;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -45,7 +50,9 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
     @GetMapping()
     @ApiOperation(value = "查询采购订单跟踪表")
     @Override
-    public JsonVO<PageDTO<PurchaseOrderTrackingFormDTO>> listPurchaseOrderTrackingForm(PurchaseOrderTrackingFormQuery query){
+    public JsonVO<PageDTO<PurchaseOrderTrackingFormDTO>> listPurchaseOrderTrackingForm(
+            @Valid PurchaseOrderTrackingFormQuery query
+    ){
         PageDTO<PurchaseOrderTrackingFormDTO> dtoPageDTO = service.listPurchaseOrderTrackingForm(query);
         if (query.getBegintime() != null && query.getEndtime() != null &&
             query.getBegintime().isAfter(query.getEndtime())){
@@ -60,7 +67,9 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
     @GetMapping(value = "/export", produces = "application/octet-stream")
     @ApiOperation(value = "导出采购订单跟踪表为Excel")
     @Override
-    public ResponseEntity<byte[]> exportPurchaseOrderTrackingFormToExcel(PurchaseOrderTrackingFormQuery query) {
+    public ResponseEntity<byte[]> exportPurchaseOrderTrackingFormToExcel(
+            PurchaseOrderTrackingFormQuery query
+    ) {
         List<PurchaseOrderTrackingFormDTO> listAllForExport = service.listAllForExport(query);
         List<PurchaseOrderTrackingFormExcel> excelDtos = new ArrayList<>(listAllForExport.size());
         for (PurchaseOrderTrackingFormDTO dto : listAllForExport) {
