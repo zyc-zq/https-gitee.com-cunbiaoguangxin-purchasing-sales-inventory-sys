@@ -47,7 +47,6 @@ class SreDO : public BaseDO {
 	MYSQL_SYNTHESIZE(char, check, Check);
 	//制单人
 	MYSQL_SYNTHESIZE(string, user, User);
-
 	//为DO类添加对应的字段域成员对象
 public:
 	SreDO() : BaseDO("sre") {
@@ -78,7 +77,12 @@ public:
 	}
 };
 
-class SreDO : public SreDO {
+class SreViewDO : public SreDO {
 	//子商品名称
 	MYSQL_SYNTHESIZE(vector<string>, goodsNames, GoodsNames);
 };
+
+
+typedef std::shared_ptr<SreDO> PtrSreDO;
+
+typedef std::shared_ptr<SreViewDO> PtrSreViewDO;

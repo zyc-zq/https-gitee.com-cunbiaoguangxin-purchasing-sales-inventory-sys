@@ -49,7 +49,6 @@ public:
     MYSQL_SYNTHESIZE(string, data, Data);
     // ÍË»õ±ê¼Ç
     MYSQL_SYNTHESIZE(int, retreat, Retreat);
-
 public:
     SreInfoDO() : BaseDO("sre_info")
     {

@@ -3,6 +3,8 @@
 //销售退货单
 #ifndef _SALERETURNORDERVO_H_
 #define _SALERETURNORDERVO_H_
+#include "oatpp/core/macro/codegen.hpp"
+
 
 #include "../GlobalInclude.h"
 #include "../dto/SaleReturnOrderDTO.h"
@@ -14,6 +16,7 @@ class SreListJsonVO : public JsonVO<Object<SreListDTO>> {
 
 	DTO_INIT(SreListJsonVO, JsonVO <Object<SreListDTO>>);
 };
+
 
 // 获取单条商品信息
 class SingleInfoJsonVO : public JsonVO<Object<SingleInfoDTO>> {
