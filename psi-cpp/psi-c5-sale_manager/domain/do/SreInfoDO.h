@@ -30,7 +30,7 @@ public:
     // 单价
     MYSQL_SYNTHESIZE(double, price, Price);
     // 数量
-    MYSQL_SYNTHESIZE(double, runs, Runs);
+    MYSQL_SYNTHESIZE(double, nums, Nums);  
     // 序列号
     MYSQL_SYNTHESIZE(string, serial, Serial);
     // 折扣
@@ -63,7 +63,7 @@ public:
         MYSQL_ADD_FIELD_NULLABLE("batch", "s", batch, true);
         MYSQL_ADD_FIELD_NULLABLE("rfid", "s", rfid, true);
         MYSQL_ADD_FIELD_NULLABLE("price", "d", price, false);
-        MYSQL_ADD_FIELD_NULLABLE("runs", "d", runs, false);
+        MYSQL_ADD_FIELD_NULLABLE("nums", "d", nums, false);    
         MYSQL_ADD_FIELD_NULLABLE("serial", "s", serial, true);
         MYSQL_ADD_FIELD_NULLABLE("discount", "d", discount, true);
         MYSQL_ADD_FIELD_NULLABLE("dsc", "s", dsc, true);
@@ -71,7 +71,7 @@ public:
         MYSQL_ADD_FIELD_NULLABLE("tax", "d", tax, true);
         MYSQL_ADD_FIELD_NULLABLE("tat", "d", tat, true);
         MYSQL_ADD_FIELD_NULLABLE("tpt", "d", tpt, true);
-        MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
+        MYSQL_ADD_FIELD_NULLABLE("data", "s", this->data, true);    
         MYSQL_ADD_FIELD_NULLABLE("retreat", "i", retreat, true);
     }
 };
