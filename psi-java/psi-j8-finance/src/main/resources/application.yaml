@@ -1,0 +1,11 @@
+server:
+  port: ${sp.finance}
+spring:
+  application:
+    name: ${sn.finance}
+# pdf配置
+pdf:
+  # fop配置文件路径
+  conf: D:\JavaDemo\zero-one-12psi\zero-one-12psi\psi-java\psi-j8-finance\src\main\resources\fop.xconf
+  # xsl-fo模板路径（目录）
+  template: D:\JavaDemo\zero-one-12psi\zero-one-12psi\psi-java\psi-j8-finance\src\main\resources\freemarker
