@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -34,6 +35,7 @@ public class VerificationSheetBillWrittenReportDTO {
     @ApiModelProperty(value = "供应商",example = "李四")
     private String supplier;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @ApiModelProperty(value = "单据时间",example = "2025-10-19")
     private LocalDate time;
 
@@ -41,7 +43,7 @@ public class VerificationSheetBillWrittenReportDTO {
     private String number;
 
     @ApiModelProperty(value = "核销类型",example = "预收冲应收")
-    private String type;
+    private String bill;
 
     @ApiModelProperty(value = "核销金额",example = "1000.00")
     private BigDecimal money;

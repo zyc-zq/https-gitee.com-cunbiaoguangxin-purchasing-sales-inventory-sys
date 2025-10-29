@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
@@ -23,7 +24,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Builder
 public class VerificationSheetBillWrittenDTO {
-    //该类的字段对应数据库表 is_bill 和 bill_info
+    //该类的字段对应数据库表 bill 和 bill_info
 
     @ApiModelProperty(value = "所属组织",example = "暂无")
     private String frame;
@@ -34,14 +35,16 @@ public class VerificationSheetBillWrittenDTO {
     @ApiModelProperty(value = "供应商",example = "李四")
     private String supplier;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @ApiModelProperty(value = "单据时间",example = "2025-10-19")
     private LocalDate time;
 
     @ApiModelProperty(value = "单据编号",example = "SKD2509231616598")
     private String number;
 
+    //该字段对应数据库表 bill_info
     @ApiModelProperty(value = "核销类型",example = "预收冲应收")
-    private String type;
+    private String bill;
 
 
 

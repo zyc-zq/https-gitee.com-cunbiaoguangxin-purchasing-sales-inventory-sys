@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
@@ -20,7 +21,8 @@ import java.time.LocalDate;
 @Setter
 @ApiModel("核销单查询参数")
 public class VerificationBillWrittenQuery extends PageQuery {
-    //该类的字段对应数据库表 is_bill
+    //该类的字段对应数据库表 bill
+    //bill表中的id与bill_info中的pid为关联字段
 
     @ApiModelProperty(value = "客户",example = "张三")
     private String customer;
@@ -31,12 +33,14 @@ public class VerificationBillWrittenQuery extends PageQuery {
     @ApiModelProperty(value = "单据编号",example = "SKD2509231616598")
     private String number;
 
-    @ApiModelProperty(value = "核销类型",example = "预收冲应收")
-    private String type;
+    @ApiModelProperty(value = "核销类型",example = "0",notes = "[0:预收冲应收|1:预付冲应付|2:应收冲应付|3:销退冲销售|4:购退冲采购]")
+    private Integer type;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @ApiModelProperty(value = "核销单开始日期",example = "2025-10-19")
     private LocalDate startTime;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @ApiModelProperty(value = "核销单截至日期",example = "2025-10-19")
     private LocalDate endTime;
 
