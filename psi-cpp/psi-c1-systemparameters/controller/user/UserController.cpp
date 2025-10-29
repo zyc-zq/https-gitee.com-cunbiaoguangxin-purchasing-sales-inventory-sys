@@ -352,33 +352,60 @@
 #include<string>
 
 //负责设置VO的失败状态
-#define SET_VO_FAIL(vo, err_code, err_msg) { \
-  (vo)->code = (err_code); \
-  (vo)->message = (err_msg); \
-  (vo)->data = ""; \
-}
+#define SET_VO_FAIL(vo, err_code, err_msg) \
+    do { \
+        (vo)->code = (err_code); \
+        (vo)->message = (err_msg); \
+        (vo)->data = ""; \
+    } while(0)
 //初始化成功响应
-#define INIT_VO_SUCCESS(vo) { \
-  (vo)->code = 10000; \
-  (vo)->message = "操作成功"; \
-  (vo)->data = ""; \
-}
+#define INIT_VO_SUCCESS(vo) \
+    do { \
+        (vo)->code = 10000; \
+        (vo)->message = "operation success"; \
+        (vo)->data = ""; \
+    } while(0)
 //检查手机号码格式
-#define CHECK_TEL_FORM(s_tel) { \
-	std::string tel(s_tel->c_str(),s_tel->size()); \
-	if(tel[0]!='1'){\
-		SET_VO_FAIL(uvo, 9999, "手机号码格式错误")\
-		return uvo;\
-	}\
-	for(int i=1;i<tel.size();i++){\
-		if(tel[i]<'0'||tel[i]>'9'){\
-		SET_VO_FAIL(uvo, 9999, "手机号码格式错误")\
-		return uvo; \
-		}\
-	}\
-}
-
-
+#define CHECK_TEL_FORM(s_tel) \
+    do { \
+        std::string tel((s_tel)->c_str(), (s_tel)->size()); \
+        if (tel[0] != '1') { \
+            SET_VO_FAIL(uvo, 9999, "手机号码格式错误"); \
+            SET_VO_FAIL(uvo, 9999, "tel form wrong"); \
+            return uvo; \
+        }\
+        for (int i = 1; i < tel.size(); i++) { \
+            if (tel[i] < '0' || tel[i] > '9') { \
+                SET_VO_FAIL(uvo, 9999, "手机号码格式错误"); \
+                SET_VO_FAIL(uvo, 9999, "tel form wrong"); \
+                return uvo; \
+            } \
+        } \
+    } while(0)
+//检查是否非空
+#define CHECK_FIELD_NOT_EMPTY(field, err_msg) \
+    do { \
+        if ((dto)->field == nullptr || (dto)->field->empty()) { \
+            SET_VO_FAIL(uvo, 9999, err_msg); \
+            return uvo; \
+        } \
+    } while(0)
+//检查长度是否超限
+#define CHECK_FIELD_MAX_LENGTH(field, max_len, err_msg) \
+    do { \
+        if ((dto)->field != nullptr && (dto)->field->size() > (max_len)) { \
+            SET_VO_FAIL(uvo, 9999, err_msg); \
+            return uvo; \
+        } \
+    } while(0)
+//检查该字段值是否已在数据库中存在
+#define CHECK_VALUE_EXISTS(check_func, field, err_msg) \
+    do { \
+        if (check_func((dto)->field)) { \
+            SET_VO_FAIL(uvo, 9999, err_msg); \
+            return uvo; \
+        } \
+    } while(0)
 UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dto)
 {
 	//service实例
@@ -390,20 +417,12 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 //---------------------------------------------------------------------------------------//	
 	//检查用户名存在性和长度合法性
 	{
-		if (dto->name == nullptr || dto->name->empty()) {
-			SET_VO_FAIL(uvo, 9999, "用户名不能为空");
-			SET_VO_FAIL(uvo, 9999, "name empty");
-			return uvo;
-		}
-		if (dto->name->size() > 32) {
-			SET_VO_FAIL(uvo, 9999, "用户名长度超限");
-			SET_VO_FAIL(uvo, 9999, "name too long");
-			return uvo;
-		}
+		CHECK_FIELD_NOT_EMPTY(name, "name empty");
+		CHECK_FIELD_MAX_LENGTH(name, 32, "name too long");
 	}
 	//检查账号存在性、唯一性和长度合法性
 	{
-		if (dto->user == nullptr || dto->user->empty()) {
+		/*if (dto->user == nullptr || dto->user->empty()) {
 			SET_VO_FAIL(uvo, 9999, "账号不能为空");
 			SET_VO_FAIL(uvo, 9999, "user empty");
 			return uvo;
@@ -412,35 +431,36 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 			SET_VO_FAIL(uvo, 9999, "账号长度超限");
 			SET_VO_FAIL(uvo, 9999, "user too long");
 			return uvo;
-		}
-		if (us.checkUserExists(dto->user)) {
-			SET_VO_FAIL(uvo, 9999, "账号已存在");
-			SET_VO_FAIL(uvo, 9999, "user already exists");
-			return uvo;
-		}
+		}*/
+		CHECK_FIELD_NOT_EMPTY(user, "user empty");
+		CHECK_FIELD_MAX_LENGTH(user, 32, "user too long");
+		CHECK_VALUE_EXISTS(us.checkUserExists, user, "user exists");
 	}
 	//检查手机号码存在性、唯一性和长度合法性
 	{
-		if (dto->tel == nullptr || dto->tel->empty()) {
+		/*if (dto->tel == nullptr || dto->tel->empty()) {
 			SET_VO_FAIL(uvo, 9999, "手机号码不能为空");
 			SET_VO_FAIL(uvo, 9999, "tel empty");
 			return uvo;
-		}
+		}*/
+		CHECK_FIELD_NOT_EMPTY(tel, "tel empty");
+		//手机号码定长，不能用该宏检验
 		if (dto->tel->size() != 11) {
 			SET_VO_FAIL(uvo, 9999, "手机号码长度格式错误");
 			SET_VO_FAIL(uvo, 9999, "tel length wrong");
 			return uvo;
 		}
 		CHECK_TEL_FORM(dto->tel);
-		if (us.checkTelExists(dto->tel)) {
+		CHECK_VALUE_EXISTS(us.checkTelExists, tel, "tel exists");
+		/*if (us.checkTelExists(dto->tel)) {
 			SET_VO_FAIL(uvo, 9999, "手机号码已存在");
 			SET_VO_FAIL(uvo, 9999, "tel already exists");
 			return uvo;
-		}
+		}*/
 	}
 	//检查组织存在性和长度合法性
 	{
-		if (dto->frame == nullptr || dto->frame->empty()) {
+		/*if (dto->frame == nullptr || dto->frame->empty()) {
 			SET_VO_FAIL(uvo, 9999, "组织不能为空");
 			SET_VO_FAIL(uvo, 9999, "frame empty");
 			return uvo;
@@ -449,48 +469,64 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 			SET_VO_FAIL(uvo, 9999, "组织名长度超限");
 			SET_VO_FAIL(uvo, 9999, "frame too long");
 			return uvo;
-		}
-		/*if (!us.checkFrameExists(dto->frame)) {
-			cout << "frame:" << dto->frame->c_str() << endl;
+		}*/
+		CHECK_FIELD_NOT_EMPTY(frame, "frame empty");
+		CHECK_FIELD_MAX_LENGTH(frame, 32, "frame too long");
+		//frame判断逻辑相反，所以不能用该宏检验
+		if (!us.checkFrameExists(dto->frame)) {
 			SET_VO_FAIL(uvo, 9999, "组织不存在");
 			SET_VO_FAIL(uvo, 9999, "frame not found");
 			return uvo;
-		}*/
+		}
 
 	}
+	//检查角色存在性和长度合法性
+	{
+		/*if (dto->frame == nullptr || dto->frame->empty()) {
+			SET_VO_FAIL(uvo, 9999, "组织不能为空");
+			SET_VO_FAIL(uvo, 9999, "frame empty");
+			return uvo;
+		}
+		if (dto->frame->size() > 32) {
+			SET_VO_FAIL(uvo, 9999, "组织名长度超限");
+			SET_VO_FAIL(uvo, 9999, "frame too long");
+			return uvo;
+		}*/
+		CHECK_FIELD_NOT_EMPTY(role,"role empty");
+		CHECK_FIELD_MAX_LENGTH(role, 32, "role too long");
+		//role判断逻辑相反，所以不能用该宏检验
+		if (!us.checkRoleExists(dto->role)) {
+			SET_VO_FAIL(uvo, 9999, "角色不存在");
+			SET_VO_FAIL(uvo, 9999, "role not found");
+			return uvo;
+		}
 
+	}
 	//检验非必填字段是否合法
 //---------------------------------------------------------------------------------------//	
 	//检查密码长度合法性
 	{
 		if (dto->pwd != nullptr && !dto->pwd->empty()) {
-			if (dto->pwd->size() > 20) {
-				SET_VO_FAIL(uvo, 9999, "密码长度超过20位");
-				SET_VO_FAIL(uvo, 9999, "pwd longer than 20");
-				return uvo;
-			}
+			//若非空，调用宏检查长度
+			CHECK_FIELD_MAX_LENGTH(pwd, 20, "pwd too long");
 		}
 	}
 	//检查备注长度合法性
 	{
 		if (dto->data != nullptr && !dto->data->empty()) {
-			if (dto->data->size() > 256) {
-				SET_VO_FAIL(uvo, 9999, "备注长度超限");
-				SET_VO_FAIL(uvo, 9999, "data too long");
-				return uvo;
-			}
+			//若非空，调用宏检查长度
+			CHECK_FIELD_MAX_LENGTH(data, 256, "data too long");
 		}
 	}
 	//用户头像检查？
-
 	//调用service层添加用户
 	String id=us.addUser(dto);
-	//二度确认成功响应
-	if (id->empty() || id == nullptr) {
+	if (id == nullptr || id->empty()) {
 		SET_VO_FAIL(uvo, 9999, "添加失败");
 		SET_VO_FAIL(uvo, 9999, "fail adding");
 		return uvo;
 	}
+	//二度确认成功响应
 	INIT_VO_SUCCESS(uvo);
 	uvo->data = id;
 	return uvo;
@@ -582,6 +618,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 			dto->frame = String("");
 		}
 	}
+
 	//检验非必填字段是否合法
 //---------------------------------------------------------------------------------------//	
 	//检查密码长度合法性

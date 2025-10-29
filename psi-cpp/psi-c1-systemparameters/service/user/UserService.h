@@ -43,8 +43,9 @@ public:
 	UserDetailDTO::Wrapper getUserDetail(const oatpp::String& id);
 	//检验字段存在性或唯一性
 	bool checkUserExists(const oatpp::String& user);
-	bool checkTelExists(const oatpp::String& user);
-	bool checkFrameExists(const oatpp::String& user);
+	bool checkTelExists(const oatpp::String& tel);
+	bool checkFrameExists(const oatpp::String& frame);
+	bool checkRoleExists(const oatpp::String& role);
 	bool checkIdExists(const oatpp::String& id);
 	//添加用户，返回ID
 	oatpp::String addUser(const UserAddDTO::Wrapper& dto);

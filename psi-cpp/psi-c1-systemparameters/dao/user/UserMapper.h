@@ -34,25 +34,31 @@ public:
 		userDO->setRole(resultSet->getString("role"));      // 所属角色
 		userDO->setUser(resultSet->getString("user"));      // 登录账号
 		userDO->setData(resultSet->getString("data"));      // 备注信息
+		userDO->setId(resultSet->getString("id"));      // 
 
 		return userDO;
 	}
 };
-// 整数映射器：将ResultSet结果（单行单列）映射为int
-class IntMapper : public Mapper<int>
+class FrameOnlyUserMapper : public Mapper<PtrUserDO>
 {
 public:
-	int mapper(ResultSet* resultSet) const override
+	PtrUserDO mapper(ResultSet* resultSet) const override
 	{
-		// COUNT(1)查询结果为单行单列，直接读取第一列的整数值
-		// 若结果集为空（无匹配记录），返回0（符合COUNT语义）
-		if (resultSet->next()) {
-			// 读取第一列的整数（假设结果集中只有一列，即COUNT(1)的结果）
-			return resultSet->getInt(1); // 注意：ResultSet列索引可能从1开始（取决于底层实现）
-		}
-		else {
-			return 0; // 无记录时返回0
-		}
+		PtrUserDO userDO = std::make_shared<UserDO>();
+		userDO->setFrame(resultSet->getString("name"));    // 所属组织
+		return userDO;
 	}
 };
+class RoleOnlyUserMapper : public Mapper<PtrUserDO>
+{
+public:
+	PtrUserDO mapper(ResultSet* resultSet) const override
+	{
+		PtrUserDO userDO = std::make_shared<UserDO>();
+		userDO->setRole(resultSet->getString("name"));    // 角色
+		return userDO;
+	}
+};
+
+
 #endif // !_USERMAPPER_H_
