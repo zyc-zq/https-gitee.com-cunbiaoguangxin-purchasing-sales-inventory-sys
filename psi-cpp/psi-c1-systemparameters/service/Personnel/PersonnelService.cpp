@@ -133,6 +133,24 @@ oatpp::String PersonnelService::addPersonnel(const PersonnelAddDTO::Wrapper& dto
     catch (const std::exception& e) {
         OATPP_LOGE("PersonnelService", "Add personnel failed: %s", e.what());
     }
+
+	// 性别转换：String → int8_t
+	if (dto->sex && *dto->sex == "男") {
+		po->setSex(1);
+	}
+	else if (dto->sex && *dto->sex == "女") {
+		po->setSex(0);
+	}
+	else {
+		// 没写或错误时默认女(0)
+		po->setSex(0);
+	}
+
+	// 确保电话非空,数据库要求非空
+	if (po->getTel().empty()) {
+		return false;  
+	}
+
     return nullptr;
 }
 
@@ -174,8 +192,47 @@ bool PersonnelService::modifyPersonnel(const oatpp::List<PersonnelEditDTO::Wrapp
         }
     }
 
+
     return allSuccess;
 }
+
+// 批量修改人员
+bool PersonnelService::modPersonnelBatch(const oatpp::List<PersonnelEditDTO::Wrapper>& dtoList)
+{
+	PersonnelDAO dao;
+	bool allSuccess = true;
+
+	for (const auto& dto : *dtoList)
+	{
+		if (!dto || !dto->id || dto->id->empty()) {
+			allSuccess = false;
+			continue;
+		}
+
+		// 查询数据库中的原始数据
+		auto existing = dao.selectById(dto->id);
+		if (!existing) {
+			allSuccess = false;
+			continue;
+		}
+
+		// 更新字段（仅更新非空字段）
+		if (dto->name && !dto->name->empty()) existing->setName(dto->name->c_str());
+		if (dto->frame && !dto->frame->empty()) existing->setFrame(dto->frame->c_str());
+		if (dto->sex && !dto->sex->empty()) existing->setSex(dto->sex == "男" ? 1 : 0);
+		if (dto->tel && !dto->tel->empty()) existing->setTel(dto->tel->c_str());
+		if (dto->add && !dto->add->empty()) existing->setAdd(dto->add->c_str());
+		if (dto->card && !dto->card->empty()) existing->setCard(dto->card->c_str());
+		if (dto->data && !dto->data->empty()) existing->setData(dto->data->c_str());
+
+		// 更新数据库
+		if (!dao.updateById(existing))
+			allSuccess = false;
+	}
+
+	return allSuccess;
+}
+
 
 
 // 检查人员编号是否存在
