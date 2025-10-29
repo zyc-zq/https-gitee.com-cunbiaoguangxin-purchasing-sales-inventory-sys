@@ -15,7 +15,36 @@ inline std::string CustomerDAO::queryConditionBuilder(const CustomerQuery::Wrapp
 		sqlCondition << " AND number=?";
 		SQLPARAMS_PUSH(params, "s", std::string, query->number.getValue(""));
 	}
+	if (query->category) {
 
+		sqlCondition << " AND category=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->category.getValue(""));
+	}
+	if (query->grade) {
+
+		sqlCondition << " AND grade=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->grade.getValue(""));
+	}
+	if (query->contact_person) {
+
+		sqlCondition << " AND contact_person=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->contact_person.getValue(""));
+	}
+	if (query->telephone) {
+
+		sqlCondition << " AND telephone=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->telephone.getValue(""));
+	}
+	if (query->username) {
+
+		sqlCondition << " AND username=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->username.getValue(""));
+	}
+	if (query->memo) {
+
+		sqlCondition << " AND memo=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->memo.getValue(""));
+	}
 
 	return sqlCondition.str();
 }

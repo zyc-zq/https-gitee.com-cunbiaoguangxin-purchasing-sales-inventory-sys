@@ -16,7 +16,13 @@ public:
 
 		data.setName(resultSet->getString("name"));
 		data.setNumber(resultSet->getString("number"));
-		//----------------需要补充----------------------//
+		data.setCategory(resultSet->getString("category"));
+		data.setGrade(resultSet->getString("grade"));
+		data.setBalance(resultSet->getDouble("balance"));
+		//--------------客户积分--------------------//
+		data.setFrame(resultSet->getString("frame"));
+		data.setUser(resultSet->getString("user"));
+		data.setData_(resultSet->getString("data"));
 
 		return data;
 	}
@@ -34,7 +40,13 @@ public:
 
 		data->setName(resultSet->getString("name"));
 		data->setNumber(resultSet->getString("number"));
-		//----------------需要补充----------------------//
+		data->setCategory(resultSet->getString("category"));
+		data->setGrade(resultSet->getString("grade"));
+		data->setBalance(resultSet->getDouble("balance"));
+		//---------------客户积分--------------------//
+		data->setFrame(resultSet->getString("frame"));
+		data->setUser(resultSet->getString("user"));
+		data->setData_(resultSet->getString("data"));
 
 		return data;
 	}

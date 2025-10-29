@@ -69,10 +69,12 @@ class CustomerListDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("cus.field.bank"));
 	// 银行账号
 	API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("cus.field.account"));
-	//// 联系人员
-	//API_DTO_FIELD_DEFAULT(String, contact_person, ZH_WORDS_GETTER("cus.field.contact_person"));
-	//// 联系电话
-	//API_DTO_FIELD_DEFAULT(String, telephone, ZH_WORDS_GETTER("cus.field.telephone"));
+
+	// 联系人员
+	API_DTO_FIELD_DEFAULT(String, contact_person, ZH_WORDS_GETTER("cus.field.contact_person"));
+	// 联系电话
+	API_DTO_FIELD_DEFAULT(String, telephone, ZH_WORDS_GETTER("cus.field.telephone"));
+
 	// 应收款余额
 	API_DTO_FIELD_DEFAULT(String, balance, ZH_WORDS_GETTER("cus.field.balance"));
 	// 所属组织
