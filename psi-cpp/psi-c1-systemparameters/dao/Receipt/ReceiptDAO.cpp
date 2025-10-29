@@ -1,5 +1,5 @@
 #include "ReceiptDAO.h"
-#include "./ReceiptMapper.h"
+#include "ReceiptMapper.h"
 
 //查询总记录数
 int ReceiptDAO::count(const ReceiptQuery::Wrapper &query)

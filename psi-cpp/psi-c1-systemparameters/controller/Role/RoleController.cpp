@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "RoleController.h"
 #include "../../service/Role/RoleService.h"
-#include"../../domain/vo/Role/RoleVO.h"
+#include"../../domain/VO/Role/RoleVO.h"
 #include "stduuid/uuid.h"
 using namespace uuids;
 

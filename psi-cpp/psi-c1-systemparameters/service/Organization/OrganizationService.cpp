@@ -22,7 +22,6 @@
 #include "tree/TreeUtil.h"
 #include "../../dao/Organization/OrganizationDAO.h"
 #include "TreeOrganizationMapper.h"
-#include "id/UuidFacade.h"
 
 oatpp::List<OrganizationListDTO::Wrapper> OrganizationService::listOrganization()
 {

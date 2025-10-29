@@ -22,7 +22,7 @@
 
 #include "BaseDAO.h"
 #include "domain/dto/System/SystemDTO.h"
-#include "domain/do/System/SystemDO.h"
+#include "domain/DO/System/SystemDO.h"
 #include "domain/query/System/SystemQuery.h"
 
 class SystemDAO : public BaseDAO {
