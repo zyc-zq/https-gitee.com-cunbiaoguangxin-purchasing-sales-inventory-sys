@@ -35,7 +35,7 @@ uint64_t UserDAO::count(const UserQuery::Wrapper& query)
 std::list<PtrUserDO> UserDAO::selectAll(const UserQuery::Wrapper& query)
 {
 	string sql = "SELECT su.id, su.name, su.py, su.tel, su.frame, su.role, su.user, su.pwd, su.img, "
-		"sf.save_path AS avatar_save_path, sf.name AS avatar_name "  // ±ðÃûÇø·Öuser.nameºÍannex.name
+		"sf.save_path AS avatar_save_path, sf.name AS avatar_name "  // åˆ«ååŒºåˆ†user.nameå’Œannex.name
 		"FROM `user` su "
 		"LEFT JOIN annex sf ON sf.id = su.img ";
 	SqlParams params;
@@ -59,118 +59,135 @@ PtrUserDO UserDAO::selectById(const string& id)
 		"WHERE su.id = ?";
 	return sqlSession->executeQueryOne<PtrUserDO>(sql, UserMapper(), "%s", id);
 }
+
+
+
+PtrUserDO UserDAO::countByColumn(const string columnName,const string& columnValue) {
+	string sql = "SELECT COUNT(1) FROM `user` WHERE " + columnName + " = ? LIMIT 1";
+	if (columnName == "frame") {
+		sql = "SELECT name FROM frame WHERE id = ? LIMIT 1";
+	}
+	
+	SqlParams params;
+	SQLPARAMS_PUSH(params, "s", std::string, columnValue);
+	cout << "find frame" << endl;
+	return sqlSession->executeQueryOne<PtrUserDO>(sql, UserMapper(), params);
+	//return 0;
+}
 bool UserDAO::insertOne(const PtrUserDO& user)
 {
-	// ¹¹½¨²åÈëSQL£¬Ê¹ÓÃ?×÷Îª²ÎÊýÕ¼Î»·û
+	// æž„å»ºæ’å…¥SQLï¼Œä½¿ç”¨?ä½œä¸ºå‚æ•°å ä½ç¬¦
 	string sql = "INSERT INTO `user` ("
-		"id, name, py, tel, frame, role, `user`, pwd, img, data,token,expire,more) "  // ×¢ÒâuserÊÇ¹Ø¼ü×Ö£¬ÓÃ`·´ÒýºÅ°ü¹ü
+		"id, name, py, tel, frame, role, `user`, pwd, img, data,token,expire,more) "  // æ³¨æ„useræ˜¯å…³é”®å­—ï¼Œç”¨`åå¼•å·åŒ…è£¹
 		" VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?,?)";
 
-	// ¶¨Òå²ÎÊýÁÐ±í
+	// å®šä¹‰å‚æ•°åˆ—è¡¨
 	SqlParams params;
-	// °ó¶¨²ÎÊý£¨Ë³ÐòÓëSQLÖÐ?µÄË³ÐòÒ»ÖÂ£©
+	// ç»‘å®šå‚æ•°ï¼ˆé¡ºåºä¸ŽSQLä¸­?çš„é¡ºåºä¸€è‡´ï¼‰
 	SQLPARAMS_PUSH(params, "s", std::string, user->getId());         // id
-	SQLPARAMS_PUSH(params, "s", std::string, user->getName());         // ÓÃ»§Ãû
-	SQLPARAMS_PUSH(params, "s", std::string, user->getPy());           // Æ´Òô£¨¼ÙÉèpyÊÇÆ´Òô×Ö¶Î£©
-	SQLPARAMS_PUSH(params, "s", std::string, user->getTel());          // µç»°
-	SQLPARAMS_PUSH(params, "s", std::string, user->getFrame());        // ¿ò¼Ü£¨¼ÙÉèÊÇ×Ö·û´®ÀàÐÍ£©
-	SQLPARAMS_PUSH(params, "s", std::string, user->getRole());         // ½ÇÉ«
-	SQLPARAMS_PUSH(params, "s", std::string, user->getUser());         // ÕËºÅ£¨×¢Òâ×Ö¶ÎÃûÊÇuser£©
-	SQLPARAMS_PUSH(params, "s", std::string, user->getPwd());          // ÃÜÂë
-	SQLPARAMS_PUSH(params, "s", std::string, user->getImg());          // Í·Ïñ¸½¼þID£¨¹ØÁªannex±íµÄid£©
-	SQLPARAMS_PUSH(params, "s", std::string, user->getData());          // ±¸×¢
-	SQLPARAMS_PUSH(params, "s", std::string, user->getToken());          // ÃÜÔ¿
-	SQLPARAMS_PUSH(params, "i", std::int32_t, user->getExpire());          // ÃÜÔ¿Ê±³¤
-	SQLPARAMS_PUSH(params, "s", std::string, user->getMore());          // À©Õ¹
+	SQLPARAMS_PUSH(params, "s", std::string, user->getName());         // ç”¨æˆ·å
+	SQLPARAMS_PUSH(params, "s", std::string, user->getPy());           // æ‹¼éŸ³ï¼ˆå‡è®¾pyæ˜¯æ‹¼éŸ³å­—æ®µï¼‰
+	SQLPARAMS_PUSH(params, "s", std::string, user->getTel());          // ç”µè¯
+	SQLPARAMS_PUSH(params, "s", std::string, user->getFrame());        // æ¡†æž¶ï¼ˆå‡è®¾æ˜¯å­—ç¬¦ä¸²ç±»åž‹ï¼‰
+	SQLPARAMS_PUSH(params, "s", std::string, user->getRole());         // è§’è‰²
+	SQLPARAMS_PUSH(params, "s", std::string, user->getUser());         // è´¦å·ï¼ˆæ³¨æ„å­—æ®µåæ˜¯userï¼‰
+	SQLPARAMS_PUSH(params, "s", std::string, user->getPwd());          // å¯†ç 
+	SQLPARAMS_PUSH(params, "s", std::string, user->getImg());          // å¤´åƒé™„ä»¶IDï¼ˆå…³è”annexè¡¨çš„idï¼‰
+	SQLPARAMS_PUSH(params, "s", std::string, user->getData());          // å¤‡æ³¨
+	SQLPARAMS_PUSH(params, "s", std::string, user->getToken());          // å¯†é’¥
+	SQLPARAMS_PUSH(params, "i", std::int32_t, user->getExpire());          // å¯†é’¥æ—¶é•¿
+	SQLPARAMS_PUSH(params, "s", std::string, user->getMore());          // æ‰©å±•
 
-	// Ö´ÐÐ²åÈë²Ù×÷£¬·µ»ØÊÇ·ñ³É¹¦£¨Ó°ÏìÐÐÊý>0ÔòÊÓÎª³É¹¦£©
-	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
+	// æ‰§è¡Œæ’å…¥æ“ä½œï¼Œè¿”å›žæ˜¯å¦æˆåŠŸï¼ˆå½±å“è¡Œæ•°>0åˆ™è§†ä¸ºæˆåŠŸï¼‰
+	int affectedRows = sqlSession->executeUpdate(sql, params);
 
 	return affectedRows > 0;
+	//return true;
 }
 bool UserDAO::updateOne(const PtrUserDO& user)
 {
-	// ¹¹½¨²åÈëSQL£¬Ê¹ÓÃ?×÷Îª²ÎÊýÕ¼Î»·û
+	// æž„å»ºæ’å…¥SQLï¼Œä½¿ç”¨?ä½œä¸ºå‚æ•°å ä½ç¬¦
 	string sql = "UPDATE `user` SET ";
 	bool isChanged = false;
 	SqlParams params;
-	// °ó¶¨²ÎÊý£¨Ë³ÐòÓëSQLÖÐ?µÄË³ÐòÒ»ÖÂ£©
+	// ç»‘å®šå‚æ•°ï¼ˆé¡ºåºä¸ŽSQLä¸­?çš„é¡ºåºä¸€è‡´ï¼‰
 	if (!user->getName().empty()) {
 		sql += "name = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getName());         // ÓÃ»§Ãû
+		SQLPARAMS_PUSH(params, "s", std::string, user->getName());         // ç”¨æˆ·å
 		isChanged = true;
 	}
-	if (!user->getPy().empty()) {	
+	if (!user->getPy().empty()) {
 		sql += "py = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getPy());           // Æ´Òô£¨¼ÙÉèpyÊÇÆ´Òô×Ö¶Î£©
+		SQLPARAMS_PUSH(params, "s", std::string, user->getPy());           // æ‹¼éŸ³ï¼ˆå‡è®¾pyæ˜¯æ‹¼éŸ³å­—æ®µï¼‰
 		isChanged = true;
 	}
 	if (!user->getTel().empty()) {
 		sql += "tel = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getTel());          // µç»°
+		SQLPARAMS_PUSH(params, "s", std::string, user->getTel());          // ç”µè¯
 		isChanged = true;
 	}
 	if (!user->getFrame().empty()) {
 		sql += "frame = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getFrame());        // ×éÖ¯
+		SQLPARAMS_PUSH(params, "s", std::string, user->getFrame());        // ç»„ç»‡
 		isChanged = true;
 	}
 	if (!user->getRole().empty()) {
 		sql += "role = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getRole());         // ½ÇÉ«
+		SQLPARAMS_PUSH(params, "s", std::string, user->getRole());         // è§’è‰²
 		isChanged = true;
 	}
 	if (!user->getUser().empty()) {
 		sql += "`user` = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getUser());         // ÕËºÅ£¨×¢Òâ×Ö¶ÎÃûÊÇuser£©
+		SQLPARAMS_PUSH(params, "s", std::string, user->getUser());         // è´¦å·ï¼ˆæ³¨æ„å­—æ®µåæ˜¯userï¼‰
 		isChanged = true;
 	}
 	if (!user->getPwd().empty()) {
 		sql += "pwd = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getPwd());          // ÃÜÂë
+		SQLPARAMS_PUSH(params, "s", std::string, user->getPwd());          // å¯†ç 
 		isChanged = true;
 	}
 	if (!user->getImg().empty()) {
 		sql += "img = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getImg());          // Í·Ïñ¸½¼þID£¨¹ØÁªannex±íµÄid£©
+		SQLPARAMS_PUSH(params, "s", std::string, user->getImg());          // å¤´åƒé™„ä»¶IDï¼ˆå…³è”annexè¡¨çš„idï¼‰
 		isChanged = true;
 	}
 	if (!user->getData().empty()) {
 		sql += "data = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getData());          // ±¸×¢
+		SQLPARAMS_PUSH(params, "s", std::string, user->getData());          // å¤‡æ³¨
 		isChanged = true;
 	}
-	if (!user->getToken().empty()) {
-		sql += "token = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getToken());          // ÃÜÔ¿
-		isChanged = true;
-	}
-	if (user->getExpire() > 0) {
-		sql += "expire = ? , ";
-		SQLPARAMS_PUSH(params, "i", std::int32_t, user->getExpire());          // ÃÜÔ¿Ê±³¤
-		isChanged = true;
-	}
+	//if (!user->getToken().empty()) {
+	//	sql += "token = ? , ";
+	//	SQLPARAMS_PUSH(params, "s", std::string, user->getToken());          // å¯†é’¥
+	//	isChanged = true;
+	//}
+	//if (user->getExpire() > 0) {
+	//	sql += "expire = ? , ";
+	//	SQLPARAMS_PUSH(params, "i", std::int32_t, user->getExpire());          // å¯†é’¥æ—¶é•¿
+	//	isChanged = true;
+	//}
 	if (!user->getMore().empty()) {
 		sql += "more = ? , ";
-		SQLPARAMS_PUSH(params, "s", std::string, user->getMore());          // À©Õ¹
+		SQLPARAMS_PUSH(params, "s", std::string, user->getMore());          // æ‰©å±•
 		isChanged = true;
 	}
 	if (!isChanged) {
-		//Ã»ÓÐ¸üÐÂ
+		//æ²¡æœ‰æ›´æ–°
 		return false;
 	}
-	sql = sql.substr(0, sql.size() - 2);// È¥µô×îºóµÄ¶ººÅºÍ¿Õ¸ñ
+	sql = sql.substr(0, sql.size() - 2);// åŽ»æŽ‰æœ€åŽçš„é€—å·å’Œç©ºæ ¼
 	sql += " WHERE id = ?";
 	SQLPARAMS_PUSH(params, "s", std::string, user->getId());         
 
-	// Ö´ÐÐ²åÈë²Ù×÷£¬·µ»ØÊÇ·ñ³É¹¦£¨Ó°ÏìÐÐÊý>0ÔòÊÓÎª³É¹¦£©
+	// æ‰§è¡Œæ’å…¥æ“ä½œï¼Œè¿”å›žæ˜¯å¦æˆåŠŸï¼ˆå½±å“è¡Œæ•°>0åˆ™è§†ä¸ºæˆåŠŸï¼‰
 	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
 
 	return affectedRows > 0;
+	//return true;
 }
 bool UserDAO::deleteOneById(const std::string& id) {
 	if (id.empty()) {
-		// ¿ÕID²»ÔÊÐíÉ¾³ý
+		// ç©ºIDä¸å…è®¸åˆ é™¤
 		return false;
 	}
 	string sql = "DELETE FROM `user` WHERE id = ?";
@@ -179,5 +196,6 @@ bool UserDAO::deleteOneById(const std::string& id) {
 
 	int64_t affectedRows = sqlSession->executeUpdate(sql, params);
 	return affectedRows > 0;
+	//return true;
 }
 

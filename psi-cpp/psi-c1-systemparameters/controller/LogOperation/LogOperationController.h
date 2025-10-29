@@ -65,7 +65,7 @@ public:
     {
         API_DEF_ADD_TITLE(ZH_WORDS_GETTER("log.post.summary"));
         API_DEF_ADD_AUTH();
-        API_DEF_ADD_RSP_JSON_WRAPPER(StringJsonVO);
+        API_DEF_ADD_RSP_JSON_WRAPPER(LogOperationResponseJsonVO);
         API_DEF_ADD_TAG(API_TAG1);
     }
     // 定义新增接口处理
@@ -78,23 +78,26 @@ public:
     {
         API_DEF_ADD_TITLE(ZH_WORDS_GETTER("log.delete.summary"));
         API_DEF_ADD_AUTH();
-        API_DEF_ADD_RSP_JSON_WRAPPER(StringJsonVO);
+        API_DEF_ADD_RSP_JSON_WRAPPER(LogOperationResultJsonVO);
+        API_DEF_ADD_QUERY_PARAMS(String, "confirm", ZH_WORDS_GETTER("log.field.confirm"),
+            ZH_WORDS_GETTER("log.example.confirm"), true);
         API_DEF_ADD_TAG(API_TAG1);
     }
     // 定义清空接口处理
     ENDPOINT(API_M_DEL, "/log/clear", deleteAllLogs, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME)
     {
-        std::string confirm = queryParams.get("confirm");
-        API_HANDLER_RESP_VO(execClear(authObject->getPayload() ,confirm));
+        std::string confirm = queryParams.get("confirm").getValue("false");
+        //std::string confirm = "";
+        API_HANDLER_RESP_VO(execClear(authObject->getPayload(), confirm));
     }
-    
+
 private: // 定义接口执行函数
     //查询执行函数
     LogOperationPageJsonVO::Wrapper execQueryLog(const LogOperationQuery::Wrapper& query);
     //新增执行函数
     LogOperationResponseJsonVO::Wrapper execAddLog(const LogOperationAddDTO::Wrapper& dto, const PayloadDTO& payload);
     //清空执行函数
-    LogOperationResultJsonVO::Wrapper execClear(const PayloadDTO& payload,const std::string& confirm);
+    LogOperationResultJsonVO::Wrapper execClear(const PayloadDTO& payload, const std::string& confirm);
 };
 
 #undef API_TAG1

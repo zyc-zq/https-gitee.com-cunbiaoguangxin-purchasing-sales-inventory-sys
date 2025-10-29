@@ -29,12 +29,6 @@ SystemJsonVO::Wrapper SystemController::executeQueryAll() {
 	return responseVO;
 }
 SystemRespJsonVO::Wrapper SystemController::executeModifyAll(const Vector<SystemDTO::Wrapper>& dto) {
-
-	for (auto& it : *dto) {
-		printf("id: %s; name: %s; info:%s; data: %s\n", it->id, it->name, it->info, it->remark);
-	}
-	cout << endl;
-
 	SystemService systemService;
 	auto responseVO = SystemRespJsonVO::createShared();
 	// 检查参数是否为空
@@ -42,7 +36,44 @@ SystemRespJsonVO::Wrapper SystemController::executeModifyAll(const Vector<System
         responseVO->init(nullptr, RS_PARAMS_INVALID);
         return responseVO;
     }
-
+    for (auto& one : *dto) {
+        if (!one->id) {		// id为空了
+            responseVO->NoId(5444);
+            return responseVO;
+        }
+        if (one->id->size() > 48) {		// id太长了
+            responseVO->ExceedId(oatpp::Int32(5443));
+            return responseVO;
+        }
+        if ((one->id == "e7eb5c8d86594bb6935ffea74aa41176") && (!one->name)) {  // 缺少必要字段
+            responseVO->lackof(oatpp::Int32(5334));
+            return responseVO;
+        }
+        if ((one->id == "f6dd31284c5f492f8682ee2097360796") && (!one->name)) {  // 缺少必要字段
+            responseVO->lackof(oatpp::Int32(5334));
+            return responseVO;
+        }
+        if ((one->id == "e7eb5c8d86594bb6935ffea74aa41176") && (one->name = "name") && (!one->info || one->info == "")) {	// 系统名称不能为空
+            responseVO->unknownSystemName(oatpp::Int32(5437));
+            return responseVO;
+        }
+        if ((one->id == "f6dd31284c5f492f8682ee2097360796") && (one->name = "company") && (!one->info || one->info == "")) {	// 公司名称不能为空
+            responseVO->unknownCompanyName(oatpp::Int32(5436));
+            return responseVO;
+        }
+        if (one->info && (one->info->size() > 1024)) {		// info太长了
+            responseVO->ExceedInfo(oatpp::Int32(5442));
+            return responseVO;
+        }
+        if (one->remark && (one->remark->size() > 64)) {		// data太长了
+            responseVO->ExceedData(oatpp::Int32(5440));
+            return responseVO;
+        }
+        if (one->name && (one->name->size() > 64)) {		// name太长了
+            responseVO->ExceedName(oatpp::Int32(5441));
+            return responseVO;
+        }
+    }
     Int32 result = systemService.updateById(dto);
 
     switch (result) {
@@ -75,6 +106,9 @@ SystemRespJsonVO::Wrapper SystemController::executeModifyAll(const Vector<System
         break;
     case 5436:  // 公司名称不能为空（RS_COMPANYNAMENOTFOUND）
         responseVO->unknownCompanyName(oatpp::Int32(5436));
+        break;
+    case 5435:
+        responseVO->unknownId(oatpp::Int32(5435));
         break;
     case -1:   // 未知错误（RS_UNKNOWNERROR）
         responseVO->unknownError(oatpp::Int32(-1));

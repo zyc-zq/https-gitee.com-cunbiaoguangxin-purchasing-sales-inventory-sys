@@ -1,3 +1,4 @@
+
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -22,41 +23,37 @@
 #include "dao/user/UserDAO.h"
 #include "NacosClient.h"
 #include "Macros.h"
+#include"../../../lib-common/include/bcrypt/bcrypt.h"
 using namespace oatpp;
-bool UserService::checkUserExists(const String& user) {
-	return true;
+
+// 宏定义：参数为字段名（如 img），自动处理 dto->字段 到 udo->set字段 的赋值
+#define SET_FIELD_IF_NOT_EMPTY(field,Field) {\
+    if (dto->field == nullptr || dto->field->empty()) { \
+        udo->set##Field(""); \
+    } else { \
+        udo->set##Field(dto->field); \
+    }\
 }
-bool UserService::checkTelExists(const String& user)  {
-	return true;
-}
-bool UserService::checkFrameExists(const String& user) {
-	return true;
-}
-bool UserService::checkIdExists(const String& id) {
-	return true;
-}
-String UserService::getUserIdByUser(const String& user)  {
-	return "";
-}
-String UserService::addUser(const UserAddDTO::Wrapper& dto) {
-	return "";
-}
-bool UserService::modUser(const UserAddDTO::Wrapper& dto) {
-	return "";
-}
-bool UserService::delUser(const String& id) {
-	return "";
+//自动检查密码是否为空，非空则加密
+#define SET_PWD_IF_NOT_EMPTY(pwd) {\
+    if (dto->pwd == nullptr || dto->pwd->empty()) {\
+		udo->setPwd("");\
+	}\
+	else {\
+		std::string hash = bcrypt::generateHash(dto->pwd->c_str()); \
+		udo->setPwd(hash); \
+	}\
 }
 
 std::string UserService::getDfsServerAddrssUrl()
 {
-	/** ����һ��Nacos�ͻ��˶������ڻ�ȡ���� */
+	/** 定义一个Nacos客户端对象，用于获取配置 */
 	NacosClient _ns(ServerInfo::getInstance().getNacosAddr(), ServerInfo::getInstance().getNacosNs());
 #ifdef LINUX
-	/** ��ȡ�������ݽڵ� */
+	/** 读取配置数据节点 */
 	auto _thirdServerConfig = _ns.getConfig("third-services.yaml");
 #else
-	/** ��ȡ�������ݽڵ� */
+	/** 读取配置数据节点 */
 	auto _thirdServerConfig = _ns.getConfig("./conf/third-services.yaml");
 #endif
 	return "http://" + YamlHelper().getString(&_thirdServerConfig, "fastdfs.nginx-servers") + "/";
@@ -64,12 +61,12 @@ std::string UserService::getDfsServerAddrssUrl()
 
 UserPageDTO::Wrapper UserService::listAll(const UserQuery::Wrapper& query)
 {
-	// ����һ����ҳ����
+	// 定义一个分页对象
 	auto page = UserPageDTO::createShared();
 	page->pageIndex = query->pageIndex;
 	page->pageSize = query->pageSize;
 
-	// ��ȡ����������
+	// 获取数据总条数
 	UserDAO ud;
 	auto count = ud.count(query);
 	if (count <= 0)
@@ -77,18 +74,14 @@ UserPageDTO::Wrapper UserService::listAll(const UserQuery::Wrapper& query)
 	page->total = count;
 	page->calcPages();
 
-	// ��ȡ�ļ���������ַ
+	// 获取文件服务器地址
 	std::string urlPrefix = getDfsServerAddrssUrl();
-	// ��ȡ��ҳ����
+	// 获取分页数据
 	auto list = ud.selectAll(query);
 	for (auto one : list)
 	{
 		auto user = UserDTO::createShared();
-		ZO_STAR_DOMAIN_DO_TO_DTO_1(user, one, id, Id, name, Name, py, Py, tel, Tel, frame, Frame, role, Role, user,User, img, Img, data, Data, more, More);
-		if (one->getFile())
-		{
-			user->imgUrl = urlPrefix + one->getFile()->getSavePath();
-		}
+		ZO_STAR_DOMAIN_DO_TO_DTO_1(user, one, name, Name,tel, Tel, frame, Frame, role, Role, user,User, data, Data);
 		page->addData(user);
 	}
 	return page;
@@ -96,16 +89,16 @@ UserPageDTO::Wrapper UserService::listAll(const UserQuery::Wrapper& query)
 
 std::string UserService::saveUser(const UserAddDTO::Wrapper& dto)
 {
-	// ����Ψһ��ʶ
+	// 生成唯一标识
 	UuidFacade uf;
 	auto id = uf.genUuid();
 
-	// ����ת��
+	// 数据转换
 	UserDO udo;
 	udo.setId(id);
 	ZO_STAR_DOMAIN_DTO_TO_DO(udo, dto, Name, name, Py, py, Tel, tel, Frame, frame, Role, role, User,user, Img, img, Data, data, More, more);
 
-	// ��������
+	// 保存数据
 	UserDAO ud;
 	if (ud.insert(udo)) return id;
 	return "";
@@ -113,17 +106,122 @@ std::string UserService::saveUser(const UserAddDTO::Wrapper& dto)
 
 UserDetailDTO::Wrapper UserService::getUserDetail(const oatpp::String& id)
 {
-	// ��ȡ�û�������
+	// 获取用户主数据
 	UserDAO ud;
 	auto data = ud.selectById(id.getValue(""));
 	if (!data)
 		return nullptr;
 	auto dto = UserDetailDTO::createShared();
-	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, data, id, Id, name, Name, py, Py, tel, Tel, frame, Frame, role, Role, user,User,img, Img, data, Data, more, More);
+	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, data,name, Name,tel, Tel, frame, Frame, role, Role, user,User,img, Img, data, Data);
 	if (data->getFile())
 	{
 		dto->imgUrl = getDfsServerAddrssUrl() + data->getFile()->getSavePath();
 	}
-	// ��������
+	// 返回数据
 	return dto;
+}
+
+bool UserService::checkUserExists(const String& user) {
+	UserDAO ud;
+	return ud.countByColumn("user",std::string(user->c_str()))->getUser()=="";
+	//return true;
+}
+
+bool UserService::checkFrameExists(const String& frame) {
+	UserDAO ud;
+	return ud.countByColumn("frame", std::string(frame->c_str())) ->getFrame()=="";
+	//return true;
+}
+bool UserService::checkIdExists(const String& id) {
+	UserDAO ud;
+	return ud.countByColumn("id", std::string(id->c_str())) ->getId() =="";
+	//return true;
+}
+bool UserService::checkTelExists(const String& tel) {
+	UserDAO ud;
+	return ud.countByColumn("tel", std::string(tel->c_str()))->getTel() == "";
+	//return true;
+}
+String UserService::addUser(const UserAddDTO::Wrapper& dto) {
+	PtrUserDO udo=std::make_shared<UserDO>();;
+	//必填字段
+	udo->setName(dto->name);
+	udo->setPy(dto->py);
+	udo->setTel(dto->tel);
+	udo->setFrame(dto->frame);
+	udo->setRole(dto->role);
+	udo->setUser(dto->user);
+
+//--------这俩字段不归我们管理，所以随便填值了-------//
+	udo->setToken("");
+	udo->setExpire(0);
+//--------这俩字段不归我们管理，所以随便填值了-------//
+
+	//非必填字段，检查是否为空，空则填默认值
+	//密码需要加密，所以不调用宏来处理
+	SET_PWD_IF_NOT_EMPTY(pwd);
+	SET_FIELD_IF_NOT_EMPTY(img, Img);
+	SET_FIELD_IF_NOT_EMPTY(data, Data);
+	SET_FIELD_IF_NOT_EMPTY(more, More);
+	//头像
+	/*if (dto->img == nullptr || dto->img->empty()) {
+		udo->setImg("");
+	}
+	else {
+		udo->setImg(dto->img);
+	}*/
+	//备注
+	//if (dto->data == nullptr || dto->data->empty()) {
+	//	udo->setData("");
+	//}
+	//else {
+	//	udo->setData(dto->data);
+	//}
+	////更多信息
+	//if (dto->more == nullptr || dto->more->empty()) {
+	//	udo->setMore("");
+	//}
+	//else {
+	//	udo->setMore(dto->more);
+	//}
+	//自动生成ID
+	UuidFacade uf;
+	auto id = uf.genUuid();
+	udo->setId(id);
+	//操作数据库
+	UserDAO ud;//bool result=ud.insertOne(udo);if(result)return oatpp::String(id);
+	if(ud.insertOne(udo)) {
+		cout << "successfully insert" << endl;
+		return oatpp::String(id);
+	}
+	return "";
+}
+bool UserService::modUser(const UserModDTO::Wrapper& dto) {
+	PtrUserDO udo = std::make_shared<UserDO>();
+	//将dto中的数据复制到udo中
+	udo->setId(dto->id->c_str());
+	udo->setName(dto->name->c_str());
+	udo->setPy(dto->py->c_str());
+	udo->setTel(dto->tel->c_str());
+	udo->setFrame(dto->frame->c_str());
+	udo->setRole(dto->role->c_str());
+	udo->setUser(dto->user->c_str());
+	//若密码不为空，则加密密码
+	if (!dto->pwd->empty()) {
+		std::string hash = bcrypt::generateHash(dto->pwd->c_str());
+		udo->setPwd(hash);
+	}
+	else {
+		udo->setPwd(dto->pwd->c_str());
+	}
+	udo->setImg(dto->img->c_str());
+	udo->setData(dto->data->c_str());
+	udo->setMore(dto->more->c_str());
+	UserDAO ud;
+	return ud.updateOne(udo);
+}
+
+bool UserService::delUser(const String& id) {
+	UserDAO ud;
+	return ud.deleteOneById(string(id->c_str()));
 }

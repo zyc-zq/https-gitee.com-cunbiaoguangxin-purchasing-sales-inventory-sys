@@ -21,6 +21,7 @@
 #define _USERSERVICE_H_
 #include "domain/query/user/UserQuery.h"
 #include "domain/dto/user/UserDTO.h"
+#include "dao/user/UserDAO.h"
 
 /**
  * 用户业务逻辑类
@@ -31,20 +32,24 @@ private:
 	// 获取文件服务器地址
 	inline string getDfsServerAddrssUrl();
 public:
+
 	UserService(){}
 	// 查询所有用户
 	UserPageDTO::Wrapper listAll(const UserQuery::Wrapper& query);
 	// 添加用户
 	std::string saveUser(const UserAddDTO::Wrapper& dto);
 	// 获取用户详情
+	
 	UserDetailDTO::Wrapper getUserDetail(const oatpp::String& id);
+	//检验字段存在性或唯一性
 	bool checkUserExists(const oatpp::String& user);
 	bool checkTelExists(const oatpp::String& user);
 	bool checkFrameExists(const oatpp::String& user);
 	bool checkIdExists(const oatpp::String& id);
-	oatpp::String getUserIdByUser(const oatpp::String& user);
+	//添加用户，返回ID
 	oatpp::String addUser(const UserAddDTO::Wrapper& dto);
-	bool modUser(const UserAddDTO::Wrapper& dto);
+	//通过ID删/改用户，返回bool
+	bool modUser(const UserModDTO::Wrapper& dto);
 	bool delUser(const oatpp::String& id);
 };
 

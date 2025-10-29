@@ -50,37 +50,18 @@ OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oat
 	auto dto = OrganizationDetailDTO::createShared();
 	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, data, id, Id, pid, Pid, name, Name, sort, Sort, remark, Data);
 
+	// 获取所有组织数据
+	std::list<PtrOrganizationDO> allOrgs = OrganizationDAO().selectAll();
+	
+	std::list<shared_ptr<TreeNode>> res = TreeUtil::listToTree<PtrOrganizationDO>(allOrgs, TreeOrganizationMapper1());
+	
+	for (auto one : res)
+	{
+		dto->children->push_back(OrganizationTreeDTO::Wrapper(dynamic_pointer_cast<OrganizationTreeDTO>(one), OrganizationTreeDTO::Wrapper::Class::getType()));
+	}
+
 	return dto;
 }
-
-//OrganizationDetailDTO::Wrapper OrganizationService::DatailOrganization(const oatpp::String& id) {
-//	OrganizationDAO od;
-//	auto data = od.selectById(id.getValue(""));
-//	if (!data) return nullptr;
-//
-//	auto dto = OrganizationDetailDTO::createShared();
-//	// ӳ�䵱ǰ��֯�Ļ����ֶΣ�id��name��pid�ȣ�
-//	dto->id = data->getId();
-//	dto->name = data->getName();
-//	dto->pid = data->getPid();
-//	dto->sort = data->getSort();
-//	dto->remark = data->getData();
-//
-//	// ��ѯ����֯��ת��Ϊ�������Ƶ�DTO
-//	auto childrenDO = od.selectChildren(); // ��ѯֱ������֯
-//	for (const auto& childDO : childrenDO) {
-//		// �����ӽڵ�DTO������name��
-//		// ֱ��ʹ��OrganizationTreeDTO��ȷ����̳���TreeNode
-//		auto childDTO = OrganizationTreeDTO::createShared();
-//		childDTO->name = childDO->getName();
-//		auto treeNode = dynamic_pointer_cast<TreeNode>(childDTO);
-//		if (treeNode) {
-//			dto->addChild(treeNode);
-//		}
-//	}
-//
-//	return dto;
-//}
 
 oatpp::List<OrganizationTreeDTO::Wrapper> OrganizationService::treeOrganization()
 {
@@ -98,11 +79,24 @@ oatpp::List<OrganizationTreeDTO::Wrapper> OrganizationService::treeOrganization(
 	}
 	return data;
 }
+
 std::string OrganizationService::saveOrganization(const OrganizationAddDTO::Wrapper& dto)
 {
+	// 业务逻辑验证：检查父组织是否存在
+	if (dto->pid && !dto->pid->empty()) {
+		OrganizationDAO dao;
+		auto parentOrg = dao.selectById(dto->pid.getValue(""));
+		if (!parentOrg) {
+			// 父组织不存在
+			return ""; // 返回空表示验证失败
+		}
+	}
+
+	// 生成唯一ID
 	UuidFacade uf;
 	auto id = uf.genUuid();
 
+	// 数据传输与保存
 	OrganizationDO odo;
 	odo.setId(id);
 	ZO_STAR_DOMAIN_DTO_TO_DO(odo, dto, Pid, pid, Name, name, Sort, sort, Data, remark);
@@ -110,11 +104,32 @@ std::string OrganizationService::saveOrganization(const OrganizationAddDTO::Wrap
 	if (od.insertOrganization(odo)) return id;
 	return "";
 }
-bool OrganizationService::updataOrganization(const OrganizationDetailDTO::Wrapper& dto)
+bool OrganizationService::updataOrganization(const OrganizationUpdateDTO::Wrapper& dto, const oatpp::String& id)
 {
+	// 字段验证
+	// 验证组织名称
+	if (!dto->name || dto->name->empty()) {
+		return false; // 组织名称不能为空
+	}
+
+	// 验证排序值
+	if (dto->sort && (dto->sort < 1 || dto->sort > 9999)) {
+		return false; // 排序值必须在1-9999之间
+	}
+
+	// 业务逻辑验证：检查父组织是否存在
+	if (dto->pid && !dto->pid->empty()) {
+		OrganizationDAO dao;
+		auto parentOrg = dao.selectById(dto->pid.getValue(""));
+		if (!parentOrg) {
+			// 父组织不存在
+			return false; // 返回false表示验证失败
+		}
+	}
+
 	OrganizationDO data;
-	// Set id field - id is a direct String property
-	data.setId(dto->id);
+	// Set id field from URL parameter
+	data.setId(id);
 	// Map other fields from DTO to DO
 	ZO_STAR_DOMAIN_DTO_TO_DO(data, dto, Pid, pid, Name, name, Sort, sort, Data, remark);
 
@@ -126,13 +141,13 @@ int OrganizationService::removeOrganization(const oatpp::String& id)
 {
 	OrganizationDAO dao;
 	std::string orgId = id.getValue("");
-	
+
 	// 检查组织是否存在
 	PtrOrganizationDO organization = dao.selectById(orgId);
 	if (!organization) {
 		return 3; // 组织不存在
 	}
-	
+
 	// 检查是否有子组织
 	std::list<PtrOrganizationDO> allOrgs = dao.selectAll();
 	for (const auto& org : allOrgs) {
@@ -140,13 +155,13 @@ int OrganizationService::removeOrganization(const oatpp::String& id)
 			return 2; // 存在子组织
 		}
 	}
-	
+
 	// 执行删除操作
 	int rows = dao.removeOrganization(orgId);
 	if (rows > 0) {
 		return 1; // 删除成功
 	}
-	
+
 	return 0; // 删除失败
 }
 

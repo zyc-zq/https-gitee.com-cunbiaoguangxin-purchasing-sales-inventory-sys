@@ -34,7 +34,7 @@ bool PersonnelDAO::updateById(const std::shared_ptr<PersonnelFileDO>& po)
     SqlSession session;
     std::string sql = R"(
         UPDATE people
-        SET name=?, py=?, number=?, frame=?, sex=?, tel=?, add=?, card=?, data=?, more=?
+        SET name=?, py=?, number=?, frame=?, sex=?, tel=?, `add`=?, card=?, data=?, more=?
         WHERE id=?
     )";
 
@@ -52,6 +52,8 @@ bool PersonnelDAO::updateById(const std::shared_ptr<PersonnelFileDO>& po)
     SQLPARAMS_PUSH(params, "s", std::string, po->getId());
 
     int result = session.executeUpdate(sql, params);
+    OATPP_LOGD("SQL", "update people set ... where id=%s", po->getId().c_str());
+
     return result > 0;
 }
 
@@ -67,32 +69,18 @@ bool PersonnelDAO::existsByNumber(const oatpp::String& number)
     return count > 0;
 }
 
-PtrPersonnelFileDO PersonnelDAO::selectById(const string& id)
+PtrPersonnelFileDO PersonnelDAO::selectById(const std::string& id)
 {
-    string sql = "SELECT * FROM people WHERE `id`=?";
-    return sqlSession->executeQueryOne<PtrPersonnelFileDO>(sql, PtrPersonnelFileMapper(), "%s", id);
+    return nullptr;
 }
 
-
-bool PersonnelDAO::deleteById(const string& id)
-{
-    string sql = "DELETE FROM people WHERE `id`=?";
-    return sqlSession->executeUpdate(sql, "%s", id);
-}
-
-bool PersonnelDAO::insert(const std::shared_ptr<PersonnelFileDO>& po)
+bool PersonnelDAO::deleteById(const std::string& id)
 {
     return false;
 }
 
-bool PersonnelDAO::existsById(const oatpp::String& id)
+bool PersonnelDAO::insert(const std::shared_ptr<PersonnelFileDO>& po)
 {
-    if (!id || id->empty()) return false;
-    SqlSession session;
-    std::string sql = "SELECT COUNT(*) FROM people WHERE `id`=?";
-
-    SqlParams params;
-    SQLPARAMS_PUSH(params, "s", std::string, id->c_str());
-    uint64_t count = session.executeQueryNumerical(sql, params);
-    return count > 0;
+    if (!po) return false;
+    return insert(*po); 
 }
