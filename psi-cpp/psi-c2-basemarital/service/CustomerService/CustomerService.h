@@ -9,6 +9,7 @@
 #include <memory>
 #include"dao/CustomerDAO/CustomerDAO.h"
 #include"domain/vo/CustomerVO/CustomerVO.h"
+#include"domain/query/CustomerQuery/CustomerQuery.h"
 using namespace oatpp::web::mime::multipart;
 
 /**
@@ -44,6 +45,13 @@ public:
 	 * @return 删除行数
 	 */
 	uint64_t deleteCustomer(const oatpp::List<oatpp::String>& ids);
+
+	/**
+	* 获取客户列表
+	* @param dto 客户信息
+	* @return 响应结果
+	 */
+	CustomerListPageDTO::Wrapper listAll(const CustomerQuery::Wrapper& query);
 };
 
 

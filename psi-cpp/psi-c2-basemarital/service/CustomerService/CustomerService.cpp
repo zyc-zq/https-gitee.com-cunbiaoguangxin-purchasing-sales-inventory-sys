@@ -72,3 +72,33 @@ std::shared_ptr<CustomerGetResponseVO> CustomerService::getCustomerInfo(const Cu
 
 	return res;
 }
+
+CustomerListPageDTO::Wrapper CustomerService::listAll(const CustomerQuery::Wrapper& query)
+{
+	// 构建返回对象
+	auto pages = CustomerListPageDTO::createShared();
+	pages->pageIndex = query->pageIndex;
+	pages->pageSize = query->pageSize;
+
+	// 查询数据总条数
+	CustomerDAO dao;
+	uint64_t count = dao.count(query);
+	if (count <= 0)
+	{
+		return pages;
+	}
+
+	// 分页查询数据
+	pages->total = count;
+	pages->calcPages();
+	list<CustomerDO> result = dao.selectWithPage(query);
+	// 将DO转换成DTO
+	for (CustomerDO& sub : result)
+	{
+		auto dto = CustomerListDTO::createShared();
+		dto->balance = std::to_string(sub.getBalance());  //balance需要把double类型转为string
+		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub, number, Number, name, Name, category, Category, grade, Grade, frame, Frame, user, User, data_, Data_);
+		pages->addData(dto);
+	}
+	return pages;
+}
