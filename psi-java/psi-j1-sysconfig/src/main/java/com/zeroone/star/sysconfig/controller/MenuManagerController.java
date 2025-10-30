@@ -96,7 +96,7 @@ public class MenuManagerController implements MenuManagerApis {
     @PostMapping("/add-menu")
     @ApiOperation(value = "新增菜单")
     @Override
-    public JsonVO<String> addMenu(@RequestBody @Valid MenuAddDTO dto) {
+    public JsonVO<String> addMenu(@Valid MenuAddDTO dto) {
         String result = menuService.addMenu(dto);
         if (!"FAIL".equals(result)) {
             return JsonVO.success(result);//返回新增菜单id
@@ -133,7 +133,7 @@ public class MenuManagerController implements MenuManagerApis {
     @GetMapping("/get-by-id/{id}")
     @ApiOperation(value = "获取指定菜单详情")
     @Override
-    public JsonVO<MenuDetailVO> getMenuById(@PathVariable Integer id) {
+    public JsonVO<MenuDetailVO> getMenuById(@PathVariable String id) {
 
         MenuDetailVO vo = menuService.getMenuById(id);
         if (vo == null) {

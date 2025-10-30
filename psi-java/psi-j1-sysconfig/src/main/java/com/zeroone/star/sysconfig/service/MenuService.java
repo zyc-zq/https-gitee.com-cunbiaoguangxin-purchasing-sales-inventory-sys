@@ -32,7 +32,7 @@ public interface MenuService extends IService<MenuDO> {
      */
     String deleteMenu(MenuDeleteDTO menuDeleteDTO);
 
-    MenuDetailVO getMenuById(Integer id);
+    MenuDetailVO getMenuById(String id);
 
     String addMenu( MenuAddDTO dto);
 }

@@ -87,7 +87,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
     }
 
     @Override
-    public MenuDetailVO getMenuById(Integer id) {
+    public MenuDetailVO getMenuById(String id) {
         String key = "menu:" + id;
         MenuDetailVO menu = (MenuDetailVO) redisTemplate.opsForValue().get(key);
         if (menu != null) {
@@ -110,7 +110,9 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
             return "FAIL";
         }
         Set<String> keys = redisTemplate.keys("menu:*");
-        redisTemplate.delete(keys);
-        return String.valueOf(menuDO.getId()); // 返回新增菜单id
+        if (keys != null) {
+            redisTemplate.delete(keys);
+        }
+        return menuDO.getId(); // 返回新增菜单id
     }
 }
