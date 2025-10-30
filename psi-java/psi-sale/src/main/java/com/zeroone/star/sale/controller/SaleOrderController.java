@@ -6,6 +6,7 @@ import com.zeroone.star.project.dto.j4.sale.SaleOrderImportDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderInfoDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
+import com.zeroone.star.project.dto.j4.sale.*;
 import com.zeroone.star.project.j4.SaleOrderApis;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -82,8 +84,8 @@ public class SaleOrderController implements SaleOrderApis {
     @GetMapping("/getGenerateSaleOrderData")
     @ApiOperation(value = "获取生成销售单数据")
     @Override
-    public JsonVO<GenerateOrderDTO> getGenerateSaleOrderData() {
-        return null;
+    public JsonVO<SaleOrderGenerateDTO> getGenerateSaleOrderData(@ApiParam(value = "销售单ID", required = true) String saleId) {
+       return saleOrderService.generateSaleOrderData(saleId);
     }
 
     /**
@@ -92,8 +94,8 @@ public class SaleOrderController implements SaleOrderApis {
     @GetMapping("/getGeneratePurchaseOrderData")
     @ApiOperation(value = "获取生成采购订单数据")
     @Override
-    public JsonVO<GenerateOrderDTO> getGeneratePurchaseOrderData() {
-        return null;
+    public JsonVO<PurchaseOrderGenerateDTO> getGeneratePurchaseOrderData(@ApiParam(value = "采购单ID", required = true) String purchaseId) {
+        return saleOrderService.generatePurchaseOrderData(purchaseId);
     }
 
     /**

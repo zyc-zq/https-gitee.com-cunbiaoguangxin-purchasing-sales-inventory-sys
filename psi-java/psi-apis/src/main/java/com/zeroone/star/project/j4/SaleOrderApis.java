@@ -6,8 +6,10 @@ import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.dto.j4.sale.GenerateOrderDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderImportDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
+import com.zeroone.star.project.dto.j4.sale.*;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.ApiParam;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -41,12 +43,12 @@ public interface SaleOrderApis {
     /**
      * 获取生成销售单数据
      */
-    JsonVO<GenerateOrderDTO> getGenerateSaleOrderData();
+    JsonVO<SaleOrderGenerateDTO> getGenerateSaleOrderData(String saleId);
 
     /**
      * 获取生成采购订单数据
      */
-    JsonVO<GenerateOrderDTO> getGeneratePurchaseOrderData();
+    JsonVO<PurchaseOrderGenerateDTO> getGeneratePurchaseOrderData(String purchaseId);
     /**
      * 删除销售订单
      */
