@@ -1,10 +1,16 @@
 #include "stdafx.h"
 #include "SaleReturnOrderController.h"
+#include "../../service/SreService/SreService.h"
 
 //退货单分页查询数据
 SreListJsonVO::Wrapper SaleReturnOrderController::execSreQueryList(const SreListQuery::Wrapper& query) {
-	SreListJsonVO::Wrapper a;
-	return a;
+     SreService service;
+     auto result = service.listAll(query);
+     auto jvo = SreListJsonVO::createShared();
+
+     jvo->success(result);
+     
+     return jvo;
 }
 
 //退货单详情查询数据

@@ -10,9 +10,9 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 // 获取销售退货单列表（条件+分页）
-class SreListJsonVO : public JsonVO<Object<SreListDTO>> {
+class SreListJsonVO : public JsonVO<SrePageDTO::Wrapper> {
 
-	DTO_INIT(SreListJsonVO, JsonVO <Object<SreListDTO>>);
+	DTO_INIT(SreListJsonVO, JsonVO <SrePageDTO::Wrapper>);
 };
 
 // 获取单条商品信息
