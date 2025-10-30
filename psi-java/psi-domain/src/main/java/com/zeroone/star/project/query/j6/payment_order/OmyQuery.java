@@ -31,10 +31,10 @@ public class OmyQuery extends PageQuery {
     @ApiModelProperty(value = "关联人员",example = "张三")
     private String people;
 
-    @ApiModelProperty(value = "审核状态",example = "已审核")
+    @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]",example = "1")
     private Integer examine;
 
-    @ApiModelProperty(value = "核销状态",example = "未核销")
+    @ApiModelProperty(value = "核销状态[0:未核销|1:部分核销|2:已核销]",example = "0")
     private Integer nucleus;
 
     @ApiModelProperty(value = "制单人",example = "管理员")
@@ -44,8 +44,7 @@ public class OmyQuery extends PageQuery {
     private String account;
 
     @ApiModelProperty(value = "备注信息")
-    private String data;
-
+    private String data1;
 
 
 }

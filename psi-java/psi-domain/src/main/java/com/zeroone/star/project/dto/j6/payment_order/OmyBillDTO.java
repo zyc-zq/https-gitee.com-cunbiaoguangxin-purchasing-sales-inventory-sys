@@ -17,11 +17,11 @@ public class OmyBillDTO {
     @ApiModelProperty(value = "核销金额",example = "100")
     private BigDecimal money;
 
-    /*@NotBlank(message="所属单据不能为空")
+    @NotBlank(message="所属单据不能为空")
     @ApiModelProperty("所属单据")
     private Integer pid;
 
-    @NotBlank(message="核销类型不能为空")
+    /*@NotBlank(message="核销类型不能为空")
     @ApiModelProperty(value = "核销类型",example = "预收")
     private Integer type;
 

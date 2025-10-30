@@ -9,6 +9,9 @@ import java.math.BigDecimal;
 
 @Data
 public class OmyInfoAddDTO {
+    @ApiModelProperty(value = "所属单据",example = "FKD2506030235274")
+    private String pid;
+
     @NotBlank(message = "数据表格第1行结算账户不可为空")
     @ApiModelProperty(value = "结算账户",example = "中创资金")
     private String account;
@@ -22,5 +25,5 @@ public class OmyInfoAddDTO {
     private String settle;
 
     @ApiModelProperty(value = "备注信息")
-    private String data;
+    private String data1;
 }

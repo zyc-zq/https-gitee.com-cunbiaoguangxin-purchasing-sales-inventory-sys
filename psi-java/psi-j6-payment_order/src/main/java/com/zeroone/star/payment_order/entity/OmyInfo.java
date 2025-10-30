@@ -1,6 +1,7 @@
 package com.zeroone.star.payment_order.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
@@ -60,7 +61,8 @@ public class OmyInfo implements Serializable {
     /**
      * 备注信息
      */
-    private String data;
+    @TableField(value="data")
+    private String data1;
 
 
 }

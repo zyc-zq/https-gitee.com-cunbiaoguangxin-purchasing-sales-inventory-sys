@@ -5,9 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.validator.constraints.Range;
@@ -35,6 +33,7 @@ public class Omy implements Serializable {
     /**
      * 所属组织
      */
+    @TableField(fill = FieldFill.INSERT)
     @NotBlank(message = "所属组织不能为空")
     private String frame;
 
@@ -48,8 +47,8 @@ public class Omy implements Serializable {
      * 单据时间
      */
     @NotNull(message = "单据时间不能为空")
-    @Future(message = "单据日期必须大于结账日期")
-    private LocalDateTime time;
+    //@Future(message = "单据日期必须大于结账日期")
+    private LocalDate time;
 
     /**
      * 单据编号
@@ -88,6 +87,7 @@ public class Omy implements Serializable {
     /**
      * 审核状态[0:未审核|1:已审核]
      */
+    @TableField(fill = FieldFill.INSERT)
     @NotNull(message = "审核状态不能为空")
     @Range(min = 0,max = 1,message = "审核状态值不正确")
     private Integer examine;
@@ -95,6 +95,7 @@ public class Omy implements Serializable {
     /**
      * 核销状态[0:未核销|1:部分核销|2:已核销]
      */
+    @TableField(fill = FieldFill.INSERT)
     @NotNull(message = "核销状态不能为空")
     @Range(min = 0,max = 2,message = "核销状态值不正确")
     private Integer nucleus;
@@ -102,8 +103,15 @@ public class Omy implements Serializable {
     /**
      * 制单人
      */
+    @TableField(fill = FieldFill.INSERT)
     @NotBlank(message = "制单人不能为空")
     private String user;
+
+    // 来自信息表的字段,该字段在数据库表中不存在
+    /*@TableField(exist = false)
+    private String account;
+    @TableField(exist = false)
+    private String infoData;*/
 
 
 }

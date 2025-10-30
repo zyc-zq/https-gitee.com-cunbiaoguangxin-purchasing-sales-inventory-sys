@@ -13,5 +13,5 @@ public class OmyWithBillDTO {
     private OmyDTO omy;
 
     @ApiModelProperty("关联账单列表")
-    private List<OmyBillDTO> bills;
+    private OmyBillDTO bill;
 }

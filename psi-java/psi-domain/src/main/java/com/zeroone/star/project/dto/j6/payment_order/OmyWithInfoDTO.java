@@ -15,10 +15,6 @@ public class OmyWithInfoDTO {
     @ApiModelProperty("关联信息")
     private OmyInfoDTO info;
 
-    @ApiModelProperty("是否可以切换审核状态")
-    public boolean getCanModifyExamine(){
-        return omy != null && omy.getExamine() == 1;
-    }
 
 
 }

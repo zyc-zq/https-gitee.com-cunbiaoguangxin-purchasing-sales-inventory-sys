@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.Setter;
@@ -54,13 +55,13 @@ public class OmyBill implements Serializable {
      * 单据时间
      */
     @NotNull(message = "核销时间不能为空")
-    private LocalDateTime time;
+    private LocalDate time;
 
     /**
      * 核销金额
      */
     @NotNull(message = "核销金额不能为空")
-    @DecimalMin(value = "0.01",message = "核销金额必须大于0")
+    //@DecimalMin(value = "0",message = "核销金额不能为负数")
     @Digits(integer = 12,fraction = 4,message = "核销金额格式不正确")
     private BigDecimal money;
 
