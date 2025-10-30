@@ -33,14 +33,6 @@ StringJsonVO::Wrapper CustomerController::executeDeleteCustomer(const List<Strin
 }
 
 
-// 查询所有客户
-CustomerListPageJsonVO::Wrapper CustomerController::executeQueryAll(const CustomerQuery::Wrapper& query)
-{
-	return {};
-}
-#include "CustomerController.h"
-
-
 StringJsonVO::Wrapper CustomerController::execUploadOne(std::shared_ptr<IncomingRequest> request)
 {
 	return {};
