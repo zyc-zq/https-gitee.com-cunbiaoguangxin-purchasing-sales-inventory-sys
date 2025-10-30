@@ -35,7 +35,7 @@ public class MenuAddDTO {
      */
     @ApiModelProperty(value = "父菜单id",example = "1",required = true)
     @NotNull(message = "父菜单id不应为空")
-    private Integer pid;
+    private String pid;
 
     /**
      * 菜单模式
@@ -67,18 +67,18 @@ public class MenuAddDTO {
     /**
      * 菜单图标
      */
-    @ApiModelProperty(value = "菜单图标",example = "el-icon-shopping-cart-2",required = true)
+    @ApiModelProperty(value = "菜单图标",example = "el-icon-shopping-cart-2",required = false)
     private String ico;
 
     /**
      * 权限标识
      */
-    @ApiModelProperty(value = "权限标识",example = "admin",required = true)
+    @ApiModelProperty(value = "权限标识",example = "admin",required = false)
     private String root;
 
     /**
      * 备注信息
      */
-    @ApiModelProperty(value = "备注信息",example = "辅助资料",required = true)
+    @ApiModelProperty(value = "备注信息",example = "辅助资料",required = false)
     private String data;
 }

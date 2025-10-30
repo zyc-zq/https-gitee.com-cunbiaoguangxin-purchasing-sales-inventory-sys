@@ -1,10 +1,18 @@
 package com.zeroone.star.login.controller;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.anji.captcha.model.common.ResponseModel;
+import com.anji.captcha.model.vo.CaptchaVO;
+import com.anji.captcha.service.CaptchaService;
 import cn.hutool.core.util.StrUtil;
 import com.zeroone.cloud.oauth2.entity.Oauth2Token;
 import com.zeroone.star.login.service.IMenuService;
 import com.zeroone.star.login.service.OauthService;
+import com.zeroone.star.login.service.SmsService;
+import com.zeroone.star.login.service.impl.CaptchaBusinessService;
+import com.zeroone.star.project.components.sms.aliyun.SmsResult;
+import com.zeroone.star.project.components.jwt.JwtComponent;
+import com.zeroone.star.project.components.jwt.exception.JwtExpiredException;
 import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.constant.RedisConstant;
@@ -58,24 +66,35 @@ public class LoginController implements LoginApis {
     String clientPassword;
     @Value("${zo.captcha.enabled:true}")
     Boolean captchaEnabled;
+    @Resource
+    SmsService smsService;
+    @Resource
+    private CaptchaBusinessService captchaBusinessService;
+
+    @Autowired
+    private JwtComponent jwtComponent;
+
 
     @ApiOperation(value = "授权登录")
     @PostMapping("auth-login")
     @Override
     public JsonVO<Oauth2TokenDTO> authLogin(LoginDTO loginDTO) {
         // TODO:未实现验证码验证,注意：接入验证码后需要加一个启动或关闭验证码验证功能的开关，此开关可以在Nacos配置中心中动态的调整
+        // 验证码二次校验
         if (captchaEnabled){
             //校验LoginDTO
             if(StrUtil.isBlank(loginDTO.getCode())){
                 JsonVO.create(null, ResultStatus.FAIL.getCode(), "验证码不能为空");
             }
-
             //校验验证码
-
-            //比较验证码和loginDTO.getCode()
-
-            //验证成功,删除验证码
-
+            ResponseModel responseModel = captchaBusinessService.verification(loginDTO.getCode());
+            if (!responseModel.isSuccess()) {
+                // TODO: 可能错误码冲突
+                return JsonVO.create(null,Integer.parseInt(responseModel.getRepCode()),responseModel.getRepMsg());
+            }
+              //验证码缓存删除 源码已经实现 详情见BlockPuzzleCaptchaServiceImpl
+              //二次校验也是同理详情见BlockPuzzleCaptchaServiceImpl和DefaultCaptchaServiceImpl
+//            redisTemplate.delete(RedisConstant.RUNNING_CAPTCHA + )
         }
         // 账号密码认证
         Map<String, String> params = new HashMap<>(5);
@@ -110,6 +129,14 @@ public class LoginController implements LoginApis {
     @Override
     public JsonVO<Oauth2TokenDTO> refreshToken(RefreshTokenDTO refreshTokenDTO) {
         // TODO:未实现注销凭证验证
+        // 注销凭证验证
+        try {
+            jwtComponent.defaultRsaVerify(refreshTokenDTO.getToken());
+        }catch (Exception e){
+            if (!(e instanceof JwtExpiredException))
+                return JsonVO.create(null, ResultStatus.FAIL.getCode(),e.getMessage());
+        }
+
         // 刷新凭证
         Map<String, String> params = new HashMap<>(4);
         params.put("grant_type", "refresh_token");
@@ -117,20 +144,24 @@ public class LoginController implements LoginApis {
         params.put("client_secret", clientPassword);
         params.put("refresh_token", refreshTokenDTO.getRefreshToken());
         Oauth2Token oauth2Token = oAuthService.postAccessToken(params);
-
         // 刷新失败
         if (oauth2Token.getErrorMsg() != null) {
             return JsonVO.create(null, ResultStatus.FAIL.getCode(), oauth2Token.getErrorMsg());
         }
 
         Oauth2TokenDTO tokenDTO = BeanUtil.toBean(oauth2Token, Oauth2TokenDTO.class);
-
         // TODO:未实现刷新成功后如何刷新注销凭证（如删除与更新内存数据库）
+        // 刷新注销凭证（如删除与更新内存数据库）,更新accessToken
+        redisTemplate.opsForValue().getOperations()
+                .delete(RedisConstant.LOGOUT_TOKEN_PREFIX+refreshTokenDTO.getToken());
+        redisTemplate.opsForValue().set(
+                RedisConstant.LOGOUT_TOKEN_PREFIX+oauth2Token.getToken()
+                ,RedisConstant.TOKEN_STATUS_ACTIVE,
+                oauth2Token.getExpiresIn(), TimeUnit.SECONDS);
 
         // 响应刷新成功数据
         return JsonVO.success(tokenDTO);
     }
-
     @ApiOperation(value = "获取当前用户")
     @GetMapping("current-user")
     @Override
@@ -175,7 +206,6 @@ public class LoginController implements LoginApis {
     @GetMapping("get-menus")
     @Override
     public JsonVO<List<MenuTreeVO>> getMenus() throws Exception {
-        // TODO:未实现根据实际数据库设计业务逻辑，下面逻辑属于示例逻辑
         // 1 获取当前用户
         UserDTO currentUser = userHolder.getCurrentUser();
         // 2 获取当前用户拥有的菜单
@@ -187,6 +217,28 @@ public class LoginController implements LoginApis {
     @PostMapping("/send")
     @Override
     public JsonVO<String> sendMessage(String phone) {
-        return null;
+        SmsResult smsResult = smsService.sendMessage(phone);
+        if ("OK".equalsIgnoreCase(smsResult.getCode())) {
+            return JsonVO.success(smsResult.toString());
+        }
+        return JsonVO.fail(smsResult.toString());
+
     }
+
+
+
+//    /**
+//     * 验证码二次校验 获取验证码和一次校验验证码使用默认依赖包中的CaptchaController
+//     * @param code
+//     * @return
+//     */
+//    @PostMapping("/captcha/second-check")
+//    public JsonVO<String> get(String code) {
+//        ResponseModel responseModel = captchaBusinessService.verification(code);
+//        if(!responseModel.isSuccess()) {
+//            return JsonVO.fail(responseModel.getRepMsg());
+//        }
+//        return JsonVO.success(responseModel.getRepMsg());
+//    }
+
 }
