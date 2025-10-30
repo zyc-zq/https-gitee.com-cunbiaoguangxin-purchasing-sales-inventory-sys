@@ -160,7 +160,6 @@ vector<pair<bool,string>> ReviewOrderService::reviewOrder(const List<ReviewDTO::
 			is_ok&=dao.deleteById<AccountInfoDO>(acc->getId());
 
 			ret.push_back(is_ok ? make_pair(1, "") : make_pair(0, "id:" + dto->id + " update error"));
-
 		}
 		else if (exam == 0)
 		{// 未审核 -> 审核
@@ -183,8 +182,10 @@ vector<pair<bool,string>> ReviewOrderService::reviewOrder(const List<ReviewDTO::
 			// 设置ID
 			UuidFacade uf;
 			AccData.setId(uf.genUuid());
+			cout << "Acc.ID:" << AccData.getId() << endl;
 			// 设置所属用户（结算账号）
 			AccData.setPid(res->getAccount());
+
 			// 设置所属类
 			AccData.setCid(res->getId());
 			// 单据类型
@@ -195,15 +196,15 @@ vector<pair<bool,string>> ReviewOrderService::reviewOrder(const List<ReviewDTO::
 			AccData.setMoney(res->getMoney());
 			// 设置创建时间
 			AccData.setTime(format());
+
 			is_ok &= dao.insert(AccData);
-
 			ret.push_back(is_ok ? make_pair(1, "") : make_pair(0, "id:" + dto->id + " update error"));
-
 		}
 
 
 		if (is_ok)
 		{
+			
 			// 更新日志
 			LogDO LogData;
 			// 生成ID
@@ -217,7 +218,12 @@ vector<pair<bool,string>> ReviewOrderService::reviewOrder(const List<ReviewDTO::
 			// 设置日志内容
 			string info = gbk_to_utf8(exam ? "反审核采购退货单" : "审核采购退货单 [ ") + res->getNumber() + " ] ";
 			LogData.setInfo(info);
-			cout << ZH_WORDS_GETTER("") << endl;
+
+			cout << "Id:" << LogData.getId() << endl;
+			cout << "User:" << LogData.getUser() << endl;
+			cout << "Time:" << LogData.getTime() << endl;
+			cout << "info:" << LogData.getInfo() << endl << endl;
+
 
 			if (dao.insert(LogData) == 0)
 			{
