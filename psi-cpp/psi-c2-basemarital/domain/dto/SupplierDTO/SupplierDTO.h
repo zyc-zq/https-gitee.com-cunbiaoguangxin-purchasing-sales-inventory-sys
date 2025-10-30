@@ -65,7 +65,19 @@ class SupplierDTO : public oatpp::DTO
 class SupplierListDTO : public oatpp::DTO
 {
 	DTO_INIT(SupplierListDTO, DTO);
-	// 供应商名称
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("sup.field.id"));
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("sup.field.name"));
+	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("sup.field.category"));
+	API_DTO_FIELD_DEFAULT(String, rate, ZH_WORDS_GETTER("sup.field.rate"));
+	API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("sup.field.bank"));
+	API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("sup.field.account"));
+	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("sup.field.tax"));
+	API_DTO_FIELD_DEFAULT(String, balance, ZH_WORDS_GETTER("sup.field.balance"));
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sup.field.frame"));
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sup.field.user"));
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sup.field.data"));
+	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("sup.field.contacts"));
+	/*// 供应商名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("supplier.field.name"));
 	// 供应商编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("supplier.field.number"));
@@ -78,7 +90,7 @@ class SupplierListDTO : public oatpp::DTO
 	// 供应商所属用户
 	API_DTO_FIELD_DEFAULT(Int32, user, ZH_WORDS_GETTER("supplier.field.user"));
 	// 供应商备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("supplier.field.data"));
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("supplier.field.data"));*/
 
 };
 
@@ -93,6 +105,8 @@ class SupplierListPageDTO : public PageDTO< SupplierListDTO::Wrapper>
 class SupplierDetailDTO : public SupplierAddDTO
 {
 	DTO_INIT(SupplierDetailDTO, SupplierAddDTO);
+    API_DTO_FIELD_DEFAULT(Int32, id, ZH_WORDS_GETTER("supplier.field.id"));
+	API_DTO_FIELD_DEFAULT(Float32, balance, ZH_WORDS_GETTER("sup.field.balance"));
 };
 
 class SupFileAddDTO : public oatpp::DTO

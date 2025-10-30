@@ -44,7 +44,7 @@ SupplierListPageDTO::Wrapper SupplierService::listSuppliers(const SupplierQuery:
 	}*/
 	for (auto& sub : result)
 	{
-		auto dto = SupplierDTO::createShared();
+		auto dto = SupplierListDTO::createShared();
 		dto->id = sub.getId();
 		dto->name = sub.getName();
 		dto->category = sub.getCategory();
@@ -86,17 +86,18 @@ SupplierDetailDTO::Wrapper SupplierService::getSupplierDetail(const oatpp::Strin
 	//	data, Data,
 	//	contacts, Contacts
 	//);
-	auto dto = SupplierDTO::createShared();
-	dto->id = res->getId();
+	//auto dto = SupplierDetailDTO::createShared();
+	auto dto = SupplierDetailDTO::createShared();
+	dto->id = std::stoi(res->getId());
 	dto->name = res->getName();
 	dto->category = res->getCategory();
-	dto->rate = std::to_string(res->getRate());
+	dto->rate = res->getRate();
 	dto->bank = res->getBank();
 	dto->account = res->getAccount();
 	dto->tax = res->getTax();
-	dto->balance = std::to_string(res->getBalance());
-	dto->frame = res->getFrame();
-	dto->user = res->getUser();
+	dto->balance = res->getBalance();
+	dto->frame = std::stoi(res->getFrame());
+	dto->user = std::stoi(res->getUser());
 	dto->data = res->getData();
 	dto->contacts = res->getContacts();
 	return dto;
