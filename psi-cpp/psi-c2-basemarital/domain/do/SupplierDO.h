@@ -15,7 +15,7 @@ class SupplierDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, bank, Bank);
 	MYSQL_SYNTHESIZE(string, account, Account);
 	MYSQL_SYNTHESIZE(string, tax, Tax);
-	MYSQL_SYNTHESIZE(string, data1, Data);
+	MYSQL_SYNTHESIZE(string, data, Data);
 	MYSQL_SYNTHESIZE(string, contacts, Contacts);
 	MYSQL_SYNTHESIZE(double, balance, Balance);
 	MYSQL_SYNTHESIZE(string, more, More);
@@ -23,7 +23,7 @@ class SupplierDO : public BaseDO
 public:
 	SupplierDO() : BaseDO("supplier")
 	{
-		MYSQL_ADD_FIELD_PK("id", "s", id, false);
+		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD_NULLABLE("name", "s", name, false);
 		MYSQL_ADD_FIELD_NULLABLE("py", "s", py, false);
 		MYSQL_ADD_FIELD_NULLABLE("number", "s", number, false);
@@ -34,7 +34,7 @@ public:
 		MYSQL_ADD_FIELD("bank", "s", bank);
 		MYSQL_ADD_FIELD("account", "s", account);
 		MYSQL_ADD_FIELD("tax", "s", tax);
-		MYSQL_ADD_FIELD("data", "s", data1);
+		MYSQL_ADD_FIELD("data", "s", this->data);
 		MYSQL_ADD_FIELD("contacts", "s", contacts);
 		MYSQL_ADD_FIELD("balance", "d", balance);
 		MYSQL_ADD_FIELD("more", "s", more);

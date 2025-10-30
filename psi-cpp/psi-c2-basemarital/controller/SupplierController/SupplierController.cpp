@@ -42,7 +42,7 @@ SupplierListPageJsonVO::Wrapper SupplierController::executeQueryAll(const Suppli
 	if (pageData && pageData->total > 0)
 		PageJson->success(pageData);
 	else
-		PageJson->fail("查询失败或无数据");
+		PageJson->fail(SupplierListPageDTO::createShared());
 	return PageJson;
 
 }
@@ -58,7 +58,7 @@ SupplierDetailJsonVO::Wrapper SupplierController::executeQueryDetail(const oatpp
 	if (detail)
 		DetailJson->success(detail);
 	else
-		DetailJson->fail("未找到该供应商");
+		DetailJson->fail(SupplierDetailDTO::createShared());
 
 	return DetailJson;
 }
