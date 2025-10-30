@@ -47,15 +47,15 @@ class SreListDTO : public oatpp::DTO {
 	//扩展信息
 	API_DTO_FIELD_REQUIRE(String, more, ZH_WORDS_GETTER("saleReturnOrder.field.more"), false);
 	//审核状态[0:未审核|1:已审核]
-	API_DTO_FIELD_REQUIRE(Int8, examine, ZH_WORDS_GETTER("saleReturnOrder.field.examine"), true);
+	API_DTO_FIELD_REQUIRE(Int32, examine, ZH_WORDS_GETTER("saleReturnOrder.field.examine"), true);
 	//核销状态[0:未核销|1:部分核销|2:已核销]
-	API_DTO_FIELD_REQUIRE(Int8, nucleus, ZH_WORDS_GETTER("saleReturnOrder.field.nucleus"), true);
+	API_DTO_FIELD_REQUIRE(Int32, nucleus, ZH_WORDS_GETTER("saleReturnOrder.field.nucleus"), true);
 	//费用状态[0:未结算|1:部分解释|2:已结算|3:无需结算]
-	API_DTO_FIELD_REQUIRE(Int8, cse, ZH_WORDS_GETTER("saleReturnOrder.field.cse"), true);
+	API_DTO_FIELD_REQUIRE(Int32, cse, ZH_WORDS_GETTER("saleReturnOrder.field.cse"), true);
 	//发票状态[0:未开票|1:部分开票|2:已开票|3:无需开票]
-	API_DTO_FIELD_REQUIRE(Int8, invoice, ZH_WORDS_GETTER("saleReturnOrder.field.invoice"), true);
+	API_DTO_FIELD_REQUIRE(Int32, invoice, ZH_WORDS_GETTER("saleReturnOrder.field.invoice"), true);
 	//核对状态[0:未核对|1:已核对]
-	API_DTO_FIELD_REQUIRE(Int8, check, ZH_WORDS_GETTER("saleReturnOrder.field.check"), true);
+	API_DTO_FIELD_REQUIRE(Int32, check, ZH_WORDS_GETTER("saleReturnOrder.field.check"), true);
 	//制单人
 	API_DTO_FIELD_REQUIRE(String, user, ZH_WORDS_GETTER("saleReturnOrder.field.user"), true);
 
