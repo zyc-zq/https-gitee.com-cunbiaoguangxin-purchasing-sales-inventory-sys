@@ -52,28 +52,22 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     }
     public List<String> analyroot(String root) {
         // 定义Permission类来映射JSON结构
-
         List<String> result = new ArrayList<>();
         ObjectMapper objectMapper = new ObjectMapper();
-
         try {
             // 解析JSON字符串为Permission对象列表
             List<Permission> permissions = objectMapper.readValue(root,
                     objectMapper.getTypeFactory().constructCollectionType(List.class, Permission.class));
-
             // 遍历每个权限对象
             for (Permission permission : permissions) {
                 String module = permission.getModule();
-
                 // 添加纯module到结果列表
                 result.add(module);
-
                 // 遍历data中的每个权限字段
                 Map<String, Boolean> data = permission.getData();
                 for (Map.Entry<String, Boolean> entry : data.entrySet()) {
                     String permissionKey = entry.getKey();
                     Boolean hasPermission = entry.getValue();
-
                     // 如果权限为true，则添加 module|permissionKey 到结果列表
                     if (hasPermission != null && hasPermission) {
                         result.add(module + "|" + permissionKey);
@@ -82,7 +76,6 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
             }
         } catch (Exception e) {
             e.printStackTrace();
-            // 根据实际需求处理异常，可以返回空列表或抛出运行时异常
         }
 
         return result;
