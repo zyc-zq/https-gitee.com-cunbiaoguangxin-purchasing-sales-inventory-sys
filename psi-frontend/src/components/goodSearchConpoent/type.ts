@@ -72,6 +72,10 @@ export interface GoodSearchConfig {
   customFields?: CustomField[]
   /** 是否使用内联模式（不显示popover触发器） */
   inline?: boolean
+  /** 搜索按钮配置 */
+  searchButton?: SearchButtonConfig
+  /** 默认日期范围（天数） */
+  defaultDays?: number
 }
 
 /**
@@ -81,15 +85,54 @@ export interface CustomField {
   /** 字段key */
   key: string
   /** 字段类型 */
-  type: 'input' | 'select' | 'date' | 'nodList'
+  type: 'input' | 'select' | 'date' | 'nodList' | 'treeSelect'
   /** 字段标签/占位符 */
   label: string
+  /** 占位符文本 */
+  placeholder?: string
+  /** 是否可清空 */
+  clearable?: boolean
   /** 下拉选项（type为select时使用） */
   options?: Array<{ label: string; value: any }>
+  /** 是否多选（type为select或treeSelect时使用） */
+  multiple?: boolean
+  /** 是否折叠标签（多选时使用） */
+  collapseTags?: boolean
   /** NodList配置（type为nodList时使用） */
   nodListConfig?: {
     action: string
     scene: string
   }
+  /** 日期格式（type为date时使用） */
+  valueFormat?: string
+  /** 日期类型（type为date时使用） */
+  dateType?: 'date' | 'daterange' | 'datetime' | 'datetimerange'
+  /** 树形数据（type为treeSelect时使用） */
+  treeData?: TreeData[]
+  /** 是否严格选择（type为treeSelect时使用） */
+  checkStrictly?: boolean
+  /** 是否在展开后渲染（type为treeSelect时使用） */
+  renderAfterExpand?: boolean
 }
 
+/**
+ * 搜索按钮配置
+ */
+export interface SearchButtonConfig {
+  /** 按钮图标 */
+  icon?: string
+  /** 按钮文本 */
+  text?: string
+  /** 按钮类名 */
+  class?: string
+}
+
+/**
+ * 树形数据结构
+ */
+export interface TreeData {
+  value: any
+  label: string
+  children?: TreeData[]
+  disabled?: boolean
+}
