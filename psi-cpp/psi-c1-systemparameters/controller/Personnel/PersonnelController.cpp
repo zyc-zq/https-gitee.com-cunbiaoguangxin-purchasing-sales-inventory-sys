@@ -76,6 +76,19 @@ PersonnelJsonVO::Wrapper PersonnelController::executeAddPersonnel(const Personne
 		return pvo;
 	}
 
+	// Check organization
+	if (dto->frame == nullptr || dto->frame->empty()) {
+		SET_VO_FAIL(pvo, 9999, "Organization cannot be empty");
+		return pvo;
+	}
+
+	// Check if organization exists (via Service)
+	if (!ps.isFrameExist(dto->frame)) {
+		SET_VO_FAIL(pvo, 9999, "Organization does not exist");
+		return pvo;
+	}
+
+
 	// Check number
 	if (dto->number == nullptr || dto->number->empty()) {
 		SET_VO_FAIL(pvo, 9999, "Personnel number cannot be empty");
@@ -101,7 +114,7 @@ PersonnelJsonVO::Wrapper PersonnelController::executeAddPersonnel(const Personne
 	}
 	else {
 		if (*dto->sex != u8"男" && *dto->sex != u8"女") {
-			SET_VO_FAIL(pvo, 9999, "Gender must be '男' or '女'");
+			SET_VO_FAIL(pvo, 9999, u8"Gender must be '男' or '女'");
 			return pvo;
 		}
 	}
@@ -168,6 +181,16 @@ PersonnelJsonVO::Wrapper PersonnelController::executeModPersonnel(const Personne
 	pvo->code = 10000;
 	pvo->message = "Operation successful";
 	pvo->data = "";
+
+	// 组织存在性检查
+	if (dto->frame && !dto->frame->empty()) {
+		if (!service.isFrameExist(dto->frame)) {
+			pvo->code = 9999;
+			pvo->message = "Organization does not exist";
+			return pvo;
+		}
+	}
+
 
 	// 1. Check ID
 	if (dto->id == nullptr || dto->id->empty()) {
