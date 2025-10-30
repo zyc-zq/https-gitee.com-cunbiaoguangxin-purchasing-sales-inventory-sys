@@ -15,6 +15,10 @@ public:
 	bool removeGoodsData(const oatpp::List<oatpp::String>& ids);
 	//商品导入
 	std::string importExcelGoods(const vector<vector<std::string>>& data);
+	// 保存商品
+	std::string saveGoods(const GoodsAddDTO::Wrapper& dto);
+	// 修改商品
+	bool updateGoods(const GoodsDetailDTO::Wrapper& dto);
 
 };
 

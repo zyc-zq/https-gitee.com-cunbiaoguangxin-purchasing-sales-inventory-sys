@@ -3,7 +3,7 @@
 #ifndef _GOODS_DO_H
 #define _GOODS_DO_H
 
-#include"DoInclude.h"
+#include "DoInclude.h"
 /* Goods商品数据库实体类 */
 
 class GoodsDO : public BaseDO

@@ -85,7 +85,7 @@ class GoodsAddDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("goods.field.more"));
 };
 //œÍ«È
-class GoodsDetailDTO :public GoodsAddDTO
+class GoodsDetailDTO : public GoodsAddDTO
 {
 	DTO_INIT(GoodsDetailDTO, GoodsAddDTO);
 	//…Ã∆∑ID
