@@ -60,6 +60,45 @@
         ORDER BY (sell_info.price * sell_info.nums) DESC
     </select>
 
+    <select id="getSalesRankingListNoPage" parameterType="com.zeroone.star.project.query.j5.salesreport.SalesRankingTableQury" resultMap="SalesRankingTableMap">
+        SELECT
+        sell_info.attr AS auxiliaryAttribute,
+        sell_info.nums AS quantity,
+        sell_info.discount AS discountAmount,
+        sell_info.tat AS taxAmount,
+        sell_info.tpt AS totalAmountWithTax,
+        goods.name AS productName,
+        goods.number AS productNumber,
+        goods.spec AS specificationModel,
+        goods.buy AS cost,
+        (goods.buy * sell_info.nums) AS totalCost,
+        sell_info.unit,
+        sell_info.price,
+        (sell_info.tpt - (goods.buy * sell_info.nums)) AS grossProfit,
+        CASE WHEN sell_info.tpt > 0 THEN
+        (sell_info.tpt - (goods.buy * sell_info.nums)) / sell_info.tpt
+        ELSE 0 END AS grossProfitMargin
+        FROM sell_info
+        INNER JOIN sell ON sell_info.pid = sell.id
+        INNER JOIN goods ON sell_info.goods = goods.id
+        WHERE sell.examine = 1
+        <if test="query.productName != null and query.productName != ''">
+            AND goods.name LIKE CONCAT('%', #{query.productName}, '%')
+        </if>
+        <if test="query.productNumber != null and query.productNumber != ''">
+            AND goods.number LIKE CONCAT('%', #{query.productNumber}, '%')
+        </if>
+        <if test="query.begintime != null">
+            AND sell.time &gt;= #{query.begintime}
+        </if>
+        <if test="query.endtime != null">
+            AND sell.time &lt;= #{query.endtime}
+        </if>
+        ORDER BY (sell_info.price * sell_info.nums) DESC
+    </select>
+
+
+
 
 
 </mapper>

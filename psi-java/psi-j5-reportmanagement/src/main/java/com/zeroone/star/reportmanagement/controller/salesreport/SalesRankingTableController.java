@@ -1,23 +1,22 @@
 package com.zeroone.star.reportmanagement.controller.salesreport;
 import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.lang.Assert;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.salesreport.SalesRankingTableDTO;
 import com.zeroone.star.project.j5.salesreport.SalesRankingTableApi;
-import com.zeroone.star.project.query.j5.salesreport.RequiredSalesRankingTableQuery;
+import com.zeroone.star.project.query.j5.salesreport.NoRequiredSalesRankingTableQuery;
 import com.zeroone.star.project.query.j5.salesreport.SalesRankingTableQury;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.reportmanagement.service.salesreport.SalesRankingTableService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,6 +31,7 @@ import java.util.List;
 @RequestMapping("/j5-reportmanagement/sales-ranking-table")
 @Api(tags = "销售排行表")
 public class SalesRankingTableController implements SalesRankingTableApi {
+
     @Autowired
     private SalesRankingTableService salesRankingTableService;
 
@@ -39,9 +39,10 @@ public class SalesRankingTableController implements SalesRankingTableApi {
     private EasyExcelComponent excelUtiles;
 
     @GetMapping()
-    @ApiOperation(value = "销售排行报表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
-    public JsonVO<PageDTO<SalesRankingTableDTO>> listSalesRankingTableDTO(RequiredSalesRankingTableQuery query) {
+    public JsonVO<PageDTO<SalesRankingTableDTO>> listSalesRankingTableDTO(
+            @Validated SalesRankingTableQury query) {
 
 
         String beginTime = query.getBegintime();
@@ -83,14 +84,12 @@ public class SalesRankingTableController implements SalesRankingTableApi {
         PageDTO<SalesRankingTableDTO> salesRankingTableDTOPage = salesRankingTableService.listSalesRankingTable(query);
 
         return JsonVO.success(salesRankingTableDTOPage);
+
     }
-
-
-
     @GetMapping(value = "/export",produces = "application/octet-stream")
-    @ApiOperation(value = "导出销售排行报表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
-    public ResponseEntity<byte[]> exportListSalesRankingTableToExcel(SalesRankingTableQury query) {
+    public ResponseEntity<byte[]> exportListSalesRankingTableToExcel(NoRequiredSalesRankingTableQuery query) {
         PageDTO<SalesRankingTableDTO> salesRankingTableDTOPage = salesRankingTableService.listSalesRankingTable(query);
         List<SalesRankingTableDTO> salesRankingTableDTOPageRows = salesRankingTableDTOPage.getRows();
 
@@ -108,6 +107,4 @@ public class SalesRankingTableController implements SalesRankingTableApi {
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
         return  new ResponseEntity<>(outStream.toByteArray(), headers, HttpStatus.CREATED);
     }
-
-
 }

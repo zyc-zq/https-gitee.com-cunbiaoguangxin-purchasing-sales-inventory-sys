@@ -13,6 +13,7 @@ import javax.annotation.Resource;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 
 @Service
 public class SalesRankingTableServiceImpl implements SalesRankingTableService {
@@ -22,12 +23,17 @@ public class SalesRankingTableServiceImpl implements SalesRankingTableService {
     @Override
     public PageDTO<SalesRankingTableDTO> listSalesRankingTable(SalesRankingTableQury query) {
 
+        if (query.getPageIndex() == 0 || query.getPageSize() == 0) {
+            List<SalesRankingTableDTO> salesRankingList = salesRankingMapper.getSalesRankingListNoPage(query);
+            Page<SalesRankingTableDTO> page = new Page<>(1, salesRankingList.size(), salesRankingList.size());
+            page.setRecords(salesRankingList);
+            return PageDTO.create(page);
+        }
 
-
-        query.getBegintime();
-        query.getEndtime();
+        // 正常分页查询
         Page<SalesRankingTableDTO> page = new Page<>(query.getPageIndex(), query.getPageSize());
-        salesRankingMapper.getSalesRankingList(page,query);
+//        salesRankingMapper.getSalesRankingList(page, query);
+        salesRankingMapper.getSalesRankingListNoPage(query);
         return PageDTO.create(page);
 
     }

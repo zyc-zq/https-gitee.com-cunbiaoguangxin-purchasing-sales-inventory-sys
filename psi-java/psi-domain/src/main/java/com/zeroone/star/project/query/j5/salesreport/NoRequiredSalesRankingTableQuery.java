@@ -6,16 +6,16 @@ import lombok.Data;
 
 @Data
 @ApiModel("销售排行表查询参数（分页必填）")
-public class RequiredSalesRankingTableQuery extends SalesRankingTableQury {
+public class NoRequiredSalesRankingTableQuery extends SalesRankingTableQury {
 
     @Override
-    @ApiModelProperty(value = "查询页码", example = "1", required = true)
+    @ApiModelProperty(value = "查询页码", example = "1", required = false)
     public long getPageIndex() {
         return super.getPageIndex();
     }
 
     @Override
-    @ApiModelProperty(value = "查询条数", example = "10", required = true)
+    @ApiModelProperty(value = "查询条数", example = "10", required = false)
     public long getPageSize() {
         return super.getPageSize();
     }
