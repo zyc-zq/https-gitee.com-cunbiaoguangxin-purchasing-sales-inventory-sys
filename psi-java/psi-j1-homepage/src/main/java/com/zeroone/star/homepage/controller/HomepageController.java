@@ -32,9 +32,12 @@ import com.zeroone.star.project.vo.j1.homepage.ListVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import org.springframework.util.StringUtils;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -57,9 +60,11 @@ public class HomepageController implements HomepageApis {
 //    @ApiImplicitParam(value = "日期范围",required = true)
     public JsonVO<OmyTotalVo> queryOmyTotalDailySum (@RequestParam("from") String from,@RequestParam("to") String to, @RequestParam("type") String type) {
         //解析-校验
-        LocalDate fromDate =from==null? LocalDate.now().minusMonths(1):LocalDateUtil.parse(from);
-        LocalDate toDate = to==null?LocalDate.now():LocalDateUtil.parse(to);
-        if (fromDate==null||toDate==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数错误");
+        //考虑只传to不传f，如果to在一个月前，就会报错，此时应该将f设置为to一个月前
+        LocalDate toDate = StringUtils.isEmpty(to) ?LocalDate.now():LocalDateUtil.parse(to);
+        if (toDate==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数错误");
+        LocalDate fromDate =StringUtils.isEmpty(from)? toDate.minusMonths(1):LocalDateUtil.parse(from);
+        if (fromDate==null)return JsonVO.create(null, ResultStatus.FAIL.getCode(),"参数错误");
         if (fromDate.isAfter(toDate))return JsonVO.create(null, ResultStatus.FAIL.getCode(),"起始日期不能晚于结束日期");
         if (toDate.isAfter(LocalDate.now()))toDate = LocalDate.now();
         if (fromDate.isBefore(LocalDate.now().minusYears(1)))fromDate = LocalDate.now().minusYears(1);
