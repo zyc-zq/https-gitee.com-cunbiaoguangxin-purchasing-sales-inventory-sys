@@ -5,13 +5,26 @@
 
 #include"CustomerMapper.h"
 #include "domain/do/CustomerDO.h"
+#include "domain/query/CustomerQuery/CustomerQuery.h"
 #include <list>
 #include"BaseDAO.h"
+
 /**
  * 客户数据访问接口
  */
 class CustomerDAO : public BaseDAO
 {
+private:
+	//************************************
+	// Method:      queryConditionBuilder
+	// FullName:    CustomerDAO::queryConditionBuilder
+	// Access:      private 
+	// Returns:     std::string 返回条件SQL语句，即WHERE部分的语句
+	// Parameter:   const CustomerQuery::Wrapper& query 查询数据对象
+	// Parameter:   SqlParams& params 存放查询数据的参数对象
+	// Description: 查询条件构建器，根据CustomerQuery对象动态构建查询条件相关参数
+	//************************************
+	inline std::string queryConditionBuilder(const CustomerQuery::Wrapper& query, SqlParams& params);
 public:
 	/**
 	 * 通过客户编号查询客户
@@ -40,6 +53,21 @@ public:
 	 * @return 影响行数
 	 */
 	int deleteCustomer(const list<string>& ids);
+
+
+	/**
+	 * 统计数据条数
+	 * @param query 查询对象
+	 * @return 客户表中数据的条数
+	 */
+	uint64_t count(const CustomerQuery::Wrapper& query);
+
+	/**
+	 * 分页查询数据
+	 * @param query 查询对象
+	 * @return 客户表中数据构成的列表
+	 */
+	std::list<CustomerDO> selectWithPage(const CustomerQuery::Wrapper& query);
 };
 
 

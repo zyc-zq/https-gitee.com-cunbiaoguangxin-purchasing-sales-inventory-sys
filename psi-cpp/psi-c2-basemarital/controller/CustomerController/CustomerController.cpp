@@ -110,3 +110,16 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Custom
 	vo = customerService.getCustomerInfo(dto);
 	return createDtoResponse(Status::CODE_200, vo);
 }
+
+// 查询所有客户
+CustomerListPageJsonVO::Wrapper CustomerController::executeQueryAll(const CustomerQuery::Wrapper& query)
+{
+	// 定义一个Service
+	CustomerService service;
+	// 查询数据
+	auto result = service.listAll(query);
+	// 响应结果
+	auto jvo = CustomerListPageJsonVO::createShared();
+	jvo->success(result);
+	return jvo;
+}

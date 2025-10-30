@@ -26,7 +26,9 @@ GoodsListPageDTO::Wrapper GoodsService::listAll(const GoodsQuery::Wrapper& query
 	for (GoodsDO& sub : result)
 	{
 		auto dto = GoodsListDTO::createShared();
-		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub,name,Name,number,Number,category, Category, brand,Brand, unit, Unit);
+		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub,name,Name,number,Number,spec,Spec,
+			category, Category, brand,Brand, unit, Unit,
+			code,Code,data,Data,type,Type);
 		pages->addData(dto);
 	}
 	return pages;

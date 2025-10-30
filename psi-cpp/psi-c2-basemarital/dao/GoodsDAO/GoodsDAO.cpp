@@ -13,11 +13,11 @@ uint64_t GoodsDAO::count(const GoodsQuery::Wrapper& query) {
 // 分页查询数据
 std::list<GoodsDO> GoodsDAO::selectWithPage(const GoodsQuery::Wrapper& query) {
 	SqlParams params;
-	string sql = "SELECT id,name,number,category,brand,unit FROM goods ";
+	string sql = "SELECT id,name,number,spec,category,brand,unit,code,type,data FROM goods ";
 	// 构建查询条件
 	sql += queryConditionBuilder(query, params);
 	// 构建排序语句
-	sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
+	//sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
 	// 构建分页条件
 	sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
 

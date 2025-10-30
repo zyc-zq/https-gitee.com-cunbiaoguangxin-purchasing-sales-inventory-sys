@@ -1,5 +1,53 @@
 ﻿#include"CustomerDAO.h"
 
+inline std::string CustomerDAO::queryConditionBuilder(const CustomerQuery::Wrapper& query, SqlParams& params)
+{
+	stringstream sqlCondition;
+	sqlCondition << " WHERE 1=1";
+	if (query->name) {
+
+		sqlCondition << " AND name=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->name.getValue(""));
+	}
+	if (query->number) {
+
+		sqlCondition << " AND number=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->number.getValue(""));
+	}
+	if (query->category) {
+
+		sqlCondition << " AND category=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->category.getValue(""));
+	}
+	if (query->grade) {
+
+		sqlCondition << " AND grade=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->grade.getValue(""));
+	}
+	if (query->contact_person) {
+
+		sqlCondition << " AND contact_person=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->contact_person.getValue(""));
+	}
+	if (query->telephone) {
+
+		sqlCondition << " AND telephone=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->telephone.getValue(""));
+	}
+	if (query->username) {
+
+		sqlCondition << " AND username=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->username.getValue(""));
+	}
+	if (query->memo) {
+
+		sqlCondition << " AND memo=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->memo.getValue(""));
+	}
+
+	return sqlCondition.str();
+}
+
 CustomerDO CustomerDAO::selectByCode(const string& customerCode)
 {
 	string sql = "SELECT id,name, py,number, frame, user, category, grade, bank, "
@@ -162,4 +210,29 @@ int CustomerDAO::deleteCustomer(const list<string>& ids)
 	delete_customer.append(" )");
 	sql = sql + delete_customer;
 	return sqlSession->executeUpdate(sql, params);
+}
+
+uint64_t CustomerDAO::count(const CustomerQuery::Wrapper& query)
+{
+	SqlParams params;
+	string sql = "SELECT COUNT(*) FROM customer ";
+	// 构建查询条件
+	sql += queryConditionBuilder(query, params);
+	// 执行查询
+	return sqlSession->executeQueryNumerical(sql, params);
+}
+
+std::list<CustomerDO> CustomerDAO::selectWithPage(const CustomerQuery::Wrapper& query)
+{
+	SqlParams params;
+	string sql = "SELECT name,number,category,grade,balance,frame,user,data FROM customer ";  //属性 "客户积分" 没找到对应//
+	// 构建查询条件
+	sql += queryConditionBuilder(query, params);
+	// 构建排序语句
+	// sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
+	// 构建分页条件
+	sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
+
+	// 执行查询
+	return sqlSession->executeQuery<CustomerDO>(sql, CustomerMapper(), params);
 }
