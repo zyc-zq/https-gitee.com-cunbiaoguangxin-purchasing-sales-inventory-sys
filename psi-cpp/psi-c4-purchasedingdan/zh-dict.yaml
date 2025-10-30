@@ -192,21 +192,25 @@ dingdan:
    fileUrl: 附件地址
   detail:
    id: 编号
-   pid: 所属ID
-   goods: 所属商品
+   supplier: 供应商
+   time: 单据日期
+   number: 单据编号
+   goodsName: 商品名称
+   goodsNo: 商品编号
+   specModel: 规格型号
    attr: 辅助属性
    unit: 单位
    warehouse: 仓库
    price: 单价
-   nums: 数量
-   discount: 折扣率
-   dsc: 折扣额
-   total: 金额
-   tax: 税率
-   tat: 税额
-   tpt: 价税合计
-   data: 备注信息
-   handle: 入库数量
+   qty: 数量
+   inQty: 入库数量
+   docAmount: 单据金额
+   actualAmount: 实际金额
+   relatedPerson: 关联人员
+   arrivalDate: 到货日期
+   logisticsInfo: 物流信息
+   file: 单据附件
+   remark: 备注信息
   
   
   

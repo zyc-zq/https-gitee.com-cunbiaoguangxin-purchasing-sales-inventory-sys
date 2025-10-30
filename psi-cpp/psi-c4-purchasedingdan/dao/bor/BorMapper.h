@@ -6,14 +6,14 @@
 #include "domain/do/DingdanDO.h"
 
 /**
- * 订单数据映射器
+ * Bor表数据映射器
  */
-class DingdanMapper : public Mapper<PtrDingdanDO> {
+class BorMapper : public Mapper<PtrBorDO> {
 public:
-	PtrDingdanDO mapper(ResultSet* resultSet) const override 
+	PtrBorDO mapper(ResultSet* resultSet) const override
 	{
-		// 映射字段
-		PtrDingdanDO dingdanDO = std::make_shared<DingdanDO>();
+
+		PtrBorDO dingdanDO = std::make_shared<BorDO>();
 		dingdanDO->setId(resultSet->getString("id"));
 		dingdanDO->setSource(resultSet->getString("source"));
 		dingdanDO->setFrame(resultSet->getString("frame"));
@@ -32,7 +32,7 @@ public:
 		dingdanDO->setState(resultSet->getInt("state"));
 		dingdanDO->setUser(resultSet->getString("user"));
 
-		// 附件信息
+
 		if (dingdanDO->getFile() != "")
 		{
 			PtrFileDO fd = std::make_shared<FileDO>();
@@ -43,7 +43,7 @@ public:
 		}
 
 		return dingdanDO;
-		
+
 	}
 };
 
