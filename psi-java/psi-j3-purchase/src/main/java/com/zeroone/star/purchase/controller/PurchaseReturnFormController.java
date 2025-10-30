@@ -40,6 +40,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     private final BreInfoServiceImpl breInfoService;
+    private final BreServiceImpl breService;
 
     /**
      * 删除采购退货单接口
@@ -75,7 +76,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     @ApiOperation(value = "核对/反核对 (支持批量)")
     @PostMapping("/checkout")
     public JsonVO<Integer> checkOut(@RequestBody List<String> pid) {
-        return null;
+        return breService.checkOut(pid);
     }
 
     /**

@@ -7,7 +7,10 @@ import com.zeroone.star.purchase.DO.BreDO;
 import com.zeroone.star.purchase.mapper.BreMapper;
 import com.zeroone.star.purchase.service.IBreService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * <p>
@@ -18,7 +21,9 @@ import org.springframework.stereotype.Service;
  * @since 2025-10-27
  */
 @Service
+@RequiredArgsConstructor
 public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBreService {
+    private final BreMapper breMapper;
     /**
      * 更新 bre
      */
@@ -47,5 +52,19 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         breDO.setLogistics(purchaseUpdateDTO.getLogistics());
         breDO.setFile(purchaseUpdateDTO.getFile());
         breDO.setData(purchaseUpdateDTO.getData_bre());
+    }
+
+    @Override
+    public JsonVO<Integer> checkOut(List<String> pid) {
+        for (String id : pid) {
+            Integer checked = this.getById(id).getCheck();
+            checked = 1 - checked;
+            try {
+                breMapper.checkOut(checked,id);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return JsonVO.success(1);
     }
 }

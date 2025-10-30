@@ -1,7 +1,10 @@
 package com.zeroone.star.purchase.service;
 
+import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.purchase.DO.BreDO;
 import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 /**
  * <p>
@@ -13,4 +16,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IBreService extends IService<BreDO> {
 
+    JsonVO<Integer> checkOut(List<String> pid);
 }
