@@ -1,0 +1,12 @@
+package com.zeroone.star.finance.mapper.tradeexpense;
+
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
+import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface TradeExpenseMapper{
+
+    PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query);
+}
