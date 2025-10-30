@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-29 07:56:03
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-30 08:20:50
+ * @LastEditTime: 2025-10-30 09:24:28
  * @FilePath: \psi-frontend\src\views\warehouse\batch\DetailDialog.vue
  * @Description: 仓库管理-批次查询-详情弹窗
 -->

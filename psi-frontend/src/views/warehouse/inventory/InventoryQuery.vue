@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-26 01:49:50
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-30 09:17:42
+ * @LastEditTime: 2025-10-30 17:37:46
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\InventoryQuery.vue
  * @Description: 仓库管理-库存查询主页面
 -->
@@ -28,7 +28,7 @@
     >
       <!-- 多级表头定义 -->
       <template #columns>
-        <el-table-column prop="name" label="商品名称" min-width="160px" fixed="left" />
+        <el-table-column prop="name" label="商品名称" min-width="220px" fixed="left" />
         <el-table-column prop="totalStock" label="库存数量" min-width="120px" />
         <el-table-column label="仓库">
           <template v-for="wh in tableColumn" :key="wh.warehouseId">
@@ -60,7 +60,7 @@
       <template #customercell="{ column, prop, row }">
         <!-- 仓库库存显示 -->
         <template v-if="prop.startsWith('warehouse_') && prop.endsWith('.stockNum')">
-          <template v-if="row.attrs && row.attrs.length > 0">
+          <template v-if="row.hasOwnProperty('attrs') && row.attrs && row.attrs.length > 0">
             <span>-</span>
           </template>
           <template v-else>
@@ -71,6 +71,21 @@
         <!-- 商品分类显示 -->
         <template v-else-if="prop === 'categoryData.name'">
           {{ row.categoryData?.name || '-' }}
+        </template>
+
+        <!-- 辅助属性名称显示 -->
+        <template v-else-if="prop === 'name' && row.hasOwnProperty('pid')">
+          <span style="color: #909399">└─ {{ row.attrName || row.name }}</span>
+        </template>
+
+        <!-- 辅助属性编号显示 -->
+        <template v-else-if="prop === 'number' && row.hasOwnProperty('pid')">
+          <span style="color: #909399">{{ row.attrCode || '-' }}</span>
+        </template>
+
+        <!-- 辅助属性库存显示 -->
+        <template v-else-if="prop === 'totalStock' && row.hasOwnProperty('pid')">
+          <span style="color: #909399">{{ row.totalStock || '-' }}</span>
         </template>
 
         <!-- 默认显示 -->
@@ -99,7 +114,11 @@ import SearchPopover from './SearchPopover.vue'
 import type { SearchForm } from './SearchPopover.vue'
 import DetailDialog from './DetailDialog.vue'
 import { getInventoryList } from '@/apis/warehouse/inventory/index'
-import type { InventoryList, WarehouseDto } from '@/apis/warehouse/inventory/type'
+import type {
+  InventoryList,
+  WarehouseDto,
+  CommodityAttributeDto
+} from '@/apis/warehouse/inventory/type'
 
 // 响应式数据
 const tableColumn = ref([])
@@ -133,7 +152,9 @@ const searchFrom = ref<SearchForm>({
 // 表格属性配置
 const tableAttr = reactive({
   'header-cell-style': { textAlign: 'center', backgroundColor: '#f5f7fa' },
-  'cell-style': { textAlign: 'center' }
+  'cell-style': { textAlign: 'center' },
+  'tree-props': { children: 'attrs' }, // 修改为 attrs，匹配接口字段名
+  'row-key': 'id' // 设置行key为id
 })
 
 // 表格操作按钮配置
@@ -147,7 +168,9 @@ function processInventoryData(data: InventoryList[]) {
     const processedItem = {
       ...item,
       // 添加商品ID字段，用于详情弹窗
-      goodsId: item.id
+      goodsId: item.id,
+      // 确保attrs存在
+      attrs: item.attrs || []
     }
 
     // 处理仓库数据
@@ -155,6 +178,38 @@ function processInventoryData(data: InventoryList[]) {
       item.warehouses.forEach(function (wh: WarehouseDto) {
         // 为每个仓库创建对应的属性
         processedItem[`warehouse_${wh.warehouseId}.stockNum`] = wh.stockNum
+      })
+    }
+
+    // 处理辅助属性的仓库数据
+    if (item.attrs && Array.isArray(item.attrs)) {
+      processedItem.attrs = item.attrs.map(function (attr: CommodityAttributeDto) {
+        const processedAttr = {
+          ...attr,
+          // 设置父级ID用于树形结构
+          pid: item.id,
+          // 辅助属性使用attrName作为显示名称
+          name: attr.attrName,
+          // 辅助属性使用attrCode作为编号
+          number: attr.attrCode,
+          // 辅助属性没有分类、品牌等信息
+          categoryData: null,
+          brand: '-',
+          spec: '-',
+          unit: '-',
+          code: '-',
+          remark: '-',
+          threshold: '-'
+        }
+
+        // 处理辅助属性的仓库数据
+        if (attr.warehouses && Array.isArray(attr.warehouses)) {
+          attr.warehouses.forEach(function (wh: WarehouseDto) {
+            processedAttr[`warehouse_${wh.warehouseId}.stockNum`] = wh.stockNum
+          })
+        }
+
+        return processedAttr
       })
     }
 
@@ -166,18 +221,26 @@ function processInventoryData(data: InventoryList[]) {
 function showStockDetail(row: any) {
   console.log('显示详情:', row)
 
+  // 如果是辅助属性，则显示其父级商品的详情
+  const goodsData = row.hasOwnProperty('pid')
+    ? tablePageData.rows.find((item) => item.id === row.pid)
+    : row
+
   stockDetailDialog.goodsData = {
-    id: row.id,
-    name: row.name,
-    number: row.number,
-    spec: row.spec,
-    categoryName: row.categoryData?.name,
-    brand: row.brand,
-    unit: row.unit,
-    code: row.code,
-    remark: row.remark,
-    totalStock: row.totalStock,
-    threshold: row.threshold
+    id: goodsData.id,
+    name: goodsData.name,
+    number: goodsData.number,
+    spec: goodsData.spec,
+    categoryName: goodsData.categoryData?.name,
+    brand: goodsData.brand,
+    unit: goodsData.unit,
+    code: goodsData.code,
+    remark: goodsData.remark,
+    totalStock: goodsData.totalStock,
+    threshold: goodsData.threshold,
+    // 如果是辅助属性，传递属性信息
+    attrId: row.hasOwnProperty('pid') ? row.attrId : undefined,
+    attrName: row.hasOwnProperty('pid') ? row.attrName : undefined
   }
   stockDetailDialog.visible = true
 }
@@ -232,7 +295,8 @@ async function fetchInventoryData(): Promise<void> {
         pageIndex: tablePageData.pageIndex,
         pageSize: tablePageData.pageSize,
         total: tablePageData.total,
-        rowsCount: tablePageData.rows.length
+        rowsCount: tablePageData.rows.length,
+        hasAttrs: processedData.some((item) => item.attrs && item.attrs.length > 0)
       }) // 添加调试日志
 
       // 设置表格列（仓库列）
@@ -262,6 +326,7 @@ function extractWarehouseColumns(data: InventoryList[]) {
   const warehouseMap = new Map()
 
   data.forEach(function (item) {
+    // 处理主商品的仓库
     if (item.warehouses && Array.isArray(item.warehouses)) {
       item.warehouses.forEach(function (wh) {
         if (wh.warehouseId && wh.warehouseName) {
@@ -269,6 +334,23 @@ function extractWarehouseColumns(data: InventoryList[]) {
             warehouseId: wh.warehouseId,
             name: wh.warehouseName,
             key: `warehouse_${wh.warehouseId}`
+          })
+        }
+      })
+    }
+
+    // 处理辅助属性的仓库（如果有的话）
+    if (item.attrs && Array.isArray(item.attrs)) {
+      item.attrs.forEach(function (attr) {
+        if (attr.warehouses && Array.isArray(attr.warehouses)) {
+          attr.warehouses.forEach(function (wh) {
+            if (wh.warehouseId && wh.warehouseName) {
+              warehouseMap.set(wh.warehouseId, {
+                warehouseId: wh.warehouseId,
+                name: wh.warehouseName,
+                key: `warehouse_${wh.warehouseId}`
+              })
+            }
           })
         }
       })
