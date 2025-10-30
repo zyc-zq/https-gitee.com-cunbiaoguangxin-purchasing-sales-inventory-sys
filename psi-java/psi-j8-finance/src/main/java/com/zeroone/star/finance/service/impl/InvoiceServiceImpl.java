@@ -81,43 +81,50 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
      * @return ResponseEntity<Object>
      */
     @Override
-    public ResponseEntity<Object> exportInvoiceCsv() {
+        public ResponseEntity<Object> exportInvoiceCsv() {
+
         // 1. 查询导出数据
         List<InvoiceExportDTO> exportData = invoiceMapper.getInvoiceExportData();
+
         // 2. 处理空数据
         if (CollectionUtils.isEmpty(exportData)) {
             exportData = new ArrayList<>();
         }
-        // 3. 生成CSV格式内容
+
+        // 3. 生成 CSV 格式内容
         StringBuilder csvBuilder = new StringBuilder();
+
         // 写入表头
-        csvBuilder.append("单据ID,单据类型,所属单据ID,开票时间,发票号码,发票抬头,开票金额,发票附件路径,备注信息,所属组织,采购单号,采购总金额,供应商名称\n");
+        csvBuilder.append("单据类型,所属组织,往来单位,单据时间,单据编号,发票状态,单据金额（元）,已开票金额（元）,未开票金额（元）\n");
+
         // 日期格式化工具
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
         // 写入数据行
         for (InvoiceExportDTO dto : exportData) {
-            csvBuilder.append(dto.getId()).append(",")
-                    .append(dto.getType()).append(",")
-                    .append(dto.getClazz()).append(",")
-                    .append(dto.getTime() != null ? dto.getTime().format(timeFormatter) : "").append(",")
-                    .append(dto.getNumber()).append(",")
-                    .append(dto.getTitle()).append(",")
-                    .append(dto.getMoney() != null ? dto.getMoney().toString() : "").append(",")
-                    .append(dto.getFile() == null ? "" : dto.getFile()).append(",")
-                    .append(dto.getData() == null ? "" : dto.getData()).append(",")
-                    .append(dto.getFrame() == null ? "" : dto.getFrame()).append(",")
-                    .append(dto.getInfoNumber() == null ? "" : dto.getInfoNumber()).append(",")
-                    .append(dto.getTotal() != null ? dto.getTotal().toString() : "").append(",")
-                    .append(dto.getName() == null ? "" : dto.getName()).append("\n");
+            csvBuilder
+                    .append(dto.getBillType() == null ? "" : dto.getBillType()).append(",")
+                    .append(dto.getOrg() == null ? "" : dto.getOrg()).append(",")
+                    .append(dto.getContactUnit() == null ? "" : dto.getContactUnit()).append(",")
+                    .append(dto.getBillTime() != null ? dto.getBillTime().format(timeFormatter) : "").append(",")
+                    .append(dto.getBillNumber() == null ? "" : dto.getBillNumber()).append(",")
+                    .append(dto.getInvoiceStatus() == null ? "" : dto.getInvoiceStatus()).append(",")
+                    .append(dto.getBillAmount() == null ? "" : dto.getBillAmount()).append(",")
+                    .append(dto.getInvoicedAmount() == null ? "" : dto.getInvoicedAmount()).append(",")
+                    .append(dto.getUninvoicedAmount() == null ? "" : dto.getUninvoicedAmount())
+                    .append("\n");
         }
+
         // 4. 构建响应头
         HttpHeaders headers = new HttpHeaders();
-        String fileName = "购销发票数据报表" + LocalDateTime.now().format(DATE_FORMATTER) + ".csv";
+        String fileName = "发票明细报表_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".csv";
         headers.setContentDispositionFormData("attachment", fileName);
         // 明确CSV格式与UTF-8编码
         headers.setContentType(MediaType.parseMediaType("text/csv; charset=UTF-8"));
+
         // 5. 返回响应
         byte[] csvBytes = csvBuilder.toString().getBytes(StandardCharsets.UTF_8);
         return new ResponseEntity<>(csvBytes, headers, HttpStatus.OK);
+
     }
 }

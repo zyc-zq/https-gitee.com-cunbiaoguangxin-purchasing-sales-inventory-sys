@@ -12,66 +12,49 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 购销发票导出的DTO
+ * 购销发票导出DTO
  * 涉及数据库表：invoice（发票表）、buy（采购表）、supplier（供应商表）
- * 多表的查询
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Api("购销发票导出的实际对象")
+@Api("购销发票导出对象")
 public class InvoiceExportDTO {
 
-    @ApiModelProperty(value = "单据编号", example = "233")
-    @ExcelProperty("单据编号") // 导出Excel时的中文表头
-    private String id;
+    @ApiModelProperty(value = "单据类型（如：采购单、销售退货单）", example = "采购单")
+    @ExcelProperty("单据类型") // Excel表头名称
+    private String billType;
 
-    @ApiModelProperty(value = "单据类型（如：buy=采购，sell=销售）", example = "buy")
-    @ExcelProperty("单据类型")
-    private String type;
-
-    @ApiModelProperty(value = "所属单据编号（关联采购表/销售表的ID）", example = "127")
-    @ExcelProperty("所属单据编号")
-    private String clazz;
-
-    @ApiModelProperty(value = "开票时间", example = "2025-08-07 14:30:00")
-    @ExcelProperty("开票时间")
-    private LocalDateTime time;
-
-    @ApiModelProperty(value = "发票号码", example = "11")
-    @ExcelProperty("发票号码")
-    private String number;
-
-    @ApiModelProperty(value = "发票抬头", example = "ABC001")
-    @ExcelProperty("发票抬头")
-    private String title;
-
-    @ApiModelProperty(value = "开票金额（元）", example = "123.45")
-    @ExcelProperty("开票金额（元）")
-    private BigDecimal money;
-
-    @ApiModelProperty(value = "发票附件路径", example = "/upload/xxx.txt")
-    @ExcelProperty("发票附件路径")
-    private String file;
-
-    @ApiModelProperty(value = "备注信息", example = "备注test")
-    @ExcelProperty("备注信息")
-    private String data;
-
-    @ApiModelProperty(value = "所属组织（来自采购表）", example = "组织test")
+    @ApiModelProperty(value = "所属组织", example = "默认组织")
     @ExcelProperty("所属组织")
-    private String frame;
+    private String org;
 
-    @ApiModelProperty(value = "采购单号（来自采购表）", example = "CCB2508071041385")
-    @ExcelProperty("采购单号")
-    private String infoNumber;
+    @ApiModelProperty(value = "往来单位", example = "郑州东方之花医药股份公司")
+    @ExcelProperty("往来单位")
+    private String contactUnit;
 
-    @ApiModelProperty(value = "采购总金额（元，来自采购表）", example = "123.45")
-    @ExcelProperty("采购总金额（元）")
-    private BigDecimal total;
+    @ApiModelProperty(value = "单据时间", example = "2025-10-27 00:00:00")
+    @ExcelProperty("单据时间")
+    private LocalDateTime billTime;
 
-    @ApiModelProperty(value = "供应商名称（来自供应商表）", example = "小王")
-    @ExcelProperty("供应商名称")
-    private String name;
+    @ApiModelProperty(value = "单据编号", example = "ZCGD2510271738512")
+    @ExcelProperty("单据编号")
+    private String billNumber;
+
+    @ApiModelProperty(value = "发票状态", example = "未开具")
+    @ExcelProperty("发票状态")
+    private String invoiceStatus;
+
+    @ApiModelProperty(value = "单据金额（元）", example = "1.00")
+    @ExcelProperty("单据金额（元）")
+    private String billAmount;
+
+    @ApiModelProperty(value = "已开票金额（元）", example = "0.00")
+    @ExcelProperty("已开票金额（元）")
+    private String invoicedAmount;
+
+    @ApiModelProperty(value = "未开票金额（元）", example = "1.00")
+    @ExcelProperty("未开票金额（元）")
+    private String uninvoicedAmount;
 }

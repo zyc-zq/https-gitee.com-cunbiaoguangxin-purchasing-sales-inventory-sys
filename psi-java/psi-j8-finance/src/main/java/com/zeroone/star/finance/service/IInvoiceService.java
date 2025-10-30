@@ -19,7 +19,7 @@ public interface IInvoiceService extends IService<Invoice> {
      * 导出购销发票的Excel
      * @return ResponseEntity<Object> 下载的路径
      */
-    public ResponseEntity<Object> exportInvoiceExcel() throws IOException;
+     ResponseEntity<Object> exportInvoiceExcel() throws IOException;
 
     ResponseEntity<Object> exportInvoiceCsv();
 }
