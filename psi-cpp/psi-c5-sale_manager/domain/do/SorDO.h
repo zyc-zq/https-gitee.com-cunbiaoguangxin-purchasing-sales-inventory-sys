@@ -17,7 +17,7 @@ public:
 	MYSQL_SYNTHESIZE(string, people, People);
 	MYSQL_SYNTHESIZE(string, arrival, Arrival);
 	MYSQL_SYNTHESIZE(string, logistics, Logistics);
-	MYSQL_SYNTHESIZE(string, data, Data);
+	MYSQL_SYNTHESIZE(string, data2, Data2);
 	MYSQL_SYNTHESIZE(string, more, More);
 	MYSQL_SYNTHESIZE(string, examine, Examine);
 	MYSQL_SYNTHESIZE(string, state, State);
@@ -34,7 +34,7 @@ private:
 		MYSQL_ADD_FIELD_PK("people", "s", people);
 		MYSQL_ADD_FIELD_PK("arrival", "s", arrival);
 		MYSQL_ADD_FIELD_PK("logistics", "s", logistics);
-		MYSQL_ADD_FIELD_PK("data", "s", data);
+		MYSQL_ADD_FIELD_PK("data2", "s", data2);
 		MYSQL_ADD_FIELD_PK("more", "s", more);
 		MYSQL_ADD_FIELD_PK("examine", "s", examine);
 		MYSQL_ADD_FIELD_PK("state", "s", state);

@@ -8,7 +8,7 @@
 
 class SorDAO : public BaseDAO {
 public:
-
+	bool SorDAO::deleteById(const std::string& id);
 };
 
 #endif

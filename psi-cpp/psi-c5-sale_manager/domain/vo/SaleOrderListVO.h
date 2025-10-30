@@ -29,25 +29,10 @@ class PO_by_saleJsonVO : public JsonVO<addPO_by_saleDTO::Wrapper> {
 
 // 批量删除销售订单返回结果
 class SorDeleteResultVO : public oatpp::DTO {
+    
     DTO_INIT(SorDeleteResultVO, DTO);
-
-    // 成功删除的订单数量
-    DTO_FIELD(Int32, successCount) = 2;
-    DTO_FIELD_INFO(successCount) {
-        //info->description = "成功删除的订单数量";
-    }
-
-    // 删除失败的订单数量
-    DTO_FIELD(Int32, failureCount) = 0;
-    DTO_FIELD_INFO(failureCount) {
-        //info->description = "删除失败的订单数量";
-    }
-
-    // 删除失败的订单ID列表
-    DTO_FIELD(List<String>, failedOrderIds) = {};
-    DTO_FIELD_INFO(failedOrderIds) {
-        //info->description = "删除失败的订单ID列表";
-    }
+    DTO_FIELD(Int32, successCount);
+    DTO_FIELD(Int32, failureCount);
 };
 
 // 批量审核/反审核销售订单返回结果

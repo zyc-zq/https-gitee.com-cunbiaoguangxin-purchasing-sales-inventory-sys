@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "SaleOrderController.h"
+#include  "../../service/SorService/SorService.h"
+
 
 SaleOrderListPageJsonVO::Wrapper SaleOrderController::executeQueryAllSaleOrder(const SaleOrderListQuery::Wrapper& query) {
 
@@ -27,7 +29,32 @@ StringJsonVO::Wrapper SaleOrderController::executeAddSaleOrder(const SaleOrderAd
 }
 
 SorDeleteResultVO::Wrapper SaleOrderController::mockBatchDelete(const SorDeleteDTO::Wrapper& dto) {
-	return std::make_shared<SorDeleteResultVO>();
+    auto result = SorDeleteResultVO::createShared();
+    result->successCount = 0;
+    result->failureCount = 0;
+
+    if (!dto || !dto->orderIds) {
+        return result; // 全为0，表示无操作
+    }
+
+    SorService service;
+    const auto& ids = dto->orderIds;
+
+    for (const auto& id : *ids) {
+        if (id && !id->empty()) {
+            if (service.removeData(dto)) { 
+                result->successCount= result->successCount+1;
+            }
+            else {
+                result->failureCount= result->failureCount+1;
+            }
+        }
+        else {
+            result->failureCount= result->failureCount; 
+        }
+    }
+
+    return result;
 }
 
 SorAuditResultVO::Wrapper SaleOrderController::mockBatchApprove(const SorAuditDTO::Wrapper& dto) {

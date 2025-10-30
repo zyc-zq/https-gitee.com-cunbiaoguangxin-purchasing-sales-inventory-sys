@@ -1,7 +1,8 @@
 #pragma once
 
 #include"domain/query/SaleOrderListQuery.h"
-#include"domain/dto/SaleOrderListDTO.h""
+#include"domain/dto/SaleOrderListDTO.h"
+#include"../../dao/SorDAO/SorDAO.h"
 
 class SorService
 {
@@ -22,7 +23,7 @@ public:
     bool saveData(const SaleOrderAddDTO::Wrapper& dto);
 
     // 删除销售订单（支持批量）
-    bool removeData(const SorDeleteDTO::Wrapper& ids);
+    bool removeData(const SorDeleteDTO::Wrapper& dto);
 
     // 修改销售订单
     bool updateData(const SorUpdateDTO::Wrapper& dto);
