@@ -1,10 +1,15 @@
 package com.zeroone.star.reportmanagement.controller.fundreport;
 
 
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.metadata.WriteSheet;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j5.fundreport.CustomerStatementDetailDTO;
 import com.zeroone.star.project.dto.j5.fundreport.CustomerStatementMainDTO;
+import com.zeroone.star.project.dto.j5.fundreport.CustomerStatementMainExportDTO;
 import com.zeroone.star.project.j5.fundreport.CustomerStatementApi;
 import com.zeroone.star.project.query.j5.fundreport.CustomerStatementQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -12,6 +17,7 @@ import com.zeroone.star.reportmanagement.service.CustomerStatementService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +30,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 客户对账单控制器
@@ -49,7 +57,7 @@ public class CustomerStatementController implements CustomerStatementApi {
      * @return
      */
     @Override
-    @ApiOperation(value = "客户对账单信息查询")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @GetMapping
     public JsonVO<PageDTO<CustomerStatementMainDTO>> customerStatementQueryBy(CustomerStatementQuery query) {
 
@@ -91,24 +99,54 @@ public class CustomerStatementController implements CustomerStatementApi {
      * @param query
      * @return
      */
+
     @SneakyThrows
     @Override
-    @GetMapping(value = "/export",produces = "application/octet-stream")
-    @ApiOperation(value = "客户对账单导出Excel")
+    @GetMapping(value = "/export", produces = "application/octet-stream")
+    @ApiOperation(value = "导出数据")
     public ResponseEntity<byte[]> customerStatementExport(CustomerStatementQuery query) {
 
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
         List<CustomerStatementMainDTO> list = customerStatementService.exportCustomerStatement(query);
 
-        easyExcelComponent.export("客户对账单",outputStream, CustomerStatementMainDTO.class,list);
+        ExcelWriter excelWriter = EasyExcel.write(outputStream).build();
 
-        HttpHeaders headers = new HttpHeaders();
-        String filename = URLEncoder.encode("cus-"+LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))+".xlsx",
+        WriteSheet mainSheet = EasyExcel.writerSheet("主表")
+                .head(CustomerStatementMainExportDTO.class)
+                .build();
+
+        List<CustomerStatementMainExportDTO> exportList = list.stream().map(main -> {
+            CustomerStatementMainExportDTO dto = new CustomerStatementMainExportDTO();
+            BeanUtils.copyProperties(main, dto);
+            return dto;
+        }).collect(Collectors.toList());
+
+        excelWriter.write(exportList, mainSheet);
+
+        List<CustomerStatementDetailDTO> allDetails = new ArrayList<>();
+        for (CustomerStatementMainDTO main : list) {
+            if (main.getDetails() != null) {
+                allDetails.addAll(main.getDetails());
+            }
+        }
+
+        WriteSheet detailSheet = EasyExcel.writerSheet("明细")
+                .head(CustomerStatementDetailDTO.class)
+                .build();
+
+        excelWriter.write(allDetails, detailSheet);
+        excelWriter.finish();
+
+        HttpHeaders headers=new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_TYPE,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        String fileName= URLEncoder.encode("sup"+ LocalDateTime.now().
+                        format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))+".xlsx",
                 StandardCharsets.UTF_8.name());
-        headers.setContentDispositionFormData("attachment",filename);
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.add(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename*=UTF-8''"+fileName);
 
-        return new ResponseEntity<>(outputStream.toByteArray(),headers, HttpStatus.OK);
+        return new ResponseEntity<>(outputStream.toByteArray(), headers, HttpStatus.OK);
     }
+
 }

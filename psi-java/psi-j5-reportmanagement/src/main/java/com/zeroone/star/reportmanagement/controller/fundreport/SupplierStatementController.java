@@ -1,10 +1,15 @@
 package com.zeroone.star.reportmanagement.controller.fundreport;
 
 
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.metadata.WriteSheet;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j5.fundreport.SupplierStatementDetailDTO;
 import com.zeroone.star.project.dto.j5.fundreport.SupplierStatementMainDTO;
+import com.zeroone.star.project.dto.j5.fundreport.SupplierStatementMainExportDTO;
 import com.zeroone.star.project.j5.fundreport.SupplierStatementApi;
 import com.zeroone.star.project.query.j5.fundreport.SupplierStatementQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -12,6 +17,7 @@ import com.zeroone.star.reportmanagement.service.SupplierStatementService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -29,7 +35,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 供应商对账单控制器
@@ -54,7 +62,7 @@ public class SupplierStatementController implements SupplierStatementApi {
      * @return
      */
     @Override
-    @ApiOperation(value = "供应商对账单查询信息")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @GetMapping
     public JsonVO<PageDTO<SupplierStatementMainDTO>> supplierStatementQueryBy(SupplierStatementQuery query) {
 
@@ -72,7 +80,7 @@ public class SupplierStatementController implements SupplierStatementApi {
      */
     @SneakyThrows
     @Override
-    @ApiOperation(value = "供应商对账单导出")
+    @ApiOperation(value = "导出报表")
     @GetMapping(value = "/export",produces = "application/octet-stream")
     public ResponseEntity<byte[]> supplierStatementExport(SupplierStatementQuery query) {
 
@@ -80,13 +88,41 @@ public class SupplierStatementController implements SupplierStatementApi {
 
         List<SupplierStatementMainDTO> list=supplierStatementService.exportSupplierStatement(query);
 
-        easyExcelComponent.export("客户对账单",outputStream,SupplierStatementMainDTO.class,list);
+        ExcelWriter writer= EasyExcel.write(outputStream).build();
+
+        WriteSheet mainSheet=EasyExcel.writerSheet("主表")
+                .head(SupplierStatementMainExportDTO.class)
+                .build();
+
+        List<SupplierStatementMainExportDTO> mainExportDTOList=list.stream().map(main->{
+            SupplierStatementMainExportDTO dto=new SupplierStatementMainExportDTO();
+            BeanUtils.copyProperties(main,dto);
+            return dto;
+        }).collect(Collectors.toList());
+
+        writer.write(mainExportDTOList,mainSheet);
+
+        List<SupplierStatementDetailDTO> detailDTOList=new ArrayList<>();
+        for(SupplierStatementMainDTO dto:list){
+            if(dto.getDetails()!=null){
+                detailDTOList.addAll(dto.getDetails());
+            }
+        }
+
+        WriteSheet detailSheet=EasyExcel.writerSheet("明细")
+                .head(SupplierStatementDetailDTO.class)
+                .build();
+
+        writer.write(detailDTOList,detailSheet);
+        writer.finish();
 
         HttpHeaders headers=new HttpHeaders();
-        String fileName= URLEncoder.encode("sup"+ LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))+".xlsx",
+        headers.add(HttpHeaders.CONTENT_TYPE,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        String fileName= URLEncoder.encode("sup"+ LocalDateTime.now().
+                        format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))+".xlsx",
                 StandardCharsets.UTF_8.name());
-        headers.setContentDispositionFormData("attachment",fileName);
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.add(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename*=UTF-8''"+fileName);
 
         return new  ResponseEntity<>(outputStream.toByteArray(),headers, HttpStatus.OK);
     }
