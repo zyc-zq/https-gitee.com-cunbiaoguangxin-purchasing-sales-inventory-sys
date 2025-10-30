@@ -126,7 +126,7 @@ const routes = [
     meta: {
       label: '商品库存余额表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/warehouse/InventorySummary.vue')
   },
   {
     path: '/report/warehouse/receipt-detail',
@@ -134,7 +134,7 @@ const routes = [
     meta: {
       label: '商品收发明细表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/warehouse/InventoryReceiptDetail.vue')
   },
   {
     path: '/report/warehouse/receipt-summary',
@@ -142,7 +142,7 @@ const routes = [
     meta: {
       label: '商品收发汇总表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/warehouse/InventoryReceiptSummary.vue')
   },
   // 资金报表（二级父项）
   {
@@ -160,7 +160,7 @@ const routes = [
     meta: {
       label: '现金银行报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/fund/CurrentAccount.vue')
   },
   {
     path: '/report/fund/receivable-detail',
@@ -168,7 +168,7 @@ const routes = [
     meta: {
       label: '应收款明细表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/fund/ReceivableDetail.vue')
   },
   {
     path: '/report/fund/payable-detail',
@@ -176,7 +176,7 @@ const routes = [
     meta: {
       label: '应付款明细表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/fund/PayableDetail.vue')
   },
   {
     path: '/report/fund/other-receipt-detail',
@@ -184,7 +184,7 @@ const routes = [
     meta: {
       label: '其他收支明细表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/fund/OtherReceiptDetail.vue')
   },
   {
     path: '/report/fund/customer-statement',
@@ -192,7 +192,7 @@ const routes = [
     meta: {
       label: '客户对账单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/fund/CustomerStatement.vue')
   },
   {
     path: '/report/fund/supplier-statement',
@@ -200,7 +200,7 @@ const routes = [
     meta: {
       label: '供应商对账单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/fund/SupplierStatement.vue')
   },
   {
     path: '/report/fund/profit-statement',
@@ -208,7 +208,7 @@ const routes = [
     meta: {
       label: '利润表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/fund/ProfitStatement.vue')
   },
   {
     path: '/report/fund/debt-age-analysis',
@@ -216,7 +216,7 @@ const routes = [
     meta: {
       label: '往来单位欠款表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/report/fund/DebtAgeAnalysis.vue')
   }
 ]
 

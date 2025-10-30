@@ -48,6 +48,42 @@
         </el-input>
       </el-form-item>
 
+      <!-- 仓库（点击弹出仓库高级搜索） -->
+      <el-form-item v-if="config.showWarehouse === true">
+        <el-input
+          v-model="formData.warehouse"
+          placeholder="请选择仓库"
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handleWarehouseInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handleWarehouseInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- 资金账户（点击弹出账户高级搜索） -->
+      <el-form-item v-if="config.showAccount === true">
+        <el-input
+          v-model="formData.account"
+          placeholder="请选择资金账户"
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handleAccountInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handleAccountInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+
       <!-- 关联人员（点击弹出人员高级搜索） -->
       <el-form-item v-if="config.showPeople !== false">
         <el-input
@@ -282,6 +318,42 @@
         >
           <template #suffix>
             <el-icon @click.stop="handleCustomerInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- 仓库（点击弹出仓库高级搜索） -->
+      <el-form-item v-if="config.showWarehouse === true">
+        <el-input
+          v-model="formData.warehouse"
+          placeholder="请选择仓库"
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handleWarehouseInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handleWarehouseInputFocus" style="cursor: pointer;">
+              <Search />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- 资金账户（点击弹出账户高级搜索） -->
+      <el-form-item v-if="config.showAccount === true">
+        <el-input
+          v-model="formData.account"
+          placeholder="请选择资金账户"
+          readonly
+          clearable
+          style="cursor: pointer;"
+          @focus="handleAccountInputFocus"
+        >
+          <template #suffix>
+            <el-icon @click.stop="handleAccountInputFocus" style="cursor: pointer;">
               <Search />
             </el-icon>
           </template>
@@ -561,6 +633,54 @@
       </div>
     </template>
   </el-dialog>
+
+  <!-- 仓库高级搜索弹窗 -->
+  <el-dialog 
+    :model-value="showWarehouseDialog"
+    @update:model-value="handleWarehouseDialogUpdate"
+    title="仓库搜索" 
+    width="720px" 
+    append-to-body
+    :close-on-click-modal="false"
+    :modal="true"
+    :modal-append-to-body="true"
+    destroy-on-close
+    @open="handleWarehouseDialogOpen"
+    @closed="handleWarehouseDialogClosed"
+  >
+    <div @click.stop @mousedown.stop @mouseup.stop>
+      <Warehouse @search="handleWarehouseDialogSearch" />
+    </div>
+    <template #footer>
+      <div @click.stop @mousedown.stop @mouseup.stop>
+        <el-button @click="handleCloseWarehouseDialog">关闭</el-button>
+      </div>
+    </template>
+  </el-dialog>
+
+  <!-- 资金账户高级搜索弹窗 -->
+  <el-dialog 
+    :model-value="showAccountDialog"
+    @update:model-value="handleAccountDialogUpdate"
+    title="资金账户搜索" 
+    width="720px" 
+    append-to-body
+    :close-on-click-modal="false"
+    :modal="true"
+    :modal-append-to-body="true"
+    destroy-on-close
+    @open="handleAccountDialogOpen"
+    @closed="handleAccountDialogClosed"
+  >
+    <div @click.stop @mousedown.stop @mouseup.stop>
+      <Account @search="handleAccountDialogSearch" />
+    </div>
+    <template #footer>
+      <div @click.stop @mousedown.stop @mouseup.stop>
+        <el-button @click="handleCloseAccountDialog">关闭</el-button>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -570,6 +690,8 @@ import NodList from '@/components/lib/NodList.vue'
 import { Search, MoreFilled } from '@element-plus/icons-vue'
 import Supplier from '@/components/goodSearchConpoent/Supplier.vue'
 import Customer from '@/components/goodSearchConpoent/Customer.vue'
+import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
+import Account from '@/components/goodSearchConpoent/Account.vue'
 import PeopleList from '@/components/goodSearchConpoent/PeopleList.vue'
 import UserList from '@/components/goodSearchConpoent/UserList.vue'
 
@@ -611,6 +733,8 @@ const formData = reactive<SearchFormData>({
   number: '',
   supplier: null,
   customer: null,
+  warehouse: null,
+  account: null,
   people: null,
   user: null,
   startTime: '',
@@ -648,6 +772,16 @@ const isClosingUserDialog = ref(false)
 const showCustomerDialog = ref(false)
 // 标记是否正在处理客户对话框关闭，防止重复触发
 const isClosingCustomerDialog = ref(false)
+
+// 仓库弹窗控制
+const showWarehouseDialog = ref(false)
+// 标记是否正在处理仓库对话框关闭，防止重复触发
+const isClosingWarehouseDialog = ref(false)
+
+// 资金账户弹窗控制
+const showAccountDialog = ref(false)
+// 标记是否正在处理账户对话框关闭，防止重复触发
+const isClosingAccountDialog = ref(false)
 
 /**
  * 初始化表单数据
@@ -852,6 +986,60 @@ watch(showCustomerDialog, (newVal, oldVal) => {
       popoverLocked.value = false
       hasDialogOpen.value = false
       isClosingCustomerDialog.value = false
+      // 确保 popover 保持可见
+      if (!props.config.inline) {
+        popoverVisible.value = true
+      }
+    }, 200)
+  }
+}, { flush: 'sync' })
+
+// 监听仓库对话框状态，控制 popover 的显示
+watch(showWarehouseDialog, (newVal, oldVal) => {
+  if (newVal && !oldVal) {
+    // 仓库对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    // 确保 popover 保持可见
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+  } else if (!newVal && oldVal) {
+    // 仓库对话框关闭时，标记正在关闭
+    isClosingWarehouseDialog.value = true
+    
+    // 延迟解锁 popover 并恢复触发功能
+    setTimeout(() => {
+      popoverLocked.value = false
+      hasDialogOpen.value = false
+      isClosingWarehouseDialog.value = false
+      // 确保 popover 保持可见
+      if (!props.config.inline) {
+        popoverVisible.value = true
+      }
+    }, 200)
+  }
+}, { flush: 'sync' })
+
+// 监听账户对话框状态变化
+watch(showAccountDialog, (newVal, oldVal) => {
+  if (newVal && !oldVal) {
+    // 账户对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    // 确保 popover 保持可见
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+  } else if (!newVal && oldVal) {
+    // 账户对话框关闭时，标记正在关闭
+    isClosingAccountDialog.value = true
+    
+    // 延迟解锁 popover 并恢复触发功能
+    setTimeout(() => {
+      popoverLocked.value = false
+      hasDialogOpen.value = false
+      isClosingAccountDialog.value = false
       // 确保 popover 保持可见
       if (!props.config.inline) {
         popoverVisible.value = true
@@ -1129,6 +1317,138 @@ function handleCustomerDialogOpen() {
  * 客户对话框完全关闭后的回调
  */
 function handleCustomerDialogClosed() {
+  // 对话框关闭后，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 处理仓库输入框获得焦点：直接打开仓库搜索对话框
+ */
+function handleWarehouseInputFocus() {
+  // 如果正在关闭对话框，不重新打开
+  if (!isClosingWarehouseDialog.value) {
+    // 在打开对话框前，先锁定 popover
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+    // 然后打开对话框
+    showWarehouseDialog.value = true
+  }
+}
+
+/**
+ * 关闭仓库搜索对话框
+ */
+function handleCloseWarehouseDialog() {
+  showWarehouseDialog.value = false
+}
+
+/**
+ * 处理仓库对话框的 model-value 更新
+ * 当点击叉号或其他方式关闭对话框时，这个函数会被调用
+ */
+function handleWarehouseDialogUpdate(val: boolean) {
+  showWarehouseDialog.value = val
+}
+
+/**
+ * 处理仓库弹窗内的搜索：取回仓库名称填入当前表单
+ * 说明：Warehouse 组件会以 { name, number, ... } 形式回传搜索条件
+ */
+function handleWarehouseDialogSearch(params: any) {
+  // 以仓库名称作为本表单的 warehouse 显示值
+  if (params && typeof params === 'object') {
+    // 优先使用 name，其次尝试 warehouseName
+    const name = params.name || params.warehouseName || ''
+    formData.warehouse = name
+  }
+  showWarehouseDialog.value = false
+}
+
+/**
+ * 仓库对话框打开时的回调
+ */
+function handleWarehouseDialogOpen() {
+  // 对话框打开时，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 仓库对话框完全关闭后的回调
+ */
+function handleWarehouseDialogClosed() {
+  // 对话框关闭后，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 处理账户输入框获得焦点：直接打开账户搜索对话框
+ */
+function handleAccountInputFocus() {
+  // 如果正在关闭对话框，不重新打开
+  if (!isClosingAccountDialog.value) {
+    // 在打开对话框前，先锁定 popover
+    popoverLocked.value = true
+    hasDialogOpen.value = true
+    if (!props.config.inline) {
+      popoverVisible.value = true
+    }
+    // 然后打开对话框
+    showAccountDialog.value = true
+  }
+}
+
+/**
+ * 关闭账户搜索对话框
+ */
+function handleCloseAccountDialog() {
+  showAccountDialog.value = false
+}
+
+/**
+ * 处理账户对话框的 model-value 更新
+ * 当点击叉号或其他方式关闭对话框时，这个函数会被调用
+ */
+function handleAccountDialogUpdate(val: boolean) {
+  showAccountDialog.value = val
+}
+
+/**
+ * 处理账户弹窗内的搜索：取回账户名称填入当前表单
+ * 说明：Account 组件会以 { name, number, ... } 形式回传搜索条件
+ */
+function handleAccountDialogSearch(params: any) {
+  // 以账户名称作为本表单的 account 显示值
+  if (params && typeof params === 'object') {
+    // 优先使用 name，其次尝试 accountName
+    const name = params.name || params.accountName || ''
+    formData.account = name
+  }
+  showAccountDialog.value = false
+}
+
+/**
+ * 账户对话框打开时的回调
+ */
+function handleAccountDialogOpen() {
+  // 对话框打开时，确保 popover 保持显示（如果在 popover 模式下）
+  if (!props.config.inline) {
+    popoverVisible.value = true
+  }
+}
+
+/**
+ * 账户对话框完全关闭后的回调
+ */
+function handleAccountDialogClosed() {
   // 对话框关闭后，确保 popover 保持显示（如果在 popover 模式下）
   if (!props.config.inline) {
     popoverVisible.value = true
