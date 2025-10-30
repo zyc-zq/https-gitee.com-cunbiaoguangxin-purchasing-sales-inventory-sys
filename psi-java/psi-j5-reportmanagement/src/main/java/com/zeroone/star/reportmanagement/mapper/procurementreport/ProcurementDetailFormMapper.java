@@ -23,7 +23,7 @@ public interface ProcurementDetailFormMapper {
      * @param query 查询参数
      * @return 采购明细表数据
      */
-    PageDTO<ProcurementDetailFromDTO> selectProcurementDetailForm(
+    Page<ProcurementDetailFromDTO> selectProcurementDetailForm(
             Page<ProcurementDetailFromDTO> page,
             @Param("query") ProcurementDetailFormQuery query
     );
