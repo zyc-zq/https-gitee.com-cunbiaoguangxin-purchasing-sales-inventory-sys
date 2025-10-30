@@ -9,6 +9,7 @@ import com.zeroone.cloud.oauth2.entity.Oauth2Token;
 import com.zeroone.star.login.service.IMenuService;
 import com.zeroone.star.login.service.OauthService;
 import com.zeroone.star.login.service.SmsService;
+import com.zeroone.star.login.service.impl.CaptchaBusinessService;
 import com.zeroone.star.project.components.sms.aliyun.SmsResult;
 import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
@@ -61,30 +62,33 @@ public class LoginController implements LoginApis {
     String clientId;
     @Value("${zo.cloud.starter.oauth2.mgr-password}")
     String clientPassword;
+    @Value("${zo.captcha.enabled:true}")
+    Boolean captchaEnabled;
     @Resource
     SmsService smsService;
     @Resource
-    private CaptchaService captchaService;
-    @Value("${zo.captcha.enabled:true}")
-    Boolean captchaEnabled;
+    private CaptchaBusinessService captchaBusinessService;
 
     @ApiOperation(value = "授权登录")
     @PostMapping("auth-login")
     @Override
     public JsonVO<Oauth2TokenDTO> authLogin(LoginDTO loginDTO) {
         // TODO:未实现验证码验证,注意：接入验证码后需要加一个启动或关闭验证码验证功能的开关，此开关可以在Nacos配置中心中动态的调整
+        // 验证码二次校验
         if (captchaEnabled){
             //校验LoginDTO
             if(StrUtil.isBlank(loginDTO.getCode())){
                 JsonVO.create(null, ResultStatus.FAIL.getCode(), "验证码不能为空");
             }
-
             //校验验证码
-
-            //比较验证码和loginDTO.getCode()
-
-            //验证成功,删除验证码
-
+            ResponseModel responseModel = captchaBusinessService.verification(loginDTO.getCode());
+            if (!responseModel.isSuccess()) {
+                // TODO: 可能错误码冲突
+                return JsonVO.create(null,Integer.parseInt(responseModel.getRepCode()),responseModel.getRepMsg());
+            }
+              //验证码缓存删除 源码已经实现 详情见BlockPuzzleCaptchaServiceImpl
+              //二次校验也是同理详情见BlockPuzzleCaptchaServiceImpl和DefaultCaptchaServiceImpl
+//            redisTemplate.delete(RedisConstant.RUNNING_CAPTCHA + )
         }
         // 账号密码认证
         Map<String, String> params = new HashMap<>(5);
@@ -204,32 +208,20 @@ public class LoginController implements LoginApis {
 
     }
 
-    /**
-     * 验证码校验 获取验证码使用默认依赖包中的controller
-     * @param code
-     * @return
-     */
-    @PostMapping("/captcha/check")
-    public ResponseModel get(String code) {
-        CaptchaVO captchaVO = new CaptchaVO();
-        captchaVO.setCaptchaVerification(code);
-        // 对验证码校验
-        ResponseModel response = captchaService.verification(captchaVO);
-        if(response.isSuccess() == false){
-            //验证码校验失败，返回信息告诉前端
-            //repCode  0000  无异常，代表成功
-            //repCode  9999  服务器内部异常
-            //repCode  0011  参数不能为空
-            //repCode  6110  验证码已失效，请重新获取
-            //repCode  6111  验证失败
-            //repCode  6112  获取验证码失败,请联系管理员
-            //repCode  6113  底图未初始化成功，请检查路径
-            //repCode  6201  get接口请求次数超限，请稍后再试!
-            //repCode  6206  无效请求，请重新获取验证码
-            //repCode  6202  接口验证失败数过多，请稍后再试
-            //repCode  6204  check接口请求次数超限，请稍后再试!
-        }
-        return response;
-    }
+
+
+//    /**
+//     * 验证码二次校验 获取验证码和一次校验验证码使用默认依赖包中的CaptchaController
+//     * @param code
+//     * @return
+//     */
+//    @PostMapping("/captcha/second-check")
+//    public JsonVO<String> get(String code) {
+//        ResponseModel responseModel = captchaBusinessService.verification(code);
+//        if(!responseModel.isSuccess()) {
+//            return JsonVO.fail(responseModel.getRepMsg());
+//        }
+//        return JsonVO.success(responseModel.getRepMsg());
+//    }
 
 }

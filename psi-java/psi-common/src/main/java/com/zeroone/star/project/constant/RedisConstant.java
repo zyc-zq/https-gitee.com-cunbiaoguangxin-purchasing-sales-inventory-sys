@@ -26,4 +26,10 @@ public interface RedisConstant {
      * */
     String TOKEN_STATUS_ACTIVE = "ACTIVE";
 
+    /**
+     * 图形验证码答案前缀
+     */
+    String RUNNING_CAPTCHA = "RUNNING:CAPTCHA";
+
+
 }
