@@ -1,4 +1,4 @@
-import com.zeroone.star.login.LoginApplication;
+import com.zeroone.star.gateway.GatewayApplication;
 import com.zeroone.star.project.constant.RedisConstant;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -8,7 +8,7 @@ import javax.annotation.Resource;
 
 
 
-@SpringBootTest(classes = LoginApplication.class)
+@SpringBootTest(classes = GatewayApplication.class)
 public class TestClass {
 
     @Resource
