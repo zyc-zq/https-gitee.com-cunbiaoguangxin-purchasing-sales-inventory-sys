@@ -4,7 +4,7 @@
 #include "./DoInclude.h"
 
 // 采购退货单详情数据库实体类
-class BreInfoDO : public BaseDO
+class BreInfoDo : public BaseDO
 {
     // 主键ID
     MYSQL_SYNTHESIZE(string, id, Id);
@@ -61,10 +61,10 @@ class BreInfoDO : public BaseDO
     MYSQL_SYNTHESIZE(double, tpt, Tpt);
 
     // 备注信息
-    //MYSQL_SYNTHESIZE(string, data, Data);
+    MYSQL_SYNTHESIZE(string, data, Data);
 
 public:
-    BreInfoDO() : BaseDO("bre_info")
+    BreInfoDo() : BaseDO("bre_info")
     {
         MYSQL_ADD_FIELD("id", "s", id);
         MYSQL_ADD_FIELD("pid", "s", pid);
@@ -84,7 +84,7 @@ public:
         MYSQL_ADD_FIELD("tax", "d", tax);
         MYSQL_ADD_FIELD("tat", "d", tat);
         MYSQL_ADD_FIELD("tpt", "d", tpt);
-        //MYSQL_ADD_FIELD("data", "s", data);
+        MYSQL_ADD_FIELD("data", "s", data);
     }
 };
 

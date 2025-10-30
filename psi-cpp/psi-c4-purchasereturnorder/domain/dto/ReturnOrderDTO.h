@@ -30,23 +30,23 @@ class returnorderDetailDTO : public oatpp::DTO {
 	// 生产日期
 	API_DTO_FIELD_DEFAULT(String, mfd, ZH_WORDS_GETTER("returnorder.detail.mfd")); 
 	// 单价
-	API_DTO_FIELD_DEFAULT(String, price, ZH_WORDS_GETTER("returnorder.detail.price")); 
+	API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("returnorder.detail.price")); 
 	// 数量
-	API_DTO_FIELD_DEFAULT(String, nums, ZH_WORDS_GETTER("returnorder.detail.nums")); 
+	API_DTO_FIELD_DEFAULT(Float64, nums, ZH_WORDS_GETTER("returnorder.detail.nums")); 
 	// 序列号
 	API_DTO_FIELD_DEFAULT(String, serial, ZH_WORDS_GETTER("returnorder.detail.serial"));
 	// 折扣率
-	API_DTO_FIELD_DEFAULT(String, discount, ZH_WORDS_GETTER("returnorder.detail.discount")); 
+	API_DTO_FIELD_DEFAULT(Float64, discount, ZH_WORDS_GETTER("returnorder.detail.discount")); 
 	// 折扣额
-	API_DTO_FIELD_DEFAULT(String, dsc, ZH_WORDS_GETTER("returnorder.detail.dsc")); 
+	API_DTO_FIELD_DEFAULT(Float64, dsc, ZH_WORDS_GETTER("returnorder.detail.dsc")); 
 	// 金额
-	API_DTO_FIELD_DEFAULT(String, total, ZH_WORDS_GETTER("returnorder.detail.total")); 
+	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("returnorder.detail.total")); 
 	// 税率
-	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("returnorder.detail.tax")); 
+	API_DTO_FIELD_DEFAULT(Float64, tax, ZH_WORDS_GETTER("returnorder.detail.tax")); 
 	// 税额
-	API_DTO_FIELD_DEFAULT(String, tat, ZH_WORDS_GETTER("returnorder.detail.tat")); 
+	API_DTO_FIELD_DEFAULT(Float64, tat, ZH_WORDS_GETTER("returnorder.detail.tat")); 
 	// 价税合计
-	API_DTO_FIELD_DEFAULT(String, tpt, ZH_WORDS_GETTER("returnorder.detail.tpt")); 
+	API_DTO_FIELD_DEFAULT(Float64, tpt, ZH_WORDS_GETTER("returnorder.detail.tpt")); 
 	// 备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("returnorder.detail.data"));
 
