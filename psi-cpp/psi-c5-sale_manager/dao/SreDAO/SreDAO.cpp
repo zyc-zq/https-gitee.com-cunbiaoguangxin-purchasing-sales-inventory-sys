@@ -95,7 +95,6 @@ std::string SreDAO::queryOrderBuilder(const SreListQuery::Wrapper& query, SqlPar
 	else {
 		sqlOrder << " NULL";
 	}
-	cout << sqlOrder.str() << endl;
 	return sqlOrder.str();
 }
 
@@ -139,6 +138,5 @@ std::list<SreViewDO> SreDAO::selectWithPage(const SreListQuery::Wrapper& query) 
 	sql += queryOrderBuilder(query, params);
 	//构建分页条件
 	sql += " LIMIT " + std::to_string(query->pageSize) + " OFFSET " + std::to_string((query->pageIndex - 1) * query->pageSize);
-	cout << sql << endl;
 	return sqlSession->executeQuery<SreViewDO>(sql, SreMapper(), params);
 }
