@@ -118,7 +118,7 @@ class SreSingleInfoDTO : public oatpp::DTO {
 	//折扣额
 	API_DTO_FIELD_REQUIRE(Float64, dsc, ZH_WORDS_GETTER("goods.field.dsc"), true);
 	//金额
-	API_DTO_FIELD_REQUIRE(Float64, total, ZH_WORDS_GETTER("saleReturnOrder.field.total"), true);
+	API_DTO_FIELD_REQUIRE(Float64, totalMoney, ZH_WORDS_GETTER("saleReturnOrder.field.total"), true);
 	//税率
 	API_DTO_FIELD_REQUIRE(Float64, tax, ZH_WORDS_GETTER("saleReturnOrder.field.tax"), true);
 	//税额

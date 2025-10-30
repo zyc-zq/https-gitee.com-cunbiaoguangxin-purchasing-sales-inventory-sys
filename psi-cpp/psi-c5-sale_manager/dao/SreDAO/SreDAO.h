@@ -18,28 +18,28 @@ public:
     //统计数据条数
     uint64_t count(const SreListQuery::Wrapper& query);
     //分页查询数据
-    std::list<PtrSreViewDO> selectWithPage(const SreListQuery::Wrapper& query);
+    std::list<SreViewDO> selectWithPage(const SreListQuery::Wrapper& query);
 
     // 4. 按ID查询销售退货单详情
-    PtrSreViewDO selectById(const std::string& id);
+    SreViewDO selectById(const std::string& id);
 
     // 5. 新增销售退货单
-    bool insert(const PtrSreViewDO& sreDO);
+    bool insert(const SreViewDO& sreDO);
 
     // 6. 更新销售退货单
-    bool update(const PtrSreViewDO& sreDO);
+    bool update(const SreViewDO& sreDO);
 
     // 7. 按ID删除销售退货单
     bool deleteById(const std::string& id);
 
     // 8. 按退货单号查询
-    std::list<PtrSreViewDO> selectByNumber(const std::string& number);
+    std::list<SreViewDO> selectByNumber(const std::string& number);
 
     // 9. 按客户查询
-    std::list<PtrSreViewDO> selectByCustomer(const std::string& customerId);
+    std::list<SreViewDO> selectByCustomer(const std::string& customerId);
 
     // 10. 按审核状态查询
-    std::list<PtrSreViewDO> selectByExamine(char examine);
+    std::list<SreViewDO> selectByExamine(char examine);
 };
 
 #endif // !_SRE_DAO_
