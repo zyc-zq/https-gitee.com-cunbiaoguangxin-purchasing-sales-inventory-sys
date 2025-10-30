@@ -11,8 +11,6 @@ class SupplierDAO : public BaseDAO
 {
 public:
 
-  // 做数据校验需要的
-  PtrSupplierDO selectByUser(const std::string& user);
 };
 
 

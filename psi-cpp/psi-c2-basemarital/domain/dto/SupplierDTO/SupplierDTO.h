@@ -14,7 +14,9 @@ class SupplierAddDTO : public oatpp::DTO
   DTO_INIT(SupplierAddDTO, DTO)
   // 供应商名称
   API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("supplier.field.name"));
-  // 供应商编号
+  // 拼音信息
+	API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("supplier.field.py"));
+	// 供应商编号
   API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("supplier.field.number")); 
   // 所属组织
   API_DTO_FIELD_DEFAULT(Int32, frame, ZH_WORDS_GETTER("supplier.field.frame"));

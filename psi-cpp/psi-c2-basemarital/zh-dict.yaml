@@ -17,6 +17,7 @@
  field:
   id: ID
   name: 商品名称
+  py: 拼音信息
   number: 商品编号
   specification_model: 规格型号
   goods_unit: 商品单位

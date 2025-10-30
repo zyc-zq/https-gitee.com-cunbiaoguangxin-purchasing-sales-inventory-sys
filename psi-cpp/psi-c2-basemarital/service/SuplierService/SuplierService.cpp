@@ -16,12 +16,8 @@ std::string SupplierService::saveSupplier(const SupplierAddDTO::Wrapper& dto)
 
   // 先给一个空串
 
-  if (dto->name)
-  {
-    sdo.setName(dto->name.getValue({}));
-    sdo.setPy(dto->name.getValue({}));
-  }
-
+  if (dto->name) sdo.setName(dto->name.getValue({}));
+  if(dto->py) sdo.setPy(dto->name.getValue({}));
   if (dto->number) sdo.setNumber(dto->number.getValue({})); 
    
   if (dto->frame) sdo.setFrame(to_string(dto->frame.getValue({})));
@@ -48,6 +44,7 @@ bool SupplierService::updateSupplier(const SupplierUpdateDTO::Wrapper& dto)
 
   // 更新数据
   if (dto->name) sdo.setName(dto->name.getValue({}));
+  if (dto->py) sdo.setPy(dto->py.getValue({}));
   if (dto->number) sdo.setNumber(dto->number.getValue({}));
 
   if (dto->frame) sdo.setFrame(to_string(dto->frame.getValue({})));
