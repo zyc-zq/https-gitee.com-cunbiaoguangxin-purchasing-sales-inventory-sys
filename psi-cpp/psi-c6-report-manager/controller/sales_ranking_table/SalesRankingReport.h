@@ -30,8 +30,7 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sales_ranking_report.export.summary"), exportSalesRankingTable, SalesRankingTableQuery, Void, API_TAG_2);
 	ENDPOINT(API_M_GET, "report/sor-ranking/export", exportSalesRankingTable, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, SalesRankingTableQuery, queryParams);
-		execExportSalesRankingTableQuery(query);
-		return nullptr;
+		return execExportSalesRankingTableQuery(query);
 	};
 
 private:

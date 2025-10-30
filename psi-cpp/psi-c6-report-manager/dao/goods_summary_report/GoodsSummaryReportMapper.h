@@ -1,7 +1,7 @@
 #pragma once
 
 /*
-@author: WEIÂ×
+@author: WEIä¼¦
 @date: 2025/10/26
 */
 #ifndef _GOODS_SUMMARY_REPORT_MAPPER_H_
@@ -16,7 +16,7 @@ public:
     PtrGoodSummaryReportViewDO mapper(ResultSet* resultSet) const override {
         PtrGoodSummaryReportViewDO res = std::make_shared<GoodsSummaryReportViewDO>();
 
-        // »ù±¾ÉÌÆ·ÐÅÏ¢×Ö¶Î
+        // åŸºæœ¬å•†å“ä¿¡æ¯å­—æ®µ
         res->setName(resultSet->getString("name"));
         res->setWarehouse(resultSet->getString("warehouse"));
         res->setNumber(resultSet->getString("number"));
@@ -25,54 +25,54 @@ public:
 
 
 
-        // ÆÚ³õÊý¾Ý×Ö¶Î
+        // æœŸåˆæ•°æ®å­—æ®µ
         res->setStateUct(resultSet->getDouble("state_uct"));
         res->setStateUns(resultSet->getInt64("state_uns"));
         res->setStateBct(resultSet->getDouble("state_bct"));
 
-        // ²É¹ºµ¥Êý¾Ý×Ö¶Î
+        // é‡‡è´­å•æ•°æ®å­—æ®µ
         res->setBuyUct(resultSet->getDouble("buy_uct"));
         res->setBuyUns(resultSet->getInt64("buy_uns"));
         res->setBuyBct(resultSet->getDouble("buy_bct"));
 
-        // ²É¹ºÍË»õµ¥Êý¾Ý×Ö¶Î
+        // é‡‡è´­é€€è´§å•æ®å­—æ®µ
         res->setBreUct(resultSet->getDouble("bre_uct"));
         res->setBreUns(resultSet->getInt64("bre_uns"));
         res->setBreBct(resultSet->getDouble("bre_bct"));
 
-        // ÏúÊÛµ¥Êý¾Ý×Ö¶Î
+        // é”€å”®å•æ®å­—æ®µ
         res->setSellUct(resultSet->getDouble("sell_uct"));
         res->setSellUns(resultSet->getInt64("sell_uns"));
         res->setSellBct(resultSet->getDouble("sell_bct"));
 
-        // ÏúÊÛÍË»õµ¥Êý¾Ý×Ö¶Î
+        // é”€å”®é€€è´§å•æ®å­—æ®µ
         res->setSreUct(resultSet->getDouble("sre_uct"));
         res->setSreUns(resultSet->getInt64("sre_uns"));
         res->setSreBct(resultSet->getDouble("sre_bct"));
 
-        // µ÷²¦µ¥-³öÊý¾Ý×Ö¶Î
+        // è°ƒæ‹¨-å‡ºæ•°æ®å­—æ®µ
         res->setSwapOutUct(resultSet->getDouble("swap_out_uct"));
         res->setSwapOutUns(resultSet->getInt64("swap_out_uns"));
         res->setSwapOutBct(resultSet->getDouble("swap_out_bct"));
 
-        // µ÷²¦µ¥-ÈëÊý¾Ý×Ö¶Î
+        // è°ƒæ‹¨-å…¥æ•°æ®å­—æ®µ
         res->setSwapEnterUct(resultSet->getDouble("swap_enter_uct"));
         res->setSwapEnterUns(resultSet->getInt64("swap_enter_uns"));
         res->setSwapEnterBct(resultSet->getDouble("swap_enter_bct"));
 
-        // ÆäËüÈë¿âÊý¾Ý×Ö¶Î
+        // å…¶å®ƒå…¥åº“æ•°æ®å­—æ®µ
         res->setEntryUct(resultSet->getDouble("entry_uct"));
         res->setEntryUns(resultSet->getInt64("entry_uns"));
         res->setEntryBct(resultSet->getDouble("entry_bct"));
 
-        // ÆäËü³ö¿âÊý¾Ý×Ö¶Î
+        // å…¶å®ƒå‡ºåº“æ•°æ®å­—æ®µ
         res->setExtryUct(resultSet->getDouble("extry_uct"));
         res->setExtryUns(resultSet->getInt64("extry_uns"));
         res->setExtryBct(resultSet->getDouble("extry_bct"));
 
 
-        // »ã×ÜÊý¾Ý×Ö¶Î£¨ÐèÒªÊÖ¶¯¼ÆËã£©
-        res->setSumUct(resultSet->getInt64("sum_utc"));
+        // æ±‡æ€»æ•°æ®å­—æ®µï¼ˆéœ€è¦å­—æ®µè®¡ç®—ï¼‰
+        res->setSumUct(resultSet->getDouble("sum_uct"));
         res->setSumUns(resultSet->getInt64("sum_uns"));
         res->setSumBct(resultSet->getDouble("sum_bct"));
 

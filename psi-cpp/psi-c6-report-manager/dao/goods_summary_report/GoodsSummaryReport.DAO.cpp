@@ -110,25 +110,26 @@ std::list<PtrGoodSummaryReportViewDO> GoodsSummaryReportDAO::selectWithPage(cons
 			FROM extry_info
 			GROUP BY goods, warehouse
 		) extry_info ON goods.id = extry_info.goods AND room.warehouse = extry_info.warehouse
-		
+		LEFT JOIN (
+			SELECT room.goods, room.warehouse,
+				   IFNULL(SUM(CASE WHEN room_info.direction = 1 THEN room_info.price * room_info.nums ELSE 0 END) /
+						NULLIF(SUM(CASE WHEN room_info.direction = 1 THEN room_info.nums ELSE 0 END), 0), 0) as uct,
+				   SUM(CASE WHEN room_info.direction = 1 THEN room_info.nums ELSE 0 END) -
+				   SUM(CASE WHEN room_info.direction = 0 THEN room_info.nums ELSE 0 END) as uns,
+				   SUM(CASE WHEN room_info.direction = 1 THEN room_info.price * room_info.nums ELSE 0 END) -
+				   SUM(CASE WHEN room_info.direction = 0 THEN room_info.price * room_info.nums ELSE 0 END) as bct
+			FROM room_info
+			INNER JOIN room ON room_info.pid = room.id
+			{OPENING_BALANCE_TIME_CONDITION}
+			GROUP BY room.goods, room.warehouse
+		) room_state ON goods.id = room_state.goods AND room.warehouse = room_state.warehouse
 			)";
 
 	//构建查询条件
 	SqlParams params;
 	string whereClause = queryConditionBuilder(query, params);
 	sql << whereClause;
-
-	// 替换期初数据时间条件占位符
-	string finalSql = sql.str();
-	string openingTimeCondition = buildOpeningBalanceTimeCondition(query, params);
-
-	// 替换占位符
-	size_t pos = finalSql.find("{OPENING_BALANCE_TIME_CONDITION}");
-	if (pos != string::npos) {
-		finalSql.replace(pos, strlen("{OPENING_BALANCE_TIME_CONDITION}"), openingTimeCondition);
-	}
-
-	// 总条数
+	// 添加分页
 	if (query->pageIndex && query->pageSize) {
 		int pageIndex = query->pageIndex.getValue(1);
 		int pageSize = query->pageSize.getValue(20);
@@ -139,7 +140,19 @@ std::list<PtrGoodSummaryReportViewDO> GoodsSummaryReportDAO::selectWithPage(cons
 		SQLPARAMS_PUSH(params, "i", int, pageSize);
 	}
 
-	// 返回执行结果
+	// 替换期初余额时间条件占位符
+	string finalSql = sql.str();
+	string openingTimeCondition = buildOpeningBalanceTimeCondition(query, params);
+
+	// 替换占位符
+	size_t pos = finalSql.find("{OPENING_BALANCE_TIME_CONDITION}");
+	if (pos != string::npos) {
+		finalSql.replace(pos, strlen("{OPENING_BALANCE_TIME_CONDITION}"), openingTimeCondition);
+	}
+
+
+
+	// 执行查询结果
 	return sqlSession->executeQuery<PtrGoodSummaryReportViewDO>(finalSql, GoodsSummaryReportMapper(), params);
 }
 
@@ -147,14 +160,14 @@ std::string GoodsSummaryReportDAO::queryConditionBuilder(const GoodsSummaryRepor
 	stringstream sqlCondition;
 	sqlCondition << " WHERE 1=1";
 
-	// 商品名称条件
+	// 商品名称筛选
 	if (query->goods && !query->goods.getValue("").empty()) {
 		sqlCondition << " AND goods.name LIKE ?";
 		std::string goodsParam = "%" + query->goods.getValue("") + "%";
 		SQLPARAMS_PUSH(params, "s", std::string, goodsParam);
 	}
 
-	//// 仓库条件
+	//// 仓库筛选
 	//if (query->warehouse && !query->warehouse.get()->empty()) {
 	//	sqlCondition << " AND warehouse.name IN (";
 	//	auto warehouseList = query->warehouse.get();
@@ -172,7 +185,7 @@ std::string GoodsSummaryReportDAO::queryConditionBuilder(const GoodsSummaryRepor
 	return sqlCondition.str();
 }
 
-// 构建业务数据时间条件
+// 添加业务数据时间条件
 void GoodsSummaryReportDAO::addBusinessTimeConditions(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params, stringstream& sqlCondition) {
 	if (!query->startTime && !query->endTime) {
 		return; // 没有时间条件，直接返回
@@ -181,7 +194,7 @@ void GoodsSummaryReportDAO::addBusinessTimeConditions(const GoodsSummaryReportQu
 	stringstream timeCondition;
 	timeCondition << " AND goods.id IN (";
 
-	// 构建所有业务表的联合查询
+	// 构建所有业务数据联合查询
 	timeCondition << "SELECT goods FROM (";
 
 	// 采购单 (buy)
@@ -323,16 +336,17 @@ void GoodsSummaryReportDAO::addBusinessTimeConditions(const GoodsSummaryReportQu
 	sqlCondition << timeCondition.str();
 }
 
-// 构建期初数据时间条件（别名支持）
+// 构建期初余额时间条件（暂时不支持）
 std::string GoodsSummaryReportDAO::buildOpeningBalanceTimeCondition(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params) {
 	stringstream condition;
 
-	// 期初数据时间条件：room_info.time < startTime
+	// 期初余额时间条件：room_info.time < startTime
+	// 注意：如果要计算期初余额，必须指定开始时间，否则期初余额为0
 	if (query->startTime && !query->startTime.getValue("").empty()) {
 		condition << " WHERE room_info.time < ?";
 		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
 	} else {
-		condition << " WHERE 1=0"; // 没有起始时间时，期初数据为空
+		condition << " WHERE 1=0"; // 如果没有指定开始时间，显示期初余额为0
 	}
 
 	return condition.str();
@@ -386,10 +400,10 @@ uint64_t GoodsSummaryReportDAO::getCount(const GoodsSummaryReportQuery::Wrapper&
 		) room_state ON goods.id = room_state.goods AND room.warehouse = room_state.warehouse
 			)";
 
-	// 构建查询条件
+	// 添加查询条件
 	sql << queryConditionBuilder(query, params);
 
-	// 替换期初数据时间条件占位符
+	// 替换期初余额时间条件占位符
 	string finalCountSql = sql.str();
 	string openingTimeCondition = buildOpeningBalanceTimeCondition(query, params);
 
@@ -398,7 +412,6 @@ uint64_t GoodsSummaryReportDAO::getCount(const GoodsSummaryReportQuery::Wrapper&
 	if (pos != string::npos) {
 		finalCountSql.replace(pos, strlen("{OPENING_BALANCE_TIME_CONDITION}"), openingTimeCondition);
 	}
-
 	// 返回查询结果
 	return sqlSession->executeQueryNumerical(finalCountSql, params);
 }

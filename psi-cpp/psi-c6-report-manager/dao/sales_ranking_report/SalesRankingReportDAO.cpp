@@ -82,7 +82,7 @@ std::string SalesRankingReportDAO::queryConditionBuilder(const SalesRankingTable
 uint64_t SalesRankingReportDAO::getCount(const SalesRankingTableQuery::Wrapper& query)
 {
 	SqlParams params;
-	string sql = "SELECT COUNT(*) FROM goods INNER JOIN sor_info ON goods.id = sor_info.goods";
+	string sql = "SELECT COUNT(*) FROM goods INNER JOIN sor_info ON goods.id = sor_info.goods INNER JOIN sor ON sor_info.pid = sor.id";
 	// 构建查询条件
 	sql += queryConditionBuilder(query, params);
 	cout << "sql查询语句:" + sql << endl;
