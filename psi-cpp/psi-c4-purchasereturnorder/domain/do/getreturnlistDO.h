@@ -38,7 +38,7 @@ class BreDO : public BaseDO
 	// 单据附件
 	MYSQL_SYNTHESIZE(string, file, File);
 	// 备注信息
-	MYSQL_SYNTHESIZE(string, data, Data);
+	//MYSQL_SYNTHESIZE(string, data, Data);
 	// 扩展信息
 	MYSQL_SYNTHESIZE(string, more, More);
 	// 审核状态[0:未审核|1:已审核]
@@ -73,7 +73,7 @@ public:
 		MYSQL_ADD_FIELD("people", "s", people);
 		MYSQL_ADD_FIELD("logistics", "s", logistics);
 		MYSQL_ADD_FIELD("file", "s", file);
-		MYSQL_ADD_FIELD("data", "s", data);
+		//MYSQL_ADD_FIELD("data", "s", data);
 		MYSQL_ADD_FIELD("more", "s", more);
 		MYSQL_ADD_FIELD("examine", "i", examine);
 		MYSQL_ADD_FIELD("nucleus", "i", nucleus);
