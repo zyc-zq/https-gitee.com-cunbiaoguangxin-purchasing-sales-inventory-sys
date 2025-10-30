@@ -44,23 +44,5 @@ public interface CustomerAPis {
      */
     JsonVO<String> deleteCustomer(List<Integer> ids);
 
-    /**
-     * 导入供应商数据
-     * @param file Excel文件
-     * @return 导入结果
-     */
-    JsonVO<ImportResultVO> importCustomer(MultipartFile file, String url);
 
-    /**
-     * 导出供应商数据
-     * @param query 查询条件
-     * @return 导出文件的URL
-     */
-    JsonVO<String> exportCustomer(supplierListQuery query);
-
-    /**
-     * 下载导入模板
-     * @return 模板文件的URL
-     */
-    JsonVO<String> downloadTemplate();
 }
