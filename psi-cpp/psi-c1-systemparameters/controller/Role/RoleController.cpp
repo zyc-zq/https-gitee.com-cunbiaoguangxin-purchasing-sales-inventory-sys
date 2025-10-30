@@ -22,11 +22,12 @@
 #include"../../domain/vo/Role/RoleVO.h"
 #include "stduuid/uuid.h"
 #include "ResultStatus.h"
+#include "../../../lib-mysql/include/SqlSession.h"
 using namespace uuids;
 
 //增加角色
 StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& dto, const PayloadDTO& payload)
-{   
+{
 	auto jvo = StringJsonVO::createShared();
 
 	//参数校验
@@ -37,14 +38,14 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 
 	if (dto->name->empty() || dto->data->empty() || dto->root->empty() || dto->auth->empty()) {
 
-		jvo->setStatus(ResultStatus(u8"��������Ϊ��", 10001));
+		jvo->setStatus(ResultStatus(u8"传入数据为空", 10001));
 		return jvo;
 	}
 
 	RoleService  service;
 	// 检查角色名称是否已存在
 	if (service.isRoleNameExists(dto->name)) {
-		jvo->setStatus(ResultStatus(u8"������ɫ�Ѵ���", 10002));
+		jvo->setStatus(ResultStatus(u8"新增角色已存在", 10002));
 		return jvo;
 	}
 	// 执行数据新增
@@ -72,17 +73,47 @@ ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(con
 	for (const auto& id : *ids) {
 		// 1. 检查ID是否为空
 		if (id == nullptr || id->empty()) {
-			jvo->setStatus(ResultStatus(u8"��������Ϊ��", 10001));
+			jvo->setStatus(ResultStatus(u8"传入数据为空", 10001));
 			return jvo;
 		}
 		//2. 检查ID是否是UUID格式
 		if (!uuid::is_valid_uuid(*id)) {
-			jvo->setStatus(ResultStatus(u8"����ID��ʽ����ȷ", 10002));
+			jvo->setStatus(ResultStatus(u8"传入ID格式不正确", 10003));
 			return jvo;
 		}
 	}
 
 	RoleService service;
+	// 在删除前检查每个角色与用户的关联数量
+	SqlSession sqlSession;
+	for (const auto& id : *ids) {
+		// 获取角色详情以获取角色名称
+		auto roleDetail = service.getById(id);
+		if (!roleDetail || !roleDetail->name) {
+			continue; // 跳过无法获取名称的角色
+		}
+		try {
+			uint64_t userCount = service.checkRoleUserRelation(id);
+			if (userCount > 0) {
+				// 清空data列表
+				jvo->data = oatpp::List<oatpp::Object<DeleteResultDTO>>::createShared();
+
+				// 创建一个只设置userCount字段的DeleteResultDTO
+				auto resultDTO = DeleteResultDTO::createShared();
+				resultDTO->userCount = userCount; // 只设置userCount字段
+
+				// 将DTO添加到列表中
+				jvo->addData(resultDTO);
+
+				// 设置错误状态
+				jvo->setStatus(ResultStatus(u8"存在数据关联,删除失败!", 10002));
+				return jvo;
+			}
+		}
+		catch (const std::exception& e) {
+			// 忽略查询异常，继续处理其他角色
+		}
+	}
 	// 为每个删除的ID创建删除结果DTO
 	for (const auto& id : *ids) {
 		auto resultDTO = DeleteResultDTO::createShared();
@@ -110,7 +141,7 @@ ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(con
 	}
 	else
 	{
-		jvo->setStatus(ResultStatus(u8"�������ȷIDɾ���ɹ�,����IDɾ��ʧ��!", 10003));
+		jvo->setStatus(ResultStatus(u8"输入的正确ID删除成功,错误ID删除失败!", 10003));
 	}
 	// 响应结果
 	return jvo;
@@ -128,7 +159,7 @@ StringJsonVO::Wrapper RoleController::execModifyRole(const RoleListDTO::Wrapper&
 		return jvo;
 	}
 	RoleService service;
-	// ����ɫ�Ƿ��Ѵ���
+	// 检查角色是否已存在
 	if (!service.isRoleIDExists(dto->id)) {
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;

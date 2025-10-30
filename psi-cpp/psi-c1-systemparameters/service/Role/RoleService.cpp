@@ -177,3 +177,20 @@ RoleNameListDTO::Wrapper RoleService::getRoleListByKeyword(const oatpp::String& 
         return nullptr;
     }
 }
+// 检查角色是否关联用户
+uint64_t RoleService::checkRoleUserRelation(const oatpp::String& roleId)
+{
+    if (!roleId || roleId->empty()) return 0;
+
+    try {
+        // 先检查角色是否存在
+        auto role = roleDAO.selectByIdtwo(std::string(roleId->c_str()));
+        if (!role) return 0;
+
+        // 如果角色存在，查询关联用户数量
+        return roleDAO.countUsersByRoleId(std::string(roleId->c_str()));
+    }
+    catch (const std::exception& e) {
+        return 0;
+    }
+}

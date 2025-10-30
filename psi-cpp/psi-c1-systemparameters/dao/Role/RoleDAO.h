@@ -38,5 +38,7 @@ public:
 	PtrRoleDO selectByIdtwo(std::string id);
 	// 根据 keyword 查询角色列表
 	std::list<RoleDO> selectByKeyword(const string& keyword);
+	// 统计角色关联的用户数量
+	uint64_t countUsersByRoleId(const std::string& roleId);
 };
 #endif // !_SAMPLE_DAO_
