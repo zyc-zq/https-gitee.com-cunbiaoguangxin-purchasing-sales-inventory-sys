@@ -12,10 +12,10 @@ class returnordercheckDTO : public oatpp::DTO {
 	DTO_INIT(returnordercheckDTO, DTO);
 
 	// id
-	API_DTO_FIELD_DEFAULT(List<String>, ids, ZH_WORDS_GETTER("returnorder.check.ids"));
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("returnorder.check.ids"));
 
 	// 核对状态 0-反核对 1-核对
-	API_DTO_FIELD_DEFAULT(Int32, status, ZH_WORDS_GETTER("returnorder.check.status"));
+	API_DTO_FIELD_DEFAULT(Int32, check, ZH_WORDS_GETTER("returnorder.check.status"));
 
 };
 

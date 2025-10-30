@@ -1,18 +1,7 @@
 #include "stdafx.h"
 #include "DingdanController.h"
 #include "../service/DingdanService.h"
-
-//DingdanListPageJsonVO::Wrapper DingdanController::executeQueryAll(const DingdanQuery::Wrapper& query) {
-//	DingdanService service;
-//	auto result = service.queryAllDingdan(query);
-//	return result;
-//}
 //
-//DingdanDetailJsonVO::Wrapper DingdanController::executeQueryOne(const String& id)
-//{
-//	return {};
-//}
-
 StringJsonVO::Wrapper DingdanController::executeModifyDingdan(const DingdanDetailDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 	// 定义返回对象
@@ -27,7 +16,7 @@ StringJsonVO::Wrapper DingdanController::executeModifyDingdan(const DingdanDetai
 	DingdanService service;
 	// 执行修改
 	dto->setPayload(&payload);
-	if (service.modifyDingdan(dto)) {
+	if (service.modifyDingdanMultiTable(dto)) {
 		jvo->success(dto->id);
 	}
 	else

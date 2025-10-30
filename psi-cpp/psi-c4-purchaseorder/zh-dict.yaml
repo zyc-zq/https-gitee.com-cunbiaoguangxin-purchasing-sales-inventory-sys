@@ -1,6 +1,7 @@
 potable:
  tag: 获取采购单接口
  is_buy:
+  summary: 分页条件指定采购单报表
   supplier: 供应商
   number: 单据编号
   user: 制单人
@@ -37,6 +38,8 @@ potable:
   total: 金额
   data: 备注
  return_create:
+  tag: 获取生成指定采购退货单的数据
+  summary: 生成指定采购退货单
   tag: 获取生成采购退货单的数据
   summary: 生成采购退货单 
 order:  
@@ -101,6 +104,16 @@ dingdan:
    summary: 反审核采购单(支持批量)
    ids: 订单编号列表
    state: 审核状态(0-未审核，1-已审核)
+
+file:
+ DeEx: 导出详细报表
+ SimEx: 导出简易报表
+ InData: 采购单-导入数据
+
+        
+
+  
+bor:
   field:
    id: 订单编号
    source: 关联单据
@@ -241,3 +254,28 @@ tags:
    img-url: 图片src
    img-alt: 图片文字描述
    img-href: 图片链接地址       
+    id: 详情编号
+    frame: 所属组织
+    supplier: 供应商
+    time: 单据时间
+    number: 单据编号
+    total: 单据金额
+    actual: 实际金额
+    money: 实付金额
+    cost: 单据费用
+    people: 关联人员
+    examine: 审核状态[0:未审核|1:已审核]
+    nucleus: 核销状态[0:未核销|1:部分核销|2:已核销]
+    cse: 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
+    invoice: 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
+    check: 核对状态[0:未核对|1:已核对]
+    user: 制单人
+    data: 备注信息
+
+bor_info:
+  field:
+    id: 详情编号
+    goods: 商品名称
+    attr: 辅助属性
+    tpt: 价税合计
+    data: 备注信息

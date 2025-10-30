@@ -22,6 +22,9 @@ public:
 		data.setDsc(resultSet->getDouble(8));
 		data.setTotal(resultSet->getDouble(9));
 		data.setData(resultSet->getString(10));
+		data.setTat(resultSet->getDouble(11));
+		data.setTpt(resultSet->getDouble(12));
+		data.setTax(resultSet->getDouble(13));
 		return data;
 	}
 };

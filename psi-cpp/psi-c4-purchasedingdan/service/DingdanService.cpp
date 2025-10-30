@@ -1,7 +1,7 @@
 #include <stdafx.h>
 #include "DingdanService.h"
 #include "id/UuidFacade.h"
-#include "../dao/DingdanDAO.h"
+#include "../dao/bor/BorDAO.h"
 #include "domain/dto/DingdanDTO.h"
 #include "SimpleDateTimeFormat.h"
 #include "Mapper.h"
@@ -23,77 +23,65 @@ std::string DingdanService::getDfsServerAddrssUrl()
 	return "http://" + YamlHelper().getString(&_thirdServerConfig, "fastdfs.nginx-servers") + "/";
 }
 
-DingdanListPageJsonVO::Wrapper DingdanService::queryAllDingdan(const DingdanQuery::Wrapper& query)
+bool DingdanService::modifyDingdanMultiTable(const DingdanDetailDTO::Wrapper& dto)
 {
-	// 定义一个分页对象
-	auto page = DingdanListPageDTO::createShared();
-	page->pageIndex = query->pageIndex;
-	page->pageSize = query->pageSize;
+	// 开始事务
+	BorDAO dao;
+	dao.getSqlSession()->beginTransaction();
 
-	// 获取总记录数
-	DingdanDAO ud;
-	auto count = ud.count(query);
-	if (count <= 0) {                                                                            
-		//return page;
-		auto result = DingdanListPageJsonVO::createShared();                                                   
-		return result;                                                                                        
-	}
-	page->total = count;
-	page->calcPages();
+	try {
+		// 1. 将DTO转换为多个DO对象
+		PtrBorDO borDO;
+		PtrBorInfoDO borInfoDO;
+		PtrGoodsDO goodsDO;
 
-	// 获取文件服务器地址
-	std::string urlPrefix = getDfsServerAddrssUrl();
-	// 查询分页数据
-	auto list = ud.selectWithPage(query);
-	for (auto one : list)
-	{
-		auto dingdan = DingdanListDTO::createShared();
-		ZO_STAR_DOMAIN_DO_TO_DTO_1(dingdan, one, id, Id, source, Source, frame, Frame, supplier, Supplier, time, Time, number, Number, total, Total, actual, Actual, people, People, arrival, Arrival, logistics, Logistics, file, File, data, Data, more, More, examine, Examine, state, State, user, User);
-		/*if (one->getFile())
-		{
-			dingdan->file = urlPrefix + one->getFile()->getSavePath();
-		}*/
-		// 处理文件URL
-		auto fileObj = one->getFileUrl();
-		if (fileObj != nullptr && !fileObj->getSavePath().empty()) {
-			dingdan->file = urlPrefix + fileObj->getSavePath();
+		if (!convertDtoToDos(dto, borDO, borInfoDO, goodsDO)) {
+			dao.getSqlSession()->rollbackTransaction();
+			return false;
 		}
-		page->addData(dingdan);
-	}
-	/*auto result = DingdanListPageJsonVO::createShared();                                                     
-	result->success = true;   
-	result->data = page;                                                                                     
-	return result;*/
-	
-	auto result = DingdanListPageJsonVO::createShared();
-	result->success(page);
-	return result;
-}
 
-bool DingdanService::modifyDingdan(const DingdanDetailDTO::Wrapper& dto)
-{
-	// 创建订单详情对象
-	DingdanDetailDO detail;
-	ZO_STAR_DOMAIN_DTO_TO_DO(detail, dto, Pid, pid, Goods, goods, Attr, attr, Unit, unit, Warehouse, warehouse, Price, price, Nums, nums, Discount, discount, Dsc, dsc, Total, total, Tax, tax, Tat, tat, Tpt, tpt, Data, data, Handle, handle);
+		// 2. 更新各个表
+		bool borResult = true;
+		bool borInfoResult = true;
+		bool goodsResult = true;
 
-	// 手动设置ID（主键，用于WHERE条件）
-	detail.setId(dto->id.getValue(""));
+		// 更新bor表（仅当有相关字段时）
+		if (borDO) {
+			BorDAO borDao;
+			borResult = borDao.updateBor(borDO);
+		}
 
-	// 执行数据修改
-	DingdanDAO dao;
-	bool updateResult = dao.update(detail) == 1;
+		// 更新bor_info表
+		if (borInfoDO) {
+			BorInfoDAO borInfoDao;
+			borInfoResult = borInfoDao.updateBorInfo(borInfoDO);
+		}
 
-	// 记录操作日志
-	if (updateResult) {
+		// 更新goods表（仅当有商品信息时）
+		if (goodsDO) {
+			GoodsDAO goodsDao;
+			goodsResult = goodsDao.updateGoods(goodsDO);
+		}
+
+		// 3. 检查更新结果
+		if (!borResult || !borInfoResult || !goodsResult) {
+			dao.getSqlSession()->rollbackTransaction();
+			return false;
+		}
+
+		// 4. 提交事务
+		dao.getSqlSession()->commitTransaction();
+
+		// 5. 记录操作日志
 		LogDO log;
-		UuidFacade uuidGenerator;
-		log.setId(uuidGenerator.genUuid());
+		UuidFacade uuidGen;
+		log.setId(uuidGen.genUuid());
 		log.setTime(SimpleDateTimeFormat::format());
 		log.setUser(dto->getPayload()->getUsername());
 		log.setInfo("修改采购订单详情，ID: " + dto->id.getValue("") +
-				   ", 商品: " + dto->goods.getValue("") +
-				   ", 数量: " + std::to_string(dto->nums.getValue(0)) +
-				   ", 单价: " + std::to_string(dto->price.getValue(0)));
+			", 商品: " + dto->goodsName.getValue("") +
+			", 数量: " + std::to_string(dto->qty.getValue(0)) +
+			", 单价: " + std::to_string(dto->price.getValue(0)));
 
 		// 插入日志记录到log表
 		std::string logSql = "INSERT INTO log (id, time, user, info) VALUES (?, ?, ?, ?)";
@@ -105,9 +93,120 @@ bool DingdanService::modifyDingdan(const DingdanDetailDTO::Wrapper& dto)
 
 		// 执行日志插入
 		dao.getSqlSession()->executeUpdate(logSql, logParams);
+
+		return true;
+
+	}
+	catch (const std::exception& e) {
+		// 发生异常，回滚事务
+		dao.getSqlSession()->rollbackTransaction();
+		return false;
+	}
+}
+
+bool DingdanService::convertDtoToDos(const DingdanDetailDTO::Wrapper& dto,
+	PtrBorDO& borDO,
+	PtrBorInfoDO& borInfoDO,
+	PtrGoodsDO& goodsDO)
+{
+	if (!dto || !dto->id) {
+		return false;
 	}
 
-	return updateResult;
+	std::string orderId = dto->id->c_str();
+
+	// 1. 创建BorDO对象（订单主表）
+	borDO = std::make_shared<BorDO>();
+	borDO->setId(orderId);
+
+	// 仅当DTO中有相关字段时才设置
+	if (!dto->supplier.getValue("").empty()) {
+		borDO->setSupplier(dto->supplier->c_str());
+	}
+	if (!dto->time.getValue("").empty()) {
+		borDO->setTime(dto->time->c_str());
+	}
+	if (!dto->number.getValue("").empty()) {
+		borDO->setNumber(dto->number->c_str());
+	}
+	if (!dto->arrivalDate.getValue("").empty()) {
+		borDO->setArrival(dto->arrivalDate->c_str());
+	}
+	if (!dto->logisticsInfo.getValue("").empty()) {
+		borDO->setLogistics(dto->logisticsInfo->c_str());
+	}
+	if (!dto->relatedPerson.getValue("").empty()) {
+		borDO->setPeople(dto->relatedPerson->c_str());
+	}
+	if (!dto->file.getValue("").empty()) {
+		borDO->setFile(dto->file->c_str());
+	}
+
+	// 2. 创建BorInfoDO对象（订单详情表）
+	borInfoDO = std::make_shared<BorInfoDO>();
+	borInfoDO->setPid(orderId);
+
+	// 首先根据订单ID查找对应的商品ID
+	BorInfoDAO tempBorInfoDao;
+	auto existingBorInfo = tempBorInfoDao.selectByPid(orderId);
+	if (existingBorInfo) {
+		borInfoDO->setGoods(existingBorInfo->getGoods());
+	}
+
+	// 设置详情字段
+	if (!dto->attr.getValue("").empty()) {
+		borInfoDO->setAttr(dto->attr->c_str());
+	}
+	if (!dto->unit.getValue("").empty()) {
+		borInfoDO->setUnit(dto->unit->c_str());
+	}
+	if (!dto->warehouse.getValue("").empty()) {
+		borInfoDO->setWarehouse(dto->warehouse->c_str());
+	}
+	if (dto->price > 0) {
+		borInfoDO->setPrice(dto->price);
+	}
+	if (dto->qty > 0) {
+		borInfoDO->setNums(dto->qty);
+	}
+	if (dto->docAmount > 0) {
+		borInfoDO->setTotal(dto->docAmount);
+	}
+	if (dto->actualAmount > 0) {
+		borInfoDO->setTat(dto->actualAmount);
+	}
+	if (!dto->remark.getValue("").empty()) {
+		borInfoDO->setData(dto->remark->c_str());
+	}
+	if (dto->inQty > 0) {
+		borInfoDO->setHandle(dto->inQty);
+	}
+
+	// 3. 创建GoodsDO对象（商品表）
+	if (!dto->goodsName.getValue("").empty() ||
+		!dto->goodsNo.getValue("").empty() ||
+		!dto->specModel.getValue("").empty()) {
+
+		goodsDO = std::make_shared<GoodsDO>();
+
+		// 获取商品ID
+		if (borInfoDO && !borInfoDO->getGoods().empty()) {
+			goodsDO->setId(borInfoDO->getGoods());
+		}
+
+		// 设置商品字段
+		if (!dto->goodsName.getValue("").empty()) {
+			goodsDO->setName(dto->goodsName->c_str());
+		}
+		if (!dto->goodsNo.getValue("").empty()) {
+			goodsDO->setNumber(dto->goodsNo->c_str());
+		}
+		if (!dto->specModel.getValue("").empty()) {
+			goodsDO->setSpec(dto->specModel->c_str());
+		}
+	}
+
+	return true;
 }
 
 StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wrapper& dto)
@@ -115,14 +214,8 @@ StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wr
 	// 定义返回对象
 	auto jvo = StringJsonVO::createShared();
 
-	// 参数验证
-	if (!dto->ids || dto->ids->size() == 0) {
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		return jvo;
-	}
-
 	// 执行批量审核/反审核
-	DingdanDAO dao;
+	BorDAO dao;
 	bool success;
 	std::string actionDesc;
 	std::string successMsg;
@@ -135,15 +228,16 @@ StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wr
 		actionDesc = ZH_WORDS_GETTER("dingdan.examine.detail.actionDesc1");
 		successMsg = ZH_WORDS_GETTER("dingdan.examine.detail.successMsg1");
 		failMsg = ZH_WORDS_GETTER("dingdan.examine.detail.failMsg1");
-	} else if (dto->status == 0 || !dto->status) {
+	}
+	else if (dto->status == 0 || !dto->status) {
 		// status为0或不传时，执行反审核（将审核状态设为0-未审核）
-		
+
 		// 直接使用DTO中的ids，不需要额外的vector
 		// 查询每个订单的入库状态，分类存储
 		auto canUnExamineList = List<String>::createShared();
 		auto cannotUnExamineList = List<String>::createShared();
 
-		// 创建一个简单的mapper来获取state字段
+		// 创建mapper来获取state字段
 		class StateMapper : public Mapper<int> {
 		public:
 			int mapper(ResultSet* rs) const override {
@@ -163,7 +257,8 @@ StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wr
 			// state=2或3表示已入库或关闭，不能反审核
 			if (result == 2 || result == 3) {
 				cannotUnExamineList->push_back(String(id));
-			} else {
+			}
+			else {
 				canUnExamineList->push_back(String(id));
 			}
 		}
@@ -189,13 +284,15 @@ StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wr
 			actionDesc = ZH_WORDS_GETTER("dingdan.examine.detail.actionDesc2");;
 			successMsg = ZH_WORDS_GETTER("dingdan.examine.detail.successMsg2");
 			failMsg = ZH_WORDS_GETTER("dingdan.examine.detail.failMsg2");
-		} else {
+		}
+		else {
 			// 没有可反审核的订单
 			auto errorMsg = String(ZH_WORDS_GETTER("dingdan.examine.detail.nothing"));
-		jvo->init(errorMsg, RS_FORBIDDEN);
+			jvo->init(errorMsg, RS_FORBIDDEN);
 			return jvo;
 		}
-	} else {
+	}
+	else {
 		// 其他状态值无效
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
@@ -205,8 +302,8 @@ StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wr
 		// 记录操作日志
 		for (const auto& id : *dto->ids) {
 			LogDO log;
-			UuidFacade uuidGenerator;
-			log.setId(uuidGenerator.genUuid());
+			UuidFacade uuidGen;
+			log.setId(uuidGen.genUuid());
 			log.setTime(SimpleDateTimeFormat::format());
 			log.setUser(dto->getPayload()->getUsername());
 			log.setInfo("订单" + actionDesc + "，订单ID: " + id);
@@ -223,7 +320,8 @@ StringJsonVO::Wrapper DingdanService::examineDingdan(const DingdanExamineDTO::Wr
 		}
 
 		jvo->success(successMsg);
-	} else {
+	}
+	else {
 		jvo->fail(failMsg);
 	}
 
