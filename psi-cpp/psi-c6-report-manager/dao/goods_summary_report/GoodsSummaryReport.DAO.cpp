@@ -154,17 +154,17 @@ std::string GoodsSummaryReportDAO::queryConditionBuilder(const GoodsSummaryRepor
 		SQLPARAMS_PUSH(params, "s", std::string, goodsParam);
 	}
 
-	// 仓库条件
-	if (query->warehouse && !query->warehouse.get()->empty()) {
-		sqlCondition << " AND warehouse.name IN (";
-		auto warehouseList = query->warehouse.get();
-		for (size_t i = 0; i < warehouseList->size(); ++i) {
-			if (i > 0) sqlCondition << ",";
-			sqlCondition << "?";
-			SQLPARAMS_PUSH(params, "s", std::string, warehouseList[i]);
-		}
-		sqlCondition << ")";
-	}
+	//// 仓库条件
+	//if (query->warehouse && !query->warehouse.get()->empty()) {
+	//	sqlCondition << " AND warehouse.name IN (";
+	//	auto warehouseList = query->warehouse.get();
+	//	for (size_t i = 0; i < warehouseList->size(); ++i) {
+	//		if (i > 0) sqlCondition << ",";
+	//		sqlCondition << "?";
+	//		SQLPARAMS_PUSH(params, "s", std::string, warehouseList[i]);
+	//	}
+	//	sqlCondition << ")";
+	//}
 
 	// 添加时间条件
 	addBusinessTimeConditions(query, params, sqlCondition);
