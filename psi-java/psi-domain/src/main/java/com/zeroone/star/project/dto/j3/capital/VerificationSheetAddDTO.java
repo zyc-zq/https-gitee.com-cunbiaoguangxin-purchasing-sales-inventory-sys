@@ -16,12 +16,12 @@ import java.util.List;
 @Data
 @ApiModel("核销单添加DTO")
 public class VerificationSheetAddDTO {
-    /**
-     * 所属组织
-     */
-    @ApiModelProperty(value = "所属组织", example = "暂无")
-    @NotBlank(message = "所属组织不能为空")
-    private String frame;
+//    /**
+//     * 所属组织
+//     */
+//    @ApiModelProperty(value = "所属组织", example = "暂无")
+//    @NotBlank(message = "所属组织不能为空")
+//    private String frame;
 
     /**
      * 客户
@@ -38,11 +38,11 @@ public class VerificationSheetAddDTO {
     private String supplier;
 
     /**
-     * 单据时间
+     * 单据日期
      */
-    @ApiModelProperty(value = "单据时间", example = "2022-01-01")
+    @ApiModelProperty(value = "单据日期", example = "2022-01-01")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @NotBlank(message = "单据时间不能为空")
+    @NotBlank(message = "单据日期不能为空")
     private Date time;
 
     /**
@@ -94,11 +94,11 @@ public class VerificationSheetAddDTO {
     @ApiModelProperty(value = "备注信息", example = "暂无")
     private String data;
 
-    /**
-     * 扩展信息
-     */
-    @ApiModelProperty(value = "扩展信息")
-    private String more;
+//    /**
+//     * 扩展信息
+//     */
+//    @ApiModelProperty(value = "扩展信息")
+//    private String more;
 
     /**
      * 审核状态[0:未审核|1:已审核]
@@ -108,12 +108,12 @@ public class VerificationSheetAddDTO {
     @Pattern(regexp = "^[01]$", message = "审核状态只能为0或1")
     private Integer examine;
 
-    /**
-     * 制单人
-     */
-    @ApiModelProperty(value = "制单人", example = "张三")
-    @NotBlank(message = "制单人不能为空")
-    private String user;
+//    /**
+//     * 制单人
+//     */
+//    @ApiModelProperty(value = "制单人", example = "张三")
+//    @NotBlank(message = "制单人不能为空")
+//    private String user;
 
     /**
      * 核销单详情
