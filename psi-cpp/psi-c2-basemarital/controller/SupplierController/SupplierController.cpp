@@ -9,6 +9,8 @@
 #include "NacosClient.h"
 #include "FastDfsClient.h"
 
+#include "service/SuplierService/SuplierService.h"
+
 ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper SupplierController::execRemove(const List<String> ids)
 {
 	//定义返回数据对象
@@ -158,13 +160,32 @@ StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<Incoming
 
 StringJsonVO::Wrapper SupplierController::executeAddSupplier(const SupplierAddDTO::Wrapper& dto)
 {
-	return {};
+	SupplierService sse;
+	auto jvo = StringJsonVO::createShared();
+	// 保存数据
+	auto id = sse.saveSupplier(dto);
+
+	// 保存成功
+	if (id != "")
+		jvo->success(id);
+	else
+		jvo->fail({});
+	return jvo;
 }
 
 
 StringJsonVO::Wrapper SupplierController::executeupdateSupplier(const SupplierUpdateDTO::Wrapper& dto)
 {
-	return {};
+	SupplierService sse;
+	auto jvo = StringJsonVO::createShared();
+
+	auto bl = sse.updateSupplier(dto);
+
+	if (bl)
+		jvo->success("");
+	else
+		jvo->fail({});
+	return jvo;
 }
 
 SupplierListPageJsonVO::Wrapper SupplierController::executeQueryAll(const SupplierQuery::Wrapper& query)

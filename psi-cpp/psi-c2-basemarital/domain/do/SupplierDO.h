@@ -39,7 +39,6 @@ public:
 		MYSQL_ADD_FIELD("balance", "d", balance);
 		MYSQL_ADD_FIELD("more", "s", more);
 	}
-
 };
 
 typedef std::shared_ptr<SupplierDO> PtrSupplierDO;

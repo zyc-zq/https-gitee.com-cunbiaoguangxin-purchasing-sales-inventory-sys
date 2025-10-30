@@ -1,8 +1,6 @@
 ﻿#ifndef _CUSTOMERDAO_H
 #define _CUSTOMERDAO_H
 
-
-
 #include"CustomerMapper.h"
 #include "domain/do/CustomerDO.h"
 #include <list>
