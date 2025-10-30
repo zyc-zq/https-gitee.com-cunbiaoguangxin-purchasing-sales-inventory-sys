@@ -14,14 +14,14 @@ import java.math.BigDecimal;
  * @Date 2025/10/19 16:15
  * @PackageName:com.zeroone.star.project.dto.j3.purchase
  * @ClassName: PurchaseReturnDetailDTO
- * @Description: 采购退货单详情数据对象
+ * @Description: 采购退货商品详情DTO
  * @Version 1.0
  */
-@ApiModel("采购退货单详情DTO")
+@ApiModel("采购退货商品详情DTO")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PurchaseReturnDetailDTO {
+public class PurchaseReturnGoodsDetailDTO {
 
     /**
      * 采购退货单详情id

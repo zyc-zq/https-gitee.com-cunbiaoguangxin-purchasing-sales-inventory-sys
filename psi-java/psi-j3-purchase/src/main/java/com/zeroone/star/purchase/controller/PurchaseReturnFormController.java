@@ -1,17 +1,23 @@
 package com.zeroone.star.purchase.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnDetailVO;
+import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnListVO;
+import com.zeroone.star.purchase.DO.BreDO;
+import com.zeroone.star.purchase.service.IBreBillService;
+import com.zeroone.star.purchase.service.IBreInfoService;
+import com.zeroone.star.purchase.service.IBreService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.validation.annotation.Validated;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnListDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnGoodsDetailDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
 
 import io.swagger.annotations.ApiImplicitParam;
@@ -34,6 +40,31 @@ import java.util.List;
 @RequestMapping("purchase-return-form")
 @Api(tags = "采购管理-采购退货单")
 public class PurchaseReturnFormController implements PurchaseReturnFormApis {
+
+    /**
+     * 注入采购退货单服务：IBreService
+     *
+     * @Author：xiaoliu
+     */
+    @Autowired
+    private IBreService iBreService;
+
+    /**
+     * 注入采购退货单核销详情服务：IBreBillService
+     *
+     * @Author：xiaoliu
+     */
+    @Autowired
+    private IBreBillService iBreBillService;
+
+    /**
+     * 注入采购退货单详情服务：IBreInfoService
+     *
+     * @Author：xiaoliu
+     */
+    @Autowired
+    private IBreInfoService iBreInfoService;
+
     /**
      * 删除采购退货单接口
      * @param pid 需要删除的订单 id
@@ -75,24 +106,50 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      */
     @Override
     @GetMapping("/list")
-    @ApiOperation(value= "获取采购退货单列表")
-    public JsonVO<PageDTO<PurchaseReturnListDTO>> listPurchaseReturns(PurchaseReturnQuery purchaseReturnQuery) {
-        return null;
+    @ApiOperation(value= "获取采购退货单列表（条件+分页）")
+    public JsonVO<PageDTO<PurchaseReturnListVO>> listPurchaseReturns(PurchaseReturnQuery purchaseReturnQuery) {
+        // 1.获取主表数据：bre
+        List<BreDO> breDOList = iBreService.getBreDOList(purchaseReturnQuery);
+
+        // 2.查询核销金额 并风封装VO：bre_bill
+        List<PurchaseReturnListVO> purchaseReturnListVOList = iBreBillService.getBreVOList(breDOList);
+
+        // 3.封装为MP的Page对象
+        long pageIndex = purchaseReturnQuery.getPageIndex();
+        long pageSize = purchaseReturnQuery.getPageSize();
+        Page<PurchaseReturnListVO> breVOPage = new Page<>(pageIndex, pageSize);
+        breVOPage.setRecords(purchaseReturnListVOList);
+
+        // 4.Page转PageDTO
+        PageDTO<PurchaseReturnListVO> breVOPageDTO = PageDTO.create(breVOPage);
+
+        // 5.返回查询结果
+        return JsonVO.success(breVOPageDTO);
     }
 
     /**
      * @Author: xiaoliu
      * @CreateTime: 2025-10-20
-     * 获取采购退货单详情
+     * 获取指定采购退货单详情
      * @param id 采购退货单id
      * @return 采购退货单详情
      */
     @Override
     @GetMapping("/detail")
-    @ApiOperation(value = "获取采购退货单详情")
-    @ApiImplicitParam(name= "id",value = "采购退货单id",required = true,example = "1111212121212")
-    public JsonVO<List<PurchaseReturnDetailDTO>> getPurchaseReturnDetail(String id) {
-        return null;
+    @ApiOperation(value = "获取指定采购退货单详情")
+    @ApiImplicitParam(name= "id",value = "采购退货单id",required = true,example = "b005")
+    public JsonVO<PurchaseReturnDetailVO> getPurchaseReturnDetail(@RequestParam String id) {
+        // 1.查询主表bre，得到退货单数据
+        PurchaseReturnDetailVO purchaseReturnDetailVO = iBreService.getPurchaseReturnDetailVO(id);
+
+        // 2.查询bre_info,goods表得 到采购退货商品详情DTO
+        List<PurchaseReturnGoodsDetailDTO> purchaseReturnGoodsDetailDTO = iBreInfoService.getPurchaseReturnGoodsDetailDTO(id);
+
+        // 3.封装为VO对象
+        purchaseReturnDetailVO.setDetails(purchaseReturnGoodsDetailDTO);
+
+        // 4.返回查询结果
+        return JsonVO.success(purchaseReturnDetailVO);
     }
 
     /**

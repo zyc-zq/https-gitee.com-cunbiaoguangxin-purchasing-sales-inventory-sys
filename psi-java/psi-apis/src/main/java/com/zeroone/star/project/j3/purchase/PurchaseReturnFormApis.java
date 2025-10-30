@@ -3,13 +3,14 @@ package com.zeroone.star.project.j3.purchase;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnListDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnGoodsDetailDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreInfoDTO;
 import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
+import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnDetailVO;
+import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnListVO;
 import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -54,7 +55,7 @@ public interface PurchaseReturnFormApis {
      * @param purchaseReturnQuery
      * @return 采购退货单列表
      */
-    JsonVO<PageDTO<PurchaseReturnListDTO>> listPurchaseReturns(@NotNull(message = "查询参数不能为空") PurchaseReturnQuery purchaseReturnQuery);
+    JsonVO<PageDTO<PurchaseReturnListVO>> listPurchaseReturns(@NotNull(message = "查询参数不能为空") PurchaseReturnQuery purchaseReturnQuery);
 
     /**
      * @Author: xiaoliu
@@ -63,7 +64,7 @@ public interface PurchaseReturnFormApis {
      * @param id 采购退货单id
      * @return 采购退货单详情
      */
-    JsonVO<List<PurchaseReturnDetailDTO>> getPurchaseReturnDetail(@NotEmpty(message = "采购退货单id不能为空") String id);
+    JsonVO<PurchaseReturnDetailVO> getPurchaseReturnDetail(@NotEmpty(message = "采购退货单id不能为空") String id);
 
     /**
      * @Author: xiaoliu

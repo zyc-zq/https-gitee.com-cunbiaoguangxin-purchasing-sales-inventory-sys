@@ -1,7 +1,11 @@
 package com.zeroone.star.purchase.service;
 
+import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnListVO;
 import com.zeroone.star.purchase.DO.BreBillDO;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zeroone.star.purchase.DO.BreDO;
+
+import java.util.List;
 
 /**
  * <p>
@@ -12,5 +16,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2025-10-27
  */
 public interface IBreBillService extends IService<BreBillDO> {
+
+    /**
+     * @param breDOList
+     * @return
+     * @author xiaoliu
+     * 根据采购退货单号查询核销详情并封装BreVOPage
+     */
+    List<PurchaseReturnListVO> getBreVOList(List<BreDO> breDOList);
 
 }

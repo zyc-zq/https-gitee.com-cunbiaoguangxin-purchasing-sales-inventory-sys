@@ -7,54 +7,59 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 /**
  * @Author xiaoliu
  * @Date 2025/10/19 14:27
  * @PackageName:com.zeroone.star.project.query.j3.purchase
  * @ClassName: PurchaseReturnQuery
- * @Description: 采购退货单查询参数对象
+ * @Description: 采购退货单分页查询参数对象
  * @Version 1.0
  */
 @Data
-@ApiModel(description = "采购退货单查询参数")
+@ApiModel(description = "采购退货单分页查询参数")
 @NoArgsConstructor
 @AllArgsConstructor
 public class PurchaseReturnQuery extends PageQuery {
 
-    @ApiModelProperty(value = "商品名称",example = "小刀")
+    @ApiModelProperty(value = "商品名称",example = "A4纸")
     private String name;
 
-    @ApiModelProperty(value = "单据编号",example = "2025101900001")
+    @ApiModelProperty(value = "单据编号",example = "RT010")
     private String number;
 
-    @ApiModelProperty(value = "供应商id",example = "12")
-    private Long supplier;
+    @ApiModelProperty(value = "供应商", example = "郑州东方之花医药股份有限公司")
+    private String supplier;
 
-    @ApiModelProperty(value = "关联人员id",example = "123")
-    private Long people;
+    @ApiModelProperty(value = "制单人", example = "张三")
+    private String createUser;
 
     @ApiModelProperty(value = "单据开始日期",example = "2024-10-19")
-    private String timeStart;
+    private LocalDateTime timeStart;
 
     @ApiModelProperty(value = "单据结束日期",example = "2024-10-19")
-    private String timeEnd;
+    private LocalDateTime timeEnd;
 
-    @ApiModelProperty(value = "到货开始日期",example = "2024-10-19")
-    private String arrivalTimeStart;
-
-    @ApiModelProperty(value = "到货结束日期",example = "2024-10-19")
-    private String arrivalTimeEnd;
-
-    @ApiModelProperty(value = "制单人id",example = "1")
-    private Long user;
+    @ApiModelProperty(value = "关联人员", example = "张三")
+    private String people;
 
     @ApiModelProperty(value = "审核状态",example = "1")
     private Integer examine;
 
-    @ApiModelProperty(value = "入库状态",example = "1")
-    private Long examineUser;
+    @ApiModelProperty(value = "核销状态", example = "1")
+    private Integer nucleus;
 
-    @ApiModelProperty(value = "备注信息",example = "小米供应")
+    @ApiModelProperty(value = "费用状态", example = "1")
+    private Integer cse;
+
+    @ApiModelProperty(value = "发票状态", example = "1")
+    private Integer invoice;
+
+    @ApiModelProperty(value = "核对状态", example = "1")
+    private Integer checkStatus;
+
+    @ApiModelProperty(value = "备注信息",example = "小米供应的A4纸")
     private String data;
 
 }

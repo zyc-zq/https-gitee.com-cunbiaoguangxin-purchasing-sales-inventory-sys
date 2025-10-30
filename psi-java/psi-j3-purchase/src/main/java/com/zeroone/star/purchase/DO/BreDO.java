@@ -1,9 +1,6 @@
 package com.zeroone.star.purchase.DO;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,6 +15,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
+@TableName("bre")
 public class BreDO implements Serializable {
 
     /**
@@ -125,12 +123,13 @@ public class BreDO implements Serializable {
     /**
      * 核对状态[0:未核对|1:已核对]
      */
-    private Integer check;
+    @TableField("`check`")
+    private Integer checkStatus;
 
     /**
      * 制单人
      */
-    @TableField(fill = FieldFill.INSERT)
-    private String user;
+    @TableField("`user`")
+    private String createUser;
 
 }

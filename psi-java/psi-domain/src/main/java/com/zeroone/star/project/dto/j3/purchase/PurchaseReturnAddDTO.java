@@ -146,8 +146,8 @@ public class PurchaseReturnAddDTO {
                     "}]",
             required = true
     )
-    @NotEmpty(message = "退货明细不能为空")
+    @NotEmpty(message = "采购退货商品详情不能为空")
     @Valid // 确保嵌套校验
-    private List<PurchaseReturnDetailDTO> details;
+    private List<PurchaseReturnGoodsDetailDTO> details;
 
 }
