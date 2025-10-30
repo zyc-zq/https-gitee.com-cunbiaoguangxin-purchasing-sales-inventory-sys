@@ -11,6 +11,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -68,7 +69,9 @@ public class SupplierController implements SupplierApis {
     @DeleteMapping("/delete")
     @ApiOperation("删除供应商")
     @Override
-    public JsonVO<String> deleteSupplier(@RequestBody List<Integer> ids) {
+    public JsonVO<String> deleteSupplier(
+            @ApiParam(value = "供应商ID列表", required = true, example = "[\"1\", \"2\"]")
+            @RequestBody List<Integer> ids) {
         if (supplierService.removeByIds(ids)) {
             return JsonVO.success(ids.toString());
         }
