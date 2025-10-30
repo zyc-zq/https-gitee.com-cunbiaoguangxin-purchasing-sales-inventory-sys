@@ -2,6 +2,8 @@ package com.zeroone.star.finance.service.impl.otherexpense;
 
 import cn.hutool.core.date.DateTime;
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.OceDetailViewDO;
 import com.zeroone.star.finance.entity.OceInfoViewDO;
 import com.zeroone.star.finance.entity.OceSimpleViewDO;
@@ -79,22 +81,31 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
      */
     public JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query) {
         log.info("条件查询:{}", query);
-        //获取数据总数
-        long total = simpleViewMapper.countByCondition(query);
-        //转化DO为结果
-        List<OceSimpleViewDO> doList = simpleViewMapper.selectByCondition(query);
-        List<OtherExpenseDTO> dtoList = doList.stream().map(o -> {
+
+        long pageIndex = query.getPageIndex() < 1 ? 1 : query.getPageIndex();
+        long pageSize = query.getPageSize() < 1 ? 10 : query.getPageSize();
+
+        // 需要总数：new Page<>(pi, ps)；不要总数就用 new Page<>(pi, ps, false)
+        Page<OceSimpleViewDO> page = new Page<>(pageIndex, pageSize);
+
+        // 分页查询（由插件自动拼 LIMIT 与 COUNT）
+        IPage<OceSimpleViewDO> p = simpleViewMapper.selectByCondition(page, query);
+
+        // DO -> DTO
+        List<OtherExpenseDTO> rows = p.getRecords().stream().map(o -> {
             OtherExpenseDTO dto = new OtherExpenseDTO();
             BeanUtils.copyProperties(o, dto);
             return dto;
         }).collect(Collectors.toList());
-        //构建结果
+
+        // 组装返回
         PageDTO<OtherExpenseDTO> pageDTO = new PageDTO<>();
-        pageDTO.setPageIndex(query.getPageIndex());
-        pageDTO.setPageSize(query.getPageSize());
-        pageDTO.setTotal(total);
-        pageDTO.setRows(dtoList);
-        pageDTO.setPages((total + query.getPageSize() - 1) / query.getPageSize());
+        pageDTO.setPageIndex(p.getCurrent());
+        pageDTO.setPageSize(p.getSize());
+        pageDTO.setTotal(p.getTotal());
+        pageDTO.setPages(p.getPages());
+        pageDTO.setRows(rows);
+
         return JsonVO.success(pageDTO);
     }
 

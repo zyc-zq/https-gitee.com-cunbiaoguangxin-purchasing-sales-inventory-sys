@@ -49,9 +49,9 @@ public class OtherExpenseController implements OtherExpenseApis {
      * @param query 查询参数
      * @return 其它支出单列表
      */
-    @PostMapping("/list")
+    @GetMapping("/list")
     @ApiOperation("查询其它支出单列表")
-    public JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(@RequestBody OtherExpenseQuery query) {
+    public JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query) {
         return otherExpenseService.getExpenseList(query);
     }
 

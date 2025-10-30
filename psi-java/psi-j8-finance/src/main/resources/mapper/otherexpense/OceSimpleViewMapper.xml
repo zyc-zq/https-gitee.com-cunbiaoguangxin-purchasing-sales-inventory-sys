@@ -1,7 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.finance.mapper.otherexpense.OceSimpleViewMapper">
-    <select id="selectByCondition" resultType="com.zeroone.star.finance.entity.OceSimpleViewDO">
+
+    <select id="selectByCondition"
+            resultType="com.zeroone.star.finance.entity.OceSimpleViewDO">
+        WITH filtered_oce AS (
+        SELECT *
+        FROM oce o
+        <where>
+            <if test="q.number   != null and q.number   != ''">AND o.number LIKE CONCAT('%', #{q.number}, '%')</if>
+            <if test="q.data     != null and q.data     != ''">AND o.data LIKE CONCAT('%', #{q.data}, '%')</if>
+            <if test="q.startDate != null">AND o.time &gt;= #{q.startDate}</if>
+            <if test="q.endDate   != null">AND o.time &lt;= #{q.endDate}</if>
+            <if test="q.examine   != null">AND o.examine = #{q.examine}</if>
+            <if test="q.nucleus   != null">AND o.nucleus = #{q.nucleus}</if>
+        </where>
+        ),
+        bill_sum AS (
+        SELECT pid, SUM(money) AS sum_money
+        FROM oce_bill
+        WHERE pid IN (SELECT id FROM filtered_oce)
+        GROUP BY pid
+        )
         SELECT
         o.id,
         f.`name` AS frame,
@@ -11,96 +32,27 @@
         o.`total`,
         o.`actual`,
         o.`money`,
-        COALESCE ( b.sum, 0 ) AS writeOffAmount,
+        IFNULL(b.sum_money, 0) AS writeOffAmount,
         a.`name` AS account,
         p.`name` AS people,
         o.examine,
         o.nucleus,
-        u.`name` AS userName,
+        u.`name` AS `user`,
         o.`data`
-        FROM
-        oce o
-        LEFT JOIN ( SELECT pid, SUM( money ) AS sum FROM oce_bill GROUP BY pid ) b ON b.pid = o.id
+        FROM filtered_oce o
+        LEFT JOIN bill_sum b ON b.pid = o.id
         LEFT JOIN frame f ON f.id = o.frame
         LEFT JOIN supplier s ON s.id = o.supplier
         LEFT JOIN people p ON p.id = o.people
         LEFT JOIN account a ON a.id = o.account
         LEFT JOIN `user` u ON u.id = o.`user`
         <where>
-            <if test="q.supplier != null and q.supplier != ''">
-                AND s.name LIKE CONCAT('%', #{q.supplier}, '%')
-            </if>
-            <if test="q.number != null and q.number != ''">
-                AND o.number LIKE CONCAT('%', #{q.number}, '%')
-            </if>
-            <if test="q.account != null and q.account != ''">
-                AND a.name LIKE CONCAT('%', #{q.account}, '%')
-            </if>
-            <if test="q.people != null and q.people != ''">
-                AND p.name LIKE CONCAT('%', #{q.people}, '%')
-            </if>
-            <if test="q.user != null and q.user != ''">
-                AND u.name LIKE CONCAT('%', #{q.user}, '%')
-            </if>
-            <if test="q.data != null and q.data != ''">
-                AND o.data LIKE CONCAT('%', #{q.data}, '%')
-            </if>
-            <if test="q.startDate != null">
-                AND o.time &gt;= #{q.startDate}
-            </if>
-            <if test="q.endDate != null">
-                AND o.time &lt;= #{q.endDate}
-            </if>
-            <if test="q.examine != null">
-                AND o.examine = #{q.examine}
-            </if>
-            <if test="q.nucleus != null">
-                AND o.nucleus = #{q.nucleus}
-            </if>
+            <if test="q.supplier != null and q.supplier != ''">AND s.name LIKE CONCAT('%', #{q.supplier}, '%')</if>
+            <if test="q.account  != null and q.account  != ''">AND a.name LIKE CONCAT('%', #{q.account}, '%')</if>
+            <if test="q.people   != null and q.people   != ''">AND p.name LIKE CONCAT('%', #{q.people}, '%')</if>
+            <if test="q.user     != null and q.user     != ''">AND u.name LIKE CONCAT('%', #{q.user}, '%')</if>
         </where>
-        ORDER BY o.time DESC
-        LIMIT ${(q.pageIndex - 1) * q.pageSize}, #{q.pageSize}
+        ORDER BY o.time DESC, o.id DESC
     </select>
 
-    <select id="countByCondition" resultType="long">
-        SELECT COUNT(*)
-        FROM oce o
-        LEFT JOIN supplier s ON s.id = o.supplier
-        LEFT JOIN frame f ON f.id = o.frame
-        LEFT JOIN people p ON p.id = o.people
-        LEFT JOIN account a ON a.id = o.account
-        LEFT JOIN `user` u ON u.id = o.`user`
-        <where>
-            <if test="q.supplier != null and q.supplier != ''">
-                AND s.name LIKE CONCAT('%', #{q.supplier}, '%')
-            </if>
-            <if test="q.number != null and q.number != ''">
-                AND o.number LIKE CONCAT('%', #{q.number}, '%')
-            </if>
-            <if test="q.account != null and q.account != ''">
-                AND a.name LIKE CONCAT('%', #{q.account}, '%')
-            </if>
-            <if test="q.people != null and q.people != ''">
-                AND p.name LIKE CONCAT('%', #{q.people}, '%')
-            </if>
-            <if test="q.user != null and q.user != ''">
-                AND u.name LIKE CONCAT('%', #{q.user}, '%')
-            </if>
-            <if test="q.data != null and q.data != ''">
-                AND o.data LIKE CONCAT('%', #{q.data}, '%')
-            </if>
-            <if test="q.startDate != null">
-                AND o.time &gt;= #{q.startDate}
-            </if>
-            <if test="q.endDate != null">
-                AND o.time &lt;= #{q.endDate}
-            </if>
-            <if test="q.examine != 0">
-                AND o.examine = #{q.examine}
-            </if>
-            <if test="q.nucleus != 0">
-                AND o.nucleus = #{q.nucleus}
-            </if>
-        </where>
-    </select>
 </mapper>
