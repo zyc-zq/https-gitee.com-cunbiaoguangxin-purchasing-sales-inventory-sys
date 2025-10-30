@@ -32,7 +32,7 @@ public interface SellMapper extends BaseMapper<Sell> {
             "FROM sell " +
             "WHERE examine = 1 " +
             "  AND time >= #{startDate} " +
-            "  AND time < #{endDate} " +
+            "  AND time <= #{endDate} " +
             "GROUP BY DATE(time)" +
             "ORDER BY date")
     List<SalesDailyTotalDTO> selectSalesDailyTotal(@Param("startDate") String startDate,

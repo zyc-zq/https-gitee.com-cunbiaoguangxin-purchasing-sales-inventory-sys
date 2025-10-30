@@ -37,14 +37,17 @@ public class SellServiceImpl extends ServiceImpl<SellMapper, Sell> implements IS
     public SalesDailyTotalResponseDTO querySalesDailyTotal(SalesDailyTotalQuery query) {
         LocalDate startDate = query.getStartDate();
         LocalDate endDate = query.getEndDate();
-
-        if (startDate == null || endDate == null) {
+        if (startDate == null && endDate == null) {
             endDate = LocalDate.now();
             startDate = endDate.minusDays(30);
+        } else if (startDate == null) {
+            startDate = endDate.minusDays(30);
+        } else if (endDate == null) {
+            endDate = startDate.plusDays(30);
         }
 
         String startDateString = startDate.atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        String endDateString = endDate.atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        String endDateString = endDate.atTime(23, 59, 59).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
         List<SalesDailyTotalDTO> salesDailyTotalDTOS = sellMapper.selectSalesDailyTotal(startDateString, endDateString);
         SalesDailyTotalResponseDTO salesDailyTotalResponseDTO = new SalesDailyTotalResponseDTO(salesDailyTotalDTOS);
