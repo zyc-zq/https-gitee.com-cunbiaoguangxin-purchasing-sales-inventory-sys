@@ -66,7 +66,7 @@ public interface MenuManagerApis {
     /**
      * 获取指定菜单详情
     */
-    JsonVO<MenuDetailVO> getMenuById(Integer id);
+    JsonVO<MenuDetailVO> getMenuById(String id);
 
 
 }

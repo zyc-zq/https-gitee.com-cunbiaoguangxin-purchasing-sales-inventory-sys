@@ -27,12 +27,12 @@ public class MenuDO {
      * 目录id
      */
     @TableId(value = "id", type = IdType.ASSIGN_ID)
-    private Integer id;
+    private String id;
 
     /**
      * 所属菜单id
      */
-    private Integer pid;
+    private String pid;
 
     /**
      * 菜单名称
