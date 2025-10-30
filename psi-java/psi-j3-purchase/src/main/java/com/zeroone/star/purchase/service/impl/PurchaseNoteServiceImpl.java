@@ -17,6 +17,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuildDTO;
@@ -28,6 +32,7 @@ import com.zeroone.star.purchase.DO.GoodsDO;
 import com.zeroone.star.purchase.DO.WarehouseDO;
 import com.zeroone.star.purchase.mapper.GoodsMapper;
 import com.zeroone.star.purchase.mapper.WarehouseMapper;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -72,7 +77,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
             // 2. 转换并保存采购单明细数据
             List<BuyInfoDO> buyInfoDOList = convertToBuyInfoDOList(
                     purchaseNoteAddDTO.getPurchaseNoteInfoDTOS(),
-                    buyDO.getId() // 使用数据库自增返回的ID
+                    buyDO.getId(), // 使用数据库自增返回的ID
+                    buyDO.getSource()
             );
 
             for (BuyInfoDO buyInfoDO : buyInfoDOList) {
@@ -103,12 +109,12 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
     private BuyDO convertToBuyDO(PurchaseNoteBuyDTO buyDTO) {
         BuyDO buyDO = new BuyDO();
 
-
+        MultipartFile file = buyDTO.getFile();
         // 字段映射
         buyDO.setSource(String.valueOf(buyDTO.getSource()));
-        buyDO.setFrame(String.valueOf(buyDTO.getFrame()));
+//        buyDO.setFrame(String.valueOf(buyDTO.getFrame())); // 用户ID 通过负载信息获取
         buyDO.setSupplier(String.valueOf(buyDTO.getSupplier()));
-        buyDO.setTime(convertTimestampToLocalDateTime(buyDTO.getTime()));
+        buyDO.setTime(convertDateStringToLocalDateTime(buyDTO.getTime()));
         buyDO.setNumber(buyDTO.getNumber());
         buyDO.setTotal(buyDTO.getTotal());
         buyDO.setActual(buyDTO.getActual());
@@ -117,15 +123,16 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
         buyDO.setAccount(buyDTO.getAccount() != null ? String.valueOf(buyDTO.getAccount()) : null);
         buyDO.setPeople(buyDTO.getPeople() != null ? String.valueOf(buyDTO.getPeople()) : null);
         buyDO.setLogistics(buyDTO.getLogistics());
-        buyDO.setFile(buyDTO.getFile());
+//        buyDO.setFile(buyDTO.getFile());
+        buyDO.setFile("需要添加到dfs中生成一个path");
         buyDO.setData(buyDTO.getData());
-        buyDO.setMore(buyDTO.getMore());
-        buyDO.setExamine(buyDTO.getExamine() != 0 ? buyDTO.getExamine() : 0);
-        buyDO.setNucleus(buyDTO.getNucleus() != 0 ? buyDTO.getNucleus()  : 0);
-        buyDO.setCse(buyDTO.getCse() );
-        buyDO.setInvoice(buyDTO.getInvoice() != 0 ? buyDTO.getInvoice() : 0);
-        buyDO.setCheck(buyDTO.getCheck() !=0 ? buyDTO.getCheck() : 0);
-        buyDO.setUser(String.valueOf(buyDTO.getUser()));
+        buyDO.setExamine(0);
+        buyDO.setNucleus(0);
+        buyDO.setCse(0);
+        buyDO.setInvoice(0);
+        buyDO.setCheck(0);
+        buyDO.setUser("System");
+        // 用户ID 通过负载信息获取
 
         return buyDO;
     }
@@ -133,7 +140,7 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
     /**
      * 转换采购单明细DTO列表为DO列表
      */
-    private List<BuyInfoDO> convertToBuyInfoDOList(List<PurchaseNoteInfoDTO> infoDTOList, String pid) {
+    private List<BuyInfoDO> convertToBuyInfoDOList(List<PurchaseNoteInfoDTO> infoDTOList, String pid, String source) {
         List<BuyInfoDO> buyInfoDOList = new ArrayList<>();
 
         for (PurchaseNoteInfoDTO infoDTO : infoDTOList) {
@@ -143,16 +150,15 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
             buyInfoDO.setPid(pid); // 使用主表返回的ID作为外键
 
             // 字段映射
-            buyInfoDO.setSource(String.valueOf(infoDTO.getSource()));
+            buyInfoDO.setSource(source);
             buyInfoDO.setGoods(String.valueOf(infoDTO.getGoods()));
             buyInfoDO.setAttr(infoDTO.getAttr());
             buyInfoDO.setUnit(infoDTO.getUnit());
             buyInfoDO.setWarehouse(String.valueOf(infoDTO.getWarehouse()));
             buyInfoDO.setBatch(infoDTO.getBatch());
-            buyInfoDO.setMfd(convertTimestampToLocalDateTime(infoDTO.getMfd()));
+            buyInfoDO.setMfd(convertDateStringToLocalDateTime(infoDTO.getMfd()));
             buyInfoDO.setPrice(infoDTO.getPrice());
             buyInfoDO.setNums(infoDTO.getNums());
-            buyInfoDO.setSerial(infoDTO.getSerial());
             buyInfoDO.setDiscount(infoDTO.getDiscount());
             buyInfoDO.setDsc(infoDTO.getDsc());
             buyInfoDO.setTotal(infoDTO.getTotal());
@@ -169,13 +175,38 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
     }
 
     /**
-     * 时间戳转LocalDateTime
+     * 将日期字符串（如"2025-10-30"或"2025-10-30 12:34:56"）转换为LocalDateTime
+     * 支持格式：yyyy-MM-dd、yyyy-MM-dd HH:mm:ss、yyyy-MM-dd'T'HH:mm:ss
      */
-    private LocalDateTime convertTimestampToLocalDateTime(Integer timestamp) {
-        if (timestamp == null || timestamp == 0) {
+    private LocalDateTime convertDateStringToLocalDateTime(String dateStr) {
+        // 处理空字符串或null，返回当前时间
+        if (dateStr == null || dateStr.trim().isEmpty()) {
             return LocalDateTime.now();
         }
-        return LocalDateTime.ofInstant(Instant.ofEpochSecond(timestamp), ZoneId.systemDefault());
+
+        // 定义支持的日期格式（可根据实际需求扩展）
+        DateTimeFormatter[] formatters = {
+                DateTimeFormatter.ISO_LOCAL_DATE_TIME, // 支持 yyyy-MM-dd'T'HH:mm:ss
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"),
+                DateTimeFormatter.ISO_LOCAL_DATE // 支持 yyyy-MM-dd（转换为当天0点）
+        };
+
+        // 尝试用每种格式解析
+        for (DateTimeFormatter formatter : formatters) {
+            try {
+                if (formatter == DateTimeFormatter.ISO_LOCAL_DATE) {
+                    // 纯日期字符串转换为当天0点的LocalDateTime
+                    return LocalDate.parse(dateStr, formatter).atStartOfDay();
+                } else {
+                    return LocalDateTime.parse(dateStr, formatter);
+                }
+            } catch (DateTimeParseException e) {
+                // 解析失败则尝试下一种格式，不处理异常
+            }
+        }
+
+        // 所有格式都解析失败时，返回当前时间
+        return LocalDateTime.now();
     }
 
     /**

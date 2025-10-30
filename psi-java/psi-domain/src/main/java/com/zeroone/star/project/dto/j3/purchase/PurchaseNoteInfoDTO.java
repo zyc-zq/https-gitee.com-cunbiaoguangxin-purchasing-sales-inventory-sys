@@ -16,18 +16,14 @@ import java.math.BigDecimal;
  * @date: 2025/10/24
  */
 @Data
-@ApiModel(description = "采购单明细数据传输对象（对应 buy_info表）")
+@ApiModel(description = "采购单明细数据传输对象")
 public class PurchaseNoteInfoDTO {
-
-    @ApiModelProperty(value = "关联详情ID", required = true, example = "0")
-    @NotNull(message = "关联详情ID不能为空")
-    private Integer source;
 
     @ApiModelProperty(value = "所属商品ID", required = true, example = "3")
     @NotNull(message = "所属商品ID不能为空")
     private Integer goods;
 
-    @ApiModelProperty(value = "辅助属性", required = true, example = "")
+    @ApiModelProperty(value = "辅助属性", required = false, example = "衣服纯白色")
     @NotNull(message = "辅助属性不能为空") // 允许空字符串，但不允许null
     private String attr;
 
@@ -37,11 +33,15 @@ public class PurchaseNoteInfoDTO {
 
     @ApiModelProperty(value = "仓库ID", required = true, example = "1")
     @NotNull(message = "仓库ID不能为空")
-    private Integer warehouse;
 
-    @ApiModelProperty(value = "批次号", required = true, example = "1")
-    @NotBlank(message = "批次号不能为空")
+    private Integer warehouse;
+    @ApiModelProperty(value = "商品批次号", required = false, example = "1")
+    @NotBlank(message = "批次号不能为空") // 允许空字符串，但不允许null
     private String batch;
+
+    @ApiModelProperty(value = "生产日期 由字符串日期转换而来 ", required = true, example = "2025-10-30")
+    @NotNull(message = "生产日期时间不能为空")
+    private String mfd;
 
     @ApiModelProperty(value = "商品单价", required = true, example = "2.0000")
     @NotNull(message = "商品单价不能为空")
@@ -83,16 +83,7 @@ public class PurchaseNoteInfoDTO {
     @DecimalMin(value = "0", message = "价税合计不能小于0") // 价税合计非负
     private BigDecimal tpt;
 
-    @ApiModelProperty(value = "备注", required = true, example = "备注") //允许null或空白字符串
+    @ApiModelProperty(value = "商品的具体备注", required = false, example = "大米商品备注") //允许null或空白字符串
     private String data;
-
-    @ApiModelProperty(value = "生产日期（时间戳，由字符串日期转换而来）", required = true, example = "1760928000")
-    @NotNull(message = "生产日期时间戳不能为空")
-    @Min(value = 0, message = "生产日期时间戳不能小于0") // 时间戳非负
-    private Integer mfd;
-
-    @ApiModelProperty(value = "序列号（JSON数组字符串）", required = true, example = "[]")
-    @NotBlank(message = "序列号不能为空") // 至少为"[]"等有效格式，不允许空白
-    private String serial;
 
 }
