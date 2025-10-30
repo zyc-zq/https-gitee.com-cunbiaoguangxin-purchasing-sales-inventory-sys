@@ -57,5 +57,5 @@ public interface LoginApis {
      * @param phone
      * @return
      */
-    JsonVO<String> sendMessage(String phone);
+//    JsonVO<String> sendMessage(String phone);
 }

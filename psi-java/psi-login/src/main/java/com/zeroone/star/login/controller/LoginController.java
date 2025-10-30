@@ -64,10 +64,10 @@ public class LoginController implements LoginApis {
     String clientId;
     @Value("${zo.cloud.starter.oauth2.mgr-password}")
     String clientPassword;
-    @Value("${zo.captcha.enabled:true}")
+    @Value("${zo.captcha.enabled:false}")
     Boolean captchaEnabled;
-    @Resource
-    SmsService smsService;
+//    @Resource
+//    SmsService smsService;
     @Resource
     private CaptchaBusinessService captchaBusinessService;
 
@@ -213,17 +213,17 @@ public class LoginController implements LoginApis {
         return JsonVO.success(menus);
     }
 
-    @ApiOperation(value = "发送短信")
-    @PostMapping("/send")
-    @Override
-    public JsonVO<String> sendMessage(String phone) {
-        SmsResult smsResult = smsService.sendMessage(phone);
-        if ("OK".equalsIgnoreCase(smsResult.getCode())) {
-            return JsonVO.success(smsResult.toString());
-        }
-        return JsonVO.fail(smsResult.toString());
-
-    }
+//    @ApiOperation(value = "发送短信")
+//    @PostMapping("/send")
+//    @Override
+//    public JsonVO<String> sendMessage(String phone) {
+//        SmsResult smsResult = smsService.sendMessage(phone);
+//        if ("OK".equalsIgnoreCase(smsResult.getCode())) {
+//            return JsonVO.success(smsResult.toString());
+//        }
+//        return JsonVO.fail(smsResult.toString());
+//
+//    }
 
 
 
