@@ -2,13 +2,13 @@ package com.zeroone.star.project.dto.j3.capital;
 
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.hibernate.validator.constraints.Range;
 
-import javax.validation.constraints.DecimalMin;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Pattern;
+import javax.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
@@ -42,7 +42,7 @@ public class VerificationSheetAddDTO {
      */
     @ApiModelProperty(value = "单据日期", example = "2022-01-01")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @NotBlank(message = "单据日期不能为空")
+    @NotNull(message = "单据日期不能为空")
     private Date time;
 
     /**
@@ -56,15 +56,15 @@ public class VerificationSheetAddDTO {
      * 核销类型[0:预收冲应收|1:预付冲应付|2:应收冲应付|3:销退冲销售|4:购退冲采购]
      */
     @ApiModelProperty(value = "核销类型[0:预收冲应收|1:预付冲应付|2:应收冲应付|3:销退冲销售|4:购退冲采购]", example = "0")
-    @NotBlank(message = "核销类型不能为空")
-    @Pattern(regexp = "^[01234]$", message = "核销类型只能为0、1、2、3、4")
+    @NotNull(message = "核销类型不能为空")
+    @Range(min = 0, max = 4, message = "核销类型只能为0、1、2、3、4")
     private Integer type;
 
     /**
      * 总核金额
      */
     @ApiModelProperty(value = "总核金额", example = "100.00")
-    @NotBlank(message = "总核金额不能为空")
+    @NotNull(message = "总核金额不能为空")
     @DecimalMin(value = "0.0", inclusive = true, message = "总核金额不能小于0")
     private BigDecimal pmy;
 
@@ -72,7 +72,7 @@ public class VerificationSheetAddDTO {
      * 总销金额
      */
     @ApiModelProperty(value = "总销金额", example = "100.00")
-    @NotBlank(message = "总销金额不能为空")
+    @NotNull(message = "总销金额不能为空")
     @DecimalMin(value = "0.0", inclusive = true, message = "总销金额不能小于0")
     private BigDecimal smp;
 
@@ -104,8 +104,8 @@ public class VerificationSheetAddDTO {
      * 审核状态[0:未审核|1:已审核]
      */
     @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]", example = "0")
-    @NotBlank(message = "审核状态不能为空")
-    @Pattern(regexp = "^[01]$", message = "审核状态只能为0或1")
+    @NotNull(message = "审核状态不能为空")
+    @Range(min = 0, max = 1, message = "审核状态只能为0、1")
     private Integer examine;
 
 //    /**
@@ -119,6 +119,6 @@ public class VerificationSheetAddDTO {
      * 核销单详情
      */
     @ApiModelProperty(value = "核销单详情")
-    @NotBlank(message = "核销单详情不能为空")
+    @NotEmpty(message = "核销单详情不能为空")
     private List<VerificationSheetAddDetailDTO> detail;
 }

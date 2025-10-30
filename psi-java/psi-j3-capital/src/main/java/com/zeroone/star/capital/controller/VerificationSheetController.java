@@ -1,5 +1,6 @@
 package com.zeroone.star.capital.controller;
 
+import cn.hutool.http.server.HttpServerRequest;
 import com.zeroone.star.capital.service.impl.BillServiceImpl;
 import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
@@ -26,7 +27,6 @@ import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
 
 import javax.annotation.Resource;
-import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
@@ -45,7 +45,6 @@ public class VerificationSheetController implements VerificationSheetApis {
     private BillServiceImpl billService;
     /**
      * 批量审核与反审核核销单
-     *
      * @param dto 审核参数
      * @return 批量操作结果
      * @author: 俊杰
@@ -115,8 +114,15 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/save")
     @ApiOperation(value = "新增核销单")
     @Override
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@Validated @RequestBody VerificationSheetAddDTO verificationSheetAddDTO) {
-        return null;
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@Validated @RequestBody VerificationSheetAddDTO verificationSheetAddDTO, HttpServerRequest request) {
+        // 从请求头中获取token
+        String token = request.getHeader("token");
+        if(token == null || token.isEmpty()){
+            JsonVO<VerificationSheetAddVO> result = JsonVO.fail(null);
+            result.setMessage("请求头中缺少 token！");
+            return result;
+        }
+        return JsonVO.success(billService.addVS(verificationSheetAddDTO, token));
     }
 
     /**
@@ -130,7 +136,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @ApiOperation(value = "修改核销单")
     @Override
     public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@Validated @RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
-        return null;
+        return JsonVO.success(billService.updateVS(verificationSheetModifyDTO));
     }
     /**
      * 获取待核销单列表

@@ -7,6 +7,11 @@ import com.zeroone.star.capital.DO.*;
 import com.zeroone.star.capital.DO.BuyDO;
 import com.zeroone.star.capital.mapper.*;
 
+import com.zeroone.star.capital.utils.JwtUserUtil;
+import com.zeroone.star.project.dto.j3.capital.VerificationSheetAddDTO;
+import com.zeroone.star.project.dto.j3.capital.VerificationSheetModifyDTO;
+import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
+import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 import com.zeroone.star.purchase.mapper.BuyMapper;
 import com.zeroone.star.capital.service.IBillService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -18,6 +23,7 @@ import com.zeroone.star.project.vo.j3.capital.SourceData;
 import com.zeroone.star.purchase.DO.*;
 import com.zeroone.star.purchase.mapper.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -25,6 +31,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -35,7 +42,11 @@ import java.util.Map;
  * @since 2025-10-27
  */
 @Service
+@Transactional
 public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements IBillService {
+    @Resource
+    private JwtUserUtil jwtUserUtil;
+
     @Resource
     private BillMapper billMapper;
     @Resource
@@ -75,10 +86,12 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
     private OceBillMapper oceBillMapper;
     /**
      * 存放所有关联的表
+     *
      * @author: a
      * @date: 2025/10/28
      */
     private Map<String, BaseMapper<?>> mapperMap;
+
     @PostConstruct
     public void init() {
         mapperMap = new HashMap<>();
@@ -91,8 +104,10 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
         mapperMap.put("bre", breMapper);
         mapperMap.put("oce", oceMapper);
     }
+
     /**
      * 获取核销单详情
+     *
      * @param id 核销单id
      * @return JsonVO<VerificationSheetDTO>
      * @author: a
@@ -146,21 +161,101 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
     }
 
     /**
+     * 添加核销单
+     *
+     * @param vsAddDTO 核销单数据
+     * @return JsonVO<VerificationSheetAddVO>
+     * @author: a
+     * @date: 2025/10/30
+     */
+    @Override
+    public VerificationSheetAddVO addVS(VerificationSheetAddDTO vsAddDTO, String token) {
+        // 1.添加到核销单主表(bill)
+        // 1.1 vsAddDTO 转换为 BillDO
+        BillDO billDO = new BillDO();
+        BeanUtil.copyProperties(vsAddDTO, billDO);
+        // 获取制单人user
+        String user = jwtUserUtil.getUsername(token, null);
+        billDO.setUser(user);
+        // 1.2 添加到核销单主表
+        billMapper.insert(billDO);
+        // 1.3 获取核销单id
+        String id = billDO.getId();
+        // 2.添加到核销单详情表(bill_info)
+        // 2.1 vsAddDTO中的List<VerificationSheetAddDetailDTO> detail 转换为 BillInfoDO
+        List<BillInfoDO> billInfoDOs = vsAddDTO.getDetail().stream()
+                .map(detail -> {
+                    BillInfoDO billInfoDO = new BillInfoDO();
+                    BeanUtil.copyProperties(detail, billInfoDO);
+                    billInfoDO.setPid(id);
+                    return billInfoDO;
+                }).collect(Collectors.toList());
+        // 2.2 添加到核销单详情表
+        billInfoMapper.insertBatch(billInfoDOs);
+        // 3.返回
+        return VerificationSheetAddVO.builder()
+                .msg("success")
+                .id(id)
+                .build();
+    }
+
+    /**
+     * 修改核销单
+     *
+     * @param vsModifyDTO 修改核销单数据
+     * @return JsonVO<VerificationSheetModifyVO>
+     * @author: a
+     * @date: 2025/10/30
+     */
+    @Override
+    public VerificationSheetModifyVO updateVS(VerificationSheetModifyDTO vsModifyDTO) {
+        // 1. 修改核销单主表
+        BillDO billDO = new BillDO();
+        BeanUtil.copyProperties(vsModifyDTO, billDO);
+        billMapper.updateById(billDO);
+        // 2. 修改核销单详情表
+        List<BillInfoDO> billInfoDOS = vsModifyDTO.getDetail().stream()
+                .map(detail -> {
+                    BillInfoDO billInfoDO = new BillInfoDO();
+                    BeanUtil.copyProperties(detail, billInfoDO);
+                    billInfoDO.setPid(vsModifyDTO.getId());
+                    return billInfoDO;
+                })
+                .collect(Collectors.toList());
+        billInfoMapper.updateBatch(billInfoDOS);
+        return VerificationSheetModifyVO.builder()
+                .msg("success")
+                .id(vsModifyDTO.getId())
+                .build();
+    }
+
+
+    /**
      * 根据单据类型和ID查询对应的 BillDO
      */
     private Object getBillDetailByMoldAndId(String mold, String id) {
         switch (mold) {
-            case "imy": return imyBillMapper.selectOne(new QueryWrapper<ImyBillDO>().eq("pid", id));
-            case "omy": return omyBillMapper.selectOne(new QueryWrapper<OmyBillDO>().eq("pid", id));
-            case "sell": return sellBillMapper.selectOne(new QueryWrapper<SellBillDO>().eq("pid", id));
-            case "sre": return sreBillMapper.selectOne(new QueryWrapper<SreBillDO>().eq("pid", id));
-            case "ice": return iceBillMapper.selectOne(new QueryWrapper<IceBillDO>().eq("pid", id));
-            case "buy": return buyBillMapper.selectOne(new QueryWrapper<BuyBillDO>().eq("pid", id));
-            case "bre": return breBillMapper.selectOne(new QueryWrapper<BreBillDO>().eq("pid", id));
-            case "oce": return oceBillMapper.selectOne(new QueryWrapper<OceBillDO>().eq("pid", id));
-            default: throw new IllegalArgumentException("不支持的单据类型：" + mold);
+            case "imy":
+                return imyBillMapper.selectOne(new QueryWrapper<ImyBillDO>().eq("pid", id));
+            case "omy":
+                return omyBillMapper.selectOne(new QueryWrapper<OmyBillDO>().eq("pid", id));
+            case "sell":
+                return sellBillMapper.selectOne(new QueryWrapper<SellBillDO>().eq("pid", id));
+            case "sre":
+                return sreBillMapper.selectOne(new QueryWrapper<SreBillDO>().eq("pid", id));
+            case "ice":
+                return iceBillMapper.selectOne(new QueryWrapper<IceBillDO>().eq("pid", id));
+            case "buy":
+                return buyBillMapper.selectOne(new QueryWrapper<BuyBillDO>().eq("pid", id));
+            case "bre":
+                return breBillMapper.selectOne(new QueryWrapper<BreBillDO>().eq("pid", id));
+            case "oce":
+                return oceBillMapper.selectOne(new QueryWrapper<OceBillDO>().eq("pid", id));
+            default:
+                throw new IllegalArgumentException("不支持的单据类型：" + mold);
         }
     }
+
     /**
      * 根据单据类型和id查询单据信息
      *
@@ -181,7 +276,8 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
 
     /**
      * 填充源数据
-     * @param sd 源数据
+     *
+     * @param sd   源数据
      * @param data 单据信息
      * @param info 单据详情信息
      * @param mold 单据类型
