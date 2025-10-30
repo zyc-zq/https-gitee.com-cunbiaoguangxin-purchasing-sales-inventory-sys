@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -50,16 +51,16 @@ public class SalesSummaryController {
     private FastDfsClientComponent dfs;
 
     @GetMapping
-    @ApiOperation("查询销售汇总表")
-    public JsonVO<PageDTO<SalesSummaryDTO>> listSalesSummary(SalesSummaryQuery query) {
+    @ApiOperation("获取报表（条件+分页）")
+    public JsonVO<PageDTO<SalesSummaryDTO>> listSalesSummary(@Valid SalesSummaryQuery query) {
         log.info("开始销售汇总表的分页查询：{}",query);
         PageDTO<SalesSummaryDTO> pageDTO = salesSummaryService.query(query);
         return JsonVO.success(pageDTO);
     }
 
     @GetMapping(value = "/export",produces = "application/octet-stream")
-    @ApiOperation("导出销售汇总表为Excel")
-    public ResponseEntity<byte[]> exportSalesSummaryToExcel(SalesSummaryQuery query) throws Exception {
+    @ApiOperation("导出数据")
+    public ResponseEntity<byte[]> exportSalesSummaryToExcel(@Valid SalesSummaryQuery query) throws Exception {
         // 1、查询数据(不使用分页查询)
         List<SalesSummaryExportDTO> data = salesSummaryService.queryForExport(query);
 
