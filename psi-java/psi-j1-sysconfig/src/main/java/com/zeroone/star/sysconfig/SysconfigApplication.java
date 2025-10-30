@@ -2,6 +2,7 @@ package com.zeroone.star.sysconfig;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.ComponentScan;
 
 /**
  * <p>
@@ -13,6 +14,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @version 1.0.0
  */
 @SpringBootApplication
+@ComponentScan(basePackages = {
+        "com.zeroone.star.sysconfig",  // 原有主类包
+        "com.zeroone.star.project.components.fastdfs"  // 新增 FastDfsClientComponent 所在的包
+})
 public class SysconfigApplication {
 
     public static void main(String[] args) {
