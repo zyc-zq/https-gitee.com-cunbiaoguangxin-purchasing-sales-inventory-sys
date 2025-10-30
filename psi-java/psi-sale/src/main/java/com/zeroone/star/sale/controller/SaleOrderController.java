@@ -105,11 +105,13 @@ public class SaleOrderController implements SaleOrderApis {
     @ApiOperation(value = "批量删除销售订单")
     @Override
     public JsonVO<Boolean> saleOrderDelete(
-            @ApiParam(value = "订单ID列表",
-                    required = true,
-                    example = "[SO1001, SO1002]")
-            @RequestParam List<String> ids) {
-        return JsonVO.success(true);
+            @ApiParam(value = "订单ID列表", required = true, example = "[SO1001, SO1002]")
+            @RequestBody List<String> ids) {
+
+        if(saleOrderService.saleOrderDelete(ids)){
+            return JsonVO.success(true);
+        }
+        return JsonVO.fail(false);
     }
 
     /**
@@ -120,7 +122,10 @@ public class SaleOrderController implements SaleOrderApis {
     @Override
     public JsonVO<Boolean> saleOrderAdd(
             @ApiParam(value = "销售订单实体") @RequestBody SaleOrderListDTO dto) {
-        return JsonVO.success(true);
+        if(saleOrderService.saleOrderAdd(dto)){
+            return JsonVO.success(true);
+        }
+        return JsonVO.fail(false);
     }
 
     /**
@@ -131,7 +136,10 @@ public class SaleOrderController implements SaleOrderApis {
     @Override
     public JsonVO<Boolean> saleOrderChange(
             @ApiParam(value = "销售订单实体") @RequestBody SaleOrderListDTO dto) {
-        return JsonVO.success(true);
+        if(saleOrderService.saleOrderChange(dto)){
+            return JsonVO.success(true);
+        }
+        return JsonVO.fail(false);
     }
 
     /**
@@ -144,12 +152,10 @@ public class SaleOrderController implements SaleOrderApis {
             @ApiParam(value = "审核请求对象", required = true)
             @RequestBody SaleOrderVerifyDTO request) {
 
-        List<String> ids = request.getIds();
-        Integer num = request.getNum();
-
-        // TODO: 这里调用 Service 层进行批量审核或反审核逻辑
-
-        return JsonVO.success(true);
+        if(saleOrderService.verifyOrder(request)){
+            return JsonVO.success(true);
+        }
+        return JsonVO.fail(false);
     }
 
     /**

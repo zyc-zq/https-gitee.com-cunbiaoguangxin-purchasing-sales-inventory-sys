@@ -4,11 +4,14 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.PurchaseOrderGenerateDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderGenerateDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import javax.validation.Valid;
+
+import java.util.List;
 
 public interface SaleOrderService {
     /**
@@ -29,4 +32,13 @@ public interface SaleOrderService {
      * @return 返回采购单数据
      */
     JsonVO<PurchaseOrderGenerateDTO> generatePurchaseOrderData(String purchaseId);
+
+    Boolean saleOrderDelete(List<String> ids);
+
+    Boolean saleOrderAdd(SaleOrderListDTO dto);
+
+    Boolean saleOrderChange(SaleOrderListDTO dto);
+
+    Boolean verifyOrder(SaleOrderVerifyDTO request);
+
 }
