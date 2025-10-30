@@ -118,7 +118,7 @@ class RoleNameListDTO :public oatpp::DTO
     API_DTO_FIELD_DEFAULT(List<RoleNameListNodeDTO::Wrapper>, roleNameList, ZH_WORDS_GETTER("role.field.roleNameList"));
 };
 
-// 删除结果DTO
+// 删除成功结果DTO
 class DeleteResultDTO : public oatpp::DTO {
     DTO_INIT(DeleteResultDTO, DTO);
 
