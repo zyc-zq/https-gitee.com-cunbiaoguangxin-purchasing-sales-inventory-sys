@@ -11,6 +11,8 @@ import com.zeroone.star.login.service.OauthService;
 import com.zeroone.star.login.service.SmsService;
 import com.zeroone.star.login.service.impl.CaptchaBusinessService;
 import com.zeroone.star.project.components.sms.aliyun.SmsResult;
+import com.zeroone.star.project.components.jwt.JwtComponent;
+import com.zeroone.star.project.components.jwt.exception.JwtExpiredException;
 import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.constant.RedisConstant;
@@ -69,6 +71,10 @@ public class LoginController implements LoginApis {
     @Resource
     private CaptchaBusinessService captchaBusinessService;
 
+    @Autowired
+    private JwtComponent jwtComponent;
+
+
     @ApiOperation(value = "授权登录")
     @PostMapping("auth-login")
     @Override
@@ -123,6 +129,14 @@ public class LoginController implements LoginApis {
     @Override
     public JsonVO<Oauth2TokenDTO> refreshToken(RefreshTokenDTO refreshTokenDTO) {
         // TODO:未实现注销凭证验证
+        // 注销凭证验证
+        try {
+            jwtComponent.defaultRsaVerify(refreshTokenDTO.getToken());
+        }catch (Exception e){
+            if (!(e instanceof JwtExpiredException))
+                return JsonVO.create(null, ResultStatus.FAIL.getCode(),e.getMessage());
+        }
+
         // 刷新凭证
         Map<String, String> params = new HashMap<>(4);
         params.put("grant_type", "refresh_token");
@@ -130,20 +144,24 @@ public class LoginController implements LoginApis {
         params.put("client_secret", clientPassword);
         params.put("refresh_token", refreshTokenDTO.getRefreshToken());
         Oauth2Token oauth2Token = oAuthService.postAccessToken(params);
-
         // 刷新失败
         if (oauth2Token.getErrorMsg() != null) {
             return JsonVO.create(null, ResultStatus.FAIL.getCode(), oauth2Token.getErrorMsg());
         }
 
         Oauth2TokenDTO tokenDTO = BeanUtil.toBean(oauth2Token, Oauth2TokenDTO.class);
-
         // TODO:未实现刷新成功后如何刷新注销凭证（如删除与更新内存数据库）
+        // 刷新注销凭证（如删除与更新内存数据库）,更新accessToken
+        redisTemplate.opsForValue().getOperations()
+                .delete(RedisConstant.LOGOUT_TOKEN_PREFIX+refreshTokenDTO.getToken());
+        redisTemplate.opsForValue().set(
+                RedisConstant.LOGOUT_TOKEN_PREFIX+oauth2Token.getToken()
+                ,RedisConstant.TOKEN_STATUS_ACTIVE,
+                oauth2Token.getExpiresIn(), TimeUnit.SECONDS);
 
         // 响应刷新成功数据
         return JsonVO.success(tokenDTO);
     }
-
     @ApiOperation(value = "获取当前用户")
     @GetMapping("current-user")
     @Override
@@ -188,7 +206,6 @@ public class LoginController implements LoginApis {
     @GetMapping("get-menus")
     @Override
     public JsonVO<List<MenuTreeVO>> getMenus() throws Exception {
-        // TODO:未实现根据实际数据库设计业务逻辑，下面逻辑属于示例逻辑
         // 1 获取当前用户
         UserDTO currentUser = userHolder.getCurrentUser();
         // 2 获取当前用户拥有的菜单

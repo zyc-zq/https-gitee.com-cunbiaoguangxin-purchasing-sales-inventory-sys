@@ -39,4 +39,14 @@ public class UserDTO {
     * 用户头像
     * */
     private String avatar;
+
+    /**
+     * 组织id
+     */
+    private String frameId;
+
+    /**
+     * 组织名称
+     */
+    private String frameName;
 }
