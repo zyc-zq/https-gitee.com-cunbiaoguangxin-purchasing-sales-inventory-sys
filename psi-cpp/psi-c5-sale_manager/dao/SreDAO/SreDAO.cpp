@@ -2,7 +2,7 @@
 #include "SreDAO.h"
 #include "SreMapper.h"
 //转化数字为排序方式(0：降序1:升序)
-#define SORT_ORDER(x) ((x)?"ASC":"DESC")
+#define SORT_ORDER(x) ((x == 1)?"ASC":"DESC")
 
 std::string SreDAO::queryConditionBuilder(const SreListQuery::Wrapper& query, SqlParams& params) {
 	stringstream sqlCondition;
@@ -74,34 +74,34 @@ std::string SreDAO::queryConditionBuilder(const SreListQuery::Wrapper& query, Sq
 std::string SreDAO::queryOrderBuilder(const SreListQuery::Wrapper& query, SqlParams& params) {
 	stringstream sqlOrder;
 	sqlOrder << " ORDER BY ";
-	if (query->timeSortOrder) {
+	if (query->timeSortOrder.get()) {
 		sqlOrder << " time " << SORT_ORDER(query->timeSortOrder.getValue(false));
 	}
-	else if (query->numberSortOrder) {
+	else if (query->numberSortOrder.get()) {
 		sqlOrder << " number " << SORT_ORDER(query->numberSortOrder.getValue(false));
 	}
-	else if (query->totalSortOrder) {
+	else if (query->totalSortOrder.get()) {
 		sqlOrder << " total " << SORT_ORDER(query->totalSortOrder.getValue(false));
 	}
-	else if (query->actualSortOrder) {
+	else if (query->actualSortOrder.get()) {
 		sqlOrder << " actual " << SORT_ORDER(query->actualSortOrder.getValue(false));
 	}
-	else if (query->moneySortOrder) {
-		sqlOrder << " money " << SORT_ORDER(query->moneySortOrder.getValue(false));
+	else if (query->moneySortOrder.get()) {
+		sqlOrder << " sre_money " << SORT_ORDER(query->moneySortOrder.getValue(false));
 	}
-	else if (query->costSortOrder) {
+	else if (query->costSortOrder.get()) {
 		sqlOrder << " cost " << SORT_ORDER(query->costSortOrder.getValue(false));
 	}
 	else {
 		sqlOrder << " NULL";
 	}
+	cout << sqlOrder.str() << endl;
 	return sqlOrder.str();
 }
 
 uint64_t SreDAO::count(const SreListQuery::Wrapper& query) {
 	SqlParams params;
 	std::string sql = "SELECT COUNT(*) FROM sre";
-	sql += queryConditionBuilder(query, params);
 	return sqlSession->executeQueryNumerical(sql);
 }
 
@@ -139,5 +139,6 @@ std::list<SreViewDO> SreDAO::selectWithPage(const SreListQuery::Wrapper& query) 
 	sql += queryOrderBuilder(query, params);
 	//构建分页条件
 	sql += " LIMIT " + std::to_string(query->pageSize) + " OFFSET " + std::to_string((query->pageIndex - 1) * query->pageSize);
+	cout << sql << endl;
 	return sqlSession->executeQuery<SreViewDO>(sql, SreMapper(), params);
 }
