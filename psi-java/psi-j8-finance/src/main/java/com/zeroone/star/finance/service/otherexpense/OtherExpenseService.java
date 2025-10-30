@@ -19,10 +19,7 @@ import java.util.List;
  */
 public interface OtherExpenseService {
     JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query);
-
     JsonVO<OtherExpenseDetailDTO> getDetailById(String id);
-
     ResponseEntity<byte[]> export(List<String> ids);
-
     ResponseEntity<byte[]> exportDetail(List<String> ids);
 }

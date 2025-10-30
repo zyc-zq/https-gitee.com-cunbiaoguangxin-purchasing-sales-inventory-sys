@@ -17,7 +17,7 @@ import java.util.List;
  * 1. 获取收入单列表（支持条件查询 + 分页）
  * 2. 获取指定收入单详情
  * 3. 新增收入单
- * 4. 修改收入单
+ * 4. 修改收入单（如需要分表方法请自行拆分）
  * 5. 审核/反审核收入单（支持批量）
  * 6. 删除收入单（支持批量）
  * 7. 导入数据（Excel/CSV）
@@ -25,74 +25,13 @@ import java.util.List;
  * 9. 导出详表（含明细字段）
  */
 public interface OtherIncomeApis {
-    /**
-     * 1.获取收入单列表（支持条件查询 + 分页）
-     *
-     * @param query 查询条件对象，包含分页信息、关键字等
-     * @return 分页的收入单列表
-     */
     JsonVO<PageDTO<OtherIncomeDTO>> getIncomeList(OtherIncomeQuery query);
-
-    /**
-     * 2.获取指定收入单详情
-     *
-     * @param id 收入单的唯一ID
-     * @return 指定ID的收入单详细信息
-     */
     JsonVO<OtherIncomeDetailDTO> getDetailIncomeById(String id);
-
-    /**
-     * 3.新增收入单
-     *
-     * @param dto 包含新增收入单所需数据的DTO对象
-     * @return 新增记录的唯一ID
-     */
     JsonVO<String> addIncome(AddOtherIncomeDTO dto);
-
-    /**
-     * 4.修改收入单
-     *
-     * @param dto 包含新增收入单所需数据的DTO对象
-     * @return 新增记录的唯一ID
-     */
     JsonVO<String> addIncome(@RequestBody ReOtherIncomeDTO dto);
-
-    /**
-     * 5.审核/反审核收入单（支持批量）
-     *
-     * @param ids 操作的id集合
-     * @return 审核/反审核结果
-     */
     JsonVO<OtherIncomeCheckOrUncheckDTO> examineOtherIncome(List<String> ids);
-
-    /**
-     * 6.删除其他支出单（可批量）
-     *
-     * @param ids 删除其他支出单的ids
-     * @return 删除是否成功
-     */
     JsonVO<String> deleteIncomeForm(List<String> ids);
-
-    /**
-     * 7.通过文件导入数据
-     *
-     * @param file 上传的Excel或CSV文件
-     * @return JsonVO<OtherExpenseImportResultDTO> 上传文件的详情况
-     */
     JsonVO<OtherIncomeImportResultDTO> importExpenseData(MultipartFile file);
-
-    /**
-     * 8.导出其他收入单简单报表Excel
-     *
-     * @return Excel文件流
-     */
     ResponseEntity<byte[]> exportSimpleReportExcel();
-
-    /**
-     * 9.导出其他收入单详细报表Excel
-     *
-     * @return Excel文件流
-     */
     ResponseEntity<byte[]> exportDetailedReportExcel();
-
 }

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.finance.mapper.tradeexpense.TradeExpenseMapper">
-
     <select id="queryTradeExpensePage"
             resultType="com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO">
         SELECT
@@ -33,22 +32,18 @@
             <if test="supplierId != null">
                 AND s.source = #{supplierId}
             </if>
-
             <!-- 按客户过滤 -->
             <if test="customerId != null">
                 AND s.customer = #{customerId}
             </if>
-
             <!-- 单据编号模糊查询 -->
             <if test="documentNumber != null and documentNumber != ''">
                 AND s.number LIKE CONCAT('%', #{documentNumber}, '%')
             </if>
-
             <!-- 支出类别 -->
             <if test="expenseTypeId != null and expenseTypeId != ''">
                 AND b.type = #{expenseTypeId}
             </if>
-
             <!-- 按时间区间过滤 -->
             <if test="startDate != null and startDate != ''">
                 AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &gt;= #{startDate}
@@ -56,12 +51,10 @@
             <if test="endDate != null and endDate != ''">
                 AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &lt;= #{endDate}
             </if>
-
             <!-- 结算状态 -->
             <if test="settlementStatus != null">
                 AND s.cse = #{settlementStatus}
             </if>
-
             <!-- 单据类型 -->
             <if test="documentType != null and documentType != ''">
                 AND ir.type = #{documentType}

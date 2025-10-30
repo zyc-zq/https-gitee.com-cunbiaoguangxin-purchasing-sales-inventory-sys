@@ -11,19 +11,6 @@ import com.zeroone.star.project.vo.j8.report.DetailReportVO;
  * - 导出数据（Excel / CSV）
  */
 public interface StockDetailReportApis {
-
-    /**
-     * 获取报表（支持条件查询 + 分页）
-     *
-     * @param query 查询条件
-     * @return 报表数据
-     */
     JsonVO<PageDTO<DetailReportVO>> getDetailList(DetailReportQuery query);
-
-    /**
-     * 导出数据（Excel / CSV）
-     *
-     * @return 返回下载链接
-     */
     JsonVO<String> exportDetailData();
 }

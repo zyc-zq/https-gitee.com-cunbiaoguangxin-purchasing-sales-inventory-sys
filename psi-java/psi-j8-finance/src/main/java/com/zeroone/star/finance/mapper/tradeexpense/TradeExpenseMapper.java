@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
 public interface TradeExpenseMapper{
-
     PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query);
 }
