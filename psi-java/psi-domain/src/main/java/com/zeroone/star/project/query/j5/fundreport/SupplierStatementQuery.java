@@ -6,16 +6,15 @@ import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Data
 @ApiModel("查询供应商对账表参数")
 public class SupplierStatementQuery {
 
-    @ApiModelProperty(value = "供应商名",example = "建材王总")
+    @ApiModelProperty(value = "供应商名",example = "supp001")
     private String name;
 
-    @ApiModelProperty(value = "隐藏/显示明细")
+    @ApiModelProperty(value = "隐藏/显示明细",example = "true")
     private boolean hideOrShowDetail;
 
     @DateTimeFormat(pattern = "yyyy-M-d")
@@ -29,6 +28,6 @@ public class SupplierStatementQuery {
     @ApiModelProperty(value = "页码",example = "1")
     private Integer pageNum;
 
-    @ApiModelProperty(value = "每条页数",example = "100")
+    @ApiModelProperty(value = "每条页数",example = "10")
     private Integer pageSize;
 }

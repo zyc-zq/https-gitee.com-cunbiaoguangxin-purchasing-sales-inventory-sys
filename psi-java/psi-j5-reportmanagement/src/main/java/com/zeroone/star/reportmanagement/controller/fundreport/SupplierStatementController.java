@@ -23,6 +23,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -64,7 +65,7 @@ public class SupplierStatementController implements SupplierStatementApi {
     @Override
     @ApiOperation(value = "获取报表（条件+分页）")
     @GetMapping
-    public JsonVO<PageDTO<SupplierStatementMainDTO>> supplierStatementQueryBy(SupplierStatementQuery query) {
+    public JsonVO<PageDTO<SupplierStatementMainDTO>> supplierStatementQueryBy(@Validated SupplierStatementQuery query) {
 
         Page<SupplierStatementMainDTO> page=supplierStatementService.listSupplierStatement(query);
 
@@ -81,8 +82,8 @@ public class SupplierStatementController implements SupplierStatementApi {
     @SneakyThrows
     @Override
     @ApiOperation(value = "导出报表")
-    @GetMapping(value = "/export",produces = "application/octet-stream")
-    public ResponseEntity<byte[]> supplierStatementExport(SupplierStatementQuery query) {
+    @GetMapping(value = "/export",produces = "application/octet-stream")//大概率是这里的问题，TODO
+    public ResponseEntity<byte[]> supplierStatementExport(@Validated SupplierStatementQuery query) {
 
         ByteArrayOutputStream outputStream=new ByteArrayOutputStream();
 

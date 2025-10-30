@@ -20,6 +20,7 @@ import lombok.SneakyThrows;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -59,32 +60,9 @@ public class CustomerStatementController implements CustomerStatementApi {
     @Override
     @ApiOperation(value = "获取报表（条件+分页）")
     @GetMapping
-    public JsonVO<PageDTO<CustomerStatementMainDTO>> customerStatementQueryBy(CustomerStatementQuery query) {
-
-//        必须严格对前端数据进行校验
-//        int nameLength=query.getName().length();
-//        if(nameLength<1||nameLength>100){
-//            return JsonVO.<PageDTO<CustomerStatementMainDTO>>fail("客户名字长度不可大于100");
-//        }
-//        if(query.getName().contains("'")||query.getName().contains("\"")){
-//            return JsonVO.fail("客户名称含有非法字符");
-//        }
-//
-//        LocalDateTime now=LocalDateTime.now();
-//        if(query.getBeginTime().isAfter(now)){
-//            return JsonVO.fail("开始时间不可晚于当前时间");
-//        }
-//
-//        if(query.getEndTime().isAfter(now)){
-//            return JsonVO.fail("结束时间不可晚于当前时间");
-//        }
-//
-//        if(query.getBeginTime().isAfter(query.getEndTime())){
-//            return JsonVO.fail("开始时间不可晚于结束时间")
-//        }
+    public JsonVO<PageDTO<CustomerStatementMainDTO>> customerStatementQueryBy(@Validated CustomerStatementQuery query) {
 
 //        目前先将理想化情况都写出
-
 
         Page<CustomerStatementMainDTO> page = customerStatementService.listCustomerStatement(query);
 
@@ -102,9 +80,9 @@ public class CustomerStatementController implements CustomerStatementApi {
 
     @SneakyThrows
     @Override
-    @GetMapping(value = "/export", produces = "application/octet-stream")
+    @GetMapping(value = "/export",produces = "application/octet-stream")
     @ApiOperation(value = "导出数据")
-    public ResponseEntity<byte[]> customerStatementExport(CustomerStatementQuery query) {
+    public ResponseEntity<byte[]> customerStatementExport(@Validated CustomerStatementQuery query) {
 
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
