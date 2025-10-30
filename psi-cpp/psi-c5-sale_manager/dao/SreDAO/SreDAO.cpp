@@ -101,7 +101,8 @@ std::string SreDAO::queryOrderBuilder(const SreListQuery::Wrapper& query, SqlPar
 uint64_t SreDAO::count(const SreListQuery::Wrapper& query) {
 	SqlParams params;
 	std::string sql = "SELECT COUNT(*) FROM sre";
-	return sqlSession->executeQueryNumerical(sql);
+	sql += queryConditionBuilder(query,params);
+	return sqlSession->executeQueryNumerical(sql,params);
 }
 
 std::list<SreViewDO> SreDAO::selectWithPage(const SreListQuery::Wrapper& query) {
@@ -139,4 +140,9 @@ std::list<SreViewDO> SreDAO::selectWithPage(const SreListQuery::Wrapper& query) 
 	//构建分页条件
 	sql += " LIMIT " + std::to_string(query->pageSize) + " OFFSET " + std::to_string((query->pageIndex - 1) * query->pageSize);
 	return sqlSession->executeQuery<SreViewDO>(sql, SreMapper(), params);
+}
+
+SreViewDO SreDAO::selectById(SreDetailQuery::Wrapper& query) {
+	SreViewDO a;
+	return a;
 }

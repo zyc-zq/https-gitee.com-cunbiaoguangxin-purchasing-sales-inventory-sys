@@ -1,7 +1,7 @@
 #pragma once
 #include "BaseDAO.h"
 #include "domain/query/SaleReturnOrderQuery.h"
-#include "domain/do/SreDo.h"
+#include "domain/do/SreInfoDo.h"
 
 class SreInfoDAO : public BaseDAO
 {
@@ -17,4 +17,7 @@ class SreInfoDAO : public BaseDAO
 	inline std::string queryConditionBuilder(const SreDetailQuery::Wrapper& query, SqlParams& params);
 public:
 
+	uint64_t count(const SreDetailQuery::Wrapper& query);
+	//通过主id获取所有符合条件的InfoDO
+	list<SreInfoViewDO> selectById(const SreDetailQuery::Wrapper& query);
 };

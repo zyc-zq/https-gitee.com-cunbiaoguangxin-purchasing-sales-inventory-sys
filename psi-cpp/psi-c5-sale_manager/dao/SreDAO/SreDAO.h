@@ -15,13 +15,13 @@ class SreDAO : public BaseDAO
     //构建query构建sql语句用于为筛选出的结果排序
     inline std::string queryOrderBuilder(const SreListQuery::Wrapper& query, SqlParams& params);
 public:
-    //统计数据条数
+    //1.统计数据条数
     uint64_t count(const SreListQuery::Wrapper& query);
-    //分页查询数据
+    //2.分页查询数据
     std::list<SreViewDO> selectWithPage(const SreListQuery::Wrapper& query);
 
     // 4. 按ID查询销售退货单详情
-    SreViewDO selectById(const std::string& id);
+    SreViewDO selectById(SreDetailQuery::Wrapper& query);
 
     // 5. 新增销售退货单
     bool insert(const SreViewDO& sreDO);

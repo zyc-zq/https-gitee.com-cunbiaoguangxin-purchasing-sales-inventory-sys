@@ -33,9 +33,9 @@ public:
     MYSQL_SYNTHESIZE(double, nums, Nums);// runs代表数量！！！！！！改为nums
     // 序列号
     MYSQL_SYNTHESIZE(string, serial, Serial);
-    // 折扣
+    // 折扣率
     MYSQL_SYNTHESIZE(double, discount, Discount);
-    // 折扣说明
+    // 折扣额
     MYSQL_SYNTHESIZE(string, dsc, Dsc);
     // 合计
     MYSQL_SYNTHESIZE(double, total, Total);
@@ -78,5 +78,14 @@ public:
 
 // 给 SreInfoDO 智能指针设定一个别名方便使用
 typedef std::shared_ptr<SreInfoDO> PtrSreInfoDO;
+
+class SreInfoViewDO : public SreInfoDO{
+    // 商品名称
+    MYSQL_SYNTHESIZE(string, goodsName, GoodsName);
+    // 商品编号
+    MYSQL_SYNTHESIZE(string, goodsNumber, GoodsNumber);
+    // 商品规格
+    MYSQL_SYNTHESIZE(string, goodsSpec, GoodsSpec);
+};
 
 #endif // !_SRE_INFO_DO_H
