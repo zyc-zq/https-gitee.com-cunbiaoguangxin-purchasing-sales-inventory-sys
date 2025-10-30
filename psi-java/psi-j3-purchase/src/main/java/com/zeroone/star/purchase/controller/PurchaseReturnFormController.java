@@ -25,6 +25,7 @@ import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.constraints.NotBlank;
 import java.util.List;
 
 /**
@@ -49,8 +50,8 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      */
     @DeleteMapping("/delete")
     @ApiOperation(value = "删除采购退货单 (支持批量)")
-    public JsonVO<Integer> deletePurchaseReturnForm(@RequestBody List<String> pid) {
-        return null;
+    public JsonVO<Integer> deletePurchaseReturnForm(@NotBlank @RequestBody List<String> pid) {
+        return breInfoService.deletePurchaseReturnForm(pid);
     }
 
     /**

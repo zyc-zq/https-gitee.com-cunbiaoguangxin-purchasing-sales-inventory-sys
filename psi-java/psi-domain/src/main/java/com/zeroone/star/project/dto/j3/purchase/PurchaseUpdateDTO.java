@@ -22,8 +22,8 @@ public class PurchaseUpdateDTO {
     private String pid;
 
     @NotBlank
-    @ApiModelProperty(value = "客户")
-    private String customer;
+    @ApiModelProperty(value = "供应商")
+    private String supplier;
 
     @ApiModelProperty(value = "单据日期")
     private LocalDateTime time;
@@ -31,7 +31,6 @@ public class PurchaseUpdateDTO {
     @ApiModelProperty(value = "单据编号")
     private String number;
 
-    @NotBlank
     @ApiModelProperty(value = "商品名称")
     private String goods;
 
@@ -97,7 +96,7 @@ public class PurchaseUpdateDTO {
 
     @Positive
     @ApiModelProperty(value = "单据费用")
-    private BigDecimal cost = BigDecimal.valueOf(0);
+    private BigDecimal cost;
 
     @NotBlank
     @ApiModelProperty(value = "结算账户")

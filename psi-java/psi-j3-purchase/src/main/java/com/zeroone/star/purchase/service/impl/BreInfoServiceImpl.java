@@ -3,6 +3,7 @@ package com.zeroone.star.purchase.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.purchase.DO.BreDO;
 import com.zeroone.star.purchase.DO.BreInfoDO;
 import com.zeroone.star.purchase.mapper.BreInfoMapper;
 import com.zeroone.star.purchase.service.IBreInfoService;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * <p>
@@ -75,10 +77,37 @@ public class BreInfoServiceImpl extends ServiceImpl<BreInfoMapper, BreInfoDO> im
         breInfoDO.setDsc(dsc);
         breInfoDO.setDiscount(dsc.divide(purchaseUpdateDTO.getActual(), 2, RoundingMode.HALF_UP));
         breInfoDO.setTotal(purchaseUpdateDTO.getTotal());
-        breInfoDO.setTax(purchaseUpdateDTO.getTax());
-        breInfoDO.setTat(purchaseUpdateDTO.getTat());
-        breInfoDO.setTpt(purchaseUpdateDTO.getTpt());
         breInfoDO.setData(purchaseUpdateDTO.getData());
+    }
+
+    @Transactional
+    public JsonVO<Integer> deletePurchaseReturnForm(List<String> pids) {
+
+        try {
+            remove(pids);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return JsonVO.success(1);
+    }
+
+    private JsonVO<Integer> remove(List<String> pids) {
+        if (!check(pids)) {
+            return JsonVO.fail(0);
+        }
+        breServiceImpl.removeByIds(pids);
+        this.remove(new LambdaQueryWrapper<BreInfoDO>()
+                .in(BreInfoDO::getPid, pids));
+        return JsonVO.success(1);
+    }
+
+    private boolean check(List<String> pids) {
+        for (String pid : pids) {
+            if(breServiceImpl.getById(pid).getExamine()==1){
+                return true;
+            }
+        }
+        return false;
     }
 
 }
