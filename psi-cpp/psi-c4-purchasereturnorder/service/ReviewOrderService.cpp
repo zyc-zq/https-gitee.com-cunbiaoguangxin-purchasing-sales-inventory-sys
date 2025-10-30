@@ -217,7 +217,7 @@ vector<pair<bool,string>> ReviewOrderService::reviewOrder(const List<ReviewDTO::
 			// 设置日志内容
 			string info = gbk_to_utf8(exam ? "反审核采购退货单" : "审核采购退货单 [ ") + res->getNumber() + " ] ";
 			LogData.setInfo(info);
-
+			cout << ZH_WORDS_GETTER("") << endl;
 
 			if (dao.insert(LogData) == 0)
 			{
