@@ -3,10 +3,13 @@ package com.zeroone.star.project.j6.basic_information.fund_account;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j6.basic_information.fund_account.AccountDTO;
 import com.zeroone.star.project.dto.j6.basic_information.fund_account.AccountListDTO;
+import com.zeroone.star.project.dto.j6.basic_information.fund_account.FrameDTO;
 import com.zeroone.star.project.dto.j6.basic_information.fund_account.SaveAccountDTO;
-import com.zeroone.star.project.query.PageQuery;
 import com.zeroone.star.project.query.j6.basic_information.fund_account.AccountQuery;
 import com.zeroone.star.project.vo.JsonVO;
+
+
+import java.util.List;
 
 /**
  * <p>
@@ -19,12 +22,11 @@ import com.zeroone.star.project.vo.JsonVO;
 public interface AccountApis {
 
     /**
-     * 查询资金账户列表
-     * @param accountQuery
-     * @param pageQuery
-     * @return
+     * 查询账户列表
+     * @param query 查询参数
+     * @return 账户列表
      */
-    JsonVO<PageDTO<AccountListDTO>> listAccounts(AccountQuery accountQuery, PageQuery pageQuery);
+    JsonVO<PageDTO<AccountListDTO>> listAccounts(AccountQuery query);
 
     /**
      * 获取账户详情
@@ -48,11 +50,17 @@ public interface AccountApis {
     JsonVO<String> deleteAccount(String id);
 
     /**
-     * 修改账户
-     * @param accountDTO 修改账户
+     *  修改账户
+     * @param saveAccountDTO 修改账户
+     * @return 修改账户的结果
+     */
+    JsonVO<String> updateAccount(SaveAccountDTO saveAccountDTO);
+
+    /**
+     * 获取组织结构树
      * @return
      */
-    JsonVO<String> updateAccount(AccountDTO accountDTO);
+    JsonVO<List<FrameDTO>> getFrames();
 
 
 }

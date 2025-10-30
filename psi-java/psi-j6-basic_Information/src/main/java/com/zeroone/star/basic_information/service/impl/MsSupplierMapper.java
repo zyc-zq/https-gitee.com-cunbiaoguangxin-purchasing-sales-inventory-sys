@@ -3,7 +3,15 @@ package com.zeroone.star.basic_information.service.impl;
 import com.zeroone.star.basic_information.entity.Supplier;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierAddDTO;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
+import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierImportAddDTO;
+import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierImportDTO;
+import com.zeroone.star.project.vo.j6.basic_information.supplier_management.SupplierExportVO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * @author 趣味生煎
@@ -34,4 +42,47 @@ public interface MsSupplierMapper {
      */
     Supplier supplierDtoToSupplier(SupplierDTO dto);
 
+    /**
+     * 实体类转换导入DTO
+     * @param entity 实体
+     * @return SupplierImportDTO
+     */
+    SupplierImportDTO supplierToSupplierImportDto(Supplier entity);
+
+    /**
+     * 添加对象映射实体
+     * @param dto SupplierImportAddDTO
+     * @return Supplier
+     */
+    Supplier addImportDtoToSupplier(SupplierImportAddDTO dto);
+
+    /**
+     * DTO映射实体
+     * @param dto SupplierImportDTO
+     * @return 实体
+     */
+    Supplier supplierImportDtoToSupplier(SupplierImportDTO dto);
+
+    /**
+     * 实体转换为导出VO
+     * @param entity 实体
+     * @return 导出VO
+     */
+    SupplierExportVO supplierToExportVO(Supplier entity);
+
+    /**
+     * Double转BigDecimal
+     */
+    @Named("doubleToBigDecimal")
+    default BigDecimal doubleToBigDecimal(Double value) {
+        return value != null ? BigDecimal.valueOf(value) : BigDecimal.ZERO;
+    }
+
+    /**
+     * BigDecimal转Double
+     */
+    @Named("bigDecimalToDouble")
+    default Double bigDecimalToDouble(BigDecimal value) {
+        return value != null ? value.doubleValue() : 0.0;
+    }
 }

@@ -6,24 +6,23 @@ import lombok.Data;
 
 import java.util.List;
 
-/**
- * 导入结果VO
- */
 @Data
-@ApiModel("导入结果")
+@ApiModel("导入结果VO")
 public class ImportResultVO {
-    @ApiModelProperty(value = "导入总记录数")
+
+
+    @ApiModelProperty("总记录数")
     private Integer totalCount;
 
-    @ApiModelProperty(value = "成功导入数量")
+    @ApiModelProperty("成功数量")
     private Integer successCount;
 
-    @ApiModelProperty(value = "导入失败数量")
-    private Integer failCount;
+    @ApiModelProperty("失败数量")
+    private Integer failureCount;
 
-    @ApiModelProperty(value = "失败原因列表")
-    private List<String> errorMessages;
+    @ApiModelProperty("失败详情列表")
+    private List<ImportFailureVO> failureDetails;
 
-    @ApiModelProperty(value = "导入结果文件下载地址（包含失败详情）")
+    @ApiModelProperty("导入文件下载地址")
     private String resultFileUrl;
 }

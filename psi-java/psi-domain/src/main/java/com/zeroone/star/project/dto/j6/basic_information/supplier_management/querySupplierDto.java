@@ -16,6 +16,8 @@ import lombok.Data;
 @Data
 @ApiModel("供应商查询传输对象")
 public class querySupplierDto {
+
+
     @ApiModelProperty(value = "供应商名称",example = "供应商名称")
     private String name;
     @ApiModelProperty(value = "供应商编号",example = "123456")
