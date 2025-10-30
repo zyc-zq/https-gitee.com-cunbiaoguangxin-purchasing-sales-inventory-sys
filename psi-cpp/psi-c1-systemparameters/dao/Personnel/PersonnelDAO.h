@@ -39,6 +39,9 @@ public:
 
 	//id是否存在
 	bool existsById(const oatpp::String& id);
+
+	//frame是否存在
+	bool isFrameExist(const oatpp::String& frame);
 };
 
 
