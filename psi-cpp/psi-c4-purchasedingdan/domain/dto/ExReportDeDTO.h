@@ -36,8 +36,8 @@ class ExReportDeAddDTO : public oatpp::DTO
     }
 
     // ¹æ¸ñÐÍºÅ
-    DTO_FIELD(String, spec);
-    DTO_FIELD_INFO(spec) {
+    DTO_FIELD(String, pid);
+    DTO_FIELD_INFO(pid) {
         info->description = ZH_WORDS_GETTER("bor_info.spec");
     }
 
@@ -54,7 +54,7 @@ class ExReportDeAddDTO : public oatpp::DTO
     }
 
     // ²Ö¿â
-    DTO_FIELD(Int32, warehouse);
+    DTO_FIELD(String, warehouse);
     DTO_FIELD_INFO(warehouse) {
         info->description = ZH_WORDS_GETTER("bor_info.warehouse");
     }
