@@ -25,7 +25,7 @@ public:
 		WareListPageJsonVO::Wrapper, 
 		API_TAG
 	);
-	// 3.2获取仓库列表（条件+分页）
+	// 3.1获取仓库列表（条件+分页）
 	API_HANDLER_ENDPOINT_QUERY_AUTH(
 		API_M_GET, 
 		"/ware/query", 
@@ -34,7 +34,7 @@ public:
 		executequeryWare(query)
 	);
 
-	// 3.1 获取仓库名称列表
+	// 3.2 获取仓库名称列表
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.get.name.summary"),
 		queryWarename,
@@ -71,7 +71,7 @@ public:
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("ware.add.summary"),
 		addWare,
-		WarehouseDetailJsonVO::Wrapper,
+		StringJsonVO::Wrapper,
 		API_TAG
 	);
 	//添加仓库
@@ -83,12 +83,12 @@ public:
 		executeAdd(dto)
 	);
 
-	//修改仓库
+	// WarehouseController.h 中修改 update 接口的声明
 	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("ware.update.summary"), 
+		ZH_WORDS_GETTER("ware.update.summary"),
 		update, 
-		StringJsonVO::Wrapper, 
-		//WarehouseDetailJsonVO::Wrapper, 
+		//WarehouseDetailJsonVO::Wrapper, // 改为与实现一致的类型
+		StringJsonVO::Wrapper,//改为只返回id
 		API_TAG
 	);
 	// 修改仓库
@@ -102,18 +102,11 @@ public:
 
 	//删除仓库
 	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("ware.remove.summary"), 
-		remove,
-		StringJsonVO::Wrapper,
-		API_TAG
+		ZH_WORDS_GETTER("ware.remove.summary"), remove,StringJsonVO::Wrapper,API_TAG
 	);
 	//删除仓库
 	API_HANDLER_ENDPOINT_AUTH(
-		API_M_DEL, 
-		"/ware/remove",
-		remove, 
-		BODY_DTO(String, ids),
-		execRemove(ids)
+		API_M_DEL, "/ware/remove",remove, BODY_DTO(String, ids),execRemove(ids)
 	);
 
 private: 
@@ -122,11 +115,11 @@ private:
 	//获取仓库名称列表
 	WareNameListJsonVO::Wrapper executeWarename();
 	//获取指定仓库详情
-	WarehouseDetailJsonVO::Wrapper executeQueryDetail(const string& id);
+	WarehouseDetailJsonVO::Wrapper executeQueryDetail(const String& id);
 	//添加仓库
-	WarehouseDetailJsonVO::Wrapper executeAdd(const WarehouseAddDTO::Wrapper& dto);
+	StringJsonVO::Wrapper executeAdd(const WarehouseAddDTO::Wrapper& dto);
 	//修改仓库
-	WarehouseDetailJsonVO::Wrapper execUpdate(const WarehouseDetailDTO::Wrapper& dto, const PayloadDTO& payload);
+	StringJsonVO::Wrapper execUpdate(const WarehouseDetailDTO::Wrapper& dto, const PayloadDTO& payload);
 	//删除仓库
 	StringJsonVO::Wrapper execRemove(const String& ids);
 };

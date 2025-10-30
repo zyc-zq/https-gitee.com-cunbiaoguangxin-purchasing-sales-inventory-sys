@@ -50,6 +50,12 @@ class WareNameListDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("ware.field.number"));
 };
 
+//
+//class WareNameListPageDTO : public PageDTO<WareNameListDTO::Wrapper>
+//{
+//	//初始化DTO
+//	DTO_INIT(WareNameListPageDTO, PageDTO < WareNameListDTO::Wrapper>);
+//};
 
 /**
  * 新增仓库数据传输对象
