@@ -7,6 +7,9 @@ import com.zeroone.star.project.dto.j2.store.OtherInListInfoDTO;
 import com.zeroone.star.project.dto.j2.store.OtherOutListInfoDTO;
 import com.zeroone.star.project.query.j2.store.InventoryVerifyQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 
 /**
  * @BelongsProject: psi-java
@@ -37,6 +40,6 @@ public interface InventoryVerifyApis {
      * @param
      * @return 库存盘点单excel
      */
-    JsonVO<byte[]> exportInventoryVerifyExcel(InventoryVerifyListDTO inventoryVerifyList);
+    JsonVO<ResponseEntity<byte[]>> exportInventoryVerifyExcel();
 
 }

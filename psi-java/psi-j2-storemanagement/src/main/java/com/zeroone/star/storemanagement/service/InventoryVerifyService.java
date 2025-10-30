@@ -4,6 +4,9 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j2.store.InventoryVerifyListDTO;
 import com.zeroone.star.project.dto.j2.store.OtherInListInfoDTO;
 import com.zeroone.star.project.dto.j2.store.OtherOutListInfoDTO;
+import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 
 public interface InventoryVerifyService {
     /**
@@ -22,8 +25,9 @@ public interface InventoryVerifyService {
 
     /**
      * 导出库存盘点单
+     *
      * @param inventoryVerifyList
      * @return
      */
-    byte[] exportInventoryVerifyExcel(InventoryVerifyListDTO inventoryVerifyList);
+    ResponseEntity<byte[]> exportInventoryVerifyExcel();
 }

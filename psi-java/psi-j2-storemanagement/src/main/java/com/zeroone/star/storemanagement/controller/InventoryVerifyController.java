@@ -12,9 +12,12 @@ import com.zeroone.star.storemanagement.service.InventoryVerifyService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @BelongsProject: psi-java
@@ -47,10 +50,10 @@ public class InventoryVerifyController implements InventoryVerifyApis {
         return JsonVO.success(inventoryVerifyService.getInventoryReduce(inventoryVerifyList));
     }
 
-    @GetMapping("/export")
+    @GetMapping(value = "/export",produces = "application/octet-stream")
     @ApiOperation(value = "导出库存盘点单")
     @Override
-    public JsonVO<byte[]> exportInventoryVerifyExcel(InventoryVerifyListDTO inventoryVerifyList) {
-        return JsonVO.success(inventoryVerifyService.exportInventoryVerifyExcel(inventoryVerifyList));
+    public JsonVO<ResponseEntity<byte[]>> exportInventoryVerifyExcel() {
+        return JsonVO.success(inventoryVerifyService.exportInventoryVerifyExcel());
     }
 }

@@ -4,7 +4,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.models.auth.In;
 import lombok.Data;
+import org.apache.poi.ss.formula.functions.T;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -18,12 +20,12 @@ import java.util.List;
  */
 @Data
 @ApiModel("库存盘点数据对象")
-public class InventoryVerifyListDTO {
+public class InventoryVerifyListDTO implements Serializable {
 
-    @ApiModelProperty(value = "库存盘点id", example = "1")
-    private Integer id;
-    @ApiModelProperty(value = "商品id", example = "1")
-    private Integer goodId;
+//    @ApiModelProperty(value = "库存盘点id", example = "1")
+//    private Integer id;
+    @ApiModelProperty(value = "商品id", example = "g001")
+    private String id;
     @ApiModelProperty(value = "商品名称", example = "刀具")
     private String name;
     @ApiModelProperty(value = "库存数量", example = "122")
@@ -37,7 +39,7 @@ public class InventoryVerifyListDTO {
     @ApiModelProperty(value = "规格型号", example = "DJ-111")
     private String spec;
     @ApiModelProperty(value = "商品分类id", example = "7")
-    private Integer categoryId;
+    private Integer categoryId; //TODO CategoryDataDTO 中有CategoryId，属于冗余字段，就当为了方便前端展示
     @ApiModelProperty(value = "商品类型对象",example = "id:7,pid:1,name=’五金工具‘，sort:1,data:'五金工具'")
     private CategoryDataDTO categoryData;
     @ApiModelProperty(value = "商品品牌", example = "飞虎")

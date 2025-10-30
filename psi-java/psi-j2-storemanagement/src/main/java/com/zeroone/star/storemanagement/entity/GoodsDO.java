@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 @TableName("goods")
 public class GoodsDO {
 
-    private int id;
+    private String id;
 
     private String name;
 
@@ -39,7 +39,7 @@ public class GoodsDO {
 
     private String data;
 
-    private String imags;
+    private String imgs;
 
     private String details;
 
