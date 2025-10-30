@@ -6,7 +6,7 @@
 #include"../domain/do/getreturnlistDO.h"
 
 
-pair<bool,string> ReviewOrderService::reviewOrder(const ReviewDTO::Wrapper& dto)
+pair<bool,string> ReviewOrderService::reviewOrder(const WriteOffOrderDTO::Wrapper& dto)
 {
 	// 组装DO数据
 	BreDO data;

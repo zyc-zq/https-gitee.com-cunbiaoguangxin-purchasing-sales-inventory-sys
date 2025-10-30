@@ -17,7 +17,7 @@ public:
 		info->required = false;
 	};
 
-	DTO_FIELD(Int32, supplier);
+	DTO_FIELD(String, supplier);
 	DTO_FIELD_INFO(supplier) {
 		info->description = ZH_WORDS_GETTER("purchasedingdan.add.field.supplier");
 		info->required = true;
