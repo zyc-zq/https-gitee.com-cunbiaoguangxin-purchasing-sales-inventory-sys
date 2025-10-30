@@ -33,7 +33,7 @@ class SaleReturnOrderController : public oatpp::web::server::api::ApiController 
 		API_DEF_ADD_PAGE_PARAMS();
 		//定义其他查询参数描述
 		//商品名称
-		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("goods.field.name"), "knife", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("goods.field.name"), "", false);
 		//单据编号
 		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("saleReturnOrder.field.number"), "", false);
 		//客户

@@ -6,7 +6,6 @@
 
 std::string SreDAO::queryConditionBuilder(const SreListQuery::Wrapper& query, SqlParams& params) {
 	stringstream sqlCondition;
-
 	//根据编号内联详情表得到商品编号，根据商品编号内联商品表得到商品名称
 	if (query->name) {
 		sqlCondition << R"(
@@ -34,11 +33,11 @@ std::string SreDAO::queryConditionBuilder(const SreListQuery::Wrapper& query, Sq
 		SQLPARAMS_PUSH(params, "s", std::string, query->people.getValue(""));
 	}
 	if (query->begintime) {
-		sqlCondition << " AND sre.time>=?";
+		sqlCondition << " AND sre.time >= ?";
 		SQLPARAMS_PUSH(params, "dt", std::string, query->begintime.getValue(""));
 	}
 	if (query->endtime) {
-		sqlCondition << " AND sre.time<=?";
+		sqlCondition << " AND sre.time <= ?";
 		SQLPARAMS_PUSH(params, "dt", std::string, query->endtime.getValue(""));
 	}
 	if (query->user) {
@@ -111,24 +110,24 @@ std::list<SreViewDO> SreDAO::selectWithPage(const SreListQuery::Wrapper& query) 
 	//获取基础信息
 	std::string sql = R"(
 	SELECT 
-	sre.id,
-	sre.frame,
-	sre.customer,
-	sre.time,
-	sre.number,
-	sre.total,
-	sre.actual,
-	sre.money,
-	bill.money,
-	sre.cost,
-	sre.people,
-	sre.examine,
-	sre.nucleus,
-	sre.cse,
-	sre.invoice,
-	sre.check,
-	sre.user,
-	sre.data
+	sre.id `id`,
+	sre.frame frame,
+	sre.customer customer,
+	sre.time `time`,
+	sre.number `number`,
+	sre.total total,
+	sre.actual actual,
+	sre.money sre_money,
+	bill.money bill_money,
+	sre.cost cost,
+	sre.people people,
+	sre.examine examine,
+	sre.nucleus nucleus,
+	sre.cse cse,
+	sre.invoice invoice,
+	sre.check `check`,
+	sre.user `user`,
+	sre.data `data`
 	FROM sre
 	INNER JOIN 
 	(SELECT pid,money FROM sre_bill) bill 

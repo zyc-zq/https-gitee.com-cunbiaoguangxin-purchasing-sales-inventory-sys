@@ -7,9 +7,9 @@ SreListJsonVO::Wrapper SaleReturnOrderController::execSreQueryList(const SreList
      SreService service;
      auto result = service.listAll(query);
      auto jvo = SreListJsonVO::createShared();
-
+     cout << "exectue controller" << endl;
      jvo->success(result);
-     
+     cout << "controller success" << endl;
      return jvo;
 }
 
