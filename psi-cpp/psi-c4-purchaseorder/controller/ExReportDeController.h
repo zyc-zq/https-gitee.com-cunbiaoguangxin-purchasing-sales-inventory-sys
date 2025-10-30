@@ -8,7 +8,7 @@
 #include "ApiHelper.h"
 #include "ServerInfo.h"
 #include "../domain/vo/ExReportDeJsonVO.h"
-#include "../domain/DTO/ExReportDeDTO.h"
+#include "../domain/dto/ExReportDeDTO.h"
 #include "../domain/query/ExReportDeQUERY.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
