@@ -101,7 +101,7 @@ std::string SreDAO::queryOrderBuilder(const SreListQuery::Wrapper& query, SqlPar
 
 uint64_t SreDAO::count(const SreListQuery::Wrapper& query) {
 	SqlParams params;
-std:string sql = "SELECT COUNT(*) FROM sre";
+	std::string sql = "SELECT COUNT(*) FROM sre";
 	sql += queryConditionBuilder(query, params);
 	return sqlSession->executeQueryNumerical(sql);
 }
