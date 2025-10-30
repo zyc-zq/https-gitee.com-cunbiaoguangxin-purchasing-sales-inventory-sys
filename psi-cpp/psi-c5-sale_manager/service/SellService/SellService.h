@@ -1,0 +1,33 @@
+#pragma once
+
+#ifndef _SELL_SERVICE_H_
+#define _SELL_SERVICE_H_
+
+#include "stdafx.h"
+#include "dao/SellDAO/SellDAO.h"
+#include "domain/query/SellQuery.h"
+#include "domain/dto/SellDTO.h"
+
+class SellService
+{
+public:
+    // 分页查询销售单主表
+    std::list<PtrSellDO> queryWithPage(const SellListQuery::Wrapper& query);
+
+    // 按ID查询销售单
+    PtrSellDO queryById(const std::string& id);
+
+    // 新增销售单（返回是否成功）
+    bool create(const PtrSellDO& sellDO);
+
+    // 更新销售单
+    bool update(const PtrSellDO& sellDO);
+
+    // 删除销售单
+    bool removeById(const std::string& id);
+
+private:
+    SellDAO sellDAO;
+};
+
+#endif // _SELL_SERVICE_H_

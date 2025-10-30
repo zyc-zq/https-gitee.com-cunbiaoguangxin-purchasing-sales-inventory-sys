@@ -28,7 +28,7 @@ public:
 	PtSrebillDO selectById(const string& id);
 	// 通过销售退货单ID查询数据
 	list<PtSrebillDO> selectByPid(const string& pid);
-	
+
 private:
 	// 构建查询条件
 	string buildQueryCondition(const SreDetailQuery::Wrapper& query, SqlParams& params);
