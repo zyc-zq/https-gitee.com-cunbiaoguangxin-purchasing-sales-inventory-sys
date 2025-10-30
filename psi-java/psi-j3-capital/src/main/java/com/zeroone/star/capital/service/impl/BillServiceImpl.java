@@ -4,7 +4,7 @@ import com.zeroone.star.capital.DO.BillDO;
 import com.zeroone.star.capital.mapper.BillMapper;
 import com.zeroone.star.capital.service.IBillService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zeroone.star.project.dto.j3.capital.VerificationAuditDTO;
+import com.zeroone.star.project.dto.j3.capital.VerificationOperationDTO;
 import com.zeroone.star.project.dto.j3.capital.VerificationBatchDeleteDTO;
 import com.zeroone.star.project.query.j3.capital.VerificationImportQuery;
 import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
@@ -36,18 +36,26 @@ import java.util.*;
 public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements IBillService {
 
     /**
-     * 批量审核与反审核核销单
-     * @param dto 审核参数
-     * @param isApprove true:审核 false:反审核
+     * 核销单操作（核销、反核销）
+     * @param dto 操作参数，包含type和ids
      * @return 批量操作结果
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public BatchOperateResultVO batchApprove(VerificationAuditDTO dto, boolean isApprove) {
+    public BatchOperateResultVO approve(VerificationOperationDTO dto) {
         List<String> ids = dto.getIds();
+        String type = dto.getType();
         int totalCount = ids.size();
         List<String> failIds = new ArrayList<>();
         List<String> failReasons = new ArrayList<>();
+
+        // 判断操作类型
+        boolean isVerify = "VERIFY".equalsIgnoreCase(type);
+        boolean isUnverify = "UNVERIFY".equalsIgnoreCase(type);
+        
+        if (!isVerify && !isUnverify) {
+            throw new RuntimeException("操作类型错误，type只能是VERIFY（核销）或UNVERIFY（反核销）");
+        }
 
         try {
             // 使用 MyBatis Plus 查询所有核销单的当前状态
@@ -70,11 +78,11 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     continue;
                 }
 
-                if (isApprove) {
-                    // 审核操作：只能审核未审核的单据
+                if (isVerify) {
+                    // 核销操作：只能核销未核销的单据
                     if (bill.getExamine() != null && bill.getExamine() == 1) {
                         failIds.add(id);
-                        failReasons.add("该核销单已审核，无法重复审核");
+                        failReasons.add("该核销单已核销，无法重复核销");
                         continue;
                     }
                     // 使用 MyBatis Plus 更新
@@ -86,10 +94,10 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                         successCount++;
                     }
                 } else {
-                    // 反审核操作：只能反审核已审核的单据
+                    // 反核销操作：只能反核销已核销的单据
                     if (bill.getExamine() == null || bill.getExamine() == 0) {
                         failIds.add(id);
-                        failReasons.add("该核销单未审核，无法反审核");
+                        failReasons.add("该核销单未核销，无法反核销");
                         continue;
                     }
                     // 使用 MyBatis Plus 更新
@@ -112,8 +120,8 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     .build();
 
         } catch (Exception e) {
-            log.error("批量审核/反审核核销单失败", e);
-            throw new RuntimeException("批量审核/反审核核销单失败: " + e.getMessage());
+            log.error("核销/反核销操作失败", e);
+            throw new RuntimeException("核销/反核销操作失败: " + e.getMessage());
         }
     }
 

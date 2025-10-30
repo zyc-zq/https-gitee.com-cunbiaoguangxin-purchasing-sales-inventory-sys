@@ -48,25 +48,22 @@ public class VerificationSheetController implements VerificationSheetApis {
     private IBillService billService;
 
     /**
-     * 批量审核与反审核核销单
-     *
-     * @param dto 审核参数
+     * 核销单操作（核销、反核销）
+     * 
+     * @param dto 操作参数，包含type（VERIFY-核销, UNVERIFY-反核销）和ids
      * @return 批量操作结果
      * @author: 俊杰
      * @date: 2025/10/25
      */
-    @ApiOperation(value = "批量审核与反审核核销单")
+    @ApiOperation(value = "核销单操作（核销、反核销）")
     @PostMapping("approve")
     @Override
-    public JsonVO<BatchOperateResultVO> approve(@Validated @RequestBody VerificationAuditDTO dto) {
+    public JsonVO<BatchOperateResultVO> approve(@Validated @RequestBody VerificationOperationDTO dto) {
         try {
-            // 根据备注判断是审核还是反审核
-            // 如果备注包含"反审核"关键字，则执行反审核操作
-            boolean isApprove = dto.getRemark() == null || !dto.getRemark().contains("反审核");
-            BatchOperateResultVO result = billService.batchApprove(dto, isApprove);
+            BatchOperateResultVO result = billService.approve(dto);
             return JsonVO.success(result);
         } catch (Exception e) {
-            log.error("批量审核/反审核核销单失败", e);
+            log.error("核销/反核销操作失败", e);
             // 返回空结果对象，并在message中包含错误信息
             BatchOperateResultVO emptyResult = BatchOperateResultVO.builder()
                     .successCount(0)

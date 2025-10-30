@@ -28,11 +28,11 @@ import java.util.List;
 public interface VerificationSheetApis {
 
     /**
-     * 批量审核核和反审核核销单
-     * @param dto 反审核DTO
+     * 核销单操作（核销、反核销）
+     * @param dto 操作DTO，包含type和ids
      * @return 操作结果
      */
-    JsonVO<BatchOperateResultVO> approve(@NotNull(message = "审核参数不能为空") VerificationAuditDTO dto);
+    JsonVO<BatchOperateResultVO> approve(@NotNull(message = "操作参数不能为空") VerificationOperationDTO dto);
 
     /**
      * 批量删除核销单

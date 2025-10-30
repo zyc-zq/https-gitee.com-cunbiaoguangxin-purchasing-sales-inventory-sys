@@ -2,7 +2,7 @@ package com.zeroone.star.capital.service;
 
 import com.zeroone.star.capital.DO.BillDO;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zeroone.star.project.dto.j3.capital.VerificationAuditDTO;
+import com.zeroone.star.project.dto.j3.capital.VerificationOperationDTO;
 import com.zeroone.star.project.dto.j3.capital.VerificationBatchDeleteDTO;
 import com.zeroone.star.project.query.j3.capital.VerificationImportQuery;
 import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
@@ -20,13 +20,12 @@ import org.springframework.web.multipart.MultipartFile;
 public interface IBillService extends IService<BillDO> {
 
     /**
-     * 批量审核与反审核核销单
-     * @param dto 审核参数
+     * 核销单操作（核销、反核销）
+     * @param dto 操作参数
      * @author 俊杰
-     * @param isApprove true:审核 false:反审核
      * @return 批量操作结果
      */
-    BatchOperateResultVO batchApprove(VerificationAuditDTO dto, boolean isApprove);
+    BatchOperateResultVO approve(VerificationOperationDTO dto);
 
     /**
      * 批量删除核销单
