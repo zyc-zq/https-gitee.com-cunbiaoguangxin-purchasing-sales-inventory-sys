@@ -37,14 +37,14 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 
 	if (dto->name->empty() || dto->data->empty() || dto->root->empty() || dto->auth->empty()) {
 
-		jvo->setStatus(ResultStatus(u8"´«ÈëÊý¾ÝÎª¿Õ", 10001));
+		jvo->setStatus(ResultStatus(u8"ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½", 10001));
 		return jvo;
 	}
 
 	RoleService  service;
 	// æ£€æŸ¥è§’è‰²åç§°æ˜¯å¦å·²å­˜åœ¨
 	if (service.isRoleNameExists(dto->name)) {
-		jvo->setStatus(ResultStatus(u8"ÐÂÔö½ÇÉ«ÒÑ´æÔÚ", 10002));
+		jvo->setStatus(ResultStatus(u8"ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É«ï¿½Ñ´ï¿½ï¿½ï¿½", 10002));
 		return jvo;
 	}
 	// æ‰§è¡Œæ•°æ®æ–°å¢ž
@@ -72,12 +72,12 @@ ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(con
 	for (const auto& id : *ids) {
 		// 1. æ£€æŸ¥IDæ˜¯å¦ä¸ºç©º
 		if (id == nullptr || id->empty()) {
-			jvo->setStatus(ResultStatus(u8"´«ÈëÊý¾ÝÎª¿Õ", 10001));
+			jvo->setStatus(ResultStatus(u8"ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½", 10001));
 			return jvo;
 		}
 		//2. æ£€æŸ¥IDæ˜¯å¦æ˜¯UUIDæ ¼å¼
 		if (!uuid::is_valid_uuid(*id)) {
-			jvo->setStatus(ResultStatus(u8"´«ÈëID¸ñÊ½²»ÕýÈ·", 10002));
+			jvo->setStatus(ResultStatus(u8"ï¿½ï¿½ï¿½ï¿½IDï¿½ï¿½Ê½ï¿½ï¿½ï¿½ï¿½È·", 10002));
 			return jvo;
 		}
 	}
@@ -110,7 +110,7 @@ ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(con
 	}
 	else
 	{
-		jvo->setStatus(ResultStatus(u8"ÊäÈëµÄÕýÈ·IDÉ¾³ý³É¹¦,´íÎóIDÉ¾³ýÊ§°Ü!", 10003));
+		jvo->setStatus(ResultStatus(u8"ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È·IDÉ¾ï¿½ï¿½ï¿½É¹ï¿½,ï¿½ï¿½ï¿½ï¿½IDÉ¾ï¿½ï¿½Ê§ï¿½ï¿½!", 10003));
 	}
 	// å“åº”ç»“æžœ
 	return jvo;
@@ -128,7 +128,7 @@ StringJsonVO::Wrapper RoleController::execModifyRole(const RoleListDTO::Wrapper&
 		return jvo;
 	}
 	RoleService service;
-	// ¼ì²é½ÇÉ«ÊÇ·ñÒÑ´æÔÚ
+	// ï¿½ï¿½ï¿½ï¿½É«ï¿½Ç·ï¿½ï¿½Ñ´ï¿½ï¿½ï¿½
 	if (!service.isRoleIDExists(dto->id)) {
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
