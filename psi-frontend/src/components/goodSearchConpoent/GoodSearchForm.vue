@@ -8,20 +8,12 @@
     <el-form class="searchFrom" ref="searchFormRef" inline>
       <!-- 商品名称 -->
       <el-form-item v-if="config.showGoods !== false">
-        <el-input
-          placeholder="请输入商品名称"
-          v-model="formData.goods"
-          clearable
-        ></el-input>
+        <el-input placeholder="请输入商品名称" v-model="formData.goods" clearable></el-input>
       </el-form-item>
 
       <!-- 单据编号 -->
       <el-form-item v-if="config.showNumber !== false">
-        <el-input
-          placeholder="请输入单据编号"
-          v-model="formData.number"
-          clearable
-        ></el-input>
+        <el-input placeholder="请输入单据编号" v-model="formData.number" clearable></el-input>
       </el-form-item>
 
       <!-- 供应商 -->
@@ -124,19 +116,12 @@
 
       <!-- 备注信息 -->
       <el-form-item v-if="config.showRemark !== false">
-        <el-input
-          placeholder="请输入备注信息"
-          v-model="formData.data"
-          clearable
-        ></el-input>
+        <el-input placeholder="请输入备注信息" v-model="formData.data" clearable></el-input>
       </el-form-item>
 
       <!-- 自定义字段 -->
       <template v-if="config.customFields && config.customFields.length > 0">
-        <el-form-item
-          v-for="field in config.customFields"
-          :key="field.key"
-        >
+        <el-form-item v-for="field in config.customFields" :key="field.key">
           <!-- 输入框类型 -->
           <el-input
             v-if="field.type === 'input'"
@@ -150,6 +135,8 @@
             v-else-if="field.type === 'select'"
             v-model="formData[field.key]"
             :placeholder="field.label"
+            :multiple="field.multiple || false"
+            :collapse-tags="field.collapseTags !== false"
             clearable
             class="full-width-select"
           >
@@ -178,16 +165,26 @@
             :action="field.nodListConfig.action"
             :scene="field.nodListConfig.scene"
           ></nodList>
+
+          <!-- 树形选择器类型 -->
+          <el-tree-select
+            v-else-if="field.type === 'treeSelect'"
+            v-model="formData[field.key]"
+            :data="field.treeData || []"
+            :placeholder="field.label"
+            :check-strictly="field.checkStrictly !== false"
+            :render-after-expand="field.renderAfterExpand !== false"
+            :multiple="field.multiple || false"
+            :clearable="field.clearable !== false"
+            class="full-width-select"
+          />
         </el-form-item>
       </template>
 
       <el-divider></el-divider>
-      
+
       <!-- 搜索按钮 -->
-      <el-button
-        class="searchBtn"
-        @click="handleSearch"
-      >
+      <el-button class="searchBtn" @click="handleSearch">
         <el-icon><Search /></el-icon>
       </el-button>
     </el-form>
@@ -205,7 +202,6 @@
 import { ref, reactive, watch, onMounted } from 'vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
 import NodList from '@/components/lib/NodList.vue'
-import { Search, MoreFilled } from '@element-plus/icons-vue'
 
 /**
  * 组件属性
@@ -264,7 +260,7 @@ const initFormData = () => {
     const today = new Date()
     const startDate = new Date()
     startDate.setDate(today.getDate() - props.defaultDays)
-    
+
     formData.startTime = formatDate(startDate)
     formData.endTime = formatDate(today)
   }
@@ -272,6 +268,19 @@ const initFormData = () => {
   // 合并外部传入的值
   if (props.modelValue) {
     Object.assign(formData, props.modelValue)
+  }
+
+  // 初始化多选字段为数组类型
+  if (props.config.customFields) {
+    props.config.customFields.forEach((field) => {
+      if (
+        (field.type === 'select' || field.type === 'treeSelect') &&
+        field.multiple &&
+        !Array.isArray(formData[field.key])
+      ) {
+        formData[field.key] = []
+      }
+    })
   }
 }
 
@@ -291,7 +300,7 @@ const formatDate = (date: Date): string => {
 const handleSearch = () => {
   emit('update:modelValue', formData)
   emit('search', formData)
-  
+
   // 关闭弹窗
   if (searchPopover.value) {
     searchPopover.value.showPopper = false
@@ -350,4 +359,3 @@ defineExpose({
   width: 200px;
 }
 </style>
-

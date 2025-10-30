@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-26 01:49:50
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-29 23:53:21
+ * @LastEditTime: 2025-10-30 09:13:19
  * @FilePath: \psi-frontend\src\views\warehouse\batch\BatchQuery.vue
  * @Description: 仓库管理-批次查询主页面
 -->
@@ -29,28 +29,28 @@
     >
       <!-- 多级表头定义 - 根据批次查询需求调整 -->
       <template #columns>
-        <el-table-column prop="name" label="商品名称" align="left" width="220px" fixed="left" />
-        <el-table-column prop="totalStock" label="库存数量" align="center" width="120px" />
-        <el-table-column label="仓库" align="center">
+        <el-table-column prop="name" label="商品名称" width="220px" fixed="left" />
+        <el-table-column prop="totalStock" label="库存数量" width="120px" />
+        <el-table-column label="仓库">
           <template v-for="column in tableColumn" :key="column.key">
-            <el-table-column :prop="column.key" :label="column.name" align="center" width="90px" />
+            <el-table-column :prop="column.key" :label="column.name" width="90px" />
           </template>
         </el-table-column>
-        <el-table-column prop="protect" label="保质期(天)" align="center" width="120px" />
-        <el-table-column prop="startTime" label="生产日期" align="center" width="160px" />
-        <el-table-column prop="endTime" label="过期日期" align="center" width="160px" />
-        <el-table-column prop="number" label="商品编号" align="center" width="160px" />
-        <el-table-column prop="spec" label="规格型号" align="center" width="160px" />
-        <el-table-column prop="categoryData.name" label="商品分类" align="center" width="120px" />
-        <el-table-column prop="brand" label="商品品牌" align="center" width="120px" />
-        <el-table-column prop="unit" label="商品单位" align="center" width="120px" />
-        <el-table-column prop="code" label="商品条码" align="center" width="160px" />
-        <el-table-column prop="remark" label="商品备注" align="center" width="160px" />
+        <el-table-column prop="protect" label="保质期(天)" width="120px" />
+        <el-table-column prop="startTime" label="生产日期" width="160px" />
+        <el-table-column prop="endTime" label="过期日期" width="160px" />
+        <el-table-column prop="number" label="商品编号" width="160px" />
+        <el-table-column prop="spec" label="规格型号" width="160px" />
+        <el-table-column prop="categoryData.name" label="商品分类" width="120px" />
+        <el-table-column prop="brand" label="商品品牌" width="120px" />
+        <el-table-column prop="unit" label="商品单位" width="120px" />
+        <el-table-column prop="code" label="商品条码" width="160px" />
+        <el-table-column prop="remark" label="商品备注" width="160px" />
 
         <!-- 操作列 - 使用自定义模板 -->
-        <el-table-column label="相关操作" align="center" min-width="120px" fixed="right">
+        <el-table-column label="相关操作" min-width="120px" fixed="right">
           <template #default="scope">
-            <el-button @click="showBatchDetail(scope.row)" size="mini">详情</el-button>
+            <el-button @click="showBatchDetail(scope.row)">详情</el-button>
           </template>
         </el-table-column>
       </template>
@@ -105,13 +105,11 @@ import { ElMessage } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
 import SearchPopover from './SearchPopover.vue'
-import type { SearchForm } from './SearchPopover.vue'
 import DetailDialog from './DetailDialog.vue'
 import { getBatchList } from '@/apis/warehouse/batch/index'
-import type { BatchDTO, BatchNumber, BatchDocumentInfo } from '@/apis/warehouse/batch/type'
+import type { BatchDTO, BatchNumber } from '@/apis/warehouse/batch/type'
 
 // 响应式数据
-const tableData = ref([])
 const tableColumn = ref([])
 
 // 批次详情弹窗
@@ -155,9 +153,7 @@ const tableOperBtns = ref<MyTableOperationsBtn[]>([
   { text: '详情', evtname: 'detail', attr: { size: 'small', type: 'primary' } }
 ])
 
-/**
- * 获取批次生产日期（从批次单据中获取）
- */
+// 获取批次生产日期（从批次单据中获取）
 function getBatchProduceDate(row: BatchDTO): string {
   if (!row.batches || row.batches.length === 0) return '-'
   // 取第一个批次的生产日期
@@ -168,9 +164,7 @@ function getBatchProduceDate(row: BatchDTO): string {
   return '-'
 }
 
-/**
- * 获取批次过期日期（从批次单据中获取）
- */
+// 获取批次过期日期（从批次单据中获取）
 function getBatchExpireDate(row: BatchDTO): string {
   if (!row.batches || row.batches.length === 0) return '-'
   // 取第一个批次的过期日期
@@ -181,9 +175,7 @@ function getBatchExpireDate(row: BatchDTO): string {
   return '-'
 }
 
-/**
- * 处理数据，将仓库记录转换为表格列数据
- */
+// 处理数据，将仓库记录转换为表格列数据
 const processBatchData = (data: BatchDTO[]) => {
   return data.map((item) => {
     const processedItem = {
@@ -232,10 +224,8 @@ const processBatchData = (data: BatchDTO[]) => {
   })
 }
 
-/**
- * 显示批次详情
- */
-const showBatchDetail = (row: any) => {
+// 显示批次详情
+function showBatchDetail(row: any) {
   console.log('显示批次详情:', row)
 
   // 判断是商品级别还是批次级别
@@ -262,18 +252,14 @@ const showBatchDetail = (row: any) => {
   batchDetailDialog.visible = true
 }
 
-/**
- * 处理弹窗关闭
- */
-const handleDetailDialogClose = () => {
+// 处理弹窗关闭
+function handleDetailDialogClose() {
   batchDetailDialog.visible = false
   batchDetailDialog.batchData = null
 }
 
-/**
- * 处理详情弹窗的导出事件
- */
-const handleDetailExport = (exportData: any) => {
+// 处理详情弹窗的导出事件
+function handleDetailExport(exportData: any) {
   console.log('处理批次详情导出:', exportData)
   ElMessage({
     type: 'info',
@@ -281,10 +267,8 @@ const handleDetailExport = (exportData: any) => {
   })
 }
 
-/**
- * 获取批次数据
- */
-const fetchBatchData = async (): Promise<void> => {
+// 获取批次数据
+async function fetchBatchData(): Promise<void> {
   try {
     const params = {
       pageIndex: tablePageData.pageIndex,
@@ -295,7 +279,7 @@ const fetchBatchData = async (): Promise<void> => {
     console.log('批次查询请求参数:', params)
 
     // 清理空值参数
-    Object.keys(params).forEach((key) => {
+    Object.keys(params).forEach(function (key) {
       if (
         params[key] === '' ||
         params[key] === null ||
@@ -343,10 +327,8 @@ const fetchBatchData = async (): Promise<void> => {
   }
 }
 
-/**
- * 从数据中提取仓库列信息
- */
-const extractWarehouseColumns = (data: BatchDTO[]) => {
+// 从数据中提取仓库列信息
+function extractWarehouseColumns(data: BatchDTO[]) {
   const warehouseMap = new Map()
 
   data.forEach((item) => {
@@ -365,38 +347,30 @@ const extractWarehouseColumns = (data: BatchDTO[]) => {
   tableColumn.value = Array.from(warehouseMap.values())
 }
 
-/**
- * 搜索方法
- */
-const handleSearch = (resetPage?: number): void => {
+// 搜索方法
+function handleSearch(resetPage?: number): void {
   if (resetPage) {
     tablePageData.pageIndex = 1
   }
   fetchBatchData()
 }
 
-/**
- * NormalTable 分页变化处理
- */
-const handlePageChange = (data: PageDTO<any>): void => {
+// NormalTable 分页变化处理
+function handlePageChange(data: PageDTO<any>): void {
   console.log('分页变化事件:', data)
   Object.assign(tablePageData, data)
   fetchBatchData()
 }
 
-/**
- * NormalTable 表格数据更新处理
- */
-const handleTableDataUpdate = (newData: PageDTO<any>): void => {
+// NormalTable 表格数据更新处理
+function handleTableDataUpdate(newData: PageDTO<any>): void {
   console.log('表格数据更新事件:', newData)
   Object.assign(tablePageData, newData)
   fetchBatchData()
 }
 
-/**
- * NormalTable 操作按钮点击处理
- */
-const handleTableOperClick = (index: number, row: any, evtname: string): void => {
+// NormalTable 操作按钮点击处理
+function handleTableOperClick(index: number, row: any, evtname: string): void {
   switch (evtname) {
     case 'detail':
       showBatchDetail(row)
@@ -406,20 +380,16 @@ const handleTableOperClick = (index: number, row: any, evtname: string): void =>
   }
 }
 
-/**
- * 导出主表格数据
- */
-const handleExport = (): void => {
+// 导出主表格数据
+function handleExport(): void {
   ElMessage({
     type: 'info',
     message: '导出功能开发中...'
   })
 }
 
-/**
- * 刷新
- */
-const handleReload = (): void => {
+// 刷新
+function handleReload(): void {
   fetchBatchData()
   ElMessage({
     type: 'success',
