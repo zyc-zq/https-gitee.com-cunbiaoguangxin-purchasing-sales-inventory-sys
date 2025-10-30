@@ -23,4 +23,8 @@
     <select id="selectChildrenById" resultMap="BaseResultMap2">
         SELECT id,resource,name,ico,pid FROM menu WHERE resource IS NOT NULL AND pid = #{id}
     </select>
+
+    <select id="selectRootByName" resultType="String">
+        SELECT root from role where name = #{rootName}
+    </select>
 </mapper>

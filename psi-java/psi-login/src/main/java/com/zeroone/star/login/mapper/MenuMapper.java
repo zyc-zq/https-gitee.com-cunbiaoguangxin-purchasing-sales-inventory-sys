@@ -28,4 +28,11 @@ public interface MenuMapper extends BaseMapper<Menu> {
      * @return 返回菜单列表
      */
     List<MenuTreeVO> selectChildrenById(String id);
+
+    /**
+     * 通过角色名称来获取功能数据
+     * @param roleName 角色名称
+     * @return
+     */
+    String selectRootByName(String roleName);
 }
