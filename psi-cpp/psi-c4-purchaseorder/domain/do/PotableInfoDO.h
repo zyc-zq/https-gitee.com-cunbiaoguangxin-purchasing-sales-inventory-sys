@@ -1,7 +1,7 @@
 #pragma once
-#ifndef _PURCHASEORDERDETAILSDO_H_
-#define _PURCHASEORDERDETAILSDO_H_
-#include "DoInclude.h"
+#ifndef _POTABLE_INFO_DO_
+#define _POTABLE_INFO_DO_
+#include "./DoInclude.h"
 
 //采购单详情数据库实体类
 class PotableInfoDO :public BaseDO

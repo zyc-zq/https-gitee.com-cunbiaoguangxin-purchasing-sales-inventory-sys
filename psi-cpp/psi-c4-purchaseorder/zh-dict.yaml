@@ -1,6 +1,7 @@
 potable:
  tag: 获取采购单接口
  is_buy:
+  summary: 分页条件指定采购单报表
   supplier: 供应商
   number: 单据编号
   user: 制单人
@@ -37,6 +38,8 @@ potable:
   total: 金额
   data: 备注
  return_create:
+  tag: 获取生成指定采购退货单的数据
+  summary: 生成指定采购退货单
   tag: 获取生成采购退货单的数据
   summary: 生成采购退货单 
 order:  
