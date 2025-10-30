@@ -1,11 +1,10 @@
 package com.zeroone.star.payment_order.controller;
 
 import cn.hutool.core.date.DateTime;
-import com.alibaba.excel.EasyExcel;
-import com.zeroone.star.payment_order.listener.OmyImportListener;
 import com.zeroone.star.payment_order.service.IOmyService;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.j6.payment_order.OmyImportDTO;
+import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j6.payment_order.OmyInfoDetailVO;
 import com.zeroone.star.project.vo.j6.payment_order.OmySimpleVO;
 import io.swagger.annotations.Api;
@@ -16,11 +15,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.util.List;
 
 /**
@@ -36,28 +34,21 @@ public class PaymentController {
 
     @Resource
     private EasyExcelComponent excelComponent;
-
     /**
-     * 批量导入付款单（Excel导入）
-     */
-    @PostMapping("/import")
-    @ApiOperation(value = "批量导入付款单")
-    public String batchImport(@RequestParam("file") MultipartFile file) throws Exception {
-        try (InputStream inputStream = file.getInputStream()) {
-            // 1. 创建监听器（用于收集数据）
-            OmyImportListener listener = new OmyImportListener();
-
-            // 2. 使用EasyExcel原生API读取Excel，传入监听器
-            EasyExcel.read(inputStream, OmyImportDTO.class, listener).sheet().doRead();
-
-            // 3. 从监听器中获取读取到的数据列表
-            List<OmyImportDTO> importList = listener.getDataList();
-
-            // 4. 调用Service批量导入
-            int successCount = omyService.batchImport(importList);
-            return "导入成功，共导入" + successCount + "条数据";
-        }
+         * 批量导入付款单（json导入）
+     **/
+@PostMapping("/import")
+@ApiOperation(value = "批量导入付款单（JSON格式）")
+public JsonVO<String> batchImport(@RequestBody @Valid List<OmyImportDTO> importList) {
+    try {
+        // 调用Service批量导入
+        int successCount = omyService.batchImport(importList);
+        return JsonVO.success("导入成功，共导入" + successCount + "条数据");
+    } catch (Exception e) {
+        // 异常处理：返回错误信息
+        return JsonVO.fail("导入失败：" + e.getMessage());
     }
+}
 
     /**
      * 导出简单报表（付款单主表）
