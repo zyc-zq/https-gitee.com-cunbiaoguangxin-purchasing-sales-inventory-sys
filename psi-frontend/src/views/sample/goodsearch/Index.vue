@@ -71,7 +71,7 @@
               <h3>演示1：默认配置（显示所有字段）</h3>
             </div>
             <div class="panel-content">
-              <GoodSearchForm v-model="searchData1" @search="handleSearch1" />
+              <GoodSearchForm v-model="searchData1" :config="config1" @search="handleSearch1" />
               <el-divider />
               <div class="result-box">
                 <strong>搜索结果：</strong>
@@ -239,7 +239,22 @@ import { ElMessage } from 'element-plus'
 const activeTab = ref('demo1')
 
 // 演示1：默认配置
+// 演示1：默认配置（显示所有字段，包括客户和仓库）
 const searchData1 = ref<SearchFormData>({})
+const config1 = reactive<GoodSearchConfig>({
+  showGoods: true,
+  showNumber: true,
+  showSupplier: true,
+  showCustomer: true,     // 显示客户字段
+  showWarehouse: true,    // 显示仓库字段
+  showPeople: true,
+  showBillDate: true,
+  showArrivalDate: true,
+  showUser: true,
+  showExamine: true,
+  showState: true,
+  showRemark: true
+})
 const handleSearch1 = (data: SearchFormData) => {
   ElMessage.success('演示1 - 执行搜索')
   console.log('演示1搜索数据：', data)

@@ -43,6 +43,8 @@ const searchConfig = reactive<GoodSearchConfig>({
   // 隐藏不需要的字段
   showSupplier: false,
   showCustomer: false,
+  showWarehouse: false,
+  showAccount: false,  // 防止嵌套账户搜索
   showGoods: false,
   showNumber: false,
   showBillDate: false,

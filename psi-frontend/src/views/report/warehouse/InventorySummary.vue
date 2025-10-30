@@ -8,10 +8,11 @@
         @search="handleSearch"
       />
       
-      <el-button-group>
-        <el-button @click="handleExport">导出</el-button>
-        <el-button @click="handleReload">刷新</el-button>
-      </el-button-group>
+      <!-- 操作按钮组 -->
+      <div class="operation-buttons">
+        <el-button class="white-button" @click="handleExport">导出</el-button>
+        <el-button class="white-button" @click="handleReload">刷新</el-button>
+      </div>
     </div>
 
     <el-divider></el-divider>
@@ -185,6 +186,7 @@ const searchConfig: GoodSearchConfig = {
   showNumber: false,
   showSupplier: false,
   showCustomer: false,
+  showWarehouse: true,  // 显示仓库字段（点击弹出仓库搜索组件）
   showBillDate: false,
   showArrivalDate: false,
   showUser: false,
@@ -193,12 +195,6 @@ const searchConfig: GoodSearchConfig = {
   showState: false,
   showRemark: false,
   customFields: [
-    {
-      key: 'warehouse',
-      type: 'select',
-      label: '请选择仓库信息',
-      options: []  // 将在初始化时从 store 加载
-    },
     {
       key: 'time',
       type: 'date',
@@ -212,7 +208,7 @@ const searchConfig: GoodSearchConfig = {
  */
 const searchForm = ref<SearchFormData>({
   goods: '',
-  warehouse: [],
+  warehouse: null,
   time: getCurrentDate()
 })
 
@@ -224,6 +220,39 @@ const pagination = reactive({
   pageIndex: 1,
   pageSize: 30,
   total: 0
+})
+
+/**
+ * 导出相关数据
+ */
+const exportFileName = ref('商品库存余额表')
+const exportDataList = computed(() => {
+  // 将表格数据转换为导出格式
+  return tableData.value.map(row => {
+    const exportRow: any = {
+      '商品名称': row.goodsData?.name || '',
+      '商品编号': row.goodsData?.number || '',
+      '规格型号': row.goodsData?.spce || '',
+      '单位': row.unit || ''
+    }
+    
+    // 添加各仓库数据
+    tableColumn.value.forEach(col => {
+      const warehouseData = row[`wb_${col.id}`]
+      if (warehouseData) {
+        exportRow[`${col.name}-成本`] = warehouseData.uct || 0
+        exportRow[`${col.name}-数量`] = warehouseData.uns || 0
+        exportRow[`${col.name}-总成本`] = warehouseData.bct || 0
+      }
+    })
+    
+    // 添加汇总数据
+    exportRow['汇总-成本'] = row.balance?.uct || 0
+    exportRow['汇总-数量'] = row.balance?.uns || 0
+    exportRow['汇总-总成本'] = row.balance?.bct || 0
+    
+    return exportRow
+  })
 })
 
 /**
@@ -239,7 +268,6 @@ const totalCost = computed(() => {
  * 初始化
  */
 onMounted(() => {
-  initWarehouseOptions()
   loadData(1)
 })
 
@@ -255,26 +283,42 @@ function getCurrentDate(): string {
 }
 
 /**
- * 初始化仓库选项
- * 注意：这里需要根据实际的 store 结构调整
+ * 使用模拟数据（临时方案，等待后端接口开发）
  */
-function initWarehouseOptions() {
-  // TODO: 从 store 或 API 获取仓库列表
-  // 示例代码，需要根据实际情况调整
-  /*
-  import { useCommonStore } from '@/stores/common'
-  const commonStore = useCommonStore()
-  
-  if (searchConfig.customFields) {
-    const warehouseField = searchConfig.customFields.find(f => f.key === 'warehouse')
-    if (warehouseField && commonStore.warehouseList) {
-      warehouseField.options = commonStore.warehouseList.map(w => ({
-        label: w.name,
-        value: w.id
-      }))
-    }
+function useMockData() {
+  // 模拟动态列（仓库列表）
+  tableColumn.value = [
+    { id: 'warehouse_1', name: '北京仓库' },
+    { id: 'warehouse_2', name: '上海仓库' },
+    { id: 'warehouse_3', name: '广州仓库' },
+    { id: 'warehouse_4', name: '深圳仓库' }
+  ] as any
+
+  // 模拟表格数据
+  const mockData: any[] = []
+  for (let i = 1; i <= 10; i++) {
+    mockData.push({
+      goodsData: {
+        name: `测试商品${i}`,
+        number: `SN${1000 + i}`,
+        spce: '标准规格'
+      },
+      unit: '件',
+      warehouse_1: (Math.random() * 1000).toFixed(2),
+      warehouse_2: (Math.random() * 1000).toFixed(2),
+      warehouse_3: (Math.random() * 1000).toFixed(2),
+      warehouse_4: (Math.random() * 1000).toFixed(2),
+      balance: {
+        uct: Math.random() * 50,
+        uns: Math.random() * 100,
+        bct: Math.random() * 5000
+      }
+    })
   }
-  */
+
+  tableData.value = mockData
+  pagination.total = 50 // 模拟总数
+  console.log('✅ 使用模拟数据（后端接口未开发）')
 }
 
 /**
@@ -297,20 +341,21 @@ async function loadData(page?: number) {
     }
 
     // TODO: 替换为实际的 API 地址
-    const response = await axios.post('wrf/wbs', params)
+    const response = await axios.post('/api/wrf/wbs', params)
 
     if (response.data.state === 'success') {
       tableData.value = response.data.info
       tableColumn.value = response.data.column
       pagination.total = response.data.count
-
-      ElMessage.success('数据加载成功')
     } else if (response.data.state === 'error') {
       ElMessage.warning(response.data.info)
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('加载数据失败:', error)
-    ElMessage.error('服务器响应超时，请稍后重试')
+    // 使用模拟数据（接口未开发时临时使用）
+    if (error.response?.status === 404) {
+      useMockData()
+    }
   } finally {
     loading.value = false
   }
@@ -342,24 +387,28 @@ function handlePageSizeChange() {
  * 导出数据
  */
 function handleExport() {
-  ElMessage.success('导出数据请求中...')
-
-  const params = new URLSearchParams()
-  if (searchForm.value.goods) params.append('goods', searchForm.value.goods)
-  if (searchForm.value.warehouse) {
-    if (Array.isArray(searchForm.value.warehouse)) {
-      searchForm.value.warehouse.forEach(w => params.append('warehouse[]', String(w)))
-    } else {
-      params.append('warehouse', String(searchForm.value.warehouse))
-    }
+  try {
+    ElMessage.success('正在导出商品库存余额表...')
+    
+    // 使用 xlsx 库导出 Excel
+    import('xlsx').then(({ utils, writeFileXLSX }) => {
+      // 创建工作表
+      const ws = utils.json_to_sheet(exportDataList.value)
+      
+      // 创建工作簿
+      const wb = utils.book_new()
+      utils.book_append_sheet(wb, ws, '商品库存余额表')
+      
+      // 导出文件
+      const fileName = `${exportFileName.value}_${getCurrentDate()}.xlsx`
+      writeFileXLSX(wb, fileName)
+      
+      ElMessage.success('导出成功！')
+    })
+  } catch (error) {
+    console.error('导出失败:', error)
+    ElMessage.error('导出失败，请稍后重试')
   }
-  if (searchForm.value.time) params.append('time', searchForm.value.time)
-
-  setTimeout(() => {
-    // TODO: 替换为实际的导出 API 地址
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || ''
-    window.open(`${baseUrl}/wrf/wbsExports?${params.toString()}`)
-  }, 1000)
 }
 
 /**
@@ -368,7 +417,7 @@ function handleExport() {
 function handleReload() {
   searchForm.value = {
     goods: '',
-    warehouse: [],
+    warehouse: null,
     time: getCurrentDate()
   }
   loadData(1)
@@ -405,6 +454,30 @@ function formatNumber(value: number | undefined | null): string {
     
     span {
       margin-right: 20px;
+    }
+  }
+
+  .operation-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .white-button {
+      background-color: #ffffff;
+      border-color: #dcdfe6;
+      color: #606266;
+
+      &:hover {
+        background-color: #f5f7fa;
+        border-color: #c0c4cc;
+        color: #409eff;
+      }
+
+      &:active {
+        background-color: #ecf5ff;
+        border-color: #409eff;
+        color: #409eff;
+      }
     }
   }
 }

@@ -10,6 +10,10 @@ export interface SearchFormData {
   supplier?: string | null
   /** 客户ID */
   customer?: string | null
+  /** 仓库ID */
+  warehouse?: string | null
+  /** 资金账户ID */
+  account?: string | null
   /** 关联人员ID */
   people?: string | null
   /** 制单人ID */
@@ -44,6 +48,10 @@ export interface GoodSearchConfig {
   showSupplier?: boolean
   /** 是否显示客户选择 */
   showCustomer?: boolean
+  /** 是否显示仓库选择 */
+  showWarehouse?: boolean
+  /** 是否显示资金账户选择 */
+  showAccount?: boolean
   /** 是否显示关联人员选择 */
   showPeople?: boolean
   /** 是否显示单据日期范围 */
