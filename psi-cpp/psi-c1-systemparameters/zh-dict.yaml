@@ -213,7 +213,7 @@ personnel:
 user:
  tag: 用户管理
  query-all: 
-  summary: 获取用户列表
+  summary: 获取用户列表(条件+分页)
  query-one:
   summary: 获取指定用户详情
  add-user:

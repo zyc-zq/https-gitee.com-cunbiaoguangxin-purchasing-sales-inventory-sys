@@ -19,45 +19,104 @@
 #include "stdafx.h"
 #include "UserDAO.h"
 #include "UserMapper.h"
+#include "UserDetailMapper.h"
 
 uint64_t UserDAO::count(const UserQuery::Wrapper& query)
 {
 	string sql = "SELECT count(id) FROM `user` ";
 	SqlParams params;
+	bool hasCondition = false;
+
+	// 拼接多条件（与查询所有用户保持一致的条件逻辑）
 	if (query->name)
 	{
-		sql += "WHERE name LIKE CONCAT('%',?,'%') ";
+		sql += hasCondition ? "AND" : "WHERE";
+		sql += " `name` LIKE CONCAT('%',?,'%') ";
 		SQLPARAMS_PUSH(params, "s", std::string, query->name.getValue(""));
+		hasCondition = true;
 	}
+	if (query->tel)
+	{
+		sql += hasCondition ? "AND" : "WHERE";
+		sql += " tel LIKE CONCAT('%',?,'%') ";
+		SQLPARAMS_PUSH(params, "s", std::string, query->tel.getValue(""));
+		hasCondition = true;
+	}
+	if (query->user)
+	{
+		sql += hasCondition ? "AND" : "WHERE";
+		sql += " `user` LIKE CONCAT('%',?,'%') ";
+		SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+		hasCondition = true;
+	}
+	if (query->data)
+	{
+		sql += hasCondition ? "AND" : "WHERE";
+		sql += " `data` LIKE CONCAT('%',?,'%') ";
+		SQLPARAMS_PUSH(params, "s", std::string, query->data.getValue(""));
+		hasCondition = true;
+	}
+
 	return sqlSession->executeQueryNumerical(sql, params);
 }
 
 std::list<PtrUserDO> UserDAO::selectAll(const UserQuery::Wrapper& query)
 {
-	string sql = "SELECT su.id, su.name, su.py, su.tel, su.frame, su.role, su.user, su.pwd, su.img, "
-		"sf.save_path AS avatar_save_path, sf.name AS avatar_name "  // 别名区分user.name和annex.name
-		"FROM `user` su "
-		"LEFT JOIN annex sf ON sf.id = su.img ";
+	// 查询字段：用户名称、所属组织、所属角色、登录账号、手机号码、备注信息
+	string sql = "SELECT su.`name`, su.frame, su.role, su.`user`, su.tel, su.`data` "
+		"FROM `user` su ";
+
 	SqlParams params;
+	bool hasCondition = false;
+
+	// 拼接查询条件：用户名称、手机号码、用户账号、备注信息（均为模糊查询）
 	if (query->name)
 	{
-		sql += "WHERE su.name LIKE CONCAT('%',?,'%') ";
+		sql += hasCondition ? "AND" : "WHERE";
+		sql += " su.`name` LIKE CONCAT('%',?,'%') ";
 		SQLPARAMS_PUSH(params, "s", std::string, query->name.getValue(""));
+		hasCondition = true;
 	}
+	if (query->tel)
+	{
+		sql += hasCondition ? "AND" : "WHERE";
+		sql += " su.tel LIKE CONCAT('%',?,'%') ";
+		SQLPARAMS_PUSH(params, "s", std::string, query->tel.getValue(""));
+		hasCondition = true;
+	}
+	if (query->user)
+	{
+		sql += hasCondition ? "AND" : "WHERE";
+		sql += " su.`user` LIKE CONCAT('%',?,'%') ";
+		SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+		hasCondition = true;
+	}
+	if (query->data)
+	{
+		sql += hasCondition ? "AND" : "WHERE";
+		sql += " su.`data` LIKE CONCAT('%',?,'%') ";
+		SQLPARAMS_PUSH(params, "s", std::string, query->data.getValue(""));
+		hasCondition = true;
+	}
+
+	// 保留分页逻辑
 	sql += "LIMIT ?,?";
 	SQLPARAMS_PUSH(params, "ull", uint64_t, (query->pageIndex.getValue(1) - 1) * query->pageSize.getValue(10));
 	SQLPARAMS_PUSH(params, "ull", uint64_t, query->pageSize.getValue(10));
+
 	return sqlSession->executeQuery<PtrUserDO>(sql, UserMapper(), params);
 }
 
 PtrUserDO UserDAO::selectById(const string& id)
 {
-	string sql ="SELECT su.id, su.name, su.py, su.tel, su.frame, su.role, su.user, su.pwd, su.img, "
-		"sf.save_path AS avatar_save_path, sf.name AS avatar_name "  
+	// 查询字段：用户名称、所属组织、所属角色、用户账号、手机号码、用户密码、用户头像、备注信息
+	string sql = "SELECT su.`name`, su.frame, su.role, su.`user`, su.tel, su.pwd, su.img, su.`data`, "
+		"an.save_path AS avatar_save_path, an.`name` AS avatar_name "  // 保留头像关联信息
 		"FROM `user` su "
-		"LEFT JOIN annex sf ON sf.id = su.img "  
-		"WHERE su.id = ?";
-	return sqlSession->executeQueryOne<PtrUserDO>(sql, UserMapper(), "%s", id);
+		"LEFT JOIN annex an ON su.img = an.id "  // 关联附件表获取头像路径
+		"WHERE su.id = ?";  // 修正原代码的字符串拼接错误
+
+	return sqlSession->executeQueryOne<PtrUserDO>(sql, UserDetailMapper(), "%s", id);
 }
 
 

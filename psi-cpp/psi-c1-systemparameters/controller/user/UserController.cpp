@@ -22,21 +22,21 @@
 #include "UserController.h"
 #include<string>
 
-//¸ºÔğÉèÖÃVOµÄÊ§°Ü×´Ì¬
+//è´Ÿè´£è®¾ç½®VOçš„å¤±è´¥çŠ¶æ€
 #define SET_VO_FAIL(vo, err_code, err_msg) \
     do { \
         (vo)->code = (err_code); \
         (vo)->message = (err_msg); \
         (vo)->data = ""; \
     } while(0)
-//³õÊ¼»¯³É¹¦ÏìÓ¦
+//åˆå§‹åŒ–æˆåŠŸå“åº”
 #define INIT_VO_SUCCESS(vo) \
     do { \
         (vo)->code = 10000; \
         (vo)->message = "operation success"; \
         (vo)->data = ""; \
     } while(0)
-//¼ì²éÊÖ»úºÅÂë¸ñÊ½--³¤¶ÈÊÇ·ñÎª11£¿µÚÒ»Î»ÊÇ·ñÊÇ1£¿ÊÇ·ñÈ«ÊÇÊı×Ö£¿
+//æ£€æŸ¥æ‰‹æœºå·ç æ ¼å¼--é•¿åº¦æ˜¯å¦ä¸º11ï¼Ÿç¬¬ä¸€ä½æ˜¯å¦æ˜¯1ï¼Ÿæ˜¯å¦å…¨æ˜¯æ•°å­—ï¼Ÿ
 #define CHECK_TEL_FORM(s_tel) \
     do { \
         std::string tel((s_tel)->c_str(), (s_tel)->size()); \
@@ -45,36 +45,36 @@
             return uvo; \
 		}\
         if (tel[0] != '1') { \
-            SET_VO_FAIL(uvo, 9999, "ÊÖ»úºÅÂë¸ñÊ½´íÎó"); \
+            SET_VO_FAIL(uvo, 9999, "æ‰‹æœºå·ç æ ¼å¼é”™è¯¯"); \
             SET_VO_FAIL(uvo, 9999, "tel form wrong"); \
             return uvo; \
         }\
         for (int i = 1; i < tel.size(); i++) { \
             if (tel[i] < '0' || tel[i] > '9') { \
-                SET_VO_FAIL(uvo, 9999, "ÊÖ»úºÅÂë¸ñÊ½´íÎó"); \
+                SET_VO_FAIL(uvo, 9999, "æ‰‹æœºå·ç æ ¼å¼é”™è¯¯"); \
                 SET_VO_FAIL(uvo, 9999, "tel form wrong"); \
                 return uvo; \
             } \
         } \
     } while(0)
-//¼ì²éidÊÇ·ñÎª¿Õ£¿ÊÇ·ñÎª32Î»£¿ÊÇ·ñ´æÔÚ¸ÃidÓÃ»§£¿
-#define CHECK_ID_FORM(id) \
-do{\
-	if (id == nullptr || id->empty()) {\
-		SET_VO_FAIL(uvo, 9999, "ID²»ÄÜÎª¿Õ");\
-		return uvo;\
-	}\
-	if (id->size() != 32) {\
-		SET_VO_FAIL(uvo, 9999, "ID¸ñÊ½´íÎó");\
-		return uvo;\
-	}\
-	if (!us.checkIdExists(id)) {\
-		SET_VO_FAIL(uvo, 9999, "ÓÃ»§²»´æÔÚ");\
-		return uvo;\
-	}\
-}while(0)
+//æ£€æŸ¥idæ˜¯å¦ä¸ºç©ºï¼Ÿæ˜¯å¦ä¸º32ä½ï¼Ÿæ˜¯å¦å­˜åœ¨è¯¥idç”¨æˆ·ï¼Ÿ
+//#define CHECK_ID_FORM(id) \
+//do{\
+//	if (id == nullptr || id->empty()) {\
+//		SET_VO_FAIL(uvo, 9999, "IDä¸èƒ½ä¸ºç©º");\
+//		return uvo;\
+//	}\
+//	if (id->size() != 32) {\
+//		SET_VO_FAIL(uvo, 9999, "IDæ ¼å¼é”™è¯¯");\
+//		return uvo;\
+//	}\
+//	if (!us.checkIdExists(id)) {\
+//		SET_VO_FAIL(uvo, 9999, "ç”¨æˆ·ä¸å­˜åœ¨");\
+//		return uvo;\
+//	}\
+//}while(0)
 
-//¼ì²éÊÇ·ñ·Ç¿Õ
+//æ£€æŸ¥æ˜¯å¦éç©º
 #define CHECK_FIELD_NOT_EMPTY(field, err_msg) \
     do { \
         if ((dto)->field == nullptr || (dto)->field->empty()) { \
@@ -82,7 +82,7 @@ do{\
             return uvo; \
         } \
     } while(0)
-//¼ì²é³¤¶ÈÊÇ·ñ³¬ÏŞ
+//æ£€æŸ¥é•¿åº¦æ˜¯å¦è¶…é™
 #define CHECK_FIELD_MAX_LENGTH(field, max_len, err_msg) \
     do { \
         if ((dto)->field != nullptr && (dto)->field->size() > (max_len)) { \
@@ -90,7 +90,7 @@ do{\
             return uvo; \
         } \
     } while(0)
-//¼ì²é¸Ã×Ö¶ÎÖµÊÇ·ñÒÑÔÚÊı¾İ¿âÖĞ´æÔÚ
+//æ£€æŸ¥è¯¥å­—æ®µå€¼æ˜¯å¦å·²åœ¨æ•°æ®åº“ä¸­å­˜åœ¨
 #define CHECK_VALUE_EXISTS(check_func, field, err_msg) \
     do { \
         if (check_func((dto)->field)) { \
@@ -98,7 +98,7 @@ do{\
             return uvo; \
         } \
     } while(0)
-//¼ì²é¸Ã×Ö¶ÎÖµÊÇ·ñ²»ÔÚÊı¾İ¿âÖĞ
+//æ£€æŸ¥è¯¥å­—æ®µå€¼æ˜¯å¦ä¸åœ¨æ•°æ®åº“ä¸­
 #define CHECK_VALUE_NOT_EXISTS(check_func, field, err_msg) \
     do { \
         if (!check_func((dto)->field)) { \
@@ -108,27 +108,27 @@ do{\
     } while(0)
 UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dto)
 {
-	//serviceÊµÀı
+	//serviceå®ä¾‹
 	UserService us;
-	//´´½¨ÏìÓ¦²¢³õÊ¼»¯
+	//åˆ›å»ºå“åº”å¹¶åˆå§‹åŒ–
 	auto uvo = UserJsonVO::createShared();
 	INIT_VO_SUCCESS(uvo);
-	//ÒÀ´Î¼ì²é×Ö¶ÎºÏ·¨ĞÔ
+	//ä¾æ¬¡æ£€æŸ¥å­—æ®µåˆæ³•æ€§
 //---------------------------------------------------------------------------------------//	
-	//¼ì²éÓÃ»§Ãû´æÔÚĞÔºÍ³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥ç”¨æˆ·åå­˜åœ¨æ€§å’Œé•¿åº¦åˆæ³•æ€§
 	{
 		CHECK_FIELD_NOT_EMPTY(name, "name empty");
 		CHECK_FIELD_MAX_LENGTH(name, 32, "name too long");
 	}
-	//¼ì²éÕËºÅ´æÔÚĞÔ¡¢Î¨Ò»ĞÔºÍ³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥è´¦å·å­˜åœ¨æ€§ã€å”¯ä¸€æ€§å’Œé•¿åº¦åˆæ³•æ€§
 	{
 		/*if (dto->user == nullptr || dto->user->empty()) {
-			SET_VO_FAIL(uvo, 9999, "ÕËºÅ²»ÄÜÎª¿Õ");
+			SET_VO_FAIL(uvo, 9999, "è´¦å·ä¸èƒ½ä¸ºç©º");
 			SET_VO_FAIL(uvo, 9999, "user empty");
 			return uvo;
 		}
 		if (dto->user->size() > 32) {
-			SET_VO_FAIL(uvo, 9999, "ÕËºÅ³¤¶È³¬ÏŞ");
+			SET_VO_FAIL(uvo, 9999, "è´¦å·é•¿åº¦è¶…é™");
 			SET_VO_FAIL(uvo, 9999, "user too long");
 			return uvo;
 		}*/
@@ -136,10 +136,10 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 		CHECK_FIELD_MAX_LENGTH(user, 32, "user too long");
 		CHECK_VALUE_EXISTS(us.checkUserExists, user, "user exists");
 	}
-	//¼ì²éÊÖ»úºÅÂë´æÔÚĞÔ¡¢Î¨Ò»ĞÔºÍ³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥æ‰‹æœºå·ç å­˜åœ¨æ€§ã€å”¯ä¸€æ€§å’Œé•¿åº¦åˆæ³•æ€§
 	{
 		/*if (dto->tel == nullptr || dto->tel->empty()) {
-			SET_VO_FAIL(uvo, 9999, "ÊÖ»úºÅÂë²»ÄÜÎª¿Õ");
+			SET_VO_FAIL(uvo, 9999, "æ‰‹æœºå·ç ä¸èƒ½ä¸ºç©º");
 			SET_VO_FAIL(uvo, 9999, "tel empty");
 			return uvo;
 		}*/
@@ -147,20 +147,20 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 		CHECK_TEL_FORM(dto->tel);
 		CHECK_VALUE_EXISTS(us.checkTelExists, tel, "tel exists");
 		/*if (us.checkTelExists(dto->tel)) {
-			SET_VO_FAIL(uvo, 9999, "ÊÖ»úºÅÂëÒÑ´æÔÚ");
+			SET_VO_FAIL(uvo, 9999, "æ‰‹æœºå·ç å·²å­˜åœ¨");
 			SET_VO_FAIL(uvo, 9999, "tel already exists");
 			return uvo;
 		}*/
 	}
-	//¼ì²é×éÖ¯´æÔÚĞÔºÍ³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥ç»„ç»‡å­˜åœ¨æ€§å’Œé•¿åº¦åˆæ³•æ€§
 	{
 		/*if (dto->frame == nullptr || dto->frame->empty()) {
-			SET_VO_FAIL(uvo, 9999, "×éÖ¯²»ÄÜÎª¿Õ");
+			SET_VO_FAIL(uvo, 9999, "ç»„ç»‡ä¸èƒ½ä¸ºç©º");
 			SET_VO_FAIL(uvo, 9999, "frame empty");
 			return uvo;
 		}
 		if (dto->frame->size() > 32) {
-			SET_VO_FAIL(uvo, 9999, "×éÖ¯Ãû³¤¶È³¬ÏŞ");
+			SET_VO_FAIL(uvo, 9999, "ç»„ç»‡åé•¿åº¦è¶…é™");
 			SET_VO_FAIL(uvo, 9999, "frame too long");
 			return uvo;
 		}*/
@@ -169,15 +169,15 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 		CHECK_VALUE_NOT_EXISTS(us.checkFrameExists, frame, "frame not found");
 
 	}
-	//¼ì²é½ÇÉ«´æÔÚĞÔºÍ³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥è§’è‰²å­˜åœ¨æ€§å’Œé•¿åº¦åˆæ³•æ€§
 	{
 		/*if (dto->frame == nullptr || dto->frame->empty()) {
-			SET_VO_FAIL(uvo, 9999, "×éÖ¯²»ÄÜÎª¿Õ");
+			SET_VO_FAIL(uvo, 9999, "ç»„ç»‡ä¸èƒ½ä¸ºç©º");
 			SET_VO_FAIL(uvo, 9999, "frame empty");
 			return uvo;
 		}
 		if (dto->frame->size() > 32) {
-			SET_VO_FAIL(uvo, 9999, "×éÖ¯Ãû³¤¶È³¬ÏŞ");
+			SET_VO_FAIL(uvo, 9999, "ç»„ç»‡åé•¿åº¦è¶…é™");
 			SET_VO_FAIL(uvo, 9999, "frame too long");
 			return uvo;
 		}*/
@@ -185,31 +185,31 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 		CHECK_FIELD_MAX_LENGTH(role, 32, "role too long");
 		CHECK_VALUE_NOT_EXISTS(us.checkRoleExists, role, "role not found");
 	}
-	//¼ìÑé·Ç±ØÌî×Ö¶ÎÊÇ·ñºÏ·¨
+	//æ£€éªŒéå¿…å¡«å­—æ®µæ˜¯å¦åˆæ³•
 //---------------------------------------------------------------------------------------//	
-	//¼ì²éÃÜÂë³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥å¯†ç é•¿åº¦åˆæ³•æ€§
 	{
 		if (dto->pwd != nullptr && !dto->pwd->empty()) {
-			//Èô·Ç¿Õ£¬µ÷ÓÃºê¼ì²é³¤¶È
+			//è‹¥éç©ºï¼Œè°ƒç”¨å®æ£€æŸ¥é•¿åº¦
 			CHECK_FIELD_MAX_LENGTH(pwd, 20, "pwd too long");
 		}
 	}
-	//¼ì²é±¸×¢³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥å¤‡æ³¨é•¿åº¦åˆæ³•æ€§
 	{
 		if (dto->data != nullptr && !dto->data->empty()) {
-			//Èô·Ç¿Õ£¬µ÷ÓÃºê¼ì²é³¤¶È
+			//è‹¥éç©ºï¼Œè°ƒç”¨å®æ£€æŸ¥é•¿åº¦
 			CHECK_FIELD_MAX_LENGTH(data, 256, "data too long");
 		}
 	}
-	//ÓÃ»§Í·Ïñ¼ì²é£¿
-	//µ÷ÓÃservice²ãÌí¼ÓÓÃ»§
+	//ç”¨æˆ·å¤´åƒæ£€æŸ¥ï¼Ÿ
+	//è°ƒç”¨serviceå±‚æ·»åŠ ç”¨æˆ·
 	String id=us.addUser(dto);
 	if (id == nullptr || id->empty()) {
-		SET_VO_FAIL(uvo, 9999, "Ìí¼ÓÊ§°Ü");
+		SET_VO_FAIL(uvo, 9999, "æ·»åŠ å¤±è´¥");
 		SET_VO_FAIL(uvo, 9999, "fail adding");
 		return uvo;
 	}
-	//¶ş¶ÈÈ·ÈÏ³É¹¦ÏìÓ¦
+	//äºŒåº¦ç¡®è®¤æˆåŠŸå“åº”
 	INIT_VO_SUCCESS(uvo);
 	uvo->data = id;
 	return uvo;
@@ -217,18 +217,18 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 
 UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dto)
 {
-	//serviceÊµÀı
+	//serviceå®ä¾‹
 	UserService us;
-	//´´½¨ÏìÓ¦²¢³õÊ¼»¯
+	//åˆ›å»ºå“åº”å¹¶åˆå§‹åŒ–
 	auto uvo = UserJsonVO::createShared();
 	INIT_VO_SUCCESS(uvo);
-	//ÒÀ´Î¼ì²é×Ö¶ÎºÏ·¨ĞÔ(ID±ØÌî£¬ÆäËû×Ö¶ÎÖ»ÔÚÓĞÖµÊ±¼ìÑéºÏ·¨ĞÔ,ÎŞÖµÊ±Í³Ò»ÉèÎªnullptr£¬¼ò»¯ºóĞøÅĞ¶Ï)
+	//ä¾æ¬¡æ£€æŸ¥å­—æ®µåˆæ³•æ€§(IDå¿…å¡«ï¼Œå…¶ä»–å­—æ®µåªåœ¨æœ‰å€¼æ—¶æ£€éªŒåˆæ³•æ€§,æ— å€¼æ—¶ç»Ÿä¸€è®¾ä¸ºnullptrï¼Œç®€åŒ–åç»­åˆ¤æ–­)
 //---------------------------------------------------------------------------------------//	
-	//¼ì²éid´æÔÚĞÔºÍ³¤¶ÈºÏ·¨ĞÔ
-	{
-		CHECK_ID_FORM(dto->id);
-	}
-	//¼ì²éÓÃ»§Ãû³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥idå­˜åœ¨æ€§å’Œé•¿åº¦åˆæ³•æ€§
+	//{
+	//	CHECK_ID_FORM(dto->id);
+	//}
+	//æ£€æŸ¥ç”¨æˆ·åé•¿åº¦åˆæ³•æ€§
 	{
 		if (dto->name != nullptr && !dto->name->empty()) {
 			CHECK_FIELD_MAX_LENGTH(name, 32, "name too long");
@@ -237,7 +237,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 			dto->name = String("");
 		}
 	}
-	//¼ì²éÕËºÅÎ¨Ò»ĞÔºÍ³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥è´¦å·å”¯ä¸€æ€§å’Œé•¿åº¦åˆæ³•æ€§
 	{
 		if (dto->user != nullptr && !dto->user->empty()) {
 			CHECK_FIELD_MAX_LENGTH(user, 32, "user too long");
@@ -247,10 +247,10 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 			dto->user = String("");
 		}
 	}
-	//¼ì²éÊÖ»úºÅÂëÎ¨Ò»ĞÔºÍ³¤¶ÈºÏ·¨ĞÔÒÔ¼°¸ñÊ½
+	//æ£€æŸ¥æ‰‹æœºå·ç å”¯ä¸€æ€§å’Œé•¿åº¦åˆæ³•æ€§ä»¥åŠæ ¼å¼
 	{
 		if (dto->tel != nullptr && !dto->tel->empty()) {
-			//¼ìÑéÊÖ»úºÅÂë¸ñÊ½£¨µÚÒ»Î»ÊÇ·ñÎª1£¿ÊÇ·ñÈ«ÊÇÊı×Ö£¿³¤¶ÈÊÇ·ñÎª11£¿£©
+			//æ£€éªŒæ‰‹æœºå·ç æ ¼å¼ï¼ˆç¬¬ä¸€ä½æ˜¯å¦ä¸º1ï¼Ÿæ˜¯å¦å…¨æ˜¯æ•°å­—ï¼Ÿé•¿åº¦æ˜¯å¦ä¸º11ï¼Ÿï¼‰
 			CHECK_TEL_FORM(dto->tel);
 			CHECK_VALUE_EXISTS(us.checkTelExists, tel, "tel exists");
 		}
@@ -259,7 +259,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 		}
 		
 	}
-	//¼ì²é×éÖ¯´æÔÚĞÔºÍ³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥ç»„ç»‡å­˜åœ¨æ€§å’Œé•¿åº¦åˆæ³•æ€§
 	{
 		if (dto->frame != nullptr && !dto->frame->empty()) {
 			CHECK_FIELD_MAX_LENGTH(frame, 32, "frame too long");
@@ -268,7 +268,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 			dto->frame = String("");
 		}
 	}
-	//¼ì²é½ÇÉ«´æÔÚĞÔºÍ³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥è§’è‰²å­˜åœ¨æ€§å’Œé•¿åº¦åˆæ³•æ€§
 	{
 		if (dto->role != nullptr && !dto->role->empty()) {
 			CHECK_FIELD_MAX_LENGTH(role, 32, "role too long");
@@ -278,7 +278,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 			dto->role = String("");
 		}
 	}
-	//¼ì²éÃÜÂë³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥å¯†ç é•¿åº¦åˆæ³•æ€§
 	{
 		if (dto->pwd != nullptr && !dto->pwd->empty()) {
 			CHECK_FIELD_MAX_LENGTH(pwd, 20, "pwd too long");
@@ -286,7 +286,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 			dto->pwd = String("");
 		}
 	}
-	//¼ì²é±¸×¢³¤¶ÈºÏ·¨ĞÔ
+	//æ£€æŸ¥å¤‡æ³¨é•¿åº¦åˆæ³•æ€§
 	{
 		if (dto->data != nullptr && !dto->data->empty()) {
 			CHECK_FIELD_MAX_LENGTH(data, 256, "data too long");
@@ -294,37 +294,37 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 			dto->data = String("");
 		}
 	}
-	//ÓÃ»§Í·Ïñ¼ì²é£¿
+	//ç”¨æˆ·å¤´åƒæ£€æŸ¥ï¼Ÿ
 
-	//µ÷ÓÃservice²ãĞŞ¸ÄÓÃ»§
+	//è°ƒç”¨serviceå±‚ä¿®æ”¹ç”¨æˆ·
 	if (us.modUser(dto)) {
 		INIT_VO_SUCCESS(uvo);
 		uvo->data = dto->id;
 	}
 	else {
-		SET_VO_FAIL(uvo, 9999, "ĞŞ¸ÄÊ§°Ü");
+		SET_VO_FAIL(uvo, 9999, "ä¿®æ”¹å¤±è´¥");
 	}
 	return uvo;
 }
 
 UserJsonVO::Wrapper UserController::executeDelUser(const String& id)
 {
-	//serviceÊµÀı
+	//serviceå®ä¾‹
 	UserService us;
-	//´´½¨ÏìÓ¦
+	//åˆ›å»ºå“åº”
 	auto uvo = UserJsonVO::createShared();
 	INIT_VO_SUCCESS(uvo);
-	//¼ì²éid´æÔÚĞÔºÍ³¤¶ÈºÏ·¨ĞÔ
-	{
-		CHECK_ID_FORM(id);
-	}
-	//µ÷ÓÃservice²ãÉ¾³ıÓÃ»§
+	//æ£€æŸ¥idå­˜åœ¨æ€§å’Œé•¿åº¦åˆæ³•æ€§
+	//{
+	//	CHECK_ID_FORM(id);
+	//}
+	//è°ƒç”¨serviceå±‚åˆ é™¤ç”¨æˆ·
 	if (us.delUser(id)) {
 		INIT_VO_SUCCESS(uvo);
 		uvo->data = id;
 	}
 	else {
-		SET_VO_FAIL(uvo, 9999, "É¾³ıÊ§°Ü");
+		SET_VO_FAIL(uvo, 9999, "åˆ é™¤å¤±è´¥");
 	}
 	return uvo;
 }
@@ -333,7 +333,77 @@ UserPageJsonVO::Wrapper UserController::executeQueryAll(const UserQuery::Wrapper
 {
 	UserService us;
 	auto vo = UserPageJsonVO::createShared();
-	vo->success(us.listAll(query));
+
+	// è¾“å…¥æ£€æŸ¥é€»è¾‘
+	// 1. æ£€æŸ¥ç”¨æˆ·åç§°é•¿åº¦
+	if (query->name != nullptr && !query->name->empty()) {
+		if (query->name->size() > 32) {
+			vo->code = 9999;
+			vo->message = "ç”¨æˆ·åç§°è¿‡é•¿ï¼ˆæœ€å¤§32ä¸ªå­—ç¬¦ï¼‰";
+			vo->data = {};
+			return vo;
+		}
+	}
+
+	// 2. æ£€æŸ¥ç”¨æˆ·è´¦å·é•¿åº¦
+	if (query->user != nullptr && !query->user->empty()) {
+		if (query->user->size() > 32) {
+			vo->code = 9999;
+			vo->message = "ç”¨æˆ·è´¦å·è¿‡é•¿ï¼ˆæœ€å¤§32ä¸ªå­—ç¬¦ï¼‰";
+			vo->data = {};
+			return vo;
+		}
+	}
+
+	// 3. æ£€æŸ¥æ‰‹æœºå·ç æ ¼å¼ï¼ˆéç©ºæ—¶ï¼‰
+	if (query->tel != nullptr && !query->tel->empty()) {
+		std::string tel(query->tel->c_str(), query->tel->size());
+		// æ£€æŸ¥é•¿åº¦æ˜¯å¦ä¸º11ä½
+		if (tel.size() > 11) {
+			vo->code = 9999;
+			vo->message = "æ‰‹æœºå·ç æ ¼å¼é”™è¯¯ï¼ˆå¿…é¡»å°äº11ä½ï¼‰";
+			vo->data = {};
+			return vo;
+		}
+		// æ£€æŸ¥é¦–ä½æ˜¯å¦ä¸º1
+		if (tel[0] != '1') {
+			vo->code = 9999;
+			vo->message = "æ‰‹æœºå·ç æ ¼å¼é”™è¯¯ï¼ˆå¿…é¡»æ˜¯1å¼€å¤´ï¼‰";
+			vo->data = {};
+			return vo;
+		}
+		// æ£€æŸ¥å…¶ä½™ä½æ˜¯å¦ä¸ºæ•°å­—
+		for (int i = 1; i < tel.size(); i++) {
+			if (tel[i] < '0' || tel[i] > '9') {
+				vo->code = 9999;
+				vo->message = "æ‰‹æœºå·ç æ ¼å¼é”™è¯¯ï¼ˆåªèƒ½åŒ…å«æ•°å­—ï¼‰";
+				vo->data = {};
+				return vo;
+			}
+		}
+	}
+
+	// 4. æ£€æŸ¥å¤‡æ³¨ä¿¡æ¯é•¿åº¦
+	if (query->data != nullptr && !query->data->empty()) {
+		if (query->data->size() > 256) {
+			vo->code = 9999;
+			vo->message = "å¤‡æ³¨ä¿¡æ¯è¿‡é•¿ï¼ˆæœ€å¤§256ä¸ªå­—ç¬¦ï¼‰";
+			vo->data = {};
+			return vo;
+		}
+	}
+
+	// æ£€æŸ¥é€šè¿‡ï¼Œæ‰§è¡ŒæŸ¥è¯¢
+	auto result = us.listAll(query);
+	// å…³é”®ä¿®æ”¹ï¼šåˆ¤æ–­åˆ†é¡µç»“æœä¸­æ˜¯å¦æ— æ•°æ®ï¼ˆtotal=0æˆ–rowsä¸ºç©ºï¼‰
+	if (result == nullptr || result->total == 0) {
+		vo->code = 9999;
+		vo->message = "æ— ç¬¦åˆè¦æ±‚çš„ç”¨æˆ·å­˜åœ¨";
+		vo->data = {};
+	}
+	else {
+		vo->success(result);
+	}
 	return vo;
 }
 
@@ -341,11 +411,26 @@ UserDetailJsonVO::Wrapper UserController::executeQueryOne(const String& id)
 {
 	UserService us;
 	auto jvo = UserDetailJsonVO::createShared();
+
+	// è¾“å…¥æ£€æŸ¥é€»è¾‘
+	// 1. æ£€æŸ¥IDæ˜¯å¦ä¸ºç©º
+	if (id == nullptr || id->empty()) {
+		jvo->code = 9999;
+		jvo->message = "IDå¿…é¡»è¾“å…¥";
+		jvo->data = {};
+		return jvo;
+	}
+
+	// æ£€æŸ¥é€šè¿‡ï¼Œæ‰§è¡ŒæŸ¥è¯¢
 	auto data = us.getUserDetail(id);
-	if (data)
+	if (data) {
 		jvo->success(data);
-	else
-		jvo->fail({});
+	}
+	else {
+		// æ•°æ®ä¸ºnullæ—¶è¿”å›"è¯¥ç”¨æˆ·ä¸å­˜åœ¨"
+		jvo->code = 9999;
+		jvo->message = "è¯¥ç”¨æˆ·ä¸å­˜åœ¨";
+		jvo->data = {};
+	}
 	return jvo;
 }
-
