@@ -1,29 +1,33 @@
-#include "stdafx.h"
+ï»¿#include "stdafx.h"
 #include "SupplierController.h"
+<<<<<<< HEAD
 #include "../../service/SuplierService/SuplierService.h"
 #include "../ApiDeclarativeServicesHelper.h"
 #include "ExcelComponent.h"
 #include "SimpleDateTimeFormat.h"
-// FastDFSÐèÒªµ¼ÈëµÄÍ·
+// FastDFSï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½Í·
 #include "ServerInfo.h"
 #include "NacosClient.h"
 #include "FastDfsClient.h"
 
 #include "service/SuplierService/SuplierService.h"
+=======
+#include "../../service/SupplierService/SupplierService.h"
+>>>>>>> origin/c2-supplier_get-chenchen
 
 ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper SupplierController::execRemove(const List<String> ids)
 {
-	//¶¨Òå·µ»ØÊý¾Ý¶ÔÏó
+	//ï¿½ï¿½ï¿½å·µï¿½ï¿½ï¿½ï¿½ï¿½Ý¶ï¿½ï¿½ï¿½
 	auto jvo = ListJsonVO<String>::createShared();
-	//²ÎÊýÐ£Ñé
+	//ï¿½ï¿½ï¿½ï¿½Ð£ï¿½ï¿½
 	if (ids->empty())
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
-	//¶¨ÒåÒ»¸öService
+	//ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½Service
 	SupplierService service;
-	//Ö´ÐÐÊý¾ÝÉ¾³ý
+	//Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¾ï¿½ï¿½
 	if (service.removeData(ids)) {
 		jvo->success(ids);
 	}
@@ -36,14 +40,14 @@ ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper SupplierCont
 
 std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> SupplierController::executeExport(const SupplierQuery::Wrapper& query)
 {
-	//¶¨ÒåÒ»¸öservice
+	//ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½service
 	SupplierService service;
-	//²éÑ¯Êý¾Ý
+	//ï¿½ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½
 	auto result = service.listAll(query);
-	//½«Êý¾ÝÐ´Èëµ½ExcelÖÐ
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ëµ½Excelï¿½ï¿½
 	auto buff = ExcelComponent().writeVectorToBuff("supplier",
 		[result](ExcelComponent* ex) {
-			//Ð´Èë±íÍ·
+			//Ð´ï¿½ï¿½ï¿½Í·
 			ex->addHeader({
 				 ZH_WORDS_GETTER("supplier.field.id"),
 				 ZH_WORDS_GETTER("supplier.field.name"),
@@ -61,7 +65,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Suppli
 				 ZH_WORDS_GETTER("supplier.field.balance"),
 				 ZH_WORDS_GETTER("supplier.field.more")
 				});
-			//Ð´ÈëÊý¾Ý
+			//Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 			int row = 2;
 			int col = 1;
 			for (auto item : *(result->rows.get())) {
@@ -84,14 +88,14 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Suppli
 
 			}
 		});
-	//×é×°
+	//ï¿½ï¿½×°
 	const char* charData = reinterpret_cast<const char*>(buff.data());
 	auto fstring = String(charData, buff.size());
 
-	//½«±¨±íÉÏ´«µ½fastdfs
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½ï¿½ï¿½fastdfs
 	ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
 	string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
-	//´òÓ¡ÎÄ¼þÉÏ´«³É¹¦ºóµÄÏÂÔØµØÖ·
+	//ï¿½ï¿½Ó¡ï¿½Ä¼ï¿½ï¿½Ï´ï¿½ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Øµï¿½Ö·
 	string downloadUrl = urlPrefix + filepath;
 	OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
 
@@ -106,16 +110,16 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Suppli
 
 StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<IncomingRequest> request)
 {	
-	//³õÊ¼»¯
+	//ï¿½ï¿½Ê¼ï¿½ï¿½
 	API_MULTIPART_INIT(container, reader);
 
-	//ÅäÖÃ¶ÁÈ¡Æ÷
+	//ï¿½ï¿½ï¿½Ã¶ï¿½È¡ï¿½ï¿½
 	API_MULTIPART_CONFIG_MEMO_DEFAULT(reader, -1);
 
-	//¶ÁÈ¡Êý¾Ý
+	//ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½
 	request->transferBody(&reader);
 
-	//´òÓ¡ÉÏ´«×Ü²¿·Ö·ÖÊý
+	//ï¿½ï¿½Ó¡ï¿½Ï´ï¿½ï¿½Ü²ï¿½ï¿½Ö·ï¿½ï¿½ï¿½
 	OATPP_LOGD("Multipart", "parts_count=%d", container->count());
 
 	API_MULTIPART_PARSE_FILE_FIELD(container, "file", file);
@@ -138,7 +142,7 @@ StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<Incoming
 	if (!file)
 	{
 		auto jvo = StringJsonVO::createShared();
-		jvo->fail("ÎÄ¼þÎª¿Õ");
+		jvo->fail("ï¿½Ä¼ï¿½Îªï¿½ï¿½");
 		return jvo;
 	}
 	auto excel = ExcelComponent().readIntoVector(file->data(), file->size(), filename);
@@ -162,10 +166,10 @@ StringJsonVO::Wrapper SupplierController::executeAddSupplier(const SupplierAddDT
 {
 	SupplierService sse;
 	auto jvo = StringJsonVO::createShared();
-	// ±£´æÊý¾Ý
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	auto id = sse.saveSupplier(dto);
 
-	// ±£´æ³É¹¦
+	// ï¿½ï¿½ï¿½ï¿½É¹ï¿½
 	if (id != "")
 		jvo->success(id);
 	else
@@ -190,10 +194,33 @@ StringJsonVO::Wrapper SupplierController::executeupdateSupplier(const SupplierUp
 
 SupplierListPageJsonVO::Wrapper SupplierController::executeQueryAll(const SupplierQuery::Wrapper& query)
 {
-	return {};
+	// åˆ›å»ºæœåŠ¡å¯¹è±¡
+	SupplierService service;
+	// è°ƒç”¨æœåŠ¡å±‚èŽ·å–åˆ†é¡µæ•°æ®
+	auto pageData = service.listSuppliers(query);
+
+	auto PageJson = SupplierListPageJsonVO::createShared();
+	// åˆ¤æ–­ç»“æžœ
+	if (pageData && pageData->total > 0)
+		PageJson->success(pageData);
+	else
+		PageJson->fail(SupplierListPageDTO::createShared());
+	return PageJson;
+
 }
 
 SupplierDetailJsonVO::Wrapper SupplierController::executeQueryDetail(const oatpp::String& name)
 {
-	return {};
+	SupplierService service;
+	auto DetailJson = SupplierDetailJsonVO::createShared();
+
+	// è°ƒç”¨æœåŠ¡å±‚
+	auto detail = service.getSupplierDetail(name);
+
+	if (detail)
+		DetailJson->success(detail);
+	else
+		DetailJson->fail(SupplierDetailDTO::createShared());
+
+	return DetailJson;
 }

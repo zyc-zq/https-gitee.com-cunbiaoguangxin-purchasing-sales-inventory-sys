@@ -1,4 +1,4 @@
-#ifndef SUPPLIERDO_H
+﻿#ifndef SUPPLIERDO_H
 #define SUPPLIERDO_H
 #include "DoInclude.h"
 
@@ -34,11 +34,12 @@ public:
 		MYSQL_ADD_FIELD("bank", "s", bank);
 		MYSQL_ADD_FIELD("account", "s", account);
 		MYSQL_ADD_FIELD("tax", "s", tax);
-		MYSQL_ADD_FIELD("data", "s", data);
+		MYSQL_ADD_FIELD("data", "s", this->data);
 		MYSQL_ADD_FIELD("contacts", "s", contacts);
 		MYSQL_ADD_FIELD("balance", "d", balance);
 		MYSQL_ADD_FIELD("more", "s", more);
 	}
+
 };
 
 typedef std::shared_ptr<SupplierDO> PtrSupplierDO;
