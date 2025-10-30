@@ -2,14 +2,11 @@ package com.zeroone.star.homepage.controller;
 
 
 
-import com.zeroone.star.homepage.service.IOmyService;
-import com.zeroone.star.homepage.service.IRoomService;
+import com.zeroone.star.homepage.service.*;
 import com.zeroone.star.homepage.service.impl.OftenServiceImpl;
 import com.zeroone.star.homepage.service.impl.SellInfoServiceImpl;
 import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
 import com.zeroone.star.project.dto.j1.homepage.*;
-import com.zeroone.star.homepage.service.IImyService;
-import com.zeroone.star.homepage.service.ISreService;
 import com.zeroone.star.project.dto.ImyOfJson;
 import com.zeroone.star.project.dto.SreOfJson;
 import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
@@ -44,7 +41,6 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -54,6 +50,10 @@ import java.util.List;
 public class HomepageController implements HomepageApis {
     @Resource
     IOmyService iOmyService;
+    @Resource
+    ISellService sellService;
+    @Resource
+    IBreService breService;
     @GetMapping("/data-overview-omy")
     @Override
     @ApiOperation(value = "付款单",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期,最多查询最近1年数据")
@@ -194,8 +194,10 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-overview-sales")
     @ApiOperation(value = "销售单")
     @Override
-    public JsonVO<List<SalesDailyTotalResponseDTO>> querySalesDailyTotal(@Valid SalesDailyTotalQuery query) {
-        return null;
+    public JsonVO<SalesDailyTotalResponseDTO> querySalesDailyTotal(@Valid SalesDailyTotalQuery query) {
+        SalesDailyTotalResponseDTO salesDailyTotalResponseDTO = sellService.querySalesDailyTotal(query);
+
+        return JsonVO.success(salesDailyTotalResponseDTO);
     }
 
     /**
@@ -220,8 +222,9 @@ public class HomepageController implements HomepageApis {
     @GetMapping("/query-overview-purchase-return")
     @ApiOperation(value = "采购退货单")
     @Override
-    public JsonVO<List<PurchaseReturnDailyTotalResponseDTO>> queryPurchaseReturnDailyTotal(@Valid PurchaseReturnDailyTotalQuery query) {
-        return null;
+    public JsonVO<PurchaseReturnDailyTotalResponseDTO> queryPurchaseReturnDailyTotal(@Valid PurchaseReturnDailyTotalQuery query) {
+        PurchaseReturnDailyTotalResponseDTO purchaseReturnDailyTotalResponseDTO = breService.queryPurchaseReturnDailyTotal(query);
+        return JsonVO.success(purchaseReturnDailyTotalResponseDTO);
     }
 
     /**

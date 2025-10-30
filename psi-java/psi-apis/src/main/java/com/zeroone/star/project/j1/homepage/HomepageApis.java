@@ -85,15 +85,16 @@ public interface HomepageApis {
      * @param query
      * @return
      */
-    JsonVO<List<SalesDailyTotalResponseDTO>> querySalesDailyTotal(SalesDailyTotalQuery query);
+    JsonVO<SalesDailyTotalResponseDTO> querySalesDailyTotal(SalesDailyTotalQuery query);
 
     /**
      * 首页-数据概览-采购退货单数据 查询接口
-     * @author Altolia
+     *
      * @param query
      * @return
+     * @author Altolia
      */
-    JsonVO<List<PurchaseReturnDailyTotalResponseDTO>> queryPurchaseReturnDailyTotal(PurchaseReturnDailyTotalQuery query);
+    JsonVO<PurchaseReturnDailyTotalResponseDTO> queryPurchaseReturnDailyTotal(PurchaseReturnDailyTotalQuery query);
 
     /**
      * 首页-数据概览-采购单数据 查询接口
