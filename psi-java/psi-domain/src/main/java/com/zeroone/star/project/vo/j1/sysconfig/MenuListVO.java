@@ -18,7 +18,7 @@ import java.util.List;
 @ApiModel("菜单列表")
 public class MenuListVO {
     @ApiModelProperty(value = "菜单ID", example = "1")
-    private Long id;
+    private String id;
     @ApiModelProperty(value = "菜单名称",example = "首页")
     private String name;
     @ApiModelProperty(value = "菜单标识",example = "log")
@@ -34,7 +34,7 @@ public class MenuListVO {
     @ApiModelProperty(value = "备注信息",example = "主页")
     private String data;
     @ApiModelProperty(value = "父级菜单ID", example = "0")
-    private Long pid;
+    private String pid;
     @ApiModelProperty(value = "子菜单列表")
     private List<MenuListVO> children;
 }
