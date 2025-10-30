@@ -3,135 +3,15 @@
     <!-- 操作按钮区域 -->
     <div class="operation-bar">
       <div class="operation-left">
-        <!-- 搜索按钮和弹框 -->
-        <el-popover
-          placement="bottom-start"
-          :width="400"
-          trigger="click"
-          v-model:visible="searchPopoverVisible"
-        >
-          <template #reference>
-            <el-button class="search-btn">
-              <el-icon><Search /></el-icon>
-              搜索
-            </el-button>
-          </template>
-          <div class="search-popover">
-            <div class="search-form">
-              <!-- 客户选择 -->
-              <div class="form-item">
-                <label class="form-label">客户</label>
-                <div class="customer-select">
-                  <el-input
-                    v-model="searchForm.customerName"
-                    placeholder="请选择客户"
-                    readonly
-                    style="width: 100%"
-                  />
-                  <el-button 
-                    type="primary" 
-                    @click="openCustomerDialog"
-                    class="select-btn"
-                  >
-                    选择
-                  </el-button>
-                </div>
-              </div>
-              
-              <!-- 商品名称输入框 -->
-              <div class="form-item">
-                <label class="form-label">商品名称</label>
-                <el-input
-                  v-model="searchForm.productName"
-                  placeholder="请输入商品名称"
-                  clearable
-                />
-              </div>
-              
-              <!-- 订单编号输入框 -->
-              <div class="form-item">
-                <label class="form-label">单据编号</label>
-                <el-input
-                  v-model="searchForm.orderNo"
-                  placeholder="请输入单据编号"
-                  clearable
-                />
-              </div>
-              
-              <!-- 单据类型下拉框 -->
-              <div class="form-item">
-                <label class="form-label">单据类型</label>
-                <el-select
-                  v-model="searchForm.orderType"
-                  placeholder="请选择单据类型"
-                  clearable
-                  style="width: 100%"
-                >
-                  <el-option label="销售单" value="销售单" />
-                  <el-option label="销售退货单" value="销售退货单" />
-                </el-select>
-              </div>
-              
-              <!-- 仓库下拉框 -->
-              <div class="form-item">
-                <label class="form-label">仓库</label>
-                <el-select
-                  v-model="searchForm.warehouse"
-                  placeholder="请选择仓库"
-                  clearable
-                  style="width: 100%"
-                >
-                  <el-option label="一号仓库" value="一号仓库" />
-                  <el-option label="二号仓库" value="二号仓库" />
-                </el-select>
-              </div>
-              
-              <!-- 单据日期范围 -->
-              <div class="form-item">
-                <label class="form-label">单据日期</label>
-                <div class="date-range">
-                  <el-date-picker
-                    v-model="searchForm.orderStartDate"
-                    type="date"
-                    placeholder="开始日期"
-                    style="width: 48%"
-                    value-format="YYYY-MM-DD"
-                  />
-                  <span class="date-separator">至</span>
-                  <el-date-picker
-                    v-model="searchForm.orderEndDate"
-                    type="date"
-                    placeholder="结束日期"
-                    style="width: 48%"
-                    value-format="YYYY-MM-DD"
-                  />
-                </div>
-              </div>
-              
-              <!-- 备注信息输入框 -->
-              <div class="form-item">
-                <label class="form-label">备注信息</label>
-                <el-input
-                  v-model="searchForm.remark"
-                  placeholder="请输入备注信息"
-                  clearable
-                />
-              </div>
-              
-              <!-- 搜索按钮 -->
-              <div class="form-actions">
-                <el-button type="primary" @click="handleSearch" class="search-action-btn">
-                  搜索
-                </el-button>
-                <el-button @click="handleResetSearch" class="reset-action-btn">
-                  重置
-                </el-button>
-              </div>
-            </div>
-          </div>
-        </el-popover>
+        <!-- 搜索按钮 - 使用GoodSearch组件 -->
+        <GoodSearch
+          v-model="searchFormData"
+          :config="searchConfig"
+          @search="handleSearch"
+          class="small-search"
+        />
       </div>
-      
+
       <div class="operation-right">
         <el-button type="primary" @click="handleExport" class="action-btn">
           <el-icon><Download /></el-icon>
@@ -147,358 +27,248 @@
     <el-divider class="custom-divider" />
 
     <!-- 表格区域 - 占据主要空间 -->
-     <div class="table-container">
-    <el-table
-      :data="filteredTableData"
-      style="width: 100%"
-      v-loading="loading"
-      border
-      class="grid-table"
-    >
+    <div class="table-container">
+      <el-table
+        :data="pagedTableData"
+        style="width: 100%"
+        v-loading="loading"
+        border
+        class="grid-table"
+      >
         <!-- 单位类型列 -->
-        <el-table-column
-          prop="unitType"
-          label="单位类型"
-          width="100"
-          align="center"
-        >
+        <el-table-column prop="unitType" label="单位类型" width="100" align="center">
           <template #default="scope">
             {{ scope.row.unitType }}
           </template>
         </el-table-column>
-        
+
         <!-- 所属组织列 -->
-        <el-table-column
-          prop="orgName"
-          label="所属组织"
-          width="120"
-          align="center"
-        >
+        <el-table-column prop="orgName" label="所属组织" width="120" align="center">
           <template #default="scope">
             {{ scope.row.orgName }}
           </template>
         </el-table-column>
-        
+
         <!-- 客户列 -->
-        <el-table-column
-          prop="customerName"
-          label="客户"
-          width="150"
-        >
+        <el-table-column prop="customerName" label="客户" width="150">
           <template #default="scope">
             {{ scope.row.customerName }}
           </template>
         </el-table-column>
-        
+
         <!-- 单据时间 -->
-        <el-table-column
-          prop="orderDate"
-          label="单据时间"
-          width="120"
-          align="center"
-        >
+        <el-table-column prop="orderDate" label="单据时间" width="120" align="center">
           <template #default="scope">
             {{ scope.row.orderDate }}
           </template>
         </el-table-column>
-        
+
         <!-- 单据编号 -->
-        <el-table-column
-          prop="orderNo"
-          label="单据编号"
-          width="150"
-        >
+        <el-table-column prop="orderNo" label="单据编号" width="150">
           <template #default="scope">
             {{ scope.row.orderNo }}
           </template>
         </el-table-column>
-        
+
         <!-- 商品名称 -->
-        <el-table-column
-          prop="productName"
-          label="商品名称"
-          width="150"
-        >
+        <el-table-column prop="productName" label="商品名称" width="150">
           <template #default="scope">
             {{ scope.row.productName }}
           </template>
         </el-table-column>
-        
+
         <!-- 辅助属性 -->
-        <el-table-column
-          prop="auxiliaryAttr"
-          label="辅助属性"
-          width="120"
-        >
+        <el-table-column prop="auxiliaryAttr" label="辅助属性" width="120">
           <template #default="scope">
             {{ scope.row.auxiliaryAttr }}
           </template>
         </el-table-column>
-        
+
         <!-- 仓库 -->
-        <el-table-column
-        prop="warehouse"
-        label="仓库"
-        width="100"
-        align="center"
-      >
-        <template #default="scope">
-          {{ scope.row.warehouse }}
-        </template>
-      </el-table-column>
-        
+        <el-table-column prop="warehouse" label="仓库" width="100" align="center">
+          <template #default="scope">
+            {{ scope.row.warehouse }}
+          </template>
+        </el-table-column>
+
         <!-- 单位 -->
-        <el-table-column
-          prop="unit"
-          label="单位"
-          width="80"
-          align="center"
-        >
+        <el-table-column prop="unit" label="单位" width="80" align="center">
           <template #default="scope">
             {{ scope.row.unit }}
           </template>
         </el-table-column>
-        
+
         <!-- 单价 -->
-        <el-table-column
-          prop="unitPrice"
-          label="单价"
-          width="100"
-          align="right"
-        >
+        <el-table-column prop="unitPrice" label="单价" width="100" align="right">
           <template #default="scope">
             {{ formatCurrency(scope.row.unitPrice) }}
           </template>
         </el-table-column>
-        
+
         <!-- 数量 -->
-        <el-table-column
-          prop="quantity"
-          label="数量"
-          width="100"
-          align="right"
-        >
+        <el-table-column prop="quantity" label="数量" width="100" align="right">
           <template #default="scope">
             {{ scope.row.quantity }}
           </template>
         </el-table-column>
-        
+
         <!-- 折扣额 -->
-        <el-table-column
-          prop="discountAmount"
-          label="折扣额"
-          width="100"
-          align="right"
-        >
+        <el-table-column prop="discountAmount" label="折扣额" width="100" align="right">
           <template #default="scope">
             {{ formatCurrency(scope.row.discountAmount) }}
           </template>
         </el-table-column>
-        
+
         <!-- 金额 -->
-        <el-table-column
-          prop="amount"
-          label="金额"
-          width="120"
-          align="right"
-        >
+        <el-table-column prop="amount" label="金额" width="120" align="right">
           <template #default="scope">
             <span :class="getAmountClass(scope.row)">
               {{ formatCurrency(scope.row.amount) }}
             </span>
           </template>
         </el-table-column>
-        
+
         <!-- 税额 -->
-        <el-table-column
-          prop="taxAmount"
-          label="税额"
-          width="120"
-          align="right"
-        >
+        <el-table-column prop="taxAmount" label="税额" width="120" align="right">
           <template #default="scope">
             {{ formatCurrency(scope.row.taxAmount) }}
           </template>
         </el-table-column>
-        
+
         <!-- 价税合计 -->
-        <el-table-column
-          prop="totalAmount"
-          label="价税合计"
-          width="120"
-          align="right"
-        >
+        <el-table-column prop="totalAmount" label="价税合计" width="120" align="right">
           <template #default="scope">
             <span :class="getTotalAmountClass(scope.row)">
               {{ formatCurrency(scope.row.totalAmount) }}
             </span>
           </template>
         </el-table-column>
-        
+
         <!-- 备注信息 -->
-        <el-table-column
-          prop="remark"
-          label="备注信息"
-          min-width="150"
-        >
+        <el-table-column prop="remark" label="备注信息" min-width="150">
           <template #default="scope">
             {{ scope.row.remark }}
           </template>
         </el-table-column>
       </el-table>
-      
+
       <!-- 分页区域和金额统计 -->
-     <div class="pagination-container">
-      <div class="pagination-left">
-        <el-pagination
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 30, 50]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
-      <div class="amount-summary">
-        <div class="amount-item">
-          <span class="amount-label">销售总金额：</span>
-          <span class="amount-value sale-amount">{{ formatCurrency(saleTotalAmount) }}</span>
+      <div class="pagination-container">
+        <div class="pagination-left">
+          <el-pagination
+            v-model:current-page="currentPage"
+            v-model:page-size="pageSize"
+            :page-sizes="[10, 20, 30, 50]"
+            :total="filteredTableData.length"
+            layout="total, sizes, prev, pager, next, jumper"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+          />
         </div>
-        <div class="amount-item">
-          <span class="amount-label">退货总金额：</span>
-          <span class="amount-value return-amount">{{ formatCurrency(returnTotalAmount) }}</span>
+        <div class="amount-summary">
+          <div class="amount-item">
+            <span class="amount-label">销售总金额：</span>
+            <span class="amount-value sale-amount">{{ formatCurrency(saleTotalAmount) }}</span>
+          </div>
+          <div class="amount-item">
+            <span class="amount-label">退货总金额：</span>
+            <span class="amount-value return-amount">{{ formatCurrency(returnTotalAmount) }}</span>
+          </div>
         </div>
       </div>
     </div>
   </div>
-
-
-    <!-- 客户选择弹框 -->
-    <el-dialog
-      v-model="customerDialogVisible"
-      title="选择客户"
-      width="700px"
-      :before-close="handleCloseCustomerDialog"
-    >
-      <div class="customer-dialog-content">
-        <!-- 客户搜索 -->
-        <div class="customer-search">
-          <el-input
-            v-model="customerSearchKeyword"
-            placeholder="请输入客户名称"
-            style="width: 200px; margin-right: 10px"
-          />
-          <el-button type="primary" @click="handleCustomerSearch">搜索</el-button>
-        </div>
-        
-        <!-- 客户列表 -->
-        <el-table
-          :data="customerList"
-          highlight-current-row
-          @current-change="handleCustomerSelect"
-          style="width: 100%; margin-top: 15px"
-          height="300"
-        >
-          <el-table-column prop="name" label="客户名称" width="200" />
-          <el-table-column prop="code" label="客户编码" width="150" />
-          <el-table-column prop="contact" label="联系人" width="120" />
-          <el-table-column prop="phone" label="联系电话" />
-        </el-table>
-      </div>
-      
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="handleCloseCustomerDialog">取消</el-button>
-          <el-button type="primary" @click="handleConfirmCustomer">
-            确定
-          </el-button>
-        </span>
-      </template>
-    </el-dialog>
-  </div>
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, computed, nextTick } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { Search, Download, Refresh, CaretRight, CaretBottom } from '@element-plus/icons-vue'
+import { reactive, ref, computed, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { Download, Refresh } from '@element-plus/icons-vue'
+import GoodSearch from '@/components/goodSearchConpoent/GoodSearchForm.vue' // 根据实际路径调整
+import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type' // 根据实际路径调整
 
-// 搜索弹框显示状态
-const searchPopoverVisible = ref(false)
+// 搜索配置 - 针对销售明细表进行调整
+const searchConfig: GoodSearchConfig = {
+  inline: false, // 弹窗模式
+
+  /** 是否显示商品名称输入框 */
+  showGoods: true,
+  /** 是否显示单据编号输入框 */
+  showNumber: true,
+  /** 是否显示供应商选择 */
+  showSupplier: false, // 销售明细表不需要供应商
+  /** 是否显示客户选择 */
+  showCustomer: true, // 销售明细表需要客户
+  /** 是否显示关联人员选择 */
+  showPeople: false,
+  /** 是否显示单据日期范围 */
+  showBillDate: true,
+  /** 是否显示到货日期范围 */
+  showArrivalDate: false,
+  /** 是否显示制单人选择 */
+  showUser: false,
+  /** 是否显示审核状态选择 */
+  showExamine: false,
+  /** 是否显示入库状态选择 */
+  showState: false,
+  /** 是否显示备注输入框 */
+  showRemark: true,
+
+  // 自定义字段
+  customFields: [
+    {
+      key: 'orderType',
+      type: 'select',
+      label: '单据类型',
+      options: [
+        { label: '销售单', value: '销售单' },
+        { label: '销售退货单', value: '销售退货单' }
+      ]
+    },
+    {
+      key: 'warehouse',
+      type: 'select',
+      label: '仓库',
+      options: [
+        { label: '一号仓库', value: '一号仓库' },
+        { label: '二号仓库', value: '二号仓库' }
+      ]
+    }
+  ]
+}
 
 // 搜索表单数据
-const searchForm = reactive({
-  customerName: '',
-  customerId: '',
-  productName: '',
-  orderNo: '',
-  orderType: '',
-  orderStartDate: '',
-  orderEndDate: '',
-  warehouse: '',
-  remark: ''
-})
+const searchFormData = reactive<SearchFormData>({})
 
-// 客户选择弹框
-const customerDialogVisible = ref(false)
-const customerSearchKeyword = ref('')
-const customerList = ref([
-  { id: 1, name: '上海客户A', code: 'KH001', contact: '张经理', phone: '13800138001' },
-  { id: 2, name: '北京客户B', code: 'KH002', contact: '李经理', phone: '13800138002' },
-  { id: 3, name: '广州客户C', code: 'KH003', contact: '王经理', phone: '13800138003' },
-  { id: 4, name: '深圳客户D', code: 'KH004', contact: '赵经理', phone: '13800138004' },
-  { id: 5, name: '杭州客户E', code: 'KH005', contact: '陈经理', phone: '13800138005' },
-  { id: 6, name: '成都客户F', code: 'KH006', contact: '刘经理', phone: '13800138006' },
-])
-const selectedCustomer = ref<any>(null)
-
-// 打开客户选择弹框
-const openCustomerDialog = () => {
-  customerDialogVisible.value = true
-  customerSearchKeyword.value = ''
-  selectedCustomer.value = null
+// 搜索处理
+const handleSearch = (formData: SearchFormData) => {
+  Object.assign(searchFormData, formData)
+  // 重置到第一页
+  currentPage.value = 1
+  ElMessage.success('搜索完成')
 }
 
-// 关闭客户选择弹框
-const handleCloseCustomerDialog = () => {
-  customerDialogVisible.value = false
-}
-
-// 客户搜索
-const handleCustomerSearch = () => {
-  // 这里应该调用API搜索客户
-  ElMessage.info('执行客户搜索')
-}
-
-// 客户选择
-const handleCustomerSelect = (currentRow: any) => {
-  selectedCustomer.value = currentRow
-}
-
-// 确认选择客户
-const handleConfirmCustomer = () => {
-  if (selectedCustomer.value) {
-    searchForm.customerName = selectedCustomer.value.name
-    searchForm.customerId = selectedCustomer.value.id
-    customerDialogVisible.value = false
-  } else {
-    ElMessage.warning('请选择一个客户')
-  }
-}
-
-// 事件处理函数
+// 刷新功能实现
 const handleRefresh = () => {
-  ElMessage.info('执行刷新操作')
-  // 重置搜索条件
-  handleResetSearch()
+  // 清空搜索表单数据
+  Object.keys(searchFormData).forEach((key) => {
+    delete searchFormData[key]
+  })
+
+  // 重置分页到第一页
+  currentPage.value = 1
+
+  // 显示刷新成功消息
+  ElMessage.success('数据已刷新')
+
+  console.log('刷新完成，搜索条件已清空', searchFormData)
 }
 
 // 导出功能实现
 const handleExport = () => {
   // 这里实现导出逻辑
   ElMessage.success('正在导出数据...')
-  
+
   setTimeout(() => {
     const exportData = prepareExportData()
     downloadCSV(exportData)
@@ -509,8 +279,8 @@ const handleExport = () => {
 // 准备导出数据
 const prepareExportData = () => {
   const flatData: any[] = []
-  
-  originalTableData.value.forEach(item => {
+
+  originalTableData.value.forEach((item) => {
     flatData.push({
       单位类型: item.unitType,
       所属组织: item.orgName,
@@ -530,59 +300,42 @@ const prepareExportData = () => {
       备注信息: item.remark
     })
   })
-  
+
   return flatData
 }
 
 // 下载CSV文件
 const downloadCSV = (data: any[]) => {
   const headers = Object.keys(data[0]).join(',')
-  const rows = data.map(row => 
-    Object.values(row).map(value => `"${value}"`).join(',')
+  const rows = data.map((row) =>
+    Object.values(row)
+      .map((value) => `"${value}"`)
+      .join(',')
   )
-  
+
   const csvContent = [headers, ...rows].join('\n')
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
   const link = document.createElement('a')
   const url = URL.createObjectURL(blob)
-  
+
   link.setAttribute('href', url)
   link.setAttribute('download', `销售明细表_${new Date().toISOString().split('T')[0]}.csv`)
   link.style.visibility = 'hidden'
-  
+
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
 }
 
-// 搜索处理
-const handleSearch = () => {
-  searchPopoverVisible.value = false
-  ElMessage.success('搜索完成')
-}
-
-// 重置搜索
-const handleResetSearch = () => {
-  Object.assign(searchForm, {
-    customerName: '',
-    customerId: '',
-    productName: '',
-    orderNo: '',
-    orderType: '',
-    orderStartDate: '',
-    orderEndDate: '',
-    warehouse: '',
-    remark: ''
-  })
-  ElMessage.info('已重置搜索条件')
-}
-
 // 格式化金额显示
 const formatCurrency = (value: number) => {
-  return '¥' + value.toLocaleString('zh-CN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })
+  return (
+    '¥' +
+    value.toLocaleString('zh-CN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })
+  )
 }
 
 // 获取金额显示样式
@@ -742,67 +495,72 @@ const originalTableData = ref([
 // 过滤后的表格数据
 const filteredTableData = computed(() => {
   let result = [...originalTableData.value]
-  
+
   // 根据客户过滤
-  if (searchForm.customerName) {
-    result = result.filter(item => 
-      item.customerName.includes(searchForm.customerName)
-    )
+  if (searchFormData.customer) {
+    result = result.filter((item) => item.customerName.includes(searchFormData.customer as string))
   }
-  
+
   // 根据商品名称过滤
-  if (searchForm.productName) {
-    result = result.filter(item => 
-      item.productName.includes(searchForm.productName)
-    )
+  if (searchFormData.goods) {
+    result = result.filter((item) => item.productName.includes(searchFormData.goods as string))
   }
-  
+
   // 根据订单编号过滤
-  if (searchForm.orderNo) {
-    result = result.filter(item => 
-      item.orderNo.includes(searchForm.orderNo)
-    )
+  if (searchFormData.number) {
+    result = result.filter((item) => item.orderNo.includes(searchFormData.number as string))
   }
-  
+
   // 根据单据类型过滤
-  if (searchForm.orderType) {
-    result = result.filter(item => 
-      item.orderType === searchForm.orderType
-    )
+  if (searchFormData.orderType) {
+    result = result.filter((item) => item.orderType === searchFormData.orderType)
   }
-  
+
   // 根据仓库过滤
-  if (searchForm.warehouse) {
-    result = result.filter(item => 
-      item.warehouse === searchForm.warehouse
-    )
+  if (searchFormData.warehouse) {
+    result = result.filter((item) => item.warehouse === searchFormData.warehouse)
   }
-  
+
   // 根据备注过滤
-  if (searchForm.remark) {
-    result = result.filter(item => 
-      item.remark.includes(searchForm.remark)
-    )
+  if (searchFormData.data) {
+    result = result.filter((item) => item.remark.includes(searchFormData.data as string))
   }
-  
+
+  // 根据单据日期范围过滤
+  if (searchFormData.startTime) {
+    result = result.filter((item) => item.orderDate >= searchFormData.startTime!)
+  }
+
+  if (searchFormData.endTime) {
+    result = result.filter((item) => item.orderDate <= searchFormData.endTime!)
+  }
+
   return result
+})
+
+// 分页后的表格数据
+const pagedTableData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  return filteredTableData.value.slice(start, end)
 })
 
 // 计算销售总金额和退货总金额
 const saleTotalAmount = computed(() => {
   return filteredTableData.value
-    .filter(item => item.orderType === '销售单')
+    .filter((item) => item.orderType === '销售单')
     .reduce((sum, item) => sum + item.totalAmount, 0)
 })
 
 const returnTotalAmount = computed(() => {
-  return Math.abs(filteredTableData.value
-    .filter(item => item.orderType === '销售退货单')
-    .reduce((sum, item) => sum + item.totalAmount, 0))
+  return Math.abs(
+    filteredTableData.value
+      .filter((item) => item.orderType === '销售退货单')
+      .reduce((sum, item) => sum + item.totalAmount, 0)
+  )
 })
 
 // 分页相关
-const total = ref(originalTableData.value.length)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const loading = ref(false)
@@ -816,6 +574,10 @@ const handleSizeChange = (size: number) => {
 const handleCurrentChange = (page: number) => {
   currentPage.value = page
 }
+
+onMounted(() => {
+  // 组件挂载后的初始化逻辑
+})
 </script>
 
 <style scoped>
@@ -833,83 +595,39 @@ const handleCurrentChange = (page: number) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
+  padding: 8px 16px;
   background: white;
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   margin-bottom: 0;
+  min-height: 60px;
 }
 
-.operation-left,
+.operation-left {
+  display: flex;
+  align-items: center;
+}
+
 .operation-right {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 16px;
+  flex-shrink: 0;
 }
 
-.search-btn,
 .action-btn {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-/* 搜索弹框样式 */
-.search-popover {
-  padding: 0;
-}
-
-.search-form {
-  padding: 16px;
-}
-
-.form-item {
-  margin-bottom: 16px;
-}
-
-.form-label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 14px;
-  color: #606266;
-  font-weight: 500;
-}
-
-.customer-select {
-  display: flex;
-  gap: 8px;
-}
-
-.select-btn {
-  min-width: 60px;
-}
-
-.date-range {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.date-separator {
-  color: #909399;
-  font-size: 12px;
-  width: 20px;
-  text-align: center;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid #e4e7ed;
-}
-
-.search-action-btn,
-.reset-action-btn {
-  min-width: 60px;
+/* 小型搜索按钮样式 */
+.small-search {
+  :deep(.search-trigger-btn) {
+    padding: 6px 12px;
+    font-size: 12px;
+    height: 32px;
+  }
 }
 
 /* 分割线样式 */
@@ -955,17 +673,6 @@ const handleCurrentChange = (page: number) => {
 :deep(.grid-table .el-table__row) {
   border-bottom: 1px solid #ebeef5;
 }
-
-/* 金额样式
-.positive-amount {
-  color: #67c23a;
-  font-weight: 600;
-}
-
-.negative-amount {
-  color: #f56c6c;
-  font-weight: 600;
-} */
 
 /* 分页容器样式 */
 .pagination-container {
@@ -1018,7 +725,106 @@ const handleCurrentChange = (page: number) => {
   border-color: #c0c4cc;
 }
 
-/* .sale-amount {
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .pagination-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .pagination-left {
+    justify-content: center;
+  }
+
+  .amount-summary {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .sys.area {
+    padding: 8px;
+    height: calc(100vh - 16px);
+  }
+
+  .operation-bar {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+    padding: 12px;
+  }
+
+  .operation-left,
+  .operation-right {
+    justify-content: center;
+  }
+
+  .operation-left {
+    border-bottom: 1px solid #e4e7ed;
+    padding-bottom: 12px;
+  }
+
+  .pagination-container {
+    padding: 8px 12px;
+  }
+
+  .amount-summary {
+    gap: 12px;
+  }
+
+  .amount-item {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+
+  .amount-value {
+    min-width: 100px;
+    padding: 4px 8px;
+  }
+
+  :deep(.el-pagination) {
+    justify-content: center;
+  }
+
+  :deep(.el-pagination__sizes),
+  :deep(.el-pagination__jump) {
+    margin-top: 8px;
+  }
+}
+
+/* 美化滚动条 */
+:deep(.el-table__body-wrapper)::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+:deep(.el-table__body-wrapper)::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+:deep(.el-table__body-wrapper)::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+:deep(.el-table__body-wrapper)::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* 金额颜色样式
+.positive-amount {
+  color: #67c23a;
+}
+
+.negative-amount {
+  color: #f56c6c;
+}
+
+.sale-amount {
   color: #67c23a;
   border-color: #67c23a;
 }
@@ -1027,143 +833,4 @@ const handleCurrentChange = (page: number) => {
   color: #f56c6c;
   border-color: #f56c6c;
 } */
-
-/* 分页器样式调整，确保与金额统计样式一致 */
-:deep(.el-pagination) {
-  font-weight: 500;
-}
-
-/* 美化滚动条 */
-:deep(.el-table__body-wrapper)::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-:deep(.el-table__body-wrapper)::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
-
-:deep(.el-table__body-wrapper)::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
-}
-
-:deep(.el-table__body-wrapper)::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-/* 客户选择弹框样式 */
-.customer-dialog-content {
-  padding: 0;
-}
-
-.customer-search {
-  display: flex;
-  align-items: center;
-  margin-bottom: 15px;
-}
-
-/* 弹框样式优化 */
-:deep(.el-dialog) {
-  border-radius: 8px;
-}
-
-:deep(.el-dialog__header) {
-  padding: 20px 20px 10px;
-  border-bottom: 1px solid #e4e7ed;
-  margin-right: 0;
-}
-
-:deep(.el-dialog__title) {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-:deep(.el-dialog__body) {
-  padding: 20px;
-}
-
-:deep(.el-form-item) {
-  margin-bottom: 20px;
-}
-
-:deep(.el-form-item__label) {
-  font-weight: 500;
-  color: #606266;
-}
-
-:deep(.el-dialog__footer) {
-  padding: 10px 20px 20px;
-  border-top: 1px solid #e4e7ed;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .sys.area {
-    padding: 8px;
-    height: calc(100vh - 16px);
-  }
-  
-  .operation-bar {
-    flex-direction: column;
-    gap: 12px;
-    align-items: stretch;
-  }
-  
-  .operation-left,
-  .operation-right {
-    justify-content: center;
-  }
-  
-  .operation-left {
-    border-bottom: 1px solid #e4e7ed;
-    padding-bottom: 12px;
-  }
-  
-  .search-popover {
-    width: 280px !important;
-  }
-  
-  :deep(.el-dialog) {
-    width: 90% !important;
-    max-width: 400px;
-  }
-  
-  .pagination-container {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-  
-  .amount-summary {
-    justify-content: center;
-  }
-}
-
-/* 美化滚动条 */
-:deep(.el-table__body-wrapper)::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-:deep(.el-table__body-wrapper)::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
-
-:deep(.el-table__body-wrapper)::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
-}
-
-:deep(.el-table__body-wrapper)::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
 </style>

@@ -12,35 +12,23 @@
         >
           <template #reference>
             <el-button class="search-btn">
-              <el-icon><Search /></el-icon>
-              搜索
+              <el-icon><MoreFilled /></el-icon>
             </el-button>
           </template>
           <div class="search-popover">
             <div class="search-form">
               <!-- 商品名称输入框 -->
               <div class="form-item">
-                <label class="form-label">商品名称</label>
-                <el-input
-                  v-model="searchForm.productName"
-                  placeholder="请输入商品名称"
-                  clearable
-                />
+                <el-input v-model="searchForm.productName" placeholder="请输入商品名称" clearable />
               </div>
-              
+
               <!-- 商品编号输入框 -->
               <div class="form-item">
-                <label class="form-label">商品编号</label>
-                <el-input
-                  v-model="searchForm.productCode"
-                  placeholder="请输入商品编号"
-                  clearable
-                />
+                <el-input v-model="searchForm.productCode" placeholder="请输入商品编号" clearable />
               </div>
-              
+
               <!-- 单据日期范围 -->
               <div class="form-item">
-                <label class="form-label">单据日期</label>
                 <div class="date-range">
                   <el-date-picker
                     v-model="searchForm.orderStartDate"
@@ -59,21 +47,19 @@
                   />
                 </div>
               </div>
-              
+
               <!-- 搜索按钮 -->
               <div class="form-actions">
                 <el-button type="primary" @click="handleSearch" class="search-action-btn">
                   搜索
                 </el-button>
-                <el-button @click="handleResetSearch" class="reset-action-btn">
-                  重置
-                </el-button>
+                <el-button @click="handleResetSearch" class="reset-action-btn"> 重置 </el-button>
               </div>
             </div>
           </div>
         </el-popover>
       </div>
-      
+
       <div class="operation-right">
         <el-button type="primary" @click="handleExport" class="action-btn">
           <el-icon><Download /></el-icon>
@@ -99,115 +85,63 @@
         :default-sort="{ prop: 'quantity', order: 'descending' }"
       >
         <!-- 商品名称列 -->
-        <el-table-column
-          prop="productName"
-          label="商品名称"
-          width="180"
-        />
-        
+        <el-table-column prop="productName" label="商品名称" width="180" />
+
         <!-- 辅助属性列 -->
-        <el-table-column
-          prop="auxiliaryAttr"
-          label="辅助属性"
-          width="120"
-        />
-        
+        <el-table-column prop="auxiliaryAttr" label="辅助属性" width="120" />
+
         <!-- 商品编号列 -->
-        <el-table-column
-          prop="productCode"
-          label="商品编号"
-          width="150"
-        />
-        
+        <el-table-column prop="productCode" label="商品编号" width="150" />
+
         <!-- 规格型号列 -->
-        <el-table-column
-          prop="specification"
-          label="规格型号"
-          width="150"
-        />
-        
+        <el-table-column prop="specification" label="规格型号" width="150" />
+
         <!-- 单位列 -->
-        <el-table-column
-          prop="unit"
-          label="单位"
-          width="80"
-          align="center"
-        />
-        
+        <el-table-column prop="unit" label="单位" width="80" align="center" />
+
         <!-- 数量列 -->
-        <el-table-column
-          prop="quantity"
-          label="数量"
-          width="120"
-          align="right"
-          sortable
-        >
+        <el-table-column prop="quantity" label="数量" width="120" align="right" sortable>
           <template #default="scope">
             <span class="quantity-highlight">{{ scope.row.quantity }}</span>
           </template>
         </el-table-column>
-        
+
         <!-- 折扣额列 -->
-        <el-table-column
-          prop="discount"
-          label="折扣额"
-          width="120"
-          align="right"
-        >
+        <el-table-column prop="discount" label="折扣额" width="120" align="right">
           <template #default="scope">
             <span>{{ formatCurrency(scope.row.discount) }}</span>
           </template>
         </el-table-column>
-        
+
         <!-- 税额列 -->
-        <el-table-column
-          prop="tax"
-          label="税额"
-          width="120"
-          align="right"
-        >
+        <el-table-column prop="tax" label="税额" width="120" align="right">
           <template #default="scope">
             <span>{{ formatCurrency(scope.row.tax) }}</span>
           </template>
         </el-table-column>
-        
+
         <!-- 价税合计列 -->
-        <el-table-column
-          prop="totalWithTax"
-          label="价税合计"
-          width="120"
-          align="right"
-        >
+        <el-table-column prop="totalWithTax" label="价税合计" width="120" align="right">
           <template #default="scope">
             <span class="total-highlight">{{ formatCurrency(scope.row.totalWithTax) }}</span>
           </template>
         </el-table-column>
-        
+
         <!-- 成本列 -->
-        <el-table-column
-          prop="cost"
-          label="成本"
-          width="120"
-          align="right"
-        >
+        <el-table-column prop="cost" label="成本" width="120" align="right">
           <template #default="scope">
             <span>{{ formatCurrency(scope.row.cost) }}</span>
           </template>
         </el-table-column>
-        
+
         <!-- 总成本列 -->
-        <el-table-column
-          prop="totalCost"
-          label="总成本"
-          width="120"
-          align="right"
-        >
+        <el-table-column prop="totalCost" label="总成本" width="120" align="right">
           <template #default="scope">
             <span class="total-cost-highlight">{{ formatCurrency(scope.row.totalCost) }}</span>
           </template>
         </el-table-column>
       </el-table>
-      
+
       <!-- 分页区域 - 移动到左下角 -->
       <div class="pagination-container pagination-left">
         <el-pagination
@@ -227,7 +161,7 @@
 <script setup lang="ts">
 import { reactive, ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Search, Download, Refresh } from '@element-plus/icons-vue'
+import { Download, Refresh } from '@element-plus/icons-vue'
 
 // 搜索弹框显示状态
 const searchPopoverVisible = ref(false)
@@ -252,13 +186,13 @@ const handleExport = () => {
   // 这里实现导出逻辑
   // 在实际项目中，这里应该调用后端导出接口
   // 这里我们模拟导出过程
-  
+
   // 准备导出数据
   const exportData = prepareExportData()
-  
+
   // 模拟导出过程
   ElMessage.success('正在导出数据...')
-  
+
   // 模拟下载
   setTimeout(() => {
     // 在实际项目中，这里应该处理从后端返回的文件流
@@ -272,8 +206,8 @@ const handleExport = () => {
 const prepareExportData = () => {
   // 准备导出的数据
   const flatData: any[] = []
-  
-  originalTableData.value.forEach(item => {
+
+  originalTableData.value.forEach((item) => {
     flatData.push({
       商品名称: item.productName,
       辅助属性: item.auxiliaryAttr,
@@ -288,7 +222,7 @@ const prepareExportData = () => {
       总成本: item.totalCost
     })
   })
-  
+
   return flatData
 }
 
@@ -296,24 +230,26 @@ const prepareExportData = () => {
 const downloadCSV = (data: any[]) => {
   // 在实际项目中，这里应该处理从后端返回的文件流
   // 这里我们简单模拟前端生成CSV文件
-  
+
   // 创建CSV内容
   const headers = Object.keys(data[0]).join(',')
-  const rows = data.map(row => 
-    Object.values(row).map(value => `"${value}"`).join(',')
+  const rows = data.map((row) =>
+    Object.values(row)
+      .map((value) => `"${value}"`)
+      .join(',')
   )
-  
+
   const csvContent = [headers, ...rows].join('\n')
-  
+
   // 创建Blob并下载
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
   const link = document.createElement('a')
   const url = URL.createObjectURL(blob)
-  
+
   link.setAttribute('href', url)
   link.setAttribute('download', `采购排行表_${new Date().toISOString().split('T')[0]}.csv`)
   link.style.visibility = 'hidden'
-  
+
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
@@ -488,21 +424,17 @@ const originalTableData = ref([
 // 过滤后的表格数据
 const filteredTableData = computed(() => {
   let result = [...originalTableData.value]
-  
+
   // 根据商品名称过滤
   if (searchForm.productName) {
-    result = result.filter(item => 
-      item.productName.includes(searchForm.productName)
-    )
+    result = result.filter((item) => item.productName.includes(searchForm.productName))
   }
-  
+
   // 根据商品编号过滤
   if (searchForm.productCode) {
-    result = result.filter(item => 
-      item.productCode.includes(searchForm.productCode)
-    )
+    result = result.filter((item) => item.productCode.includes(searchForm.productCode))
   }
-  
+
   return result
 })
 
@@ -691,32 +623,32 @@ const handleCurrentChange = (page: number) => {
     padding: 8px;
     height: calc(100vh - 16px);
   }
-  
+
   .operation-bar {
     flex-direction: column;
     gap: 12px;
     align-items: stretch;
   }
-  
+
   .operation-left,
   .operation-right {
     justify-content: center;
   }
-  
+
   .operation-left {
     border-bottom: 1px solid #e4e7ed;
     padding-bottom: 12px;
   }
-  
+
   .search-popover {
     width: 280px !important;
   }
-  
+
   :deep(.el-dialog) {
     width: 90% !important;
     max-width: 400px;
   }
-  
+
   .pagination-container {
     justify-content: center;
   }

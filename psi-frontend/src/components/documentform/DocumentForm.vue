@@ -55,6 +55,16 @@
             </el-input>
           </el-form-item>
 
+          <!-- 实付金额 -->
+          <el-form-item v-if="visibleFields.has('paidAmount')" label="实付金额" prop="paidAmount" :rules="[{ required: true, message: '请输入实付金额', trigger: 'blur' }]">
+            <el-input
+              v-model="formdata.paidAmount"
+              placeholder="请输入实付金额"
+              type="text"
+              style="width: 100%"
+            />
+          </el-form-item>
+
           <!-- 实收金额 -->
           <el-form-item v-if="visibleFields.has('receivedAmount')" label="实收金额" prop="receivedAmount" :rules="[{ required: true, message: '请输入实收金额', trigger: 'blur' }]">
             <el-input
@@ -174,6 +184,7 @@ interface FormData extends Record<string, any> {
   documentFee?: number
   logistics?: LogisticsInfo
   actualAmount?: number
+  paidAmount?: number
   arrivalDate?: string
   receivedAmount?: number
   settlementAccount?: string
@@ -219,6 +230,7 @@ const formdata = reactive<FormData>({
   documentFee: undefined,
   logistics: { key: 'auto', name: '自动识别', number: '' },
   actualAmount: undefined,
+  paidAmount: undefined,
   arrivalDate: '',
   receivedAmount: undefined,
   settlementAccount: ''
@@ -266,6 +278,7 @@ const rules = reactive({
   documentFee: [{ required: true, message: '请输入单据费用', trigger: 'blur' }],
   logistics: [{ required: true, message: '请完善物流信息', trigger: 'change' }],
   actualAmount: [{ required: true, message: '请输入实际金额', trigger: 'blur' }],
+  paidAmount: [{ required: true, message: '请输入实付金额', trigger: 'blur' }],
   arrivalDate: [{ required: true, message: '请选择到货日期', trigger: 'change' }],
   receivedAmount: [{ required: true, message: '请输入实收金额', trigger: 'blur' }],
   settlementAccount: [{ required: true, message: '请选择结算账户', trigger: 'change' }]
@@ -339,17 +352,18 @@ const supplierMore = computed(() => {
 .root-container {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 20px;
-  background-color: #f5f7fa;
-  min-height: 100vh;
+  gap: 0; /* 去掉内部间隔 */
+  padding: 0;
+  background-color: transparent;
 }
 
 .form-section {
   background-color: white;
-  border-radius: 8px;
+  border-radius: 0 0 8px 8px; /* 只保留底部圆角，与上面的表格形成一体 */
   padding: 20px;
+  padding-top: 10px; /* 减少顶部内边距 */
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-top: 1px solid #e4e7ed; /* 添加顶部分隔线 */
 }
 
 /* 顶部标题与按钮已移除 */

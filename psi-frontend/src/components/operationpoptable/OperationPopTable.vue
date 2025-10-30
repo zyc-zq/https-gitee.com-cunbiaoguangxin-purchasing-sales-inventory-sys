@@ -11,11 +11,13 @@
         :tree-props="{ children: 'children' }"
         :default-expand-all="false"
         style="width: 100%"
+        @selection-change="handleMainSelectChange"
       >
         <!-- 展开列 -->
         <el-table-column type="expand">
           <template #default="{ row }">
             <el-table
+              ref="childTable"
               :data="row.children"
               row-key="id"
               border
@@ -33,10 +35,10 @@
               <el-table-column prop="salePrice" label="销售价格" />
               <el-table-column prop="barcode" label="商品条码" />
               <el-table-column label="数量" width="100">
-                <template #default="{ row }">
+                <template #default="{ row: child }">
                   <el-input-number
-                    v-model="row.quantity"
-                    :min="0"
+                    v-model="child.quantity"
+                    :min="1"
                     :controls="false"
                     size="small"
                     style="width: 80px"
@@ -62,7 +64,7 @@
           <template #default="{ row }">
             <el-input-number
               v-model="row.quantity"
-              :min="0"
+              :min="1"
               :controls="false"
               size="small"
               style="width: 80px"
@@ -110,7 +112,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Checked, MoreFilled } from '@element-plus/icons-vue'
 import SearchPopup from './SearchPopup.vue'
@@ -118,7 +120,19 @@ import SearchPopup from './SearchPopup.vue'
 const visible = ref(true)
 
 //导出事件定义
-const emit = defineEmits(['confirm'])
+const emit = defineEmits(['confirm', 'close'])
+
+// 确保每次组件挂载时弹窗都是打开的
+onMounted(() => {
+  visible.value = true
+})
+
+// 监听 visible 变化，当弹窗关闭时触发 close 事件
+watch(visible, (newVal) => {
+  if (!newVal) {
+    emit('close')
+  }
+})
 
 // 模拟数据（未来可替换API）
 const productList = ref([
@@ -191,6 +205,11 @@ const pagination = ref({
   pageSize: 30
 })
 
+// 主表格引用和选中项
+const mainTable = ref()
+const mainSelectedItems = ref<any[]>([])
+const childSelectedItems = ref<Map<number, any[]>>(new Map())
+
 // 搜索弹窗
 const showSearchPopup = ref(false)
 
@@ -222,8 +241,21 @@ const extractOptions = () => {
   }
 }
 
+// 主表格选中变化
+const handleMainSelectChange = (selection: any[]) => {
+  console.log('主表格选中变化:', selection)
+  mainSelectedItems.value = selection
+}
+
 // 子商品选中变化 → 更新父节点半选状态
 const handleChildSelectChange = (parent: any, selectedChildren: any[]) => {
+  // 保存子项选中状态
+  if (selectedChildren.length > 0) {
+    childSelectedItems.value.set(parent.id, selectedChildren)
+  } else {
+    childSelectedItems.value.delete(parent.id)
+  }
+  
   if (!parent.children) return
   const total = parent.children.length
   const selectedCount = selectedChildren.length
@@ -271,32 +303,53 @@ async function fetchProducts(filters: Record<string, any>) {
 }
 
 function handleConfirm() {
+  console.log('=== 弹窗确认按钮被点击 ===')
+  console.log('主表格选中项:', mainSelectedItems.value)
+  console.log('子表格选中项:', childSelectedItems.value)
+  
   const selected: any[] = []
-  // 遍历所有商品
-  filteredData.value.forEach((item) => {
-    // 若父节点无 children，但被选中，则加入
-    if (!item.children && item.checked) {
-      selected.push(item)
-    }
-    // 若有子节点，则检查子节点
-    if (item.children && item.children.length) {
-      item.children.forEach((child: any) => {
-        if (child.checked) {
-          selected.push({
-            parentId: item.id,
-            ...child
-          })
-        }
+  
+  // 收集主表格选中的项（无子项的商品）
+  mainSelectedItems.value.forEach((item) => {
+    console.log('处理主表格项:', item.name, '是否有子项:', item.children?.length)
+    if (!item.children || item.children.length === 0) {
+      selected.push({
+        ...item,
+        quantity: item.quantity || 1
       })
+      console.log('添加主表格商品:', item.name)
     }
   })
+  
+  // 收集子表格选中的项
+  childSelectedItems.value.forEach((children, parentId) => {
+    console.log('处理父商品ID:', parentId, '的子项:', children)
+    children.forEach((child) => {
+      selected.push({
+        ...child,
+        parentId: parentId,
+        quantity: child.quantity || 1
+      })
+      console.log('添加子表格商品:', child.name)
+    })
+  })
 
+  console.log('最终选中的商品列表:', selected)
+  
+  if (selected.length === 0) {
+    ElMessage.warning('请至少选择一个商品')
+    return
+  }
+
+  console.log('触发 confirm 事件，传递选中商品:', selected)
   emit('confirm', selected)
   visible.value = false // 关闭弹窗
 }
 
 // 其他按钮逻辑
-const cancel = () => (visible.value = false)
+const cancel = () => {
+  visible.value = false
+}
 const selectItems = () => ElMessage.success('已选择商品！')
 const addItem = () => ElMessage.info('新增商品功能开发中')
 
