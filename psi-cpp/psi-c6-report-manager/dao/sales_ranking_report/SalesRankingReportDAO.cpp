@@ -20,9 +20,11 @@ std::list<PtrSalesRankingReportViewDO> SalesRankingReportDAO::selectWithPage(con
 			sor_info.dsc,
 			sor_info.tat,
 			sor_info.tpt,
-			goods.buy AS buy_price
+			goods.buy AS buy_price,
+			sor.time
 		FROM goods
 		INNER JOIN sor_info ON goods.id = sor_info.goods
+		INNER JOIN sor ON sor_info.pid = sor.id
 	)";
 
 	// 构建查询条件
@@ -40,7 +42,7 @@ std::list<PtrSalesRankingReportViewDO> SalesRankingReportDAO::selectWithPage(con
 		SQLPARAMS_PUSH(params, "i", int, offset);
 		SQLPARAMS_PUSH(params, "i", int, pageSize);
 	}
-
+	cout << "sql查询语句:" + sql.str() << endl;
 	// 执行查询
 	return sqlSession->executeQuery<PtrSalesRankingReportViewDO>(sql.str(), SalesRankingReportMapper(), params);
 }
@@ -64,13 +66,13 @@ std::string SalesRankingReportDAO::queryConditionBuilder(const SalesRankingTable
 
 	// 起始时间条件
 	if (query->startTime && !query->startTime.getValue("").empty()) {
-		sqlCondition << " AND sor_info.create_date >= ?";
+		sqlCondition << " AND sor.time >= ?";
 		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
 	}
 
 	// 截至时间条件
 	if (query->endTime && !query->endTime.getValue("").empty()) {
-		sqlCondition << " AND sor_info.create_date <= ?";
+		sqlCondition << " AND sor.time <= ?";
 		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
 	}
 
@@ -83,6 +85,7 @@ uint64_t SalesRankingReportDAO::getCount(const SalesRankingTableQuery::Wrapper& 
 	string sql = "SELECT COUNT(*) FROM goods INNER JOIN sor_info ON goods.id = sor_info.goods";
 	// 构建查询条件
 	sql += queryConditionBuilder(query, params);
+	cout << "sql查询语句:" + sql << endl;
 	// 执行查询
 	return sqlSession->executeQueryNumerical(sql, params);
 }
