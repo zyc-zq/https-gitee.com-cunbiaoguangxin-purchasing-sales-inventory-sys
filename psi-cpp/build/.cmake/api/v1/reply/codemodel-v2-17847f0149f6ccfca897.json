@@ -1,0 +1,648 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2,
+						3,
+						4
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Debug-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				},
+				{
+					"build" : "lib-oatpp",
+					"jsonFile" : "directory-lib-oatpp-Debug-2cc71418fb6e19d832ca.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-oatpp",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "lib-mysql",
+					"jsonFile" : "directory-lib-mysql-Debug-ddde8aa934ff9111cacb.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-mysql",
+					"targetIndexes" : 
+					[
+						3
+					]
+				},
+				{
+					"build" : "lib-common",
+					"jsonFile" : "directory-lib-common-Debug-ae5c71d8ce05598e0fba.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-common",
+					"targetIndexes" : 
+					[
+						2
+					]
+				},
+				{
+					"build" : "psi-c1-systemparameters",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-psi-c1-systemparameters-Debug-9804d9390f0eb2a077ea.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "psi-c1-systemparameters",
+					"targetIndexes" : 
+					[
+						5
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					],
+					"name" : "zero-one-star-psi",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ALL_BUILD::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ALL_BUILD-Debug-0cc7d42816a252be42b8.json",
+					"name" : "ALL_BUILD",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ZERO_CHECK-Debug-4e570d6097b2be549676.json",
+					"name" : "ZERO_CHECK",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "lib-common::@8e99caf9bb321a2108e9",
+					"jsonFile" : "target-lib-common-Debug-44f364f5934ec18c2913.json",
+					"name" : "lib-common",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "lib-mysql::@3555f7f0026a08b11902",
+					"jsonFile" : "target-lib-mysql-Debug-2f176cc87a2febe6a926.json",
+					"name" : "lib-mysql",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "lib-oatpp::@cb39475bbd008e12486c",
+					"jsonFile" : "target-lib-oatpp-Debug-2b682083415da32dc843.json",
+					"name" : "lib-oatpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "psi-c1-systemparameters::@d289b9d3ffc5ae0bf788",
+					"jsonFile" : "target-psi-c1-systemparameters-Debug-cb6b824799ce9473ebd8.json",
+					"name" : "psi-c1-systemparameters",
+					"projectIndex" : 0
+				}
+			]
+		},
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2,
+						3,
+						4
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Release-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				},
+				{
+					"build" : "lib-oatpp",
+					"jsonFile" : "directory-lib-oatpp-Release-2cc71418fb6e19d832ca.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-oatpp",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "lib-mysql",
+					"jsonFile" : "directory-lib-mysql-Release-ddde8aa934ff9111cacb.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-mysql",
+					"targetIndexes" : 
+					[
+						3
+					]
+				},
+				{
+					"build" : "lib-common",
+					"jsonFile" : "directory-lib-common-Release-ae5c71d8ce05598e0fba.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-common",
+					"targetIndexes" : 
+					[
+						2
+					]
+				},
+				{
+					"build" : "psi-c1-systemparameters",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-psi-c1-systemparameters-Release-e1e0cc0862ea52ef3a07.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "psi-c1-systemparameters",
+					"targetIndexes" : 
+					[
+						5
+					]
+				}
+			],
+			"name" : "Release",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					],
+					"name" : "zero-one-star-psi",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ALL_BUILD::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ALL_BUILD-Release-0cc7d42816a252be42b8.json",
+					"name" : "ALL_BUILD",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ZERO_CHECK-Release-4e570d6097b2be549676.json",
+					"name" : "ZERO_CHECK",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "lib-common::@8e99caf9bb321a2108e9",
+					"jsonFile" : "target-lib-common-Release-637ef842e85722d107c4.json",
+					"name" : "lib-common",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "lib-mysql::@3555f7f0026a08b11902",
+					"jsonFile" : "target-lib-mysql-Release-b0132074c3ab9d4ded9c.json",
+					"name" : "lib-mysql",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "lib-oatpp::@cb39475bbd008e12486c",
+					"jsonFile" : "target-lib-oatpp-Release-00a2c7697056675b6873.json",
+					"name" : "lib-oatpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "psi-c1-systemparameters::@d289b9d3ffc5ae0bf788",
+					"jsonFile" : "target-psi-c1-systemparameters-Release-72a40a243d12878d30e6.json",
+					"name" : "psi-c1-systemparameters",
+					"projectIndex" : 0
+				}
+			]
+		},
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2,
+						3,
+						4
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-MinSizeRel-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				},
+				{
+					"build" : "lib-oatpp",
+					"jsonFile" : "directory-lib-oatpp-MinSizeRel-2cc71418fb6e19d832ca.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-oatpp",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "lib-mysql",
+					"jsonFile" : "directory-lib-mysql-MinSizeRel-ddde8aa934ff9111cacb.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-mysql",
+					"targetIndexes" : 
+					[
+						3
+					]
+				},
+				{
+					"build" : "lib-common",
+					"jsonFile" : "directory-lib-common-MinSizeRel-ae5c71d8ce05598e0fba.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-common",
+					"targetIndexes" : 
+					[
+						2
+					]
+				},
+				{
+					"build" : "psi-c1-systemparameters",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-psi-c1-systemparameters-MinSizeRel-cb14d5b8a0f242baf974.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "psi-c1-systemparameters",
+					"targetIndexes" : 
+					[
+						5
+					]
+				}
+			],
+			"name" : "MinSizeRel",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					],
+					"name" : "zero-one-star-psi",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ALL_BUILD::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ALL_BUILD-MinSizeRel-0cc7d42816a252be42b8.json",
+					"name" : "ALL_BUILD",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ZERO_CHECK-MinSizeRel-4e570d6097b2be549676.json",
+					"name" : "ZERO_CHECK",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "lib-common::@8e99caf9bb321a2108e9",
+					"jsonFile" : "target-lib-common-MinSizeRel-756c29a742512f929baa.json",
+					"name" : "lib-common",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "lib-mysql::@3555f7f0026a08b11902",
+					"jsonFile" : "target-lib-mysql-MinSizeRel-3957fb30d83d83184a1b.json",
+					"name" : "lib-mysql",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "lib-oatpp::@cb39475bbd008e12486c",
+					"jsonFile" : "target-lib-oatpp-MinSizeRel-f5dd6719be423ea8b7c0.json",
+					"name" : "lib-oatpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "psi-c1-systemparameters::@d289b9d3ffc5ae0bf788",
+					"jsonFile" : "target-psi-c1-systemparameters-MinSizeRel-64651d80d258a7efa700.json",
+					"name" : "psi-c1-systemparameters",
+					"projectIndex" : 0
+				}
+			]
+		},
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2,
+						3,
+						4
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-RelWithDebInfo-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				},
+				{
+					"build" : "lib-oatpp",
+					"jsonFile" : "directory-lib-oatpp-RelWithDebInfo-2cc71418fb6e19d832ca.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-oatpp",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "lib-mysql",
+					"jsonFile" : "directory-lib-mysql-RelWithDebInfo-ddde8aa934ff9111cacb.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-mysql",
+					"targetIndexes" : 
+					[
+						3
+					]
+				},
+				{
+					"build" : "lib-common",
+					"jsonFile" : "directory-lib-common-RelWithDebInfo-ae5c71d8ce05598e0fba.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib-common",
+					"targetIndexes" : 
+					[
+						2
+					]
+				},
+				{
+					"build" : "psi-c1-systemparameters",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-psi-c1-systemparameters-RelWithDebInfo-8fb0edef5d76ec4e2af5.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "psi-c1-systemparameters",
+					"targetIndexes" : 
+					[
+						5
+					]
+				}
+			],
+			"name" : "RelWithDebInfo",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					],
+					"name" : "zero-one-star-psi",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ALL_BUILD::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ALL_BUILD-RelWithDebInfo-0cc7d42816a252be42b8.json",
+					"name" : "ALL_BUILD",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ZERO_CHECK::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ZERO_CHECK-RelWithDebInfo-4e570d6097b2be549676.json",
+					"name" : "ZERO_CHECK",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "lib-common::@8e99caf9bb321a2108e9",
+					"jsonFile" : "target-lib-common-RelWithDebInfo-7f0f3a5316fc71d6e92d.json",
+					"name" : "lib-common",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "lib-mysql::@3555f7f0026a08b11902",
+					"jsonFile" : "target-lib-mysql-RelWithDebInfo-914b212fec7ed532970c.json",
+					"name" : "lib-mysql",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "lib-oatpp::@cb39475bbd008e12486c",
+					"jsonFile" : "target-lib-oatpp-RelWithDebInfo-3c15a6d915d02f6833c0.json",
+					"name" : "lib-oatpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "psi-c1-systemparameters::@d289b9d3ffc5ae0bf788",
+					"jsonFile" : "target-psi-c1-systemparameters-RelWithDebInfo-3e151130ef9b4b2507cc.json",
+					"name" : "psi-c1-systemparameters",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "D:/my project/zero-one-12psi/psi-cpp/build",
+		"source" : "D:/my project/zero-one-12psi/psi-cpp"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 8
+	}
+}

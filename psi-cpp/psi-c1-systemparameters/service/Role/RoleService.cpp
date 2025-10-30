@@ -1,4 +1,3 @@
-
 #include "stdafx.h"
 #include "RoleService.h"
 #include "../../dao/Role/RoleDAO.h"
@@ -99,10 +98,10 @@ RoleListPageDTO::Wrapper RoleService::listByCondition(const RoleQuery::Wrapper& 
         // ????б?
         std::list<RoleDO> list = roleDAO.selectRole(query);
 
-        // ???? oatpp ?б?
-        auto rows = oatpp::List<RoleListDTO::Wrapper>::createShared();
+        // 转换为 oatpp 列表（使用只含三列的 RoleListItemDTO）
+        auto rows = oatpp::List<RoleListItemDTO::Wrapper>::createShared();
         for (auto& rd : list) {
-            auto dto = RoleListDTO::createShared();
+            auto dto = RoleListItemDTO::createShared();
             dto->id = rd.getId().empty() ? nullptr : oatpp::String(rd.getId().c_str());
             dto->name = rd.getName().empty() ? nullptr : oatpp::String(rd.getName().c_str());
             dto->data = rd.getData().empty() ? nullptr : oatpp::String(rd.getData().c_str());

@@ -1,0 +1,106 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\File\FileController.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\LogOperation\LogOperationController.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\Organization\OrganizationController.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\Personnel\PersonnelController.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\Receipt\ReceiptController.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\Role\RoleController.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\Router.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\System\SystemController.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\SystemInterceptor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\period\PeriodController.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\controller\user\UserController.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\dao\File\FileDAO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\dao\LogOperation\LogOperationDAO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\dao\Organization\OrganizationDAO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\dao\Personnel\PersonnelDAO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\dao\Receipt\ReceiptDAO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\dao\Role\RoleDAO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\dao\System\SystemDAO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\dao\period\PeriodDAO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\dao\user\UserDAO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\service\File\FileService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\service\LogOperation\LogOperationService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\service\Organization\OrganizationService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\service\Personnel\PersonnelService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\service\Receipt\ReceiptService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\service\Role\RoleService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\service\System\SystemService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\service\period\PeriodService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\service\user\UserService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\stdafx.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="D:\my project\zero-one-12psi\psi-cpp\psi-c1-systemparameters\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{7C1A2265-9023-3332-B401-0489DACFAA90}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

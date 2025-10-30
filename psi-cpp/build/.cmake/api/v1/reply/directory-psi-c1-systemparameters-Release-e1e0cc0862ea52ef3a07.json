@@ -1,0 +1,160 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"install"
+		],
+		"files" : 
+		[
+			"psi-c1-systemparameters/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 176,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 178,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 181,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 184,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 186,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 188,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 199,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 201,
+				"parent" : 0
+			}
+		]
+	},
+	"installers" : 
+	[
+		{
+			"backtrace" : 1,
+			"component" : "Unspecified",
+			"destination" : "psi-c1-systemparameters",
+			"paths" : 
+			[
+				"psi-c1-systemparameters/Release/psi-c1-systemparameters.exe"
+			],
+			"targetId" : "psi-c1-systemparameters::@d289b9d3ffc5ae0bf788",
+			"targetIndex" : 5,
+			"type" : "target"
+		},
+		{
+			"backtrace" : 2,
+			"component" : "Unspecified",
+			"destination" : "psi-c1-systemparameters",
+			"paths" : 
+			[
+				"psi-c1-systemparameters/public.pem"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 3,
+			"component" : "Unspecified",
+			"destination" : "psi-c1-systemparameters",
+			"paths" : 
+			[
+				"lib-oatpp/include/oatpp-swagger/res"
+			],
+			"type" : "directory"
+		},
+		{
+			"backtrace" : 4,
+			"component" : "Unspecified",
+			"destination" : "psi-c1-systemparameters",
+			"paths" : 
+			[
+				"psi-c1-systemparameters/zh-dict.yaml"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 5,
+			"component" : "Unspecified",
+			"destination" : "psi-c1-systemparameters",
+			"paths" : 
+			[
+				"psi-c1-systemparameters/tpl"
+			],
+			"type" : "directory"
+		},
+		{
+			"backtrace" : 6,
+			"component" : "Unspecified",
+			"destination" : "psi-c1-systemparameters",
+			"paths" : 
+			[
+				"psi-c1-systemparameters/fonts"
+			],
+			"type" : "directory"
+		},
+		{
+			"backtrace" : 7,
+			"component" : "Unspecified",
+			"destination" : "psi-c1-systemparameters",
+			"paths" : 
+			[
+				{
+					"from" : "lib-dy/lib64/debug",
+					"to" : "."
+				}
+			],
+			"type" : "directory"
+		},
+		{
+			"backtrace" : 8,
+			"component" : "Unspecified",
+			"destination" : "psi-c1-systemparameters",
+			"paths" : 
+			[
+				"psi-c1-systemparameters/conf"
+			],
+			"type" : "directory"
+		}
+	],
+	"paths" : 
+	{
+		"build" : "psi-c1-systemparameters",
+		"source" : "psi-c1-systemparameters"
+	}
+}
