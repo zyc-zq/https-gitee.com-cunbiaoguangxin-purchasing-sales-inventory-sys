@@ -31,7 +31,7 @@ public interface BreMapper extends BaseMapper<Bre> {
             "FROM bre " +
             "WHERE examine = 1 " +
             "  AND time >= #{startDate} " +
-            "  AND time < #{endDate} " +
+            "  AND time <= #{endDate} " +
             "GROUP BY DATE(time)" +
             "ORDER BY date")
     List<PurchaseReturnDailyTotalDTO> selectPurchaseReturnDailyTotal(@Param("startDate") String startDate,
