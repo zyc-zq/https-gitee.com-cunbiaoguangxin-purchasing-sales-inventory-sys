@@ -44,7 +44,7 @@ public class SellServiceImpl extends ServiceImpl<SellMapper, Sell> implements IS
         }
 
         String startDateString = startDate.atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        String endDateString = endDate.plusDays(1).atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        String endDateString = endDate.atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
         List<SalesDailyTotalDTO> salesDailyTotalDTOS = sellMapper.selectSalesDailyTotal(startDateString, endDateString);
         SalesDailyTotalResponseDTO salesDailyTotalResponseDTO = new SalesDailyTotalResponseDTO(salesDailyTotalDTOS);

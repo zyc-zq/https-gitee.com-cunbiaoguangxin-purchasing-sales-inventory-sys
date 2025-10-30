@@ -42,7 +42,7 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, Bre> implements IBreS
             startDate = endDate.minusDays(30);
         }
         String startDateString = startDate.atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        String endDateString = endDate.plusDays(1).atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        String endDateString = endDate.atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
         List<PurchaseReturnDailyTotalDTO> purchaseReturnDailyTotalDTOS = breMapper.selectPurchaseReturnDailyTotal(startDateString, endDateString);
         PurchaseReturnDailyTotalResponseDTO purchaseReturnDailyTotalResponseDTO = new PurchaseReturnDailyTotalResponseDTO(purchaseReturnDailyTotalDTOS);
