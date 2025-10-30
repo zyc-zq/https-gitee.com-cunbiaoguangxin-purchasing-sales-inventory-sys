@@ -87,7 +87,7 @@ public class AllotController implements AllotApis {
 
 
     @GetMapping("/getAllotList")
-    @ApiOperation("获取转账单列表")
+    @ApiOperation("获取转账单列表(条件+分页)")
     @Override
     public JsonVO<PageDTO<AllotListDTO>> allotList(AllotQuery query) {
         return JsonVO.success(allotService.listAllot(query));

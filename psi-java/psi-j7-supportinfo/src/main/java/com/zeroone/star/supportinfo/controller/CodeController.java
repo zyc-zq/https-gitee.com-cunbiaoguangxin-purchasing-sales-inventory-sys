@@ -1,7 +1,11 @@
 package com.zeroone.star.supportinfo.controller;
 
+import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
+import com.zeroone.star.project.components.easyexcel.ExcelReadListener;
+import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
+import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
 import com.zeroone.star.project.dto.ExtendPageDTO;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.*;
@@ -19,12 +23,19 @@ import com.zeroone.star.supportinfo.service.impl.CodeStructMapper;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import lombok.SneakyThrows;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.multipart.MultipartFile;
 import springfox.documentation.spring.web.json.Json;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -198,18 +209,21 @@ public class CodeController implements CodeApis {
         }
     }
 
-
-
     /**
      * 导入数据
-     * @param path 导入数据的路径
+     * @param file 导入数据的路径
      * @return
      */
+    @SneakyThrows
     @ApiOperation("导入数据")
     @PostMapping("/import")
-    public JsonVO<List<CodeVO>> importCode(@RequestParam("path") String path){
+    public JsonVO<List<CodeVO>> importCode(MultipartFile file){
+//        解析excel
+        ExcelReadListener<ImportCodeDTO> listener = new ExcelReadListener<>();
+        EasyExcel.read(file.getInputStream(), ImportCodeDTO.class, listener).sheet().doRead();
 //        解析excle问题
-        List<ImportCodeDTO> importCodes = excle.parseExcel(path, ImportCodeDTO.class);
+        List<ImportCodeDTO> importCodes = listener.getDataList();
+
         List<CodeVO> iCodes = new ArrayList<>();
         List<Code> codes=new ArrayList<>();
         for (ImportCodeDTO importCod:importCodes){
@@ -229,14 +243,28 @@ public class CodeController implements CodeApis {
     }
     /**
      * 导出exlce
-     * @param exportDTO 导出数据
+     * @param codeList 导出数据
      * @return
      */
+    @SneakyThrows
     @ApiOperation("导出数据")
     @PostMapping("/export")
-    public JsonVO<String> exportCode(@RequestBody ExportDTO exportDTO){
-        excle.generateExcel(exportDTO.getPath(),"import", ExportCodeDTO.class, exportDTO.getCodeList());
-        return JsonVO.success("true");
+    public void exportCode(@RequestBody  List<ExportCodeDTO> codeList){
+
+
+        // 从上下文获取当前请求的 response
+        HttpServletResponse response = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getResponse();
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+
+        String fileName = URLEncoder.encode("导出数据", "UTF-8").replaceAll("\\+", "%20");
+        response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
+
+        EasyExcel.write(response.getOutputStream(), ExportCodeDTO.class)
+                .sheet("导出数据")
+                .doWrite(codeList);
+//        excle.export();
     }
 
 }

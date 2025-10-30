@@ -64,7 +64,7 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
                 for (int i = 0; i < reader.getRowCount() - 1; i++) {
                     try {
                         ImportAllotDTO importAllotDTO = easyExcelUtils.excelToBean(mapData.get(i), ImportAllotDTO.class, i);
-                        verify(importAllotDTO);
+//                        verify(importAllotDTO);
                         String id = allotInfoMapper.selectByNumber(importAllotDTO.getNumber());
                         if (id == null) {
                             Allot allot = BeanUtil.copyProperties(importAllotDTO, Allot.class);
