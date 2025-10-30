@@ -10,7 +10,6 @@ import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import com.zeroone.star.project.query.j8.tradeexpense.TradeExpenseQuery;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -20,10 +19,6 @@ import java.util.List;
 public class TradeExpenseServiceImpl implements TradeExpenseService {
     @Resource
     private TradeExpenseMapper tradeExpenseMapper;
-
-    @Override
-    public PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query) {
-        return tradeExpenseMapper.queryTradeExpensePage(query);
     @Resource
     private MsTradeExpense msTradeExpense;
 

@@ -7,6 +7,7 @@ import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @ApiModel(value = "TradeExpenseQuery", description = "交易支出查询条件")
@@ -21,7 +22,7 @@ public class TradeExpenseQuery extends PageQuery {
     private String orderNumber;
 
     @ApiModelProperty(value = "支出类别ID", example = "3")
-    private Integer expenseCategoryId;
+    private List<Integer> expenseCategoryId;
 
     @ApiModelProperty(value = "单据开始日期（yyyy-MM-dd）", example = "2025-06-01")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
@@ -32,8 +33,8 @@ public class TradeExpenseQuery extends PageQuery {
     private LocalDate endDate;
 
     @ApiModelProperty(value = "结算状态（0=未结算，1=已结算）", example = "1")
-    private Integer settleStatus;
+    private List<Integer> settleStatus;
 
     @ApiModelProperty(value = "单据类型（如：销售单、采购单、支出单）", example = "销售单")
-    private String documentType;
+    private List<String> documentType;
 }
