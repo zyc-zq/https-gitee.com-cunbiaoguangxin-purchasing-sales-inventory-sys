@@ -253,7 +253,7 @@ tags:
    suffix: 文件后缀
    img-url: 图片src
    img-alt: 图片文字描述
-   img-href: 图片链接地址       
+   img-href: 图片链接地址
     id: 详情编号
     frame: 所属组织
     supplier: 供应商
