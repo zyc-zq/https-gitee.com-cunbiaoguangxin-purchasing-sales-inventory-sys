@@ -1,6 +1,7 @@
 package com.zeroone.star.sysconfig.controller;
 
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.zeroone.star.project.dto.j1.sysconfig.MenuDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.MenuListDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.MenuUpdateDTO;
@@ -11,6 +12,7 @@ import com.zeroone.star.project.vo.ResultStatus;
 import com.zeroone.star.project.vo.j1.sysconfig.MenuListVO;
 import com.zeroone.star.project.vo.j1.sysconfig.MenuNameTreeVO;
 
+import com.zeroone.star.sysconfig.entity.MenuDO;
 import com.zeroone.star.sysconfig.service.MenuService;
 
 import io.swagger.annotations.Api;
@@ -96,7 +98,11 @@ public class MenuManagerController implements MenuManagerApis {
     @PostMapping("/add-menu")
     @ApiOperation(value = "新增菜单")
     @Override
-    public JsonVO<String> addMenu(@Valid MenuAddDTO dto) {
+    public JsonVO<String> addMenu(@Valid @RequestBody MenuAddDTO dto) {
+        MenuDO one = menuService.getOne(new QueryWrapper<MenuDO>().lambda().eq(MenuDO::getKey, dto.getKey()));
+        if (one != null) {
+            return JsonVO.fail("菜单标识已存在");
+        }
         String result = menuService.addMenu(dto);
         if (!"FAIL".equals(result)) {
             return JsonVO.success(result);//返回新增菜单id
