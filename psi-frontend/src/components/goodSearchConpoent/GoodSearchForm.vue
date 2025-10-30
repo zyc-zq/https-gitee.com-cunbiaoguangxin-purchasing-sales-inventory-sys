@@ -173,6 +173,8 @@
             v-else-if="field.type === 'select'"
             v-model="formData[field.key]"
             :placeholder="field.label"
+            :multiple="field.multiple || false"
+            :collapse-tags="field.collapseTags !== false"
             clearable
             class="full-width-select"
             @click.stop
@@ -203,6 +205,19 @@
             :action="field.nodListConfig.action"
             :scene="field.nodListConfig.scene"
           ></nodList>
+
+          <!-- 树形选择器类型 -->
+          <el-tree-select
+            v-else-if="field.type === 'treeSelect'"
+            v-model="formData[field.key]"
+            :data="field.treeData || []"
+            :placeholder="field.label"
+            :check-strictly="field.checkStrictly !== false"
+            :render-after-expand="field.renderAfterExpand !== false"
+            :multiple="field.multiple || false"
+            :clearable="field.clearable !== false"
+            class="full-width-select"
+          />
         </el-form-item>
       </template>
 
@@ -652,6 +667,19 @@ const initFormData = () => {
   if (props.modelValue) {
     Object.assign(formData, props.modelValue)
   }
+
+  // 初始化多选字段为数组类型
+  if (props.config.customFields) {
+    props.config.customFields.forEach((field) => {
+      if (
+        (field.type === 'select' || field.type === 'treeSelect') &&
+        field.multiple &&
+        !Array.isArray(formData[field.key])
+      ) {
+        formData[field.key] = []
+      }
+    })
+  }
 }
 
 /**
@@ -671,19 +699,9 @@ const handleSearch = () => {
   emit('update:modelValue', formData)
   emit('search', formData)
 
-  // 搜索后不再自动关闭弹窗，改为手动关闭
-  // if (!props.config.inline) {
-  //   popoverVisible.value = false
-  // }
-}
-
-/**
- * 手动切换 popover 显示/隐藏
- */
-const handleTogglePopover = () => {
-  // 只有在没有子对话框打开时才允许切换
-  if (!hasDialogOpen.value) {
-    popoverVisible.value = !popoverVisible.value
+  // 关闭弹窗
+  if (searchPopover.value) {
+    searchPopover.value.showPopper = false
   }
 }
 
@@ -1127,5 +1145,4 @@ function handleCustomerDialogClosed() {
 .full-width-select {
   width: 200px;
 }
-
 </style>

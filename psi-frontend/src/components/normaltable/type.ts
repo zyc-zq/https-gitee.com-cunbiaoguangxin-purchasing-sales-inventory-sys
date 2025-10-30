@@ -9,9 +9,9 @@ export interface MyTableAttr {
   /** 分页组件大小, 默认default */
   psize?: 'large' | 'default' | 'small'
   /** 表格高度，不指定自动适配表格高度 */
-  height?: number
+  height?: number | string
   /** 表格最大高度 */
-  'max-height'?: number
+  'max-height'?: number | string
   /** 是否显示斑马纹, 默认显示 */
   stripe?: boolean
   /** 是否显示纵向边框, 默认不显示 */
@@ -37,6 +37,12 @@ export interface MyTableAttr {
     children?: string
     checkStrictly?: boolean
   }
+  /** 表头样式 */
+  'header-cell-style'?: Record<string, any>
+  /** 单元格样式 */
+  'cell-style'?: Record<string, any>
+  /** 其他任意属性 */
+  [key: string]: any
 }
 
 /**
@@ -49,15 +55,23 @@ export interface MyTableColumn {
   /** 列字段名 */
   prop: string
   /** 列宽度，不指定自适应宽度 */
-  width?: string
+  width?: string | number
   /** 最小列宽度 */
-  'min-width'?: number
+  'min-width'?: string | number
   /** 是否固定列 */
-  fixed?: 'left' | 'right'
+  fixed?: boolean | 'left' | 'right'
   /** 当内容过长被隐藏时显示tooltip */
   'show-overflow-tooltip'?: boolean
   /** 列对齐方式 */
   align?: 'left' | 'center' | 'right'
+  /** 列类型 */
+  type?: 'selection' | 'index' | 'expand'
+  /** 序号列自定义序号 */
+  index?: number | ((index: number) => number)
+  /** 自定义列格式化函数 */
+  formatter?: (row: any) => string
+  /** 其他任意属性 */
+  [key: string]: any
 }
 
 /** 自定义表格操作列数据模型 */
@@ -90,7 +104,7 @@ export function createMyTableOperationsColumn(
  */
 export interface MyTableOperationsBtnAttr {
   /** 按钮类型 */
-  type: 'primary' | 'success' | 'info' | 'warning' | 'danger' | ''
+  type?: 'primary' | 'success' | 'info' | 'warning' | 'danger' | ''
   /** 按钮尺寸 */
   size?: 'large' | 'default' | 'small'
   /** 图标名称 ，图标需要在el-icon插件中加载，如：icon-edit */
@@ -105,6 +119,8 @@ export interface MyTableOperationsBtnAttr {
   link?: boolean
   /** 是否禁用 */
   disabled?: boolean
+  /** 其他任意属性 */
+  [key: string]: any
 }
 
 /**
@@ -123,7 +139,7 @@ export interface MyTableOperationsBtn {
 /**
  * 分页数据模型
  */
-export interface PageDTO<T> {
+export interface PageDTO<T = any> {
   /** 页码 */
   pageIndex: number
   /** 每页数据条数 */
@@ -141,14 +157,88 @@ export interface PageDTO<T> {
  * @param init 初始化数据
  * @returns 分页数据模型实例
  */
-export function createPageDTO<T>(init?: Partial<PageDTO<T>>): PageDTO<T> {
+export function createPageDTO<T = any>(init?: Partial<PageDTO<T>>): PageDTO<T> {
+  const pageSize = init?.pageSize ?? 10
+  const total = init?.total ?? 0
   return {
     pageIndex: 1, // 默认值
-    pageSize: 10, // 默认值
-    total: 0, // 默认值
+    pageSize: pageSize, // 默认值
+    total: total, // 默认值
     rows: [], // 默认值
     ...init, // 覆盖用户传入值
     // 自动计算总页数（可选）
-    pages: init?.pages ?? Math.ceil((init?.total ?? 0) / (init?.pageSize ?? 10))
+    pages: init?.pages ?? Math.ceil(total / pageSize)
   }
+}
+
+/**
+ * 表格组件暴露的方法和属性
+ */
+export interface TableExpose {
+  /** 获取表格数据 */
+  tableData: () => any[]
+  /** 表格实例引用 */
+  tableRef: any
+  /** 切换行展开状态 */
+  toggleRowExpansion: (row: any, expanded: boolean) => void
+  /** 设置当前行 */
+  setCurrentRow: (row: any) => void
+  /** 清除选择 */
+  clearSelection: () => void
+  /** 获取选择的行 */
+  getSelectionRows: () => any[]
+}
+
+/**
+ * 表格组件插槽类型定义
+ */
+export interface TableSlots {
+  /** 顶部插槽 */
+  header?: (props: { table: any; props: any }) => any
+  /** 底部插槽 */
+  footer?: (props: { table: any; props: any }) => any
+  /** 状态栏插槽 */
+  status?: (props: { table: any; props: any }) => any
+  /** 自定义展开行插槽 */
+  customerexpand?: (props: { row: any }) => any
+  /** 自定义单元格插槽 */
+  customercell?: (props: { column: MyTableColumn; prop: string; index: number; row: any }) => any
+  /** 自定义列插槽（用于多级表头） */
+  columns?: () => any
+  /** 默认插槽 */
+  default?: () => any
+}
+
+/**
+ * 表格组件属性类型定义
+ */
+export interface TableProps<T = any> {
+  /** 表格标题 */
+  tabtitle?: string
+  /** 是否显示自定义展开行 */
+  istabexpand?: boolean
+  /** 是否显示序号列 */
+  istabseq?: boolean
+  /** 是否开启多选 */
+  istabmultiple?: boolean
+  /** 是否开启分页 */
+  istabpage?: boolean
+  /** 表格属性 */
+  tabattr?: MyTableAttr
+  /** 表格列数据 */
+  tabdatacolumns?: MyTableColumn[]
+  /** 表格数据 */
+  tabdata?: PageDTO<T>
+  /** 表操作列按钮数据 */
+  taboperbtns?: MyTableOperationsBtn[]
+  /** 空内容文本 */
+  emptyText?: string
+  /** 页码数量 */
+  pagerCount?: number
+  /** 表格容器高度 */
+  height?: string | number
+  /** 最小高度 */
+  minHeight?: string | number
+  /** 最大高度 */
+  maxHeight?: string | number
 }

@@ -2,8 +2,8 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-29 07:56:03
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-29 08:12:41
- * @FilePath: \psi-frontend\src\views\warehouse\inventory\SearchPopover.vue
+ * @LastEditTime: 2025-10-30 16:43:37
+ * @FilePath: \psi-frontend\src\views\warehouse\check\SearchPopover.vue
  * @Description: 仓库管理-库存盘点-搜索弹窗
 -->
 <template>
@@ -65,12 +65,39 @@ const searchConfig = reactive<GoodSearchConfig>({
     {
       key: 'goodsCategoryId',
       label: '请选择商品类别',
-      type: 'select',
-      options: [
-        { label: '类别1', value: '1' },
-        { label: '类别2', value: '2' },
-        { label: '类别3', value: '3' }
-        // 可根据实际业务补充类别选项
+      type: 'treeSelect',
+      checkStrictly: true, // 可选择任意级别
+      renderAfterExpand: false,
+      clearable: true,
+      treeData: [
+        {
+          value: '1',
+          label: '电子产品',
+          children: [
+            {
+              value: '1-1',
+              label: '手机'
+            },
+            {
+              value: '1-2',
+              label: '电脑'
+            }
+          ]
+        },
+        {
+          value: '2',
+          label: '服装',
+          children: [
+            {
+              value: '2-1',
+              label: '男装'
+            },
+            {
+              value: '2-2',
+              label: '女装'
+            }
+          ]
+        }
       ]
     },
     {
@@ -100,14 +127,9 @@ const searchConfig = reactive<GoodSearchConfig>({
       ]
     },
     {
-      key: 'stockState',
-      label: '请选择库存类型',
-      type: 'select',
-      options: [
-        { label: '常规库存', value: 0 },
-        { label: '非零库存', value: 1 },
-        { label: '预警库存', value: 2 }
-      ]
+      key: 'goodsCode',
+      label: '请输入商品备注',
+      type: 'input'
     }
   ]
 })
