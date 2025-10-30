@@ -21,7 +21,7 @@ public class Supplier implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.ASSIGN_UUID)
     private Integer id;
 
     /**
@@ -31,8 +31,9 @@ public class Supplier implements Serializable {
 
     /**
      * 拼音信息
+     * TODO: 默认值问题
      */
-    private String py;
+    private String py = "";
 
     /**
      * 供应商编号
@@ -87,12 +88,12 @@ public class Supplier implements Serializable {
     /**
      * 应付款余额
      */
-    private BigDecimal balance;
+    private BigDecimal balance = BigDecimal.valueOf(0.00);
 
     /**
      * 扩展信息
      */
-    private String more;
+    private String more = "{}";
 
 
 }
