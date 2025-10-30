@@ -35,6 +35,15 @@ public:
 		API_DEF_ADD_TAG(API_TAG1);
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
+		//其他查询参数
+		API_DEF_ADD_QUERY_PARAMS(String, "goods", ZH_WORDS_GETTER("sales_summary_report.field.goods"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "warehouse", ZH_WORDS_GETTER("sales_summary_report.field.warehouse"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sales_summary_report.field.customer"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "user", ZH_WORDS_GETTER("sales_summary_report.field.user"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "start_date", ZH_WORDS_GETTER("sales_summary_report.field.start_date"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "end_date", ZH_WORDS_GETTER("sales_summary_report.field.end_date"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "related", ZH_WORDS_GETTER("sales_summary_report.field.related"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(Int32, "according", ZH_WORDS_GETTER("sales_summary_report.field.according"), 0, true);
 	}
 	// 1.2 获取报表接口处理
 	ENDPOINT(API_M_GET, "/sales_summary_report", querySalesSummaryReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
