@@ -26,14 +26,14 @@
 #define SET_VO_FAIL(vo, err_code, err_msg) \
     do { \
         (vo)->code = (err_code); \
-        (vo)->message = (err_msg); \
+        (vo)->message = ZH_WORDS_GETTER(err_msg); \
         (vo)->data = ""; \
     } while(0)
 //初始化成功响应
 #define INIT_VO_SUCCESS(vo) \
     do { \
         (vo)->code = 10000; \
-        (vo)->message = "operation success"; \
+        (vo)->message = ZH_WORDS_GETTER("user.success"); \
         (vo)->data = ""; \
     } while(0)
 //检查手机号码格式--长度是否为11？第一位是否是1？是否全是数字？
@@ -41,16 +41,16 @@
     do { \
         std::string tel((s_tel)->c_str(), (s_tel)->size()); \
 		if(tel.size()!=11){\
-			SET_VO_FAIL(uvo, 9999, "tel form wrong"); \
+			SET_VO_FAIL(uvo, 9999, "user.tel.length_error"); \
             return uvo; \
 		}\
         if (tel[0] != '1') { \
-            SET_VO_FAIL(uvo, 9999, "tel form wrong"); \
+            SET_VO_FAIL(uvo, 9999, "user.tel.form_error"); \
             return uvo; \
         }\
         for (int i = 1; i < tel.size(); i++) { \
             if (tel[i] < '0' || tel[i] > '9') { \
-                SET_VO_FAIL(uvo, 9999, "tel form wrong"); \
+                SET_VO_FAIL(uvo, 9999, "user.tel.form_error"); \
                 return uvo; \
             } \
         } \
@@ -59,15 +59,15 @@
 #define CHECK_ID_FORM(id) \
 do{\
 	if (id == nullptr || id->empty()) {\
-		SET_VO_FAIL(uvo, 9999, "id empty");\
+		SET_VO_FAIL(uvo, 9999, "user.id.empty_error");\
 		return uvo;\
 	}\
 	if (id->size() != 32) {\
-		SET_VO_FAIL(uvo, 9999, "id form wrong ");\
+		SET_VO_FAIL(uvo, 9999, "user.id.length_error");\
 		return uvo;\
 	}\
 	if (!us.checkIdExists(id)) {\
-		SET_VO_FAIL(uvo, 9999, "id not found");\
+		SET_VO_FAIL(uvo, 9999, "user.id.exist_error");\
 		return uvo;\
 	}\
 }while(0)
@@ -114,8 +114,8 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 //---------------------------------------------------------------------------------------//	
 	//检查用户名存在性和长度合法性
 	{
-		CHECK_FIELD_NOT_EMPTY(name, "name empty");
-		CHECK_FIELD_MAX_LENGTH(name, 32, "name too long");
+		CHECK_FIELD_NOT_EMPTY(name, "user.name,empty_error");
+		CHECK_FIELD_MAX_LENGTH(name, 32, "user.name.length_error");
 	}
 	//检查账号存在性、唯一性和长度合法性
 	{
@@ -129,9 +129,9 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 			SET_VO_FAIL(uvo, 9999, "user too long");
 			return uvo;
 		}*/
-		CHECK_FIELD_NOT_EMPTY(user, "user empty");
-		CHECK_FIELD_MAX_LENGTH(user, 32, "user too long");
-		CHECK_VALUE_EXISTS(us.checkUserExists, user, "user exists");
+		CHECK_FIELD_NOT_EMPTY(user, "user.user.empty_error");
+		CHECK_FIELD_MAX_LENGTH(user, 32, "user.user.length_error");
+		CHECK_VALUE_EXISTS(us.checkUserExists, user, "user.user.exist_error");
 	}
 	//检查手机号码存在性、唯一性和长度合法性
 	{
@@ -140,9 +140,9 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 			SET_VO_FAIL(uvo, 9999, "tel empty");
 			return uvo;
 		}*/
-		CHECK_FIELD_NOT_EMPTY(tel, "tel empty");
+		CHECK_FIELD_NOT_EMPTY(tel, "user.tel.empty_error");
 		CHECK_TEL_FORM(dto->tel);
-		CHECK_VALUE_EXISTS(us.checkTelExists, tel, "tel exists");
+		CHECK_VALUE_EXISTS(us.checkTelExists, tel, "user.tel.exist_error");
 		/*if (us.checkTelExists(dto->tel)) {
 			SET_VO_FAIL(uvo, 9999, "手机号码已存在");
 			SET_VO_FAIL(uvo, 9999, "tel already exists");
@@ -161,9 +161,9 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 			SET_VO_FAIL(uvo, 9999, "frame too long");
 			return uvo;
 		}*/
-		CHECK_FIELD_NOT_EMPTY(frame, "frame empty");
-		CHECK_FIELD_MAX_LENGTH(frame, 32, "frame too long");
-		CHECK_VALUE_NOT_EXISTS(us.checkFrameExists, frame, "frame not found");
+		CHECK_FIELD_NOT_EMPTY(frame, "user.frame.empty_error");
+		CHECK_FIELD_MAX_LENGTH(frame, 32, "user.frame.length_error");
+		CHECK_VALUE_NOT_EXISTS(us.checkFrameExists, frame, "user.frame.exist_error");
 
 	}
 	//检查角色存在性和长度合法性
@@ -178,9 +178,9 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 			SET_VO_FAIL(uvo, 9999, "frame too long");
 			return uvo;
 		}*/
-		CHECK_FIELD_NOT_EMPTY(role,"role empty");
-		CHECK_FIELD_MAX_LENGTH(role, 32, "role too long");
-		CHECK_VALUE_NOT_EXISTS(us.checkRoleExists, role, "role not found");
+		CHECK_FIELD_NOT_EMPTY(role,"user.role.empty_error");
+		CHECK_FIELD_MAX_LENGTH(role, 32, "user.role.length_error");
+		CHECK_VALUE_NOT_EXISTS(us.checkRoleExists, role, "user.role.exist_error");
 	}
 	//检验非必填字段是否合法
 //---------------------------------------------------------------------------------------//	
@@ -188,22 +188,28 @@ UserJsonVO::Wrapper UserController::executeAddUser(const UserAddDTO::Wrapper& dt
 	{
 		if (dto->pwd != nullptr && !dto->pwd->empty()) {
 			//若非空，调用宏检查长度
-			CHECK_FIELD_MAX_LENGTH(pwd, 20, "pwd too long");
+			CHECK_FIELD_MAX_LENGTH(pwd, 20, "user.pwd.length_error");
 		}
 	}
 	//检查备注长度合法性
 	{
 		if (dto->data != nullptr && !dto->data->empty()) {
 			//若非空，调用宏检查长度
-			CHECK_FIELD_MAX_LENGTH(data, 256, "data too long");
+			CHECK_FIELD_MAX_LENGTH(data, 256, "user.data.length_error");
 		}
 	}
+	////检查拼音长度合法性
+	//{
+	//	if (dto->py != nullptr && !dto->py->empty()) {
+	//		//若非空，调用宏检查长度
+	//		CHECK_FIELD_MAX_LENGTH(data, 256, "user.py.length_error");
+	//	}
+	//}
 	//用户头像检查？
 	//调用service层添加用户
 	String id=us.addUser(dto);
 	if (id == nullptr || id->empty()) {
-		SET_VO_FAIL(uvo, 9999, "添加失败");
-		SET_VO_FAIL(uvo, 9999, "fail adding");
+		SET_VO_FAIL(uvo, 9999, "user.fail");
 		return uvo;
 	}
 	//二度确认成功响应
@@ -228,7 +234,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 	//检查用户名长度合法性
 	{
 		if (dto->name != nullptr && !dto->name->empty()) {
-			CHECK_FIELD_MAX_LENGTH(name, 32, "name too long");
+			CHECK_FIELD_MAX_LENGTH(name, 32, "user.name.length_error");
 		}
 		else {
 			dto->name = String("");
@@ -237,8 +243,8 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 	//检查账号唯一性和长度合法性
 	{
 		if (dto->user != nullptr && !dto->user->empty()) {
-			CHECK_FIELD_MAX_LENGTH(user, 32, "user too long");
-			CHECK_VALUE_EXISTS(us.checkIdExists, user, "user exists");
+			CHECK_FIELD_MAX_LENGTH(user, 32, "user.user.length_error");
+			CHECK_VALUE_EXISTS(us.checkUserExists, user, "user.user.exist_error");
 		}
 		else {
 			dto->user = String("");
@@ -249,7 +255,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 		if (dto->tel != nullptr && !dto->tel->empty()) {
 			//检验手机号码格式（第一位是否为1？是否全是数字？长度是否为11？）
 			CHECK_TEL_FORM(dto->tel);
-			CHECK_VALUE_EXISTS(us.checkTelExists, tel, "tel exists");
+			CHECK_VALUE_EXISTS(us.checkTelExists, tel, "user.tel.exist_error");
 		}
 		else {
 			dto->tel = String("");
@@ -259,8 +265,8 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 	//检查组织存在性和长度合法性
 	{
 		if (dto->frame != nullptr && !dto->frame->empty()) {
-			CHECK_FIELD_MAX_LENGTH(frame, 32, "frame too long");
-			CHECK_VALUE_NOT_EXISTS(us.checkFrameExists, frame, "frame not found");
+			CHECK_FIELD_MAX_LENGTH(frame, 32, "user.frame.length_error");
+			CHECK_VALUE_NOT_EXISTS(us.checkFrameExists, frame, "user.frame.exist_error");
 		}else {
 			dto->frame = String("");
 		}
@@ -268,8 +274,8 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 	//检查角色存在性和长度合法性
 	{
 		if (dto->role != nullptr && !dto->role->empty()) {
-			CHECK_FIELD_MAX_LENGTH(role, 32, "role too long");
-			CHECK_VALUE_NOT_EXISTS(us.checkRoleExists, role, "role not found");
+			CHECK_FIELD_MAX_LENGTH(role, 32, "user.role.length_error");
+			CHECK_VALUE_NOT_EXISTS(us.checkRoleExists, role, "user.role.exist_error");
 		}
 		else {
 			dto->role = String("");
@@ -278,7 +284,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 	//检查密码长度合法性
 	{
 		if (dto->pwd != nullptr && !dto->pwd->empty()) {
-			CHECK_FIELD_MAX_LENGTH(pwd, 20, "pwd too long");
+			CHECK_FIELD_MAX_LENGTH(pwd, 20, "user.pwd.length_error");
 		}else {
 			dto->pwd = String("");
 		}
@@ -286,7 +292,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 	//检查备注长度合法性
 	{
 		if (dto->data != nullptr && !dto->data->empty()) {
-			CHECK_FIELD_MAX_LENGTH(data, 256, "data too long");
+			CHECK_FIELD_MAX_LENGTH(data, 256, "user.data.length_error");
 		}else {
 			dto->data = String("");
 		}
@@ -299,7 +305,7 @@ UserJsonVO::Wrapper UserController::executeModUser(const UserModDTO::Wrapper& dt
 		uvo->data = dto->id;
 	}
 	else {
-		SET_VO_FAIL(uvo, 9999, "修改失败");
+		SET_VO_FAIL(uvo, 9999, "user.fail");
 	}
 	return uvo;
 }
@@ -321,7 +327,7 @@ UserJsonVO::Wrapper UserController::executeDelUser(const String& id)
 		uvo->data = id;
 	}
 	else {
-		SET_VO_FAIL(uvo, 9999, "删除失败");
+		SET_VO_FAIL(uvo, 9999, "user.fail");
 	}
 	return uvo;
 }
