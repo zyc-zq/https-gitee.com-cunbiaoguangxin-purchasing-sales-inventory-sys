@@ -21,6 +21,7 @@
 #include "../../service/Role/RoleService.h"
 #include"../../domain/vo/Role/RoleVO.h"
 #include "stduuid/uuid.h"
+#include "ResultStatus.h"
 using namespace uuids;
 
 //增加角色
@@ -36,14 +37,14 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 
 	if (dto->name->empty() || dto->data->empty() || dto->root->empty() || dto->auth->empty()) {
 
-		jvo->init(nullptr, RS_PARAMS_INVALID);
+		jvo->setStatus(ResultStatus(u8"��������Ϊ��", 10001));
 		return jvo;
 	}
 
 	RoleService  service;
 	// 检查角色名称是否已存在
 	if (service.isRoleNameExists(dto->name)) {
-		jvo->init(nullptr, RS_PARAMS_INVALID);
+		jvo->setStatus(ResultStatus(u8"������ɫ�Ѵ���", 10002));
 		return jvo;
 	}
 	// 执行数据新增
@@ -71,12 +72,12 @@ ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(con
 	for (const auto& id : *ids) {
 		// 1. 检查ID是否为空
 		if (id == nullptr || id->empty()) {
-			jvo->init(nullptr, RS_PARAMS_INVALID);
+			jvo->setStatus(ResultStatus(u8"��������Ϊ��", 10001));
 			return jvo;
 		}
 		//2. 检查ID是否是UUID格式
 		if (!uuid::is_valid_uuid(*id)) {
-			jvo->init(nullptr, RS_PARAMS_INVALID);
+			jvo->setStatus(ResultStatus(u8"����ID��ʽ����ȷ", 10002));
 			return jvo;
 		}
 	}
@@ -109,7 +110,7 @@ ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(con
 	}
 	else
 	{
-		jvo->fail(nullptr);
+		jvo->setStatus(ResultStatus(u8"�������ȷIDɾ���ɹ�,����IDɾ��ʧ��!", 10003));
 	}
 	// 响应结果
 	return jvo;
@@ -127,6 +128,11 @@ StringJsonVO::Wrapper RoleController::execModifyRole(const RoleListDTO::Wrapper&
 		return jvo;
 	}
 	RoleService service;
+	// ����ɫ�Ƿ��Ѵ���
+	if (!service.isRoleIDExists(dto->id)) {
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
 
 	// 执行数据修改
 	dto->setPayload(&payload);

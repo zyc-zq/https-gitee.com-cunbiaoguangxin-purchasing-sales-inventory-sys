@@ -201,10 +201,6 @@ bool UserDAO::updateOne(const PtrUserDO& user)
 	//return true;
 }
 bool UserDAO::deleteOneById(const std::string& id) {
-	if (id.empty()) {
-		// 空ID不允许删除
-		return false;
-	}
 	string sql = "DELETE FROM `user` WHERE id = ?";
 	SqlParams params;
 	SQLPARAMS_PUSH(params, "s", std::string, id);

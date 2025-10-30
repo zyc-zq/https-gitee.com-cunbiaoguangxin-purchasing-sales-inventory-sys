@@ -53,7 +53,7 @@ public:
 		API_DEF_ADD_TAG(API_TAG);
 	}
 	// 定义查询配置信息的接口
-	ENDPOINT(API_M_GET, "/getMsg", queryAllSys, API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/sys/get-msg", queryAllSys, API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_RESP_VO(executeQueryAll());
 	}
 
@@ -62,7 +62,7 @@ public:
 	// 定义保存配置信息的接口
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sys.query.putMsg"), modifyAllSys, SystemRespJsonVO::Wrapper, API_TAG);
 	// 定义保存配置信息的几口处理
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/system/putMsg", modifyAllSys, BODY_DTO(Vector<SystemDTO::Wrapper>, dto), executeModifyAll(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sys/put-msg", modifyAllSys, BODY_DTO(Vector<SystemDTO::Wrapper>, dto), executeModifyAll(dto));
     
 private: // 定义接口执行函数
 
