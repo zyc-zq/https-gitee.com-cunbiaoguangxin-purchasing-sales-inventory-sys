@@ -1,5 +1,7 @@
 package com.zeroone.star.capital.controller;
 
+import com.zeroone.star.capital.service.IBillInfoService;
+import com.zeroone.star.capital.service.IBillService;
 import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
 import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
@@ -10,10 +12,12 @@ import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
 import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
@@ -41,6 +45,9 @@ import java.util.List;
 @Slf4j
 @Validated
 public class VerificationSheetController implements VerificationSheetApis {
+
+    @Autowired
+    private IBillService billService;
 
     /**
      * 批量审核与反审核核销单
@@ -138,7 +145,8 @@ public class VerificationSheetController implements VerificationSheetApis {
     @GetMapping("/list/pending-bills")
     @ApiOperation("获取需要核销的单列表")
     public JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(@ModelAttribute VerificationPendingBillQuery query) {
-        return null;
+        log.info("查询核销单参数：{}", query);
+        return billService.listPendingWriteOff(query);
     }
 
     @PostMapping("/export-billInfo")
@@ -160,7 +168,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @GetMapping("/list/bill-written")
     @ApiOperation("获取核销单据列表")
     public JsonVO<PageDTO<VerificationSheetBillWrittenDTO>> listWrittenOff(@ModelAttribute VerificationBillWrittenQuery query) {
-        return null;
+        return billService.listWrittenOff(query);
     }
 
     @PostMapping("/export-bill")
