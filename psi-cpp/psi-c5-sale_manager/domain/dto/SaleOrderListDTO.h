@@ -114,16 +114,7 @@ class SorAuditDTO :public oatpp::DTO {
 	DTO_INIT(SorAuditDTO, DTO);
 	// 订单ID列表
 	DTO_FIELD(List<String>, orderIds);
-	DTO_FIELD_INFO(orderIds) {
-		//    info->description = "要审核/反审核的订单ID列表";
-		info->required = true;
-	}
 
-	// 审核备注（可选）
-	DTO_FIELD(String, auditRemark);
-	DTO_FIELD_INFO(auditRemark) {
-		//    info->description = "审核备注信息";
-	}
 };
 
 // 修改销售订单

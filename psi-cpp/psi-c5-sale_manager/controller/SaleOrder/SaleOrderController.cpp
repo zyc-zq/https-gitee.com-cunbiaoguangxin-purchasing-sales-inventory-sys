@@ -34,23 +34,34 @@ SorDeleteResultVO::Wrapper SaleOrderController::mockBatchDelete(const SorDeleteD
     result->failureCount = 0;
 
     if (!dto || !dto->orderIds) {
-        return result; // 全为0，表示无操作
+        return result; // 空 DTO 或空列表，返回全 0
     }
 
     SorService service;
-    const auto& ids = dto->orderIds;
 
-    for (const auto& id : *ids) {
-        if (id && !id->empty()) {
-            if (service.removeData(dto)) { 
+    for (const auto& id : *dto->orderIds) {
+        
+        if (!id) {
+            result->failureCount = result->failureCount + 1;
+            continue;
+        }
+
+        if (id->empty()) {
+            result->failureCount= result->failureCount+1;
+            continue;
+        }
+
+        try {
+            // 调用 Service 删除单个 ID
+            if (service.deleteById(id)) {  // ← 这里传的是 oatpp::String
                 result->successCount= result->successCount+1;
             }
             else {
                 result->failureCount= result->failureCount+1;
             }
         }
-        else {
-            result->failureCount= result->failureCount; 
+        catch (...) {
+            result->failureCount= result->failureCount+1;
         }
     }
 
@@ -58,11 +69,13 @@ SorDeleteResultVO::Wrapper SaleOrderController::mockBatchDelete(const SorDeleteD
 }
 
 SorAuditResultVO::Wrapper SaleOrderController::mockBatchApprove(const SorAuditDTO::Wrapper& dto) {
-	return std::make_shared<SorAuditResultVO>();
+    SorService service;
+    return service.batchApprove(dto);
 }
 
 SorAuditResultVO::Wrapper SaleOrderController::mockBatchUnapprove(const SorAuditDTO::Wrapper& dto) {
-	return std::make_shared<SorAuditResultVO>();
+    SorService service;
+    return service.batchUnapprove(dto);
 }
 
 StringJsonVO::Wrapper SaleOrderController::executeUpdateSor(const SorUpdateDTO::Wrapper& dto)

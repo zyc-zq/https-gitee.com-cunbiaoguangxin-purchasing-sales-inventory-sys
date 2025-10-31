@@ -1,15 +1,88 @@
-#include "SorDAO.h"
+Ôªø#include "SorDAO.h"
 bool SorDAO::deleteById(const std::string& id)
 {
     if (id.empty()) {
-        return false; // ∑¿”˘–‘±‡≥Ã£∫ø’ID≤ª÷¥––SQL
+        std::cerr << "SorDAO: id is empty string" << std::endl;
+        return false;
+    }
+        std::cout << "SorDAO: Executing delete for id: '" << id << "'" << std::endl;
+
+        SqlParams params;
+        std::string sql = "DELETE FROM sor WHERE id = ?";
+
+        // ‰ΩøÁî® SQLPARAMS_PUSH ÂÆèÂÆâÂÖ®Âú∞Ê∑ªÂä†ÂèÇÊï∞
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+
+        // Ê≠£Á°ÆÁöÑË∞ÉÁî®ÊñπÂºè
+        int affectedRows = sqlSession->executeUpdate(sql, params);
+
+        std::cout << "SorDAO: Affected rows: " << affectedRows << std::endl;
+        return affectedRows > 0;
     }
 
-    // ºŸ…Ëœ˙ €∂©µ•÷˜±Ì√˚Œ™ `salenote`£¨«Î∏˘æ› µº ±Ì√˚µ˜’˚
-    std::string sql = R"(DELETE FROM salenote WHERE id = ?)";
 
-    // ÷¥––SQL∏¸–¬£®…æ≥˝ Ù”⁄∏¸–¬¿‡≤Ÿ◊˜£©
-    int affectedRows = sqlSession->executeUpdate(sql, id.c_str());
+bool SorDAO::approveById(const std::string& id)
+{
+    if (id.empty()) {
+        return false;
+    }
 
-    return affectedRows > 0;
+    try {
+        SqlParams params;
+        // ‰ΩøÁî® examine Â≠óÊÆµË°®Á§∫ÂÆ°Ê†∏Áä∂ÊÄÅÔºå0=Êú™ÂÆ°Ê†∏Ôºå1=Â∑≤ÂÆ°Ê†∏
+        std::string sql = "UPDATE sor SET examine = 1 WHERE id = ?";
+
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+
+        int affectedRows = sqlSession->executeUpdate(sql, params);
+        return affectedRows > 0;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "SorDAO: Approve error: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+
+bool SorDAO::unapproveById(const std::string& id)
+{
+    if (id.empty()) {
+        return false;
+    }
+
+    try {
+        SqlParams params;
+        // ÂèçÂÆ°Ê†∏ÔºöÂ∞Ü examine Â≠óÊÆµÊîπÂõû 0ÔºàÊú™ÂÆ°Ê†∏Ôºâ
+        std::string sql = "UPDATE sor SET examine = 0 WHERE id = ?";
+
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+
+        int affectedRows = sqlSession->executeUpdate(sql, params);
+        return affectedRows > 0;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "SorDAO: Unapprove error: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool SorDAO::isOrderApproved(const std::string& id)
+{
+    if (id.empty()) {
+        return false;
+    }
+
+    try {
+        SqlParams params;
+        // Ê£ÄÊü•ËÆ¢ÂçïÊòØÂê¶Â≠òÂú®‰∏îÂ∑≤ÂÆ°Ê†∏ (examine = 1)
+        std::string sql = "SELECT COUNT(*) FROM sor WHERE id = ? AND examine = 1";
+
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+
+        int count = sqlSession->executeQueryNumerical(sql, params);
+        return count > 0;
+    }
+    catch (...) {
+        return false;
+    }
 }

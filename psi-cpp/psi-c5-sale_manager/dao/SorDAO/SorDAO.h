@@ -8,7 +8,10 @@
 
 class SorDAO : public BaseDAO {
 public:
-	bool SorDAO::deleteById(const std::string& id);
+	bool deleteById(const std::string& id);
+	bool approveById(const std::string& id);
+	bool unapproveById(const std::string& id);
+	bool isOrderApproved(const std::string& id);  // ºÏ≤È «∑Ò“—…Û∫À
 };
 
 #endif
