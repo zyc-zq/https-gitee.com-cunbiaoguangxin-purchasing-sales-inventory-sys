@@ -11,7 +11,5 @@ import java.util.List;
 @Data
 public class ReceiptAuditDTO {
     @ApiModelProperty(value = "审核单号",example = "1")
-    private List<Integer> ids;
-    @ApiModelProperty(value = "审核状态",example = "1")
-    private Integer examine;
+    private List<String> ids;
 }

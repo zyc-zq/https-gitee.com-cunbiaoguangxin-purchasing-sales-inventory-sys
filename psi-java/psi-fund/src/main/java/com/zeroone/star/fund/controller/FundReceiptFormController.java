@@ -10,6 +10,7 @@ import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptDeleteDTO;
 import com.zeroone.star.project.dto.j4.fund.ReceiptUpdateDTO;
+import com.zeroone.star.fund.service.FundReceiptService;
 import com.zeroone.star.project.j4.FundReceiptFormApis;
 import com.zeroone.star.project.query.j4.fund.FundReceiptListQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -36,15 +37,13 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 /**
  * <p>
- * 描述：资金管理-收款单控制器类
+ * 描述：资金管理-收款单控制器
  * </p>
  * <p>版权：&copy;01星球</p>
  * <p>地址：01星球总部</p>
- * @author 阿伟学长
+ * @author ikun
  * @version 1.0.0
  */
 @RestController
@@ -52,9 +51,15 @@ import java.util.List;
 @Api(tags = "收款单")
 @Validated
 public class FundReceiptFormController implements FundReceiptFormApis {
+
     @Autowired
     private FundReceiptService fundReceiptService;
 
+    /**
+     * 新增收款单
+     * @param receiptAddDTO 收款单数据
+     * @return 结果
+     */
 
 
     @Autowired
@@ -119,33 +124,47 @@ public class FundReceiptFormController implements FundReceiptFormApis {
         }
     }
     @PostMapping()
-    @ApiOperation(value = "新增收款单")
-    @Override
+    @ApiOperation("新增收款单")
     public JsonVO<String> addReceipt(@RequestBody ReceiptAddDTO receiptAddDTO) {
-        if(receiptAddDTO== null){
+        if(receiptAddDTO == null){
             return JsonVO.fail("请求参数不能为空");
         }
         try {
             fundReceiptService.addReceipt(receiptAddDTO);
-            // 3. 返回成功结果
             return JsonVO.success("收款单创建成功");
-        }catch (Exception e){
-            // 拼接异常信息（保留原始提示 + 具体异常原因）
+        } catch (Exception e) {
             String errorMsg = "创建收款单失败：" + (e.getMessage() != null ? e.getMessage() : "未知错误");
             return JsonVO.fail(errorMsg);
         }
     }
 
+    /**
+     * 修改收款单
+     * @param id 收款单ID
+     * @param dto 收款单更新数据
+     * @return 结果
+     */
     @PutMapping("/{id}")
-    @ApiOperation(value = "修改收款单")
+    @ApiOperation("修改收款单")
     @Override
-    public JsonVO<String> updateReceipt(@PathVariable("id") Integer id, @RequestBody ReceiptUpdateDTO receiptUpdateDTO) {
-        if(!id.equals(receiptUpdateDTO.getId())){
-            return JsonVO.fail("参数错误");
+    public JsonVO<String> updateReceipt(@PathVariable("id") String id, @RequestBody ReceiptUpdateDTO dto) {
+        // 将路径中的ID设置到DTO中
+        dto.setId(id);
+
+        try {
+            fundReceiptService.updateReceipt(dto);
+            return JsonVO.success("收款单更新成功");
+        } catch (Exception e) {
+            String errorMsg = "更新收款单失败：" + (e.getMessage() != null ? e.getMessage() : "未知错误");
+            return JsonVO.fail(errorMsg);
         }
-        return null;
     }
 
+    /**
+     * 审核收款单
+     * @param receiptAuditDTO 审核数据
+     * @return 结果
+     */
     /**
      * 导出资金收款单简单报表
      * @return 文件字节数组响应
@@ -196,16 +215,37 @@ public class FundReceiptFormController implements FundReceiptFormApis {
 
 
     @PatchMapping("/audit")
-    @ApiOperation(value = "审核收款单")
-    @Override
-    public JsonVO<List<String>> auditReceipt(@RequestBody ReceiptAuditDTO receiptAuditDTO) {
-        return null;
+    @ApiOperation("审核收款单")
+    public JsonVO<String> auditReceipt(@RequestBody ReceiptAuditDTO receiptAuditDTO) {
+        if (receiptAuditDTO == null) {
+            return JsonVO.fail("请求参数不能为空");
+        }
+        try {
+            fundReceiptService.auditReceipt(receiptAuditDTO);
+            return JsonVO.success("审核成功");
+        } catch (Exception e) {
+            String errorMsg = "审核收款单失败：" + (e.getMessage() != null ? e.getMessage() : "未知错误");
+            return JsonVO.fail(errorMsg);
+        }
     }
 
+    /**
+     * 删除收款单
+     * @param receiptDeleteDTO 删除数据
+     * @return 结果
+     */
     @DeleteMapping()
-    @ApiOperation(value = "删除收款单")
-    @Override
-    public JsonVO<List<String>> deleteReceipt(@RequestBody ReceiptDeleteDTO receiptDeleteDTO) {
-        return null;
+    @ApiOperation("删除收款单")
+    public JsonVO<String> deleteReceipt(@RequestBody ReceiptDeleteDTO receiptDeleteDTO) {
+        if (receiptDeleteDTO == null) {
+            return JsonVO.fail("请求参数不能为空");
+        }
+        try {
+            fundReceiptService.deleteReceipt(receiptDeleteDTO);
+            return JsonVO.success("收款单删除成功");
+        } catch (Exception e) {
+            String errorMsg = "删除收款单失败：" + (e.getMessage() != null ? e.getMessage() : "未知错误");
+            return JsonVO.fail(errorMsg);
+        }
     }
 }

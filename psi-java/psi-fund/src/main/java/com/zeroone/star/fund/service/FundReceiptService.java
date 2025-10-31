@@ -40,4 +40,22 @@ public interface FundReceiptService {
     byte[] exportDetailReceiptReport();
 
 
+
+    /**
+     * 更新收款单
+     * @param receiptUpdateDTO 收款单更新数据传输对象
+     */
+    void updateReceipt(ReceiptUpdateDTO receiptUpdateDTO);
+
+    /**
+     * 审核收款单
+     * @param receiptAuditDTO 审核数据
+     */
+    void auditReceipt(ReceiptAuditDTO receiptAuditDTO);
+
+    /**
+     * 删除收款单
+     * @param receiptDeleteDTO 删除数据
+     */
+    void deleteReceipt(ReceiptDeleteDTO receiptDeleteDTO);
 }
