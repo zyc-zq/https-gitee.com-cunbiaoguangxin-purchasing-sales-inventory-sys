@@ -18,9 +18,9 @@ public:
         res.setUnit(resultSet->getString("unit"));
 
         // 销售相关字段
-        res.setSellPrice(resultSet->getDouble("sell_price"));
-        res.setSellNums(resultSet->getDouble("sell_nums"));
-        res.setSellTotal(resultSet->getDouble("sell_total"));
+        res.setSalePrice(resultSet->getDouble("sale_price"));
+        res.setSaleNums(resultSet->getDouble("sale_nums"));
+        res.setSaleTotal(resultSet->getDouble("sale_total"));
 
         // 退货相关字段
         res.setSrePrice(resultSet->getDouble("return_price"));

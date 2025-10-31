@@ -21,11 +21,11 @@ class SalesSummaryReportDO :public BaseDO
 	//单位
 	MYSQL_SYNTHESIZE(string, unit, Unit);
 	//销售单单价
-	MYSQL_SYNTHESIZE(double, sell_price, SellPrice);
+	MYSQL_SYNTHESIZE(double, sale_price, SalePrice);
 	//销售单数量
-	MYSQL_SYNTHESIZE(int, sell_nums, SellNums);
+	MYSQL_SYNTHESIZE(int, sale_nums, SaleNums);
 	//销售单金额
-	MYSQL_SYNTHESIZE(double, sell_total, SellTotal);
+	MYSQL_SYNTHESIZE(double, sale_total, SaleTotal);
 	//销售退货单单价
 	MYSQL_SYNTHESIZE(double, sre_price, SrePrice);
 	//销售退货单数量
@@ -55,9 +55,9 @@ public:
 		MYSQL_ADD_FIELD("attr", "s", attr);
 		MYSQL_ADD_FIELD("warehouse", "s", warehouse);
 		MYSQL_ADD_FIELD("unit", "s", unit);
-		MYSQL_ADD_FIELD("sell_price", "d", sell_price);
-		MYSQL_ADD_FIELD("sell_nums", "i", sell_nums);
-		MYSQL_ADD_FIELD("sell_total", "d", sell_total);
+		MYSQL_ADD_FIELD("sale_price", "d", sale_price);
+		MYSQL_ADD_FIELD("sale_nums", "i", sale_nums);
+		MYSQL_ADD_FIELD("sale_total", "d", sale_total);
 		MYSQL_ADD_FIELD("sre_price", "d", sre_price);
 		MYSQL_ADD_FIELD("sre_nums", "i", sre_nums);
 		MYSQL_ADD_FIELD("sre_total", "d", sre_total);
