@@ -34,7 +34,7 @@ private:
 		MYSQL_ADD_FIELD_PK("people", "s", people);
 		MYSQL_ADD_FIELD_PK("arrival", "s", arrival);
 		MYSQL_ADD_FIELD_PK("logistics", "s", logistics);
-		MYSQL_ADD_FIELD_PK("data", "s", data);
+		MYSQL_ADD_FIELD_PK("data", "s", this->data);
 		MYSQL_ADD_FIELD_PK("more", "s", more);
 		MYSQL_ADD_FIELD_PK("examine", "s", examine);
 		MYSQL_ADD_FIELD_PK("state", "s", state);
