@@ -95,15 +95,15 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Procur
 	auto fstring = String(charData, buff.size());
 
 	//测试将报表上传到fastdfs
-	//ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
-	//string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
-	//string downloadUrl = urlPrefix + filepath;
-	//OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
+	ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
+	string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
+	string downloadUrl = urlPrefix + filepath;
+	OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
 
 	//创建响应头
 	auto response = createResponse(Status::CODE_200, fstring);
-	//std::string filename = "rp-procurement_detail_report-" + SimpleDateTimeFormat::format() + ".xlsx";
-	std::string filename = "E://MyTest.xlsx";
+	std::string filename = "rp-procurement_detail_report-" + SimpleDateTimeFormat::format() + ".xlsx";
+	/*std::string filename = "E://MyTest.xlsx";*/
 	response->putHeader("Content-Disposition", "attachment; filename=" + filename);
 	response->putHeader(Header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 	return response;
