@@ -114,8 +114,8 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/save")
     @ApiOperation(value = "新增核销单")
     @Override
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@Validated @RequestBody VerificationSheetAddDTO verificationSheetAddDTO, @RequestHeader("token") String token) {
-        return JsonVO.success(billService.addVS(verificationSheetAddDTO,token));
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@Validated @RequestBody VerificationSheetAddDTO verificationSheetAddDTO, @RequestHeader("Authorization") String Authorization) {
+        return JsonVO.success(billService.addVS(verificationSheetAddDTO, Authorization));
     }
 
     /**

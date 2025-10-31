@@ -1,6 +1,7 @@
 package com.zeroone.star.capital.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.zeroone.star.capital.DO.*;
@@ -23,6 +24,7 @@ import com.zeroone.star.project.vo.j3.capital.Extension;
 import com.zeroone.star.project.vo.j3.capital.SourceData;
 import com.zeroone.star.purchase.DO.*;
 import com.zeroone.star.purchase.mapper.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +43,7 @@ import java.util.stream.Collectors;
  * @author 小夏
  * @since 2025-10-27
  */
+@Slf4j
 @Service
 @Transactional
 public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements IBillService {
@@ -170,6 +173,28 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
      */
     @Override
     public VerificationSheetAddVO addVS(VerificationSheetAddDTO vsAddDTO, String token) {
+        // 0. 参数检查
+        // 会把前后空格去掉后判断是否为空，避免用户传 " " 这种无效编号。
+        if (vsAddDTO == null || vsAddDTO.getNumber() == null || vsAddDTO.getNumber().trim().isEmpty()) {
+            return VerificationSheetAddVO.builder()
+                    .msg("单据编号不能为空")
+                    .id(null)
+                    .build();
+        }
+
+        // 1. 判断单据编号是否重复
+        QueryWrapper<BillDO> wrapper = new QueryWrapper<>();
+        wrapper.eq("number", vsAddDTO.getNumber());
+        int count = Math.toIntExact(billMapper.selectCount(wrapper));  // 查询符合条件的记录数
+
+        if (count > 0) {
+            return VerificationSheetAddVO.builder()
+                    .msg("该单据编号已存在，禁止重复添加")
+                    .id(null)  // 或者返回已有记录的 id（自己处理）
+                    .build();
+        }
+
+
         // 1.添加到核销单主表(bill)
         // 1.1 vsAddDTO 转换为 BillDO
         BillDO billDO = new BillDO();
@@ -180,7 +205,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
             System.out.println(currentUser);
             billDO.setUser(currentUser.getUsername());
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("获取当前用户失败{}", e);
             return VerificationSheetAddVO.builder()
                     .msg("获取当前用户失败")
                     .id(null)
@@ -226,7 +251,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
             UserDTO currentUser = userHolder.getCurrentUser();
             billDO.setUser(currentUser.getUsername());
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("获取当前用户失败", e);
             return VerificationSheetModifyVO.builder()
                     .msg("获取当前用户失败")
                     .id(null)

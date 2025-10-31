@@ -70,7 +70,7 @@ public interface VerificationSheetApis {
      * @param verificationSheetAddDTO
      * @return JsonVO<VerificationSheetAddVO>
      */
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@NotNull(message = "核销单数据不能为空") VerificationSheetAddDTO verificationSheetAddDTO,@RequestHeader("token") String token);
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@NotNull(message = "核销单数据不能为空") VerificationSheetAddDTO verificationSheetAddDTO,@RequestHeader("Authorization") String Authorization);
 
     /**
      * 修改核销单
