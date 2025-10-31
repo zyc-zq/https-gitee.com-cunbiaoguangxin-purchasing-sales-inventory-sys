@@ -12,8 +12,6 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 /**
  * <p>
  * 描述：资金管理-收款单控制器
@@ -26,7 +24,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/fund/receipt")
 @Api(tags = "收款单")
-public class FundReceiptController implements FundReceiptFormApis {
+public class FundReceiptFormController implements FundReceiptFormApis {
 
     @Autowired
     private FundReceiptService fundReceiptService;
