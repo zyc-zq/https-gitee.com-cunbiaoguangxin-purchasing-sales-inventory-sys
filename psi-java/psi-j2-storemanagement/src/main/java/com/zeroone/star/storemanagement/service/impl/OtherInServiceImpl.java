@@ -7,19 +7,14 @@ import com.alibaba.cloud.commons.lang.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.components.easyexcel.ExcelReadListener;
-import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.storemanagement.entity.*;
 import com.zeroone.star.storemanagement.mapper.*;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.project.query.j2.store.OtherInQuery;
-import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.storemanagement.convertor.MsEntryMapper;
-import com.zeroone.star.storemanagement.entity.*;
-import com.zeroone.star.storemanagement.mapper.*;
 import com.zeroone.star.storemanagement.entity.CostDO;
 import com.zeroone.star.storemanagement.entity.EntryDO;
 import com.zeroone.star.storemanagement.entity.EntryInfoDO;
@@ -35,7 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -69,7 +63,8 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
 
     @Resource
     RoomInfoMapper roomInfoMapper;
-    @Autowired
+
+    @Resource
     private MsEntryMapper msEntryMapper;
 
 
@@ -86,7 +81,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
     OtherInListMapper otherInListMapper;
 
     @Resource
-    MsEntryMapper ms;
+    private UserHolder userHolder;
 
     //雪花算法
     private final Snowflake snowflake = IdUtil.getSnowflake();
@@ -368,7 +363,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             log.info("入库单不存在");
         }
         // 3.查询入库单详细
-        OtherInListDetailDTO dto = ms.entryToOtherInListDetailDTO(exist);
+        OtherInListDetailDTO dto = msEntryMapper.entryToOtherInListDetailDTO(exist);
         // 4.记录操作日志
         logOperation(dto.getId(), "查询入库单详细");
         return dto;
@@ -387,7 +382,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             return JsonVO.fail("用户无操作权限");
         }
         // 3.新增入库单
-        EntryDO entryDO = ms.addDtoToEntry(dto);
+        EntryDO entryDO = msEntryMapper.addDtoToEntry(dto);
         otherInMapper.insert(entryDO);
         // 4.记录操作日志
         logOperation(String.valueOf(entryDO.getId()), "新增入库单");
@@ -621,8 +616,31 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         if(dataList == null){
             return JsonVO.fail("excel表中没有数据");
         }
+
         EntryDO entryDO = msEntryMapper.otherInImportExcelDTOToEntryDO(dataList.get(0));
+        entryDO.setCost(new BigDecimal(0));
+        entryDO.setFile(null);
+        entryDO.setMore(null);
+        entryDO.setExamine(0);
+        entryDO.setCse(3); //TODO: 未确定
+        entryDO.setCheck(0);
+        try {
+//            String frameId = userHolder.getCurrentUser().getFrameId();
+//            String username = userHolder.getCurrentUser().getUsername();
+            String frameId = "1";
+            String username = "233";
+            entryDO.setFrame(frameId);
+            entryDO.setUser(username);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        otherInMapper.insert(entryDO);
+
         List<EntryInfoDO> entryInfoDOList = msEntryMapper.otherInImportExcelDTOListToEntryInfoDOList(dataList);
+        entryInfoDOList.forEach(entryInfoDO -> {
+            entryInfoDO.setPid(entryDO.getId());
+        });
+
         return JsonVO.success("111");
     }
 }

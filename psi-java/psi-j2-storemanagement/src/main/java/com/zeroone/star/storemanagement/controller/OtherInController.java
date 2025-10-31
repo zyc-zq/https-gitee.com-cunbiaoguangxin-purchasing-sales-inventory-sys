@@ -92,7 +92,7 @@ public class OtherInController implements OtherInApis {
     @ApiOperation(value = "导入数据")
     @Override
     public JsonVO<String> importExcel(@RequestBody MultipartFile file) {
-        return otherInService.importExcel(file);
+        return otherInListService.importExcel(file);
     }
 
     @PostMapping(value = "/exportEasyExcel")

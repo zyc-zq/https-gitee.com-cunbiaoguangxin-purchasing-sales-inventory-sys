@@ -26,5 +26,4 @@ public interface OtherInInfoMapper extends BaseMapper<EntryInfoDO> {
     @Select("select max(id) from entry_info")
     Integer getMaxId();
 
-    void deleteById(String id);
 }

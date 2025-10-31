@@ -3,8 +3,8 @@
 <mapper namespace="com.zeroone.star.storemanagement.mapper.OtherInMapper">
 
     <insert id="insert">
-        insert into entry(supplier,frame,time,number,type,total,cost,people,logistics,file,data,more,examine,cse,`check`,`user`)
-        values(#{supplier},#{frame},#{time},#{number},#{type},#{total},#{cost},#{people},#{logistics},#{file},#{data},#{more},#{examine},#{cse},#{check},#{user})
+        insert into entry(id, supplier,frame,time,number,type,total,cost,people,logistics,file,data,more,examine,cse,`check`,`user`)
+        values(#{id},#{supplier},#{frame},#{time},#{number},#{type},#{total},#{cost},#{people},#{logistics},#{file},#{data},#{more},#{examine},#{cse},#{check},#{user})
     </insert>
 
     <update id="update">

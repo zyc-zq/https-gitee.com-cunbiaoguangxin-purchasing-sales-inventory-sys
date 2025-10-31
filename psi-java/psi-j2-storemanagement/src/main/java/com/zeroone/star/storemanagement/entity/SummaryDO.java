@@ -3,6 +3,7 @@ package com.zeroone.star.storemanagement.entity;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 /**
  * @author Coda
@@ -21,7 +22,7 @@ public class SummaryDO {
     private String attr;
     private String warehouse;
     private String batch;
-    private LocalDateTime mfd;
+    private LocalDate mfd;
     private String serial;
     private int direction;
     private BigDecimal price;
