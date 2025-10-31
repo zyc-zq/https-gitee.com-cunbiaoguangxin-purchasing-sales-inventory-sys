@@ -1,6 +1,5 @@
 package com.zeroone.star.finance.service.impl;
 
-import cn.hutool.core.date.DateTime;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.zeroone.star.finance.entity.Invoice;
 import com.zeroone.star.finance.entity.InvoiceExportDTO;
@@ -17,7 +16,6 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -51,9 +49,9 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
      * @throws IOException
      */
     @Override
-    public ResponseEntity<Object> exportInvoiceExcel() throws IOException {
+    public ResponseEntity<Object> exportInvoiceExcel( List<String> Ids ) throws IOException {
         // 1. 查询导出数据
-        List<InvoiceExportDTO> exportData = invoiceMapper.getInvoiceExportData();
+        List<InvoiceExportDTO> exportData = invoiceMapper.getInvoiceExportData(Ids);
         // 2. 处理空数据
         if (CollectionUtils.isEmpty(exportData)) {
             exportData = new ArrayList<>();
@@ -81,10 +79,10 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
      * @return ResponseEntity<Object>
      */
     @Override
-        public ResponseEntity<Object> exportInvoiceCsv() {
+        public ResponseEntity<Object> exportInvoiceCsv( List<String> Ids) {
 
         // 1. 查询导出数据
-        List<InvoiceExportDTO> exportData = invoiceMapper.getInvoiceExportData();
+        List<InvoiceExportDTO> exportData = invoiceMapper.getInvoiceExportData(Ids);
 
         // 2. 处理空数据
         if (CollectionUtils.isEmpty(exportData)) {

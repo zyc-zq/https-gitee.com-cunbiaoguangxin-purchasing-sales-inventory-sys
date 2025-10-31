@@ -10,6 +10,7 @@ import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
+import java.util.List;
 
 /**
  * 购销发票接口
@@ -42,12 +43,12 @@ public interface TradeInvoiceApis {
     /**
      * 3.导出发票数据为 Excel
      */
-    ResponseEntity<Object> exportExcel() throws IOException;
+    ResponseEntity<Object> exportExcel(List<String> Ids) throws IOException;
 
     /**
      * 3.导出发票数据为 CSV
      */
-    ResponseEntity<Object> exportCsv();
+    ResponseEntity<Object> exportCsv(List<String> Ids);
 
     /**
      * 4.获取购销发票报表

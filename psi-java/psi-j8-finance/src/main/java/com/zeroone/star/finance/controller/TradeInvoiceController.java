@@ -13,13 +13,11 @@ import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * 购销发票controller
@@ -72,9 +70,9 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @return JsonVO<byte [ ]> 报表下载的路径
      */
     @ApiOperation("导出购销发票（Excel）")
-    @GetMapping(value = "/export/excel", produces = "application/octet-stream")
-    public ResponseEntity<Object> exportExcel() throws IOException {
-        return invoiceService.exportInvoiceExcel();
+    @PostMapping(value = "/export/excel", produces = "application/octet-stream")
+    public ResponseEntity<Object> exportExcel(@RequestBody List<String> Ids) throws IOException {
+        return invoiceService.exportInvoiceExcel(Ids);
     }
 
     /**
@@ -84,9 +82,9 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @return JsonVO<byte [ ]> 报表下载的路径
      */
     @ApiOperation("导出购销发票（CSV）")
-    @GetMapping(value = "/export/CSV", produces = "application/octet-stream")
-    public ResponseEntity<Object> exportCsv() {
-        return invoiceService.exportInvoiceCsv();
+    @PostMapping(value = "/export/csv", produces = "application/octet-stream")
+    public ResponseEntity<Object> exportCsv(@RequestBody List<String> Ids) {
+        return invoiceService.exportInvoiceCsv(Ids);
     }
 
     /**

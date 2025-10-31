@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
+import java.util.List;
 
 /**
  * <p>
@@ -19,7 +20,7 @@ public interface IInvoiceService extends IService<Invoice> {
      * 导出购销发票的Excel
      * @return ResponseEntity<Object> 下载的路径
      */
-     ResponseEntity<Object> exportInvoiceExcel() throws IOException;
+     ResponseEntity<Object> exportInvoiceExcel( List<String> Ids) throws IOException;
 
-    ResponseEntity<Object> exportInvoiceCsv();
+    ResponseEntity<Object> exportInvoiceCsv( List<String> Ids);
 }
