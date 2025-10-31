@@ -4,6 +4,7 @@ import com.zeroone.star.moneytransfer.entity.AllotInfo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.zeroone.star.moneytransfer.entity.User;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.math.BigDecimal;
@@ -23,12 +24,8 @@ public interface AllotInfoMapper extends BaseMapper<AllotInfo> {
     @Select("select money from allot_info where pid=#{pid}")
     BigDecimal getMoney(String pid);
 
-    @Select("select name from account where id=#{account}")
-    String getAccountName(AllotInfo allotInfo);
-
-    @Select("select name from account where id=#{tat}")
-    String getTatName(AllotInfo allotInfo);
-
+    @Select("select name from account where id=#{id}")
+    String getAccountName( String id);
     //获取account列表
     @Select("select name from account")
     List<String> getAccountStringList();

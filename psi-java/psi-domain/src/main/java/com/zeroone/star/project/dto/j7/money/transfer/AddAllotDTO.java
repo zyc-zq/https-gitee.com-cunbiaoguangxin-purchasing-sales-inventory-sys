@@ -11,6 +11,7 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * 类名：AddAllotDTO
@@ -24,11 +25,6 @@ import java.time.LocalDate;
 @ApiModel("新增转账单数据对象")
 public class AddAllotDTO   {
 
-    //新增时候，同时新增allot_info，所以信息一起收集
-
-    @ApiModelProperty(value = "主键ID", example = "123456",required = true)
-    private String id;
-
     /**
      * 所属组织
      */
@@ -39,7 +35,7 @@ public class AddAllotDTO   {
     /**
      * 单据时间
      */
-    @ApiModelProperty(value = "单据时间", example = "2025-10-27")
+    @ApiModelProperty(value = "单据时间", example = "2025-10-27",required = true)
     private LocalDate time;
 
     /**
@@ -60,8 +56,8 @@ public class AddAllotDTO   {
     /**
      * 关联人员
      */
-    @NotBlank(message = "关联人员不能为空")
-    @ApiModelProperty(value = "关联人员", example = "张三",required = true)
+
+    @ApiModelProperty(value = "关联人员", example = "张三")
     private String people;
 
     /**
@@ -97,29 +93,7 @@ public class AddAllotDTO   {
     @ApiModelProperty(value = "制单人", example = "赵六",required = true)
     private String user;
 
-
-    //添加allotInfo的字段,结算金额和备注信息是共用的
-    /**
-     * 转出账户
-     * 转出账户姓名还是编号呢
-     */
-    @NotBlank(message = "转出账户不能为空")
-    @ApiModelProperty(value = "转出账户", example = "工行-营业部-6222021234567890123",required = true)
-    private String account;
-
-    /**
-     * 转入账户
-     */
-
-    @NotBlank(message = "转入账户不能为空")
-    @ApiModelProperty(value = "转入账户", example = "建行-科技支行-6217001234567890123",required = true)
-    private String tat;
-
-    /**
-     * 结算号
-     */
-    @ApiModelProperty(value = "结算号", example = "SETTLE20251027008")
-    private String settle;
-
+    @ApiModelProperty(value = "转账单详情列表对象",required = true)
+    List<AddAllotInfoDTO> allotInfoList;
 
 }

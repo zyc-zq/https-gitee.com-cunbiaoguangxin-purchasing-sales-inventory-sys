@@ -4,6 +4,7 @@ import com.zeroone.star.moneytransfer.entity.Account;
 import com.zeroone.star.moneytransfer.entity.AccountInfo;
 import com.zeroone.star.moneytransfer.entity.Allot;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zeroone.star.moneytransfer.entity.AllotInfo;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
@@ -39,5 +40,8 @@ public interface AllotMapper extends BaseMapper<Allot> {
 
     @Select("select *from account where id =#{id}")
     Account getAccount(String id);
+
+    @Select("select * from allot_info where pid =#{pid}")
+    List<AllotInfo> getAllotInfoList(String pid);
     String insertBackId(Allot allot);
 }

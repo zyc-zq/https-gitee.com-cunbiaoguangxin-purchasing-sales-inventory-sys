@@ -5,10 +5,7 @@ import com.zeroone.star.moneytransfer.service.IAllotExportImportService;
 import com.zeroone.star.moneytransfer.service.IAllotInfoService;
 import com.zeroone.star.moneytransfer.service.IAllotService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotModifyDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.*;
 import com.zeroone.star.project.j7.money.transfer.AllotApis;
 import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
@@ -89,7 +86,7 @@ public class AllotController implements AllotApis {
     @GetMapping("/getAllotList")
     @ApiOperation("获取转账单列表(条件+分页)")
     @Override
-    public JsonVO<PageDTO<AllotListDTO>> allotList(AllotQuery query) {
+    public JsonVO<PageDTO<AllotListDTO>> allotList(@Validated AllotQuery query) {
         return JsonVO.success(allotService.listAllot(query));
     }
 
@@ -104,10 +101,13 @@ public class AllotController implements AllotApis {
     @GetMapping("/getAllotDetail")
     @ApiOperation(("获取指定转账单详情"))
     @Override
-    public JsonVO<AllotInfoDTO> queryDetail(String id) {
-        AllotInfoDTO allotInfoDTO=allotService.getAllotdetail(id);
-        if(allotInfoDTO!=null)return JsonVO.success(allotInfoDTO);
-        else return null;
+    public JsonVO<AllotDetailDTO> queryDetail(
+            @ApiParam(value = "转账单id",example = "1")
+            @RequestParam String id) {
+        AllotDetailDTO detailDTO=allotService.getAllotdetail(id);
+        if(detailDTO==null){
+            return JsonVO.fail(null);
+        }else return JsonVO.success(detailDTO);
     }
 
     @DeleteMapping("/deleteAllots")

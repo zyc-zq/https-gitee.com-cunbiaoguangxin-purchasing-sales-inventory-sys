@@ -21,7 +21,7 @@ import java.math.BigDecimal;
  * 版本号：V1.0
  */
 @Data
-@ApiModel("转账单详情对象")
+@ApiModel("单个转账单详情对象")
 public class AllotInfoDTO {
     @ApiModelProperty(value = "主键ID", example = "789012",required = true)
     private String id;

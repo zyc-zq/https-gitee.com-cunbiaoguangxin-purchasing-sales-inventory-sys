@@ -16,12 +16,12 @@ import com.zeroone.star.project.dto.j7.money.transfer.*;
 import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import lombok.SneakyThrows;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -111,6 +111,7 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
             AllotListDTO dto=msAllotMapper.allotToAllotListDto(allot);
             dto.setFrame(allotMapper.getFrameName(allot));
             dto.setPeople(allotMapper.getPeopleName(allot));
+            dto.setUser(allotMapper.getUserName(allot));
             dtoList.add(dto);
         }
         Page<AllotListDTO> pageRes = new Page<>(query.getPageIndex(), query.getPageSize());
@@ -127,63 +128,90 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
 
 
         Allot allot=msAllotMapper.addAllotDtoToAllot(addAllotDTO);
-        allot.setExamine(0);
-        baseMapper.insert(allot);
-        AllotInfo allotInfo=msAllotInfoMapper.addAllotDTOToAllotInfo(addAllotDTO);
-        allotInfo.setPid(allot.getId());//设置详情账单的pid
-        allotInfoMapper.insert(allotInfo);//插入详情账单
-        //更新account信息
-        //转出账户
-        Account account= allotMapper.getAccount(allotInfo.getAccount());
-        //转入账户
-        LocalDate timee=allot.getTime();
-        Account tat= allotMapper.getAccount(allotInfo.getTat());
-        account.setBalance(account.getBalance().subtract(allotInfo.getMoney()));
-        tat.setBalance(tat.getBalance().add(allotInfo.getMoney()));
-        account.setTime(timee);
-        tat.setTime(timee);
-        allotMapper.updateAccount(account);
-        allotMapper.updateAccount(tat);
-        //新增account_info记录
-        AccountInfo accountInfo=new AccountInfo();
-        accountInfo.setPid(account.getId());
-        //默认设置为单据类型
-        //不想引入account_infoMapper手动设置雪花id
-        accountInfo.setId(IdWorker.getIdStr());
-        accountInfo.setType("单据类型");
-        accountInfo.setClassName("所属类");
-        accountInfo.setDirection(0);
-        accountInfo.setTime(timee);
-        accountInfo.setMoney(allotInfo.getMoney());
-        //新增转入账户的账户信息
-        AccountInfo tatInfo=new AccountInfo();
-        tatInfo.setId(IdWorker.getIdStr());
-        tatInfo.setPid(tat.getId());
-        //默认设置为单据类型
-        tatInfo.setType("单据类型");
-        tatInfo.setClassName("所属类");
-        tatInfo.setDirection(1);
-        tatInfo.setTime(timee);
-        tatInfo.setMoney(allotInfo.getMoney());
-        allotMapper.insertAccountInfo(accountInfo);
-        allotMapper.insertAccountInfo(tatInfo);
-        return allot.getId();
+        int res1=baseMapper.insert(allot);
+        int res2=0;
+        //获取allot_info的pid
+        String pid =allot.getId();
+
+        //遍历设置单据金额
+        BigDecimal total=allot.getTotal();
+       List<AddAllotInfoDTO>  allotInfoDTOList=addAllotDTO.getAllotInfoList();
+       //遍历列表更新信息
+        for(AddAllotInfoDTO allotInfoDTO:allotInfoDTOList){
+            //计算单据金额
+            total.add(allotInfoDTO.getMoney());
+            AllotInfo allotInfo=msAllotInfoMapper.addAllotInfoDtoToAllotInfo(allotInfoDTO);
+            //设置allotinfo的pid
+            allotInfo.setPid(pid);
+            //插入allotinfo
+             res2 =allotInfoMapper.insert(allotInfo);
+
+             //转入转出账户不能相同
+
+             //根据id获取整个account对象
+            Account account= allotMapper.getAccount(allotInfo.getAccount());
+            //转入账户
+            LocalDate timee=allot.getTime();
+            Account tat= allotMapper.getAccount(allotInfo.getTat());
+            account.setBalance(account.getBalance().subtract(allotInfo.getMoney()));
+            tat.setBalance(tat.getBalance().add(allotInfo.getMoney()));
+            account.setTime(timee);
+            tat.setTime(timee);
+            //更新账户信息
+            allotMapper.updateAccount(account);
+            allotMapper.updateAccount(tat);
+            //新增account_info记录
+            AccountInfo accountInfo=new AccountInfo();
+            accountInfo.setPid(account.getId());
+            //默认设置为单据类型
+            //不想引入account_infoMapper手动设置雪花id
+            accountInfo.setId(IdWorker.getIdStr());
+            accountInfo.setType("单据类型");
+            accountInfo.setClassName("所属类");
+            accountInfo.setDirection(0);
+            accountInfo.setTime(timee);
+            accountInfo.setMoney(allotInfo.getMoney());
+            //新增转入账户的账户信息
+            AccountInfo tatInfo=new AccountInfo();
+            tatInfo.setId(IdWorker.getIdStr());
+            tatInfo.setPid(tat.getId());
+            //默认设置为单据类型
+            tatInfo.setType("单据类型");
+            tatInfo.setClassName("所属类");
+            tatInfo.setDirection(1);
+            tatInfo.setTime(timee);
+            tatInfo.setMoney(allotInfo.getMoney());
+            allotMapper.insertAccountInfo(accountInfo);
+            allotMapper.insertAccountInfo(tatInfo);
+        }
+        //设置总金额
+        allot.setTotal(total);
+
+        if(res1==1&&res2==1){
+            return  allot.getId();
+        }
+        else return null;
     }
 
     @Transactional
     @Override
-    public AllotInfoDTO getAllotdetail(String id ) {
-      QueryWrapper<AllotInfo> queryWrapper=new QueryWrapper<>();
-      queryWrapper.eq(!StringUtils.isEmpty(id),"id",id);
-      //用allot和allot_info 给allotDetailDto赋值
-        AllotInfo allotInfo=allotInfoMapper.selectOne(queryWrapper);
-        if(allotInfo==null)return null;
-        AllotInfoDTO allotInfoDTO=msAllotInfoMapper.allotInfoToAllotInfoDto(allotInfo);
-        //返回可读性数据
-        allotInfoDTO.setTat(allotInfoMapper.getAccountName(allotInfo));
-        allotInfoDTO.setAccount(allotInfoMapper.getAccountName(allotInfo));
-        //处理转出，转入账户
-        return allotInfoDTO ;
+    public AllotDetailDTO getAllotdetail(String id ) {
+
+        Allot allot=baseMapper.selectById(id);
+        if(allot==null)return  null;
+        AllotDetailDTO allotDetailDTO=msAllotMapper.allotToAllotDetailDTO(allot);
+      List<AllotInfo> list=allotMapper.getAllotInfoList(id);
+      List<AllotInfoDTO> targetList=new ArrayList<>();
+      for (AllotInfo allotInfo:list){
+          AllotInfoDTO allotInfoDTO=msAllotInfoMapper.allotInfoToAllotInfoDto(allotInfo);
+          //返回可读性数据
+          allotInfoDTO.setTat(allotInfoMapper.getAccountName(allotInfo.getAccount()));
+          allotInfoDTO.setAccount(allotInfoMapper.getAccountName(allotInfo.getTat()));
+          targetList.add(allotInfoDTO);
+      }
+
+      allotDetailDTO.setAllotInfoDTOList(targetList);
+        return allotDetailDTO ;
     }
 
     public List<String> getAccounts(){return  allotInfoMapper.getAccountStringList();}

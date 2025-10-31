@@ -27,34 +27,30 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AllotListDTO {
-    //is_allot,is_allot_info
-    @NotBlank(message = "id不能为空")
-    @ApiModelProperty(value = "转账单id",example = "1",required = true)
+    @ApiModelProperty(value = "转账单id",example = "1")
     private String id;
 
-    @NotBlank(message = "所属组织不能为空")
-    @ApiModelProperty(value = "所属组织",example = "默认组织",required = true)
+
+    @ApiModelProperty(value = "所属组织",example = "默认组织")
     private String frame;
 
-    @NotBlank(message = "单据编号不能为空")
-    @ApiModelProperty(value = "单据编号",example = "0001",required = true)
+
+    @ApiModelProperty(value = "单据编号",example = "0001")
     private String number;
 
-    @NotNull(message = "单据金额不能为空")
-    @Min(value = 0, message = "金额不能小于0")
-    @ApiModelProperty(value = "单据金额",example = "1600.00",required = true)
+    @ApiModelProperty(value = "单据金额",example = "1600.00")
     private BigDecimal total;
 
     @ApiModelProperty(value = "单据日期",example = "2025-10-14")
     private LocalDate time;
 
-    @Min(value = 0, message = "审核状态不能小于0")
-    @Max(value = 1, message = "审核状态不能大于1")
-    @ApiModelProperty(value = "审核状态",example = "1",required = true)
+
+    @ApiModelProperty(value = "审核状态",example = "1")
     private Integer examine;
 
-    @NotBlank(message = "关联人员不能为空")
-    @ApiModelProperty(value = "关联人员",example ="张三",required = true)
+    @ApiModelProperty(value = "关联人员",example ="张三")
     private String people;
 
+    @ApiModelProperty(value = "制单人",example = "管理员")
+    private String User;
 }

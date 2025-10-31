@@ -1,10 +1,7 @@
 package com.zeroone.star.project.j7.money.transfer;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AddAllotDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotInfoDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotListDTO;
-import com.zeroone.star.project.dto.j7.money.transfer.AllotModifyDTO;
+import com.zeroone.star.project.dto.j7.money.transfer.*;
 import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -39,7 +36,7 @@ public interface AllotApis {
      * @param id --根据id查询
      * @return
      */
-    JsonVO<AllotInfoDTO> queryDetail(String id);
+    public JsonVO<AllotDetailDTO> queryDetail(String id);
     /**
      *
      * @param file excel表

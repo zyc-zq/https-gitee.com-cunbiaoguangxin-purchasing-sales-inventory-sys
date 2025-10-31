@@ -40,7 +40,7 @@ public interface IAllotService extends IService<Allot> {
      * @param id 查询账单的id
      * @return
      */
-    AllotInfoDTO getAllotdetail(String id);
+    AllotDetailDTO getAllotdetail(String id);
 
     /**
      * 获取账户列表
