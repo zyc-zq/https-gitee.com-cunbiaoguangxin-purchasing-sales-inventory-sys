@@ -167,9 +167,11 @@
           placeholder="请选择审核状态"
           clearable
           class="full-width-select"
+          :teleported="false"
+          @click.stop
         >
-          <el-option label="未审核" :value="1"></el-option>
-          <el-option label="已审核" :value="2"></el-option>
+          <el-option label="未审核" :value="1" @click.stop></el-option>
+          <el-option label="已审核" :value="2" @click.stop></el-option>
         </el-select>
       </el-form-item>
 
@@ -180,11 +182,13 @@
           placeholder="请选择入库状态"
           clearable
           class="full-width-select"
+          :teleported="false"
+          @click.stop
         >
-          <el-option label="未入库" :value="1"></el-option>
-          <el-option label="部分入库" :value="2"></el-option>
-          <el-option label="已入库" :value="3"></el-option>
-          <el-option label="关闭" :value="4"></el-option>
+          <el-option label="未入库" :value="1" @click.stop></el-option>
+          <el-option label="部分入库" :value="2" @click.stop></el-option>
+          <el-option label="已入库" :value="3" @click.stop></el-option>
+          <el-option label="关闭" :value="4" @click.stop></el-option>
         </el-select>
       </el-form-item>
 
@@ -213,6 +217,7 @@
             :collapse-tags="field.collapseTags !== false"
             clearable
             class="full-width-select"
+            :teleported="false"
             @click.stop
           >
             <el-option
@@ -276,6 +281,7 @@
     trigger="click"
     :hide-after="0"
     :popper-options="{ modifiers: [{ name: 'eventListeners', options: { scroll: false } }] }"
+    @before-hide="handlePopoverBeforeHide"
   >
     <el-form class="searchFrom" ref="searchFormRef" inline>
       <!-- 商品名称 -->
@@ -443,9 +449,13 @@
           placeholder="请选择审核状态"
           clearable
           class="full-width-select"
+          :teleported="false"
+          @visible-change="handleSelectVisibleChange"
+          @change="handleSelectChange"
+          @click.stop
         >
-          <el-option label="未审核" :value="1"></el-option>
-          <el-option label="已审核" :value="2"></el-option>
+          <el-option label="未审核" :value="1" @click.stop></el-option>
+          <el-option label="已审核" :value="2" @click.stop></el-option>
         </el-select>
       </el-form-item>
 
@@ -456,11 +466,15 @@
           placeholder="请选择入库状态"
           clearable
           class="full-width-select"
+          :teleported="false"
+          @visible-change="handleSelectVisibleChange"
+          @change="handleSelectChange"
+          @click.stop
         >
-          <el-option label="未入库" :value="1"></el-option>
-          <el-option label="部分入库" :value="2"></el-option>
-          <el-option label="已入库" :value="3"></el-option>
-          <el-option label="关闭" :value="4"></el-option>
+          <el-option label="未入库" :value="1" @click.stop></el-option>
+          <el-option label="部分入库" :value="2" @click.stop></el-option>
+          <el-option label="已入库" :value="3" @click.stop></el-option>
+          <el-option label="关闭" :value="4" @click.stop></el-option>
         </el-select>
       </el-form-item>
 
@@ -485,8 +499,13 @@
             v-else-if="field.type === 'select'"
             v-model="formData[field.key]"
             :placeholder="field.label"
+            :multiple="field.multiple || false"
+            :collapse-tags="field.collapseTags !== false"
             clearable
             class="full-width-select"
+            :teleported="false"
+            @visible-change="handleSelectVisibleChange"
+            @change="handleSelectChange"
             @click.stop
           >
             <el-option
@@ -515,6 +534,19 @@
             :action="field.nodListConfig.action"
             :scene="field.nodListConfig.scene"
           ></nodList>
+
+          <!-- 树形选择器类型 -->
+          <el-tree-select
+            v-else-if="field.type === 'treeSelect'"
+            v-model="formData[field.key]"
+            :data="field.treeData || []"
+            :placeholder="field.label"
+            :check-strictly="field.checkStrictly !== false"
+            :render-after-expand="field.renderAfterExpand !== false"
+            :multiple="field.multiple || false"
+            :clearable="field.clearable !== false"
+            class="full-width-select"
+          />
         </el-form-item>
       </template>
 
@@ -525,7 +557,7 @@
         <el-icon><Search /></el-icon>
       </el-button>
       <!-- 关闭按钮 -->
-      <el-button class="closeBtn" @click="handleClosePopover">
+      <el-button class="closeBtn" @click.stop="handleClosePopover">
         关闭
       </el-button>
     </el-form>
@@ -752,6 +784,10 @@ const popoverVisible = ref(false)
 const popoverLocked = ref(false)
 // 标记是否有对话框打开（用于禁用 popover 的自动触发）
 const hasDialogOpen = ref(false)
+// 标记是否有 select 下拉菜单打开
+const hasSelectOpen = ref(false)
+// 标记是否是手动关闭（点击关闭按钮）
+const isManualClose = ref(false)
 
 // 供应商弹窗控制
 const showSupplierDialog = ref(false)
@@ -841,9 +877,91 @@ const handleSearch = () => {
 
 /**
  * 手动关闭 popover
+ * 强制关闭，不受锁定状态影响
  */
 const handleClosePopover = () => {
+  // 标记为手动关闭
+  isManualClose.value = true
+  // 先解锁所有状态，确保可以关闭
+  popoverLocked.value = false
+  hasSelectOpen.value = false
+  // 清除 select 关闭的计时器
+  if (selectCloseTimer) {
+    clearTimeout(selectCloseTimer)
+    selectCloseTimer = null
+  }
+  // 然后关闭 popover
   popoverVisible.value = false
+  // 重置标志
+  nextTick(() => {
+    isManualClose.value = false
+  })
+}
+
+/**
+ * Popover 关闭前的拦截处理
+ * 当 popover 被锁定时，阻止关闭
+ * 返回 false 阻止关闭，返回 true 或不返回值允许关闭
+ */
+const handlePopoverBeforeHide = () => {
+  // 如果是手动关闭，总是允许
+  if (isManualClose.value) {
+    return true
+  }
+  // 只有在 select 下拉菜单真正打开时才阻止关闭
+  // 对话框的锁定通过其他机制处理
+  if (hasSelectOpen.value) {
+    return false
+  }
+  // 否则允许关闭
+  return true
+}
+
+// select 关闭的计时器
+let selectCloseTimer: ReturnType<typeof setTimeout> | null = null
+
+/**
+ * 处理 select 下拉菜单的显示/隐藏
+ */
+const handleSelectVisibleChange = (visible: boolean) => {
+  if (visible) {
+    // select 打开时，立即设置标志
+    hasSelectOpen.value = true
+    // 清除之前的计时器
+    if (selectCloseTimer) {
+      clearTimeout(selectCloseTimer)
+      selectCloseTimer = null
+    }
+  } else {
+    // select 关闭时，延迟清除标志
+    // 使用更长的延迟（400ms），确保所有点击事件都已完成
+    if (selectCloseTimer) {
+      clearTimeout(selectCloseTimer)
+    }
+    selectCloseTimer = setTimeout(() => {
+      hasSelectOpen.value = false
+      selectCloseTimer = null
+    }, 400)
+  }
+}
+
+/**
+ * 处理 select 值变化
+ * 当值改变时，确保标志保持为 true，防止 popover 关闭
+ */
+const handleSelectChange = () => {
+  // 值改变时，确保 hasSelectOpen 保持为 true
+  // 这会覆盖 handleSelectVisibleChange 中可能的清除操作
+  hasSelectOpen.value = true
+  // 清除之前的计时器
+  if (selectCloseTimer) {
+    clearTimeout(selectCloseTimer)
+  }
+  // 延迟清除，确保点击事件不会触发 popover 关闭
+  selectCloseTimer = setTimeout(() => {
+    hasSelectOpen.value = false
+    selectCloseTimer = null
+  }, 400)
 }
 
 /**
