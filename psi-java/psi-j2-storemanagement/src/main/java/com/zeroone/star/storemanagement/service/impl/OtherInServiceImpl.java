@@ -1,11 +1,15 @@
 package com.zeroone.star.storemanagement.service.impl;
 
+import com.alibaba.excel.EasyExcel;
 import com.alibaba.cloud.commons.lang.StringUtils;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zeroone.star.project.dto.j2.store.CostDTO;
-import com.zeroone.star.project.dto.j2.store.OtherInListAddDTO;
-import com.zeroone.star.project.dto.j2.store.OtherInListDetailDTO;
-import com.zeroone.star.project.dto.j2.store.OtherInListInfoDTO;
+import com.zeroone.star.project.components.easyexcel.ExcelReadListener;
+import com.zeroone.star.project.components.user.UserDTO;
+import com.zeroone.star.project.components.user.UserHolder;
+import com.zeroone.star.project.dto.j2.store.*;
+import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.storemanagement.entity.*;
+import com.zeroone.star.storemanagement.mapper.*;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.storemanagement.entity.CostDO;
 import com.zeroone.star.storemanagement.entity.EntryDO;
@@ -19,7 +23,11 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -37,6 +45,9 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO> impl
 
     @Autowired
     CostMapper costMapper;
+
+    @Autowired
+    private MsEntryMapper msEntryMapper;
 
 //    @Autowired
 //    LogMapper logMapper;
@@ -385,5 +396,24 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO> impl
     private void logOperation(String transferId, String operation) {
         // TODO: 实现操作日志记录
         log.info("操作日志：入库单ID: {}, 操作: {}", transferId, operation);
+    }
+
+    @Override
+    public JsonVO<String> importExcel(MultipartFile file) {
+        InputStream is = null;
+        try {
+            is = file.getInputStream();
+        } catch (IOException e) {
+            return JsonVO.fail(e.toString());
+        }
+        ExcelReadListener<OtherInImportExcelDTO> listener = new ExcelReadListener<>();
+        EasyExcel.read(is, OtherInImportExcelDTO.class, listener).sheet().headRowNumber(2).doRead();
+        List<OtherInImportExcelDTO> dataList = listener.getDataList();
+        if(dataList == null){
+            return JsonVO.fail("excel表中没有数据");
+        }
+        EntryDO entryDO = msEntryMapper.otherInImportExcelDTOToEntryDO(dataList.get(0));
+        List<EntryInfoDO> entryInfoDOList = msEntryMapper.otherInImportExcelDTOListToEntryInfoDOList(dataList);
+        return JsonVO.success("111");
     }
 }

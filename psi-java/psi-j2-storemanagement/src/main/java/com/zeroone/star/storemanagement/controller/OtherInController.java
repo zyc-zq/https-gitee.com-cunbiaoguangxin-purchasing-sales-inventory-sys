@@ -37,14 +37,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class OtherInController implements OtherInApis {
 
     @Autowired
-    IOtherInService otherInListService;
+    IOtherInService otherInService;
 
 
     @PutMapping("/update")
     @ApiOperation(value = "修改其他入库单")
     @Override
     public JsonVO<String> updateOtherInList(@RequestBody OtherInListDetailDTO otherInListDetailDTO) {
-        otherInListService.updateOtherInList(otherInListDetailDTO);
+        otherInService.updateOtherInList(otherInListDetailDTO);
         return JsonVO.success(otherInListDetailDTO.getId().toString());
     }
 
@@ -52,7 +52,7 @@ public class OtherInController implements OtherInApis {
     @ApiOperation(value = "审核入库单")
     @Override
     public JsonVO<String> examine(@RequestBody List<Integer> ids) {
-        otherInListService.examine(ids);
+        otherInService.examine(ids);
         return JsonVO.success(ids.toString());
     }
 
@@ -60,7 +60,7 @@ public class OtherInController implements OtherInApis {
     @ApiOperation(value = "核对入库单")
     @Override
     public JsonVO<String> check(@RequestBody List<Integer> ids) {
-        otherInListService.check(ids);
+        otherInService.check(ids);
         return JsonVO.success(ids.toString());
     }
 
@@ -69,28 +69,28 @@ public class OtherInController implements OtherInApis {
     @ApiImplicitParam(name = "id", value = "其他入库单编号", required = true, example = "1d7b0520e93e72715d5d6af1fb7d9a37")
     @Override
     public JsonVO<OtherInListDetailDTO> queryOtherInListDetail(String id) {
-        return JsonVO.success(otherInListService.getOtherInListDetail(id));
+        return JsonVO.success(otherInService.getOtherInListDetail(id));
     }
 
     @PostMapping("/add")
     @ApiOperation(value = "新增其他入库单")
     @Override
     public JsonVO<String> addOtherInList(@RequestBody OtherInListAddDTO dto) {
-        return otherInListService.saveOtherInList(dto);
+        return otherInService.saveOtherInList(dto);
     }
 
     @DeleteMapping("/delete")
     @ApiOperation(value = "删除其他入库单（支持批量）")
     @Override
     public JsonVO<List<String>> removeOtherInList(List<Integer> ids) {
-        return JsonVO.success(otherInListService.removeOtherInList(ids));
+        return JsonVO.success(otherInService.removeOtherInList(ids));
     }
 
     @PostMapping(value = "/import")
     @ApiOperation(value = "导入数据")
     @Override
     public JsonVO<String> importExcel(@RequestBody MultipartFile file) {
-        return null;
+        return otherInService.importExcel(file);
     }
 
     @PostMapping(value = "/exportEasyExcel")

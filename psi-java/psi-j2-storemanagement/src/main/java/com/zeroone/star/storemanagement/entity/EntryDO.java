@@ -1,18 +1,20 @@
 package com.zeroone.star.storemanagement.entity;
 
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
 public class EntryDO {
 
-        private Integer id;
+        private String id;
 
-        private Integer supplier;
+        private String supplier;
 
         private String frame;
 

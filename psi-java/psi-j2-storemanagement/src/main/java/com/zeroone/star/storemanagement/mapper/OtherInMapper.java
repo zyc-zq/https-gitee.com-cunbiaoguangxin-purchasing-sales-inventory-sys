@@ -22,4 +22,5 @@ public interface OtherInMapper extends BaseMapper<EntryDO> {
 
     @Select("select examine from entry where id = #{id}")
     Integer getExamineById(String id);
+
 }
