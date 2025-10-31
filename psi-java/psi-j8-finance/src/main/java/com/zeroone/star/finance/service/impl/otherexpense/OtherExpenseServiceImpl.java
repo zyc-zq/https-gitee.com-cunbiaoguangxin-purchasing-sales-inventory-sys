@@ -26,6 +26,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -173,6 +174,23 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
     }
 
 
+
+    @Resource
+    private FrameMapper frameMapper;
+
+    @Resource
+    private AccountMapper accountMapper;
+
+    @Resource
+    PeopleMapper peopleMapper;
+
+    @Resource
+    UserMapper userMapper;
+
+    @Resource
+    private SupplierMapper supplierMapper;
+
+
     /**
      *
      * @param file 上传的文件
@@ -185,7 +203,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         int successCount = 0;
         int failCount = 0;
         List<String> failMessages = new ArrayList<>();
-
+        System.err.println("校验文件");
         try {
             // 1. 校验文件
             if (file.isEmpty()) {
@@ -227,33 +245,154 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
                 excelReader.finish();
             }
 
-            // 4. 数据统计
-            totalCount = oceList.size() + oceInfoList.size() + oceBillList.size();
-
-            // 5. 过滤空行
+            // 4. 过滤空行
             oceList.removeIf(o -> o.getId() == null || o.getId().trim().isEmpty());
             oceInfoList.removeIf(i -> i.getId() == null || i.getId().trim().isEmpty());
             oceBillList.removeIf(b -> b.getId() == null || b.getId().trim().isEmpty());
 
-            // 6. 批量入库（防止空列表插入异常）
-            if (!oceList.isEmpty()) oceMapper.insertBatchOce(oceList);
-            if (!oceInfoList.isEmpty()) oceInfoMapper.insertBatchOceBill(oceInfoList);
-            if (!oceBillList.isEmpty()) oceBillMapper.insertBatchtOceBill(oceBillList);
+            // 5. 统计总有效记录数（过滤空行后）
+            totalCount = oceList.size() + oceInfoList.size() + oceBillList.size();
+            if (totalCount == 0) {
+                return JsonVO.success(new OtherExpenseImportResultDTO(0, 0, 0,
+                        Collections.singletonList("无有效数据")));
+            }
 
-            successCount = totalCount;
+            System.err.println("校验并筛选有效数据");
+            // 6. 校验并筛选有效数据
+            // 6.1 校验Oce主表（关联frame、supplier、account、people表）
+            List<Oce> validOceList = new ArrayList<>();
+            for (Oce oce : oceList) {
+                List<String> errors = new ArrayList<>();
 
+                // 校验frame表ID是否存在
+                System.err.println("检测frame");
+                if (oce.getFrame() != null ) {
+                    Frame f = frameMapper.existsByName(oce.getFrame());
+                    System.out.println(f);
+                    if(f == null){
+                        errors.add("关联的frame不存在：" + oce.getFrame());
+                    }else{
+                        oce.setFrame(f.getId());
+                    }
+                }
 
-            // 7. 返回成功结果
+                // 校验supplier表ID是否存在
+                System.err.println("检测supplier");
+                if (oce.getSupplier() != null) {
+                    Supplier s = supplierMapper.existsByName(oce.getSupplier());
+                    System.out.println(s);
+                    if(s == null){
+                        errors.add("关联的supplier不存在：" + oce.getSupplier());
+                    }else{
+                        oce.setSupplier(s.getId());
+                    }
+                }
+                // 校验account表ID是否存在
+                System.err.println("检测account");
+                if (oce.getAccount() != null) {
+                    Account a = accountMapper.existsByName(oce.getAccount());
+                    System.out.println(a);
+                    if (a == null) {
+                        errors.add("关联的account不存在：" + oce.getAccount());
+                    } else {
+                        oce.setAccount(a.getId());
+                    }
+                }
+
+                // 校验people表ID是否存在
+                System.err.println("检测people");
+                if (oce.getPeople() != null) {
+                    People p = peopleMapper.existsByName(oce.getPeople());
+                    System.out.println(p);
+                    if (p == null) {
+                        errors.add("关联的people不存在：" + oce.getPeople());
+                    } else {
+                        oce.setPeople(p.getId());
+                    }
+                }
+
+                // 校验user表ID是否存在
+                System.err.println("检测user");
+                if (oce.getUser() != null) {
+                    User u = userMapper.existsByName(oce.getUser());
+                    System.out.println(u);
+                    if (u == null) {
+                        errors.add("关联的user不存在：" + oce.getUser()); // 修正原错误信息中的"people"为"user"
+                    } else {
+                        oce.setUser(u.getId());
+                    }
+                }
+                // 记录结果
+                if (errors.isEmpty()) {
+                    validOceList.add(oce);
+                } else {
+                    failMessages.add("其它支出单主表（ID：" + oce.getId() + "）导入失败：" + String.join("；", errors));
+                    failCount++;
+                }
+            }
+
+            // 6.2 提取有效Oce的ID
+            Set<String> validOceIds = validOceList.stream()
+                    .map(Oce::getId)
+                    .collect(Collectors.toSet());
+
+            System.err.println(validOceIds);
+
+            // 6.3 校验OceInfo详情表（关联Oce主表和user表）
+            List<OceInfo> validOceInfoList = new ArrayList<>();
+            for (OceInfo info : oceInfoList) {
+                List<String> errors = new ArrayList<>();
+                // 校验关联的Oce主表ID是否有效
+                if (info.getPid() == null || !validOceIds.contains(info.getPid())) {
+                    errors.add("关联的其它支出单主表ID不存在或无效：" + info.getPid());
+                }
+                // 记录结果
+                if (errors.isEmpty()) {
+                    validOceInfoList.add(info);
+                } else {
+                    failMessages.add("其它支出单详情（ID：" + info.getId() + "）导入失败：" + String.join("；", errors));
+                    failCount++;
+                }
+            }
+
+            // 6.4 校验OceBill核销表
+            List<OceBill> validOceBillList = new ArrayList<>();
+            for (OceBill bill : oceBillList) {
+                List<String> errors = new ArrayList<>();
+
+                // 校验关联的Oce主表ID是否有效
+                if (bill.getPid() == null || !validOceIds.contains(bill.getPid())) {
+                    errors.add("关联的其它支出单主表ID不存在或无效：" + bill.getPid());
+                }
+                // 记录结果
+                if (errors.isEmpty()) {
+                    validOceBillList.add(bill);
+                } else {
+                    failMessages.add("其它支出单核销详情（ID：" + bill.getId() + "）导入失败：" + String.join("；", errors));
+                    failCount++;
+                }
+            }
+            // 7. 批量插入有效数据
+            if (!validOceList.isEmpty()) {
+                oceMapper.insertBatchOce(validOceList);
+            }
+            if (!validOceInfoList.isEmpty()) {
+                oceInfoMapper.insertBatchOceBill(validOceInfoList);
+            }
+            if (!validOceBillList.isEmpty()) {
+                oceBillMapper.insertBatchtOceBill(validOceBillList);
+            }
+            // 8. 统计成功数量
+            successCount = validOceList.size() + validOceInfoList.size() + validOceBillList.size();
+            // 9. 返回结果
             OtherExpenseImportResultDTO result = new OtherExpenseImportResultDTO(
                     totalCount, successCount, failCount, failMessages
             );
             return JsonVO.success(result);
-
         } catch (Exception e) {
-            //log.error("Excel 导入失败：{}", e.getMessage(), e);
-            failCount = totalCount;
-            failMessages.add("导入失败：" + e.getMessage());
-
+            //log.error("Excel导入失败", e);
+            failCount = totalCount; // 异常时所有已统计的记录视为失败
+            failMessages.add("系统异常导致导入失败：" + e.getMessage());
             OtherExpenseImportResultDTO result = new OtherExpenseImportResultDTO(
                     totalCount, successCount, failCount, failMessages
             );
