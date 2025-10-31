@@ -39,6 +39,16 @@ public:
 		return userDO;
 	}
 };
+class CommonUserMapper : public Mapper<PtrUserDO>
+{
+public:
+	PtrUserDO mapper(ResultSet* resultSet) const override
+	{
+		PtrUserDO userDO = std::make_shared<UserDO>();
+		userDO->setName(resultSet->getString("name"));    // ËùÊô×éÖ¯
+		return userDO;
+	}
+};
 class FrameOnlyUserMapper : public Mapper<PtrUserDO>
 {
 public:

@@ -138,14 +138,24 @@ PtrUserDO UserDAO::countByColumn(const string columnName,const string& columnVal
 	}
 	//user字段是sql关键字，需要特殊处理
 	if (columnName == "user") {
-		sql = "SELECT name,tel,`user`,frame,role,data,id FROM `user` WHERE `user` = ? LIMIT 1";
+		sql = "SELECT name FROM `user` WHERE `user` = ? LIMIT 1";
 		SQLPARAMS_PUSH(params, "s", std::string, columnValue);
-		return sqlSession->executeQueryOne<PtrUserDO>(sql, UserMapper(), params);
+		return sqlSession->executeQueryOne<PtrUserDO>(sql, CommonUserMapper(), params);
 	}
-	//其他字段去user表查
-	sql = "SELECT name,tel,`user`,frame,role,data,id FROM `user` WHERE " + columnName + " = ? LIMIT 1";
-	SQLPARAMS_PUSH(params, "s", std::string, columnValue);
-	return sqlSession->executeQueryOne<PtrUserDO>(sql, UserMapper(), params);
+//----------------------------------------------------------------------------------------//
+	//其他字段都查user表（查哪个字段都行，这里随便选了name），只是条件不一样
+	if (columnName == "tel") {
+		sql = "SELECT name FROM `user` WHERE tel = ? LIMIT 1";
+		SQLPARAMS_PUSH(params, "s", std::string, columnValue);
+		return sqlSession->executeQueryOne<PtrUserDO>(sql, CommonUserMapper(), params);
+	}
+	if (columnName == "id") {
+		sql = "SELECT name FROM `user` WHERE id = ? LIMIT 1";
+		SQLPARAMS_PUSH(params, "s", std::string, columnValue);
+		return sqlSession->executeQueryOne<PtrUserDO>(sql, CommonUserMapper(), params);
+	}
+	//传入的字段是其他的话就返回空
+	return nullptr;
 	//return 0;
 }
 bool UserDAO::insertOne(const PtrUserDO& user)

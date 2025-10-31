@@ -242,6 +242,43 @@ user:
   menuicon: 图标名称
   menuhref: 路由地址
   menusub: 子菜单
+ #为返回user模块的中文操作结果而设置的字典
+ success: 操作成功
+ fail: 操作失败
+#删、改必填id
+ id:
+  form_error: id格式错误
+  length_error: id长度错误
+  empty_error: id不能为空
+  exist_error: 该id不存在
+#增必填name、user、tel、frame、role
+ name:
+  length_error: 名称长度超限
+  empty_error: 名称不能为空
+ user:
+  form_error: 账号格式错误
+  length_error: 账号长度超限
+  empty_error: 账号不能为空
+  exist_error: 该账号已被使用
+ tel:
+  form_error: 手机号码格式错误
+  length_error: 手机号码长度错误
+  empty_error: 手机号码不能为空
+  exist_error: 该手机号码已被使用
+ frame:
+  length_error: 组织长度超限
+  empty_error: 组织不能为空
+  exist_error: 该组织不存在
+ role:
+  length_error: 角色长度超限
+  empty_error: 角色不能为空
+  exist_error: 该角色不存在
+ pwd:
+  length_error: 密码长度超限
+ data:
+  length_error: 备注长度超限
+ #py:
+  #length_error: 拼音长度超限
 
 
 
