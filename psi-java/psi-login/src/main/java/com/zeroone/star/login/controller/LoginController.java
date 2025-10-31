@@ -78,18 +78,6 @@ public class LoginController implements LoginApis {
     @PostMapping("auth-login")
     @Override
     public JsonVO<Oauth2TokenDTO> authLogin(LoginDTO loginDTO) {
-            // 强制修改 Redis 数据库为 db0
-            RedisConnectionFactory connectionFactory = redisTemplate.getConnectionFactory();
-            if (connectionFactory instanceof LettuceConnectionFactory) {
-                LettuceConnectionFactory lettuceFactory = (LettuceConnectionFactory) connectionFactory;
-                int currentDb = lettuceFactory.getDatabase();
-                if (currentDb != 0) {
-                    lettuceFactory.setDatabase(0);  // 强制设置为 db0
-                    lettuceFactory.resetConnection();  // 重置连接使设置生效
-                    lettuceFactory.destroy();
-                    lettuceFactory.afterPropertiesSet();
-                }
-            }
             // TODO:未实现验证码验证,注意：接入验证码后需要加一个启动或关闭验证码验证功能的开关，此开关可以在Nacos配置中心中动态的调整
         // 验证码二次校验
         if (captchaEnabled){
