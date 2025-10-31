@@ -41,7 +41,9 @@ list<SreInfoViewDO> SreInfoDAO::selectById(const SreDetailQuery::Wrapper& query)
 	FROM sre_info inf
 	INNER JOIN (SELECT id,name,number,spec FROM goods) g
 	ON g.id = inf.goods
-	WHERE sre_info.pid = ?
+	WHERE inf.pid=?
 	)";
-	return sqlSession->executeQuery<SreInfoViewDO>(sql, SreInfoMapper(), "%s", query->id.getValue(""));
+	SqlParams params;
+	SQLPARAMS_PUSH(params, "s", std::string, query->id.getValue(""));
+	return sqlSession->executeQuery<SreInfoViewDO>(sql, SreInfoMapper(), params);
 }

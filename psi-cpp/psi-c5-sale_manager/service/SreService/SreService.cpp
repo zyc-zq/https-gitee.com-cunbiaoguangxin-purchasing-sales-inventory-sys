@@ -34,7 +34,7 @@ SrePageDTO::Wrapper SreService::listAll(const SreListQuery::Wrapper& query) {
 	return sreLists;
 }
 
-SreDetailDTO::Wrapper getDetail(SreDetailQuery::Wrapper& query) {
+SreDetailDTO::Wrapper SreService::getDetail(const SreDetailQuery::Wrapper& query) {
 	SreListDTO listDto;
 	SreInfoDAO infDao;
 	SreDAO listDao;
@@ -46,11 +46,14 @@ SreDetailDTO::Wrapper getDetail(SreDetailQuery::Wrapper& query) {
 	if (count <= 0) {
 		return detail;
 	}
-	auto& listDo = listDao.selectById(query);
-	ZO_STAR_DOMAIN_DO_TO_DTO(detail, listDo, id, Id, frame, Frame, customer, Customer, time, Time, number, Number);
-	ZO_STAR_DOMAIN_DO_TO_DTO(detail, listDo, totalMoney, Total, actual, Actual, money, Money, cost, Cost, people, People, data, Data);
-	ZO_STAR_DOMAIN_DO_TO_DTO(detail, listDo, examine, Examine, nucleus, Nucleus, cse, Cse, invoice, Invoice, check, Check, user, User);
 
+	//实际上list内只有一个变量,但是不知道为什么用front取值会显示临时变量被销毁
+	for (auto& listDo : listDao.selectById(query)) {
+		ZO_STAR_DOMAIN_DO_TO_DTO(detail, listDo, id, Id, frame, Frame, customer, Customer, time, Time, number, Number);
+		ZO_STAR_DOMAIN_DO_TO_DTO(detail, listDo, totalMoney, Total, actual, Actual, money, Money, cost, Cost, people, People, data, Data);
+		ZO_STAR_DOMAIN_DO_TO_DTO(detail, listDo, examine, Examine, nucleus, Nucleus, cse, Cse, invoice, Invoice, check, Check, user, User);
+	}
+	
 	count = infDao.count(query);
 	if (count <= 0) {
 		return detail;

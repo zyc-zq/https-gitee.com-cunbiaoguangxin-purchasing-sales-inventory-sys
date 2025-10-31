@@ -23,7 +23,7 @@ public:
     std::list<SreViewDO> selectWithPage(const SreListQuery::Wrapper& query);
 
     // 4. 按ID查询销售退货单详情
-    SreViewDO& selectById(SreDetailQuery::Wrapper& query);
+    std::list<SreViewDO> selectById(const SreDetailQuery::Wrapper& query);
 
     // 5. 新增销售退货单
     bool insert(const SreViewDO& sreDO);

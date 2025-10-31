@@ -15,19 +15,9 @@ class SreListJsonVO : public JsonVO<SrePageDTO::Wrapper> {
 	DTO_INIT(SreListJsonVO, JsonVO <SrePageDTO::Wrapper>);
 };
 
-// 获取单条商品信息
-class SingleInfoJsonVO : public JsonVO<Object<SingleInfoDTO>> {
-
-	DTO_INIT(SingleInfoJsonVO, JsonVO<Object<SingleInfoDTO>>);
-};
-
 // 获取指定销售退货单详情
-class SreDetailJsonVO : public SreListJsonVO {
-
-	DTO_INIT(SreDetailJsonVO, SreListJsonVO);
-
-	//退货单商品信息
-    API_DTO_FIELD_REQUIRE(List<Object<SingleInfoJsonVO>>, infos, ZH_WORDS_GETTER("saleReturnOrder.field.outgoods"), false);
+class SreDetailJsonVO : public JsonVO<SreDetailDTO::Wrapper> {
+    DTO_INIT(SreDetailJsonVO, JsonVO<SreDetailDTO::Wrapper>);
 };
 
 // 获取指定销售退货单详情

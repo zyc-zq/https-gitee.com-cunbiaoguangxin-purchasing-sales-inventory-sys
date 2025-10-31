@@ -13,8 +13,11 @@ SreListJsonVO::Wrapper SaleReturnOrderController::execSreQueryList(const SreList
 
 //退货单详情查询数据
 SreDetailJsonVO::Wrapper SaleReturnOrderController::execSreQueryDetail(const SreDetailQuery::Wrapper& query) {
-	SreDetailJsonVO::Wrapper b;
-	return b;
+    SreService service;
+    auto result = service.getDetail(query);
+    auto jvo = SreDetailJsonVO::createShared();
+    jvo->success(result);
+    return jvo;
 }
 
 //退货单

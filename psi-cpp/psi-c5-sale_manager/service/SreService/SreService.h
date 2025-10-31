@@ -21,7 +21,7 @@ public:
 	//1.分页查询所有数据
 	SrePageDTO::Wrapper listAll(const SreListQuery::Wrapper& query);
 	//2.查询数据详情
-	SreDetailDTO::Wrapper getDetail(SreDetailQuery::Wrapper& query);
+	SreDetailDTO::Wrapper getDetail(const SreDetailQuery::Wrapper& query);
 	////3.新增销售退货单
-	std::string addList(SreAddDTO::Wrapper& dto);
+	std::string addList(const SreAddDTO::Wrapper& dto);
 };
