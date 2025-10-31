@@ -25,10 +25,10 @@ public class OmyQuery extends PageQuery {
     @ApiModelProperty(value = "结束日期",example = "2025-10-22")
     private LocalDate endTime;
 
-    @ApiModelProperty(value = "单据编号",example = "FKD2510222349471")
+    @ApiModelProperty(value = "单据编号",example = "N111")
     private String number;
 
-    @ApiModelProperty(value = "关联人员",example = "张三")
+    @ApiModelProperty(value = "关联人员",example = "jack")
     private String people;
 
     @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]",example = "1")
@@ -40,10 +40,10 @@ public class OmyQuery extends PageQuery {
     @ApiModelProperty(value = "制单人",example = "管理员")
     private String user;
 
-    @ApiModelProperty(value = "结算账户",example = "四川账户")
+    @ApiModelProperty(value = "结算账户",example = "中创资金")
     private String account;
 
-    @ApiModelProperty(value = "备注信息")
+    @ApiModelProperty(value = "备注信息",example = "新增付款单示例")
     private String data1;
 
 

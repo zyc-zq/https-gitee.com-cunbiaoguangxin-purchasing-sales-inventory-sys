@@ -24,20 +24,20 @@ public class OmyWithInfoAddDTO {
     private LocalDate time;
 
     @NotBlank(message="请输入单据编号")
-    @ApiModelProperty(value = "单据编号",example = "FKD2510212026264")
+    @ApiModelProperty(value = "单据编号",example = "S111")
     private String number;
 
     //@NotNull(message="单据金额不能为空")
-    @ApiModelProperty(value = "单据金额",example = "100")
+    @ApiModelProperty(value = "单据金额",example = "1000")
     private BigDecimal total;
 
-    @ApiModelProperty(value = "关联人员",example = "张三")
+    @ApiModelProperty(value = "关联人员",example = "jack")
     private String people;
 
-    @ApiModelProperty(value = "单据附件")
+    @ApiModelProperty(value = "单据附件",example = "点击上传")
     private String file;
 
-    @ApiModelProperty(value = "备注信息")
+    @ApiModelProperty(value = "备注信息",example = "新增付款单示例")
     private String data;
 
     @ApiModelProperty(value = "付款单明细信息")

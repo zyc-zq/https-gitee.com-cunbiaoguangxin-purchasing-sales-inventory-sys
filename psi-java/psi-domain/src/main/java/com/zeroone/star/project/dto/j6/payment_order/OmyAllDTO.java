@@ -13,7 +13,7 @@ public class OmyAllDTO {
     @ApiModelProperty("id")
     private String id;
 
-    @ApiModelProperty(value = "所属单据",example = "FKD2506030235274")
+    @ApiModelProperty(value = "所属单据",example = "S111")
     private String pid;
 
     @ApiModelProperty(value = "所属组织",example = "默认组织")
@@ -38,19 +38,19 @@ public class OmyAllDTO {
     private LocalDate time;
 
     @NotBlank(message = "请选择单据编号")
-    @ApiModelProperty(value = "单据编号",example = "FKD2506030235274")
+    @ApiModelProperty(value = "单据编号",example = "N111")
     private String number;
 
     @ApiModelProperty(value = "单据金额",example = "1000")
     private BigDecimal total;
 
-    @ApiModelProperty(value = "关联人员",example = "张三")
+    @ApiModelProperty(value = "关联人员",example = "jack")
     private String people;
 
-    @ApiModelProperty(value = "备注信息")
+    @ApiModelProperty(value = "备注信息",example = "新增付款单示例")
     private String data;
 
-    @ApiModelProperty(value = "单据附件")
+    @ApiModelProperty(value = "单据附件",example = "点击上传")
     private String file;
 
     @NotBlank(message = "数据表格第1行结算账户不可为空")
@@ -61,9 +61,9 @@ public class OmyAllDTO {
     @ApiModelProperty(value = "结算金额",example = "1000")
     private BigDecimal money;
 
-    @ApiModelProperty(value = "结算号",example = "9682014111")
+    @ApiModelProperty(value = "结算号",example = "S111")
     private String settle;
 
-    @ApiModelProperty(value = "备注信息")
+    @ApiModelProperty(value = "备注信息",example = "新增付款单示例")
     private String data1;
 }
