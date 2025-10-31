@@ -38,7 +38,7 @@
           :header-cell-style="{ background: '#fafafa' }"
           @selection-change="handleSelectionChange"
         >
-          <el-table-column type="selection" width="55" align="center" />
+          <el-table-column fixed="left" type="selection" width="48" align="center" />
 
           <!-- 动态列 -->
           <el-table-column

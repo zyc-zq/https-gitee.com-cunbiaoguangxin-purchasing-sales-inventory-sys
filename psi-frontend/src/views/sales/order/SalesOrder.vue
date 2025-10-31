@@ -6,21 +6,24 @@
       <div class="header-row">
         <!-- 左侧表单字段 -->
         <div class="header-form">
-          <!-- 供应商 -->
+          <!-- 客户 -->
           <div class="form-item">
             <label class="form-label">客户</label>
-            <el-input
-              v-model="headerForm.supplier"
-              placeholder="测试客户1"
-              clearable
-              readonly
-              class="supplier-input"
-              @click="handleOpenSupplierPopup"
+            <!-- 方形三点按钮 -->
+            <el-popover
+              placement="bottom-start"
+              trigger="click"
+              popper-class="customer-pop"
+              width="800"
             >
-              <template #suffix>
-                <el-icon class="search-icon"><Search /></el-icon>
+              <template #reference>
+                <el-button plain class="square-btn">
+                  <el-icon><MoreFilled /></el-icon>
+                </el-button>
               </template>
-            </el-input>
+              <!-- 客户组件 -->
+              <Customer v-model="customerModel" />
+            </el-popover>
           </div>
 
           <!-- 单据日期 -->
@@ -67,23 +70,6 @@
         </div>
       </div>
 
-      <!-- AG-Grid 表格
-      <ag-grid-vue
-        class="ag-theme-alpine"
-        style="height: 500px; width: 100%"
-        :columnDefs="grid.column"
-        :rowData="rowData"
-        :defaultColDef="grid.coldef"
-        :gridOptions="grid.options"
-        :getRowNodeId="grid.getRowNodeId"
-        :components="grid.components"
-        :context="grid.context"
-        @grid-ready="onGridReady"
-        @setter="onSetterClick"
-        @schemeChange="onSchemeChange"
-        @quickEnter="onQuickEnter"
-        @openProductPopup="handleOpenProductPopup"
-      ></ag-grid-vue> -->
       <!-- 表格（固定高度，内部滚动，不挤占下面状态栏） -->
       <div class="table-wrapper">
         <el-table :data="tableData" border highlight-current-row style="width: 100%">
@@ -149,20 +135,41 @@
             <template #header>
               <div class="flex-center">
                 <span>仓库</span>
-                <el-button type="text" size="small" @click="showWarehouseBatch = true">
-                  <el-icon><Refresh /></el-icon>
-                </el-button>
+                <!-- 批量选择按钮：打开批量仓库选择弹层 -->
+                <el-popover
+                  placement="bottom"
+                  trigger="click"
+                  :show-arrow="false"
+                  :offset="6"
+                  width="400"
+                  v-model:visible="batchWarehouseVisible"
+                >
+                  <Warehouse @confirm="handleBatchWarehouseSelect" />
+                  <template #reference>
+                    <el-button type="text" size="small">
+                      <el-icon><Refresh /></el-icon>
+                    </el-button>
+                  </template>
+                </el-popover>
               </div>
             </template>
-            <template #default="{ row }">
-              <el-select
-                v-model="row.warehouse"
-                placeholder="点击选择"
-                size="small"
-                style="width: 90px"
+
+            <template #default="scope">
+              <!-- 每行单独选择仓库 -->
+              <el-popover
+                placement="bottom"
+                trigger="click"
+                width="400"
+                v-model:visible="rowPopoverVisible[scope.$index]"
+                @show="currentWarehouseIndex = scope.$index"
               >
-                <el-option v-for="w in warehouseOptions" :key="w" :label="w" :value="w" />
-              </el-select>
+                <Warehouse @confirm="handleWarehouseConfirm" />
+                <template #reference>
+                  <el-button type="text" size="small">
+                    {{ scope.row.warehouse || '选择仓库' }}
+                  </el-button>
+                </template>
+              </el-popover>
             </template>
           </el-table-column>
 
@@ -257,17 +264,6 @@
         </template>
       </el-dialog>
 
-      <!-- 仓库批量设置 -->
-      <el-dialog v-model="showWarehouseBatch" title="批量设置仓库" width="320px">
-        <el-select v-model="batchWarehouse" placeholder="选择仓库" style="width: 100%">
-          <el-option v-for="w in warehouseOptions" :key="w" :label="w" :value="w" />
-        </el-select>
-        <template #footer>
-          <el-button @click="showWarehouseBatch = false">取消</el-button>
-          <el-button type="primary" @click="applyWarehouseBatch">确定</el-button>
-        </template>
-      </el-dialog>
-
       <!-- 税率批量设置 -->
       <el-dialog v-model="showTaxBatch" title="批量设置税率" width="320px">
         <el-input v-model.number="batchTax" type="number" placeholder="请输入税率" />
@@ -347,6 +343,48 @@ import Storehouse from '@/components/ag-Grid/Storehouse.vue'
 import Price from '@/components/ag-Grid/Price.vue'
 
 import { nextTick } from 'vue'
+import Customer from '@/components/goodSearchConpoent/Customer.vue'
+import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
+
+// 当前选中的行索引
+const currentWarehouseIndex = ref<number | null>(null)
+// 批量弹层控制
+const batchWarehouseVisible = ref(false)
+
+/** 切换某行的弹层显示状态 */
+function toggleRowPopover(index: number) {
+  // 先关闭其他行的弹层
+  rowPopoverVisible.value = rowPopoverVisible.value.map(() => false)
+  // 再切换当前行
+  rowPopoverVisible.value[index] = !rowPopoverVisible.value[index]
+}
+
+/** 单行选择确认 */
+function handleWarehouseConfirm(selected: any) {
+  if (!selected || currentWarehouseIndex.value === null) return
+  const row = tableData.value[currentWarehouseIndex.value]
+  row.warehouse = selected.name || selected.warehouseName || ''
+  rowPopoverVisible.value[currentWarehouseIndex.value] = false
+  ElMessage.success(`已选择仓库：${row.warehouse}`)
+}
+
+/** 批量选择确认 */
+function handleBatchWarehouseSelect(selected: any) {
+  if (!selected) return
+  const selectedName = selected.name || selected.warehouseName || ''
+  tableData.value.forEach((r) => {
+    if (r.productName) r.warehouse = selectedName
+  })
+  batchWarehouseVisible.value = false
+  ElMessage.success(`已批量设置仓库：${selectedName}`)
+}
+
+/* 客户组件 */
+const customerModel = ref({})
+const header = reactive({
+  documentDate: '',
+  documentNumber: ''
+})
 
 /** 计算 el 内（纯文本）的光标位置 */
 function getCaretPosition(el: HTMLElement): number {
@@ -443,18 +481,18 @@ function handleWarehouseChange(row: any) {
 
 // 从后端加载仓库列表
 async function loadWarehouseList() {
-  try {
-    const { data } = await axios.get('/api/warehouse/list') // ✅ 你的后端接口
-    if (Array.isArray(data)) {
-      warehouseOptions.value = data.map((item: any) => item.name || item)
-    } else if (data?.data) {
-      warehouseOptions.value = data.data.map((item: any) => item.name || item)
-    }
-    console.log('✅ 仓库数据已加载：', warehouseOptions.value)
-  } catch (err) {
-    console.error('❌ 仓库数据加载失败：', err)
-    ElMessage.error('获取仓库列表失败')
-  }
+  // try {
+  //   const { data } = await axios.get('/api/warehouse/list') // ✅ 你的后端接口
+  //   if (Array.isArray(data)) {
+  //     warehouseOptions.value = data.map((item: any) => item.name || item)
+  //   } else if (data?.data) {
+  //     warehouseOptions.value = data.data.map((item: any) => item.name || item)
+  //   }
+  //   console.log('✅ 仓库数据已加载：', warehouseOptions.value)
+  // } catch (err) {
+  //   console.error('❌ 仓库数据加载失败：', err)
+  //   ElMessage.error('获取仓库列表失败')
+  // }
 }
 
 // 页面加载时获取仓库数据
@@ -493,6 +531,8 @@ const tableData = ref([
     remark: ''
   }
 ])
+// ② 然后根据表格的行数，初始化一模一样长度的弹层可见性数组
+const rowPopoverVisible = ref<boolean[]>(tableData.value.map(() => false))
 
 // ====== 列显隐（设置⚙）======
 const showColumnSetting = ref(false)
@@ -622,6 +662,8 @@ function handleTableProductConfirm(selected: any[]) {
       total: '',
       remark: ''
     })
+    // 👇 新增的这一行，也要有一个对应的“弹层是否显示”的位置
+    rowPopoverVisible.value.push(false)
   }
 }
 
@@ -1823,5 +1865,10 @@ onMounted(() => {
   padding: 0;
   font-size: 14px;
   color: #303133;
+}
+.square-btn {
+  width: 36px;
+  height: 30px;
+  border: 1px solid #dcdfe6;
 }
 </style>
