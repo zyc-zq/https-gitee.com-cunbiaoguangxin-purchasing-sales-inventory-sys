@@ -1,5 +1,6 @@
 package com.zeroone.star.fund.controller;
 
+import cn.hutool.core.date.DateTime;
 import com.zeroone.star.fund.service.FundReceiptService;
 import com.zeroone.star.fund.service.FundReceiptFormService;
 import com.zeroone.star.project.dto.PageDTO;
@@ -18,6 +19,9 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -77,6 +81,10 @@ public class FundReceiptFormController implements FundReceiptFormApis {
            @NotNull @RequestParam("id") @ApiParam(value = "收款单ID") String id) {
         return fundReceiptFormService.selectFundReceiptDetail(id);
     }
+
+//    public JsonVO<ImportResultVO> importSaleCollection
+
+
     /**
      * 导入资金收款单数据
      * @param file Excel文件
@@ -87,7 +95,28 @@ public class FundReceiptFormController implements FundReceiptFormApis {
     public JsonVO<ImportResultVO> importSaleCollection(
             @ApiParam(value = "Excel文件", required = true)
             @RequestPart("file") MultipartFile file) {
-        return null;
+        try {
+            // 检查文件是否为空
+            if (file.isEmpty()) {
+                return JsonVO.create(null, 9999, "请选择要导入的Excel文件");
+            }
+
+            // 检查文件类型
+            String fileName = file.getOriginalFilename();
+            if (fileName == null || (!fileName.endsWith(".xlsx") && !fileName.endsWith(".xls"))) {
+                return JsonVO.create(null, 9999, "请上传Excel文件(.xlsx或.xls格式)");
+            }
+
+            // 调用服务层处理导入
+            ImportResultVO result = fundReceiptService.importReceiptData(file);
+            return JsonVO.success(result);
+
+        } catch (Exception e) {
+            String errorMsg = "导入失败：" + (e.getMessage() != null ? e.getMessage() : "未知错误");
+            ImportResultVO errorResult = new ImportResultVO();
+            errorResult.setSummary(errorMsg);
+            return JsonVO.fail(errorResult);
+        }
     }
     @PostMapping()
     @ApiOperation(value = "新增收款单")
@@ -124,7 +153,21 @@ public class FundReceiptFormController implements FundReceiptFormApis {
     @GetMapping("/export/simple")
     @ApiOperation(value = "导出资金收款单简单报表")
     public ResponseEntity<byte[]> exportSimpleSaleCollection() {
-        return null;
+        try {
+            // 调用服务层生成简单报表字节数组
+            byte[] excelBytes = fundReceiptService.exportSimpleReceiptReport();
+
+            // 设置响应头
+            HttpHeaders headers = new HttpHeaders();
+            String filename = "receipt-simple-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+            headers.setContentDispositionFormData("attachment", filename);
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentLength(excelBytes.length);
+
+            return new ResponseEntity<>(excelBytes, headers, HttpStatus.CREATED);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     /**
@@ -134,7 +177,21 @@ public class FundReceiptFormController implements FundReceiptFormApis {
     @GetMapping("/export/detail")
     @ApiOperation(value = "导出资金收款单详细报表")
     public ResponseEntity<byte[]> exportDetailSaleCollection() {
-        return null;
+        try {
+            // 调用服务层生成详细报表字节数组
+            byte[] excelBytes = fundReceiptService.exportDetailReceiptReport();
+
+            // 设置响应头
+            HttpHeaders headers = new HttpHeaders();
+            String filename = "receipt-detail-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+            headers.setContentDispositionFormData("attachment", filename);
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentLength(excelBytes.length);
+
+            return new ResponseEntity<>(excelBytes, headers, HttpStatus.CREATED);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
 
