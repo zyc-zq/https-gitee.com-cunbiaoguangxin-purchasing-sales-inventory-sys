@@ -2,7 +2,8 @@ package com.zeroone.star.storemanagement.entity;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -11,7 +12,7 @@ import java.time.LocalDateTime;
 
 @Data
 public class EntryDO {
-
+        @TableId(type = IdType.ASSIGN_ID)
         private String id;
 
         private String supplier;
@@ -42,10 +43,8 @@ public class EntryDO {
 
         private Integer cse;
 
-        @TableField("`check`")
         private Integer check;
 
-        @TableField("`user`")
         private String user;
 
 }

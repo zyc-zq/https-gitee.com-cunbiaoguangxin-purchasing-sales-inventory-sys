@@ -9,6 +9,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * @BelongsProject: psi-java
+ * @BelongsPackage: com.zeroone.star.project.dto.j2.store
+ * @Author: 高
+ * @CreateTime: 2025-10-29 18:12
+ * @Description: TODO
+ * @Version: 1.0
+ */
 @Data
 @ApiModel("其他入库单导入表")
 public class OtherInImportExcelDTO {

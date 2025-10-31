@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+
 /**
  * @BelongsProject: psi-java
  * @BelongsPackage: com.zeroone.star.storemanagement.controller
@@ -37,22 +39,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class OtherInController implements OtherInApis {
 
     @Autowired
-    IOtherInService otherInService;
+    IOtherInService otherInListService;
 
 
     @PutMapping("/update")
     @ApiOperation(value = "修改其他入库单")
     @Override
     public JsonVO<String> updateOtherInList(@RequestBody OtherInListDetailDTO otherInListDetailDTO) {
-        otherInService.updateOtherInList(otherInListDetailDTO);
-        return JsonVO.success(otherInListDetailDTO.getId().toString());
+        otherInListService.updateOtherInList(otherInListDetailDTO);
+        return JsonVO.success(otherInListDetailDTO.getId());
     }
 
     @PutMapping("/examine")
     @ApiOperation(value = "审核入库单")
     @Override
     public JsonVO<String> examine(@RequestBody List<Integer> ids) {
-        otherInService.examine(ids);
+        otherInListService.examine(ids);
         return JsonVO.success(ids.toString());
     }
 
@@ -60,7 +62,7 @@ public class OtherInController implements OtherInApis {
     @ApiOperation(value = "核对入库单")
     @Override
     public JsonVO<String> check(@RequestBody List<Integer> ids) {
-        otherInService.check(ids);
+        otherInListService.check(ids);
         return JsonVO.success(ids.toString());
     }
 
@@ -69,24 +71,24 @@ public class OtherInController implements OtherInApis {
     @ApiImplicitParam(name = "id", value = "其他入库单编号", required = true, example = "1d7b0520e93e72715d5d6af1fb7d9a37")
     @Override
     public JsonVO<OtherInListDetailDTO> queryOtherInListDetail(String id) {
-        return JsonVO.success(otherInService.getOtherInListDetail(id));
+        return JsonVO.success(otherInListService.getOtherInListDetail(id));
     }
 
     @PostMapping("/add")
     @ApiOperation(value = "新增其他入库单")
     @Override
-    public JsonVO<String> addOtherInList(@RequestBody OtherInListAddDTO dto) {
-        return otherInService.saveOtherInList(dto);
+    public  JsonVO<String> addOtherInList(@RequestBody OtherInListAddDTO dto) {
+        return otherInListService.saveOtherInList(dto);
     }
 
     @DeleteMapping("/delete")
     @ApiOperation(value = "删除其他入库单（支持批量）")
     @Override
-    public JsonVO<List<String>> removeOtherInList(List<Integer> ids) {
-        return JsonVO.success(otherInService.removeOtherInList(ids));
+    public JsonVO<List<String>> removeOtherInList(List<String> ids) {
+        return JsonVO.success(otherInListService.removeOtherInList(ids));
     }
 
-    @PostMapping(value = "/import")
+    @PostMapping("/import")
     @ApiOperation(value = "导入数据")
     @Override
     public JsonVO<String> importExcel(@RequestBody MultipartFile file) {
@@ -107,10 +109,17 @@ public class OtherInController implements OtherInApis {
         return null;
     }
 
+    /**
+     * 获取其他入库单列表（条件+分页）
+     * 若不输入查询条件，则默认查询所有数据
+     * @param query 查询参数对象，包含分页信息和各种查询条件
+     * @return 返回分页的其他入库单列表
+     */
     @GetMapping("")
     @ApiOperation(value = "获取其他入库单列表（条件+分页）")
     @Override
     public JsonVO<PageDTO<OtherInListDTO>> listOtherIn(OtherInQuery query) {
-        return null;
+        // 调用service查询数据
+        return otherInListService.getOtherInList(query);
     }
 }

@@ -1,9 +1,10 @@
-package com.zeroone.star.storemanagement.service.impl;
+package com.zeroone.star.storemanagement.convertor;
 
 import com.zeroone.star.project.dto.j2.store.OtherInImportExcelDTO;
 import com.zeroone.star.project.dto.j2.store.OtherInListAddDTO;
 import com.zeroone.star.project.dto.j2.store.OtherInListDTO;
 import com.zeroone.star.project.dto.j2.store.OtherInListDetailDTO;
+import com.zeroone.star.project.dto.j2.store.OtherOutListInfoDTO;
 import com.zeroone.star.storemanagement.entity.EntryDO;
 import com.zeroone.star.storemanagement.entity.EntryInfoDO;
 import org.mapstruct.*;
@@ -12,6 +13,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import com.zeroone.star.storemanagement.entity.ExtryInfoDO;
+import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface MsEntryMapper {
@@ -21,6 +24,13 @@ public interface MsEntryMapper {
      * @return DTO
      */
     OtherInListDetailDTO entryToOtherInListDetailDTO(EntryDO entity);
+
+    /**
+     * 映射DTO
+     * @param entity ExtryInfoDO
+     * @return DTO
+     */
+    OtherOutListInfoDTO extryInfoToOtherOutListInfoDTO(ExtryInfoDO entity);
 
     /**
      * 映射实体
