@@ -641,6 +641,6 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             entryInfoDO.setPid(entryDO.getId());
         });
 
-        return JsonVO.success("111");
+        return JsonVO.success(entryDO.getId());
     }
 }
