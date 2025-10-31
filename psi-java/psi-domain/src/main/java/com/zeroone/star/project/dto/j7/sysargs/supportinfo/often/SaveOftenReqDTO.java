@@ -19,7 +19,7 @@ public class SaveOftenReqDTO {
     @ApiModelProperty(value = "用户ID", example = "1001", required = true)
     private String userId;
 
-    @NotEmpty(message = "菜单 key 列表不能为空")
+   
     @ApiModelProperty(value = "选中的菜单 key 列表", example = "[\"home\",\"base\"]", required = true)
     private List<String> menuKeys;
 }

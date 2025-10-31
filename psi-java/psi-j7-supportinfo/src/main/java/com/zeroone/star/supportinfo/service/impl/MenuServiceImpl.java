@@ -133,7 +133,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
         if (keys == null || keys.isEmpty()) {
             SaveOftenRespDTO resp = new SaveOftenRespDTO();
             resp.setSuccess(true);
-            resp.setMessage("常用功能已清空");
+            resp.setMessage("保存成功!");
             return resp;
         }
 
@@ -164,7 +164,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
             if (oftenService.saveBatch(entities)) {
                 SaveOftenRespDTO resp = new SaveOftenRespDTO();
                 resp.setSuccess(true);
-                resp.setMessage("保存成功，共" + entities.size() + "个");
+                resp.setMessage("保存成功!");
                 return resp;
             } else {
                 throw new RuntimeException("批量保存失败");

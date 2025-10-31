@@ -6,6 +6,7 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.SaveOftenReqDTO
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.SaveOftenRespDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.UserOftenDTO;
 import com.zeroone.star.project.j7.sysargs.supportinfo.often.OftenApis;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.often.AvailableOftenQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.often.UserOftenQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.supportinfo.service.IMenuService;
@@ -35,10 +36,8 @@ public class OftenController implements OftenApis {
     @Override
     @GetMapping("/available")
     @ApiOperation("获取可设置的常用功能")
-    public JsonVO<List<MenuDTO>> listAvailableOftenMenus(
-            @ApiParam(value = "用户的唯一标识符", required = true, defaultValue = "1001")
-            @Validated @RequestParam String userId) {
-        List<MenuDTO> list = menuService.getAvailableOftenMenus(userId);
+    public JsonVO<List<MenuDTO>> listAvailableOftenMenus(@Validated AvailableOftenQuery query) {
+        List<MenuDTO> list = menuService.getAvailableOftenMenus(query.getUserId());
         return JsonVO.success(list);
     }
 

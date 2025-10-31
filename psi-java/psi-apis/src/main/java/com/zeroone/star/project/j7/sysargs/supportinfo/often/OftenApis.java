@@ -4,6 +4,7 @@ import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.MenuDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.SaveOftenReqDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.SaveOftenRespDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.UserOftenDTO;
+import com.zeroone.star.project.query.j7.sysargs.supportinfo.often.AvailableOftenQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.often.UserOftenQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -22,10 +23,10 @@ public interface OftenApis {
     /**
      * 获取可设置的常用功能
      * 根据用户ID返回其有权限访问的、可设置为“常用功能”的菜单
-     * @param userId 用户唯一标识（必填）
+     * @param query
      * @return 可设置的常用功能列表
      */
-    JsonVO<List<MenuDTO>> listAvailableOftenMenus(String userId);
+    JsonVO<List<MenuDTO>> listAvailableOftenMenus(AvailableOftenQuery query);
     /**
      * 获取用户已设置的常用功能
      * @param query 用户 ID 查询参数（包含 userId）
