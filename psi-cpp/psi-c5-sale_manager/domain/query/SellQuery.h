@@ -59,6 +59,15 @@ class SellListQuery : public PageQuery {
     API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sell.fileld.user"));
 };
 
+// 获取销售单详情
+class SellDetailQuery : public oatpp::DTO
+{
+
+    DTO_INIT(SellDetailQuery, DTO);
+
+    // 销售单 ID
+    API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.listid"), true);
+};
 
 #include OATPP_CODEGEN_END(DTO)
 
