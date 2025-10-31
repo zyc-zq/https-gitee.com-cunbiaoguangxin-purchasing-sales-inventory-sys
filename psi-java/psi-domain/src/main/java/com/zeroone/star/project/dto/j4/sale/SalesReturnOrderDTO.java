@@ -1,5 +1,7 @@
 package com.zeroone.star.project.dto.j4.sale;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.OptBoolean;
 import com.zeroone.star.project.dto.j4.sale.info.SalesReturnOrderInfo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -7,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -21,8 +24,13 @@ public class SalesReturnOrderDTO {
     private Integer source;
     @ApiModelProperty(value = "客户id",example = "1")
     private Integer customer;
+    // 指定可解析的格式（支持纯日期和带时间的格式）
+    @JsonFormat(
+            pattern = "yyyy-MM-dd",  // 支持纯日期格式
+            shape = JsonFormat.Shape.STRING
+    )
     @ApiModelProperty(value = "单据时间",example = "2020-01-01")
-    private LocalDateTime time;
+    private LocalDate time;
     @ApiModelProperty(value = "单据编号",example = "123456789")
     private String number;
     @ApiModelProperty(value = "单据金额",example = "5.0")

@@ -3,6 +3,7 @@ package com.zeroone.star.sale.controller;
 import com.zeroone.star.project.dto.j4.sale.SalesReturnOrderDTO;
 import com.zeroone.star.project.j4.SaleReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sale.entity.IsSre;
 import com.zeroone.star.sale.service.SaleReturnFormService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -54,7 +55,7 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @Override
     @DeleteMapping("/deleteSalesReturnOrder")
     @ApiOperation(value = "删除退货销售单")
-    public JsonVO<String> deleteSalesReturnOrder(@RequestBody String id) {
+    public JsonVO<String> deleteSalesReturnOrder(String id) {
         boolean returnOrder = saleReturnFormService.deleteSalesReturnOrder(id);
         if(returnOrder){
             return JsonVO.success("删除成功");

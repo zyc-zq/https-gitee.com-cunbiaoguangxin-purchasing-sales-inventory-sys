@@ -1,6 +1,6 @@
 package com.zeroone.star.sale.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
@@ -74,13 +74,21 @@ public class IsSre {
     @ApiModelProperty(value = "发票状态：0-未开票，1-部分开票，2-已开票，3-无需开具", example = "3")
     private Integer invoice;
 
+    @TableField(value = "`check`")
     @ApiModelProperty(value = "核对状态：0-未核对，1-已核对", example = "1")
     private Integer check;
 
     @ApiModelProperty(value = "制单人ID（关联is_user表）", example = "1")
     private Integer user;
 
+    @TableField(exist = false)
     @ApiModelProperty(value = "关联的退货单详情列表（一对多）")
     private List<IsSreInfo> sreInfoList;
+
+    @ApiModelProperty(value = "物流信息")
+    private String logistics;  // 新增：对应表中的logistics字段
+
+    @ApiModelProperty(value = "单据附件")
+    private String file;       // 新增：对应表中的file字段
 
 }
