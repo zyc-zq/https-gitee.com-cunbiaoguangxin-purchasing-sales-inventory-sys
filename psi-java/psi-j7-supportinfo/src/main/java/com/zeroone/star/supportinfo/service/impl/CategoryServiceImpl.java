@@ -36,10 +36,11 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
     @Override
     public CategoryDTO getById(String id) {
         Category category=baseMapper.selectById(id);
-        if(category!=null){
-            return ms.categoryToCategoryDto(category);
+        if(category==null){
+
+            throw new ResourceNotFoundException("查询失败：ID为"+ category.getId()+"的类别不存在");
         }
-        return null;
+        return ms.categoryToCategoryDto(category);
     }
 
     @Override
@@ -47,8 +48,12 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         // 构建分页查询对象
         Page<Category> page = new Page<>(query.getPageIndex(), query.getPageSize());
         QueryWrapper<Category> queryWrapper=new QueryWrapper<>();
-        queryWrapper.like(!StringUtils.isEmpty(query.getName()), "name", query.getName());
-        queryWrapper.orderBy(true,false,"sort");
+        if (query.getName() == null || StringUtils.isEmpty(query.getName())) {
+            // 字符串是 null 或者空字符串
+            throw new ResourceNotFoundException("查询失败：请传入非空的名称");
+        }
+        queryWrapper.like(true, "name", query.getName());
+        queryWrapper.orderBy(true,true,"sort");
         // 分页查询s
         Page<Category> pageRes = baseMapper.selectPage(page, queryWrapper);
         return PageDTO.create(pageRes,ms::categoryToCategoryDto);
@@ -57,10 +62,14 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
     @Override
     public CategoryTreeNodeDTO getNameTree(String id) {
         Category root=baseMapper.selectById(id);
+        if(root==null){
+            throw new ResourceNotFoundException("查询树失败：ID为" + root.getId() + "的根节点不存在");
+        }
         CategoryTreeNodeDTO result=ms.categoryToCategoryTreeNodeDTO(root);
         buildChildren(result,id);
         return result;
     }
+
 
     //构建子树
     private void buildChildren(CategoryTreeNodeDTO parent,String parentId) {

@@ -40,10 +40,10 @@ public class CategoryController implements GoodsCateApis {
 
     @GetMapping("/query-tree")
     @ApiOperation(value = "查询商品类型树")
-    @ApiImplicitParam(name = "treeRootId",value = "查询商品树的根节点ID",required = true,example = "0")
+    @ApiImplicitParam(name = "id",value = "查询商品树的根节点ID",required = true,example = "0")
     @Override
-    public JsonVO<CategoryTreeNodeDTO> queryNameTree(@RequestParam("treeRootId") String treeRootId) {
-        CategoryTreeNodeDTO root=categoryService.getNameTree(treeRootId);
+    public JsonVO<CategoryTreeNodeDTO> queryNameTree(@RequestParam("id") String id) {
+        CategoryTreeNodeDTO root=categoryService.getNameTree(id);
         System.out.println(root);
         return JsonVO.success(root);
     }
