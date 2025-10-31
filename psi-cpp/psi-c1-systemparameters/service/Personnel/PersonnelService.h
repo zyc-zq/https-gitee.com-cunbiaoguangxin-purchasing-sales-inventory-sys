@@ -42,6 +42,10 @@ public:
 	// 检查编号是否存在
 	bool checkNumberExists(const oatpp::String& number);
 
+	// 检查组织是否存在
+	bool isFrameExist(const oatpp::String& frame);
+
+
 };
 
 #endif // !_PERSONNEL_SERVICE_

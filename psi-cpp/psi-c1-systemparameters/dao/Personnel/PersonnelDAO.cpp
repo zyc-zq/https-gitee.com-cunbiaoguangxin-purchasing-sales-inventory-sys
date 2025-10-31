@@ -82,7 +82,8 @@ bool PersonnelDAO::deleteById(const string& id)
 
 bool PersonnelDAO::insert(const std::shared_ptr<PersonnelFileDO>& po)
 {
-    return false;
+    if (!po) return false;
+    return insert(*po); // 调用上面的重载
 }
 
 bool PersonnelDAO::existsById(const oatpp::String& id)
