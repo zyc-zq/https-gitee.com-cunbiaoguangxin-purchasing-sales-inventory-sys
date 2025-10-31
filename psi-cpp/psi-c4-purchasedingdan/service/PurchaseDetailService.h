@@ -8,7 +8,7 @@
 class PurchaseDetailService
 {
 public:
-    PurchaseDetaiPagelDTO::Wrapper listAll(const PurchaseDetailQuery::Wrapper& query);
+    PurchaseDetailPageDTO::Wrapper listAll(const PurchaseDetailQuery::Wrapper& query);
 };
 
 #endif // !_PURCHASEDETAIL_SERVICE_

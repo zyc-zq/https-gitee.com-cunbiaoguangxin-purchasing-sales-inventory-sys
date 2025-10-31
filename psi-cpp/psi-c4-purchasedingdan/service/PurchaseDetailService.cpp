@@ -5,10 +5,10 @@
 #include "NacosClient.h"
 
 // 采购订单列表分页查询实现
-PurchaseDetaiPagelDTO::Wrapper PurchaseDetailService::listAll(const PurchaseDetailQuery::Wrapper& query)
+PurchaseDetailPageDTO::Wrapper PurchaseDetailService::listAll(const PurchaseDetailQuery::Wrapper& query)
 {
     // 构建分页返回对象
-    auto pages = PurchaseDetaiPagelDTO::createShared();
+    auto pages = PurchaseDetailPageDTO::createShared();
     pages->pageIndex = query->pageIndex;
     pages->pageSize = query->pageSize;
 
@@ -28,7 +28,7 @@ PurchaseDetaiPagelDTO::Wrapper PurchaseDetailService::listAll(const PurchaseDeta
     // 将DO转换为DTO并添加到分页结果
     for (auto& sub : data_list)
     {
-        auto dto = PurchaseDetaiPagelDTO::createShared();
+        auto dto = PurchaseDetailDTO::createShared();
         // DO到DTO的字段映射
         ZO_STAR_DOMAIN_DO_TO_DTO(
             dto, sub,

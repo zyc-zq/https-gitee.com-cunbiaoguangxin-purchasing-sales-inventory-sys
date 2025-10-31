@@ -22,7 +22,7 @@
 #include "ExReportSimController.h"
 #include "ExReportDeController.h"
 #include "ImDataController.h"
-#include "PurchaseDataController .h"
+#include "PurchaseDataController.h"
 #include "PurchaseListController.h"
 #include "PurchaseDetailController.h"
 #include "AddDeleteOrderController.h"

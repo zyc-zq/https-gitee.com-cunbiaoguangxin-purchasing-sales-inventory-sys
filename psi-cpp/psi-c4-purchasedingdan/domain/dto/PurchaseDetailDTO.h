@@ -31,14 +31,14 @@ class PurchaseDetailDTO : public oatpp::DTO
     // 金额
     API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("purchase.detail.total"));
     // 入库数量
-    API_DTO_FIELD_DEFAULT(String, handle, ZH_WORDS_GETTER("purchase.detail.handle"));
+    API_DTO_FIELD_DEFAULT(Float64, handle, ZH_WORDS_GETTER("purchase.detail.handle"));
     // 备注信息
     API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("purchase.detail.remark"));
 };
 
 /*** 采购订单详情分页数据传输模型*/
-class PurchaseDetaiPagelDTO : public PageDTO<PurchaseDetailDTO::Wrapper>
+class PurchaseDetailPageDTO : public PageDTO<PurchaseDetailDTO::Wrapper>
 {
-    DTO_INIT(PurchaseDetaiPagelDTO, PageDTO<PurchaseDetailDTO::Wrapper>);
+    DTO_INIT(PurchaseDetailPageDTO, PageDTO<PurchaseDetailDTO::Wrapper>);
 };
 #endif

@@ -114,6 +114,8 @@ purchase:
   tpt: 价税合计
   data: 备注信息
   handle: 入库数量
+ data:
+  tag: 获取生成采购单数据 
 purchasedingdan:
  add:
   summary: 新增采购订单
