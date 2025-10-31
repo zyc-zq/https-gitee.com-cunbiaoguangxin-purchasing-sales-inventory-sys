@@ -1,4 +1,4 @@
-package com.zeroone.star.sale.controller.entity;
+package com.zeroone.star.sale.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;

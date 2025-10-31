@@ -1,12 +1,11 @@
 package com.zeroone.star.sale.service.impl;
 
 import cn.hutool.core.util.IdUtil;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.j4.sale.SaleDTO;
-import com.zeroone.star.sale.controller.entity.SaleDO;
-import com.zeroone.star.sale.controller.entity.SaleInfoDO;
-import com.zeroone.star.sale.controller.mapper.SaleMapper;
-import com.zeroone.star.sale.controller.mapper.SaleInfoMapper;
+import com.zeroone.star.sale.entity.SaleDO;
+import com.zeroone.star.sale.entity.SaleInfoDO;
+import com.zeroone.star.sale.mapper.SaleInfoMapper;
+import com.zeroone.star.sale.mapper.SaleMapper;
 import com.zeroone.star.sale.service.SaleFormService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +21,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
-public class SaleFormServiceImpl extends ServiceImpl<SaleMapper, SaleDO> implements SaleFormService {
+public class SaleFormServiceImpl implements SaleFormService {
 
     @Autowired
     private SaleMapper saleMapper;
@@ -49,6 +48,7 @@ public class SaleFormServiceImpl extends ServiceImpl<SaleMapper, SaleDO> impleme
             SaleInfoDO saleInfo = new SaleInfoDO();
             BeanUtils.copyProperties(item, saleInfo);
             saleInfo.setPid(saleId);
+            saleInfo.setId(IdUtil.getSnowflake().nextIdStr());
             return saleInfo;
         }).collect(Collectors.toList());
 
@@ -88,6 +88,7 @@ public class SaleFormServiceImpl extends ServiceImpl<SaleMapper, SaleDO> impleme
             BeanUtils.copyProperties(item, saleInfo);
             /// 设置pid为销售单id
             saleInfo.setPid(saleId);
+            saleInfo.setId(IdUtil.getSnowflake().nextIdStr());
             return saleInfo;
         }).collect(Collectors.toList());
         /// 重新计算折扣率,金额,税额,价税合计等
