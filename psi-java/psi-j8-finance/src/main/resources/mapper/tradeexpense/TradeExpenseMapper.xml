@@ -23,10 +23,10 @@
         IFNULL(SUM(b.money), 0) AS settledAmount,
         s.total - IFNULL(SUM(b.money), 0) AS unsettledAmount,
         IFNULL(SUM(b.money), 0) AS settlementAmount
-        FROM is_record ir
-        LEFT JOIN is_sell s on ir.source = s.source
-        LEFT JOIN is_frame f ON s.frame = f.id
-        LEFT JOIN is_sell_bill b ON s.id = b.pid
+        FROM record ir
+        LEFT JOIN sell s on ir.source = s.source
+        LEFT JOIN frame f ON s.frame = f.id
+        LEFT JOIN sell_bill b ON s.id = b.pid
         <where>
             <!-- 按供应商过滤（单值） -->
             <if test="query.supplierId != null">
@@ -76,7 +76,7 @@
             </if>
         </where>
         GROUP BY
-        s.id, f.name, s.customer, s.time, s.number, s.cse, s.total, b.type, ir.type
+        ir.id, ir.source, ir.type, s.id, f.name, s.customer, s.time, s.number, s.cse, s.total, b.type
         ORDER BY s.time DESC
     </select>
 </mapper>

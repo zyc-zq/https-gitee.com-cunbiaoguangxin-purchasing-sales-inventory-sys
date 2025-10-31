@@ -1,14 +1,15 @@
 package com.zeroone.star.finance.entity;
 
+import cn.hutool.core.date.DateTime;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
 public class TradeExpenseDO {
     @ApiModelProperty(value = "is_record主键ID")
-    private Integer id;
+    private String id;
     @ApiModelProperty(value = "关联单据主键ID")
-    private Integer clazz;
+    private String clazz;
     @ApiModelProperty(value = "单据类型（如：采购订单、销售订单等）")
     private String documentType;
     /** 所属组织 */
@@ -21,7 +22,7 @@ public class TradeExpenseDO {
 
     /** 单据时间（可用作查询区间：开始时间 / 结束时间） */
     @ApiModelProperty(value = "单据时间（可用作查询区间：开始时间 / 结束时间）")
-    private String documentDate;
+    private DateTime documentDate;
 
     /** 单据编号 */
     @ApiModelProperty(value = "单据编号")

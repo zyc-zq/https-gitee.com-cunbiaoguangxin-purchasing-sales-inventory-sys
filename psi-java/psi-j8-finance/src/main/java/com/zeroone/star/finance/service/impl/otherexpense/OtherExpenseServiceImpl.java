@@ -1,7 +1,6 @@
 package com.zeroone.star.finance.service.impl.otherexpense;
 
 import cn.hutool.core.date.DateTime;
-import com.alibaba.fastjson.JSON;
 import com.zeroone.star.finance.entity.OceDetailViewDO;
 import com.zeroone.star.finance.entity.OceInfoViewDO;
 import com.zeroone.star.finance.entity.OceSimpleViewDO;
@@ -53,7 +52,6 @@ import java.util.zip.ZipOutputStream;
  * 9. 导出详表（含明细字段）
  */
 @Slf4j
-@Validated
 @Service
 public class OtherExpenseServiceImpl implements OtherExpenseService {
     @Resource
@@ -77,6 +75,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
      * @param query 查询参数
      * @return 其它支出单列表
      */
+    @Override
     public JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query) {
         log.info("条件查询:{}", query);
         //获取数据总数
@@ -105,6 +104,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
      * @return 支出单详情
      */
     @Transactional(readOnly = true)
+    @Override
     public JsonVO<OtherExpenseDetailDTO> getDetailById(String id) {
         log.info("获取id为{}支出单详情", id);
         //获取主DO列表,copy值
@@ -129,6 +129,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
      * @return ResponseEntity<byte[]> excel文件
      */
     @SneakyThrows
+    @Override
     public ResponseEntity<byte[]> export(List<String> ids) {
         List<OceSimpleViewDO> doList = simpleViewMapper.selectByIds(ids);
         List<OtherExpenseDTO> dtoList = doList.stream().map(o -> {
@@ -153,6 +154,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
      * @return ResponseEntity<byte[]> excel
      */
     @SneakyThrows
+    @Override
     public ResponseEntity<byte[]> exportDetail(List<String> ids) {
         String desktopPath = null;
         List<String> files = new ArrayList<>();
@@ -176,6 +178,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
             mainDTO.setInfo(infoDTOS);
             detailDTOList.add(mainDTO);
         }
+        if(detailDTOList.isEmpty()) return null;
         for (OtherExpenseDetailDTO otherExpenseDetailDTO : detailDTOList) {
             Map<String, Object> datas = new HashMap<>();
             datas.put("supplier", otherExpenseDetailDTO.getSupplier());

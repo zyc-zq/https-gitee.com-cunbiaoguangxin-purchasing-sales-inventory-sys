@@ -5,6 +5,8 @@ import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
@@ -12,6 +14,8 @@ import java.time.LocalDate;
  * 其他支出单查询数据对象
  */
 @Data
+@Getter
+@Setter
 @ApiModel("其他支出单查询参数")
 public class OtherExpenseQuery extends PageQuery {
     @ApiModelProperty(value = "供应商", example = "供应商001")

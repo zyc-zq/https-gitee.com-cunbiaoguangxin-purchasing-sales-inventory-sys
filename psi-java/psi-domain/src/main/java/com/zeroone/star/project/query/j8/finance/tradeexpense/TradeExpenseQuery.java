@@ -13,7 +13,7 @@ import java.util.List;
 @ApiModel(value = "TradeExpenseQuery", description = "交易支出查询条件")
 public class TradeExpenseQuery extends PageQuery {
     @ApiModelProperty(value = "供应商ID", example = "9")
-    private Integer supplierId;
+    private String supplierId;
 
     @ApiModelProperty(value = "客户ID", example = "22")
     private Integer customerId;
