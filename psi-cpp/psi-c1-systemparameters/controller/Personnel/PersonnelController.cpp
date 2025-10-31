@@ -274,6 +274,8 @@ PersonnelDeleteJsonVO::Wrapper PersonnelController::execRemovePeople(const Strin
 	std::string idsStr = *ids.get();
 	for (size_t pos; (pos = idsStr.find("%2C")) != std::string::npos; )
 		idsStr.replace(pos, 3, ",");
+	for (size_t pos; (pos = idsStr.find("%EF%BC%8C")) != std::string::npos; )
+		idsStr.replace(pos, 3, ",");
 
 	// ½âÎö¶ººÅ·Ö¸ôµÄ id
 	std::stringstream ss(idsStr);

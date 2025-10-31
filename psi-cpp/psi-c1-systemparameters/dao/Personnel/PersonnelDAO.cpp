@@ -102,7 +102,7 @@ bool PersonnelDAO::isFrameExist(const oatpp::String& frame)
 {
     if (!frame || frame->empty()) return false;
     SqlSession session;
-    std::string sql = "SELECT COUNT(*) FROM frame WHERE `name`=?";
+    std::string sql = "SELECT COUNT(*) FROM frame WHERE `id`=?";
 
     SqlParams params;
     SQLPARAMS_PUSH(params, "s", std::string, frame->c_str());
