@@ -16,7 +16,7 @@ public class FundReceiptDetailDTO {
     @ApiModelProperty(value = "收款单详情id", example = "1")
     private String id;
     @ApiModelProperty(value = "结算账户", example = "10086")
-    private Integer account;
+    private String account;
     @ApiModelProperty(value = "结算金额", example = "100")
     private BigDecimal money;
     @ApiModelProperty(value = "结算号", example = "10086")
