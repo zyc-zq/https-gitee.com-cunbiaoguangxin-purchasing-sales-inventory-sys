@@ -10,13 +10,20 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.query.j4.sale.SaleQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sale.service.SaleFormService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.format.annotation.DateTimeFormat;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import com.zeroone.star.project.j4.SaleFormApis;
+import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -44,15 +51,15 @@ import java.util.List;
 @Validated
 public class SaleFormController implements SaleFormApis {
 
-    /**
-     * 获取销售单列表（条件+分页）
-     */
+    @Resource
+    private SaleFormService saleFormService;
+
     @GetMapping("/getSaleList")
     @ApiOperation(value = "获取销售单列表（条件+分页）")
     @Override
     public JsonVO<PageDTO<SaleListDTO>> getSaleList(
-            @ApiParam(value = "查询参数") SaleQuery query) {
-        return null;
+            @ApiParam(value = "查询参数") SaleQuery query) { // 移除 @Valid
+        return saleFormService.getSaleList(query);
     }
     /**
      * 新增销售单
@@ -139,25 +146,21 @@ public class SaleFormController implements SaleFormApis {
         return null;
     }
 
-    /**
-     * 获取销售单详情
-     */
     @GetMapping("/getSaleDetail")
     @ApiOperation(value = "获取销售单详情")
     @Override
-    public JsonVO<SaleDetailDTO> getSaleDetail(
-            @ApiParam(value = "销售单ID", required = true) String id) {
-        return null;
+    public JsonVO<List<SaleDetailDTO>> getSaleDetail(
+            @ApiParam(value = "客户") @RequestParam(required = false) String customer,
+            @ApiParam(value = "单据时间") @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime time,
+            @ApiParam(value = "单据编号") @RequestParam(required = false) String number) {
+        return saleFormService.getSaleDetail(customer, time, number);
     }
 
-    /**
-     * 获取生成销售退货单数据
-     */
     @GetMapping("/getGenerateReturnData")
     @ApiOperation(value = "获取生成销售退货单数据")
     @Override
     public JsonVO<SaleReturnGenerateDTO> getGenerateReturnData(
-            @ApiParam(value = "销售单ID", required = true) String saleId) {
-        return null;
+            @ApiParam(value = "销售单ID", required = true) @RequestParam String saleId) {
+        return saleFormService.getGenerateReturnData(saleId);
     }
 }

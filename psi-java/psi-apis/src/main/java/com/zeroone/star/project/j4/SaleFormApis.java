@@ -15,6 +15,9 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -69,17 +72,19 @@ public interface SaleFormApis {
      * */
     JsonVO<Integer> examineSales(List<Integer> ids, boolean examine);
 
-    @GetMapping("/getSaleList")
+
     @ApiOperation(value = "获取销售单列表（条件+分页）")
     JsonVO<PageDTO<SaleListDTO>> getSaleList(
             @ApiParam(value = "查询参数") SaleQuery query);
 
-    @GetMapping("/getSaleDetail")
-    @ApiOperation(value = "获取销售单详情")
-    JsonVO<SaleDetailDTO> getSaleDetail(
-            @ApiParam(value = "销售单ID", required = true) String id);
 
-    @GetMapping("/getGenerateReturnData")
+    @ApiOperation(value = "获取销售单详情")
+    JsonVO<List<SaleDetailDTO>> getSaleDetail(
+            @ApiParam(value = "客户") String customer,
+            @ApiParam(value = "单据时间") LocalDateTime time,
+            @ApiParam(value = "单据编号") String number);
+
+
     @ApiOperation(value = "获取生成销售退货单数据")
     JsonVO<SaleReturnGenerateDTO> getGenerateReturnData(
             @ApiParam(value = "销售单ID", required = true) String saleId);
