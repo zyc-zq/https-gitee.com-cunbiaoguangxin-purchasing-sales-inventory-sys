@@ -48,4 +48,75 @@ public:
 	}
 };
 typedef std::shared_ptr<RoleDO> PtrRoleDO;
+
+class Func_permDo :public BaseDO
+{
+	// 权限id
+	MYSQL_SYNTHESIZE(string, id, Id);
+	// 所属菜单id
+	MYSQL_SYNTHESIZE(string, mid, Mid);
+	// 功能权限名称
+	MYSQL_SYNTHESIZE(string, name, Name);
+	// 访问地址
+	MYSQL_SYNTHESIZE(string, url, Url);
+	// 排序
+	MYSQL_SYNTHESIZE(string, sort, Sort);
+	// 是否启用 1表示启用 0表示禁用
+	MYSQL_SYNTHESIZE(string, is_enable, Is_enable);
+	// 备注
+	MYSQL_SYNTHESIZE(string, remark, Remark);
+public:
+	Func_permDo() : BaseDO("func_perm")
+    {
+        MYSQL_ADD_FIELD_PK("id", "s", id);
+        MYSQL_ADD_FIELD("mid", "s", mid);
+        MYSQL_ADD_FIELD("name", "s", name);
+        MYSQL_ADD_FIELD("url", "s", url);
+        MYSQL_ADD_FIELD("sort", "s", sort);
+        MYSQL_ADD_FIELD("is_enable", "s", is_enable);
+        MYSQL_ADD_FIELD("remark", "s", remark);
+    }
+};
+typedef std::shared_ptr<Func_permDo> PtrFunc_permDo;
+
+//class MenuDo :public BaseDO
+//{ 
+//    // 菜单id
+//	MYSQL_SYNTHESIZE(string, id, Id);
+//	// 所属菜单id
+//	MYSQL_SYNTHESIZE(string, pid, Pid);
+//	// 菜单名称
+//	MYSQL_SYNTHESIZE(string, name, Name);
+//	// 菜单标识
+//	MYSQL_SYNTHESIZE(string, key, Key);
+//	// 菜单模式[0:标签模式|1:新页模式]
+//	MYSQL_SYNTHESIZE(string, model, Model);
+//	// 菜单类型[0:独立菜单|1:附属菜单]
+//	MYSQL_SYNTHESIZE(string, type, Type_);
+//	// 菜单地址
+//	MYSQL_SYNTHESIZE(string, resource, Resource);
+//    // 菜单排序
+//	MYSQL_SYNTHESIZE(string, sort, Sort);
+//    // 菜单图标
+//	MYSQL_SYNTHESIZE(string, ico, Ico);
+//    // 权限标识
+//	MYSQL_SYNTHESIZE(string, root, Root);
+//    // 备注信息
+//	MYSQL_SYNTHESIZE(string, menu_data, Data);
+//public:
+//	MenuDo() : BaseDO("menu")
+//	{
+//		MYSQL_ADD_FIELD_PK("id", "s", id);
+//		MYSQL_ADD_FIELD("pid", "s", pid);
+//		MYSQL_ADD_FIELD("name", "s", name);
+//		MYSQL_ADD_FIELD("key", "s", key);
+//		MYSQL_ADD_FIELD("model", "s", model);
+//		MYSQL_ADD_FIELD("type", "s", type);
+//		MYSQL_ADD_FIELD("resource", "s", resource);
+//        MYSQL_ADD_FIELD("sort", "s", sort);
+//        MYSQL_ADD_FIELD("ico", "s", ico);
+//        MYSQL_ADD_FIELD("root", "s", root);
+//        MYSQL_ADD_FIELD("data", "s", menu_data);
+//};
+//typedef std::shared_ptr<MenuDo> PtrMenuDo;
 # endif // !_ROLEDO_H_

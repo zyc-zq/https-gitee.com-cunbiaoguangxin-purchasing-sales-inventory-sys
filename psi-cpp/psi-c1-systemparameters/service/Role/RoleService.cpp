@@ -177,3 +177,18 @@ RoleNameListDTO::Wrapper RoleService::getRoleListByKeyword(const oatpp::String& 
         return nullptr;
     }
 }
+
+// 返回可用的权限
+RoleFunctionPermissionseDTO::Wrapper RoleService::getRoleFunctionPermissions()
+{
+    try { 
+
+        
+
+    }
+    catch (const std::exception& e) {
+        return nullptr;
+    }
+
+    return RoleFunctionPermissionseDTO::Wrapper();
+}

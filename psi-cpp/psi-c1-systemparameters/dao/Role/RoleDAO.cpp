@@ -124,3 +124,17 @@ std::list<RoleDO> RoleDAO::selectByKeyword(const string& keyword)
     RoleMapper mapper;
     return sqlSession->executeQuery<RoleDO, RoleMapper>(sql.str(), mapper, params);
 }
+
+// 根据 mid 查询子功能权限列表
+std::list<Func_permDo> RoleDAO::selectRoleFunctionPermissionsByMid(const string& mid)
+{
+    std::ostringstream sql;
+    sql << "SELECT id, name, is_enable FROM func_perm";
+    SqlParams params;
+    if (!mid.empty()) {
+        sql << " WHERE mid = ?";
+        SQLPARAMS_PUSH(params, "s", std::string, mid);
+    }
+    
+    return std::list<Func_permDo>();
+}

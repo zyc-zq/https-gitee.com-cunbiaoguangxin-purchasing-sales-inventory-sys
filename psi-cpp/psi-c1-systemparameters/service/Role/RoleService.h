@@ -35,6 +35,9 @@ public:
 
 	// ??????????????б?
 	RoleNameListDTO::Wrapper getRoleListByKeyword(const oatpp::String& keyword);
+
+	// 返回可用的权限
+	RoleFunctionPermissionseDTO::Wrapper getRoleFunctionPermissions();
 private:
 	RoleDAO roleDAO;
 

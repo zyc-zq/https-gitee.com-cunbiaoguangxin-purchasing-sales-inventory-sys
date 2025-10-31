@@ -41,18 +41,19 @@ role:
   # checked: 是否选中
   # children: 子节点
   # permissionTree: 功能权限树
-  functionPermissions: 功能权限列表
-  roleNameList: 角色名称列表
-  permissionmainmodulefieldid: 主模块ID
-  permissionmainmodulefieldname: 主模块名称
-  permissionmainmodulefieldchildren: 子模块
-  permissionsubmodulefieldid: 子模块ID
-  permissionsubmodulefieldname: 子模块名称
-  permissionsubmodulefieldchildren: 权限项列表
-  permissionitemfieldid: 权限项ID
-  permissionitemfieldname: 权限项名称
-  permissionitemfielddisabled: 是否禁用权限
-  permissionitemfieldchecked: 是否选中权限
+  function-permissions: 功能权限列表
+  role-name-list: 角色名称列表
+  permission-mainmodule-field-id: 主模块ID
+  permission-mainmodule-field-pid: 主模块所属菜单ID
+  permission-mainmodule-field-name: 主模块名称
+  permission-mainmodule-field-children: 子模块
+  permission-submodule-field-id: 子模块ID
+  permission-submodule-field-pid: 子模块所属菜单ID
+  permission-submodule-field-name: 子模块名称
+  permission-submodule-field-children: 权限项列表
+  permission-item-field-id: 权限项ID
+  permission-item-field-name: 权限项名称
+  permission-item-field-isenable: 是否禁用权限
 psi:
    lisi: 李四
    wu: 无

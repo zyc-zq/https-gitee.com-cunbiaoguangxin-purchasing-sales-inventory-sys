@@ -55,13 +55,11 @@ class PermissionTreeItemsNodeDTO : public oatpp::DTO
 {
     DTO_INIT(PermissionTreeItemsNodeDTO, DTO);
     // 权限ID
-    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permissionitemfieldid"));
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permission-item-field-id"));
     // 权限名称
-    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permissionitemfieldname"));
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permission-item-field-name"));
     // 权限是否禁用
-    API_DTO_FIELD_DEFAULT(Boolean, disabled, ZH_WORDS_GETTER("role.field.permissionitemfielddisabled"));
-    // 权限是否选了
-    API_DTO_FIELD_DEFAULT(Boolean, checked, ZH_WORDS_GETTER("role.field.permissionitemfieldchecked"));
+    API_DTO_FIELD_DEFAULT(Boolean, isenable, ZH_WORDS_GETTER("role.field.permission-item-field-isenable"));
 };
 
 // 权限树子模块节点的DTO，一定不要删除(10/29，伞)
@@ -69,23 +67,49 @@ class PermissionTreeSubModuleNodeDTO : public oatpp::DTO
 {
     DTO_INIT(PermissionTreeSubModuleNodeDTO, DTO);
     // 子模块ID
-    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permissionsubmodulefieldid"));
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permission-submodule-field-id"));
+    // 子模块所属菜单ID
+    API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("role.field.permission-submodule-field-pid"));
     // 子模块名称
-    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permissionsubmodulefieldname"));
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permission-submodule-field-name"));
     // 权限项列表
-    API_DTO_FIELD_DEFAULT(List<PermissionTreeItemsNodeDTO::Wrapper>, children, ZH_WORDS_GETTER("role.field.permissionsubmodulefieldchildren"));
+    API_DTO_FIELD_DEFAULT(List<PermissionTreeItemsNodeDTO::Wrapper>, children, ZH_WORDS_GETTER("role.field.permission-submodule-field-children"));
 };
 
 // 角色权限树模块节点的DTO，一定不要删除(10/29，伞)
+class PermissionTreeMainModuleNodeDTO : public oatpp::DTO
+{
+    DTO_INIT(PermissionTreeMainModuleNodeDTO, DTO);
+    // 主模块ID
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permission-mainmodule-field-id"));
+    // 主模块所属菜单ID
+    API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("role.field.permission-mainmodule-field-pid"));
+    // 主模块名称
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permission-mainmodule-field-name"));
+    // 子模块
+    API_DTO_FIELD_DEFAULT(List<PermissionTreeSubModuleNodeDTO::Wrapper>, children, ZH_WORDS_GETTER("role.field.permission-mainmodule-field-children"));
+public:
+    PermissionTreeMainModuleNodeDTO() {}
+    PermissionTreeMainModuleNodeDTO(String id, String pid, String name, List<PermissionTreeSubModuleNodeDTO::Wrapper> children)
+    {
+        this->id = id;
+        this->pid = pid;
+        this->name = name;
+        this->children = children;
+    }
+};
+
+// 角色功能权限数据的DTO，一定不要删除(10/31，伞)
 class RoleFunctionPermissionseDTO : public oatpp::DTO
 {
     DTO_INIT(RoleFunctionPermissionseDTO, DTO);
-    // 主模块ID
-    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permissionmainmodulefieldid"));
-    // 主模块名称
-    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permissionmainmodulefieldname"));
-    // 子模块
-    API_DTO_FIELD_DEFAULT(List<PermissionTreeSubModuleNodeDTO::Wrapper>, children, ZH_WORDS_GETTER("role.field.permissionmainmodulefieldchildren"));
+    // 功能权限列表
+    API_DTO_FIELD_DEFAULT(List<PermissionTreeMainModuleNodeDTO::Wrapper>, functionPermissions, ZH_WORDS_GETTER("role.field.function-permissions"));
+public:
+    RoleFunctionPermissionseDTO()
+    {
+        
+    }
 };
 
 /**一定不要删除(10/29，伞)
@@ -115,7 +139,7 @@ class RoleNameListNodeDTO : public oatpp::DTO
 class RoleNameListDTO :public oatpp::DTO
 {
     DTO_INIT(RoleNameListDTO, DTO)
-    API_DTO_FIELD_DEFAULT(List<RoleNameListNodeDTO::Wrapper>, roleNameList, ZH_WORDS_GETTER("role.field.roleNameList"));
+    API_DTO_FIELD_DEFAULT(List<RoleNameListNodeDTO::Wrapper>, roleNameList, ZH_WORDS_GETTER("role.field.role-name-list"));
 };
 
 // 删除成功结果DTO

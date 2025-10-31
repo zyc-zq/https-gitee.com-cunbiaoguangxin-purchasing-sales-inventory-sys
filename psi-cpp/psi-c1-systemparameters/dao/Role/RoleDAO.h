@@ -38,5 +38,7 @@ public:
 	PtrRoleDO selectByIdtwo(std::string id);
 	// 根据 keyword 查询角色列表
 	std::list<RoleDO> selectByKeyword(const string& keyword);
+	// 根据 mid 查询功能权限列表
+    std::list<Func_permDo> selectRoleFunctionPermissionsByMid(const string& mid);
 };
 #endif // !_SAMPLE_DAO_

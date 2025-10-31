@@ -108,7 +108,7 @@ private: // 接口实现方法
     // 执行获取角色列表
     RoleNameListJsonVO::Wrapper execGetRoleList(const RoleListQuery::Wrapper& query);
 
-    // 执行获取角色权限，一定不要删除(10 / 29，伞)
+    // 执行获取角色权限，一定不要删除(10/29，伞)
     RoleFunctionPermissionsJsonVO::Wrapper execGetRolePermission();
 };
 #undef API_TAG
