@@ -10,6 +10,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.query.j4.sale.SaleQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sale.service.SaleFormService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -43,6 +45,8 @@ import java.util.List;
 @Api(tags = "销售单")
 @Validated
 public class SaleFormController implements SaleFormApis {
+@Resource
+private SaleFormService SaleFormService;
 
     /**
      * 获取销售单列表（条件+分页）
@@ -65,28 +69,30 @@ public class SaleFormController implements SaleFormApis {
             @RequestBody SaleDTO saleDTO) {
         return null;
     }
-    @GetMapping(value = "/export-simple",produces = "application/octet-stream")
+    @GetMapping(value = "/export-simple")
     @ApiOperation(value = "导出销售单简单报表")
     @Override
     public ResponseEntity<byte[]> exportSimpleSaleForm(
-            @ApiParam(value = "销售单ID列表",required = true,example = "1,2,3") List<String> ids) {
-        return null;
+            @ApiParam(value = "销售单ID列表",required = true,example = "1,2,3")  @RequestParam("ids") List<String> ids) {
+
+        return  SaleFormService.exportSimpleSaleForm(ids);
     }
 
     @GetMapping(value = "/export-detail", produces = "application/octet-stream")
     @ApiOperation(value = "导出销售单详情报表")
     @Override
     public ResponseEntity<byte[]> exportDetailSaleForm(
-            @ApiParam(value = "销售单ID列表",required = true,example = "1,2,3") List<String> ids) {
-        return null;
+            @ApiParam(value = "销售单ID列表",required = true)  @RequestParam("ids") List<String> ids) {
+
+        return SaleFormService.exportDetailSaleForm(ids);
     }
 
     @Override
     @PostMapping(value = "/import" , consumes = "multipart/form-data")
-    @ApiOperation(value = "导入销售单简单报表")
+    @ApiOperation(value = "导入销售单详细报表")
     public JsonVO<String> exportDetailSaleForm(
             @ApiParam(value = "导入文件excel",required = true) MultipartFile file) {
-        return null;
+        return SaleFormService.importDetailSaleForm(file);
     }
 
 
