@@ -7,6 +7,7 @@ import lombok.Data;
 import javax.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @Author: 景旭
@@ -30,54 +31,6 @@ public class PurchaseUpdateDTO {
 
     @ApiModelProperty(value = "单据编号")
     private String number;
-
-    @ApiModelProperty(value = "商品名称")
-    private String goods;
-
-    @ApiModelProperty(value = "辅助属性")
-    private String attr;
-
-    @ApiModelProperty(value = "单位")
-    private String unit;
-
-    @NotBlank
-    @ApiModelProperty(value = "仓库")
-    private String warehouse;
-
-    @ApiModelProperty(value = "批次号")
-    private String batch;
-
-    @Past
-    @ApiModelProperty(value = "生产日期")
-    private LocalDateTime mfd;
-
-    @Positive
-    @ApiModelProperty(value = "单价")
-    private BigDecimal price;
-
-    @Positive
-    @ApiModelProperty(value = "数量")
-    private BigDecimal nums;
-
-    @Positive
-    @ApiModelProperty(value = "金额")
-    private BigDecimal total;
-
-    @PositiveOrZero
-    @ApiModelProperty(value = "税率")
-    private BigDecimal tax;
-
-    @PositiveOrZero
-    @ApiModelProperty(value = "税额")
-    private BigDecimal tat;
-
-    @Positive
-    @ApiModelProperty(value = "价税合计")
-    private BigDecimal tpt;
-
-    @Size(min = 1, max = 256)
-    @ApiModelProperty(value = "备注信息")
-    private String data;
 
     @Positive
     @ApiModelProperty(value = "单据金额")
@@ -108,11 +61,15 @@ public class PurchaseUpdateDTO {
     @ApiModelProperty(value = "物流信息")
     private String logistics;
 
+    @Pattern(regexp = "^(https?|ftp)://[^\\s/$.?#].[^\\s]*$", message = "附件URL格式不正确")
     @ApiModelProperty(value = "单据附件")
     private String file;
 
     @Size(min = 1, max = 256)
     @ApiModelProperty(value = "备注信息")
-    /*对应数据库 bre表的 data */
-    private String data_bre;
+    private String data;
+
+    @NotBlank
+    @ApiModelProperty(value = "退货商品列表")
+    List<PurchaseReturnItemsDTO> returnItems;
 }
