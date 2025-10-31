@@ -5,11 +5,13 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleDetailDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleListDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnGenerateDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleInfoDTO;
 import com.zeroone.star.project.j4.SaleFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.query.j4.sale.SaleQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sale.service.SaleFormService;
 import com.zeroone.star.sale.service.SaleFormService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -18,6 +20,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import com.zeroone.star.project.j4.SaleFormApis;
@@ -61,6 +64,9 @@ public class SaleFormController implements SaleFormApis {
             @ApiParam(value = "查询参数") SaleQuery query) { // 移除 @Valid
         return saleFormService.getSaleList(query);
     }
+    @Autowired
+    private SaleFormService saleFormService;
+
     /**
      * 新增销售单
      * */
@@ -70,7 +76,73 @@ public class SaleFormController implements SaleFormApis {
     public JsonVO<SaleDTO> addSale(
             @ApiParam(value = "销售单数据 包含主表和详情表")
             @RequestBody SaleDTO saleDTO) {
-        return null;
+        validateSaleDTO(saleDTO,false);
+        saleFormService.addSale(saleDTO);
+        return JsonVO.success(saleDTO);
+    }
+
+    /**
+     * 校验销售单数据
+     * */
+
+    private void validateSaleDTO(SaleDTO saleDTO, boolean isUpdate){
+        if(saleDTO == null){
+            throw new IllegalArgumentException("销售单数据不能为空");
+        }
+        /// 修改销售单时,先对id进行判空
+        if(saleDTO.getId() == null && isUpdate){
+            throw new IllegalArgumentException("修改销售单时,销售单id不能为空");
+        }
+        if(saleDTO.getFrame()==null){
+            throw new IllegalArgumentException("所属组织不能为空");
+        }
+        if(saleDTO.getCustomer()==null){
+            throw new IllegalArgumentException("客户不能为空");
+        }
+        if(saleDTO.getTime()==null){
+            throw new IllegalArgumentException("单据时间不能为空");
+        }
+        if(saleDTO.getNumber()==null){
+            throw new IllegalArgumentException("单据编号不能为空");
+        }
+        if(saleDTO.getCost()==null){
+            throw new IllegalArgumentException("单据费用不能为空");
+        }
+        if(saleDTO.getExamine()==null){
+            throw new IllegalArgumentException("审核状态不能为空");
+        }
+        if(saleDTO.getNucleus()==null){
+            throw new IllegalArgumentException("核销状态不能为空");
+        }
+        if(saleDTO.getCse()==null){
+            throw new IllegalArgumentException("费用状态不能为空");
+        }
+        if(saleDTO.getInvoice()==null){
+            throw new IllegalArgumentException("发票状态不能为空");
+        }
+        if(saleDTO.getCheck()==null){
+            throw new IllegalArgumentException("核对状态不能为空");
+        }
+        if(saleDTO.getUser()==null){
+            throw new IllegalArgumentException("制单人不能为空");
+        }
+        if(saleDTO.getItems()==null || saleDTO.getItems().isEmpty()){
+            throw new IllegalArgumentException("销售单详情不能为空");
+        }
+        for (SaleInfoDTO item : saleDTO.getItems()) {
+            if(item.getGoods()==null){
+                throw new IllegalArgumentException("销售单详情所属商品不能为空");
+            }
+            if(item.getUnit()==null){
+                throw new IllegalArgumentException("销售单详情单位不能为空");
+            }
+            if(item.getPrice()==null){
+                throw new IllegalArgumentException("销售单详情单价不能为空");
+            }
+            if(item.getNums()==null){
+                throw new IllegalArgumentException("销售单详情数量不能为空");
+            }
+        }
     }
     @GetMapping(value = "/export-simple",produces = "application/octet-stream")
     @ApiOperation(value = "导出销售单简单报表")
@@ -106,7 +178,10 @@ public class SaleFormController implements SaleFormApis {
     public JsonVO<SaleDTO> updateSale(
             @ApiParam(value = "销售单数据 必须包含id")
             @RequestBody SaleDTO saleDTO) {
-        return null;
+        /// 校验销售单数据
+        validateSaleDTO(saleDTO,true);
+        saleFormService.updateSale(saleDTO);
+        return JsonVO.success(saleDTO);
     }
 
     /**
@@ -118,8 +193,12 @@ public class SaleFormController implements SaleFormApis {
     @Override
     public JsonVO<Integer> batchDeleteSales(
             @ApiParam(value = "要删除的销售单id列表",required = true,example = "[1,2,3]")
-            @RequestBody List<Integer> ids) {
-        return null;
+            @RequestBody List<String> ids) {
+        if(ids == null || ids.isEmpty()){
+            throw new IllegalArgumentException("要删除的销售单id列表不能为空");
+        }
+        int count = saleFormService.batchDeleteSales(ids);
+        return JsonVO.success(count);
     }
 
     /**
@@ -129,9 +208,13 @@ public class SaleFormController implements SaleFormApis {
     @ApiOperation(value = "核对/反核对(支持批量)")
     @Override
     public JsonVO<Integer> checkSales(
-            @RequestBody List<Integer> ids,
+            @RequestBody List<String> ids,
             @RequestParam boolean check) {
-        return null;
+        if(ids == null || ids.isEmpty()){
+            throw new IllegalArgumentException("要核对或反核对的销售单id列表不能为空");
+        }
+        Integer count = saleFormService.checkSales(ids,check);
+        return JsonVO.success(count);
     }
 
     /**
@@ -141,9 +224,13 @@ public class SaleFormController implements SaleFormApis {
     @ApiOperation(value = "审核/反审核(支持批量)")
     @Override
     public JsonVO<Integer> examineSales(
-            @RequestBody List<Integer> ids,
+            @RequestBody List<String> ids,
             @RequestParam boolean examine) {
-        return null;
+        if(ids == null || ids.isEmpty()){
+            throw new IllegalArgumentException("要审核或反审核的销售单id列表不能为空");
+        }
+        Integer count = saleFormService.examineSales(ids,examine);
+        return JsonVO.success(count);
     }
 
     @GetMapping("/getSaleDetail")

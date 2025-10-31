@@ -26,4 +26,14 @@ public interface SaleFormService {
      * 获取生成销售退货单数据
      */
     JsonVO<SaleReturnGenerateDTO> getGenerateReturnData(String saleId);
+
+    void addSale(SaleDTO saleDTO);
+
+    void updateSale(SaleDTO saleDTO);
+
+    int batchDeleteSales(List<String> ids);
+
+    Integer checkSales(List<String> ids, boolean check);
+
+    Integer examineSales(List<String> ids, boolean examine);
 }

@@ -60,17 +60,17 @@ public interface SaleFormApis {
     /**
      * 删除销售单(支持批量)
      * */
-    JsonVO<Integer> batchDeleteSales(List<Integer> ids);
+    JsonVO<Integer> batchDeleteSales(List<String> ids);
 
     /**
      * 核对/反核对(支持批量)
      * */
-    JsonVO<Integer> checkSales(List<Integer> ids, boolean check);
+    JsonVO<Integer> checkSales(List<String> ids, boolean check);
 
     /**
      * 审核/反审核(支持批量)
      * */
-    JsonVO<Integer> examineSales(List<Integer> ids, boolean examine);
+    JsonVO<Integer> examineSales(List<String> ids, boolean examine);
 
 
     @ApiOperation(value = "获取销售单列表（条件+分页）")
