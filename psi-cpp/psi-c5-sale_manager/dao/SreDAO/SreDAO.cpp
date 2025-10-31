@@ -105,6 +105,12 @@ uint64_t SreDAO::count(const SreListQuery::Wrapper& query) {
 	return sqlSession->executeQueryNumerical(sql,params);
 }
 
+uint64_t SreDAO::countById(const SreDetailQuery::Wrapper& query) {
+	SqlParams params;
+	std::string sql = "SELECT COUNT(*) FROM sre WHRER id = ?";
+	return sqlSession->executeQueryNumerical(sql, "%s",query->id.getValue(""));
+}
+
 std::list<SreViewDO> SreDAO::selectWithPage(const SreListQuery::Wrapper& query) {
 	SqlParams params;
 	//获取基础信息
@@ -142,7 +148,35 @@ std::list<SreViewDO> SreDAO::selectWithPage(const SreListQuery::Wrapper& query) 
 	return sqlSession->executeQuery<SreViewDO>(sql, SreMapper(), params);
 }
 
-SreViewDO SreDAO::selectById(SreDetailQuery::Wrapper& query) {
-	SreViewDO a;
-	return a;
+SreViewDO& SreDAO::selectById(SreDetailQuery::Wrapper& query) {
+	SqlParams params;
+	//获取基础信息
+	std::string sql = R"(
+	SELECT 
+	sre.id `id`,
+	sre.frame frame,
+	sre.customer customer,
+	sre.time `time`,
+	sre.number `number`,
+	sre.total total,
+	sre.actual actual,
+	sre.money sre_money,
+	bill.money bill_money,
+	sre.cost cost,
+	sre.people people,
+	sre.examine examine,
+	sre.nucleus nucleus,
+	sre.cse cse,
+	sre.invoice invoice,
+	sre.check `check`,
+	sre.user `user`,
+	sre.data `data`
+	FROM sre
+	INNER JOIN 
+	(SELECT pid,money FROM sre_bill) bill 
+	ON bill.pid = sre.id
+	WHERE sre.id = ?
+	)";
+	//构建查询条件
+	return sqlSession->executeQuery<SreViewDO>(sql, SreMapper(), "%s", query->id.getValue("")).front();
 }

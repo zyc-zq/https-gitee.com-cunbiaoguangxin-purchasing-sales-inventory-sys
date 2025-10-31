@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "SreService.h"
+#include "dao/SreInfoDAO/SreInfoDAO.h"
+#include "../SreInfoService/SreInfoService.h"
 
 SrePageDTO::Wrapper SreService::listAll(const SreListQuery::Wrapper& query) {
 	//构建返回对象
@@ -30,4 +32,31 @@ SrePageDTO::Wrapper SreService::listAll(const SreListQuery::Wrapper& query) {
 	}
 
 	return sreLists;
+}
+
+SreDetailDTO::Wrapper getDetail(SreDetailQuery::Wrapper& query) {
+	SreListDTO listDto;
+	SreInfoDAO infDao;
+	SreDAO listDao;
+	SreInfoService infService;
+	auto detail = SreDetailDTO::createShared();
+
+	//listDO转为detailDTO中的对应部分
+	uint64_t count = listDao.countById(query);
+	if (count <= 0) {
+		return detail;
+	}
+	auto& listDo = listDao.selectById(query);
+	ZO_STAR_DOMAIN_DO_TO_DTO(detail, listDo, id, Id, frame, Frame, customer, Customer, time, Time, number, Number);
+	ZO_STAR_DOMAIN_DO_TO_DTO(detail, listDo, totalMoney, Total, actual, Actual, money, Money, cost, Cost, people, People, data, Data);
+	ZO_STAR_DOMAIN_DO_TO_DTO(detail, listDo, examine, Examine, nucleus, Nucleus, cse, Cse, invoice, Invoice, check, Check, user, User);
+
+	count = infDao.count(query);
+	if (count <= 0) {
+		return detail;
+	}
+	detail->handle = count;
+	auto infos = infService.getSreInfosByid(query);
+	detail->sreinfos = infos;
+	return detail;
 }

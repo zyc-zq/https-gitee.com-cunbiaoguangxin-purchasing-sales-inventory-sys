@@ -36,10 +36,10 @@ list<SreInfoViewDO> SreInfoDAO::selectById(const SreDetailQuery::Wrapper& query)
 		inf.nums `nums`,
 		inf.discount discount,
 		inf.dsc dsc,
-		inf.nums * inf.price money,
+		inf.nums * inf.price total,
 		inf.data `data`
 	FROM sre_info inf
-	INNER JOIN (SELECT id,name,number,spec FORM goods) g
+	INNER JOIN (SELECT id,name,number,spec FROM goods) g
 	ON g.id = inf.goods
 	WHERE sre_info.pid = ?
 	)";

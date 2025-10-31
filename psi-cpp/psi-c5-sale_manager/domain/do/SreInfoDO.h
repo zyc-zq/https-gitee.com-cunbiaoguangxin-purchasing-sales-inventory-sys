@@ -36,7 +36,7 @@ public:
     // 折扣率
     MYSQL_SYNTHESIZE(double, discount, Discount);
     // 折扣额
-    MYSQL_SYNTHESIZE(string, dsc, Dsc);
+    MYSQL_SYNTHESIZE(double, dsc, Dsc);//折扣额应该是double
     // 合计
     MYSQL_SYNTHESIZE(double, total, Total);
     // 税额

@@ -17,11 +17,13 @@ class SreDAO : public BaseDAO
 public:
     //1.统计数据条数
     uint64_t count(const SreListQuery::Wrapper& query);
+    uint64_t countById(const SreDetailQuery::Wrapper& query);
+
     //2.分页查询数据
     std::list<SreViewDO> selectWithPage(const SreListQuery::Wrapper& query);
 
     // 4. 按ID查询销售退货单详情
-    SreViewDO selectById(SreDetailQuery::Wrapper& query);
+    SreViewDO& selectById(SreDetailQuery::Wrapper& query);
 
     // 5. 新增销售退货单
     bool insert(const SreViewDO& sreDO);

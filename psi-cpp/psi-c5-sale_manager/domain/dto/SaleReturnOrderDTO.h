@@ -61,17 +61,17 @@ class SreListDTO : public oatpp::DTO {
 
 };
 
-//获取前端传入的单项退货商品信息（公共接口定义的部分）
+//获取前端传入的单项退货商品信息
 class SingleInfoDTO : public oatpp::DTO {
 
 	DTO_INIT(SingleInfoDTO, DTO);
 
 	//商品名称
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.field.name"));
+	API_DTO_FIELD_DEFAULT(String, goodsName, ZH_WORDS_GETTER("goods.field.name"));
 	//商品编号
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("goods.field.id"));
+	API_DTO_FIELD_DEFAULT(String, goodsNumber, ZH_WORDS_GETTER("goods.field.numebr"));
 	//规格型号
-	API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("goods.field.type"));
+	API_DTO_FIELD_DEFAULT(String, goodsSpec, ZH_WORDS_GETTER("goods.field.spec"));
 	//辅助属性
 	API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("goods.field.attr"));
 	//单位
@@ -97,12 +97,12 @@ class SreSingleInfoDTO : public oatpp::DTO {
 
 	DTO_INIT(SreSingleInfoDTO, DTO);
 
-	//单条商品信息id
-	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("saleReturnOrder.field.singleid"), true);
-	//所属退货单的id
-	API_DTO_FIELD_REQUIRE(String, pid, ZH_WORDS_GETTER("saleReturnOrder.field.listid"), true);
-	//所属商品
-	API_DTO_FIELD_REQUIRE(String, goods, ZH_WORDS_GETTER("goods.field.goods"), true);
+	//商品名称
+	API_DTO_FIELD_DEFAULT(String, goodsName, ZH_WORDS_GETTER("goods.field.name"));
+	//商品编号
+	API_DTO_FIELD_DEFAULT(String, goodsNumber, ZH_WORDS_GETTER("goods.field.numebr"));
+	//规格型号
+	API_DTO_FIELD_DEFAULT(String, goodsSpec, ZH_WORDS_GETTER("goods.field.spec"));
 	//辅助属性
 	API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("goods.field.attr"));
 	//单位
@@ -136,8 +136,11 @@ class SreDetailDTO : public SreListDTO {
 
 	DTO_INIT(SreDetailDTO, SreListDTO);
 
+	//出库数量
+	API_DTO_FIELD_DEFAULT(Int64, handle, ZH_WORDS_GETTER("saleReturnOrder.field.handle"));
+
 	//传出的退货单商品信息
-	API_DTO_FIELD_REQUIRE(List<Object<SreSingleInfoDTO> >, sreinfos, ZH_WORDS_GETTER("saleReturnOrder.field.outgoods"), true);
+	API_DTO_FIELD_REQUIRE(List<SingleInfoDTO::Wrapper>, sreinfos, ZH_WORDS_GETTER("saleReturnOrder.field.outgoods"), true);
 };
 
 // 新增销售退货单
@@ -146,7 +149,7 @@ class SreAddDTO : public SreListDTO {
 	DTO_INIT(SreAddDTO, SreListDTO);
 
 	//传入的退货单商品信息
-	API_DTO_FIELD_REQUIRE(List<Object<SingleInfoDTO> >, infos, ZH_WORDS_GETTER("saleReturnOrder.field.ingoods"), true);
+	API_DTO_FIELD_REQUIRE(List<SingleInfoDTO::Wrapper>, infos, ZH_WORDS_GETTER("saleReturnOrder.field.ingoods"), true);
 };
 
 // 分页传输销售退货单列表
