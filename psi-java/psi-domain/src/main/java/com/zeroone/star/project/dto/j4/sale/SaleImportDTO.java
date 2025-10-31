@@ -1,6 +1,8 @@
 package com.zeroone.star.project.dto.j4.sale;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
+import com.alibaba.excel.annotation.format.NumberFormat;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -17,7 +19,7 @@ import java.util.List;
 @NoArgsConstructor
 @ApiModel("销售单数据对象")
 public class SaleImportDTO {
-    @ApiModelProperty(value = "关联单据|SOR", example = "1001")
+  @ApiModelProperty(value = "关联单据|SOR", example = "1001")
    @ExcelProperty(value = "关联单据|SOR", index = 0)
     private String source;
 
@@ -28,26 +30,30 @@ public class SaleImportDTO {
     @ApiModelProperty(value = "客户", example = "3001")
     @ExcelProperty(value = "客户", index = 2)
     private String customer;
-
+ @ApiModelProperty(value = "单据编号", example = "SELL202504050001", allowableValues = "length <= 32")
+ @ExcelProperty(value = "单据编号", index = 3)
+ private String number;
     @ApiModelProperty(value = "单据时间", example = "2025-10-18 16:30:00")
-    @ExcelProperty(value = "单据时间", index = 3)
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @ExcelProperty(value = "单据时间", index = 4)
+    @JsonFormat(pattern = "yyyy-MM-dd ")
+    @DateTimeFormat(value = "yyyy/MM/dd")
     private Date time;
 
-    @ApiModelProperty(value = "单据编号", example = "SELL202504050001", allowableValues = "length <= 32")
-    @ExcelProperty(value = "单据编号", index = 4)
-    private String number;
+
 
     @ApiModelProperty(value = "单据金额", example = "9999.9999")
     @ExcelProperty(value = "单据金额", index = 5)
+   // @NumberFormat("#.##")
     private BigDecimal total;
 
     @ApiModelProperty(value = "实际金额", example = "9800.0000")
     @ExcelProperty(value = "实际金额", index = 6)
+  //  @NumberFormat("#.##")
     private BigDecimal actual;
 
     @ApiModelProperty(value = "实收金额", example = "9800.0000")
     @ExcelProperty(value = "实收金额", index = 7)
+   // @NumberFormat("#.##")
     private BigDecimal money;
 
 //    @ApiModelProperty(value = "单据费用", example = "200.0000")
@@ -70,6 +76,8 @@ public class SaleImportDTO {
     @ApiModelProperty(value = "备注信息", example = "客户加急订单", allowableValues = "length <= 256")
     @ExcelProperty(value = "备注信息", index = 11)
     private String data;
+ @ExcelProperty(value = "制表人", index = 12)
+ private String user;
 //
 //    @ApiModelProperty(value = "扩展信息", example = "扩展信息")
 //    @ExcelProperty(value = "扩展信息", index = 13)
@@ -81,7 +89,7 @@ public class SaleImportDTO {
 //    @ExcelProperty(value = "制单人", index = 14)
 //    private String user;
 
-    @ApiModelProperty(value = "销售详情单")
-   // @ExcelProperty(value = "销售详情单", index = 15)
-    private List<SaleInfoDTO> items;
+//    @ApiModelProperty(value = "销售详情单")
+//   // @ExcelProperty(value = "销售详情单", index = 15)
+//    private List<SaleInfoDTO> items;
 }

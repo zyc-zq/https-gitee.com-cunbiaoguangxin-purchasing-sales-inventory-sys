@@ -32,6 +32,7 @@ import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -140,33 +141,39 @@ SaleMapper saleMapper;
     @Override
     public JsonVO<String> importDetailSaleForm(MultipartFile file) {
         List<SaleImportDTO> dtos =new ArrayList<>();
-        try {
-            ExcelReadListener<SaleImportDTO> listener = new ExcelReadListener<>();
-            //sheet()方法表示读取所有的sheet
-            //doRead() 表示表示执行读取动作
-            EasyExcel.read((File) file, SaleImportDTO.class, listener).sheet().doRead();
-            dtos = listener.getDataList();
-        } catch (Exception e) {
-            throw new RuntimeException("解析excel失败");
+        try (InputStream in = file.getInputStream()) {
+                ExcelReadListener<SaleImportDTO> listener = new ExcelReadListener<>();
+                //sheet()方法表示读取所有的sheet
+                //doRead() 表示表示执行读取动作
+                EasyExcel.read(in, SaleImportDTO.class, listener).sheet().doRead();
+                dtos = listener.getDataList();
+            }
+        catch (IOException e) {
+            throw new RuntimeException(e);
         }
         for ( SaleImportDTO dto : dtos) {
-            msSaleFormMapper.toEntity(dto);
-            int insert = saleMapper.insert(msSaleFormMapper.toEntity(dto));
+            sale entity = msSaleFormMapper.toEntity(dto);
+            entity.setExamine(0);
+            entity.setNucleus(0);
+            entity.setInvoice(0);
+            entity.setCse(0);
+            entity.setCheck(0);
+            int insert = saleMapper.insert(entity);
             if (insert != 1)
             {
                 throw new RuntimeException("插入数据失败");
             }
-            List<SellInfo> details =new ArrayList<>();
-            for(SaleInfoDTO detail : dto.getItems())
-            {
-                SellInfo sellInfo = msSaleFormMapper.todetailEntity(detail);
-                try {
-                    sellInfoMapper.insert(sellInfo);
-                } catch (Exception e) {
-                    throw new RuntimeException("详细插入失败");
-                }
-
-            }
+//            List<SellInfo> details =new ArrayList<>();
+//            for(SaleInfoDTO detail : dto.getItems())
+//            {
+//                SellInfo sellInfo = msSaleFormMapper.todetailEntity(detail);
+//                try {
+//                    sellInfoMapper.insert(sellInfo);
+//                } catch (Exception e) {
+//                    throw new RuntimeException("详细插入失败");
+//                }
+//
+//            }
 
 
         }
