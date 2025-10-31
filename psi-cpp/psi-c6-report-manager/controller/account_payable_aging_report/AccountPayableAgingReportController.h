@@ -34,6 +34,18 @@ public:
         API_DEF_ADD_TAG(API_TAG);
         // 定义分页查询参数描述
         API_DEF_ADD_PAGE_PARAMS();
+        // 定义其他查询参数描述
+        // 供应商（可选）
+        API_DEF_ADD_QUERY_PARAMS(String, "supplier", ZH_WORDS_GETTER("account_payable_aging_report.field.supplier"), "", false);
+        // 起始日期（可选）
+        API_DEF_ADD_QUERY_PARAMS(String, "start_date", ZH_WORDS_GETTER("account_payable_aging_report.field.start_date"), "", false);
+        // 结束日期（可选）
+        API_DEF_ADD_QUERY_PARAMS(String, "end_date", ZH_WORDS_GETTER("account_payable_aging_report.field.end_date"), "", false);
+        // 类型：0=全部供应商，1=仅欠款供应商（必填）
+        // 注意：直接传入 0，让 UInt32 构造函数处理；不能传入 oatpp::UInt32(0) 因为宏会再次包装
+        info->queryParams.add<UInt32>("type").description = ZH_WORDS_GETTER("account_payable_aging_report.field.type");
+        info->queryParams["type"].addExample("default", 0);
+        info->queryParams["type"].required = true;
     }
   
     
