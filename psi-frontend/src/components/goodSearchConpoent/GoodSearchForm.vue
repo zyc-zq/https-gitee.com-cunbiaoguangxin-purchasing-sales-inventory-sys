@@ -19,11 +19,11 @@
           placeholder="请选择供应商"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handleSupplierInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handleSupplierInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handleSupplierInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -37,11 +37,11 @@
           placeholder="请选择客户"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handleCustomerInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handleCustomerInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handleCustomerInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -91,11 +91,11 @@
           placeholder="请选择关联人员"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handlePeopleInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handlePeopleInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handlePeopleInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -149,11 +149,11 @@
           :placeholder="config.userPlaceholder || '请选择制单人'"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handleUserInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handleUserInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handleUserInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -301,11 +301,11 @@
           placeholder="请选择供应商"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handleSupplierInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handleSupplierInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handleSupplierInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -319,11 +319,11 @@
           placeholder="请选择客户"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handleCustomerInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handleCustomerInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handleCustomerInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -373,11 +373,11 @@
           placeholder="请选择关联人员"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handlePeopleInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handlePeopleInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handlePeopleInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -431,11 +431,11 @@
           :placeholder="config.userPlaceholder || '请选择制单人'"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handleUserInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handleUserInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handleUserInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -571,11 +571,11 @@
   </el-popover>
 
   <!-- 供应商高级搜索弹窗 -->
-  <el-dialog 
+  <el-dialog
     :model-value="showSupplierDialog"
     @update:model-value="handleSupplierDialogUpdate"
-    title="供应商搜索" 
-    width="720px" 
+    title="供应商搜索"
+    width="720px"
     append-to-body
     :close-on-click-modal="false"
     :modal="true"
@@ -595,11 +595,11 @@
   </el-dialog>
 
   <!-- 人员高级搜索弹窗 -->
-  <el-dialog 
+  <el-dialog
     :model-value="showPeopleDialog"
     @update:model-value="handlePeopleDialogUpdate"
-    title="人员搜索" 
-    width="720px" 
+    title="人员搜索"
+    width="720px"
     append-to-body
     :close-on-click-modal="false"
     :modal="true"
@@ -619,11 +619,11 @@
   </el-dialog>
 
   <!-- 用户高级搜索弹窗 -->
-  <el-dialog 
+  <el-dialog
     :model-value="showUserDialog"
     @update:model-value="handleUserDialogUpdate"
-    title="用户搜索" 
-    width="720px" 
+    title="用户搜索"
+    width="720px"
     append-to-body
     :close-on-click-modal="false"
     :modal="true"
@@ -643,11 +643,11 @@
   </el-dialog>
 
   <!-- 客户高级搜索弹窗 -->
-  <el-dialog 
+  <el-dialog
     :model-value="showCustomerDialog"
     @update:model-value="handleCustomerDialogUpdate"
-    title="客户搜索" 
-    width="720px" 
+    title="客户搜索"
+    width="720px"
     append-to-body
     :close-on-click-modal="false"
     :modal="true"
@@ -995,122 +995,142 @@ watch(
 )
 
 // 监听 popoverVisible 的变化，如果被锁定则阻止关闭
-watch(popoverVisible, (newVal, oldVal) => {
-  if (!newVal && oldVal && popoverLocked.value) {
-    // 如果 popover 被锁定，立即阻止关闭
-    nextTick(() => {
-      popoverVisible.value = true
-    })
-  }
-}, { flush: 'sync' })
+watch(
+  popoverVisible,
+  (newVal, oldVal) => {
+    if (!newVal && oldVal && popoverLocked.value) {
+      // 如果 popover 被锁定，立即阻止关闭
+      nextTick(() => {
+        popoverVisible.value = true
+      })
+    }
+  },
+  { flush: 'sync' }
+)
 
 // 监听供应商对话框状态，控制 popover 的显示
-watch(showSupplierDialog, (newVal, oldVal) => {
-  if (newVal && !oldVal) {
-    // 供应商对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
-    popoverLocked.value = true
-    hasDialogOpen.value = true
-    // 确保 popover 保持可见
-    if (!props.config.inline) {
-      popoverVisible.value = true
-    }
-  } else if (!newVal && oldVal) {
-    // 供应商对话框关闭时，标记正在关闭
-    isClosingSupplierDialog.value = true
-    
-    // 延迟解锁 popover 并恢复触发功能
-    setTimeout(() => {
-      popoverLocked.value = false
-      hasDialogOpen.value = false
-      isClosingSupplierDialog.value = false
+watch(
+  showSupplierDialog,
+  (newVal, oldVal) => {
+    if (newVal && !oldVal) {
+      // 供应商对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+      popoverLocked.value = true
+      hasDialogOpen.value = true
       // 确保 popover 保持可见
       if (!props.config.inline) {
         popoverVisible.value = true
       }
-    }, 200)
-  }
-}, { flush: 'sync' })
+    } else if (!newVal && oldVal) {
+      // 供应商对话框关闭时，标记正在关闭
+      isClosingSupplierDialog.value = true
+
+      // 延迟解锁 popover 并恢复触发功能
+      setTimeout(() => {
+        popoverLocked.value = false
+        hasDialogOpen.value = false
+        isClosingSupplierDialog.value = false
+        // 确保 popover 保持可见
+        if (!props.config.inline) {
+          popoverVisible.value = true
+        }
+      }, 200)
+    }
+  },
+  { flush: 'sync' }
+)
 
 // 监听人员对话框状态，控制 popover 的显示
-watch(showPeopleDialog, (newVal, oldVal) => {
-  if (newVal && !oldVal) {
-    // 人员对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
-    popoverLocked.value = true
-    hasDialogOpen.value = true
-    // 确保 popover 保持可见
-    if (!props.config.inline) {
-      popoverVisible.value = true
-    }
-  } else if (!newVal && oldVal) {
-    // 人员对话框关闭时，标记正在关闭
-    isClosingPeopleDialog.value = true
-    
-    // 延迟解锁 popover 并恢复触发功能
-    setTimeout(() => {
-      popoverLocked.value = false
-      hasDialogOpen.value = false
-      isClosingPeopleDialog.value = false
+watch(
+  showPeopleDialog,
+  (newVal, oldVal) => {
+    if (newVal && !oldVal) {
+      // 人员对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+      popoverLocked.value = true
+      hasDialogOpen.value = true
       // 确保 popover 保持可见
       if (!props.config.inline) {
         popoverVisible.value = true
       }
-    }, 200)
-  }
-}, { flush: 'sync' })
+    } else if (!newVal && oldVal) {
+      // 人员对话框关闭时，标记正在关闭
+      isClosingPeopleDialog.value = true
+
+      // 延迟解锁 popover 并恢复触发功能
+      setTimeout(() => {
+        popoverLocked.value = false
+        hasDialogOpen.value = false
+        isClosingPeopleDialog.value = false
+        // 确保 popover 保持可见
+        if (!props.config.inline) {
+          popoverVisible.value = true
+        }
+      }, 200)
+    }
+  },
+  { flush: 'sync' }
+)
 
 // 监听用户对话框状态，控制 popover 的显示
-watch(showUserDialog, (newVal, oldVal) => {
-  if (newVal && !oldVal) {
-    // 用户对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
-    popoverLocked.value = true
-    hasDialogOpen.value = true
-    // 确保 popover 保持可见
-    if (!props.config.inline) {
-      popoverVisible.value = true
-    }
-  } else if (!newVal && oldVal) {
-    // 用户对话框关闭时，标记正在关闭
-    isClosingUserDialog.value = true
-    
-    // 延迟解锁 popover 并恢复触发功能
-    setTimeout(() => {
-      popoverLocked.value = false
-      hasDialogOpen.value = false
-      isClosingUserDialog.value = false
+watch(
+  showUserDialog,
+  (newVal, oldVal) => {
+    if (newVal && !oldVal) {
+      // 用户对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+      popoverLocked.value = true
+      hasDialogOpen.value = true
       // 确保 popover 保持可见
       if (!props.config.inline) {
         popoverVisible.value = true
       }
-    }, 200)
-  }
-}, { flush: 'sync' })
+    } else if (!newVal && oldVal) {
+      // 用户对话框关闭时，标记正在关闭
+      isClosingUserDialog.value = true
+
+      // 延迟解锁 popover 并恢复触发功能
+      setTimeout(() => {
+        popoverLocked.value = false
+        hasDialogOpen.value = false
+        isClosingUserDialog.value = false
+        // 确保 popover 保持可见
+        if (!props.config.inline) {
+          popoverVisible.value = true
+        }
+      }, 200)
+    }
+  },
+  { flush: 'sync' }
+)
 
 // 监听客户对话框状态，控制 popover 的显示
-watch(showCustomerDialog, (newVal, oldVal) => {
-  if (newVal && !oldVal) {
-    // 客户对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
-    popoverLocked.value = true
-    hasDialogOpen.value = true
-    // 确保 popover 保持可见
-    if (!props.config.inline) {
-      popoverVisible.value = true
-    }
-  } else if (!newVal && oldVal) {
-    // 客户对话框关闭时，标记正在关闭
-    isClosingCustomerDialog.value = true
-    
-    // 延迟解锁 popover 并恢复触发功能
-    setTimeout(() => {
-      popoverLocked.value = false
-      hasDialogOpen.value = false
-      isClosingCustomerDialog.value = false
+watch(
+  showCustomerDialog,
+  (newVal, oldVal) => {
+    if (newVal && !oldVal) {
+      // 客户对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+      popoverLocked.value = true
+      hasDialogOpen.value = true
       // 确保 popover 保持可见
       if (!props.config.inline) {
         popoverVisible.value = true
       }
-    }, 200)
-  }
-}, { flush: 'sync' })
+    } else if (!newVal && oldVal) {
+      // 客户对话框关闭时，标记正在关闭
+      isClosingCustomerDialog.value = true
+
+      // 延迟解锁 popover 并恢复触发功能
+      setTimeout(() => {
+        popoverLocked.value = false
+        hasDialogOpen.value = false
+        isClosingCustomerDialog.value = false
+        // 确保 popover 保持可见
+        if (!props.config.inline) {
+          popoverVisible.value = true
+        }
+      }, 200)
+    }
+  },
+  { flush: 'sync' }
+)
 
 // 监听仓库对话框状态，控制 popover 的显示
 watch(showWarehouseDialog, (newVal, oldVal) => {

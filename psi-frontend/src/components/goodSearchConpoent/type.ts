@@ -32,6 +32,10 @@ export interface SearchFormData {
   state?: number | string
   /** 备注信息 */
   data?: string
+  /** 单据类型 */
+  orderType?: string
+  /** 显示明细 */
+  showDetails?: string
   /** 其他自定义字段 */
   [key: string]: any
 }
