@@ -5,26 +5,23 @@
     <resultMap id="BaseResultMap" type="com.zeroone.star.login.entity.Menu">
         <id column="id" jdbcType="VARCHAR" property="id" />
         <result column="pid" jdbcType="VARCHAR" property="pid" />
-        <result column="resource" jdbcType="VARCHAR" property="resource" />
-        <result column="ico" jdbcType="VARCHAR" property="ico" />
         <result column="name" jdbcType="VARCHAR" property="name" />
     </resultMap>
+
     <select id="selectByRoleName" resultMap="BaseResultMap">
-        SELECT id,resource,name,ico,pid FROM menu WHERE resource IS NOT NULL AND root = #{roleName}
+        SELECT id,name,pid FROM menu WHERE resource IS NOT NULL AND root = #{roleName}
     </select>
 
-    <resultMap id="BaseResultMap2" type="com.zeroone.star.project.vo.login.MenuTreeVO">
-        <id column="id" jdbcType="VARCHAR" property="id" />
-        <result column="pid" jdbcType="VARCHAR" property="pid" />
-        <result column="resource" jdbcType="VARCHAR" property="href" />
-        <result column="ico" jdbcType="VARCHAR" property="ico" />
-        <result column="name" jdbcType="VARCHAR" property="text" />
-    </resultMap>
-    <select id="selectChildrenById" resultMap="BaseResultMap2">
-        SELECT id,resource,name,ico,pid FROM menu WHERE resource IS NOT NULL AND pid = #{id}
+    <!--通过传入的pid找上级目录对应的权限目录-->
+    <select id="selectFunById" resultType="com.zeroone.star.project.vo.login.Fun">
+        SELECT id,name from func_perm where mid = #{id}
     </select>
 
     <select id="selectRootByName" resultType="String">
         SELECT root from role where name = #{rootName}
+    </select>
+
+    <select id="selectByRootId" resultMap="BaseResultMap">
+        SELECT id,name,pid FROM menu WHERE resource IS NOT NULL AND id = #{id}
     </select>
 </mapper>

@@ -33,7 +33,7 @@ public interface ImportTemplateApis {
      *@return 修改结果
      * @author cwznb
      * */
-    JsonVO<String> updateTemplate(TemplateUpdateDTO templateUpdateDTO);
+    JsonVO<String> updateTemplate(String id,TemplateUpdateDTO templateUpdateDTO);
 
     /*
      * 删除模板

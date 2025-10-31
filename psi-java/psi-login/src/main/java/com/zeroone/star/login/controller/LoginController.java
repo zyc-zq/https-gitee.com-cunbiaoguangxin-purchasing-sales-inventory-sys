@@ -28,11 +28,10 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.HashMap;
@@ -64,7 +63,7 @@ public class LoginController implements LoginApis {
     String clientId;
     @Value("${zo.cloud.starter.oauth2.mgr-password}")
     String clientPassword;
-    @Value("${zo.captcha.enabled:false}")
+    @Value("${zo.captcha.enabled:true}")
     Boolean captchaEnabled;
 //    @Resource
 //    SmsService smsService;
@@ -79,7 +78,7 @@ public class LoginController implements LoginApis {
     @PostMapping("auth-login")
     @Override
     public JsonVO<Oauth2TokenDTO> authLogin(LoginDTO loginDTO) {
-        // TODO:未实现验证码验证,注意：接入验证码后需要加一个启动或关闭验证码验证功能的开关，此开关可以在Nacos配置中心中动态的调整
+            // TODO:未实现验证码验证,注意：接入验证码后需要加一个启动或关闭验证码验证功能的开关，此开关可以在Nacos配置中心中动态的调整
         // 验证码二次校验
         if (captchaEnabled){
             //校验LoginDTO
@@ -232,13 +231,13 @@ public class LoginController implements LoginApis {
 //     * @param code
 //     * @return
 //     */
-//    @PostMapping("/captcha/second-check")
-//    public JsonVO<String> get(String code) {
-//        ResponseModel responseModel = captchaBusinessService.verification(code);
-//        if(!responseModel.isSuccess()) {
-//            return JsonVO.fail(responseModel.getRepMsg());
-//        }
-//        return JsonVO.success(responseModel.getRepMsg());
-//    }
+    @PostMapping("/captcha/second-check")
+    public JsonVO<String> get(String code) {
+        ResponseModel responseModel = captchaBusinessService.verification(code);
+        if(!responseModel.isSuccess()) {
+            return JsonVO.fail(responseModel.getRepMsg());
+        }
+        return JsonVO.success(responseModel.getRepMsg());
+    }
 
 }
