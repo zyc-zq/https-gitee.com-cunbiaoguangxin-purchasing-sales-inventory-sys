@@ -47,10 +47,10 @@
         LEFT JOIN account a ON a.id = o.account
         LEFT JOIN `user` u ON u.id = o.`user`
         <where>
-            <if test="q.supplier != null and q.supplier != ''">AND s.name LIKE CONCAT('%', #{q.supplier}, '%')</if>
-            <if test="q.account  != null and q.account  != ''">AND a.name LIKE CONCAT('%', #{q.account}, '%')</if>
-            <if test="q.people   != null and q.people   != ''">AND p.name LIKE CONCAT('%', #{q.people}, '%')</if>
-            <if test="q.user     != null and q.user     != ''">AND u.name LIKE CONCAT('%', #{q.user}, '%')</if>
+            <if test="q.supplier != null and q.supplier != ''">AND s.id = #{q.supplier}</if>
+            <if test="q.account  != null and q.account  != ''">AND a.id = #{q.account}</if>
+            <if test="q.people   != null and q.people   != ''">AND p.id = #{q.people}</if>
+            <if test="q.user     != null and q.user     != ''">AND u.id = #{q.user}</if>
         </where>
         ORDER BY o.time DESC, o.id DESC
     </select>
