@@ -10,7 +10,7 @@ import com.zeroone.star.sysconfig.enums.TemplateStatus;
 import com.zeroone.star.sysconfig.mapper.TmplImportMapper;
 import com.zeroone.star.sysconfig.service.ITmplImportService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import org.mozilla.universalchardet.UniversalDetector;
+//import org.mozilla.universalchardet.UniversalDetector;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
