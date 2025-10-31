@@ -1,33 +1,29 @@
 ﻿#include "stdafx.h"
 #include "SupplierController.h"
-<<<<<<< HEAD
-#include "../../service/SuplierService/SuplierService.h"
+#include "../../service/SupplierService/SupplierService.h"
 #include "../ApiDeclarativeServicesHelper.h"
 #include "ExcelComponent.h"
 #include "SimpleDateTimeFormat.h"
-// FastDFS��Ҫ�����ͷ
+// FastDFS需要导入的头
 #include "ServerInfo.h"
 #include "NacosClient.h"
 #include "FastDfsClient.h"
 
-#include "service/SuplierService/SuplierService.h"
-=======
-#include "../../service/SupplierService/SupplierService.h"
->>>>>>> origin/c2-supplier_get-chenchen
+#include "service/SupplierService/SupplierService.h"
 
 ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper SupplierController::execRemove(const List<String> ids)
 {
-	//���巵�����ݶ���
+	//定义返回数据对象
 	auto jvo = ListJsonVO<String>::createShared();
-	//����У��
+	//参数校验
 	if (ids->empty())
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
-	//����һ��Service
+	//定义一个Service
 	SupplierService service;
-	//ִ������ɾ��
+	//执行数据删除
 	if (service.removeData(ids)) {
 		jvo->success(ids);
 	}
@@ -40,14 +36,14 @@ ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper SupplierCont
 
 std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> SupplierController::executeExport(const SupplierQuery::Wrapper& query)
 {
-	//����һ��service
+	//定义一个service
 	SupplierService service;
-	//��ѯ����
+	//查询数据
 	auto result = service.listAll(query);
-	//������д�뵽Excel��
+	//将数据写入到Excel中
 	auto buff = ExcelComponent().writeVectorToBuff("supplier",
 		[result](ExcelComponent* ex) {
-			//д���ͷ
+			//写入表头
 			ex->addHeader({
 				 ZH_WORDS_GETTER("supplier.field.id"),
 				 ZH_WORDS_GETTER("supplier.field.name"),
@@ -65,7 +61,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Suppli
 				 ZH_WORDS_GETTER("supplier.field.balance"),
 				 ZH_WORDS_GETTER("supplier.field.more")
 				});
-			//д������
+			//写入数据
 			int row = 2;
 			int col = 1;
 			for (auto item : *(result->rows.get())) {
@@ -88,14 +84,14 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Suppli
 
 			}
 		});
-	//��װ
+	//组装
 	const char* charData = reinterpret_cast<const char*>(buff.data());
 	auto fstring = String(charData, buff.size());
 
-	//�������ϴ���fastdfs
+	//将报表上传到fastdfs
 	ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
 	string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
-	//��ӡ�ļ��ϴ��ɹ�������ص�ַ
+	//打印文件上传成功后的下载地址
 	string downloadUrl = urlPrefix + filepath;
 	OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
 
@@ -109,23 +105,23 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Suppli
 }
 
 StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<IncomingRequest> request)
-{	
-	//��ʼ��
+{
+	//初始化
 	API_MULTIPART_INIT(container, reader);
 
-	//���ö�ȡ��
+	//配置读取器
 	API_MULTIPART_CONFIG_MEMO_DEFAULT(reader, -1);
 
-	//��ȡ����
+	//读取数据
 	request->transferBody(&reader);
 
-	//��ӡ�ϴ��ܲ��ַ���
+	//打印上传总部分分数
 	OATPP_LOGD("Multipart", "parts_count=%d", container->count());
 
 	API_MULTIPART_PARSE_FILE_FIELD(container, "file", file);
 	API_MULTIPART_PARSE_FORM_FIELD_STR(container, "filename", filename);
 	string filepath = "";
-	if (file)      
+	if (file)
 	{
 		string pfn = partfile->getFilename().getValue("");
 		if (!filename || filename.getValue("") == "")filename = pfn;
@@ -142,7 +138,7 @@ StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<Incoming
 	if (!file)
 	{
 		auto jvo = StringJsonVO::createShared();
-		jvo->fail("�ļ�Ϊ��");
+		jvo->fail("文件为空");
 		return jvo;
 	}
 	auto excel = ExcelComponent().readIntoVector(file->data(), file->size(), filename);
@@ -166,10 +162,10 @@ StringJsonVO::Wrapper SupplierController::executeAddSupplier(const SupplierAddDT
 {
 	SupplierService sse;
 	auto jvo = StringJsonVO::createShared();
-	// ��������
+	// 保存数据
 	auto id = sse.saveSupplier(dto);
 
-	// ����ɹ�
+	// 保存成功
 	if (id != "")
 		jvo->success(id);
 	else
@@ -206,21 +202,9 @@ SupplierListPageJsonVO::Wrapper SupplierController::executeQueryAll(const Suppli
 	else
 		PageJson->fail(SupplierListPageDTO::createShared());
 	return PageJson;
-
 }
 
 SupplierDetailJsonVO::Wrapper SupplierController::executeQueryDetail(const oatpp::String& name)
 {
-	SupplierService service;
-	auto DetailJson = SupplierDetailJsonVO::createShared();
-
-	// 调用服务层
-	auto detail = service.getSupplierDetail(name);
-
-	if (detail)
-		DetailJson->success(detail);
-	else
-		DetailJson->fail(SupplierDetailDTO::createShared());
-
-	return DetailJson;
+	return {};
 }

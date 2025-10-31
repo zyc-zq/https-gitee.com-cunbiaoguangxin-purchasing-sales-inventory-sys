@@ -1,35 +1,33 @@
-﻿#pragma once
-#ifndef _SUPPLIER_MAPPER_
+﻿#ifndef _SUPPLIER_MAPPER_
 #define _SUPPLIER_MAPPER_
-
 #include "Mapper.h"
 #include "../../domain/do/SupplierDO.h"
 
-
-// 供应商表字段匹配映射
 class SupplierMapper : public Mapper<SupplierDO>
 {
 public:
-    SupplierDO mapper(ResultSet* resultSet) const override
-    {
-        SupplierDO data;
-        data.setId(resultSet->getString(1));
-        data.setName(resultSet->getString(2));
-        data.setCategory(resultSet->getString(3));
-        data.setRate(std::stod(resultSet->getString(4)));
-        data.setBank(resultSet->getString(5));
-        data.setAccount(resultSet->getString(6));
-        data.setTax(resultSet->getString(7));
-        data.setBalance(std::stod(resultSet->getString(8)));
-        data.setFrame(resultSet->getString(9));
-        data.setUser(resultSet->getString(10));
-        data.setData(resultSet->getString(11));
-        data.setContacts(resultSet->getString(12));
-        return data;
-    }
+	SupplierDO mapper(ResultSet* resultSet) const override
+	{
+		SupplierDO data;
+		data.setId(resultSet->getString(1));
+		data.setName(resultSet->getString(2));
+		data.setPy(resultSet->getString(3));
+		data.setNumber(resultSet->getString(4));
+		data.setFrame(resultSet->getString(5));
+		data.setUser(resultSet->getString(6));
+		data.setCategory(resultSet->getString(7));
+		data.setRate(resultSet->getDouble(8));
+		data.setBank(resultSet->getString(9));
+		data.setAccount(resultSet->getString(10));
+		data.setTax(resultSet->getString(11));
+		data.setData(resultSet->getString(12));
+		data.setContacts(resultSet->getString(13));
+		data.setBalance(resultSet->getDouble(14));
+		data.setMore(resultSet->getString(15));
+		return data;
+	}
 };
 
-//智能指针版本
 class PtrSupplierMapper : public Mapper<PtrSupplierDO>
 {
 public:
@@ -38,18 +36,22 @@ public:
 		auto data = std::make_shared<SupplierDO>();
 		data->setId(resultSet->getString(1));
 		data->setName(resultSet->getString(2));
-		data->setCategory(resultSet->getString(3));
-		data->setRate(std::stod(resultSet->getString(4)));
-		data->setBank(resultSet->getString(5));
-		data->setAccount(resultSet->getString(6));
-		data->setTax(resultSet->getString(7));
-		data->setBalance(std::stod(resultSet->getString(8)));
-		data->setFrame(resultSet->getString(9));
-		data->setUser(resultSet->getString(10));
-		data->setData(resultSet->getString(11));
-		data->setContacts(resultSet->getString(12));
+		data->setPy(resultSet->getString(3));
+		data->setNumber(resultSet->getString(4));
+		data->setFrame(resultSet->getString(5));
+		data->setUser(resultSet->getString(6));
+		data->setCategory(resultSet->getString(7));
+		data->setRate(resultSet->getDouble(8));
+		data->setBank(resultSet->getString(9));
+		data->setAccount(resultSet->getString(10));
+		data->setTax(resultSet->getString(11));
+		data->setData(resultSet->getString(12));
+		data->setContacts(resultSet->getString(13));
+		data->setBalance(resultSet->getDouble(14));
+		data->setMore(resultSet->getString(15));
 		return data;
 	}
 };
 
-#endif
+#endif // !_SUPPLIER_MAPPER_
+

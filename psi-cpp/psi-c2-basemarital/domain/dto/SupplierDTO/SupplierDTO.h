@@ -12,8 +12,8 @@ class SupplierAddDTO : public oatpp::DTO
 {
 	// 初始化DTO
 	DTO_INIT(SupplierAddDTO, DTO)
-		// 供应商名称
-		API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("supplier.field.name"));
+	// 供应商名称
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("supplier.field.name"));
 	// 供应商编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("supplier.field.number"));
 	// 所属组织
@@ -130,9 +130,9 @@ class SupplierPageDTO : public PageDTO<SupplierDTO::Wrapper>
 };
 
 //供应商详情获取
-class SupplierDetailDTO : SupplierAddDTO
+class SupplierDetailDTO : public SupplierDTO
 {
-	DTO_INIT(SupplierDetailDTO, SupplierAddDTO);
+	DTO_INIT(SupplierDetailDTO, SupplierDTO);
 };
 
 class SupFileAddDTO : public oatpp::DTO
@@ -149,6 +149,7 @@ class SupFileAddDTO : public oatpp::DTO
 	//数据
 	API_DTO_FIELD_REQUIRE(oatpp::swagger::Binary, file, ZH_WORDS_GETTER("sup.field.file"), true);
 };
+
 
 #include OATPP_CODEGEN_END(DTO)
 #endif

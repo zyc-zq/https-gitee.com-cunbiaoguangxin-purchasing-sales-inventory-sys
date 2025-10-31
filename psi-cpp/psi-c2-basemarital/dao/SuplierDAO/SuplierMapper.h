@@ -1,5 +1,0 @@
-#ifndef _SUPPLIER_MAPPER_H
-#define _SUPPLIER_MAPPER_H
-
-
-#endif // !_SUPPLIER_MAPPER_H
