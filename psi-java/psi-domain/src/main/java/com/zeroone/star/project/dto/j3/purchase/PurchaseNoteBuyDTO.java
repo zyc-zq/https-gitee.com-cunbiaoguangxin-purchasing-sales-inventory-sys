@@ -64,7 +64,7 @@ public class PurchaseNoteBuyDTO {
 
     // 用户上传文件
     @ApiModelProperty(value = "单据附件", required = false , example = "具体的文件。上传后，后端处理为一个文件路径，以后通过路径进行获取")
-    private MultipartFile file;
+    private String file;
 
     @ApiModelProperty(value = "备注信息", required = false ,example = "采购订单备注信息")// 备注可选，允许null或空白，无需强制校验
     private String data;

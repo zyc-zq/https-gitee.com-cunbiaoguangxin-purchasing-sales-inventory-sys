@@ -1,6 +1,8 @@
 package com.zeroone.star.purchase.service.impl;
 
 import cn.hutool.core.lang.UUID;
+import com.zeroone.star.project.components.user.UserDTO;
+import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.purchase.DO.BuyDO;
 import com.zeroone.star.purchase.DO.BuyInfoDO;
@@ -34,6 +36,7 @@ import com.zeroone.star.purchase.mapper.GoodsMapper;
 import com.zeroone.star.purchase.mapper.WarehouseMapper;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -62,6 +65,9 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     @Autowired
     private WarehouseMapper warehouseMapper;
+
+    @Resource
+    private UserHolder userHolder;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -109,7 +115,15 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
     private BuyDO convertToBuyDO(PurchaseNoteBuyDTO buyDTO) {
         BuyDO buyDO = new BuyDO();
 
-        MultipartFile file = buyDTO.getFile();
+        try {
+            // 用户ID 组织机构 通过负载信息获取
+            UserDTO currentUser = userHolder.getCurrentUser();
+            buyDO.setFrame(String.valueOf(currentUser.getFrame()));
+            buyDO.setUser(currentUser.getId());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
         // 字段映射
         buyDO.setSource(String.valueOf(buyDTO.getSource()));
 //        buyDO.setFrame(String.valueOf(buyDTO.getFrame())); // 用户ID 通过负载信息获取
@@ -124,6 +138,7 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
         buyDO.setPeople(buyDTO.getPeople() != null ? String.valueOf(buyDTO.getPeople()) : null);
         buyDO.setLogistics(buyDTO.getLogistics());
 //        buyDO.setFile(buyDTO.getFile());
+        //TODO：这个文件需要先通过一个接口生成一个文件路径，然后再将这个文件路径保存到 PurchaseNoteBuyDTO.file 中
         buyDO.setFile("需要添加到dfs中生成一个path");
         buyDO.setData(buyDTO.getData());
         buyDO.setExamine(0);
@@ -131,7 +146,7 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
         buyDO.setCse(0);
         buyDO.setInvoice(0);
         buyDO.setCheck(0);
-        buyDO.setUser("System");
+//        buyDO.setUser("System");
         // 用户ID 通过负载信息获取
 
         return buyDO;
