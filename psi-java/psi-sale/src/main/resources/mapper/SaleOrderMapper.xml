@@ -28,7 +28,7 @@
     </resultMap>
 
     <!-- 结果映射：数据库表 buy 字段 → PurchaseOrderGenerateDTO 属性 -->
-    <resultMap id="PurchaseResultMap" type="com.zeroone.star.project.dto.j4.purchase.PurchaseOrderGenerateDTO">
+    <resultMap id="PurchaseResultMap" type="com.zeroone.star.project.dto.j4.sale.PurchaseOrderGenerateDTO">
         <!-- 主键映射 -->
         <id column="id" property="id"/>
         <!-- 普通字段映射（严格对应数据库表 buy 的字段） -->
