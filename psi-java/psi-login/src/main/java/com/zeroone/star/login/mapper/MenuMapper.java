@@ -2,9 +2,8 @@ package com.zeroone.star.login.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.zeroone.star.login.entity.Menu;
-import com.zeroone.star.project.vo.login.MenuTreeVO;
+import com.zeroone.star.project.vo.login.Fun;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -22,12 +21,6 @@ public interface MenuMapper extends BaseMapper<Menu> {
      * @return 返回菜单列表
      */
     List<Menu> selectByRoleName(String roleName);
-    /**
-     * 通过id来获取对应包含的子节点
-     * @param id 父节点菜单id
-     * @return 返回菜单列表
-     */
-    List<MenuTreeVO> selectChildrenById(String id);
 
     /**
      * 通过角色名称来获取功能数据
@@ -35,4 +28,18 @@ public interface MenuMapper extends BaseMapper<Menu> {
      * @return
      */
     String selectRootByName(String roleName);
+
+    /**
+     * 通过菜单id获取对应菜单的功能名
+     * @param id 菜单id
+     * @return
+     */
+    List<Fun> selectFunById(String id);
+
+    /**
+     * 通过菜单id获取对应菜单数据
+     * @param id 菜单id
+     * @return
+     */
+    Menu selectByRootId(String id);
 }
