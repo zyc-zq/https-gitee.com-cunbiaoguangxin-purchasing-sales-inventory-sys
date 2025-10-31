@@ -21,7 +21,7 @@ public class PaymentOrderController implements PaymentOrderApis {
     @Autowired
     private PaymentOrderService paymentOrderService;
 
-    @PostMapping("/add-omy-with-info")
+    @PostMapping("/add")
     @Override
     public JsonVO<String> addOmyWithInfo(@Validated @RequestBody OmyWithInfoAddDTO addDto) {
         paymentOrderService.insertOmyWithInfo(addDto);
@@ -29,28 +29,28 @@ public class PaymentOrderController implements PaymentOrderApis {
     }
 
 
-    @PutMapping("/modify-omy-all")
+    @PutMapping("/modify")
     @Override
     public JsonVO<String> modifyOmyAll(@Validated @RequestBody OmyAllDTO dto,String id) {
         paymentOrderService.updateOmyAll(dto,id);
         return JsonVO.success("修改付款单成功");
     }
 
-    @GetMapping("query-all-with-bill")
+    @GetMapping("query-all")
     @Override
     public JsonVO<PageDTO<OmyWithBillDTO>> queryAllWithBill(@Validated  OmyQuery condition) {
         PageDTO<OmyWithBillDTO> result = paymentOrderService.listOmyWithBill(condition);
         return JsonVO.success(result);
     }
 
-    @GetMapping("/query-by-id-with-info/{id}")
+    @GetMapping("/query-by-id/{id}")
     @Override
     public JsonVO<OmyWithInfoDTO> queryByIdWithInfo(@PathVariable String id) {
         OmyWithInfoDTO result = paymentOrderService.getOmyWithInfoById(id);
         return JsonVO.success(result);
     }
 
-    @DeleteMapping("/remove-omy")
+    @DeleteMapping("/remove")
     @Override
     public JsonVO<String> removeOmy(@RequestBody List<String> ids) {
         String result = paymentOrderService.removeOmy(ids);
