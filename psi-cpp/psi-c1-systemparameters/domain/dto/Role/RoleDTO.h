@@ -36,11 +36,17 @@ class RoleListDTO : public RoleAddDTO {
         API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("common.field.id"));
 
 };
-// 角色分页数据传输对象
-class RoleListPageDTO :public PageDTO<RoleListDTO::Wrapper>
-{
-    DTO_INIT(RoleListPageDTO, PageDTO<RoleListDTO::Wrapper>)
+class RoleListItemDTO : public oatpp::DTO {
+    DTO_INIT(RoleListItemDTO, DTO);
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("common.field.id"));
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.name"));
+    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("role.field.data"));
+};
 
+// 列表分页 DTO 改为基于 RoleListItemDTO
+class RoleListPageDTO : public PageDTO<RoleListItemDTO::Wrapper>
+{
+    DTO_INIT(RoleListPageDTO, PageDTO<RoleListItemDTO::Wrapper>)
 };
 
 //角色详情
@@ -123,10 +129,13 @@ class DeleteResultDTO : public oatpp::DTO {
     DTO_INIT(DeleteResultDTO, DTO);
 
     // 删除的ID
-    DTO_FIELD(String, deletedId, "deletedId");
+    DTO_FIELD(String, deletedId, "deletedId") = nullptr;
 
     // 删除的名称
-    DTO_FIELD(String, deletedName, "deletedName");
+    DTO_FIELD(String, deletedName, "deletedName") = nullptr;
+
+    //用户数量
+    DTO_FIELD(UInt64, userCount, "userCount") = nullptr;
 };
 #include OATPP_CODEGEN_END(DTO)
 #endif

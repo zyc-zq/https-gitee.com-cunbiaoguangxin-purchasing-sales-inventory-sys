@@ -1,4 +1,3 @@
-
 #include "stdafx.h"
 #include "RoleService.h"
 #include "../../dao/Role/RoleDAO.h"
@@ -99,10 +98,10 @@ RoleListPageDTO::Wrapper RoleService::listByCondition(const RoleQuery::Wrapper& 
         // ????б?
         std::list<RoleDO> list = roleDAO.selectRole(query);
 
-        // ???? oatpp ?б?
-        auto rows = oatpp::List<RoleListDTO::Wrapper>::createShared();
+        // 转换为 oatpp 列表（使用只含三列的 RoleListItemDTO）
+        auto rows = oatpp::List<RoleListItemDTO::Wrapper>::createShared();
         for (auto& rd : list) {
-            auto dto = RoleListDTO::createShared();
+            auto dto = RoleListItemDTO::createShared();
             dto->id = rd.getId().empty() ? nullptr : oatpp::String(rd.getId().c_str());
             dto->name = rd.getName().empty() ? nullptr : oatpp::String(rd.getName().c_str());
             dto->data = rd.getData().empty() ? nullptr : oatpp::String(rd.getData().c_str());
@@ -175,5 +174,22 @@ RoleNameListDTO::Wrapper RoleService::getRoleListByKeyword(const oatpp::String& 
     }
     catch (const std::exception& e) {
         return nullptr;
+    }
+}
+// 检查角色是否关联用户
+uint64_t RoleService::checkRoleUserRelation(const oatpp::String& roleId)
+{
+    if (!roleId || roleId->empty()) return 0;
+
+    try {
+        // 先检查角色是否存在
+        auto role = roleDAO.selectByIdtwo(std::string(roleId->c_str()));
+        if (!role) return 0;
+
+        // 如果角色存在，查询关联用户数量
+        return roleDAO.countUsersByRoleId(std::string(roleId->c_str()));
+    }
+    catch (const std::exception& e) {
+        return 0;
     }
 }

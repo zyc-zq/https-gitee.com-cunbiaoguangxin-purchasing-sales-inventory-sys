@@ -35,6 +35,8 @@ public:
 
 	// ??????????????б?
 	RoleNameListDTO::Wrapper getRoleListByKeyword(const oatpp::String& keyword);
+	// 检查角色是否关联用户
+	uint64_t checkRoleUserRelation(const oatpp::String& roleId);
 private:
 	RoleDAO roleDAO;
 

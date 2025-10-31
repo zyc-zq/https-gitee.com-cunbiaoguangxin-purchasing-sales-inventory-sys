@@ -50,6 +50,8 @@ public:
 	OATPP_CREATE_COMPONENT(std::shared_ptr<oatpp::data::mapping::ObjectMapper>, apiObjectMapper)([] {
 		auto objectMapper = oatpp::parser::json::mapping::ObjectMapper::createShared();
 		objectMapper->getDeserializer()->getConfig()->allowUnknownFields = false;
+		// 设置不序列化null字段
+		objectMapper->getSerializer()->getConfig()->includeNullFields = false;
 		return objectMapper;
 		}());
 	// 创建使用Router组件路由http请求的ConnectionHandler组件

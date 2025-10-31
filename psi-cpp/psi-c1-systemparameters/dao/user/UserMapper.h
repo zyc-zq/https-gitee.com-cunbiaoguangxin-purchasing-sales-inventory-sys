@@ -34,8 +34,18 @@ public:
 		userDO->setRole(resultSet->getString("role"));      // 所属角色
 		userDO->setUser(resultSet->getString("user"));      // 登录账号
 		userDO->setData(resultSet->getString("data"));      // 备注信息
-		userDO->setId(resultSet->getString("id"));      // 
+		//userDO->setId(resultSet->getString("id"));      // 
 
+		return userDO;
+	}
+};
+class CommonUserMapper : public Mapper<PtrUserDO>
+{
+public:
+	PtrUserDO mapper(ResultSet* resultSet) const override
+	{
+		PtrUserDO userDO = std::make_shared<UserDO>();
+		userDO->setName(resultSet->getString("name"));    // 所属组织
 		return userDO;
 	}
 };
