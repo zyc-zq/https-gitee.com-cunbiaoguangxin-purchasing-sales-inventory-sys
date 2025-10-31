@@ -68,15 +68,6 @@ PeopleImportReportDTO::Wrapper PersonnelService::importPeopleFromExcel(const oat
 			err->message = "name is empty";
 			errorList.push_back(err);
 			continue; 
-		}else if ( dto->py->empty()) {//拼音信息为空
-			failCnt++;
-			auto err = PeopleImportErrorDTO::createShared();
-			err->row = rowIndex;
-			err->field = "py";
-			err->value = dto->py;
-			err->message = "py is empty";
-			errorList.push_back(err);
-			continue; 
 		}
 		else if ( dto->number->empty()) {//编号为空
 			failCnt++;
@@ -209,7 +200,7 @@ oatpp::List<PersonnelExportDTO::Wrapper> PersonnelService::exportPeopleToExcel(c
 		if (dao.existsById(one)) {//只导出存在的id的信息
 			auto dto = PersonnelExportDTO::createShared();
 			auto res = dao.selectById(one);
-			ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, res, id, Id, name, Name, py, Py, number, Number, frame, Frame, sex, Sex, tel, Tel, add, Add, card, Card, data, Data ,more, More);
+			ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, res,  name, Name,  number, Number, frame, Frame, sex, Sex, tel, Tel, add, Add, card, Card, data, Data );
 			list->push_back(dto);
 		}
 	}

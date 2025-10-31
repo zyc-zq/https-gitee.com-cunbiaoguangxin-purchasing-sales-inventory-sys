@@ -131,11 +131,25 @@ class PersonnelImportDTO : public oatpp::DTO
 /**
  * 文件导出时所用人员信息对象
  */
-class PersonnelExportDTO : public PersonnelImportDTO
+class PersonnelExportDTO : public oatpp::DTO
 {
-	DTO_INIT(PersonnelExportDTO, PersonnelImportDTO);
-	// 人员ID
-	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("personnel.field.id"), true);
+	DTO_INIT(PersonnelExportDTO, DTO);
+	// 人员名称
+	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("personnel.field.name"), true);
+	// 人员编号
+	API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("personnel.field.number"), true);
+	// 所属组织
+	API_DTO_FIELD_REQUIRE(String, frame, ZH_WORDS_GETTER("personnel.field.frame"), true);
+	// 人员性别
+	API_DTO_FIELD_REQUIRE(Int8, sex, ZH_WORDS_GETTER("personnel.field.sex"), false);
+	// 联系电话
+	API_DTO_FIELD_REQUIRE(String, tel, ZH_WORDS_GETTER("personnel.field.tel"), false);
+	// 联系地址
+	API_DTO_FIELD_REQUIRE(String, add, ZH_WORDS_GETTER("personnel.field.add"), false);
+	// 身份证号
+	API_DTO_FIELD_REQUIRE(String, card, ZH_WORDS_GETTER("personnel.field.card"), false);
+	// 备注信息
+	API_DTO_FIELD_REQUIRE(String, data, ZH_WORDS_GETTER("personnel.field.data"), false);
 };
 
 

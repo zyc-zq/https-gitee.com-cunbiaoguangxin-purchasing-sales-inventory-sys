@@ -9,7 +9,9 @@ bool PersonnelDAO::insert(const PersonnelFileDO& one)
     std::string sql = R"(
         INSERT INTO people
         (`id`,`name`, `py`, `number`, `frame`, `sex`, `tel`, `add`, `card`, `data`, `more`)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        SELECT ?, ?, ?, ?, f.id, ?, ?, ?, ?, ?, ?
+        FROM frame f
+        WHERE f.name = ?
     )";
     
     // 构造参数列表
@@ -18,13 +20,13 @@ bool PersonnelDAO::insert(const PersonnelFileDO& one)
     SQLPARAMS_PUSH(params, "s", std::string, one.getName());
     SQLPARAMS_PUSH(params, "s", std::string, one.getPy());
     SQLPARAMS_PUSH(params, "s", std::string, one.getNumber());
-    SQLPARAMS_PUSH(params, "s", std::string, one.getFrame());
     SQLPARAMS_PUSH(params, "i", int, static_cast<int>(one.getSex()));
     SQLPARAMS_PUSH(params, "s", std::string, one.getTel());
     SQLPARAMS_PUSH(params, "s", std::string, one.getAdd());
     SQLPARAMS_PUSH(params, "s", std::string, one.getCard());
     SQLPARAMS_PUSH(params, "s", std::string, one.getData());
     SQLPARAMS_PUSH(params, "s", std::string, one.getMore());
+    SQLPARAMS_PUSH(params, "s", std::string, one.getFrame());
     int result = session.executeUpdate(sql, params);
     return result > 0;
 }
@@ -69,7 +71,23 @@ bool PersonnelDAO::existsByNumber(const oatpp::String& number)
 
 PtrPersonnelFileDO PersonnelDAO::selectById(const string& id)
 {
-    string sql = "SELECT * FROM people WHERE `id`=?";
+    std::string sql = R"(
+        SELECT 
+            p.`id`,
+            p.`name`,
+            p.`py`,
+            p.`number`,
+            f.`name` AS `frame`,
+            p.`sex`,
+            p.`tel`,
+            p.`add`,
+            p.`card`,
+            p.`data`,
+            p.`more`
+        FROM people p
+        LEFT JOIN frame f ON p.`frame` = f.`id`
+        WHERE p.`id` = ?
+    )";
     return sqlSession->executeQueryOne<PtrPersonnelFileDO>(sql, PtrPersonnelFileMapper(), "%s", id);
 }
 
@@ -102,7 +120,7 @@ bool PersonnelDAO::isFrameExist(const oatpp::String& frame)
 {
     if (!frame || frame->empty()) return false;
     SqlSession session;
-    std::string sql = "SELECT COUNT(*) FROM frame WHERE `id`=?";
+    std::string sql = "SELECT COUNT(*) FROM frame WHERE `name`=?";
 
     SqlParams params;
     SQLPARAMS_PUSH(params, "s", std::string, frame->c_str());
