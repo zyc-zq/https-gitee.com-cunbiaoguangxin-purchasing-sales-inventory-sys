@@ -2,6 +2,7 @@ package com.zeroone.star.supportinfo.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.UpdateCodeDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
 import com.zeroone.star.supportinfo.entity.Code;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -44,5 +45,5 @@ public interface ICodeService extends IService<Code> {
 
     List<String> removeCodes(List<String> ids);
 
-    String updateCode(CodeDTO codeDTO);
+    String updateCode(UpdateCodeDTO codeTO);
 }

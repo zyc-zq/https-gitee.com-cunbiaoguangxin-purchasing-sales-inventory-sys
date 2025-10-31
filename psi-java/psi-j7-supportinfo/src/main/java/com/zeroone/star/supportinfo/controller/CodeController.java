@@ -80,7 +80,7 @@ public class CodeController implements CodeApis {
      */
     @ApiOperation(("修改指定条码"))
     @PutMapping ("/updateCode")
-    public JsonVO<String> modifyCode(@Validated @RequestBody CodeDTO codeTO) {
+    public JsonVO<String> modifyCode(@Validated @RequestBody UpdateCodeDTO codeTO) {
 
         return JsonVO.success( codeService.updateCode(codeTO));
     }
@@ -90,8 +90,8 @@ public class CodeController implements CodeApis {
      * @param ids
      * @return
      */
-    @ApiOperation("删除指定条码")
-    @DeleteMapping ("/deleteCode")
+    @ApiOperation("删除指定条码（支持批量）")
+    @DeleteMapping ("/deleteCodes")
     public JsonVO<List<String>> removeCodes(@ApiParam(
             value = "条码id列表（多个ID用逗号分隔）",
             required = true,
@@ -251,7 +251,6 @@ public class CodeController implements CodeApis {
     @PostMapping("/export")
     public void exportCode(@RequestBody  List<ExportCodeDTO> codeList){
 
-
         // 从上下文获取当前请求的 response
         HttpServletResponse response = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getResponse();
 
@@ -264,7 +263,9 @@ public class CodeController implements CodeApis {
         EasyExcel.write(response.getOutputStream(), ExportCodeDTO.class)
                 .sheet("导出数据")
                 .doWrite(codeList);
-//        excle.export();
+//        返回下载exlce路径
+        excle.export("导出数据",response.getOutputStream(),ExportCodeDTO.class,codeList);
+
     }
 
 }

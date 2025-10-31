@@ -3,6 +3,7 @@ package com.zeroone.star.supportinfo.service.impl;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDetailDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeListDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.UpdateCodeDTO;
 import com.zeroone.star.supportinfo.entity.Code;
 import org.mapstruct.Mapper;
 
@@ -28,4 +29,6 @@ public interface CodeStructMapper {
 
     CodeDTO codeToCodeDto(Code code);
     Code  codeDtoToCode(CodeDTO codeDTO);
+
+    Code updateCodeDtoToCode(UpdateCodeDTO updateCodeDTO);
 }

@@ -12,6 +12,7 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.CodeDetailDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.UpdateCodeDTO;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
 import com.zeroone.star.supportinfo.entity.Code;
 import com.zeroone.star.supportinfo.mapper.CodeMapper;
@@ -216,19 +217,21 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
 
     }
 
-    public List<String> removeCodes(List<String> ids){
+    public List<String> removeCodes(List<String> ids) {
+        List<String> successIds = new ArrayList<>();
 
-        if(this.removeByIds(ids)){
-            return ids;
+        // 遍历每个ID，逐个删除并记录成功的ID
+        for (String id : ids) {
+            if (this.removeById(id)) {
+                successIds.add(id);
+            }
         }
-        List<String> info=new ArrayList<>();
-        info.add("批量删除失败");
-         return info ;
+        return successIds;
     }
 
-    public String updateCode(CodeDTO codeDTO){
-        Code code=codeStructMapper.codeDtoToCode(codeDTO);
-        if(this.updateById(code)){
+    public String updateCode(UpdateCodeDTO codeTO){
+        Code code=codeStructMapper.updateCodeDtoToCode(codeTO);
+        if(baseMapper.updateById(code)==1){
             return  code.getId();
         }
         else return "更新失败";

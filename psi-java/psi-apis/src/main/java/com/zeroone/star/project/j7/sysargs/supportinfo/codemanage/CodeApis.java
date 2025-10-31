@@ -58,10 +58,10 @@ public interface CodeApis {
 
     /**
      * 修改条码
-     * @param codeDTO
+     * @param codeTO
      * @return
      */
-    JsonVO<String> modifyCode(CodeDTO codeDTO);
+    JsonVO<String> modifyCode(UpdateCodeDTO codeTO);
 
     /**
      * 删除条码批量
