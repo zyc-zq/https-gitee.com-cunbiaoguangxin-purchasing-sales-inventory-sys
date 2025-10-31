@@ -58,7 +58,12 @@ public class AllotController implements AllotApis {
     @GetMapping("/export/detail")
     @ApiOperation(value = "导出转账单详情报表")
     public ResponseEntity<byte[]> exportAllotDetail( @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
-        byte[] bytes = allotExportImportService.exportAllotDetail(ids);
+        byte[] bytes = null;
+        try {
+            bytes = allotExportImportService.exportAllotDetail(ids);
+        } catch (Exception e) {
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
         HttpHeaders headers= new HttpHeaders();
         ResponseEntity<byte[]> res;
         String filename = "detail-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
@@ -69,10 +74,16 @@ public class AllotController implements AllotApis {
     }
 
 
+
     @GetMapping("/export")
     @ApiOperation(value = "导出简略转账单报表")
     public ResponseEntity<byte[]> exportAllot(@ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
-        byte[] bytes = allotExportImportService.exportAllot(ids);
+        byte[] bytes = null;
+        try {
+            bytes = allotExportImportService.exportAllot(ids);
+        } catch (Exception e) {
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
         HttpHeaders headers= new HttpHeaders();
         ResponseEntity<byte[]> res;
         String filename = "brief-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";

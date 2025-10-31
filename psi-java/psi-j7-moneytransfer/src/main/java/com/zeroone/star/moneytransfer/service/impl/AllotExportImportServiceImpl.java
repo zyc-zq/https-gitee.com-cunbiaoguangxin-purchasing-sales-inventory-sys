@@ -44,7 +44,7 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
     //    @Resource
 //    private UserHolder userHolder;
     @Override
-    public boolean importAllot(MultipartFile file) {
+    public boolean importAllot(MultipartFile file) throws Exception{
         UserDTO user = null;
         String frameName=null;
         try {
@@ -61,10 +61,10 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
                 // 获取Excel读取器
                 ExcelReader reader = ExcelUtil.getReader(inputStream);
                 List<List<Object>> mapData = reader.read(2, 5000);
-                for (int i = 0; i < reader.getRowCount() - 1; i++) {
+                for (int i = 0; i < mapData.size(); i++) {
                     try {
                         ImportAllotDTO importAllotDTO = easyExcelUtils.excelToBean(mapData.get(i), ImportAllotDTO.class, i);
-//                        verify(importAllotDTO);
+                        verify(importAllotDTO);
                         String id = allotInfoMapper.selectByNumber(importAllotDTO.getNumber());
                         if (id == null) {
                             Allot allot = BeanUtil.copyProperties(importAllotDTO, Allot.class);
@@ -88,14 +88,14 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
                         allotInfoMapper.insert(allotInfo);
                     } catch (Exception e) {
                         System.out.println(e.getMessage());
-                        break;
+                        throw new RuntimeException("导入失败，错误原因为:" + e.getMessage());
                     }
                 }
                 reader.close();
 
             } catch (Exception e) {
                 System.err.println("读取Excel文件时发生错误: " + e.getMessage());
-                e.printStackTrace();
+                throw new RuntimeException("读取Excel文件时发生错误: " + e.getMessage());
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -132,7 +132,7 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
     }
 
     @Override
-    public byte[] exportAllot(List<String> ids) {
+    public byte[] exportAllot(List<String> ids) throws Exception{
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         // 生成Excel
@@ -162,7 +162,7 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
         try {
             excel.export("转账单信息", out, ExportAllotVO.class,exportAllotVOS);
         }catch (Exception e){
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
 
         return out.toByteArray();
