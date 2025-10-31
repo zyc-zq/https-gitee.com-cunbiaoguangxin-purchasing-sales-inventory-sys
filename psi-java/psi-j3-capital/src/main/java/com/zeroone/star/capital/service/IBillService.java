@@ -44,5 +44,5 @@ public interface IBillService extends IService<BillDO> {
      * @author: a
      * @date: 2025/10/30
      */
-    VerificationSheetModifyVO updateVS(VerificationSheetModifyDTO verificationSheetModifyDTO);
+    VerificationSheetModifyVO updateVS(VerificationSheetModifyDTO verificationSheetModifyDTO, String token);
 }

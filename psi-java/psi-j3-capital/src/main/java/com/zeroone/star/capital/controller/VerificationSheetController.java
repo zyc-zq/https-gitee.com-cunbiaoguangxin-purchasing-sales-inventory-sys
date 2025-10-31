@@ -114,15 +114,8 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/save")
     @ApiOperation(value = "新增核销单")
     @Override
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@Validated @RequestBody VerificationSheetAddDTO verificationSheetAddDTO, HttpServerRequest request) {
-        // 从请求头中获取token
-        String token = request.getHeader("token");
-        if(token == null || token.isEmpty()){
-            JsonVO<VerificationSheetAddVO> result = JsonVO.fail(null);
-            result.setMessage("请求头中缺少 token！");
-            return result;
-        }
-        return JsonVO.success(billService.addVS(verificationSheetAddDTO, token));
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@Validated @RequestBody VerificationSheetAddDTO verificationSheetAddDTO, @RequestHeader("token") String token) {
+        return JsonVO.success(billService.addVS(verificationSheetAddDTO,token));
     }
 
     /**
@@ -135,8 +128,8 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/update")
     @ApiOperation(value = "修改核销单")
     @Override
-    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@Validated @RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
-        return JsonVO.success(billService.updateVS(verificationSheetModifyDTO));
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@Validated @RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO, @RequestHeader("token") String token) {
+        return JsonVO.success(billService.updateVS(verificationSheetModifyDTO, token));
     }
     /**
      * 获取待核销单列表

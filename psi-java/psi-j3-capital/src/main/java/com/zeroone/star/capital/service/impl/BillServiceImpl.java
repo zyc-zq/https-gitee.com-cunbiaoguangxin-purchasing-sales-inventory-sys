@@ -7,7 +7,8 @@ import com.zeroone.star.capital.DO.*;
 import com.zeroone.star.capital.DO.BuyDO;
 import com.zeroone.star.capital.mapper.*;
 
-import com.zeroone.star.capital.utils.JwtUserUtil;
+import com.zeroone.star.project.components.user.UserDTO;
+import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetAddDTO;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetModifyDTO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
@@ -32,7 +33,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
 /**
  * <p>
  * 核销单 服务实现类
@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
 @Transactional
 public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements IBillService {
     @Resource
-    private JwtUserUtil jwtUserUtil;
+    private UserHolder userHolder;
 
     @Resource
     private BillMapper billMapper;
@@ -174,9 +174,18 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
         // 1.1 vsAddDTO 转换为 BillDO
         BillDO billDO = new BillDO();
         BeanUtil.copyProperties(vsAddDTO, billDO);
-        // 获取制单人user
-        String user = jwtUserUtil.getUsername(token, null);
-        billDO.setUser(user);
+        // 获取制单人
+        try {
+            UserDTO currentUser = userHolder.getCurrentUser();
+            System.out.println(currentUser);
+            billDO.setUser(currentUser.getUsername());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return VerificationSheetAddVO.builder()
+                    .msg("获取当前用户失败")
+                    .id(null)
+                    .build();
+        }
         // 1.2 添加到核销单主表
         billMapper.insert(billDO);
         // 1.3 获取核销单id
@@ -208,10 +217,21 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
      * @date: 2025/10/30
      */
     @Override
-    public VerificationSheetModifyVO updateVS(VerificationSheetModifyDTO vsModifyDTO) {
+    public VerificationSheetModifyVO updateVS(VerificationSheetModifyDTO vsModifyDTO, String token) {
         // 1. 修改核销单主表
         BillDO billDO = new BillDO();
         BeanUtil.copyProperties(vsModifyDTO, billDO);
+        // 获取制单人id
+        try {
+            UserDTO currentUser = userHolder.getCurrentUser();
+            billDO.setUser(currentUser.getUsername());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return VerificationSheetModifyVO.builder()
+                    .msg("获取当前用户失败")
+                    .id(null)
+                    .build();
+        }
         billMapper.updateById(billDO);
         // 2. 修改核销单详情表
         List<BillInfoDO> billInfoDOS = vsModifyDTO.getDetail().stream()

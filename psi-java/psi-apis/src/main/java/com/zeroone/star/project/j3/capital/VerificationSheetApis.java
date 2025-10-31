@@ -6,6 +6,7 @@ import com.zeroone.star.project.query.j3.capital.VerificationImportQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
 import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
@@ -69,7 +70,7 @@ public interface VerificationSheetApis {
      * @param verificationSheetAddDTO
      * @return JsonVO<VerificationSheetAddVO>
      */
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@NotNull(message = "核销单数据不能为空") VerificationSheetAddDTO verificationSheetAddDTO, @NotNull HttpServerRequest request);
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@NotNull(message = "核销单数据不能为空") VerificationSheetAddDTO verificationSheetAddDTO,@RequestHeader("token") String token);
 
     /**
      * 修改核销单
@@ -77,7 +78,7 @@ public interface VerificationSheetApis {
      * @param verificationSheetModifyDTO
      * @return JsonVO<VeritificationSheetAddVO>
      */
-    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@NotNull(message = "核销单修改数据不能为空") VerificationSheetModifyDTO verificationSheetModifyDTO);
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@NotNull(message = "核销单修改数据不能为空") VerificationSheetModifyDTO verificationSheetModifyDTO,@RequestHeader("token") String token);
 
     /**
      * 获取待核销单单据列表
