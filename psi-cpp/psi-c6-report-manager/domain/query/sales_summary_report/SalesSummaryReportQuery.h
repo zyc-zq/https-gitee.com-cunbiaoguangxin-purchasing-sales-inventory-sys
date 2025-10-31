@@ -45,9 +45,9 @@ class SalesSummaryReportQuery : public PageQuery  //基于分页查询衍生的根据不同字
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.end_date");
 	}
 	//关联人员
-	DTO_FIELD(String, related);
-	DTO_FIELD_INFO(related) {
-		info->description = ZH_WORDS_GETTER("sales_summary_report.field.related");
+	DTO_FIELD(String, people);
+	DTO_FIELD_INFO(people) {
+		info->description = ZH_WORDS_GETTER("sales_summary_report.field.people");
 	}
 	//按哪个（商品0，客户1，用户2，人员3）关键字查询
 	DTO_FIELD(Int32, according);
