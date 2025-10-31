@@ -29,30 +29,30 @@ class SalesOrderTrackingReportQuery : public PageQuery
 	DTO_FIELD_INFO(number) {
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.number");
 	}
-	//4出库状态（0:未出库|1:部分出库|2:已出库|3:关闭）
+	//4出库状态（0:未出库|1:部分出库|2:已出库|3:关闭）选择序号int
 	DTO_FIELD(Int32, state);
 	DTO_FIELD_INFO(state) {
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.state");
 	}
-	//5开始单据时间
-	DTO_FIELD(String, order_start_time);
-	DTO_FIELD_INFO(order_start_time) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.time");
+	//5单据开始时间
+	DTO_FIELD(String, orderStartTime);
+	DTO_FIELD_INFO(orderStartTime) {
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.orderStartTime");
 	}
-	//6结束单据时间
-	DTO_FIELD(String, order_end_time);
-	DTO_FIELD_INFO(order_end_time) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.time");
+	//6单据结束时间
+	DTO_FIELD(String, orderEndTime);
+	DTO_FIELD_INFO(orderEndTime) {
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.orderEndTime");
 	}
 	//7开始到货日期
-	DTO_FIELD(String, arrival_start);
-	DTO_FIELD_INFO(arrival_start) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrival");
+	DTO_FIELD(String, arrivalStart);
+	DTO_FIELD_INFO(arrivalStart) {
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrivalStart");
 	}
 	//8结束到货日期
-	DTO_FIELD(String, arrival_end);
-	DTO_FIELD_INFO(arrival_end) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrival");
+	DTO_FIELD(String, arrivalEnd);
+	DTO_FIELD_INFO(arrivalEnd) {
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrivalEnd");
 	}
 	//9仓库信息 有所有仓库的名称供选择int改为string
 	DTO_FIELD(String, warehouse);
@@ -60,9 +60,9 @@ class SalesOrderTrackingReportQuery : public PageQuery
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.warehouse");
 	}
 	//10排序方式默认是0单据排序,还有1商品排序
-	DTO_FIELD(Int32, sort_type);
-	DTO_FIELD_INFO(sort_type) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.sort_type");
+	DTO_FIELD(Int32, sortType);
+	DTO_FIELD_INFO(sortType) {
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.sortType");
 	}
 };
 

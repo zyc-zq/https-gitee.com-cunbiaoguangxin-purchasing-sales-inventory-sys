@@ -25,9 +25,8 @@ private:
 public:
 	// 统计数据条数
 	uint64_t count(const OtherIncomeExpenseDetailsReportQuery::Wrapper& query);
-	// 分页查询数据
+	// 条件分页查询数据
 	std::list<OtherIncomeExpenseDetailsReportViewDO> selectWithPage(const OtherIncomeExpenseDetailsReportQuery::Wrapper& query);
-	// 通过单据类型、单据编号、开始单据时间、结束单据时间、收支类别、结算账户、备注信息查询数据
-	std::list<OtherIncomeExpenseDetailsReportViewDO> selectByCondition(const OtherIncomeExpenseDetailsReportQuery::Wrapper& query);
+	
 };
 #endif // !_OTHERINCOMEEXPENSEDETAILSREPORTDAO_H_

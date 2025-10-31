@@ -16,14 +16,15 @@ public:
 	{
 		OtherIncomeExpenseDetailsReportViewDO data;
 		data.setId(resultSet->getString(1));
-		data.setType(resultSet->getInt(2));
+		if (resultSet->getInt(2) == 0) data.setType("Other Income");//其它收入单 ZH_WORDS_GETTER("other_income_expense_details_report.ioce.type0")
+		else data.setType("Other Expense");//其它支出单 ZH_WORDS_GETTER("other_income_expense_details_report.ioce.type1")
 		data.setFrame(resultSet->getString(3));
-		data.setContact_unit(resultSet->getString(4));
+		data.setContactUnit(resultSet->getString(4));
 		data.setTime(resultSet->getString(5));
 		data.setNumber(resultSet->getString(6));
 		data.setIet(resultSet->getString(7));
-		data.setIce_total(resultSet->getDouble(8));
-		data.setOce_total(resultSet->getDouble(9));
+		data.setIceTotal(resultSet->getDouble(8));
+		data.setOceTotal(resultSet->getDouble(9));
 		data.setAccount(resultSet->getString(10));
 		data.setData(resultSet->getString(11));
 		return data;
@@ -40,14 +41,15 @@ public:
 	{
 		auto data = std::make_shared<OtherIncomeExpenseDetailsReportViewDO>();
 		data->setId(resultSet->getString(1));
-		data->setType(resultSet->getInt(2));
+		if (resultSet->getInt(2) == 0) data->setType("Other Income");//其他收入单
+		else data->setType("Other Expense");//其他支出单
 		data->setFrame(resultSet->getString(3));
-		data->setContact_unit(resultSet->getString(4));
+		data->setContactUnit(resultSet->getString(4));
 		data->setTime(resultSet->getString(5));
 		data->setNumber(resultSet->getString(6));
 		data->setIet(resultSet->getString(7));
-		data->setIce_total(resultSet->getDouble(8));
-		data->setOce_total(resultSet->getDouble(9));
+		data->setIceTotal(resultSet->getDouble(8));
+		data->setOceTotal(resultSet->getDouble(9));
 		data->setAccount(resultSet->getString(10));
 		data->setData(resultSet->getString(11));
 		return data;

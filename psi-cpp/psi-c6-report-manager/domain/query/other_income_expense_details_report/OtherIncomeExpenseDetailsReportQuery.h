@@ -25,14 +25,14 @@ class OtherIncomeExpenseDetailsReportQuery : public PageQuery
 		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioce.number");
 	}
 	//3开始单据时间（ice.time、oce.time）
-	DTO_FIELD(String, start_time);
-	DTO_FIELD_INFO(start_time) {
-		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioce.time");
+	DTO_FIELD(String, startTime);
+	DTO_FIELD_INFO(startTime) {
+		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioce.startTime");
 	}
 	//4结束单据时间（ice.time、oce.time）
-	DTO_FIELD(String, end_time);
-	DTO_FIELD_INFO(end_time) {
-		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioce.time");
+	DTO_FIELD(String, endTime);
+	DTO_FIELD_INFO(endTime) {
+		info->description = ZH_WORDS_GETTER("other_income_expense_details_report.ioce.endTime");
 	}
 	//5收支类别 有所有已有的收支类别供选择
 	DTO_FIELD(String, iet);

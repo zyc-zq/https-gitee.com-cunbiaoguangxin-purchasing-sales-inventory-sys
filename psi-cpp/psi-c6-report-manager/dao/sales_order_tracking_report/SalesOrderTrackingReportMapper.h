@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 
 #ifndef _SALESORDERTRACKINGREPORTMAPPER_H_
 #define _SALESORDERTRACKINGREPORTMAPPER_H_
@@ -7,7 +7,7 @@
 #include "../../domain/do/sales_order_tracking_report/SalesOrderTrackingReportDO.h"
 
 /**
- * ÏúÊÛ¶©µ¥¸ú×Ù±í×Ö¶ÎÆ¥ÅäÓ³Éä£¨ÓëDO×Ö¶ÎË³Ğò¡¢SQL²éÑ¯×Ö¶ÎË³ĞòÑÏ¸ñ¶ÔÆë£©
+ * é”€å”®è®¢å•è·Ÿè¸ªè¡¨å­—æ®µåŒ¹é…æ˜ å°„ï¼ˆä¸DOå­—æ®µé¡ºåºã€SQLæŸ¥è¯¢å­—æ®µé¡ºåºä¸¥æ ¼å¯¹é½ï¼‰
  */
 class SalesOrderTrackingReportMapper : public Mapper<SalesOrderTrackingReportViewDO>
 {
@@ -27,9 +27,12 @@ public:
 		data.setPrice(resultSet->getDouble(10));
 		data.setNums(resultSet->getDouble(11));
 		data.setTotal(resultSet->getDouble(12));
-		data.setState(resultSet->getInt(13));
-		data.setUnstockedQuantity(resultSet->getDouble(14));
-		data.setUnstockedAmount(resultSet->getDouble(15));
+		if (resultSet->getInt(13) == 0) data.setState("Unshipped");//æœªå‡ºåº“ ZH_WORDS_GETTER("sales_order_tracking_report.sor.state0")
+		else if (resultSet->getInt(13) == 1) data.setState("Partially Shipped");//éƒ¨åˆ†å‡ºåº“ ZH_WORDS_GETTER("sales_order_tracking_report.sor.state1")
+		else if (resultSet->getInt(13) == 2) data.setState("Shipped");//å·²å‡ºåº“ ZH_WORDS_GETTER("sales_order_tracking_report.sor.state2")
+		else data.setState("Closed");//å…³é—­ ZH_WORDS_GETTER("sales_order_tracking_report.sor.state3")
+		data.setUnshippedQuantity(resultSet->getDouble(14));
+		data.setUnshippedAmount(resultSet->getDouble(15));
 		data.setArrival(resultSet->getString(16));
 		data.setData(resultSet->getString(17));
 		/*data.setDiscount(resultSet->getDouble(18));
@@ -42,7 +45,7 @@ public:
 };
 
 /**
- * ÏúÊÛ¶©µ¥¸ú×Ù±í×Ö¶ÎÆ¥ÅäÓ³Éä-´´½¨ÖÇÄÜÖ¸Õë¶ÔÏó
+ * é”€å”®è®¢å•è·Ÿè¸ªè¡¨å­—æ®µåŒ¹é…æ˜ å°„-åˆ›å»ºæ™ºèƒ½æŒ‡é’ˆå¯¹è±¡
  */
 class PtrSalesOrderTrackingReportMapper : public Mapper<PtrSalesOrderTrackingReportViewDO>
 {
@@ -62,9 +65,12 @@ public:
 		data->setPrice(resultSet->getDouble(10));
 		data->setNums(resultSet->getDouble(11));
 		data->setTotal(resultSet->getDouble(12));
-		data->setState(resultSet->getInt(13));
-		data->setUnstockedQuantity(resultSet->getDouble(14));
-		data->setUnstockedAmount(resultSet->getDouble(15));
+		if (resultSet->getInt(13) == 0) data->setState("æœªå‡ºåº“");
+		else if (resultSet->getInt(13) == 1) data->setState("éƒ¨åˆ†å‡ºåº“");
+		else if (resultSet->getInt(13) == 2) data->setState("å·²å‡ºåº“");
+		else data->setState("å…³é—­");
+		data->setUnshippedQuantity(resultSet->getDouble(14));
+		data->setUnshippedAmount(resultSet->getDouble(15));
 		data->setArrival(resultSet->getString(16));
 		data->setData(resultSet->getString(17));
 		/*data->setDiscount(resultSet->getDouble(18));

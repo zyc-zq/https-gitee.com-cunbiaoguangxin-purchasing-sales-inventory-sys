@@ -32,12 +32,12 @@ class SalesOrderTrackingReportViewDO :public BaseDO
 	MYSQL_SYNTHESIZE(double, nums, Nums);
 	//11金额Int32够吗改为Int64？
 	MYSQL_SYNTHESIZE(double, total, Total);
-	//12出库状态（0:未出库|1:部分出库|2:已出库|3:关闭）
-	MYSQL_SYNTHESIZE(int, state, State);
-	//13未入库数量
-	MYSQL_SYNTHESIZE(double, unstocked_quantity, UnstockedQuantity);
-	//14未入库金额Int32够吗改为Int64？
-	MYSQL_SYNTHESIZE(double, unstocked_amount, UnstockedAmount);
+	//12出库状态（0:未出库|1:部分出库|2:已出库|3:关闭）  DTO为int
+	MYSQL_SYNTHESIZE(string, state, State);
+	//13未出库数量
+	MYSQL_SYNTHESIZE(double, unshippedQuantity, UnshippedQuantity);
+	//14未出库金额Int32够吗改为Int64？
+	MYSQL_SYNTHESIZE(double, unshippedAmount, UnshippedAmount);
 	//15到货日期
 	MYSQL_SYNTHESIZE(string, arrival, Arrival);
 	//16备注信息
@@ -85,8 +85,8 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("warehouse", "s", warehouse, true);
 		MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
 
-		MYSQL_ADD_FIELD_NULLABLE("unstocked_quantity", "d", unstocked_quantity, true);
-		MYSQL_ADD_FIELD_NULLABLE("unstocked_amount", "d", unstocked_amount, true);
+		MYSQL_ADD_FIELD_NULLABLE("unshippedQuantity", "d", unshippedQuantity, true);
+		MYSQL_ADD_FIELD_NULLABLE("unshippedAmount", "d", unshippedAmount, true);
 	}
 };
 

@@ -25,10 +25,8 @@ private:
 public:
 	// 统计数据条数
 	uint64_t count(const SalesOrderTrackingReportQuery::Wrapper& query);
-	// 分页查询数据
+	// 条件分页查询数据
 	std::list<SalesOrderTrackingReportViewDO> selectWithPage(const SalesOrderTrackingReportQuery::Wrapper& query);
-	//通过客户、商品名称、单据编号、入库状态、单据时间范围、到货日期范围、仓库信息、排序方式查询所有数据
-	std::list<SalesOrderTrackingReportViewDO> selectByCondition(const SalesOrderTrackingReportQuery::Wrapper& query);
 
 };
 #endif // !_SALESORDERTRACKINGREPORTDAO_H_
