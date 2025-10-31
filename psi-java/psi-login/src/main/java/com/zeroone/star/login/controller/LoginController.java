@@ -63,7 +63,7 @@ public class LoginController implements LoginApis {
     String clientId;
     @Value("${zo.cloud.starter.oauth2.mgr-password}")
     String clientPassword;
-    @Value("${zo.captcha.enabled:false}")
+    @Value("${zo.captcha.enabled:true}")
     Boolean captchaEnabled;
 //    @Resource
 //    SmsService smsService;
@@ -231,13 +231,13 @@ public class LoginController implements LoginApis {
 //     * @param code
 //     * @return
 //     */
-//    @PostMapping("/captcha/second-check")
-//    public JsonVO<String> get(String code) {
-//        ResponseModel responseModel = captchaBusinessService.verification(code);
-//        if(!responseModel.isSuccess()) {
-//            return JsonVO.fail(responseModel.getRepMsg());
-//        }
-//        return JsonVO.success(responseModel.getRepMsg());
-//    }
+    @PostMapping("/captcha/second-check")
+    public JsonVO<String> get(String code) {
+        ResponseModel responseModel = captchaBusinessService.verification(code);
+        if(!responseModel.isSuccess()) {
+            return JsonVO.fail(responseModel.getRepMsg());
+        }
+        return JsonVO.success(responseModel.getRepMsg());
+    }
 
 }
