@@ -13,9 +13,11 @@ import org.springframework.context.annotation.ComponentScan;
  * @author 阿伟学长
  * @version 1.0.0
  */
+
 @SpringBootApplication(scanBasePackages = {
         "com.zeroone.star.sysconfig",
-        "com.zeroone.star.project.config"
+        "com.zeroone.star.project.config",
+        "com.zeroone.star.project.components.fastdfs"
 })
 public class SysconfigApplication {
 

@@ -22,4 +22,5 @@ public class TemplateUpdateDTO extends TemplateAddDTO{
     private String savePath;
     @ApiModelProperty(value = "数据状态",example = "1")
     private Integer status;
+
 }
