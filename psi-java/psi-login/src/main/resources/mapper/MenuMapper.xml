@@ -14,7 +14,7 @@
 
     <!--通过传入的pid找上级目录对应的权限目录-->
     <select id="selectFunById" resultType="com.zeroone.star.project.vo.login.Fun">
-        SELECT id,name from data_auth where mid = #{id}
+        SELECT id,name from func_perm where mid = #{id}
     </select>
 
     <select id="selectRootByName" resultType="String">
