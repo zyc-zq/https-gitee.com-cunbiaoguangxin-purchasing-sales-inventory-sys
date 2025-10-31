@@ -125,6 +125,8 @@ std::list<RoleDO> RoleDAO::selectByKeyword(const string& keyword)
     return sqlSession->executeQuery<RoleDO, RoleMapper>(sql.str(), mapper, params);
 }
 
+
+
 // 根据 mid 查询子功能权限列表
 std::list<Func_permDo> RoleDAO::selectRoleFunctionPermissionsByMid(const string& mid)
 {
@@ -137,4 +139,29 @@ std::list<Func_permDo> RoleDAO::selectRoleFunctionPermissionsByMid(const string&
     }
     
     return std::list<Func_permDo>();
+}
+// 统计角色关联的用户数量
+uint64_t RoleDAO::countUsersByRoleId(const std::string& roleId)
+{
+    if (roleId.empty()) return 0;
+
+    try {
+        // 先获取角色详情以获取角色名称
+        auto role = selectByIdtwo(roleId);
+        if (!role || role->getName().empty()) {
+            return 0; // 跳过无法获取名称的角色
+        }
+
+        // 查询与当前角色名称关联的用户数量
+        std::ostringstream sql;
+        sql << "SELECT COUNT(*) FROM user WHERE role = ?";
+
+        SqlParams params;
+        SQLPARAMS_PUSH(params, "s", std::string, role->getName());
+
+        return sqlSession->executeQueryNumerical(sql.str(), params);
+    }
+    catch (const std::exception& e) {
+        return 0;
+    }
 }

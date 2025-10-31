@@ -82,7 +82,8 @@ bool PersonnelDAO::deleteById(const string& id)
 
 bool PersonnelDAO::insert(const std::shared_ptr<PersonnelFileDO>& po)
 {
-    return false;
+    if (!po) return false;
+    return insert(*po); // 调用上面的重载
 }
 
 bool PersonnelDAO::existsById(const oatpp::String& id)
@@ -101,7 +102,7 @@ bool PersonnelDAO::isFrameExist(const oatpp::String& frame)
 {
     if (!frame || frame->empty()) return false;
     SqlSession session;
-    std::string sql = "SELECT COUNT(*) FROM frame WHERE `name`=?";
+    std::string sql = "SELECT COUNT(*) FROM frame WHERE `id`=?";
 
     SqlParams params;
     SQLPARAMS_PUSH(params, "s", std::string, frame->c_str());

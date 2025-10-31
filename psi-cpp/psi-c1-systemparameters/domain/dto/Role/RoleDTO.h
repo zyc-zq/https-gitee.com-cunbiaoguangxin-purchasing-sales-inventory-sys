@@ -147,10 +147,13 @@ class DeleteResultDTO : public oatpp::DTO {
     DTO_INIT(DeleteResultDTO, DTO);
 
     // 删除的ID
-    DTO_FIELD(String, deletedId, "deletedId");
+    DTO_FIELD(String, deletedId, "deletedId") = nullptr;
 
     // 删除的名称
-    DTO_FIELD(String, deletedName, "deletedName");
+    DTO_FIELD(String, deletedName, "deletedName") = nullptr;
+
+    //用户数量
+    DTO_FIELD(UInt64, userCount, "userCount") = nullptr;
 };
 #include OATPP_CODEGEN_END(DTO)
 #endif

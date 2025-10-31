@@ -59,14 +59,14 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("user.query-all.summary"), queryAllUser, UserQuery, UserPageJsonVO::Wrapper, API_TAG);
 
 	// 定义查询所有用户信息接口端点
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/user", queryAllUser, UserQuery, executeQueryAll(query));
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/user/query-all", queryAllUser, UserQuery, executeQueryAll(query));
 
 	// 定义获取用户详细信息接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.query-one.summary"), queryOneUser, UserDetailJsonVO::Wrapper, API_TAG,
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("user.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
 	);
 	// 定义获取用户详细信息接口端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/user/detail", queryOneUser, QUERY(String, id), executeQueryOne(id));
+	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/user/query-one", queryOneUser, QUERY(String, id), executeQueryOne(id));
 
 private: // 定义接口执行函数
 

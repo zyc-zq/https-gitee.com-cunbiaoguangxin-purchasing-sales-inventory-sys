@@ -38,6 +38,8 @@ public:
 
 	// 返回可用的权限
 	RoleFunctionPermissionseDTO::Wrapper getRoleFunctionPermissions();
+	// 检查角色是否关联用户
+	uint64_t checkRoleUserRelation(const oatpp::String& roleId);
 private:
 	RoleDAO roleDAO;
 

@@ -298,4 +298,11 @@ bool PersonnelService::checkNumberExists(const oatpp::String& number)
     return dao.existsByNumber(number);
 }
 
+// 检查人员组织是否存在
+bool PersonnelService::isFrameExist(const oatpp::String& frame) {
+	PersonnelDAO dao;
+	return dao.isFrameExist(frame);
+}
+
+
 
