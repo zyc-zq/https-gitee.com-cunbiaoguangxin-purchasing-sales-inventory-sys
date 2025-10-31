@@ -7,6 +7,7 @@ import com.zeroone.star.project.dto.j8.report.ProductStockDTO;
 import com.zeroone.star.project.j8.report.StockBalanceReportApis;
 import com.zeroone.star.project.query.j8.report.ProductStockBalanceQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.report.entity.StockBalanceSummary;
 import com.zeroone.star.report.service.IStockBalanceSummaryService;
 import com.zeroone.star.report.service.impl.MsSampleMapper;
 import io.swagger.annotations.Api;
@@ -146,6 +147,8 @@ public class StockBalanceReportController implements StockBalanceReportApis {
 
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+
         // 生成Excel
         excel.export("库存余额报表", out, ProductStockDTO.class, productStockList);
         // 响应给前端

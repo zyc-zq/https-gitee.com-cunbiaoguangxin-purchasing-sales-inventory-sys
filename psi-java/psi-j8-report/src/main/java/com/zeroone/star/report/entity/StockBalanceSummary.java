@@ -1,5 +1,6 @@
 package com.zeroone.star.report.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -24,6 +25,7 @@ public class StockBalanceSummary implements Serializable {
     /**
      * 商品名称
      */
+    @TableField("product_name")
     private String 商品名称;
 
     /**
