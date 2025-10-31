@@ -3,8 +3,9 @@ package com.zeroone.star.report.controller;
 import cn.hutool.core.date.DateTime;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.j8.report.ProductStockDTO;
-import com.zeroone.star.project.dto.j8.report.WarehouseDTO;
 //import com.zeroone.star.sample.test.entity.User;
+import com.zeroone.star.project.query.j8.report.ProductStockBalanceQuery;
+import com.zeroone.star.report.service.IStockBalanceSummaryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
@@ -16,11 +17,11 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
-import java.math.BigDecimal;
-import java.util.ArrayList;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -36,109 +37,142 @@ import java.util.List;
 @RequestMapping("/excel")
 @Api(tags = "商品库存余额表Excel操作示例接口 测试测试测试测试测试测试测试测试测试")
 public class StockBalanceExcelController {
-   // private List<User> users;
-    private List<ProductStockDTO> productStockList;
-    @PostConstruct
-    public void initData() {
-        productStockList = new ArrayList<>();
-        // 模拟初始化10条ProductStockDTO数据
-        for (int i = 1; i <= 10; i++) {
-            ProductStockDTO stock = new ProductStockDTO();
-           // stock.setId("PROD-" + i);
-            stock.setProductName("商品名称" + i);
-            stock.setProductCode("CODE-" + i);
-            stock.setSpecification("规格" + i);
-            stock.setUnit("个");
-            stock.setTotalCost(new BigDecimal(i * 100));
-            stock.setTotalQuantity(i * 10);
-            stock.setOverallTotalCost(new BigDecimal(i * 1000));
-
-            // 模拟仓库信息列表
-            List<WarehouseDTO> warehouses = new ArrayList<>();
-            WarehouseDTO warehouse = new WarehouseDTO();
-            warehouse.setWarehouseName("仓库" + i);
-            warehouses.add(warehouse);
-            stock.setWarehouses(warehouses);
-
-            productStockList.add(stock);
-        }
-    }
-
     @Resource
-    EasyExcelComponent excel;
+    IStockBalanceSummaryService service;
 
-    @SneakyThrows
-    @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出Excel")
-    public ResponseEntity<byte[]> exportExcel() {
-        // 定义输出流
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        // 生成Excel
-        excel.export("库存余额报表", out, ProductStockDTO.class, productStockList);
-        // 响应给前端
-        HttpHeaders headers = new HttpHeaders();
-        String filename = "rep-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
-        headers.setContentDispositionFormData("attachment", filename);
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        ResponseEntity<byte[]> res = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.CREATED);
-        out.close();
-        return res;
-    }
+    @ApiOperation("导出csv格式")
+    @GetMapping("/export/csv")
+    public ResponseEntity<byte[]> exportProductStocksToCsv(ProductStockBalanceQuery queryDTO) throws UnsupportedEncodingException {
+        // 1. 获取数据（可复用Excel导出的数据查询逻辑，支持查询条件）
+        // 从数据库获取真实数据
+        List<ProductStockDTO> productStockList = service.getProductStocks();
 
+        // 2. 构建CSV内容
+        StringBuilder csvContent = new StringBuilder();
 
+        // 3. 添加CSV表头（根据实际DTO字段调整）
+        csvContent.append("产品名称,编号,规格型号,单位,仓库名称,库存成本,库存数量,库存总成本,汇总成本,汇总数量,汇总总成本\n"); // 修改：移除末尾多余的逗号
 
-
-
-
-
-
-
-
-
-
-/*
-
-    // 注入实际数据访问接口（根据项目实际的Mapper接口名调整）
-    @Resource
-    private ProductStockMapper productStockMapper;
-    @Resource
-    private WarehouseMapper warehouseMapper;
-
-    // 实际数据不需要初始化模拟数据，移除@PostConstruct的initData方法
-
-
-    @Resource
-    EasyExcelComponent excel;
-
-    @SneakyThrows
-    @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出Excel（实际数据）")
-    public ResponseEntity<byte[]> exportExcel() {
-        // 1. 从数据库查询实际商品库存数据（替换模拟数据）
-        // 注意：这里的查询方法需根据实际Mapper接口实现调整，例如查询所有库存数据
-        List<ProductStockDTO> productStockList = productStockMapper.selectAllProductStock();
-
-        // 2. 为每个商品补充实际仓库数据（根据业务逻辑关联查询）
-        for (ProductStockDTO stock : productStockList) {
-            // 假设通过商品ID查询该商品在各仓库的库存明细
-            String productId = stock.getProductStocksByCondition(); // 假设DTO有商品ID字段
-            List<WarehouseDTO> warehouses = warehouseMapper.getProductStocksByCondition(ProductStockBalanceQuery queryDTO);//selectByProductId(productId);
-            stock.setWarehouses(warehouses); // 设置实际仓库数据
+        // 4. 添加数据行（处理特殊字符）
+        for (ProductStockDTO dto : productStockList) {
+            csvContent.append(escapeCsvField(dto.getProductName())).append(",")
+                    .append(escapeCsvField(dto.getProductCode())).append(",")
+                    .append(escapeCsvField(dto.getSpecification())).append(",")
+                    .append(escapeCsvField(dto.getUnit())).append(",")
+                    .append(escapeCsvField(dto.getWarehouses())).append(",")
+                    .append(escapeCsvField(dto.getCost())).append(",")
+                    .append(escapeCsvField(String.valueOf(dto.getQuantity()))).append(",")
+                    .append(escapeCsvField(String.valueOf(dto.getTalCost()))).append(",")
+                    .append(escapeCsvField(dto.getTalCost())).append(",")
+                    .append(escapeCsvField(dto.getTotalCost())).append(",")
+                    .append(escapeCsvField(dto.getTotalQuantity())).append(",")
+                    .append(escapeCsvField(dto.getOverallTotalCost())).append("\n"); // 修改：将末尾逗号改为换行符
         }
 
-        // 3. 生成并导出Excel（保持原有逻辑）
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        excel.export("库存余额报表", out, ProductStockDTO.class, productStockList);
-
+        // 5. 设置响应头 - 【主要修改部分】
         HttpHeaders headers = new HttpHeaders();
-        String filename = "rep-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
-        headers.setContentDispositionFormData("attachment", filename);
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        ResponseEntity<byte[]> res = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.CREATED);
-        out.close();
-        return res;
+        // 修改：移除文件下载相关的响应头设置
+        // 修改：设置内容类型为文本，而不是文件下载
+        headers.setContentType(MediaType.parseMediaType("text/plain; charset=UTF-8"));
+
+        // 修改：移除以下文件下载相关的代码
+        // String fileName = URLEncoder.encode("库存余额报表.csv", "UTF-8");
+        // headers.setContentDispositionFormData("attachment", fileName);
+        // headers.setContentType(MediaType.parseMediaType("text/csv; charset=UTF-8"));
+
+        // 6. 返回CSV数据
+        return new ResponseEntity<>(csvContent.toString().getBytes(StandardCharsets.UTF_8), headers, HttpStatus.OK);
     }
 
+    /**
+     * 处理CSV特殊字符（包含逗号、引号、换行符时需要用双引号包裹）
+     */
+    private String escapeCsvField(String field) {
+        if (field == null) {
+            return "";
+        }
+        // 如果包含逗号、双引号、换行符，需要用双引号包裹
+        if (field.contains(",") || field.contains("\"") || field.contains("\n") || field.contains("\r")) {
+            // 双引号需要转义为两个双引号
+            return "\"" + field.replace("\"", "\"\"") + "\"";
+        }
+        return field;
+    }
+
+    // 处理非字符串类型的字段转换
+    private String escapeCsvField(Object field) {
+        return escapeCsvField(field != null ? field.toString() : "");
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /*
+
+    @ApiOperation("导出csv格式")
+    @GetMapping("/export/csv")
+    public ResponseEntity<byte[]> exportProductStocksToCsv(ProductStockBalanceQuery queryDTO) throws UnsupportedEncodingException, UnsupportedEncodingException {
+        // 1. 获取数据（可复用Excel导出的数据查询逻辑，支持查询条件）
+        // 从数据库获取真实数据
+        List<ProductStockDTO> productStockList = service.getProductStocks();
+
+        // 2. 构建CSV内容
+        StringBuilder csvContent = new StringBuilder();
+
+        // 3. 添加CSV表头（根据实际DTO字段调整）
+        csvContent.append("产品ID,产品名称,库存数量,库存金额,仓库名称,\n");
+
+        // 4. 添加数据行（处理特殊字符）
+        for (ProductStockDTO dto : productStockList) {
+            csvContent.append(escapeCsvField(dto.getId())).append(",")
+                    .append(escapeCsvField(dto.getProductName())).append(",")
+                    .append(escapeCsvField(String.valueOf(dto.getQuantity()))).append(",")
+                    .append(escapeCsvField(String.valueOf(dto.getTalCost()))).append(",")
+                    .append(escapeCsvField(dto.getWarehouses())).append(",");
+                   // .append(escapeCsvField(dto.getRecordDate())).append("\n");
+        }
+
+        // 5. 设置响应头
+        HttpHeaders headers = new HttpHeaders();
+        // 处理中文文件名
+        String fileName = URLEncoder.encode("库存余额报表.csv", "UTF-8");
+        headers.setContentDispositionFormData("attachment", fileName);
+        headers.setContentType(MediaType.parseMediaType("text/csv; charset=UTF-8"));
+
+        // 6. 返回CSV数据
+        return new ResponseEntity<>(csvContent.toString().getBytes(StandardCharsets.UTF_8), headers, HttpStatus.OK);
+    }
+
+
+
+    private String escapeCsvField(String field) {
+        if (field == null) {
+            return "";
+        }
+        // 如果包含逗号、双引号、换行符，需要用双引号包裹
+        if (field.contains(",") || field.contains("\"") || field.contains("\n") || field.contains("\r")) {
+            // 双引号需要转义为两个双引号
+            return "\"" + field.replace("\"", "\"\"") + "\"";
+        }
+        return field;
+    }
+
+    // 处理非字符串类型的字段转换
+    private String escapeCsvField(Object field) {
+        return escapeCsvField(field != null ? field.toString() : "");
+    }
 */
 
 
@@ -175,4 +209,82 @@ public class StockBalanceExcelController {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+  /* @Resource
+   IStockBalanceSummaryService service;
+    @Resource
+    EasyExcelComponent excel;
+
+    @SneakyThrows
+    @GetMapping(value = "/export", produces = "application/octet-stream")
+    @ApiOperation(value = "导出Excel")
+    public ResponseEntity<byte[]> exportExcel() {
+
+        // 从数据库获取真实数据
+        List<ProductStockDTO> productStockList = service.getProductStocks();
+        // 定义输出流
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        // 生成Excel
+
+        excel.export("库存余额报表", out, ProductStockDTO.class, productStockList);
+        // 响应给前端
+        HttpHeaders headers = new HttpHeaders();
+        String filename = "rep-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+        headers.setContentDispositionFormData("attachment", filename);
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        ResponseEntity<byte[]> res = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.CREATED);
+        out.close();
+        return res;*/
+
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

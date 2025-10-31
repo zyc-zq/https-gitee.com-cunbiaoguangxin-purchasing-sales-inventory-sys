@@ -1,0 +1,18 @@
+package com.zeroone.star.finance.mapper;
+
+import com.zeroone.star.finance.entity.InvoiceSummaryView;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
+
+/**
+ * <p>
+ * VIEW Mapper 接口
+ * </p>
+ *
+ * @author fy
+ * @since 2025-10-30
+ */
+@Mapper
+public interface InvoiceSummaryViewMapper extends BaseMapper<InvoiceSummaryView> {
+
+}

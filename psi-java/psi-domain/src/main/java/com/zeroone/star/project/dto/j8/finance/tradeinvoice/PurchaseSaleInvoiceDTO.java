@@ -1,5 +1,6 @@
 package com.zeroone.star.project.dto.j8.finance.tradeinvoice;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -8,6 +9,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -27,7 +30,8 @@ public class PurchaseSaleInvoiceDTO {
     private String businessUnit;
     // 单据时间
     @ApiModelProperty(value = "单据时间", example="2025-10-22 ")
-    private String time;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDateTime time;
     // 单据编号
     @ApiModelProperty(value = "单据编号", example="##")
     private String number;
@@ -36,17 +40,17 @@ public class PurchaseSaleInvoiceDTO {
     private String invoice;
     // 单据金额
     @ApiModelProperty(value = "单据金额", example="8000")
-    private Double total;
+    private BigDecimal total;
     // 已开票金额
-    @ApiModelProperty(value = "已开票金额", example="30000")               //自定义
-    private Double invoicedAmount;
-    // 未开票金额
-    @ApiModelProperty(value = "未开票金额", example="50000")               //自定义
-    private Double uninvoicedAmount;
-    //开票金额
-    @ApiModelProperty(value = "开票金额", example="100000")
+    @ApiModelProperty(value = "已开票金额", example="30000")
     private BigDecimal money;
-
+    // 未开票金额
+    @ApiModelProperty(value = "未开票金额", example="50000")               //自定义(单据减去已开票)
+    private BigDecimal uninvoicedAmount;
+    //开票金额
+  /*  @ApiModelProperty(value = "开票金额", example="100000")
+    private BigDecimal money;
+*/
 
 
 

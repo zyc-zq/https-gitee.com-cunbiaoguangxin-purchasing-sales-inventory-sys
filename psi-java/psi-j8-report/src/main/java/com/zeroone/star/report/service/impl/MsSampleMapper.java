@@ -1,7 +1,6 @@
 package com.zeroone.star.report.service.impl;
 
 import com.zeroone.star.project.dto.j8.report.ProductStockDTO;
-import com.zeroone.star.project.dto.j8.report.WarehouseDTO;
 import com.zeroone.star.report.entity.StockBalanceSummary;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -65,12 +64,12 @@ public interface MsSampleMapper {
     @Mapping(source = "商品编号", target = "productCode")
     @Mapping(source = "规格型号", target = "specification")
     @Mapping(source = "单位", target = "unit")
-    @Mapping(source = "仓库", target = "warehouses" , qualifiedByName = "parseWarehouseString")
+    @Mapping(source = "仓库", target = "warehouses" /*, qualifiedByName = "parseWarehouseString"*/)
 
 
-   // @Mapping(source = "仓库库存数量", target = "quantity" /*qualifiedByName = "BigDecimalToInteger"*/)
-   // @Mapping(source = "仓库存成本", target = "cost"/* qualifiedByName = "costToWarehouse"*/)
-   // @Mapping(source = "仓库总成本", target = "talCost" /*qualifiedByName = "totalCostToWarehouse"*/)
+   @Mapping(source = "仓库库存数量", target = "quantity" /*qualifiedByName = "BigDecimalToInteger"*/)
+   @Mapping(source = "仓库存成本", target = "cost"/* qualifiedByName = "costToWarehouse"*/)
+    @Mapping(source = "仓库总成本", target = "talCost" /*qualifiedByName = "totalCostToWarehouse"*/)
     @Mapping(source = "汇总数量", target = "totalQuantity", qualifiedByName = "bigDecimalToInteger")
     @Mapping(source = "汇总成本", target = "totalCost")
     @Mapping(source = "汇总总成本", target = "overallTotalCost")
@@ -92,7 +91,7 @@ public interface MsSampleMapper {
     /**
      * 解析仓库字符串（逗号分隔）转换为仓库列表
      */
-    @Named("parseWarehouseString")
+    /*@Named("parseWarehouseString")
     default List<WarehouseDTO> parseWarehouseString(String warehouseString) {
         if (warehouseString == null || warehouseString.trim().isEmpty()) {
             return new ArrayList<>();
@@ -103,6 +102,12 @@ public interface MsSampleMapper {
 
         for (int i = 0; i < warehouseNames.length; i++) {
             String warehouseName = warehouseNames[i].trim();
+
+
+            //BigDecimal talCost = builder.build().getTalCost();
+            //BigDecimal quantity = builder.build().getQuantity();
+
+
             if (!warehouseName.isEmpty()) {
                 // 步骤1：初始化构建器
                 WarehouseDTO.WarehouseDTOBuilder builder = WarehouseDTO.builder()
@@ -112,9 +117,11 @@ public interface MsSampleMapper {
                         .talCost(BigDecimal.ZERO)
                         .quantity(BigDecimal.ZERO);
                 // 步骤2：处理BigDecimal属性（避免空指针，显式初始化）
-                BigDecimal cost =builder.build().getCost();
+                BigDecimal cost = builder.build().getTalCost();
                 BigDecimal talCost = builder.build().getTalCost();
                 BigDecimal quantity = builder.build().getQuantity();
+
+
                 // 若有业务逻辑获取这些值，可在此替换为实际逻辑，例如：
                 // cost = 业务方法获取的cost值;
 
@@ -131,7 +138,7 @@ public interface MsSampleMapper {
 
 
 
-                /*WarehouseDTO warehouse = WarehouseDTO.builder()
+                *//*WarehouseDTO warehouse = WarehouseDTO.builder()
                         .warehouseNo(i + 1) // 从1开始编号
                         .warehouseName(warehouseName)
                         .cost(warehouse.getCost())//BigDecimal.ZERO
@@ -142,13 +149,13 @@ public interface MsSampleMapper {
                        // .talCost(calculateTotalCost(warehouseName)) // 计算仓库总成本
                         // 注意：这里需要根据业务逻辑设置cost, quantity, totalCost等字段
                         .build();
-                warehouseList.add(warehouse);*/
+                warehouseList.add(warehouse);*//*
             }
         }
 
         return warehouseList;
     }
-
+*/
 
 
 

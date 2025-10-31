@@ -26,7 +26,7 @@ public interface TradeInvoiceApis {
      * @param tradeInvoiceQuery 查询参数
      * @return 发票列表
      */
-    JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
+    JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
 
     /**
      * 2.开票（新增发票数据）

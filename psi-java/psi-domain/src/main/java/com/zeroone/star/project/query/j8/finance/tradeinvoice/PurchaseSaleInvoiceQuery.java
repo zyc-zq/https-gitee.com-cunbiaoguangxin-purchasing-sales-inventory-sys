@@ -33,7 +33,7 @@ public class PurchaseSaleInvoiceQuery extends PageQuery {
     // 开始时间
     @ApiModelProperty(value = "开始时间", example = "2025-09-01")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate startTime;
+    private LocalDate startDate;
     // 结束时间
     @ApiModelProperty(value = "结束时间", example = "2025-10-22")
     @JsonFormat(pattern = "yyyy-MM-dd")

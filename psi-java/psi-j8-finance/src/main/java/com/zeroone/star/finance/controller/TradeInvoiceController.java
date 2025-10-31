@@ -1,5 +1,6 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.finance.service.IInvoiceSummaryViewService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -38,11 +40,13 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @param tradeInvoiceQuery 查询参数
      * @return 发票列表
      */
+    @Resource
+    IInvoiceSummaryViewService service;
     @GetMapping("/list/invoice")
-    @ApiOperation("获取发票列表")
-    public JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
+    @ApiOperation("获取全部发票列表")
+    public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
         //TODO 获取发票列表逻辑
-        return null;
+        return   JsonVO.success(service.getTradeInvoice(tradeInvoiceQuery));
     }
 
     /**

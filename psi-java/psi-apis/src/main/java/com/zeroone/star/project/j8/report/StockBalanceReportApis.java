@@ -37,8 +37,8 @@ public interface StockBalanceReportApis {
      * @return 包含 CSV 数据的响应视图对象
      * autor:冯烨
      */
-    JsonVO<StockBalanceReportApis> exportProductStocksToCsv();
-
+   /* JsonVO<StockBalanceReportApis> exportProductStocksToCsv();*/
+    ResponseEntity<byte[]> exportProductStocksToCsv(ProductStockBalanceQuery queryDTO);
 
     /**
      * 导出产品库存数据为 Excel

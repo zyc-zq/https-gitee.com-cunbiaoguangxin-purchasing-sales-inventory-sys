@@ -4,7 +4,6 @@ import cn.hutool.core.date.DateTime;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.report.ProductStockDTO;
-import com.zeroone.star.project.dto.j8.report.WarehouseDTO;
 import com.zeroone.star.project.j8.report.StockBalanceReportApis;
 import com.zeroone.star.project.query.j8.report.ProductStockBalanceQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -21,11 +20,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
-import java.math.BigDecimal;
-import java.util.ArrayList;
+import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -56,17 +54,96 @@ public class StockBalanceReportController implements StockBalanceReportApis {
       return   JsonVO.success(service.getProductStocksByCondition(queryDTO));
     }
 
-    @ApiOperation("导出csv格式")
+   /* @ApiOperation("导出csv格式")
     @GetMapping("export/csv")
     public JsonVO<StockBalanceReportApis> exportProductStocksToCsv() {
-        return null;
+*/
+        @ApiOperation("导出csv格式")
+        @GetMapping("/export/csv")
+        public ResponseEntity<byte[]> exportProductStocksToCsv(ProductStockBalanceQuery queryDTO) {
+            // 1. 获取数据（可复用Excel导出的数据查询逻辑，支持查询条件）
+
+
+
+
+        // 1. 获取数据（可复用Excel导出的数据查询逻辑，支持查询条件）
+        // 从数据库获取真实数据
+        List<ProductStockDTO> productStockList = service.getProductStocks();
+
+        // 2. 构建CSV内容
+        StringBuilder csvContent = new StringBuilder();
+
+        // 3. 添加CSV表头（根据实际DTO字段调整）
+        csvContent.append("产品名称,编号,规格型号,单位,仓库名称,库存成本,库存数量,库存总成本,汇总成本,汇总数量,汇总总成本\n"); // 修改：移除末尾多余的逗号
+
+        // 4. 添加数据行（处理特殊字符）
+        for (ProductStockDTO dto : productStockList) {
+            csvContent.append(escapeCsvField(dto.getProductName())).append(",")
+                    .append(escapeCsvField(dto.getProductCode())).append(",")
+                    .append(escapeCsvField(dto.getSpecification())).append(",")
+                    .append(escapeCsvField(dto.getUnit())).append(",")
+                    .append(escapeCsvField(dto.getWarehouses())).append(",")
+                    .append(escapeCsvField(dto.getCost())).append(",")
+                    .append(escapeCsvField(String.valueOf(dto.getQuantity()))).append(",")
+                    .append(escapeCsvField(String.valueOf(dto.getTalCost()))).append(",")
+                    .append(escapeCsvField(dto.getTalCost())).append(",")
+                    .append(escapeCsvField(dto.getTotalCost())).append(",")
+                    .append(escapeCsvField(dto.getTotalQuantity())).append(",")
+                    .append(escapeCsvField(dto.getOverallTotalCost())).append("\n"); // 修改：将末尾逗号改为换行符
+        }
+
+        // 5. 设置响应头 - 【主要修改部分】
+        HttpHeaders headers = new HttpHeaders();
+        // 修改：移除文件下载相关的响应头设置
+        // 修改：设置内容类型为文本，而不是文件下载
+        headers.setContentType(MediaType.parseMediaType("text/plain; charset=UTF-8"));
+
+        // 修改：移除以下文件下载相关的代码
+        // String fileName = URLEncoder.encode("库存余额报表.csv", "UTF-8");
+        // headers.setContentDispositionFormData("attachment", fileName);
+        // headers.setContentType(MediaType.parseMediaType("text/csv; charset=UTF-8"));
+
+        // 6. 返回CSV数据
+        return new ResponseEntity<>(csvContent.toString().getBytes(StandardCharsets.UTF_8), headers, HttpStatus.OK);
     }
+
+    /**
+     * 处理CSV特殊字符（包含逗号、引号、换行符时需要用双引号包裹）
+     */
+    private String escapeCsvField(String field) {
+        if (field == null) {
+            return "";
+        }
+        // 如果包含逗号、双引号、换行符，需要用双引号包裹
+        if (field.contains(",") || field.contains("\"") || field.contains("\n") || field.contains("\r")) {
+            // 双引号需要转义为两个双引号
+            return "\"" + field.replace("\"", "\"\"") + "\"";
+        }
+        return field;
+    }
+
+    // 处理非字符串类型的字段转换
+    private String escapeCsvField(Object field) {
+        return escapeCsvField(field != null ? field.toString() : "");
+    }
+
+
+
+
+
+
+
+
 
     @ApiOperation("导出excel格式")
     @SneakyThrows
   //  @GetMapping("export/excel")
     @GetMapping(value = "export/excel", produces = "application/octet-stream")
     public ResponseEntity<byte[]> exportProductStocksToExcel() {
+
+        // 从数据库获取真实数据
+        List<ProductStockDTO> productStockList = service.getProductStocks();
+
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         // 生成Excel
@@ -86,32 +163,6 @@ public class StockBalanceReportController implements StockBalanceReportApis {
 
 
         }
-    @PostConstruct
-    @ApiOperation("导出excel格式")
-    public void initData() {
-        productStockList = new ArrayList<>();
-        // 模拟初始化10条ProductStockDTO数据
-        for (int i = 1; i <= 10; i++) {
-            ProductStockDTO stock = new ProductStockDTO();
-            // stock.setId("PROD-" + i);
-            stock.setProductName("商品名称" + i);
-            stock.setProductCode("CODE-" + i);
-            stock.setSpecification("规格" + i);
-            stock.setUnit("个");
-            stock.setTotalCost(new BigDecimal(i * 100));
-            stock.setTotalQuantity(i * 10);
-            stock.setOverallTotalCost(new BigDecimal(i * 1000));
-
-            // 模拟仓库信息列表
-            List<WarehouseDTO> warehouses = new ArrayList<>();
-            WarehouseDTO warehouse = new WarehouseDTO();
-            warehouse.setWarehouseName("仓库" + i);
-            warehouses.add(warehouse);
-            stock.setWarehouses(warehouses);
-
-            productStockList.add(stock);
-        }
-    }
 
 
 
@@ -124,13 +175,6 @@ public class StockBalanceReportController implements StockBalanceReportApis {
 
 
 
- /*   @Resource
-    EasyExcelComponent excel;
 
-    @SneakyThrows
-    @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出Excel")
-    public ResponseEntity<byte[]> exportExcel() {
-      return null;
-    }*/
+
 }

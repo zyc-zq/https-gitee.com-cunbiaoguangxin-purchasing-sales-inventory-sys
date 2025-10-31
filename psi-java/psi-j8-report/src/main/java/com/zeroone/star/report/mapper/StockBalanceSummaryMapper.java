@@ -1,8 +1,11 @@
 package com.zeroone.star.report.mapper;
 
+import com.zeroone.star.project.dto.j8.report.ProductStockDTO;
 import com.zeroone.star.report.entity.StockBalanceSummary;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * <p>
@@ -14,5 +17,10 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface StockBalanceSummaryMapper extends BaseMapper<StockBalanceSummary> {
+    /*
+    * 获取库存余额表
+    *
+    * */
+    public List<ProductStockDTO> getProductStocks();
 
 }

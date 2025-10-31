@@ -28,8 +28,8 @@ public class ProductStockDTO {
      * 商品库存数据传输对象
      */
 
-   /* @ApiModelProperty(value = "余额表id", example="1")
-    private String id; */   // 商品名称
+    @ApiModelProperty(value = "余额表id", example="1")
+    private String id;    // 商品名称
 
     @ApiModelProperty(value = "商品名称", example="小刀")
         private String productName;    // 商品名称
@@ -41,6 +41,19 @@ public class ProductStockDTO {
     @ApiModelProperty(value ="单位",example="个/件")
         private String unit;           // 单位
 
+    @ApiModelProperty(value = "仓库列表",example="1号仓库，2号仓库，3号仓库")
+ /*   @ExcelProperty(value = "仓库", converter = ListConverter.class)*/
+    // private List<WarehouseDTO> warehouses;
+    private String warehouses;
+
+    @ApiModelProperty(value = "仓库成本", example = "10")
+    private BigDecimal cost;
+
+    @ApiModelProperty(value = "仓库数量", example = "300")
+    private BigDecimal quantity;
+
+    @ApiModelProperty(value = "仓库总成本", example = "3000")
+    private BigDecimal talCost;
 
     // 汇总相关字段
     @ApiModelProperty(value ="总成本",example="30")
@@ -52,9 +65,6 @@ public class ProductStockDTO {
 
 
     // 仓库列表（包含1号、2号等多个仓库）
-    @ApiModelProperty(value = "仓库列表",example="1号仓库，2号仓库，3号仓库")
-    @ExcelProperty(value = "仓库", converter = ListConverter.class)
-    private List<WarehouseDTO> warehouses;
 
 
 
