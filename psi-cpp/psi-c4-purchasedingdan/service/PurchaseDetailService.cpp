@@ -4,34 +4,17 @@
 #include "../dao/PurchaseDetailDAO.h" 
 #include "NacosClient.h"
 
-// 采购订单列表分页查询实现
-PurchaseDetaiPagelDTO::Wrapper PurchaseDetailService::listAll(const PurchaseDetailQuery::Wrapper& query)
+PurchaseDetailDTO::Wrapper PurchaseDetailService::PurchaseDetail(const PurchaseDetailQuery::Wrapper& query)
 {
-    // 构建分页返回对象
-    auto pages = PurchaseDetaiPagelDTO::createShared();
-    pages->pageIndex = query->pageIndex;
-    pages->pageSize = query->pageSize;
-
-    // 查询总条数
-    PurchaseDetailDAO dao;
-    uint64_t count = dao.count(query);
-    if (count <= 0)
-    {
-        return pages; // 无数据时直接返回空分页
-    }
-
-    // 分页查询数据
-    pages->total = count;
-    pages->calcPages(); // 计算总页数
-    std::list<PurchaseDetailViewDO> data_list = dao.selectWithPage(query);
-
-    // 将DO转换为DTO并添加到分页结果
-    for (auto& sub : data_list)
-    {
-        auto dto = PurchaseDetaiPagelDTO::createShared();
+    auto pages = PurchaseDetailDTO::createShared();//定义返回dto
+    PurchaseDetailDAO dao;//定义DAO用于操作
+    auto res = dao.selectPurchaseDetail(query);//res获取操作结果(通常是DO形式)
+    //将DO转换成DTO
+    for (auto& sud : res) {
+        auto dto = Purchase_DetailDTO::createShared();
         // DO到DTO的字段映射
         ZO_STAR_DOMAIN_DO_TO_DTO(
-            dto, sub,
+            dto, sud,
             goodsName, GoodsName,    // 商品名称
             goodsNo, GoodsNo,        // 商品编号
             specModel, SpecModel,    // 规格型号

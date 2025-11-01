@@ -29,7 +29,7 @@ std::string PurchaseDetailDAO::queryConditionBuilder(const PurchaseDetailQuery::
 }
 
 // 分页查询：联表 bor_info + goods，返回 DTO 所需字段
-std::list<PurchaseDetailViewDO> PurchaseDetailDAO::selectWithPage(const PurchaseDetailQuery::Wrapper& query) {
+std::list<PurchaseDetailViewDO> PurchaseDetailDAO::selectPurchaseDetail(const PurchaseDetailQuery::Wrapper& query) {
     SqlParams params;
     std::string sql = "SELECT "
         // goods 表字段（映射商品信息）

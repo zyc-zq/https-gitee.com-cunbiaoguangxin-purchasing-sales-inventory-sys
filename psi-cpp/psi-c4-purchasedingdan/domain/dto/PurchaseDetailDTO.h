@@ -9,9 +9,9 @@
  *采购订单详情数据传输模型
  */
 
-class PurchaseDetailDTO : public oatpp::DTO
+class Purchase_DetailDTO : public oatpp::DTO
 {
-    DTO_INIT(PurchaseDetailDTO, DTO);
+    DTO_INIT(Purchase_DetailDTO, DTO);
     // 商品名称
     API_DTO_FIELD_DEFAULT(String, goodsName, ZH_WORDS_GETTER("purchase.detail.goodsName"));
     // 商品编号
@@ -31,14 +31,21 @@ class PurchaseDetailDTO : public oatpp::DTO
     // 金额
     API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("purchase.detail.total"));
     // 入库数量
-    API_DTO_FIELD_DEFAULT(String, handle, ZH_WORDS_GETTER("purchase.detail.handle"));
-    // 备注信息
+    API_DTO_FIELD_DEFAULT(Float64, handle, ZH_WORDS_GETTER("purchase.detail.handle"));
+    // 备注信息 
     API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("purchase.detail.remark"));
+    // 关联一个PayloadDTO负载数据对象
+    CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
 };
 
-/*** 采购订单详情分页数据传输模型*/
-class PurchaseDetaiPagelDTO : public PageDTO<PurchaseDetailDTO::Wrapper>
+class PurchaseDetailDTO :public oatpp::DTO
 {
-    DTO_INIT(PurchaseDetaiPagelDTO, PageDTO<PurchaseDetailDTO::Wrapper>);
+    DTO_INIT(PurchaseDetailDTO, oatpp::DTO);
+    DTO_FIELD(List<Purchase_DetailDTO::Wrapper>, rows);
+    void addData(Purchase_DetailDTO::Wrapper one) {
+        this->rows->push_back(one);
+    }
 };
+
+#include OATPP_CODEGEN_END(DTO)
 #endif

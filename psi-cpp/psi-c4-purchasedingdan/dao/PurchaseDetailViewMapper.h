@@ -14,14 +14,14 @@ public:
         data.setSpecModel(resultSet->getString(3));  // 规格型号 
 
         // 映射 bor_info 表字段
-        data.setAttr(resultSet->getString(7));       // 辅助属性 
-        data.setUnit(resultSet->getString(8));       // 单位 
-        data.setWarehouse(resultSet->getString(9));  // 仓库 
-        data.setPrice(resultSet->getDouble(10));     // 单价 
-        data.setNums(resultSet->getDouble(11));      // 数量 
-        data.setTotal(resultSet->getDouble(12));     // 金额 
-        data.setRemark(resultSet->getString(13));    // 备注信息 
-        data.setHandle(resultSet->getDouble(14));    // 入库数量
+        data.setAttr(resultSet->getString(4));       // 辅助属性 
+        data.setUnit(resultSet->getString(5));       // 单位 
+        data.setWarehouse(resultSet->getString(6));  // 仓库 
+        data.setPrice(resultSet->getDouble(7));      // 单价 
+        data.setNums(resultSet->getDouble(8));       // 数量 
+        data.setTotal(resultSet->getDouble(9));      // 金额 
+        data.setRemark(resultSet->getString(10));    // 备注信息 
+        data.setHandle(resultSet->getDouble(11));    // 入库数量
         return data;
     }
 };

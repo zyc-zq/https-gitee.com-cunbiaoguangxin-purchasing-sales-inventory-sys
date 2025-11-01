@@ -8,7 +8,8 @@
 class PurchaseDetailService
 {
 public:
-    PurchaseDetaiPagelDTO::Wrapper listAll(const PurchaseDetailQuery::Wrapper& query);
+    //查询指定的数据
+    PurchaseDetailDTO::Wrapper PurchaseDetail(const PurchaseDetailQuery::Wrapper& query);
 };
 
 #endif // !_PURCHASEDETAIL_SERVICE_

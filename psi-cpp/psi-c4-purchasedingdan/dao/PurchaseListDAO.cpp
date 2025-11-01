@@ -86,3 +86,10 @@ std::list<PurchaseDingDanDO> PurchaseListDAO::selectWithPage(const PurchaseListQ
     // 执行查询：注意 mapper 需与 DO 对应（如果 PurchaseDingDanDO 有专用 mapper，需替换）
     return sqlSession->executeQuery<PurchaseDingDanDO>(sql, PurchaseListMapper(), params);
 }
+
+uint64_t PurchaseListDAO::count(const PurchaseListQuery::Wrapper& query) {
+    SqlParams params;
+    string sql = "SELECT COUNT(*) AS total FROM bor ";  
+    sql += queryConditionBuilder(query, params);
+    return sqlSession->executeQueryNumerical(sql, params);
+}

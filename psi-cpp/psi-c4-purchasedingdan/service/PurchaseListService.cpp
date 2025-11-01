@@ -23,7 +23,7 @@ PurchaseListPageDTO::Wrapper PurchaseListService::listAll(const PurchaseListQuer
     // 分页查询数据
     pages->total = count;
     pages->calcPages(); // 计算总页数（PageDTO基类已实现分页逻辑）
-    std::list<PurchaseDingDanDO> data_list = dao.selectWithPage(query);
+    list<PurchaseDingDanDO> data_list = dao.selectWithPage(query);
 
     // 将DO转换为DTO并添加到分页结果
     for (auto& sub : data_list)

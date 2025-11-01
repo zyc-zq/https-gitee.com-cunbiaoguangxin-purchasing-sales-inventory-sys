@@ -14,7 +14,7 @@ public:
     // 获取数据条数
     uint64_t count(const PurchaseDetailQuery::Wrapper& query);
     // 分页查询
-    std::list<PurchaseDetailViewDO> selectWithPage(const PurchaseDetailQuery::Wrapper& query);
+    std::list<PurchaseDetailViewDO> selectPurchaseDetail(const PurchaseDetailQuery::Wrapper& query);
 
 };  
 #endif // !_PURCHASEDETAIL_DAO_
