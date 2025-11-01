@@ -30,20 +30,23 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
     public boolean addSalesReturnOrder(SalesReturnOrderDTO dto) {
         //将dto转换成isSre
         IsSre isSre = mapper.toIsSre(dto);
-        //将dto转换成isSreInfo
-        SalesReturnOrderInfo[] salesReturnOrderInfos = dto.getSalesReturnOrderInfos();
-        //批量插入isSreInfo
-        for(int i = 0;i<salesReturnOrderInfos.length;i++){
-            IsSreInfo isSreInfo = mapper.toIsSreInfo(salesReturnOrderInfos[i]);
-            int insert = isSreInfoMapper.insert(isSreInfo);
-            if(insert<=0){
-                return false;
-            }
-        }
         //插入isSre
         int insert = isSreMapper.insert(isSre);
         if(insert>0){
             return true;
+        }
+        //获取isSre的id
+        String mainId = isSre.getId();
+        //将dto转换成isSreInfo
+        SalesReturnOrderInfo[] salesReturnOrderInfos = dto.getSalesReturnOrderInfos();
+        //批量插入isSreInfo,给pid赋值
+        for(int i = 0;i<salesReturnOrderInfos.length;i++){
+            IsSreInfo isSreInfo = mapper.toIsSreInfo(salesReturnOrderInfos[i]);
+            isSreInfo.setPid(mainId);
+            int inserted = isSreInfoMapper.insert(isSreInfo);
+            if(insert<=0){
+                return false;
+            }
         }
         return false;
     }
@@ -74,15 +77,8 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteSalesReturnOrder(String id) {
-        // 2. 转换ID类型（假设主键是Integer）
-        Integer sid;
-        try {
-            sid = Integer.parseInt(id);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("ID格式错误，必须是数字");
-        }
         //查找要删除isSre所关联的isSreInfo
-        IsSre isSre = isSreMapper.selectById(sid);
+        IsSre isSre = isSreMapper.selectById(id);
         //如果没有该对象则返回false
         if(isSre==null){
             return false;

@@ -18,33 +18,11 @@ public interface SaleReturnFormMapper {
 
      /*
      SalesReturnOrderInfo转IsSreInfo
-      */
-    @Named("toIsSreInfo")
+     */
     IsSreInfo toIsSreInfo(SalesReturnOrderInfo salesReturnOrderInfo);
 
-    // 修正：将LocalDate转换为时间戳（自动补充00:00:00时间）
-    @Named("localDateToTimestamp")
-    default Integer localDateToTimestamp(LocalDate localDate) {
-        if (localDate == null) {
-            return null;
-        }
-        // LocalDate转LocalDateTime（补充00:00:00），再转时间戳
-        LocalDateTime dateTime = LocalDateTime.of(localDate, LocalTime.MIN);
-        return (int) dateTime.toEpochSecond(ZoneOffset.of("+8"));
-    }
-
     /*
-SalesReturnOrderDTO转IsSre
- */
-    @Mapping(
-            source = "time",
-            target = "time",
-            qualifiedByName = "localDateToTimestamp"  // 引用修改后的转换方法
-    )
-    @Mapping(
-            source = "salesReturnOrderInfos",
-            target = "sreInfoList",
-            qualifiedByName = "toIsSreInfo"
-    )
+    SalesReturnOrderDTO转IsSre
+    */
     IsSre toIsSre(SalesReturnOrderDTO salesReturnOrderDTO);
 }

@@ -19,18 +19,13 @@ import java.time.LocalDateTime;
 public class SalesReturnOrderDTO {
 
     @ApiModelProperty(value = "销售退货单id",example = "1")
-    private Integer id;
+    private String id;
     @ApiModelProperty(value = "所属销售单id",example = "0")
-    private Integer source;
+    private String source;
     @ApiModelProperty(value = "客户id",example = "1")
-    private Integer customer;
-    // 指定可解析的格式（支持纯日期和带时间的格式）
-    @JsonFormat(
-            pattern = "yyyy-MM-dd",  // 支持纯日期格式
-            shape = JsonFormat.Shape.STRING
-    )
-    @ApiModelProperty(value = "单据时间",example = "2020-01-01")
-    private LocalDate time;
+    private String customer;
+    @ApiModelProperty(value = "单据时间",example = "2023-10-25 14:30:00")
+    private LocalDateTime time;
     @ApiModelProperty(value = "单据编号",example = "123456789")
     private String number;
     @ApiModelProperty(value = "单据金额",example = "5.0")
@@ -39,6 +34,8 @@ public class SalesReturnOrderDTO {
     private BigDecimal actual;
     @ApiModelProperty(value = "核对状态:0未核对，1已核对",example = "0")
     private Integer check;
+    @ApiModelProperty(value = "单据费用",example = "1")
+    private BigDecimal cost;
     @ApiModelProperty(value = "审核状态:0未审核，1已审核",example = "0")
     private Integer examine;
     @ApiModelProperty(value = "备注",example = "无")
@@ -46,7 +43,7 @@ public class SalesReturnOrderDTO {
     @ApiModelProperty(value = "实付金额",example = "5.0")
     private BigDecimal money;
     @ApiModelProperty(value = "关联人员id",example = "1")
-    private Integer people;
+    private String people;
     @ApiModelProperty(value = "销售退货单详情数据对象",example = "")
     private SalesReturnOrderInfo[] salesReturnOrderInfos;
 }

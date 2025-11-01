@@ -1,5 +1,6 @@
 package com.zeroone.star.sale.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -10,30 +11,32 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(description = "销售退货单主表实体")
-@TableName("is_sre")
+@TableName("sre")
 public class IsSre {
 
     @ApiModelProperty(value = "主键ID", example = "1")
-    @TableId(value = "id")
-    private Integer id;
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private String id;
 
     @ApiModelProperty(value = "关联销售单ID（来源单据，对应is_sell表）", example = "5")
-    private Integer source;
+    private String source;
 
     @ApiModelProperty(value = "所属组织ID（关联is_frame表）", example = "0")
-    private Integer frame;
+    private String frame;
 
     @ApiModelProperty(value = "客户ID（关联is_customer表）", example = "3")
-    private Integer customer;
+    private String customer;
 
-    @ApiModelProperty(value = "单据时间（时间戳）", example = "2023-10-25 14:30:00")
-    private Integer time;
+    @ApiModelProperty(value = "单据时间", example = "2023-10-25 14:30:00")
+    private LocalDateTime time;
 
     @ApiModelProperty(value = "单据编号", example = "SRE20231025001")
     private String number;
@@ -51,10 +54,10 @@ public class IsSre {
     private BigDecimal cost;
 
     @ApiModelProperty(value = "结算账户ID（关联is_account表）", example = "2")
-    private Integer account;
+    private String account;
 
     @ApiModelProperty(value = "关联人员ID（关联is_people表）", example = "1")
-    private Integer people;
+    private String people;
 
     @ApiModelProperty(value = "备注信息", example = "客户因规格不符退货")
     private String data;
@@ -79,13 +82,13 @@ public class IsSre {
     private Integer check;
 
     @ApiModelProperty(value = "制单人ID（关联is_user表）", example = "1")
-    private Integer user;
+    private String user;
 
     @TableField(exist = false)
     @ApiModelProperty(value = "关联的退货单详情列表（一对多）")
     private List<IsSreInfo> sreInfoList;
 
-    @ApiModelProperty(value = "物流信息")
+    @ApiModelProperty(value = "物流信息",example = "顺丰快递 SF123456789")
     private String logistics;  // 新增：对应表中的logistics字段
 
     @ApiModelProperty(value = "单据附件")

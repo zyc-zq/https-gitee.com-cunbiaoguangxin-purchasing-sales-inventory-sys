@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Data
 @AllArgsConstructor
@@ -14,14 +15,12 @@ import java.math.BigDecimal;
 @ApiModel("销售退货单详情数据对象")
 public class SalesReturnOrderInfo {
 
-    @ApiModelProperty(value = "销售退货单id",example = "1")
-    private Integer id;
-
-    @ApiModelProperty(value = "所属销售退货单主表id",example = "2")
-    private Integer pid;
-
+    @ApiModelProperty(value = "销售退货单详情id",example = "1")
+    private String id;
+    @ApiModelProperty(value = "销售单详情id",example = "1")
+    private String pid;
     @ApiModelProperty(value = "退货商品id",example = "3")
-    private Integer goods;
+    private String goods;
 
     @ApiModelProperty(value = "辅助属性",example = "")
     private String attr;
@@ -30,13 +29,13 @@ public class SalesReturnOrderInfo {
     private String unit;
 
     @ApiModelProperty(value = "仓库id",example = "1")
-    private Integer warehouse;
+    private String warehouse;
 
     @ApiModelProperty(value = "批次号",example = "333")
     private String batch;
 
-    @ApiModelProperty(value = "生产日期(是时间戳)",example = "1760889600")
-    private Integer mfd;
+    @ApiModelProperty(value = "生产日期",example = "2023-09-01")
+    private LocalDate mfd;
 
     @ApiModelProperty(value = "单价",example = "5.0000")
     private BigDecimal price;
