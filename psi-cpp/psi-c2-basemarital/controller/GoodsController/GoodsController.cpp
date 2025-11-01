@@ -193,6 +193,12 @@ bool isOutDecimalRange(int precision, int scale, const std::string& str) {
 	}
 }
 
+StringJsonVO::Wrapper rResult(const StringJsonVO::Wrapper & jvo,const vector<vector<std::string>>& goodsV, int row, int col) {
+	std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
+	jvo->fail(result);
+	return jvo;
+}
+
 //导入商品xlsx
 StringJsonVO::Wrapper GoodsController::execUploadOne(const std::shared_ptr<IncomingRequest>& request) {
 	//创建返回对象
@@ -233,94 +239,69 @@ StringJsonVO::Wrapper GoodsController::execUploadOne(const std::shared_ptr<Incom
 			col = 0;
 			//商品名称
 			if (i[col].empty() || isStrOutRange(1, 32, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
+				
 				return jvo;
 			}
 			col++;
 			//拼音信息
 			if (i[col].empty() || isStrOutRange(1, 32, i[col]) || isNotAllSupper(i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//商品编号
 			if (i[col].empty() || isStrOutRange(1, 32, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//商品型号
 			if (isStrOutRange(0, 32, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//商品类别
 			if (i[col].empty() || isStrOutRange(1, 32, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//return col要减1！！！！！！！！！！！！！！！！！！
 			//商品品牌
 			if (isStrOutRange(0, 32, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//商品单位
 			if (isStrOutRange(1, 32, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//商品条码
 			if (isStrOutRange(0, 64, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//采购价格 double(12,4)
 			if (i[col].empty() || isNegNumber(i[col]) || isOutDecimalRange(8, 4, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//销售价格 double(12,4)
 			if (i[col].empty() || isNegNumber(i[col]) || isOutDecimalRange(8, 4, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//库存阈值 double(12,4)
 			if (i[col].empty() || isNegNumber(i[col]) || isOutDecimalRange(8, 4, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//产品类型 tinyint(1)
 			if (std::stoi(i[col]) != 1 && std::stoi(i[col]) != 0) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			//more 更多信息
 			if (i[col].empty() || isStrOutRange(1, 65535, i[col])) {
-				std::string result = "The row " + std::to_string(row) + " and col " + std::to_string(col) + " " + goodsV[0][col] + " is wrong!!";
-				jvo->fail(result);
-				return jvo;
+				return rResult(jvo, goodsV, row, col);
 			}
 			col++;
 			row++;
