@@ -19,6 +19,15 @@ public class SalesSummaryQuery extends PageQuery {
     @ApiModelProperty(value = "仓库id",example = "1")
     private Integer warehouseId;
 
+    @ApiModelProperty(value = "客户id",example = "1")
+    private String customerId;
+
+    @ApiModelProperty(value = "用户id",example = "2")
+    private String userId;
+
+    @ApiModelProperty(value = "关联人员",example = "3")
+    private String peopleId;
+
     @ApiModelProperty(value = "开始时间",example = "2025-10-21")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate startDate;
@@ -27,6 +36,6 @@ public class SalesSummaryQuery extends PageQuery {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
 
-    @ApiModelProperty(value = "分组维度：product-商品，customer-客户，user-用户，employee-人员",example = "product",required = true)
+    @ApiModelProperty(value = "分组维度：product-商品，customer-客户，user-用户，people-人员",example = "product",required = true)
     private String groupBy;
 }

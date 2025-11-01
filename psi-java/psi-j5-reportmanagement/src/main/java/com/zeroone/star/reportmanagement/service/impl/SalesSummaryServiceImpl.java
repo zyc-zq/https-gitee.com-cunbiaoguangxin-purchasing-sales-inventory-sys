@@ -71,7 +71,7 @@ public class SalesSummaryServiceImpl implements SalesSummaryService {
             list.add(emptyRow);
             return list;
         }
-        list = convertToSalesSummaryExportDTO(result);
+        list = convertToSalesSummaryExportDTO(query,result);
         return list;
     }
 
@@ -83,6 +83,7 @@ public class SalesSummaryServiceImpl implements SalesSummaryService {
 
         for (SalesSummaryDO salesSummaryDO : result.getRecords()) {
             SalesSummaryDTO salesSummaryDTO = new SalesSummaryDTO();
+            salesSummaryDTO.setGroupField(salesSummaryDO.getGroupField());
             salesSummaryDTO.setProductName(salesSummaryDO.getProductName());
             salesSummaryDTO.setAttribute(salesSummaryDO.getAttribute());
             salesSummaryDTO.setWarehouse(salesSummaryDO.getWarehouse());
@@ -111,6 +112,7 @@ public class SalesSummaryServiceImpl implements SalesSummaryService {
                     salesItemDTO.getAmount().subtract(returnsSalesItemDTO.getAmount())
             );
 
+
             salesSummaryDTO.setSummary(summaryDTO);// 将汇总数据封装传参
             list.add(salesSummaryDTO);
         }
@@ -120,10 +122,14 @@ public class SalesSummaryServiceImpl implements SalesSummaryService {
     /*
      * 将SalesSummaryDO转为SalesSummaryExportDTO
      * */
-    private List<SalesSummaryExportDTO> convertToSalesSummaryExportDTO(IPage<SalesSummaryDO> result){
+    private List<SalesSummaryExportDTO> convertToSalesSummaryExportDTO(SalesSummaryQuery query,IPage<SalesSummaryDO> result){
         List<SalesSummaryExportDTO>  list = new ArrayList<>();
         for (SalesSummaryDO salesSummaryDO : result.getRecords()) {
             SalesSummaryExportDTO salesSummaryExportDTO = new SalesSummaryExportDTO();
+            // 根据分组条件设置groupField的值
+            String groupFieldValue = getGroupFieldValue(salesSummaryDO, query.getGroupBy());
+            salesSummaryExportDTO.setGroupField(groupFieldValue);
+
             salesSummaryExportDTO.setProductName(salesSummaryDO.getProductName());
             salesSummaryExportDTO.setAttribute(salesSummaryDO.getAttribute());
             salesSummaryExportDTO.setWarehouse(salesSummaryDO.getWarehouse());
@@ -162,4 +168,15 @@ public class SalesSummaryServiceImpl implements SalesSummaryService {
         return list;
     }
 
+    /**
+     * 根据分组类型获取groupField的显示值
+     */
+    private String getGroupFieldValue(SalesSummaryDO salesSummaryDO, String groupBy) {
+        if (groupBy == null || "product".equals(groupBy)) {
+            // 按商品分组时，groupField为空
+            return null;
+        }
+
+        return salesSummaryDO.getGroupField();
+    }
 }

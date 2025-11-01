@@ -9,7 +9,7 @@ import com.zeroone.star.project.dto.j5.salesreport.SalesSummaryDTO;
 import com.zeroone.star.project.dto.j5.salesreport.SalesSummaryExportDTO;
 import com.zeroone.star.project.query.j5.salesreport.SalesSummaryQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.reportmanagement.entity.SalesSummaryDO;
+import com.zeroone.star.reportmanagement.config.DynamicExcelExporter;
 import com.zeroone.star.reportmanagement.service.SalesSummaryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -26,8 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.time.LocalDateTime;
+import java.net.URLEncoder;
 import java.util.List;
 
 /*
@@ -47,8 +46,9 @@ public class SalesSummaryController {
     @Resource
     private EasyExcelComponent excel;
 
-    @Resource
-    private FastDfsClientComponent dfs;
+
+    @Autowired
+    private DynamicExcelExporter dynamicExcelExporter;
 
     @GetMapping
     @ApiOperation("获取报表（条件+分页）")
@@ -66,12 +66,13 @@ public class SalesSummaryController {
 
         // 2. 生成 Excel 流（直接输出到内存流）
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        excel.export("销售汇总报表", out, SalesSummaryExportDTO.class, data);
+        dynamicExcelExporter.export("销售汇总报表", out, data, query.getGroupBy());
         byte[] excelBytes = out.toByteArray(); // 获取字节数组
 
         // 3. 设置响应头（关键修改：直接返回字节数组）
         HttpHeaders headers = new HttpHeaders();
-        String fileName = "rep_" + DateTime.now().toString("yyyyMMddHHmmss") + ".xlsx";
+        String fileName = URLEncoder.encode("销售汇总表-" +
+                DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx","UTF-8");
         headers.setContentDispositionFormData("attachment", fileName);
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
 

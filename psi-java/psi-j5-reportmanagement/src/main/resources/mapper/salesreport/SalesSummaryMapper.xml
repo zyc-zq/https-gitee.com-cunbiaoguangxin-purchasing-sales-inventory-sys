@@ -5,6 +5,20 @@
 
     <select id="selectSalesSummaryPage" resultType="com.zeroone.star.reportmanagement.entity.SalesSummaryDO">
         select
+            <choose>
+                <when test="query.groupBy == 'customer'">
+                    customer.name as groupField,
+                </when>
+                <when test="query.groupBy == 'user'">
+                    user.name as groupField,
+                </when>
+                <when test="query.groupBy == 'people'">
+                    people.name as groupField,
+                </when>
+                <otherwise>
+                    goods.name as groupField, <!-- 商品分组时，用商品名称作为groupField -->
+                </otherwise>
+            </choose>
             goods.name as productName,
         COALESCE(sell_info.attr, '') as attribute,
             warehouse.name as warehouse,
@@ -22,6 +36,9 @@
         left join warehouse on sell_info.warehouse = warehouse.id
         left join sre on sre.source = sell.id
         left join sre_info on sre_info.pid = sre.id
+        left join customer on customer.id = sell.customer
+        left join people on people.id = sell.people
+        left join user on user.id = sell.user
         <where>
             <if test="query.productName != null and query.productName != ''">
                 AND goods.name LIKE CONCAT('%', #{query.productName}, '%')
@@ -35,19 +52,23 @@
             <if test="query.endDate != null">
                 AND sell.time &lt;= UNIX_TIMESTAMP(#{query.endDate})
             </if>
+
+            <if test="query.customerId != null">
+                AND sell.customer = #{query.customerId}
+            </if>
+            <if test="query.userId != null">
+                AND sell.user = #{query.userId}
+            </if>
+            <if test="query.peopleId != null">
+                AND sell.people = #{peopleId}
+            </if>
         </where>
         <choose>
-            <when test="query != null and query.groupBy == 'product'">
-                ORDER BY sell_info.goods DESC
-            </when>
-            <when test="query != null and query.groupBy == 'customer'">
-                ORDER BY sell.customer DESC
-            </when>
-            <when test="query != null and query.groupBy == 'user'">
-                ORDER BY sre.user DESC
+            <when test="query.groupBy != null">
+                ORDER BY groupField DESC
             </when>
             <otherwise>
-                ORDER BY sell.people DESC
+                ORDER BY goods.name DESC
             </otherwise>
         </choose>
     </select>

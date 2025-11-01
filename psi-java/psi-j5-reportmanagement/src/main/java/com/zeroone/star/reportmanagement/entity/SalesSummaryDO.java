@@ -1,6 +1,7 @@
 package com.zeroone.star.reportmanagement.entity;
 
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -12,6 +13,8 @@ import java.math.BigDecimal;
  */
 @Data
 public class SalesSummaryDO {
+    /* 分组依据 */
+    private String groupField;
 
     /** 商品名称 */
     private String productName;

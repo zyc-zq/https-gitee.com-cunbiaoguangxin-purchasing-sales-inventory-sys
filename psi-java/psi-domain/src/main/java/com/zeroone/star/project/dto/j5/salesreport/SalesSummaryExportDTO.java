@@ -13,6 +13,10 @@ import java.math.BigDecimal;
  */
 @Data
 public class SalesSummaryExportDTO {
+
+    // 分组依据
+    private String groupField;
+
     @ExcelProperty("商品名称")
     private String productName;
 
@@ -34,18 +38,18 @@ public class SalesSummaryExportDTO {
     @ExcelProperty("销售金额")
     private BigDecimal salesAmount;
 
-    @ExcelProperty("退货单价")
+    @ExcelProperty("购退单价")
     private BigDecimal returnPrice;
 
-    @ExcelProperty("退货数量")
+    @ExcelProperty("购退数量")
     private Integer returnQuantity;
 
-    @ExcelProperty("退货金额")
+    @ExcelProperty("购退金额")
     private BigDecimal returnAmount;
 
-    @ExcelProperty("总数量")
+    @ExcelProperty("汇总数量")
     private Integer totalQuantity;
 
-    @ExcelProperty("总金额")
+    @ExcelProperty("汇总金额")
     private BigDecimal totalAmount;
 }
