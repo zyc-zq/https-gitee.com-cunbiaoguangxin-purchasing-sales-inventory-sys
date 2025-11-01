@@ -187,7 +187,7 @@ import { Download, Refresh } from '@element-plus/icons-vue'
 import GoodSearch from '@/components/goodSearchConpoent/GoodSearchForm.vue' // 根据实际路径调整
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type' // 根据实际路径调整
 
-// 搜索配置 - 针对销售明细表进行调整
+// 搜索配置 - 使用与采购明细表相同的配置
 const searchConfig: GoodSearchConfig = {
   inline: false, // 弹窗模式
 
@@ -196,7 +196,7 @@ const searchConfig: GoodSearchConfig = {
   /** 是否显示单据编号输入框 */
   showNumber: true,
   /** 是否显示供应商选择 */
-  showSupplier: false, // 销售明细表不需要供应商
+  showSupplier: false,
   /** 是否显示客户选择 */
   showCustomer: true, // 销售明细表需要客户
   /** 是否显示关联人员选择 */
@@ -214,7 +214,7 @@ const searchConfig: GoodSearchConfig = {
   /** 是否显示备注输入框 */
   showRemark: true,
 
-  // 自定义字段
+  // 自定义字段 - 使用与采购明细表相同的配置
   customFields: [
     {
       key: 'orderType',
@@ -227,12 +227,12 @@ const searchConfig: GoodSearchConfig = {
     },
     {
       key: 'warehouse',
-      type: 'select',
       label: '仓库',
-      options: [
-        { label: '一号仓库', value: '一号仓库' },
-        { label: '二号仓库', value: '二号仓库' }
-      ]
+      type: 'nodList',
+      nodListConfig: {
+        action: 'service/warehouseRecord',
+        scene: 'warehouse'
+      }
     }
   ]
 }
@@ -240,7 +240,7 @@ const searchConfig: GoodSearchConfig = {
 // 搜索表单数据
 const searchFormData = reactive<SearchFormData>({})
 
-// 搜索处理
+// 搜索处理 - 使用与采购明细表相同的逻辑
 const handleSearch = (formData: SearchFormData) => {
   Object.assign(searchFormData, formData)
   // 重置到第一页
@@ -248,7 +248,7 @@ const handleSearch = (formData: SearchFormData) => {
   ElMessage.success('搜索完成')
 }
 
-// 刷新功能实现
+// 刷新功能实现 - 使用与采购明细表相同的逻辑
 const handleRefresh = () => {
   // 清空搜索表单数据
   Object.keys(searchFormData).forEach((key) => {
@@ -264,7 +264,7 @@ const handleRefresh = () => {
   console.log('刷新完成，搜索条件已清空', searchFormData)
 }
 
-// 导出功能实现
+// 导出功能实现 - 使用与采购明细表相同的逻辑
 const handleExport = () => {
   // 这里实现导出逻辑
   ElMessage.success('正在导出数据...')
@@ -276,7 +276,7 @@ const handleExport = () => {
   }, 1000)
 }
 
-// 准备导出数据
+// 准备导出数据 - 使用与采购明细表相同的逻辑
 const prepareExportData = () => {
   const flatData: any[] = []
 
@@ -304,7 +304,7 @@ const prepareExportData = () => {
   return flatData
 }
 
-// 下载CSV文件
+// 下载CSV文件 - 使用与采购明细表相同的逻辑
 const downloadCSV = (data: any[]) => {
   const headers = Object.keys(data[0]).join(',')
   const rows = data.map((row) =>
@@ -327,7 +327,7 @@ const downloadCSV = (data: any[]) => {
   document.body.removeChild(link)
 }
 
-// 格式化金额显示
+// 格式化金额显示 - 使用与采购明细表相同的逻辑
 const formatCurrency = (value: number) => {
   return (
     '¥' +
@@ -338,12 +338,12 @@ const formatCurrency = (value: number) => {
   )
 }
 
-// 获取金额显示样式
+// 获取金额显示样式 - 使用与采购明细表相同的逻辑
 const getAmountClass = (row: any) => {
   return row.orderType === '销售退货单' ? 'negative-amount' : 'positive-amount'
 }
 
-// 获取价税合计显示样式
+// 获取价税合计显示样式 - 使用与采购明细表相同的逻辑
 const getTotalAmountClass = (row: any) => {
   return row.orderType === '销售退货单' ? 'negative-amount' : 'positive-amount'
 }
@@ -492,7 +492,7 @@ const originalTableData = ref([
   }
 ])
 
-// 过滤后的表格数据
+// 过滤后的表格数据 - 使用与采购明细表相同的过滤逻辑
 const filteredTableData = computed(() => {
   let result = [...originalTableData.value]
 
@@ -511,14 +511,21 @@ const filteredTableData = computed(() => {
     result = result.filter((item) => item.orderNo.includes(searchFormData.number as string))
   }
 
-  // 根据单据类型过滤
+  // 根据单据类型过滤（新增）
   if (searchFormData.orderType) {
     result = result.filter((item) => item.orderType === searchFormData.orderType)
   }
 
-  // 根据仓库过滤
+  // 根据仓库过滤（新增）- 处理 nodList 返回的数据结构
   if (searchFormData.warehouse) {
-    result = result.filter((item) => item.warehouse === searchFormData.warehouse)
+    let warehouseValue = searchFormData.warehouse
+
+    // 如果 nodList 返回的是对象，提取 name 属性
+    if (typeof searchFormData.warehouse === 'object' && searchFormData.warehouse !== null) {
+      warehouseValue = (searchFormData.warehouse as any).name || searchFormData.warehouse
+    }
+
+    result = result.filter((item) => item.warehouse === warehouseValue)
   }
 
   // 根据备注过滤
@@ -815,22 +822,26 @@ onMounted(() => {
   background: #a8a8a8;
 }
 
-/* 金额颜色样式
-.positive-amount {
+/* 金额样式 */
+/* .positive-amount {
   color: #67c23a;
+  font-weight: bold;
 }
 
 .negative-amount {
   color: #f56c6c;
+  font-weight: bold;
 }
 
 .sale-amount {
   color: #67c23a;
-  border-color: #67c23a;
+  border-color: #67c23a !important;
+  background-color: #f0f9eb !important;
 }
 
 .return-amount {
   color: #f56c6c;
-  border-color: #f56c6c;
+  border-color: #f56c6c !important;
+  background-color: #fef0f0 !important;
 } */
 </style>

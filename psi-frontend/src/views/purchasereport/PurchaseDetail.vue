@@ -232,12 +232,12 @@ const searchConfig: GoodSearchConfig = {
     },
     {
       key: 'warehouse',
-      type: 'select',
       label: '仓库',
-      options: [
-        { label: '一号仓库', value: '一号仓库' },
-        { label: '二号仓库', value: '二号仓库' }
-      ]
+      type: 'nodList',
+      nodListConfig: {
+        action: 'service/warehouseRecord',
+        scene: 'warehouse'
+      }
     }
   ]
 }
@@ -521,9 +521,16 @@ const filteredTableData = computed(() => {
     result = result.filter((item) => item.orderType === searchFormData.orderType)
   }
 
-  // 根据仓库过滤（新增）
+  // 根据仓库过滤（新增）- 处理 nodList 返回的数据结构
   if (searchFormData.warehouse) {
-    result = result.filter((item) => item.warehouse === searchFormData.warehouse)
+    let warehouseValue = searchFormData.warehouse
+
+    // 如果 nodList 返回的是对象，提取 name 属性
+    if (typeof searchFormData.warehouse === 'object' && searchFormData.warehouse !== null) {
+      warehouseValue = (searchFormData.warehouse as any).name || searchFormData.warehouse
+    }
+
+    result = result.filter((item) => item.warehouse === warehouseValue)
   }
 
   // 根据备注过滤
@@ -820,22 +827,26 @@ onMounted(() => {
   background: #a8a8a8;
 }
 
-/* 金额颜色样式 */
+/* 金额样式 */
 /* .positive-amount {
   color: #67c23a;
+  font-weight: bold;
 }
 
 .negative-amount {
   color: #f56c6c;
+  font-weight: bold;
 }
 
 .purchase-amount {
   color: #67c23a;
-  border-color: #67c23a;
+  border-color: #67c23a !important;
+  background-color: #f0f9eb !important;
 }
 
 .return-amount {
   color: #f56c6c;
-  border-color: #f56c6c;
+  border-color: #f56c6c !important;
+  background-color: #fef0f0 !important;
 } */
 </style>

@@ -388,17 +388,17 @@ const originalTableData = ref([
 // 当前显示的表格数据（只包含父级行）
 const currentTableData = ref(JSON.parse(JSON.stringify(originalTableData.value)))
 
-// 搜索表单数据
+// 搜索表单数据 - 改为与采购表一致
 const searchFormData = reactive<SearchFormData>({
   goods: '',
   number: '',
-  supplier: '',
+  supplier: '', // 使用供应商字段
   customer: null,
   people: null,
   user: null,
   startTime: '',
   endTime: '',
-  startArrival: '',
+  startArrival: '', // 这里代表发货日期
   endArrival: '',
   examine: '',
   state: '',
@@ -407,12 +407,12 @@ const searchFormData = reactive<SearchFormData>({
   sortType: ''
 })
 
-// 搜索配置 - 调整为销售跟踪表的需求
+// 搜索配置 - 改为与采购跟踪表一致
 const searchConfig = reactive<GoodSearchConfig>({
   showGoods: true,
   showNumber: true,
-  showSupplier: false, // 销售跟踪表不需要供应商
-  showCustomer: true, // 销售跟踪表需要客户
+  showSupplier: true, // 显示供应商字段
+  showCustomer: false, // 隐藏客户字段
   showPeople: false,
   showBillDate: true,
   showArrivalDate: true, // 这里代表发货日期
@@ -424,18 +424,17 @@ const searchConfig = reactive<GoodSearchConfig>({
   customFields: [
     {
       key: 'warehouse',
-      type: 'select',
       label: '仓库',
-      options: [
-        { label: '一号仓库', value: '一号仓库' },
-        { label: '二号仓库', value: '二号仓库' },
-        { label: '三号仓库', value: '三号仓库' }
-      ]
+      type: 'nodList', // 改为与采购表一致的nodList类型
+      nodListConfig: {
+        action: 'service/warehouseRecord',
+        scene: 'warehouse'
+      }
     },
     {
       key: 'sortType',
       type: 'select',
-      label: '排序方式',
+      label: '排列方式',
       options: [
         { label: '单据排序', value: '单据排序' },
         { label: '商品排序', value: '商品排序' }
@@ -456,15 +455,15 @@ const handleGoodSearch = (formData: SearchFormData) => {
   ElMessage.success('搜索完成')
 }
 
-// 应用搜索过滤
+// 应用搜索过滤 - 改为与采购表一致的逻辑
 const applySearchFilters = (formData: SearchFormData) => {
   let filteredData = JSON.parse(JSON.stringify(originalTableData.value))
 
   // 根据搜索条件过滤数据
   filteredData = filteredData.filter(
     (parent: { customerName: string | string[]; children: any[] }) => {
-      // 过滤客户
-      if (formData.customer && !parent.customerName.includes(formData.customer as string)) {
+      // 过滤客户（在销售表中对应customerName，搜索条件用supplier字段）
+      if (formData.supplier && !parent.customerName.includes(formData.supplier as string)) {
         return false
       }
 
@@ -485,10 +484,17 @@ const applySearchFilters = (formData: SearchFormData) => {
         if (!hasMatchingChild) return false
       }
 
-      // 过滤仓库
+      // 过滤仓库 - 处理 nodList 返回的数据结构
       if (formData.warehouse) {
+        let warehouseValue = formData.warehouse
+
+        // 如果 nodList 返回的是对象，提取 name 属性
+        if (typeof formData.warehouse === 'object' && formData.warehouse !== null) {
+          warehouseValue = (formData.warehouse as any).name || formData.warehouse
+        }
+
         const filteredChildren = parent.children?.filter(
-          (child: { warehouse: any }) => child.warehouse === formData.warehouse
+          (child: { warehouse: any }) => child.warehouse === warehouseValue
         )
         if (!filteredChildren || filteredChildren.length === 0) return false
         parent.children = filteredChildren
@@ -532,7 +538,7 @@ const applySearchFilters = (formData: SearchFormData) => {
     }
   )
 
-  // 排序功能
+  // 排序功能 - 与采购表一致
   if (formData.sortType === '商品排序') {
     filteredData = filteredData.map((parent: { children: any }) => {
       const sortedChildren = [...(parent.children || [])].sort((a, b) =>
@@ -561,11 +567,11 @@ const handleRefresh = () => {
     goodSearchRef.value.resetForm()
   }
 
-  // 重置搜索条件
+  // 重置搜索条件 - 改为与采购表一致
   Object.assign(searchFormData, {
     goods: '',
     number: '',
-    customer: '',
+    supplier: '', // 改为供应商字段
     startTime: '',
     endTime: '',
     startArrival: '',

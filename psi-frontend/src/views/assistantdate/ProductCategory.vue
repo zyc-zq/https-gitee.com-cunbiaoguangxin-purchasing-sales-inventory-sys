@@ -15,29 +15,30 @@
       <div class="right-toolbar">
         <el-button type="primary" @click="handleAdd">
           <el-icon><Plus /></el-icon>
-          新增</el-button>
+          新增</el-button
+        >
         <el-button @click="handleRefresh">
           <el-icon><Refresh /></el-icon>
-          刷新</el-button>
+          刷新</el-button
+        >
       </div>
     </div>
 
     <!-- 表格操作列演示 -->
     <div class="table-wrapper">
       <my-table
-        
+        :istabpage="false"
         :tabattr="tabattr"
         :tabdatacolumns="tabopercolumns"
         :tabdata="tabdata"
         :taboperbtns="taboperbtns"
         @taboper-click="handleOperation"
-        @page-change="handlePageChange"
       />
     </div>
-    
+
     <!-- 详情/编辑数据表单对话框 -->
     <my-form-dialog ref="formDialogEdit" :="formDialogEditProps" @confirm="onEditSubmit" />
-    
+
     <!-- 新增数据表单对话框 -->
     <my-form-dialog ref="formDialogAdd" :="formDialogAddProps" @confirm="onAddSubmit" />
   </section>
@@ -91,7 +92,6 @@ const tabattr: MyTableAttr = {
   'tree-props': { children: 'children', hasChildren: 'hasChildren' },
   stripe: true, // 斑马纹
   border: true // 边框
-  // 移除了 size 属性，因为它不在 MyTableAttr 类型中
 }
 
 // 定义列数据 - 类别管理专用列
@@ -140,16 +140,16 @@ function generateUniqueId(): string {
  * 为树形数据添加唯一标识符
  */
 function addUniqueIds(data: CategoryData[]): CategoryData[] {
-  return data.map(item => {
+  return data.map((item) => {
     const newItem = {
       ...item,
       uniqueId: generateUniqueId()
     }
-    
+
     if (item.children && item.children.length > 0) {
       newItem.children = addUniqueIds(item.children)
     }
-    
+
     return newItem
   })
 }
@@ -164,7 +164,7 @@ function deleteNodeFromTree(nodes: CategoryData[], uniqueId: string): boolean {
       nodes.splice(i, 1)
       return true
     }
-    
+
     // 递归在子节点中查找
     if (nodes[i].children && nodes[i].children!.length > 0) {
       const deleted = deleteNodeFromTree(nodes[i].children!, uniqueId)
@@ -205,7 +205,7 @@ function loadDataFromStorage(): CategoryData[] | null {
  */
 function loadData() {
   let dataToLoad: CategoryData[] = []
-  
+
   // 尝试从本地存储加载数据
   const storedData = loadDataFromStorage()
   if (storedData) {
@@ -312,15 +312,15 @@ function loadData() {
         ]
       }
     ]
-    
+
     // 为模拟数据添加唯一标识符
     dataToLoad = addUniqueIds(dataToLoad)
   }
-  
+
   // 保存原始树形数据
   treeData.value = JSON.parse(JSON.stringify(dataToLoad))
   originalTreeData.value = JSON.parse(JSON.stringify(dataToLoad))
-  
+
   // 设置表格数据 - 直接使用树形数据
   tabdata.value = {
     pageIndex: 1,
@@ -335,7 +335,7 @@ function loadData() {
  */
 function calculateTotalNodes(nodes: CategoryData[]): number {
   let count = 0
-  nodes.forEach(node => {
+  nodes.forEach((node) => {
     count++ // 当前节点
     if (node.children && node.children.length > 0) {
       count += calculateTotalNodes(node.children) // 递归计算子节点
@@ -356,7 +356,7 @@ function handleSearch() {
     const filteredData = filterAllMatchingNodes(originalTreeData.value, searchKeyword.value.trim())
     treeData.value = filteredData
   }
-  
+
   // 更新表格数据
   tabdata.value.rows = treeData.value
   tabdata.value.total = calculateTotalNodes(treeData.value)
@@ -367,17 +367,17 @@ function handleSearch() {
  */
 function filterAllMatchingNodes(nodes: CategoryData[], keyword: string): CategoryData[] {
   const result: CategoryData[] = []
-  
-  nodes.forEach(node => {
+
+  nodes.forEach((node) => {
     // 检查当前节点是否匹配
     const isMatch = node.name.includes(keyword)
-    
+
     // 递归检查子节点
     let matchingChildren: CategoryData[] = []
     if (node.children && node.children.length > 0) {
       matchingChildren = filterAllMatchingNodes(node.children, keyword)
     }
-    
+
     // 如果当前节点匹配，保留该节点（包含子节点）
     if (isMatch) {
       const newNode = { ...node }
@@ -391,7 +391,7 @@ function filterAllMatchingNodes(nodes: CategoryData[], keyword: string): Categor
       result.push(...matchingChildren)
     }
   })
-  
+
   return result
 }
 
@@ -407,18 +407,7 @@ function handleRefresh() {
   ElMessage.success('数据已刷新')
 }
 
-/**
- * 分页组件改变触发数据刷新
- * @param data 请求数据
- */
-function handlePageChange(data: PageDTO<CategoryData>) {
-  tabdata.value.pageIndex = data.pageIndex
-  tabdata.value.pageSize = data.pageSize
-  // 对于树形表格，我们通常不使用分页，或者只对顶级节点分页
-  // 这里我们简单重新加载数据
-  tabdata.value.rows = treeData.value
-  tabdata.value.total = calculateTotalNodes(treeData.value)
-}
+// 删除 handlePageChange 函数，因为我们不再需要分页
 
 /**
  * 组件挂载钩子函数
@@ -452,27 +441,25 @@ const categoryOptions = ref<Array<{ value: number; label: string }>>([])
  * 生成树形结构的类别选项
  */
 function generateTreeOptions(): Array<{ value: number; label: string }> {
-  const options: Array<{ value: number; label: string }> = [
-    { value: 0, label: '根类别' }
-  ]
-  
+  const options: Array<{ value: number; label: string }> = [{ value: 0, label: '根类别' }]
+
   // 递归函数生成树形选项
   function addTreeOptions(nodes: CategoryData[], level = 0) {
-    nodes.forEach(node => {
+    nodes.forEach((node) => {
       const prefix = '　'.repeat(level) // 使用全角空格缩进
       options.push({
         value: node.id,
         label: `${prefix}${node.name}`
       })
-      
+
       if (node.children && node.children.length > 0) {
         addTreeOptions(node.children, level + 1)
       }
     })
   }
-  
+
   addTreeOptions(originalTreeData.value)
-  
+
   return options
 }
 
@@ -621,6 +608,7 @@ const editingNodeUniqueId = ref<string>('')
 const editingNodeOriginalParentId = ref<number>(0)
 
 // 定义操作列按钮数据 - 只有详情和删除
+
 const taboperbtns = ref<MyTableOperationsBtn[]>([
   {
     evtname: 'info',
@@ -643,12 +631,15 @@ const taboperbtns = ref<MyTableOperationsBtn[]>([
 /**
  * 根据唯一ID查找节点及其父节点
  */
-function findNodeAndParent(nodes: CategoryData[], uniqueId: string): { node: CategoryData, parent: CategoryData[] } | null {
+function findNodeAndParent(
+  nodes: CategoryData[],
+  uniqueId: string
+): { node: CategoryData; parent: CategoryData[] } | null {
   for (let i = 0; i < nodes.length; i++) {
     if (nodes[i].uniqueId === uniqueId) {
       return { node: nodes[i], parent: nodes }
     }
-    
+
     if (nodes[i].children && nodes[i].children!.length > 0) {
       const result = findNodeAndParent(nodes[i].children!, uniqueId)
       if (result) return result
@@ -665,7 +656,7 @@ function findNodeById(nodes: CategoryData[], id: number): CategoryData | null {
     if (nodes[i].id === id) {
       return nodes[i]
     }
-    
+
     if (nodes[i].children && nodes[i].children!.length > 0) {
       const result = findNodeById(nodes[i].children!, id)
       if (result) return result
@@ -680,19 +671,19 @@ function findNodeById(nodes: CategoryData[], id: number): CategoryData | null {
 function getNodeParentId(nodes: CategoryData[], uniqueId: string): number {
   const nodeInfo = findNodeAndParent(nodes, uniqueId)
   if (!nodeInfo) return 0
-  
+
   const { parent } = nodeInfo
-  
+
   // 如果父节点是顶级数组，则返回0
   if (parent === nodes) {
     return 0
   }
-  
+
   // 否则返回父节点的ID
   if (parent.length > 0 && parent[0].parentId !== undefined) {
     return parent[0].parentId
   }
-  
+
   return 0
 }
 
@@ -702,21 +693,24 @@ function getNodeParentId(nodes: CategoryData[], uniqueId: string): number {
  * @param row 当前操作行数据
  * @param evtname 当前操作名称
  */
+
 function handleOperation(index: number, row: CategoryData, evtname: string) {
   switch (evtname) {
     case 'info':
       // 更新类别选项 - 使用树形结构
       categoryOptions.value = generateTreeOptions()
       // 更新表单中的选项
-      const parentSelectItem = formDialogEditProps.formitemdata.find(item => item.prop === 'parentId')
+      const parentSelectItem = formDialogEditProps.formitemdata.find(
+        (item) => item.prop === 'parentId'
+      )
       if (parentSelectItem && parentSelectItem.fprops) {
-        (parentSelectItem.fprops as MyFormSelectProps).options = categoryOptions.value
+        ;(parentSelectItem.fprops as MyFormSelectProps).options = categoryOptions.value
       }
-      
+
       // 记录当前编辑的节点唯一ID和原始父ID
       editingNodeUniqueId.value = row.uniqueId || ''
       editingNodeOriginalParentId.value = getNodeParentId(treeData.value, row.uniqueId || '')
-      
+
       // 填充表单数据
       Object.assign(formDialogEditProps.data, row)
       // 设置表单中的parentId为当前节点的实际父ID
@@ -733,17 +727,17 @@ function handleOperation(index: number, row: CategoryData, evtname: string) {
           // 从树形数据中删除节点
           if (row.uniqueId) {
             deleteNodeFromTree(treeData.value, row.uniqueId)
-            
+
             // 更新表格数据
             tabdata.value.rows = [...treeData.value]
             tabdata.value.total = calculateTotalNodes(treeData.value)
-            
+
             // 同时更新原始数据
             deleteNodeFromTree(originalTreeData.value, row.uniqueId)
-            
+
             // 保存到本地存储
             saveDataToStorage()
-            
+
             // 如果当前在搜索状态，重新搜索
             if (searchKeyword.value.trim()) {
               handleSearch()
@@ -764,11 +758,11 @@ function handleAdd() {
   // 更新类别选项 - 使用树形结构
   categoryOptions.value = generateTreeOptions()
   // 更新表单中的选项
-  const parentSelectItem = formDialogAddProps.formitemdata.find(item => item.prop === 'parentId')
+  const parentSelectItem = formDialogAddProps.formitemdata.find((item) => item.prop === 'parentId')
   if (parentSelectItem && parentSelectItem.fprops) {
-    (parentSelectItem.fprops as MyFormSelectProps).options = categoryOptions.value
+    ;(parentSelectItem.fprops as MyFormSelectProps).options = categoryOptions.value
   }
-  
+
   // 清空表单数据
   Object.assign(formDialogAddProps.data, {
     id: 0,
@@ -777,7 +771,7 @@ function handleAdd() {
     remark: '',
     parentId: 0
   })
-  
+
   formDialogAdd.value.openDialog(true)
 }
 
@@ -788,35 +782,35 @@ function moveNodeToNewParent(uniqueId: string, newParentId: number): boolean {
   // 查找要移动的节点及其当前父节点
   const nodeInfo = findNodeAndParent(treeData.value, uniqueId)
   if (!nodeInfo) return false
-  
+
   const { node: nodeToMove, parent: currentParent } = nodeInfo
-  
+
   // 从原位置删除节点
-  const nodeIndex = currentParent.findIndex(item => item.uniqueId === uniqueId)
+  const nodeIndex = currentParent.findIndex((item) => item.uniqueId === uniqueId)
   if (nodeIndex === -1) return false
-  
+
   currentParent.splice(nodeIndex, 1)
-  
+
   // 如果移动到根节点
   if (newParentId === 0) {
     treeData.value.push(nodeToMove)
     nodeToMove.parentId = 0
     return true
   }
-  
+
   // 查找新父节点
   const newParent = findNodeById(treeData.value, newParentId)
   if (!newParent) return false
-  
+
   // 确保新父节点有children数组
   if (!newParent.children) {
     newParent.children = []
   }
-  
+
   // 将节点添加到新父节点
   newParent.children.push(nodeToMove)
   nodeToMove.parentId = newParentId
-  
+
   return true
 }
 
@@ -826,14 +820,14 @@ function moveNodeToNewParent(uniqueId: string, newParentId: number): boolean {
 function updateNodeData(uniqueId: string, newData: CategoryData): boolean {
   const nodeInfo = findNodeAndParent(treeData.value, uniqueId)
   if (!nodeInfo) return false
-  
+
   const { node } = nodeInfo
-  
+
   // 更新节点数据，但不覆盖children
   node.name = newData.name
   node.sort = newData.sort
   node.remark = newData.remark
-  
+
   return true
 }
 
@@ -844,20 +838,20 @@ function updateNodeData(uniqueId: string, newData: CategoryData): boolean {
 function onEditSubmit(data: CategoryData) {
   // 确保parentId是数字类型
   const parentId = Number(data.parentId) || 0
-  
+
   // 更新树形数据中的节点
   if (editingNodeUniqueId.value) {
     // 先更新节点数据
     updateNodeData(editingNodeUniqueId.value, data)
-    
+
     // 如果父级类别改变了，移动节点
     if (editingNodeOriginalParentId.value !== parentId) {
       moveNodeToNewParent(editingNodeUniqueId.value, parentId)
     }
-    
+
     // 更新表格数据
     tabdata.value.rows = [...treeData.value]
-    
+
     // 同时更新原始数据
     const originalNodeInfo = findNodeAndParent(originalTreeData.value, editingNodeUniqueId.value)
     if (originalNodeInfo) {
@@ -865,17 +859,22 @@ function onEditSubmit(data: CategoryData) {
       node.name = data.name
       node.sort = data.sort
       node.remark = data.remark
-      
+
       // 如果父级类别改变了，在原始数据中也移动节点
       if (editingNodeOriginalParentId.value !== parentId) {
         // 先找到节点在原始数据中的位置并删除
-        const originalNodeInfoForMove = findNodeAndParent(originalTreeData.value, editingNodeUniqueId.value)
+        const originalNodeInfoForMove = findNodeAndParent(
+          originalTreeData.value,
+          editingNodeUniqueId.value
+        )
         if (originalNodeInfoForMove) {
           const { node: nodeToMove, parent: currentParent } = originalNodeInfoForMove
-          const nodeIndex = currentParent.findIndex(item => item.uniqueId === editingNodeUniqueId.value)
+          const nodeIndex = currentParent.findIndex(
+            (item) => item.uniqueId === editingNodeUniqueId.value
+          )
           if (nodeIndex !== -1) {
             currentParent.splice(nodeIndex, 1)
-            
+
             // 如果移动到根节点
             if (parentId === 0) {
               originalTreeData.value.push(nodeToMove)
@@ -895,16 +894,16 @@ function onEditSubmit(data: CategoryData) {
         }
       }
     }
-    
+
     // 保存到本地存储
     saveDataToStorage()
-    
+
     // 如果当前在搜索状态，重新搜索
     if (searchKeyword.value.trim()) {
       handleSearch()
     }
   }
-  
+
   // 关闭对话框
   formDialogEdit.value.closeDialog()
   ElMessage.success('修改成功')
@@ -917,11 +916,11 @@ function onEditSubmit(data: CategoryData) {
 function onAddSubmit(data: CategoryData) {
   // 确保parentId是数字类型
   const parentId = Number(data.parentId) || 0
-  
+
   // 生成新的ID和唯一ID
   const newId = Math.max(...getAllIds(treeData.value), ...getAllIds(originalTreeData.value)) + 1
   const newUniqueId = generateUniqueId()
-  
+
   // 创建新节点
   const newNode: CategoryData = {
     ...data,
@@ -929,7 +928,7 @@ function onAddSubmit(data: CategoryData) {
     uniqueId: newUniqueId,
     parentId: parentId
   }
-  
+
   // 添加到树形数据
   if (parentId === 0) {
     // 添加到根节点
@@ -948,7 +947,7 @@ function onAddSubmit(data: CategoryData) {
       newNode.parentId = 0
     }
   }
-  
+
   // 同时添加到原始数据
   if (parentId === 0) {
     originalTreeData.value.push({ ...newNode })
@@ -963,19 +962,19 @@ function onAddSubmit(data: CategoryData) {
       originalTreeData.value.push({ ...newNode })
     }
   }
-  
+
   // 更新表格数据
   tabdata.value.rows = [...treeData.value]
   tabdata.value.total = calculateTotalNodes(treeData.value)
-  
+
   // 保存到本地存储
   saveDataToStorage()
-  
+
   // 如果当前在搜索状态，重新搜索
   if (searchKeyword.value.trim()) {
     handleSearch()
   }
-  
+
   // 关闭对话框
   formDialogAdd.value.closeDialog()
   ElMessage.success('新增成功')
@@ -986,14 +985,14 @@ function onAddSubmit(data: CategoryData) {
  */
 function getAllIds(nodes: CategoryData[]): number[] {
   let ids: number[] = []
-  
-  nodes.forEach(node => {
+
+  nodes.forEach((node) => {
     ids.push(node.id)
     if (node.children && node.children.length > 0) {
       ids = ids.concat(getAllIds(node.children))
     }
   })
-  
+
   return ids
 }
 // #endregion
@@ -1088,7 +1087,7 @@ function getAllIds(nodes: CategoryData[]): number[] {
   transition: all 0.3s ease;
 }
 
-:deep(.el-table--enable-row-hover .el-table__body tr:hover>td) {
+:deep(.el-table--enable-row-hover .el-table__body tr:hover > td) {
   background-color: #f8f9fa !important;
   transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -1123,31 +1122,7 @@ function getAllIds(nodes: CategoryData[]): number[] {
   background-color: #f7f7f7;
 }
 
-/* 美化分页组件 */
-:deep(.el-pagination) {
-  padding: 12px 20px;
-  background-color: #ffffff;
-  border-top: 1px solid #e8e8e8;
-  justify-content: flex-end;
-}
-
-/* 网格线样式增强 */
-:deep(.el-table--border .el-table__cell) {
-  border-right: 1px solid #e8e8e8;
-}
-
-:deep(.el-table--border) {
-  border: 1px solid #e8e8e8;
-  border-bottom: none;
-}
-
-:deep(.el-table--border::after) {
-  background-color: #e8e8e8;
-}
-
-:deep(.el-table--group) {
-  border: 1px solid #e8e8e8;
-}
+/* 移除分页组件样式，因为不再需要 */
 </style>
 
 <style>
