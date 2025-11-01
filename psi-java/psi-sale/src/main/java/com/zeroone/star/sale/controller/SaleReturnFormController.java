@@ -5,6 +5,8 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.*;
 import com.zeroone.star.project.j4.SaleReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sale.entity.IsSre;
+import com.zeroone.star.sale.service.SaleReturnFormService;
 import com.zeroone.star.project.query.j4.sale.SaleReturnQuery;
 import com.zeroone.star.sale.service.SaleReturnFormService;
 import io.swagger.annotations.Api;
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
 
 import javax.annotation.Resource;
 import javax.websocket.server.PathParam;
@@ -56,7 +60,11 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @PostMapping("/addSalesReturnOrder")
     @ApiOperation(value = "新增退货销售单")
     public JsonVO<String> addSalesReturnOrder(@RequestBody SalesReturnOrderDTO dto) {
-        return null;
+        boolean returnOrder = saleReturnFormService.addSalesReturnOrder(dto);
+        if(returnOrder){
+            return JsonVO.success("新增成功");
+        }
+        else return JsonVO.fail("新增失败");
     }
     @GetMapping(value = "/exportSimpleFund",produces = "application/json")
     @SneakyThrows
@@ -77,14 +85,22 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @PutMapping("/updateSalesReturnOrder")
     @ApiOperation(value = "修改退货销售单")
     public JsonVO<String> updateSalesReturnOrder(@RequestBody SalesReturnOrderDTO dto) {
-        return null;
+        boolean returnOrder = saleReturnFormService.updateSalesReturnOrder(dto);
+        if(returnOrder){
+            return JsonVO.success("修改成功");
+        }
+        else return JsonVO.fail("修改失败");
     }
 
     @Override
     @DeleteMapping("/deleteSalesReturnOrder")
     @ApiOperation(value = "删除退货销售单")
-    public JsonVO<String> deleteSalesReturnOrder(@RequestBody String id) {
-        return null;
+    public JsonVO<String> deleteSalesReturnOrder(String id) {
+        boolean returnOrder = saleReturnFormService.deleteSalesReturnOrder(id);
+        if(returnOrder){
+            return JsonVO.success("删除成功");
+        }
+        else return JsonVO.fail("删除失败");
     }
     @PostMapping("/importFund")
     @SneakyThrows
