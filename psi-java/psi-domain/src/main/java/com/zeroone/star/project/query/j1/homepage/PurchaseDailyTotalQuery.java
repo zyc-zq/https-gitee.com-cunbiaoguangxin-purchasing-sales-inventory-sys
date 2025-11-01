@@ -13,6 +13,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @ApiModel(description = "首页-数据概览-采购单查询query")
 public class PurchaseDailyTotalQuery {
+    //TODO: 是不是要加type
 
     @ApiModelProperty(required = true, value = "从哪一天开始统计", example = "2025-10-08")
     @DateTimeFormat(pattern = "yyyy-MM-dd")

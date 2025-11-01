@@ -1,48 +1,31 @@
 package com.zeroone.star.homepage.controller;
 
 
-
-import com.zeroone.star.homepage.service.IOmyService;
-import com.zeroone.star.homepage.service.IRoomService;
+import com.zeroone.star.homepage.service.*;
 import com.zeroone.star.homepage.service.impl.OftenServiceImpl;
 import com.zeroone.star.homepage.service.impl.SellInfoServiceImpl;
 import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
-import com.zeroone.star.project.dto.j1.homepage.*;
-import com.zeroone.star.homepage.service.IImyService;
-import com.zeroone.star.homepage.service.ISreService;
 import com.zeroone.star.project.dto.ImyOfJson;
 import com.zeroone.star.project.dto.SreOfJson;
-import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
-import com.zeroone.star.project.dto.j1.homepage.SreCountsDTO;
-import com.zeroone.star.project.dto.j1.homepage.OmyDailyTotalDto;
-import com.zeroone.star.project.dto.j1.homepage.WareHouseRoomDataDto;
+import com.zeroone.star.project.dto.j1.homepage.*;
 import com.zeroone.star.project.j1.homepage.HomepageApis;
 import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
-import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
 import com.zeroone.star.project.vo.ResultStatus;
-import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
-import com.zeroone.star.project.vo.j1.homepage.OmyTotalVo;
-import com.zeroone.star.project.vo.j1.homepage.WareHouseRoomVo;
-import com.zeroone.star.project.vo.j1.homepage.BalanceVO;
-import com.zeroone.star.project.vo.j1.homepage.ListVO;
+import com.zeroone.star.project.vo.j1.homepage.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import org.springframework.web.bind.annotation.*;
-
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
-import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -222,11 +205,19 @@ public class HomepageController implements HomepageApis {
     /**
      * 获取 数据概览 采购单统计表 数据
      */
+    @Resource
+    IBuyService buyService;
+
     @GetMapping("/query-overview-purchase")
     @ApiOperation(value = "采购单")
     @Override
     public JsonVO<PurchaseDTO> queryPurchaseDailyTotal(@Valid PurchaseDailyTotalQuery query) {
-        return null;
+        PurchaseDTO purchase = new PurchaseDTO();
+        purchase.setType("采购单");
+        ArrayList<DV> list = buyService.getPurchaseOrderStatistics(query);
+        purchase.setList(list);
+
+        return JsonVO.success(purchase);
     }
 
     /**
