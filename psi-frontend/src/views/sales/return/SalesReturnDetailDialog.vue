@@ -49,18 +49,6 @@
       <div class="right">
         <!-- 审核通过时：显示 生成 + 反审核 -->
         <template v-if="isApproved">
-          <el-dropdown>
-            <el-button type="primary">
-              生成
-              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-            </el-button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="generateSalesReturn"> 销售退货单 </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-
           <el-button class="ml8" @click="toggleApprove">反审核</el-button>
         </template>
 
@@ -403,55 +391,6 @@ const toggleApprove = () => {
   isApproved.value = !isApproved.value
 }
 
-// 生成：携带数据并跳转到【销售退货单】
-function generateSalesReturn() {
-  // 有效商品行（过滤掉空行）
-  const validRows = tableData.value.filter((r) => r.productName)
-
-  // 要带过去的数据，结构我们保持跟原来一样，方便目标页复用
-  const payload = {
-    from: 'sales-book-detail', // 来源标记，你原来就是这个
-    businessType: 'sales-return', // ✅ 可选：给目标页一个业务类型
-    header: { ...header },
-    customer: customerModel.value,
-    tableData: validRows,
-    footer: { ...footer },
-    isApproved: isApproved.value,
-    timestamp: Date.now()
-  }
-
-  // 存到 sessionStorage 里，目标页去拿
-  sessionStorage.setItem('SB_DETAIL_TRANSFER', JSON.stringify(payload))
-
-  // 跳转到销售退货单页面
-  const targetRoute = {
-    path: '/sales-return', // ✅ 这里按你项目实际路由名称改
-    query: {
-      from: 'sales-booking',
-      dataTransfer: 'true'
-    }
-  }
-
-  console.log('🎯 准备跳转到销售退货单:', targetRoute)
-
-  router
-    .push(targetRoute)
-    .then(() => {
-      console.log('✅ 路由跳转成功')
-      if (validRows.length === 0) {
-        ElMessage.info('正在跳转到销售退货单页面（无商品数据）')
-      } else {
-        ElMessage.success(`正在跳转到销售退货单页面，共 ${validRows.length} 条数据`)
-      }
-    })
-    .catch((error: any) => {
-      console.error('❌ 路由跳转失败:', error)
-      ElMessage.error('路由跳转失败，请检查路由配置或路径 /sales-return 是否存在')
-    })
-
-  console.log('🏁 [generateSalesReturn] 执行完成')
-}
-
 /** 计算 el 内（纯文本）的光标位置 */
 function getCaretPosition(el: HTMLElement): number {
   const sel = window.getSelection()
@@ -733,7 +672,7 @@ const currentRowIndex = ref<number | null>(null)
 const purchaseBookFields = [
   'documentCost', // 单据金额
   'actualAmount', // 实际金额
-  'receivedAmount', //实收金额
+  'paidAmount', //实付金额
   'documentFee', // 单据费用
   'settlementAccount', // 结算账户
   'relatedPerson', // 关联人员

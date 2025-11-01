@@ -155,11 +155,11 @@
             </template>
           </el-table-column>
 
-          <!-- 单据收款（可排序） -->
+          <!-- 单据付款（可排序） -->
           <el-table-column label="单据收款" width="130" align="center" header-align="center">
             <template #header>
               <div class="header-sortable">
-                <span class="col-title">单据收款</span>
+                <span class="col-title">单据付款</span>
                 <div class="sort-vertical">
                   <el-icon
                     :class="{ active: sortKey === 'receiptAmount' && sortOrder === 'asc' }"

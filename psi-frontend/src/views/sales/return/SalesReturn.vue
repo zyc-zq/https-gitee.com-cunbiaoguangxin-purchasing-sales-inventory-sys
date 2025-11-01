@@ -210,6 +210,15 @@
 
           <!-- 税率(%) -->
           <el-table-column label="税率(%)" align="center">
+            <!-- 表头：标题 + 批量按钮 -->
+            <template #header>
+              <div class="flex-center">
+                <span>税率(%)</span>
+                <el-button type="text" size="small" @click="showTaxBatch = true">
+                  <el-icon><Refresh /></el-icon>
+                </el-button>
+              </div>
+            </template>
             <template #default="{ row }">
               <div
                 contenteditable="true"
