@@ -4,6 +4,7 @@
 #define _DETAILSALEORDER_DAO_
 #include "BaseDAO.h"
 #include "../../domain/do/SorInfoDO.h"
+#include"../../domain/dto/SaleOrderListDTO.h"
 //#include "../../domain/query/SorInfoQuery.h"
 
 
@@ -37,6 +38,8 @@ public:
 	int deleteSorInfoByID(const string& id);
 	// 更新值
 	int updateSorInfo(const SorInfoDO& soiDO);
+	//导入数据
+	bool importData(const PayloadDTO& payload, const SorImportDTO::Wrapper& dto, const std::string& sor_uuid);
 
 };
 

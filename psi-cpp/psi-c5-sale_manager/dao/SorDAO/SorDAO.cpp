@@ -1,8 +1,9 @@
 #include"stdafx.h"
 #include "SorDAO.h"
 #include"SorMapper.h"
+#include"id/UuidFacade.h"
 
-bool SorDAO::importData(const PayloadDTO& payload,const SorImportDTO::Wrapper& dto) {
+bool SorDAO::importData(const PayloadDTO& payload,const SorImportDTO::Wrapper& dto,std::string& sor_uuid) {
     //SorDO Do;
 
     UuidFacade uf;
@@ -29,7 +30,7 @@ bool SorDAO::importData(const PayloadDTO& payload,const SorImportDTO::Wrapper& d
     //SQLPARAMS_PUSH(params, "s", std::string, dto->file);
     //SQLPARAMS_PUSH(params, "s", std::string, dto->data);
     //SQLPARAMS_PUSH(params, "s", std::string, payload.getUsername());
-    auto sor_uuid = uf.genUuid();
+    sor_uuid = uf.genUuid();
 
     std::string insertSorSQL = "INSERT INTO `sor` ( \
         `id`, `customer`, `time`, `number`, `total`, `actual`,\
@@ -47,26 +48,6 @@ bool SorDAO::importData(const PayloadDTO& payload,const SorImportDTO::Wrapper& d
         return false;
     }
     //cout << "sor get\n";
-    for (auto& item : (*dto->items)) {
-        std::string insertSorInfoSQL = "INSERT INTO `sor_info` (\
-        `id`, `pid`, `goods`, `attr`, `unit`, `warehouse`, `price`, `nums`,\
-        `discount`, `dsc`, `total`, `tax`, `tat`, `tpt`, `data`\
-        ) VALUES( '" + uf.genUuid() + "','" + sor_uuid + "','" + item->goods + "'," + \
-        (item->attr->empty() ? "NULL" : "'" + item->attr + "'") + "," + \
-        (item->unit->empty() ? "NULL" : "'" + item->unit + "'") + ",'" + \
-        item->warehouse + "'," + std::to_string(item->price) + "," + \
-        std::to_string(item->nums) + "," + std::to_string(item->discount) + "," + \
-        std::to_string(item->dsc ? item->dsc : 0.0000) + "," + \
-        std::to_string(item->total ? item->total : 0.0000) + "," + \
-        std::to_string(item->tax) + "," + \
-        std::to_string(item->tat ? item->tat : 0.0000) + "," + \
-        std::to_string(item->tpt ? item->tpt : 0.0000) + "," + \
-        (item->data->empty() ? "NULL" : "'" + item->data + "'") + ")";
-        if (sqlSession->executeUpdate(insertSorInfoSQL) == 0) {
-            //sqlSession->rollbackTransaction();
-            return false;
-        }
-        //cout << "item get\n";
-    }
+
     return true;
 }

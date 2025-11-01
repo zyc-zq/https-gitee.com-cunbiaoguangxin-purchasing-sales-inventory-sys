@@ -169,6 +169,33 @@ int SorInfoDAO::updateSorInfo(const SorInfoDO& soiDO)
 	}
 }
 
+bool SorInfoDAO::importData(const PayloadDTO& payload, const SorImportDTO::Wrapper& dto,const std::string &sor_uuid)
+{
+	UuidFacade uf;
+	for (auto& item : (*dto->items)) {
+		std::string insertSorInfoSQL = "INSERT INTO `sor_info` (\
+        `id`, `pid`, `goods`, `attr`, `unit`, `warehouse`, `price`, `nums`,\
+        `discount`, `dsc`, `total`, `tax`, `tat`, `tpt`, `data`\
+        ) VALUES( '" + uf.genUuid() + "','" + sor_uuid + "','" + item->goods + "'," + \
+			(item->attr->empty() ? "NULL" : "'" + item->attr + "'") + "," + \
+			(item->unit->empty() ? "NULL" : "'" + item->unit + "'") + ",'" + \
+			item->warehouse + "'," + std::to_string(item->price) + "," + \
+			std::to_string(item->nums) + "," + std::to_string(item->discount) + "," + \
+			std::to_string(item->dsc ? item->dsc : 0.0000) + "," + \
+			std::to_string(item->total ? item->total : 0.0000) + "," + \
+			std::to_string(item->tax) + "," + \
+			std::to_string(item->tat ? item->tat : 0.0000) + "," + \
+			std::to_string(item->tpt ? item->tpt : 0.0000) + "," + \
+			(item->data->empty() ? "NULL" : "'" + item->data + "'") + ")";
+		if (sqlSession->executeUpdate(insertSorInfoSQL) == 0) {
+			//sqlSession->rollbackTransaction();
+			return false;
+		}
+		//cout << "item get\n";
+	}
+	return true;
+}
+
 
 
 
