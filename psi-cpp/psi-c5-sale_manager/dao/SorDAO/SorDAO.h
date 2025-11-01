@@ -20,7 +20,7 @@ public:
 
 	std::string queryOrderBuilder(const SaleOrderListQuery::Wrapper& query, SqlParams& params);
 
-	std::list<PtrSorDO> selectWithPage(const SaleOrderListQuery::Wrapper& query);
+	//std::list<PtrSorDO> selectWithPage(const SaleOrderListQuery::Wrapper& query);
 
 };
 

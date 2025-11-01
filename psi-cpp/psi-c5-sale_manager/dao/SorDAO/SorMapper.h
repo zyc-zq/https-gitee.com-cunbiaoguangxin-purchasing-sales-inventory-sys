@@ -9,6 +9,7 @@
 */
 class SorMapper : public Mapper<PtrSorDO> {
 public:
+	//mapper的数量多余查询结果
 	PtrSorDO mapper(ResultSet* resultSet) const override {
 		PtrSorDO sorDO = std::make_shared<SorDO>();
 		sorDO->setId(resultSet->getString("id"));

@@ -15,6 +15,7 @@ class SorInfoMapper : public Mapper<PtrSorInfoDO>
 public:
 	PtrSorInfoDO mapper(ResultSet* res)const override
 	{
+		cout << "mapper" << endl;
 		PtrSorInfoDO data = std::make_shared<SorInfoDO>();
 		data->setId(res->getString("id"));
 		data->setPid(res->getString("pid"));
@@ -32,6 +33,8 @@ public:
 		data->setTpt(res->getDouble("tpt"));
 		data->setData(res->getString("data"));
 		data->setHandle(res->getDouble("handle"));
+		cout << "mapper" << endl;
+
 		return data;
 
 	}

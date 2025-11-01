@@ -74,9 +74,12 @@ std::string SorService::saveData(const SaleOrderAddDTO::Wrapper& dto) {
 				SorInfoDAO sid;
 				ZO_STAR_DOMAIN_DTO_TO_DO(sido, goodinfodto, Goods, goods, Attr, attr, Unit, unit, Warehouse,
 					warehouse, Price, price, Nums, nums, Discount, discount, Dsc, dsc, Total, total);
-				if (!sid.insert(sido)) {
+				sid.insert(sido);
+				cout << "1" << endl;
+
+				/*if (!sid.insert(sido)) {
 					return "";
-				}
+				}*///暂时注释一下主要是为了在这后面输出一下，这个是数据库qurey返回result，然后Mapper之后，大概定个范围
 			}
 		}
 		return id;

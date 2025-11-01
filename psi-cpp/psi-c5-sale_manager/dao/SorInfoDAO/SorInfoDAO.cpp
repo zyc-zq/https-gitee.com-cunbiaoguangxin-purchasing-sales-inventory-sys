@@ -175,6 +175,7 @@ std::list<PtrSorInfoDO> SorInfoDAO::selectByOrderId(string id) {
 		"WHERE pid = ?";
 	SqlParams params;
 	SQLPARAMS_PUSH(params, "s", std::string, id);
+	cout << sql << endl;//为什么主表会有pid
 	return sqlSession->executeQuery<PtrSorInfoDO>(sql, SorInfoMapper(), params);
 }
 
