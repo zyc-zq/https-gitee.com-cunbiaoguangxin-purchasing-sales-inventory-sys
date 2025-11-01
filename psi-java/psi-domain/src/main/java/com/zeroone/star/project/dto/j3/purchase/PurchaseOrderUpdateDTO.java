@@ -12,6 +12,7 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Positive;
 import javax.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,8 +53,8 @@ public class PurchaseOrderUpdateDTO {
      * 单据时间
      */
     @NotNull(message = "单据时间不能为空")
-    @ApiModelProperty(value = "单据时间", example = "2025-10-18T10:00:00", required = true)
-    private LocalDateTime time;
+    @ApiModelProperty(value = "单据时间", example = "2025-10-18", required = true)
+    private LocalDate time;
 
     /**
      * 单据编号
@@ -89,8 +90,8 @@ public class PurchaseOrderUpdateDTO {
      * 到货时间
      */
     @NotNull(message = "到货时间不能为空")
-    @ApiModelProperty(value = "到货时间", example = "2025-10-18T10:00:00", required = true)
-    private LocalDateTime arrival;
+    @ApiModelProperty(value = "到货时间", example = "2025-10-18", required = true)
+    private LocalDate arrival;
 
     /**
      * 物流信息

@@ -50,7 +50,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @ApiOperation("修改采购订单")
     @PutMapping("update")
     public JsonVO<String> updatePurchaseOrder(@Validated @RequestBody PurchaseOrderUpdateDTO purchaseOrderUpdateDTO) {
-        return null;
+        return borService.updatePurchaseOrder(purchaseOrderUpdateDTO);
     }
 
     /**
@@ -58,11 +58,11 @@ public class PurchaseOrderController implements PurchaseOrderApis {
      * @param ids 采购订单ID
      * @return 删除结果
      */
-    @ApiOperation("删除采购订单")
+    @ApiOperation("删除采购订单(支持批量)")
     @DeleteMapping("delete")
     @Override
     public JsonVO<String> deletePurchaseOrder(@RequestBody List<String> ids) {
-        return null;
+        return borService.deletePurchaseOrder(ids);
     }
 
     @ApiOperation("导出采购订单详细报表")

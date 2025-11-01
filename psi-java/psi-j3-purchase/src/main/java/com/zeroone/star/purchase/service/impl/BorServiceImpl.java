@@ -1,9 +1,11 @@
 package com.zeroone.star.purchase.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderAddDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderInfoDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderUpdateDTO;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.purchase.DO.BorDO;
 import com.zeroone.star.purchase.DO.BorInfoDO;
@@ -67,6 +69,65 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
         borInfoService.saveBatch(borInfoList);
 
         return JsonVO.success(id);
+    }
+
+    /**
+     * 修改采购订单
+     * @param purchaseOrderUpdateDTO
+     * @return
+     */
+    @Override
+    @Transactional
+    public JsonVO<String> updatePurchaseOrder(PurchaseOrderUpdateDTO purchaseOrderUpdateDTO) {
+
+        String id = purchaseOrderUpdateDTO.getId();
+
+        BorDO bor = BeanUtil.copyProperties(purchaseOrderUpdateDTO, BorDO.class);
+        List<PurchaseOrderInfoDTO> borInfoDTOList = purchaseOrderUpdateDTO.getPurchaseOrderInfoDTOList();
+
+        try {
+            // 设置操作人 id
+            bor.setUser(userHolder.getCurrentUser().getId());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        // 修改采购订单
+        updateById(bor);
+
+        // 修改采购订单详情
+        // 1、删除原始的采购订单详情信息
+        QueryWrapper<BorInfoDO> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("pid", id);
+        borInfoService.remove(queryWrapper);
+        // 2、插入新的采购订单详情信息
+        ArrayList<BorInfoDO> borInfoList = new ArrayList<>();
+        for (PurchaseOrderInfoDTO borInfoDTO : borInfoDTOList) {
+            BorInfoDO borInfo = BeanUtil.copyProperties(borInfoDTO, BorInfoDO.class);
+            borInfo.setPid(id);    // 设置所属id
+            borInfoList.add(borInfo);
+        }
+        borInfoService.saveBatch(borInfoList);
+
+        return JsonVO.success(id);
+    }
+
+    /**
+     * 删除采购订单
+     * @param ids
+     * @return
+     */
+    @Transactional
+    public JsonVO<String> deletePurchaseOrder(List<String> ids) {
+
+        // 删除采购订单详情信息
+        QueryWrapper<BorInfoDO> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in("pid", ids);
+        borInfoService.remove(queryWrapper);
+
+        // 删除采购订单
+        removeByIds(ids);
+
+        return JsonVO.success("删除采购订单成功！！");
     }
 
 

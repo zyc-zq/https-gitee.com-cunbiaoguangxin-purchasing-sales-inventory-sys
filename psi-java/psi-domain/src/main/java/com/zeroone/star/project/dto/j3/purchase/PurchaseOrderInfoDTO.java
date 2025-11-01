@@ -34,6 +34,12 @@ public class PurchaseOrderInfoDTO {
     private String goods;
 
     /**
+     * 辅助属性
+     */
+    @ApiModelProperty(value = "辅助属性")
+    private String attr;
+
+    /**
      *  单位
      */
     @NotBlank(message = "单位不能为空")
