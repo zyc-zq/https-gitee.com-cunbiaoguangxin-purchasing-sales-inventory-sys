@@ -71,7 +71,6 @@ public:
         MYSQL_ADD_FIELD_NULLABLE("tat", "d", tat, true);
         MYSQL_ADD_FIELD_NULLABLE("tpt", "d", tpt, true);
         MYSQL_ADD_FIELD_NULLABLE("data", "s", this->data, true);    
-        MYSQL_ADD_FIELD_NULLABLE("retreat", "i", retreat, true);
     }
 };
 
