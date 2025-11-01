@@ -25,13 +25,9 @@ public:
 	// 通过销售退货单ID删除数据
 	bool removeByPid(const string& pid);
 	// 通过ID查询数据
-	PtSrebillDO selectById(const string& id);
+	//PtSrebillDO selectById(const string& id);
 	// 通过销售退货单ID查询数据
-	list<PtSrebillDO> selectByPid(const string& pid);
-
-private:
-	// 构建查询条件
-	string buildQueryCondition(const SreDetailQuery::Wrapper& query, SqlParams& params);
+	//list<PtSrebillDO> selectByPid(const string& pid);
 };
 
 #endif // !_SREBILL_DAO_H_
