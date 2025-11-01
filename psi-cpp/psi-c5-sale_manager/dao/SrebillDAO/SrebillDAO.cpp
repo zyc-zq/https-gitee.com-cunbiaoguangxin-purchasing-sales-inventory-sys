@@ -6,7 +6,6 @@
 
 uint64_t SrebillDAO::insert(const PtSrebillDO& billDO) {
     string sql = "INSERT INTO `sre_bill` (`id`,`pid`,`type`,`source`,`time`,`money`) VALUES (?, ?, ?, ?, ?, ?)";
-    cout << " before bill update" << endl;
     return sqlSession->executeInsert(sql, "%s%s%s%s%dt%d", billDO->getId(), billDO->getPid(), billDO->getType(),
         billDO->getSource(), billDO->getTime(), billDO->getMoney());
 }

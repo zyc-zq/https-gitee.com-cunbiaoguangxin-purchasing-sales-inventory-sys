@@ -216,7 +216,6 @@ bool SreDAO::insert(const PtrSreDO& sreDO) {
 		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getInvoice());
 		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getCheck());
 		
-		cout << " before sre update" << endl;
 		return sqlSession->executeUpdate(sql, params) > 0;
 	}
 	catch (std::exception& e) {

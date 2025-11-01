@@ -80,7 +80,6 @@ bool SreInfoDAO::insert(const shared_ptr<SreInfoDO>& sreInfDO) {
 		SQLPARAMS_PUSH(params, "d", double, sreInfDO->getTax());
 		SQLPARAMS_PUSH(params, "d", double, sreInfDO->getTat());
 		SQLPARAMS_PUSH(params, "d", double, sreInfDO->getTpt());
-		cout << " before info update" << endl;
 		return sqlSession->executeUpdate(sql,params) > 0;
 	}
 	catch (std::exception& e) {
