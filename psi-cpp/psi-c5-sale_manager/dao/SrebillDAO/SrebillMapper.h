@@ -10,12 +10,12 @@ public:
 	PtSrebillDO mapper(ResultSet* resultSet) const override {
 		auto bill = std::make_shared<SrebillDO>();
 		// map columns: id, pid, type, source, time, money
-		bill->setId(resultSet->getString(1));
-		bill->setPid(resultSet->getString(2));
-		bill->setType(resultSet->getString(3));
-		bill->setSource(resultSet->getString(4));
-		bill->setTime(resultSet->getString(5));
-		bill->setMoney(resultSet->getDouble(6));
+		bill->setId(resultSet->getString("id"));
+		bill->setPid(resultSet->getString("pid"));
+		bill->setType(resultSet->getString("type"));
+		bill->setSource(resultSet->getString("source"));
+		bill->setTime(resultSet->getString("time"));
+		bill->setMoney(resultSet->getDouble("money"));
 		return bill;
 	}
 };

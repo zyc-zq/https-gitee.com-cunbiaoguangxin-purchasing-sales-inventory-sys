@@ -12,7 +12,7 @@ class SrebillDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, pid, Pid);
 	//类型
 	MYSQL_SYNTHESIZE(string, type, Type);
-	//
+	//关联单据
 	MYSQL_SYNTHESIZE(string, source, Source);
 	//时间
 	MYSQL_SYNTHESIZE(string, time, Time);
