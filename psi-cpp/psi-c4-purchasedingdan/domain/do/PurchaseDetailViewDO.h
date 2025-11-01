@@ -1,7 +1,7 @@
 #ifndef _PURCHASEDETAILVIEWDO_H_
 #define _PURCHASEDETAILVIEWDO_H_
 
-#include "DoInclude.h" // 包含BaseDO等基础定义
+#include "DoInclude.h" 
 
 // 采购订单详情视图DO
 // 包含了 bor_info 表和 goods 表的字段，用于联表查询结果的映射

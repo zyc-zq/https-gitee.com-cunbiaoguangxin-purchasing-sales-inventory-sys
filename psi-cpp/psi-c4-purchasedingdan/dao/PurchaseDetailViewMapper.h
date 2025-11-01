@@ -8,11 +8,11 @@ class PurchaseDetailViewMapper : public Mapper<PurchaseDetailViewDO> {
 public:
     PurchaseDetailViewDO mapper(ResultSet* resultSet) const override {
         PurchaseDetailViewDO data;
+
         // 映射 goods 表字段 
         data.setGoodsName(resultSet->getString(1));  // 商品名称
         data.setGoodsNo(resultSet->getString(2));    // 商品编号 
         data.setSpecModel(resultSet->getString(3));  // 规格型号 
-
         // 映射 bor_info 表字段
         data.setAttr(resultSet->getString(4));       // 辅助属性 
         data.setUnit(resultSet->getString(5));       // 单位 
