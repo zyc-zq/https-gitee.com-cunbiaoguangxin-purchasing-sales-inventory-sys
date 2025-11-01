@@ -22,7 +22,7 @@ public class PurchaseOrderSummaryFormQuery extends PageQuery {
     private String endTime;
     @ApiModelProperty(value = "关联人员", example = "李四")
     private String people;
-    @ApiModelProperty(value = "汇总维度：goods-按商品, supplier-按供应商, person-按人员, user-按用户", example = "goods")
+    @ApiModelProperty(value = "汇总维度：goods-按商品, supplier-按供应商, people-按人员, user-按用户", example = "goods")
     private String summaryType;
 
 }
