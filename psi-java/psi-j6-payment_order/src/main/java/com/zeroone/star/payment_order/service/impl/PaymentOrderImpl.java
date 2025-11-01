@@ -22,12 +22,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements PaymentOrderService {
@@ -95,7 +93,8 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
     /**
      * 修改付款单
      *
-     * @param dto
+     * @param dto 修改的内容
+     * @param id 要修改的付款单ID
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -123,7 +122,7 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
         //更新信息表记录
         OmyInfo omyInfo = mp.toOmyInfo(dto);
         QueryWrapper<OmyInfo> infoWrapper = new QueryWrapper<>();
-        infoWrapper.eq("pid",id);
+        infoWrapper.eq("pid", id);
         OmyInfo info = omyInfoMapper.selectOne(infoWrapper);
         omyInfo.setId(info.getId());
         // 设置信息表的Pid
@@ -138,6 +137,12 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
         baseMapper.updateExamineStatus(id, 1);
     }
 
+    /**
+     * 获取付款单列表
+     *
+     * @param condition 查询条件
+     * @return
+     */
     @Override
     public PageDTO<OmyWithBillDTO> listOmyWithBill(OmyQuery condition) {
         // 处理分页参数为null的情况
@@ -172,30 +177,54 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
         }
 
         queryWrapper.orderByDesc("time");
-        queryWrapper.select("frame","supplier","time","number","total",
-                "people","examine","nucleus","user","data");
+        queryWrapper.select("id", "frame", "supplier", "time", "number", "total",
+                "people", "examine", "nucleus", "user", "data");
 
         // 分页查询
         Page<Omy> pageRes = baseMapper.selectPage(page, queryWrapper);
 
+        // 批量查询账单数据
+        List<String> omyIds = new ArrayList<>();
+        for (Omy omy : pageRes.getRecords()) {
+            omyIds.add(omy.getId());
+        }
+
+        Map<String, BigDecimal> moneyMap = new HashMap<>(); // 直接存储money
+        if (!omyIds.isEmpty()) {
+            QueryWrapper<OmyBill> billQuery = new QueryWrapper<>();
+            // 查询pid和money，但创建只包含money的DTO
+            billQuery.select("pid", "money").in("pid", omyIds);
+            List<OmyBill> bills = omyBillMapper.selectList(billQuery);
+
+            for (OmyBill bill : bills) {
+                moneyMap.put(bill.getPid(), bill.getMoney());
+            }
+        }
+
         // 使用回调组装结果
+        final Map<String, BigDecimal> finalMoneyMap = moneyMap;
         return PageDTO.create(pageRes, new DataTransCallBack<OmyWithBillDTO, Omy>() {
             @Override
             public OmyWithBillDTO executeTrans(Omy omy) {
-                // 查询账单
-                //List<OmyBill> bills = omyMapper.selectByOmyIds(Collections.singletonList(omy.getId()));
-                QueryWrapper<OmyBill> queryWrapper = new QueryWrapper<>();
-                queryWrapper.select("money").eq("pid",omy.getId());
-                OmyBill bill = omyBillMapper.selectOne(queryWrapper);
-
+                BigDecimal money = finalMoneyMap.get(omy.getId());
                 OmyWithBillDTO dto = new OmyWithBillDTO();
                 dto.setOmy(mp.toOmyDTO(omy));
-                dto.setBill(mp.toOmyBillDTO(bill));
+
+                // 创建只包含money的DTO
+                OmyBillDTO billDTO = new OmyBillDTO();
+                billDTO.setMoney(money != null ? money : BigDecimal.ZERO);
+                dto.setBill(billDTO);
                 return dto;
             }
         });
     }
 
+    /**
+     * 获取指定付款单详情
+     *
+     * @param id  要获取详情的付款单ID
+     * @return
+     */
     @Override
     public OmyWithInfoDTO getOmyWithInfoById(String id) {
         OmyWithInfoDTO result = new OmyWithInfoDTO();
@@ -217,7 +246,7 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
     /**
      * 批量删除付款单
      *
-     * @param ids
+     * @param ids 要删除的付款单ID列表
      * @return
      */
     @Override
@@ -247,7 +276,7 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
     /**
      * 批量审核与反审核付款单
      *
-     * @param
+     * @param ids 要切换状态（审核/反审核）的付款单ID列表
      * @return
      */
     @Override

@@ -3,9 +3,7 @@ package com.zeroone.star.project.dto.j6.payment_order;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 @Data
@@ -19,7 +17,7 @@ public class OmyBillDTO {
 
     @NotBlank(message="所属单据不能为空")
     @ApiModelProperty("所属单据")
-    private Integer pid;
+    private String pid;
 
     /*@NotBlank(message="核销类型不能为空")
     @ApiModelProperty(value = "核销类型",example = "预收")
