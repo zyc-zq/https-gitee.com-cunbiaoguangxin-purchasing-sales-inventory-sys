@@ -14,7 +14,7 @@ class PurchaseDingDanDO : public BaseDO
 	// 所属组织
 	MYSQL_SYNTHESIZE(string, frame, Frame);
 	// 供应商
-	MYSQL_SYNTHESIZE(int, supplier, Supplier);
+	MYSQL_SYNTHESIZE(string, supplier, Supplier);
 	// 单据时间
 	MYSQL_SYNTHESIZE(string, time, Time);
 	// 单据编号
