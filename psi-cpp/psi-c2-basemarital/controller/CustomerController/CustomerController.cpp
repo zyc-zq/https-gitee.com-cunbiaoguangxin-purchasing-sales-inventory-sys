@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "CustomerController.h"
 #include "service/CustomerService/CustomerService.h"
+#include "ExcelComponent.h"
 
 StringJsonVO::Wrapper CustomerController::executeModifyCustomer(const CustomerModifyDTO::Wrapper& dto) {
 	CustomerService cs;
@@ -33,35 +34,58 @@ StringJsonVO::Wrapper CustomerController::executeDeleteCustomer(const List<Strin
 }
 
 
-StringJsonVO::Wrapper CustomerController::execUploadOne(std::shared_ptr<IncomingRequest> request)
+StringJsonVO::Wrapper CustomerController::importcus(std::shared_ptr<IncomingRequest> request)
 {
-	return {};
-}
+		//初始化
+		API_MULTIPART_INIT(container, reader);
 
+		//配置读取器
+		API_MULTIPART_CONFIG_MEMO_DEFAULT(reader, -1);
 
-std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> CustomerController::execDownloadFile(const String& filename)
-{
-	// 构建文件全路径
-	std::string fullPath = "public/static/" + URIUtil::urlDecode(filename.getValue(""));
+		//读取数据
+		request->transferBody(&reader);
 
-	// 读取文件
-	auto fstring = String::loadFromFile(fullPath.c_str());
+		//打印上传总部分分数
+		OATPP_LOGD("Multipart", "parts_count=%d", container->count());
 
-	// 判断是否读取成功
-	if (!fstring)
-	{
-		std::cerr << "Failed to open file: " << std::strerror(errno) << std::endl;
-		return createResponse(Status::CODE_404, "File Not Found");
-	}
+		API_MULTIPART_PARSE_FILE_FIELD(container, "file", file);
+		
+		string filepath = "";
+		if (file)
+		{
+			string filename = partfile->getFilename().getValue("");
+			if (!filename || filename.getValue("") == "")filename = pfn;
+			string suffix = "";
+			size_t pos = pfn.rfind(".");
+			if (pos != string::npos)
+				suffix = pfn.substr(pos + 1);
+			ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
+			filepath = dfs.uploadFile(file->data(), file->size(), suffix);
+			string downloadUrl = urlPrefix + filepath;
+			OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
+		}
 
-	// 创建响应头
-	auto response = createResponse(Status::CODE_200, fstring);
+		if (!file)
+		{
+			auto jvo = StringJsonVO::createShared();
+			jvo->fail("文件为空");
+			return jvo;
+		}
+		auto excel = ExcelComponent().readIntoVector(file->data(), file->size(), filename);
+		SupplierService service;
+		bool status = service.Import(excel);
 
-	// 设置响应头信息
-	response->putHeader("Content-Disposition", "attachment; filename=" + filename.getValue(""));
-
-	// 影响成功结果
-	return response;
+		auto jvo = StringJsonVO::createShared();
+		if (status)
+		{
+			jvo->success(filename.getValue(""));
+		}
+		else
+		{
+			jvo->fail("");
+		}
+		return jvo;
+	
 }
 
 std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse>  CustomerController::execExportSample(const CustomerQuery::Wrapper& query)

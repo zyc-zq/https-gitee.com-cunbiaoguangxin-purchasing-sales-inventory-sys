@@ -156,12 +156,7 @@ class CusFileAddFormDTO : public oatpp::DTO
 	DTO_INIT(CusFileAddFormDTO, DTO);
 	// 文件名
 	API_DTO_FIELD_DEFAULT(String, filename, ZH_WORDS_GETTER("file.field.filename"));
-	// 文件类型编码
-	API_DTO_FIELD_REQUIRE(String, fileType, ZH_WORDS_GETTER("file.field.ft"), true);
-	// 文件存储类型编码
-	API_DTO_FIELD_REQUIRE(String, saveType, ZH_WORDS_GETTER("file.field.st"), true);
-	// 备注
-	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("file.field.remark"));
+
 };
 
 
