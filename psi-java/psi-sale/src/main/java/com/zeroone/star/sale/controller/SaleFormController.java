@@ -13,6 +13,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.sale.service.SaleFormService;
 import com.zeroone.star.sale.service.SaleFormService;
+import com.zeroone.star.sale.service.SaleFormPortService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -31,13 +32,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
+import javax.annotation.Resource;
 
 /**
  * <p>
@@ -57,6 +57,9 @@ public class SaleFormController implements SaleFormApis {
     @Resource
     private SaleFormService saleFormService;
 
+    /**
+     * 获取销售单列表（条件+分页）
+     */
     @GetMapping("/getSaleList")
     @ApiOperation(value = "获取销售单列表（条件+分页）")
     @Override
@@ -142,28 +145,30 @@ public class SaleFormController implements SaleFormApis {
             }
         }
     }
-    @GetMapping(value = "/export-simple",produces = "application/octet-stream")
+    @GetMapping(value = "/export-simple")
     @ApiOperation(value = "导出销售单简单报表")
     @Override
     public ResponseEntity<byte[]> exportSimpleSaleForm(
-            @ApiParam(value = "销售单ID列表",required = true,example = "1,2,3") List<String> ids) {
-        return null;
+            @ApiParam(value = "销售单ID列表",required = true,example = "1,2,3")  @RequestParam("ids") List<String> ids) {
+
+        return  SaleFormPortService.exportSimpleSaleForm(ids);
     }
 
     @GetMapping(value = "/export-detail", produces = "application/octet-stream")
     @ApiOperation(value = "导出销售单详情报表")
     @Override
     public ResponseEntity<byte[]> exportDetailSaleForm(
-            @ApiParam(value = "销售单ID列表",required = true,example = "1,2,3") List<String> ids) {
-        return null;
+            @ApiParam(value = "销售单ID列表",required = true)  @RequestParam("ids") List<String> ids) {
+
+        return SaleFormPortService.exportDetailSaleForm(ids);
     }
 
     @Override
     @PostMapping(value = "/import" , consumes = "multipart/form-data")
-    @ApiOperation(value = "导入销售单简单报表")
+    @ApiOperation(value = "导入销售单详细报表")
     public JsonVO<String> exportDetailSaleForm(
             @ApiParam(value = "导入文件excel",required = true) MultipartFile file) {
-        return null;
+        return SaleFormPortService.importDetailSaleForm(file);
     }
 
 
@@ -231,6 +236,9 @@ public class SaleFormController implements SaleFormApis {
         return JsonVO.success(count);
     }
 
+    /**
+     * 获取销售单详情
+     */
     @GetMapping("/getSaleDetail")
     @ApiOperation(value = "获取销售单详情")
     @Override
@@ -241,6 +249,9 @@ public class SaleFormController implements SaleFormApis {
         return saleFormService.getSaleDetail(customer, time, number);
     }
 
+    /**
+     * 获取生成销售退货单数据
+     */
     @GetMapping("/getGenerateReturnData")
     @ApiOperation(value = "获取生成销售退货单数据")
     @Override
