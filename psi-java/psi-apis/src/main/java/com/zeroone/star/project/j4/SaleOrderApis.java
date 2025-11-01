@@ -4,6 +4,7 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderInfoDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderImportDTO;
+import com.zeroone.star.project.dto.j4.sale.GenerateOrderDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
 import com.zeroone.star.project.dto.j4.sale.*;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
@@ -74,7 +75,7 @@ public interface SaleOrderApis {
     /**
      * 上传销售订单CSV文件并导入数据
      */
-    JsonVO<SaleOrderImportDTO> saleOrderImport(MultipartFile file);
+    JsonVO<Boolean> saleOrderImport(MultipartFile file);
 
     /**
      * 导出简单报表（通过单据编号筛选）

@@ -3,6 +3,7 @@ package com.zeroone.star.sale.controller;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderImportDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderInfoDTO;
+import com.zeroone.star.project.dto.j4.sale.GenerateOrderDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
 import com.zeroone.star.project.dto.j4.sale.*;
@@ -10,6 +11,7 @@ import com.zeroone.star.project.j4.SaleOrderApis;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.sale.service.SaleOrderInfoService;
+import com.zeroone.star.sale.entity.SaleOrderImportResult;
 import com.zeroone.star.sale.service.SaleOrderService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -163,10 +165,11 @@ public class SaleOrderController implements SaleOrderApis {
     @PostMapping("/saleOrderImport")
     @ApiOperation(value="导入数据")
     @Override
-    public JsonVO<SaleOrderImportDTO> saleOrderImport(
-            @ApiParam(value = "销售订单CSV文件", required = true)
+    public JsonVO<Boolean> saleOrderImport(
+            @ApiParam(value = "销售订单excel文件", required = true)
             @RequestPart("file") MultipartFile file) {
-        return null;
+        SaleOrderImportResult result= saleOrderService.importFromExcel(file);
+        return JsonVO.success(result.getFailCount()==0);
     }
 
 
@@ -180,8 +183,10 @@ public class SaleOrderController implements SaleOrderApis {
     public ResponseEntity<byte[]> saleOrderExportSimple(
             @ApiParam(value = "单据编号（必填）", required = true)
             @RequestParam("billNo") List<String> billNo) {
-        // 实现逻辑：根据 billNo 查询数据，生成简单报表（CSV等）
-        return null;
+        byte[] csvData = saleOrderService.exportSimple(billNo);
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"simple_report.csv\"")
+                .body(csvData);
     }
 
     /**
@@ -193,8 +198,10 @@ public class SaleOrderController implements SaleOrderApis {
     public ResponseEntity<byte[]> saleOrderExportDetail(
             @ApiParam(value = "单据编号（必填）", required = true)
             @RequestParam("billNo") List<String> billNo) {
-        // 实现逻辑：根据 billNo 查询数据，生成详细报表（CSV或ZIP）
-        return null;
+        byte[] csvData = saleOrderService.exportDetail(billNo);
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"detail_report.csv\"")
+                .body(csvData);
     }
 
 
