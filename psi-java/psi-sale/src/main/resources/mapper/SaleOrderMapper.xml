@@ -57,4 +57,113 @@
         </where>
     </select>
 
+    <!-- 批量插入主表 -->
+    <insert id="batchInsert">
+        INSERT INTO sor (
+        id, frame, customer, time, number, total, actual,
+        people, arrival, logistics, data, examine, state, user
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.id}, #{item.frame}, #{item.customer},
+            #{item.time}, #{item.number}, #{item.total}, #{item.actual},
+            #{item.people}, #{item.arrival}, #{item.logistics}, #{item.data},
+            #{item.examine}, #{item.state}, #{item.user}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 校验重复单据编号 -->
+    <select id="checkDuplicateNumber" resultType="java.lang.String">
+        SELECT number FROM sor WHERE number IN
+        <foreach collection="numbers" item="no" open="(" separator="," close=")">
+            #{no}
+        </foreach>
+    </select>
+
+    <!-- 查询简洁导出数据 -->
+    <select id="selectSimpleExportByNumbers" resultType="com.zeroone.star.sale.entity.SaleOrderExportSimple">
+        SELECT
+        s.frame AS organization,
+        s.customer AS customer,
+        s.time AS orderTime,
+        s.number AS orderNo,
+        s.total AS orderAmount,
+        s.actual AS actualAmount,
+        s.arrival AS arrivalDate,
+        s.people AS relatedPerson,
+        CASE s.examine WHEN 0 THEN '未审核' WHEN 1 THEN '已审核' END AS auditStatus,
+        CASE s.state
+        WHEN 0 THEN '未出库'
+        WHEN 1 THEN '部分出库'
+        WHEN 2 THEN '已出库'
+        WHEN 3 THEN '关闭'
+        END AS deliveryStatus,
+        s.user AS creator,
+        s.data AS remarks
+        FROM sor s
+        WHERE s.number IN
+        <foreach collection="numbers" item="no" open="(" separator="," close=")">
+            #{no}
+        </foreach>
+    </select>
+
+    <!-- 查询详细导出主表数据 -->
+    <select id="selectDetailExportMain" resultType="com.zeroone.star.sale.entity.SaleOrderExportDetail">
+        SELECT
+        s.customer AS customer,
+        DATE_FORMAT(s.time, '%Y-%m-%d') AS orderDate,
+        s.number AS orderNo,
+        s.total AS totalOrderAmount,
+        s.actual AS totalActualAmount,
+        s.people AS relatedPerson,
+        DATE_FORMAT(s.arrival, '%Y-%m-%d') AS arrivalDate,
+        s.logistics AS logisticsInfo,
+        s.data AS orderRemarks
+        FROM sor s
+        WHERE s.number IN
+        <foreach collection="numbers" item="no" open="(" separator="," close=")">
+            #{no}
+        </foreach>
+    </select>
+
+    <!-- 批量插入明细表 -->
+    <insert id="batchInfoInsert">
+        INSERT INTO sor_info (
+        id, pid, goods, attr, unit, warehouse, price, nums,
+        discount, dsc, total, tax, tat, tpt, data, handle
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.id}, #{item.pid}, #{item.goods}, #{item.attr}, #{item.unit}, #{item.warehouse},
+            #{item.price}, #{item.nums}, #{item.discount}, #{item.dsc}, #{item.total}, #{item.tax},
+            #{item.tat}, #{item.tpt}, #{item.data}, #{item.handle}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 查询详细导出明细数据 -->
+    <select id="selectDetailExportItems" resultType="com.zeroone.star.sale.entity.SaleOrderExportDetailItem">
+        SELECT
+        i.goods AS productName,
+        '' AS specification, -- 若有规格字段可关联商品表查询
+        i.attr AS auxiliaryAttr,
+        i.unit AS unit,
+        i.warehouse AS warehouse,
+        i.price AS unitPrice,
+        i.nums AS quantity,
+        i.handle AS deliveredQuantity,
+        i.discount AS discountRate,
+        i.dsc AS discountAmount,
+        i.total AS amount,
+        i.data AS itemRemarks,
+        s.number AS orderNo -- 关联主表获取单据编号
+        FROM sor_info i
+        LEFT JOIN sor s ON i.pid = s.id
+        WHERE s.number IN
+        <foreach collection="orderNos" item="no" open="(" separator="," close=")">
+            #{no}
+        </foreach>
+    </select>
+
 </mapper>
