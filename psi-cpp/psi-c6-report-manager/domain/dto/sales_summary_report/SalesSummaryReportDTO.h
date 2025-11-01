@@ -16,10 +16,10 @@ class SalesSummaryReportDTO : public oatpp::DTO
 
 	/*不向用户展示*/
 	//编号
-	DTO_FIELD(String, id);
+	/*DTO_FIELD(String, id);
 	DTO_FIELD_INFO(id) {
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.id");
-	}
+	}*/
 
 	/*用户可见*/
 	//商品名称

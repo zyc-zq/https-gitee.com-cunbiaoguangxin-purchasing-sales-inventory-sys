@@ -1,12 +1,16 @@
 #pragma once
-#ifndef PROCUREMENT_DETAIL_REPORT_SERVICE_H
-#define PROCUREMENT_DETAIL_REPORT_SERVICE_H
+#ifndef _SalesSummaryReport_SERVICE_H_
+#define _SalesSummaryReport_SERVICE_H_
 
 #include "domain/query/sales_summary_report/SalesSummaryReportQuery.h"
 #include "domain/dto/sales_summary_report/SalesSummaryReportDTO.h"
+
+#include "domain/do/sales_summary_report/SalesSummaryReportDO.h"
 #include "dao/sales_summary_report/SalesSummaryReportDAO.h"
 #include "dao/sales_summary_report/SalesSummaryReportMapper.h"
-#include "domain/do/sales_summary_report/SalesSummaryReportDO.h"
+
+#include "domain/vo/sales_summary_report/SalesSummaryReportVO.h"
+
 class SalesSummaryReportService
 {
 public:
@@ -14,4 +18,4 @@ public:
 	SalesSummaryReportPageDTO::Wrapper listAll(const SalesSummaryReportQuery::Wrapper& query);
 };
 
-#endif // PROCUREMENT_DETAIL_REPORT_SERVICE_H
+#endif // _SalesSummaryReport_SERVICE_H_
