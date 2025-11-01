@@ -49,7 +49,8 @@ public:
 };
 typedef std::shared_ptr<RoleDO> PtrRoleDO;
 
-class Func_permDo :public BaseDO
+// func_perm表的DO，10/31 伞一定不要删除
+class Func_permDO :public BaseDO
 {
 	// 权限id
 	MYSQL_SYNTHESIZE(string, id, Id);
@@ -66,7 +67,7 @@ class Func_permDo :public BaseDO
 	// 备注
 	MYSQL_SYNTHESIZE(string, remark, Remark);
 public:
-	Func_permDo() : BaseDO("func_perm")
+	Func_permDO() : BaseDO("func_perm")
     {
         MYSQL_ADD_FIELD_PK("id", "s", id);
         MYSQL_ADD_FIELD("mid", "s", mid);
@@ -77,46 +78,48 @@ public:
         MYSQL_ADD_FIELD("remark", "s", remark);
     }
 };
-typedef std::shared_ptr<Func_permDo> PtrFunc_permDo;
+typedef std::shared_ptr<Func_permDO> PtrFunc_permDO;
 
-//class MenuDo :public BaseDO
-//{ 
-//    // 菜单id
-//	MYSQL_SYNTHESIZE(string, id, Id);
-//	// 所属菜单id
-//	MYSQL_SYNTHESIZE(string, pid, Pid);
-//	// 菜单名称
-//	MYSQL_SYNTHESIZE(string, name, Name);
-//	// 菜单标识
-//	MYSQL_SYNTHESIZE(string, key, Key);
-//	// 菜单模式[0:标签模式|1:新页模式]
-//	MYSQL_SYNTHESIZE(string, model, Model);
-//	// 菜单类型[0:独立菜单|1:附属菜单]
-//	MYSQL_SYNTHESIZE(string, type, Type_);
-//	// 菜单地址
-//	MYSQL_SYNTHESIZE(string, resource, Resource);
-//    // 菜单排序
-//	MYSQL_SYNTHESIZE(string, sort, Sort);
-//    // 菜单图标
-//	MYSQL_SYNTHESIZE(string, ico, Ico);
-//    // 权限标识
-//	MYSQL_SYNTHESIZE(string, root, Root);
-//    // 备注信息
-//	MYSQL_SYNTHESIZE(string, menu_data, Data);
-//public:
-//	MenuDo() : BaseDO("menu")
-//	{
-//		MYSQL_ADD_FIELD_PK("id", "s", id);
-//		MYSQL_ADD_FIELD("pid", "s", pid);
-//		MYSQL_ADD_FIELD("name", "s", name);
-//		MYSQL_ADD_FIELD("key", "s", key);
-//		MYSQL_ADD_FIELD("model", "s", model);
-//		MYSQL_ADD_FIELD("type", "s", type);
-//		MYSQL_ADD_FIELD("resource", "s", resource);
-//        MYSQL_ADD_FIELD("sort", "s", sort);
-//        MYSQL_ADD_FIELD("ico", "s", ico);
-//        MYSQL_ADD_FIELD("root", "s", root);
-//        MYSQL_ADD_FIELD("data", "s", menu_data);
-//};
-//typedef std::shared_ptr<MenuDo> PtrMenuDo;
+// menu表的DO，10/31 伞一定不要删除
+class MenuDO :public BaseDO
+{ 
+    // 菜单id
+	MYSQL_SYNTHESIZE(string, id, Id);
+	// 所属菜单id
+	MYSQL_SYNTHESIZE(string, pid, Pid);
+	// 菜单名称
+	MYSQL_SYNTHESIZE(string, name, Name);
+	// 菜单标识
+	MYSQL_SYNTHESIZE(string, key, Key);
+	// 菜单模式[0:标签模式|1:新页模式]
+	MYSQL_SYNTHESIZE(string, model, Model);
+	// 菜单类型[0:独立菜单|1:附属菜单]
+	MYSQL_SYNTHESIZE(string, type, Type);
+	// 菜单地址
+	MYSQL_SYNTHESIZE(string, resource, Resource);
+    // 菜单排序
+	MYSQL_SYNTHESIZE(string, sort, Sort);
+    // 菜单图标
+	MYSQL_SYNTHESIZE(string, ico, Ico);
+    // 权限标识
+	MYSQL_SYNTHESIZE(string, root, Root);
+    // 备注信息
+	MYSQL_SYNTHESIZE(string, menu_data, Data);
+public:
+	MenuDO() : BaseDO("menu")
+	{
+		MYSQL_ADD_FIELD_PK("id", "s", id);
+		MYSQL_ADD_FIELD("pid", "s", pid);
+		MYSQL_ADD_FIELD("name", "s", name);
+		MYSQL_ADD_FIELD("key", "s", key);
+		MYSQL_ADD_FIELD("model", "s", model);
+		MYSQL_ADD_FIELD("type", "s", type);
+		MYSQL_ADD_FIELD("resource", "s", resource);
+		MYSQL_ADD_FIELD("sort", "s", sort);
+		MYSQL_ADD_FIELD("ico", "s", ico);
+		MYSQL_ADD_FIELD("root", "s", root);
+		MYSQL_ADD_FIELD("data", "s", menu_data);
+	}
+};
+typedef std::shared_ptr<MenuDO> PtrMenuDO;
 # endif // !_ROLEDO_H_

@@ -253,7 +253,7 @@ RoleNameListJsonVO::Wrapper RoleController::execGetRoleList(const RoleListQuery:
 	return jvo;
 }
 
-// 获取角色功能权限数据，一定不要删除(10/29，伞)
+// 获取角色功能权限数据，一定不要删除(10/31，伞)
 RoleFunctionPermissionsJsonVO::Wrapper RoleController::execGetRolePermission()
 {
 	auto jvo = RoleFunctionPermissionsJsonVO::createShared();

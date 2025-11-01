@@ -36,11 +36,12 @@ public:
 	std::list<RoleDO> selectRole(const RoleQuery::Wrapper& query);
 	// 根据 ID 查询角色详情
 	PtrRoleDO selectByIdtwo(std::string id);
-	// 根据 keyword 查询角色列表
+	// 根据 keyword 查询角色列表，10/25 伞一定不要删除
 	std::list<RoleDO> selectByKeyword(const string& keyword);
-	// 根据 mid 查询功能权限列表
-    std::list<Func_permDo> selectRoleFunctionPermissionsByMid(const string& mid);
-
+	// 根据 mid 查询功能权限列表，10/31 伞一定不要删除
+    std::list<PtrFunc_permDO> selectRoleFunctionPermissionsByMid(const string& mid);
+	// 通过 pid 查询主模块、子模块列表，10/31 伞一定不要删除
+	std::list<MenuDO> selectModuleListByPid(const string& pid);
 	// 统计角色关联的用户数量
 	uint64_t countUsersByRoleId(const std::string& roleId);
 };

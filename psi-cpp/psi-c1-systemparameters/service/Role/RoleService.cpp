@@ -178,21 +178,90 @@ RoleNameListDTO::Wrapper RoleService::getRoleListByKeyword(const oatpp::String& 
     }
 }
 
-// 返回可用的权限
+// 返回可用的权限，10/31 伞一定不要删除
 RoleFunctionPermissionseDTO::Wrapper RoleService::getRoleFunctionPermissions()
 {
-    try { 
+    try {
+        const string mainPid = "000";
+        auto roleFunctionPermissionsDto = RoleFunctionPermissionseDTO::createShared();
 
+        // 1. 查询主模块
+        // 定义不被包含的模块
+        const vector<string> excludePids = { "058", "064" };
+        const vector<string> excludeNames = { "首页", "系统配置" };
+        std::list<MenuDO> mainModuleList = roleDAO.selectModuleListByPid(mainPid);
+        for (auto it = mainModuleList.begin(); it != mainModuleList.end(); it++) {
+            for (int i = 0; i < excludePids.size(); i++) {
+                if (excludePids[i] == it->getId() || excludeNames[i] == it->getName()) {
+                    it = mainModuleList.erase(it);
+                }
+            }
+        }
+        auto mainModuleNodes = oatpp::List<PermissionTreeMainModuleNodeDTO::Wrapper>::createShared();
+
+        // 填充主模块节点
         
+        bool is_continue = 0;
+        for (const auto& mainModule : mainModuleList) {
+            auto node = PermissionTreeMainModuleNodeDTO::createShared();
+            is_continue = 0;
+            for (int i = 0; i < excludePids.size(); i++) {
+                if (excludePids[i] == mainModule.getId() || excludeNames[i] == mainModule.getName()) {
 
+                    is_continue = 1;
+                    break;
+                }
+            }
+            if (is_continue == 1) continue;
+            node->id = mainModule.getId().empty() ? nullptr : oatpp::String(mainModule.getId().c_str());
+            node->name = mainModule.getName().empty() ? nullptr : oatpp::String(mainModule.getName().c_str());
+            // 主模块的子列表，每个主模块有独立子列表，避免共享
+            node->children = oatpp::List<PermissionTreeSubModuleNodeDTO::Wrapper>::createShared();
+            mainModuleNodes->push_back(node);
+        }
+
+        // 2. 查询子模块，填充子模块节点
+        auto mainModuleIt = mainModuleNodes->begin(); // 遍历主模块节点的迭代器
+        for (const auto& mainModule : mainModuleList) {
+            if (mainModuleIt == mainModuleNodes->end()) break;
+            auto currentMainNode = *mainModuleIt;
+
+            // 查询当前主模块下的子模块
+            std::list<MenuDO> subModuleList = roleDAO.selectModuleListByPid(mainModule.getId());
+
+            // 填充当前主模块的子模块节点
+            for (const auto& subModule : subModuleList) {
+                auto subNode = PermissionTreeSubModuleNodeDTO::createShared();
+                subNode->id = subModule.getId().empty() ? nullptr : oatpp::String(subModule.getId().c_str());
+                subNode->name = subModule.getName().empty() ? nullptr : oatpp::String(subModule.getName().c_str());
+                // 权限项子列表
+                subNode->children = oatpp::List<PermissionTreeItemsNodeDTO::Wrapper>::createShared();
+                currentMainNode->children->push_back(subNode);
+
+                // 3. 查询当前子模块下的权限项
+                std::list<std::shared_ptr<Func_permDO>> permissionItems = roleDAO.selectRoleFunctionPermissionsByMid(subModule.getId());
+
+                // 填充当前子模块的权限项节点
+                for (const auto& permDo : permissionItems) {
+                    auto itemNode = PermissionTreeItemsNodeDTO::createShared();
+                    itemNode->id = permDo->getId().empty() ? nullptr : oatpp::String(permDo->getId().c_str());
+                    itemNode->name = permDo->getName().empty() ? nullptr : oatpp::String(permDo->getName().c_str());
+                    itemNode->is_enable = permDo->getIs_enable().empty() ? nullptr : oatpp::String(permDo->getIs_enable().c_str());
+                    subNode->children->push_back(itemNode);
+                }
+            }
+            ++mainModuleIt;
+        }
+
+        roleFunctionPermissionsDto->functionPermissions = mainModuleNodes;
+        return roleFunctionPermissionsDto;
     }
     catch (const std::exception& e) {
+        perror("获取角色权限失败");
         return nullptr;
     }
+}
 
-    return RoleFunctionPermissionseDTO::Wrapper();
-}
-}
 // 检查角色是否关联用户
 uint64_t RoleService::checkRoleUserRelation(const oatpp::String& roleId)
 {

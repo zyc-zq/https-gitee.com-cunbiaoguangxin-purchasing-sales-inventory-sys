@@ -36,7 +36,7 @@ public:
 	// ??????????????б?
 	RoleNameListDTO::Wrapper getRoleListByKeyword(const oatpp::String& keyword);
 
-	// 返回可用的权限
+	// 返回可用的权限，10/31 伞一定不要删除
 	RoleFunctionPermissionseDTO::Wrapper getRoleFunctionPermissions();
 	// 检查角色是否关联用户
 	uint64_t checkRoleUserRelation(const oatpp::String& roleId);

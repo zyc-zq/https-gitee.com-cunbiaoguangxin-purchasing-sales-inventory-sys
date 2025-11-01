@@ -125,21 +125,44 @@ std::list<RoleDO> RoleDAO::selectByKeyword(const string& keyword)
     return sqlSession->executeQuery<RoleDO, RoleMapper>(sql.str(), mapper, params);
 }
 
-
-
-// 根据 mid 查询子功能权限列表
-std::list<Func_permDo> RoleDAO::selectRoleFunctionPermissionsByMid(const string& mid)
+// 根据 mid 查询子功能权限列表，10/31 伞一定不要删除
+std::list<PtrFunc_permDO> RoleDAO::selectRoleFunctionPermissionsByMid(const string& mid)
 {
     std::ostringstream sql;
-    sql << "SELECT id, name, is_enable FROM func_perm";
+    sql << "SELECT id, mid, name, url, sort, is_enable, remark FROM func_perm";
     SqlParams params;
     if (!mid.empty()) {
         sql << " WHERE mid = ?";
         SQLPARAMS_PUSH(params, "s", std::string, mid);
     }
-    
-    return std::list<Func_permDo>();
+    PtrFunc_permMapper mapper;
+    //return {};
+    return sqlSession->executeQuery<PtrFunc_permDO, PtrFunc_permMapper>(sql.str(), mapper, params);
+    /*if (!result.empty()) {
+        return result;
+    }
+    return std::list<Func_permDo>();*/
 }
+
+// 通过 pid 查询主模块、子模块列表，10/31 伞一定不要删除
+std::list<MenuDO> RoleDAO::selectModuleListByPid(const string& pid)
+{
+    std::ostringstream sql;
+    sql << "SELECT id, pid, name, `key`, model, `type`, resource, sort, ico, root, data FROM menu";
+    SqlParams params;
+    if (!pid.empty()) {
+        sql << " WHERE pid = ?";
+        SQLPARAMS_PUSH(params, "s", std::string, pid);
+    }
+    MenuMapper mapper;
+    //return {};
+    return sqlSession->executeQuery<MenuDO, MenuMapper>(sql.str(), mapper, params);
+   /* if (!result.empty()) {
+        return result;
+    }
+    return std::list<MenuDo>();*/
+}
+
 // 统计角色关联的用户数量
 uint64_t RoleDAO::countUsersByRoleId(const std::string& roleId)
 {

@@ -59,7 +59,7 @@ class PermissionTreeItemsNodeDTO : public oatpp::DTO
     // 权限名称
     API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permission-item-field-name"));
     // 权限是否禁用
-    API_DTO_FIELD_DEFAULT(Boolean, isenable, ZH_WORDS_GETTER("role.field.permission-item-field-isenable"));
+    API_DTO_FIELD_DEFAULT(String, is_enable, ZH_WORDS_GETTER("role.field.permission-item-field-isenable"));
 };
 
 // 权限树子模块节点的DTO，一定不要删除(10/29，伞)
@@ -68,8 +68,8 @@ class PermissionTreeSubModuleNodeDTO : public oatpp::DTO
     DTO_INIT(PermissionTreeSubModuleNodeDTO, DTO);
     // 子模块ID
     API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permission-submodule-field-id"));
-    // 子模块所属菜单ID
-    API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("role.field.permission-submodule-field-pid"));
+    //// 子模块所属菜单ID
+    //API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("role.field.permission-submodule-field-pid"));
     // 子模块名称
     API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permission-submodule-field-name"));
     // 权限项列表
@@ -82,21 +82,14 @@ class PermissionTreeMainModuleNodeDTO : public oatpp::DTO
     DTO_INIT(PermissionTreeMainModuleNodeDTO, DTO);
     // 主模块ID
     API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("role.field.permission-mainmodule-field-id"));
-    // 主模块所属菜单ID
-    API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("role.field.permission-mainmodule-field-pid"));
+    //// 主模块所属菜单ID
+    //API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("role.field.permission-mainmodule-field-pid"));
     // 主模块名称
     API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.permission-mainmodule-field-name"));
     // 子模块
     API_DTO_FIELD_DEFAULT(List<PermissionTreeSubModuleNodeDTO::Wrapper>, children, ZH_WORDS_GETTER("role.field.permission-mainmodule-field-children"));
 public:
     PermissionTreeMainModuleNodeDTO() {}
-    PermissionTreeMainModuleNodeDTO(String id, String pid, String name, List<PermissionTreeSubModuleNodeDTO::Wrapper> children)
-    {
-        this->id = id;
-        this->pid = pid;
-        this->name = name;
-        this->children = children;
-    }
 };
 
 // 角色功能权限数据的DTO，一定不要删除(10/31，伞)
