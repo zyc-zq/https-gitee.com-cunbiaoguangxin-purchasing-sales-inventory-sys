@@ -55,4 +55,44 @@
         ORDER BY o.time DESC, o.id DESC
     </select>
 
+    <!--新增其它支出单-->
+    <insert id="insertOce">
+        INSERT INTO oce(id, frame, supplier, time, number, total, actual, money, account, people, file, data, more, examine, nucleus, user)
+        VALUES(#{id}, #{frame}, #{supplier}, #{time}, #{number}, #{total}, #{actual}, #{money}, #{account}, #{people}, #{file}, #{data}, #{more}, #{examine}, #{nucleus}, #{user})
+    </insert>
+
+    <!--更新其它支出单-->
+    <update id="updateOce">
+        UPDATE oce
+        SET frame=#{frame}, supplier=#{supplier}, time=#{time}, number=#{number},
+            total=#{total}, actual=#{actual}, money=#{money}, account=#{account},
+            people=#{people}, file=#{file}, data=#{data}, more=#{more}
+        WHERE id=#{id}
+    </update>
+
+    <!--批量更新审核状态-->
+    <update id="updateExamine">
+        UPDATE oce
+        SET examine = #{examine}
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!--查询某个其它支出单-->
+    <select id="selectById"
+            resultType="com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseViewDTO"
+            parameterType="java.lang.String">
+        SELECT
+            id, frame, supplier,
+            time, number,
+            total, actual, money, account, people, file,
+            data, more,
+            examine, nucleus,
+            user
+        FROM oce
+        WHERE id = #{id}
+    </select>
+
 </mapper>

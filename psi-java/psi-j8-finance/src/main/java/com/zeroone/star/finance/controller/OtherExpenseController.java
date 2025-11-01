@@ -2,10 +2,7 @@ package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.service.impl.otherexpense.OtherExpenseServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.AddOtherExpenseDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseImportResultDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.*;
 import com.zeroone.star.project.j8.finance.OtherExpenseApis;
 import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -71,41 +68,50 @@ public class OtherExpenseController implements OtherExpenseApis {
     /**
      * 3.新增支出单
      *
-     * @param dto 新增支出单数据
+     * @param otherExpense 新增支出单数据
+     * @param otherExpenseInfoList 新增支出单明细数据
      * @return 新增是否成功
      */
-    @PostMapping("/add")
-    @ApiOperation("新增支出单")
-    public JsonVO<String> addOtherExpense(@RequestBody AddOtherExpenseDTO dto) {
-        return null;
+    @Override
+    public JsonVO<String> addOtherExpense(@RequestBody OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
+        boolean ok = otherExpenseService.addOtherExpense(otherExpense, otherExpenseInfoList);
+        return ok ? JsonVO.success("新增成功") : JsonVO.fail("新增失败");
     }
 
     /**
      * 4.修改支出单
      *
      * @param otherExpense 修改支出单数据
+     * @param otherExpenseInfoList 修改支出单明细数据
      * @return 修改是否成功
      */
-    @PutMapping("/update")
-    @ApiOperation("修改支出单")
-    public JsonVO<String> updateOtherExpense(@RequestBody OtherExpenseDTO otherExpense) {
-        return null;
+    @Override
+    public JsonVO<String> updateOtherExpense(@RequestBody OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
+        boolean ok = otherExpenseService.updateOtherExpense(otherExpense, otherExpenseInfoList);
+        return ok ? JsonVO.success("修改成功") : JsonVO.fail("修改失败");
     }
 
     /**
      * 5.审核/反审核支出单（支持批量）
      *
      * @param ids 支出单id
+     * @param approve 是否审核
      * @return 是否成功
      */
-    @PostMapping("/examine")
-    @ApiOperation("审核/反审核支出单（支持批量）")
+    @Override
     public JsonVO<String> examineOtherExpense(
             @RequestBody
-            @ApiParam(value = "支出单id列表", required = true, example = "[\"1\",\"2\"]")
-            List<String> ids) {
-        return null;
+            @ApiParam(value = "支出单id列表", required = true, example = "[\"1\",\"2\"]")List<String> ids,
+            @RequestParam("approve") boolean approve) {
+        boolean ok = otherExpenseService.examineOtherExpense(ids, approve);
+        return ok ? JsonVO.success("操作单据成功") : JsonVO.fail("操作单据失败");
     }
+
+
+
+
+
+
 
     /**
      * 6.删除其他支出单（可批量）

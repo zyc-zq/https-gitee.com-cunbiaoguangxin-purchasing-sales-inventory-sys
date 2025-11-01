@@ -1,10 +1,7 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.AddOtherExpenseDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseImportResultDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.*;
 import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
@@ -48,26 +45,26 @@ public interface OtherExpenseApis {
     /**
      * 3.新增支出单
      *
-     * @param dto 新增支出单数据
+     *
      * @return 新增支出单结果
      */
-    JsonVO<String> addOtherExpense(AddOtherExpenseDTO dto);
+    JsonVO<String> addOtherExpense(OtherExpenseViewDTO otherExpense,List<OtherExpenseInfoViewDTO> otherExpenseInfoList);
 
     /**
      * 4.修改支出单
      *
-     * @param otherExpense 修改支出单数据
+     *
      * @return 修改支出单结果
      */
-    JsonVO<String> updateOtherExpense(OtherExpenseDTO otherExpense);
+    JsonVO<String> updateOtherExpense(OtherExpenseViewDTO otherExpense,List<OtherExpenseInfoViewDTO> otherExpenseInfoList);
 
     /**
      * 5.审核/反审核支出单（支持批量）
      *
-     * @param ids 支出单id
+     *
      * @return 审核/反审核支出单结果
      */
-    JsonVO<String> examineOtherExpense(List<String> ids);
+    JsonVO<String> examineOtherExpense(List<String> ids, boolean approve);
 
     /**
      * 6.删除支出单（支持批量）

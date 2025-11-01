@@ -30,6 +30,7 @@ import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
 import java.io.*;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -223,6 +224,90 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         headers.setContentDispositionFormData("attachment", filename);
         headers.setContentType(MediaType.APPLICATION_PDF);
         return new ResponseEntity<>(bytes, headers, HttpStatus.CREATED);
+    }
+
+    // 新增支出单
+    @Override
+    public boolean addOtherExpense(OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
+        // 实际金额/实付金额校验
+        if (otherExpense.getActual().compareTo(otherExpense.getTotal()) > 0) {
+            throw new RuntimeException("实际金额不能大于单据金额");
+        }
+        if (otherExpense.getMoney().compareTo(otherExpense.getActual()) > 0) {
+            throw new RuntimeException("实付金额不能大于实际金额");
+        }
+
+        // 计算总金额
+        BigDecimal total = otherExpenseInfoList.stream()
+                .map(OtherExpenseInfoViewDTO::getMoney)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        otherExpense.setTotal(total);
+
+        // 默认审核状态 = 未审核
+        otherExpense.setExamine(0);
+
+        // 默认核销状态 = 未核销
+        otherExpense.setNucleus(0);
+
+        // 插入支出单
+        int r1 = simpleViewMapper.insertOce(otherExpense);
+
+        // 插入支出单详情
+        for (OtherExpenseInfoViewDTO detail : otherExpenseInfoList) {
+            detail.setPid(otherExpense.getId());
+        }
+        int r2 = infoMapper.insertOceInfoView(otherExpenseInfoList);
+        return r1 > 0 && r2 > 0;
+    }
+
+    // 修改支出单
+    @Override
+    public boolean updateOtherExpense(OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
+// 先查询当前状态
+        List<OtherExpenseInfoViewDTO> existList = infoMapper.selectAllByPid(otherExpense.getId());
+        if (existList == null) throw new RuntimeException("单据不存在");
+
+        // 判断是否可修改
+        OtherExpenseViewDTO origin = simpleViewMapper.selectById(otherExpense.getId());
+        if (origin == null) throw new RuntimeException("单据不存在");
+        if (origin.getExamine() != 0) {
+            throw new RuntimeException("单据[" + otherExpense.getId() + "]已审核，不能修改");
+        }
+
+        // 校验金额
+        if (otherExpense.getActual().compareTo(otherExpense.getTotal()) > 0)
+            throw new RuntimeException("实际金额不能大于单据金额");
+        if (otherExpense.getMoney().compareTo(otherExpense.getActual()) > 0)
+            throw new RuntimeException("实付金额不能大于实际金额");
+
+        // 更新主表
+        int r1 = simpleViewMapper.updateOce(otherExpense);
+
+        // 更新详情
+        for (OtherExpenseInfoViewDTO detail : otherExpenseInfoList) {
+            detail.setPid(otherExpense.getId());
+        }
+        int r2 = infoMapper.updateOceInfoView(otherExpenseInfoList);
+
+        return r1 > 0 && r2 > 0;
+    }
+
+    // 批量审核/反审核
+    @Override
+    public boolean examineOtherExpense(List<String> ids, boolean approve) {
+        if (ids == null || ids.isEmpty())
+            throw new RuntimeException("未选择导出数据内容");
+
+        int examine = approve ? 1 : 0; // 1=已审核, 0=未审核
+        int count = simpleViewMapper.updateExamine(ids, examine);
+
+        if (count > 0) {
+            System.out.println("操作单据成功");
+            return true;
+        } else {
+            System.out.println("操作单据失败");
+            return false;
+        }
     }
 
     private void filesToZip(List<String> files, String zipPath) throws IOException {
