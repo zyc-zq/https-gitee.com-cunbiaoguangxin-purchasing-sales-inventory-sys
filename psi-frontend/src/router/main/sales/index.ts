@@ -32,7 +32,7 @@ const routes = [
     meta: {
       label: '销售单报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/sales/order/SalesOrderForm.vue')
   },
   {
     path: '/sales-return',
@@ -48,7 +48,7 @@ const routes = [
     meta: {
       label: '销售退货单报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/sales/return/SalesReturnForm.vue')
   }
 ]
 
