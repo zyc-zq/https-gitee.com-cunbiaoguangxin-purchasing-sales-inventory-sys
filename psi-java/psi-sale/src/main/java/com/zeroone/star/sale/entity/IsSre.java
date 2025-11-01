@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -22,8 +23,8 @@ import java.util.List;
 @TableName("sre")
 public class IsSre {
 
-    @ApiModelProperty(value = "主键ID", example = "1")
-    @TableId(value = "id", type = IdType.AUTO)
+    @ApiModelProperty(value = "主键ID", example = "550e8400e29b41d4a716446655440000")
+    @TableId(value = "id", type = IdType.ASSIGN_UUID)
     private String id;
 
     @ApiModelProperty(value = "关联销售单ID（来源单据，对应is_sell表）", example = "5")

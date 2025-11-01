@@ -8,12 +8,14 @@ import com.zeroone.star.sale.entity.IsSreInfo;
 import com.zeroone.star.sale.mapper.IsSreInfoMapper;
 import com.zeroone.star.sale.mapper.IsSreMapper;
 import com.zeroone.star.sale.service.SaleReturnFormService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
 
+@Slf4j
 @Service
 public class SaleReturnFormServiceImpl implements SaleReturnFormService {
 
@@ -31,9 +33,11 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
         //将dto转换成isSre
         IsSre isSre = mapper.toIsSre(dto);
         //插入isSre
+        isSre.setId(null);
         int insert = isSreMapper.insert(isSre);
-        if(insert>0){
-            return true;
+
+        if(insert<=0){
+            return false;
         }
         //获取isSre的id
         String mainId = isSre.getId();
@@ -42,13 +46,14 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
         //批量插入isSreInfo,给pid赋值
         for(int i = 0;i<salesReturnOrderInfos.length;i++){
             IsSreInfo isSreInfo = mapper.toIsSreInfo(salesReturnOrderInfos[i]);
+            isSreInfo.setId(null);
             isSreInfo.setPid(mainId);
             int inserted = isSreInfoMapper.insert(isSreInfo);
-            if(insert<=0){
+            if(inserted<=0){
                 return false;
             }
         }
-        return false;
+        return true;
     }
 
     @Override
@@ -68,10 +73,10 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
         }
         //修改isSre
         int update = isSreMapper.updateById(isSre);
-        if(update>0){
-            return true;
+        if(update<=0){
+            return false;
         }
-        return false;
+        return true;
     }
 
     @Override
@@ -79,19 +84,22 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
     public boolean deleteSalesReturnOrder(String id) {
         //查找要删除isSre所关联的isSreInfo
         IsSre isSre = isSreMapper.selectById(id);
+        System.out.println(0);
         //如果没有该对象则返回false
         if(isSre==null){
             return false;
         }
+        System.out.println(1);
         LambdaQueryWrapper<IsSreInfo> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(IsSreInfo::getPid,isSre.getId());
         //批量删除isSreInfo
-        isSreInfoMapper.delete(wrapper);
+        int deleted = isSreInfoMapper.delete(wrapper);
+        System.out.println(2);
         //删除isSre
         int delete = isSreMapper.deleteById(isSre.getId());
-        if(delete>0){
-            return true;
+        if(delete<=0){
+            return false;
         }
-        return false;
+        return true;
     }
 }
