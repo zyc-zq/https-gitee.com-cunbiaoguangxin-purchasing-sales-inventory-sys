@@ -433,9 +433,13 @@
         </el-table>
       </div>
 
-      <!-- ✅ 底部一行：分页 + 横向拖动条 + 合计 -->
-      <div class="bottom-bar">
-        <!-- 左：分页 -->
+      <!-- 中：我们的自定义横向拖动条 -->
+      <div ref="xScroll" class="x-scroll">
+        <div ref="xInner" class="x-scroll-inner"></div>
+      </div>
+
+      <!-- 底部状态栏 -->
+      <div class="status-bar">
         <div class="status-left">
           <el-pagination
             background
@@ -446,31 +450,12 @@
             :page-sizes="[10, 20, 30, 50, 100]"
           />
         </div>
-
-        <!-- 中：我们的自定义横向拖动条 -->
-        <div ref="xScroll" class="x-scroll">
-          <div ref="xInner" class="x-scroll-inner"></div>
-        </div>
-
-        <!-- 底部状态栏 -->
-        <div class="status-bar">
-          <div class="status-left">
-            <el-pagination
-              background
-              layout="prev, pager, next, sizes, jumper, total"
-              :total="tableData.length"
-              v-model:current-page="currentPage"
-              v-model:page-size="pageSize"
-              :page-sizes="[10, 20, 30, 50, 100]"
-            />
-          </div>
-          <div class="status-right">
-            <span>总单据金额：{{ totalBillAmount.toLocaleString() }}</span>
-            <span class="ml-24">总实际金额：{{ totalRealAmount.toLocaleString() }}</span>
-            <span class="ml-24">总单据收款：{{ totalReceipt.toLocaleString() }}</span>
-            <span class="ml-24">总核销金额：{{ totalWriteoff.toLocaleString() }}</span>
-            <span class="ml-24">总单据费用：{{ totalFee.toLocaleString() }}</span>
-          </div>
+        <div class="status-right">
+          <span>总单据金额：{{ totalBillAmount.toLocaleString() }}</span>
+          <span class="ml-24">总实际金额：{{ totalRealAmount.toLocaleString() }}</span>
+          <span class="ml-24">总单据收款：{{ totalReceipt.toLocaleString() }}</span>
+          <span class="ml-24">总核销金额：{{ totalWriteoff.toLocaleString() }}</span>
+          <span class="ml-24">总单据费用：{{ totalFee.toLocaleString() }}</span>
         </div>
       </div>
     </div>
