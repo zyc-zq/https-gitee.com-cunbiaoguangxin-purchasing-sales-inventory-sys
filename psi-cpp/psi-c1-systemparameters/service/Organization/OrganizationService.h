@@ -23,13 +23,16 @@
 #include "../../dao/Organization/OrganizationDAO.h"
 #include "../../domain/dto/Organization/OrganizationDTO.h"
 
+// 榛樿鏍圭粍缁嘔D甯搁噺
+#define DEFAULT_ROOT_ORG_ID "root_organization_id"
+
 /*
 * ?????????
 */
 class OrganizationService
 {
 public:
-    //???????б?
+    //???????锟斤拷?
     oatpp::List<OrganizationListDTO::Wrapper> listOrganization();
     //??????????
     OrganizationDetailDTO::Wrapper DatailOrganization(const oatpp::String &id);
@@ -37,12 +40,12 @@ public:
     oatpp::List<OrganizationTreeDTO::Wrapper> treeOrganization();
     // ???????
     std::string saveOrganization(const OrganizationAddDTO::Wrapper& dto);
-    // 修改组织
+    // 锟睫革拷锟斤拷织
     bool updataOrganization(const OrganizationUpdateDTO::Wrapper& dto, const oatpp::String& id);
-    // ?????? - 返回值：1-删除成功，2-存在子组织，3-组织不存在，0-删除失败
+    // ?????? - 锟斤拷锟斤拷值锟斤拷1-删锟斤拷锟缴癸拷锟斤拷2-锟斤拷锟斤拷锟斤拷锟斤拷织锟斤拷3-锟斤拷织锟斤拷锟斤拷锟节ｏ拷0-删锟斤拷失锟斤拷
     int removeOrganization(const oatpp::String& id);
 
-    // 批量删除组织（保留原方法以保持兼容性）
+    // 锟斤拷锟斤拷删锟斤拷锟斤拷织锟斤拷锟斤拷锟斤拷原锟斤拷锟斤拷锟皆憋拷锟街硷拷锟斤拷锟皆ｏ拷
     bool removeOrganization(const oatpp::List<oatpp::String>& ids);
 };
 

@@ -100,9 +100,20 @@ StringJsonVO::Wrapper OrganizationController::execcha(const String& id, const Or
         return jvo;
     }
 
+    // 创建一个新的DTO副本，以便在必要时修改pid
+    auto updatedDto = OrganizationUpdateDTO::createShared();
+    updatedDto->name = dto->name;
+    updatedDto->sort = dto->sort;
+    updatedDto->remark = dto->remark;
+    
+    // 如果用户提供了pid，则使用用户提供的值；否则设为nullptr，由service层处理使用默认根组织ID
+    if (dto->pid && !dto->pid->empty()) {
+        updatedDto->pid = dto->pid;
+    }
+
     OrganizationService service;
 
-    if (service.updataOrganization(dto, id)) {
+    if (service.updataOrganization(updatedDto, id)) {
         jvo->success(id);
     }
     else
@@ -135,9 +146,17 @@ BooleanJsonVO::Wrapper OrganizationController::execdel(const String& id)
             jvo->init(false, RS_FAIL);
             jvo->message = "Cannot delete because there are sub-organizations";
         }
-        else {
+        else if (result == 3) {
             jvo->init(false, RS_FAIL);
             jvo->message = "Organization does not exist";
+        }
+        else if (result == 4) {
+            jvo->init(false, RS_FAIL);
+            jvo->message = "Default root organization cannot be deleted";
+        }
+        else {
+            jvo->init(false, RS_FAIL);
+            jvo->message = "Delete failed";
         }
     }
     catch (const std::exception& e) {

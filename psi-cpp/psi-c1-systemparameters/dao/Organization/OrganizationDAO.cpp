@@ -56,7 +56,8 @@ bool OrganizationDAO::insertOrganization(const OrganizationDO& organizationDO)
     string pid = organizationDO.getPid();
     string name = organizationDO.getName();
 
-    if (id.empty() || sort < 0 || pid.empty() || name.empty())
+    // 检查必要字段，pid可以为空（用于第一个根组织）
+    if (id.empty() || sort < 0 || name.empty())
     {
         return false;
     }

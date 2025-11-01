@@ -65,17 +65,21 @@ public: //����ӿ�
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/org", addOrganization, BODY_DTO(OrganizationAddDTO::Wrapper, dto), execAdd(dto));
     //修改组织接口描述
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.cha"), chaOrganization, StringJsonVO::Wrapper, API_TAG,
-        API_DEF_ADD_PATH_PARAMS(String, "id", ZH_WORDS_GETTER("organization.field.id"), "", true);
+        API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("cus.field.id"), "", true);
     API_DEF_ADD_AUTH();
         );
     //修改组织接口定义
-    ENDPOINT(API_M_PUT, "/org/{id}", chaOrganization, PATH(String, id), BODY_DTO(OrganizationUpdateDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+    ENDPOINT(API_M_PUT, "/organization/update", chaOrganization, QUERY(String, id), BODY_DTO(OrganizationUpdateDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
         API_HANDLER_RESP_VO(execcha(id, dto));
     }
+
     //删除组织接口描述
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.del"), delOrganization, BooleanJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("org.del"), delOrganization, BooleanJsonVO::Wrapper, API_TAG,
+        API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("cus.field.id"), "", true);
+    API_DEF_ADD_AUTH();
+        );
     //删除组织接口定义
-    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/org/{id}", delOrganization, PATH(String, id), execdel(id));
+    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/org", delOrganization, QUERY(String, id), execdel(id));
 
 private: // ����ӿ�ִ�к���
 
