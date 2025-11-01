@@ -10,9 +10,13 @@ import com.zeroone.star.project.dto.j4.sale.SaleReturnGenerateDTO;
 import com.zeroone.star.project.query.j4.sale.SaleQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.ResultStatus;
+import com.zeroone.star.sale.entity.SaleDO;
 import com.zeroone.star.sale.entity.SaleForm;
+import com.zeroone.star.sale.entity.SaleInfoDO;
 import com.zeroone.star.sale.mapper.SaleFormInfoMapper;
 import com.zeroone.star.sale.mapper.SaleFormMapper;
+import com.zeroone.star.sale.mapper.SaleInfoMapper;
+import com.zeroone.star.sale.mapper.SaleMapper;
 import com.zeroone.star.sale.service.SaleFormService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -22,8 +26,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service

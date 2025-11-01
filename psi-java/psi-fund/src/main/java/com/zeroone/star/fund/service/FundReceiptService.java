@@ -1,6 +1,9 @@
 package com.zeroone.star.fund.service;
 
 import com.zeroone.star.project.dto.j4.fund.ReceiptAddDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptAuditDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptDeleteDTO;
+import com.zeroone.star.project.dto.j4.fund.ReceiptUpdateDTO;
 import com.zeroone.star.project.vo.fund.ImportResultVO;
 import org.springframework.web.multipart.MultipartFile;
 

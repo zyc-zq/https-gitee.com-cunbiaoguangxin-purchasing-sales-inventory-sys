@@ -1,6 +1,7 @@
 package com.zeroone.star.sale.service;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j4.sale.SaleDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleDetailDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleListDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnGenerateDTO;

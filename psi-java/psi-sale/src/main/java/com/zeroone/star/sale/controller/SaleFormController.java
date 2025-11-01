@@ -64,8 +64,6 @@ public class SaleFormController implements SaleFormApis {
             @ApiParam(value = "查询参数") SaleQuery query) { // 移除 @Valid
         return saleFormService.getSaleList(query);
     }
-    @Autowired
-    private SaleFormService saleFormService;
 
     /**
      * 新增销售单
