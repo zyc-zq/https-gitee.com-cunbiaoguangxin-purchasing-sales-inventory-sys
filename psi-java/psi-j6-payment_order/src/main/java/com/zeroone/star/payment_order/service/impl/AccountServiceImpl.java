@@ -8,9 +8,13 @@ import com.zeroone.star.payment_order.mapper.AccountMapper;
 import com.zeroone.star.payment_order.mapper.OmyInfoMapper;
 import com.zeroone.star.payment_order.service.AccountService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.project.dto.j6.payment_order.OmyInfoAddDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * <p>
@@ -51,12 +55,14 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void UpdateBatchBalanceRestore(String omyId) {
-        QueryWrapper<OmyInfo> wrapper = new QueryWrapper<>();
-        wrapper.eq("pid", omyId);
-        OmyInfo info = omyInfoMapper.selectOne(wrapper);
-            int rows = accountMapper.updateBalanceAdd(info.getAccount(), info.getMoney());
-            if (rows == 0){
-                throw new BusinessException("恢复账户余额失败");}
+        List<OmyInfo> infoList = omyInfoMapper.selectList(
+                new QueryWrapper<OmyInfo>().eq("pid", omyId));
+        for (OmyInfo info : infoList) {
+            if (info.getMoney() != null && info.getMoney().compareTo(BigDecimal.ZERO) > 0) {
+                accountMapper.updateBalanceAdd(info.getAccount(), info.getMoney());
+            }
+        }
+
     }
 
     }

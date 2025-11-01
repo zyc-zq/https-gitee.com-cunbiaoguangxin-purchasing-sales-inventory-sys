@@ -7,6 +7,7 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 public class OmyAllDTO {
@@ -53,7 +54,7 @@ public class OmyAllDTO {
     @ApiModelProperty(value = "单据附件",example = "点击上传")
     private String file;
 
-    @NotBlank(message = "数据表格第1行结算账户不可为空")
+    /*@NotBlank(message = "数据表格第1行结算账户不可为空")
     @ApiModelProperty(value = "结算账户",example = "中创资金")
     private String account;
 
@@ -65,5 +66,7 @@ public class OmyAllDTO {
     private String settle;
 
     @ApiModelProperty(value = "备注信息",example = "新增付款单示例")
-    private String data1;
+    private String data1;*/
+
+    private List<OmyInfoAddDTO> infoList;
 }

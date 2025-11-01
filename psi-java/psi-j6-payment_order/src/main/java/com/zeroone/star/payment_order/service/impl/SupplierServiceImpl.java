@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+
 /**
  * <p>
  * 供应商 服务实现类
@@ -53,6 +55,24 @@ public class SupplierServiceImpl extends ServiceImpl<SupplierMapper, Supplier> i
             if (rows == 0){
                 throw new BusinessException("恢复供应商应付款失败");}
 
+    }
+
+    @Override
+    public void updatePayableReduce(String omyId, BigDecimal totalAmount) {
+        Omy omy = omyMapper.selectById(omyId);
+        int rows = supplierMapper.updatePayable(omy.getSupplier(), totalAmount);
+        if (rows == 0) {
+            throw new BusinessException("扣除供应商应付款失败");
+        }
+    }
+
+    @Override
+    public void updatePayableRestore(String omyId, BigDecimal totalAmount) {
+        Omy omy = omyMapper.selectById(omyId);
+        int rows = supplierMapper.updatePayableAdd(omy.getSupplier(), totalAmount);
+        if (rows == 0) {
+            throw new BusinessException("恢复供应商应付款失败");
+        }
     }
 
 }

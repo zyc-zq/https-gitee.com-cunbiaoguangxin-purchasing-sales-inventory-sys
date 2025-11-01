@@ -1,10 +1,11 @@
 package com.zeroone.star.payment_order.service.impl;
 
 import com.zeroone.star.payment_order.entity.Omy;
-import com.zeroone.star.payment_order.entity.OmyBill;
 import com.zeroone.star.payment_order.entity.OmyInfo;
 import com.zeroone.star.project.dto.j6.payment_order.*;
 import org.mapstruct.Mapper;
+
+import java.util.List;
 
 /**
  * <p>
@@ -25,7 +26,7 @@ public interface MsPaymentOrderMapper {
      */
     OmyDTO toOmyDTO(Omy entity);
     OmyInfoDTO toOmyInfoDTO(OmyInfo entity);
-    OmyBillDTO toOmyBillDTO(OmyBill entity);
+
 
     /**
      * DTO转DO映射
@@ -35,7 +36,6 @@ public interface MsPaymentOrderMapper {
     Omy toOmy(OmyWithInfoAddDTO dto);
     OmyInfo toOmyInfo(OmyInfoAddDTO dto);
     Omy toOmy(OmyAllDTO dto);
-    OmyInfo toOmyInfo(OmyAllDTO dto);
 
 
 

@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
 
 
 @Data
@@ -13,7 +14,7 @@ public class OmyWithInfoDTO {
     private OmyDTO omy;
 
     @ApiModelProperty("关联信息")
-    private OmyInfoDTO info;
+    private List<OmyInfoDTO> infoList;
 
 
 

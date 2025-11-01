@@ -8,6 +8,7 @@ import com.zeroone.star.payment_order.config.BusinessException;
 import com.zeroone.star.payment_order.entity.Omy;
 import com.zeroone.star.payment_order.entity.OmyBill;
 import com.zeroone.star.payment_order.entity.OmyInfo;
+import com.zeroone.star.payment_order.mapper.AccountMapper;
 import com.zeroone.star.payment_order.mapper.OmyBillMapper;
 import com.zeroone.star.payment_order.mapper.OmyInfoMapper;
 import com.zeroone.star.payment_order.mapper.OmyMapper;
@@ -45,6 +46,9 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
     @Autowired
     private OmyInfoMapper omyInfoMapper;
 
+    @Autowired
+    private AccountMapper accountMapper;
+
     /**
      * 新增付款单
      *
@@ -61,19 +65,33 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
         if (count > 0) {
             throw new BusinessException("单据编号重复：" + addDto.getNumber());
         }
-        //把DTO转成DO并保存主表
+        // 计算总金额（所有明细之和）
+        BigDecimal total = BigDecimal.ZERO;
+        for (OmyInfoAddDTO info : addDto.getInfoList()) {
+            if (info.getMoney() != null) {
+                total = total.add(info.getMoney());
+            }
+        }
         Omy omy = mp.toOmy(addDto);
-        omy.setTotal(addDto.getInfo().getMoney());
-        //在插入的时候设置了一个自动填充句柄
+        omy.setTotal(total);
         baseMapper.insert(omy);
         String mainId = omy.getId();
-        //把DTO转成DO并保存信息表
-        OmyInfo omyInfo = mp.toOmyInfo(addDto.getInfo());
-        omyInfo.setPid(mainId);
-        omyInfoMapper.insert(omyInfo);
-        //执行审核操作
-        // 扣减账户余额
-        accountService.updateBatchBalance(omyInfo, mainId);
+        // 批量保存信息表
+        for (OmyInfoAddDTO infoDto : addDto.getInfoList()) {
+            OmyInfo omyInfo = mp.toOmyInfo(infoDto);
+            omyInfo.setPid(mainId);
+            omyInfoMapper.insert(omyInfo);
+        }
+
+        // 循环扣减每个账户余额
+        for (OmyInfoAddDTO infoDto : addDto.getInfoList()) {
+            if (infoDto.getMoney() != null && infoDto.getMoney().compareTo(BigDecimal.ZERO) > 0){
+                // 转换DTO为DO
+                OmyInfo omyInfo = mp.toOmyInfo(infoDto);
+                omyInfo.setPid(mainId);
+                accountService.updateBatchBalance(omyInfo, mainId);
+            }
+        }
         // 减少供应商应付款
         supplierService.updatePayableReduce(mainId);
         // 更新审核状态
@@ -91,6 +109,7 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
         return "新增付款单成功";
     }
 
+
     /**
      * 修改付款单
      *
@@ -101,41 +120,73 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
     @Transactional(rollbackFor = Exception.class)
     public void updateOmyAll(OmyAllDTO dto, String id) {
         Integer examine = baseMapper.selectById(id).getExamine();
-
+        if (examine == 0) {
+            throw new BusinessException("单据未审核，不可修改" );
+        }
         //如果原单据是已审核状态，执行反审核流程
         if (examine == 1) {
-            // 恢复账户余额
-            accountService.UpdateBatchBalanceRestore(id);
+            // 查询原始明细记录
+            QueryWrapper<OmyInfo> originalWrapper = new QueryWrapper<>();
+            originalWrapper.eq("pid", id);
+            List<OmyInfo> originalInfoList = omyInfoMapper.selectList(originalWrapper);
+            // 查询原始主表记录
+            Omy originalOmy = baseMapper.selectById(id);
+            BigDecimal originalTotal = originalOmy.getTotal();
+            // 恢复账户余额（使用原始明细）
+            for (OmyInfo info : originalInfoList) {
+                if (info.getMoney() != null && info.getMoney().compareTo(BigDecimal.ZERO) > 0) {
+                    // 使用账户Mapper直接恢复
+                    accountMapper.updateBalanceAdd(info.getAccount(), info.getMoney());
+                }
+
+            }
             // 恢复供应商应付款
             supplierService.updatePayableRestore(id);
             // 更新审核状态为0（反审核）
             baseMapper.updateExamineStatus(id, 0);
+            // 计算总金额
+            BigDecimal total = dto.getInfoList().stream()
+                    .map(OmyInfoAddDTO::getMoney)
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-            // 强制将dto的审核状态设置为0，反审核后单据是未审核状态
-            dto.setExamine(0);
+            // 更新主表
+            Omy omy = mp.toOmy(dto);
+            omy.setId(id);
+            // 使用计算的总金额
+            omy.setTotal(total);
+            baseMapper.updateById(omy);
+
+            // 先删除原有信息表记录
+            QueryWrapper<OmyInfo> deleteWrapper = new QueryWrapper<>();
+            deleteWrapper.eq("pid", id);
+            omyInfoMapper.delete(deleteWrapper);
+
+            // 重新插入新的信息表记录
+            for (OmyInfoAddDTO infoDto : dto.getInfoList()) {
+                OmyInfo omyInfo = mp.toOmyInfo(infoDto);
+                // 关联主表ID
+                omyInfo.setPid(id);
+                omyInfoMapper.insert(omyInfo);
+            }
+
+                //执行审核操作（批量）
+                //批量扣减账户余额
+                for (OmyInfoAddDTO infoDto : dto.getInfoList()) {
+                    if (infoDto.getMoney() != null && infoDto.getMoney().compareTo(BigDecimal.ZERO) > 0) {
+                        OmyInfo omyInfo = mp.toOmyInfo(infoDto);
+                        omyInfo.setPid(id);
+                        accountService.updateBatchBalance(omyInfo, id);
+                    }
+
+            }
+            // 减少供应商应付款
+            supplierService.updatePayableReduce(id);
+            // 更新审核状态
+            baseMapper.updateExamineStatus(id, 1);
+
         }
 
-        //更新主表
-        Omy omy = mp.toOmy(dto);
-        omy.setId(id);
-        omy.setTotal(dto.getMoney());
-        baseMapper.updateById(omy);
-        //更新信息表记录
-        OmyInfo omyInfo = mp.toOmyInfo(dto);
-        QueryWrapper<OmyInfo> infoWrapper = new QueryWrapper<>();
-        infoWrapper.eq("pid", id);
-        OmyInfo info = omyInfoMapper.selectOne(infoWrapper);
-        omyInfo.setId(info.getId());
-        // 设置信息表的Pid
-        omyInfo.setPid(dto.getId());
-        omyInfoMapper.updateById(omyInfo);
-
-        // 扣减账户余额
-        accountService.updateBatchBalance(omyInfo, id);
-        // 减少供应商应付款
-        supplierService.updatePayableReduce(id);
-        // 更新审核状态
-        baseMapper.updateExamineStatus(id, 1);
     }
 
     /**
@@ -239,8 +290,13 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
         LambdaQueryWrapper<OmyInfo> infoWrapper = new LambdaQueryWrapper<>();
         infoWrapper.select(OmyInfo::getAccount, OmyInfo::getMoney,
                 OmyInfo::getSettle, OmyInfo::getData1).eq(OmyInfo::getPid, id);
-        OmyInfo info = omyInfoMapper.selectOne(infoWrapper);
-        result.setInfo(mp.toOmyInfoDTO(info));
+        List<OmyInfo> infoList = omyInfoMapper.selectList(infoWrapper);
+        // 转换为DTO列表
+        List<OmyInfoDTO> infoDTOList = new ArrayList<>();
+        for (OmyInfo info : infoList) {
+            infoDTOList.add(mp.toOmyInfoDTO(info));
+        }
+        result.setInfoList(infoDTOList);
         return result;
     }
 
@@ -287,23 +343,38 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
             Omy omy = baseMapper.selectById(id);
             //切换审核状态
             Integer omyExamine = omy.getExamine();
+            List<OmyInfo> infoList = omyInfoMapper.selectList(
+                    new QueryWrapper<OmyInfo>().eq("pid", id));
+            // 重新计算总金额
+            BigDecimal recalculatedTotal = BigDecimal.ZERO;
+            for (OmyInfo info : infoList) {
+                if (info.getMoney() != null) {
+                    recalculatedTotal = recalculatedTotal.add(info.getMoney());
+                }
+            }
             //当前未审核，执行审核流程
             if (omyExamine == 0) {
-                // 获取付款单明细
-                OmyInfo info = omyInfoMapper.selectOne(new QueryWrapper<OmyInfo>().eq("pid", id));
-                // 扣减账户余额
-                accountService.updateBatchBalance(info, id);
+
+
+                // 循环扣减每个账户余额
+                for (OmyInfo info : infoList) {
+                    if (info.getMoney() != null && info.getMoney().compareTo(BigDecimal.ZERO) > 0) {
+                        accountService.updateBatchBalance(info, id);
+                    }
+                }
                 // 减少供应商应付款
-                supplierService.updatePayableReduce(id);
+                supplierService.updatePayableReduce(id, recalculatedTotal);
                 // 更新审核状态
                 baseMapper.updateExamineStatus(id, 1);
+
             }
             //当前已审核，执行反审核流程
             if (omyExamine == 1) {
-                // 恢复账户余额
                 accountService.UpdateBatchBalanceRestore(id);
+                // 恢复账户余额
+                //accountService.UpdateBatchBalanceRestore(id);
                 // 恢复供应商应付款
-                supplierService.updatePayableRestore(id);
+                supplierService.updatePayableRestore(id,recalculatedTotal);
                 // 更新审核状态
                 baseMapper.updateExamineStatus(id, 0);
             }
