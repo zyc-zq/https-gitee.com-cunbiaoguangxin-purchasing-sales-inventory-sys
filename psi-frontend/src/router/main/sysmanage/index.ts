@@ -8,7 +8,7 @@ const routes = [
     meta: {
       label: '系统设置'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/advancedSettings/sysmanage/SystemSettings.vue')
   },
   {
     path: '/org-structure',
@@ -16,7 +16,7 @@ const routes = [
     meta: {
       label: '组织结构'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/advancedSettings/organization/OrganizationManage.vue')
   },
   {
     path: '/user-role',
@@ -24,7 +24,7 @@ const routes = [
     meta: {
       label: '用户角色'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/advancedSettings/userrole/UserRoleManage.vue')
   },
   {
     path: '/user-manage',
@@ -32,7 +32,7 @@ const routes = [
     meta: {
       label: '用户管理'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/advancedSettings/user/UserManage.vue')
   },
   {
     path: '/staff-manage',
@@ -40,7 +40,7 @@ const routes = [
     meta: {
       label: '人员管理'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/advancedSettings/people/PeopleManage.vue')
   },
   {
     path: '/operation-log',
@@ -48,7 +48,7 @@ const routes = [
     meta: {
       label: '操作日志'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/advancedSettings/OperationLog/log.vue')
   },
   {
     path: '/account-manage',
@@ -56,7 +56,7 @@ const routes = [
     meta: {
       label: '结账管理'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/advancedSettings/period/period.vue')
   },
   {
     path: '/doc-numbering',
@@ -64,7 +64,7 @@ const routes = [
     meta: {
       label: '单据编号'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/advancedSettings/numbertype/numbertype.vue')
   },
   {
     path: '/common-functions',
@@ -187,7 +187,7 @@ const routes = [
     meta: {
       label: '高级设置'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/advancedSettings/EmptyLayout.vue')
   },
   {
     path: '/auxiliary-data',

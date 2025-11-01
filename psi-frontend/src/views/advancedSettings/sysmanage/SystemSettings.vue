@@ -2,153 +2,134 @@
  * @Description: 系统设置页面
 -->
 <template>
-  <div class="system-settings">
-    <my-form
-      :model="formData"
-      :items="formItems"
-      formtitle="系统设置"
-      :showback="true"
-      :showreset="false"
-      submittext="保存设置"
-      @do-submit="handleSave"
-    >
-      <!-- 自定义表单项内容 -->
-      <template #itemdefault="{ item, model }">
-        <!-- 基础信息 -->
-        <div v-if="item.prop === 'basic'" class="basic-info-section">
-          <h4>基础信息</h4>
-          <el-form :model="model" label-width="100px">
-            <el-form-item label="系统名称" required>
-              <el-input v-model="model.basic.systemName" placeholder="请输入系统名称" />
-            </el-form-item>
-            <el-form-item label="公司名称" required>
-              <el-input v-model="model.basic.companyName" placeholder="请输入公司名称" />
-            </el-form-item>
-            <el-form-item label="备案信息">
-              <el-input v-model="model.basic.filingInfo" placeholder="请输入备案信息" />
-            </el-form-item>
-            <el-form-item label="公告信息">
-              <el-input
-                v-model="model.basic.notice"
-                type="textarea"
-                :rows="5"
-                placeholder="请输入公告信息"
-                resize="vertical"
-              />
-            </el-form-item>
-          </el-form>
+  <div class="system-settings-demo">
+    <div class="settings-container">
+      <!-- 左侧导航菜单 -->
+      <div class="settings-nav">
+        <div
+          v-for="tab in tabs"
+          :key="tab.name"
+          :class="['nav-item', { active: currentTab === tab.name }]"
+          @click="currentTab = tab.name"
+        >
+          {{ tab.label }}
+        </div>
+      </div>
+
+      <!-- 右侧内容区 -->
+      <div class="settings-content">
+        <div class="content-header">
+          <h2>{{ getCurrentTabLabel() }}</h2>
+          <el-button type="primary" @click="handleSave">保存设置</el-button>
         </div>
 
-        <!-- 功能参数 -->
-        <div v-else-if="item.prop === 'function'" class="function-params-section">
-          <h4>功能参数</h4>
-          <my-table
-            :tabdata="functionTableData"
-            :tabdatacolumns="functionColumns"
-            :istabpage="false"
-            :istabseq="true"
-            :tabattr="{ border: true, stripe: true }"
-          >
-            <template #customercell="{ column, row }">
-              <template v-if="column.prop === 'config'">
-                <!-- 开关类型 -->
-                <el-switch
-                  v-if="row.type === 'switch'"
-                  v-model="row.value"
-                  @change="handleFunctionChange(row)"
+        <div class="content-body">
+          <!-- 基础信息 -->
+          <div v-if="currentTab === 'basic'" class="basic-info-section">
+            <el-form :model="formData.basic" label-width="100px">
+              <el-form-item label="系统名称" required>
+                <el-input v-model="formData.basic.systemName" placeholder="请输入系统名称" />
+              </el-form-item>
+              <el-form-item label="公司名称" required>
+                <el-input v-model="formData.basic.companyName" placeholder="请输入公司名称" />
+              </el-form-item>
+              <el-form-item label="备案信息">
+                <el-input v-model="formData.basic.filingInfo" placeholder="请输入备案信息" />
+              </el-form-item>
+              <el-form-item label="公告信息">
+                <el-input
+                  v-model="formData.basic.notice"
+                  type="textarea"
+                  :rows="5"
+                  placeholder="请输入公告信息"
+                  resize="vertical"
                 />
-                <!-- 复合控件：开关 + 税率输入框 -->
-                <div v-else-if="row.key === 'enableTax'" class="tax-config">
-                  <el-switch v-model="row.value" @change="handleFunctionChange(row)" />
-                  <span class="tax-label">增值税税率</span>
-                  <el-input
-                    v-model="row.extra"
-                    type="number"
-                    :min="0"
-                    :max="100"
-                    class="tax-input"
-                    @change="handleFunctionChange(row)"
-                  />
-                  <span>%</span>
-                </div>
-                <!-- 下拉选择类型 -->
-                <el-select
-                  v-else-if="row.type === 'select'"
-                  v-model="row.value"
-                  @change="handleFunctionChange(row)"
-                >
-                  <el-option
-                    v-for="option in row.options"
-                    :key="option.value"
-                    :label="option.label"
-                    :value="option.value"
-                  />
-                </el-select>
-                <!-- 数字输入类型 -->
-                <el-input-number
-                  v-else-if="row.type === 'number'"
-                  v-model="row.value"
-                  :min="0"
-                  :precision="0"
-                  @change="handleFunctionChange(row)"
-                />
-              </template>
-            </template>
-          </my-table>
-        </div>
+              </el-form-item>
+            </el-form>
+          </div>
 
-        <!-- 物流配置 -->
-        <div v-else-if="item.prop === 'logistics'" class="logistics-section">
-          <h4>物流配置</h4>
-          <my-table
-            :tabdata="logisticsTableData"
-            :tabdatacolumns="logisticsColumns"
-            :istabpage="false"
-            :istabseq="true"
-            :tabattr="{ border: true, stripe: true }"
-          >
-            <template #header>
-              <el-button type="primary" size="small" @click="handleAddLogistics">
-                <el-icon><Plus /></el-icon>
-                添加物流
-              </el-button>
-            </template>
-            <template #customercell="{ column, row }">
-              <template v-if="column.prop === 'enabled'">
-                <el-switch
-                  v-model="row.enabled"
-                  :disabled="row.key === 'auto'"
-                  @change="handleLogisticsChange"
-                />
-              </template>
-              <template v-else-if="column.prop === 'operate'">
-                <el-button
-                  v-if="row.key !== 'auto'"
-                  type="danger"
-                  size="small"
-                  @click="handleDeleteLogistics(row)"
-                >
-                  <el-icon><Delete /></el-icon>
-                  删除
-                </el-button>
-              </template>
-            </template>
-          </my-table>
-        </div>
+          <!-- 功能参数 -->
+          <div v-else-if="currentTab === 'function'" class="function-params-section">
+            <el-table :data="functionTableDataArr" border stripe>
+              <el-table-column prop="name" label="功能名称" width="200" />
+              <el-table-column label="功能配置" width="300">
+                <template #default="{ row }">
+                  <el-switch v-if="row.key === 'autoAudit'" v-model="row.value" @change="handleFunctionChange(row)" />
+                  <div v-else-if="row.key === 'enableTax'" class="tax-config">
+                    <el-switch v-model="row.value" @change="handleFunctionChange(row)" />
+                    <span class="tax-label">增值税税率</span>
+                    <el-input v-model="row.extra" type="number" :min="0" :max="100" class="tax-input" @change="handleFunctionChange(row)" />
+                    <span>%</span>
+                  </div>
+                  <el-switch v-else-if="row.key === 'allowNegativeInventory'" v-model="row.value" @change="handleFunctionChange(row)" />
+                  <el-select v-else-if="row.key === 'pricingMethod'" v-model="row.value" @change="handleFunctionChange(row)">
+                    <el-option label="先进先出" value="fifo" />
+                    <el-option label="基础计价" value="base" />
+                    <el-option label="移动平均" value="ma" />
+                  </el-select>
+                  <el-select v-else-if="row.key === 'accountingType'" v-model="row.value" @change="handleFunctionChange(row)">
+                    <el-option label="分仓核算" value="warehouse" />
+                    <el-option label="总仓核算" value="headquarters" />
+                  </el-select>
+                  <el-select v-else-if="row.key === 'costRule'" v-model="row.value" @change="handleFunctionChange(row)">
+                    <el-option label="结存结余" value="balance" />
+                    <el-option label="辅助属性" value="attr" />
+                    <el-option label="批次日期" value="batch" />
+                    <el-option label="属性批次" value="aab" />
+                  </el-select>
+                  <el-select v-else-if="row.key === 'quantityDecimal'" v-model="row.value" @change="handleFunctionChange(row)">
+                    <el-option label="0位小数" :value="0" />
+                    <el-option label="1位小数" :value="1" />
+                    <el-option label="2位小数" :value="2" />
+                    <el-option label="3位小数" :value="3" />
+                    <el-option label="4位小数" :value="4" />
+                  </el-select>
+                  <el-select v-else-if="row.key === 'amountDecimal'" v-model="row.value" @change="handleFunctionChange(row)">
+                    <el-option label="2位小数" :value="2" />
+                    <el-option label="3位小数" :value="3" />
+                    <el-option label="4位小数" :value="4" />
+                  </el-select>
+                  <el-input-number v-else-if="row.key === 'reportDays'" v-model="row.value" :min="0" :precision="0" style="width: 120px" @change="handleFunctionChange(row)" />
+                </template>
+              </el-table-column>
+              <el-table-column prop="description" label="功能说明" />
+            </el-table>
+          </div>
 
-        <!-- 列表配置 -->
-        <div v-else-if="isListConfig(item.prop)" class="list-config-section">
-          <h4>{{ getListConfigTitle(item.prop) }}</h4>
-          <input-list-config
-            v-model:model-value="formData[item.prop as keyof typeof formData] as string[]"
-            :label="getListConfigTitle(item.prop)"
-            :placeholder="`请输入${getListConfigTitle(item.prop)}名称`"
-            :protected-items="getProtectedItems(item.prop)"
-            :reserved-items="getReservedItems(item.prop)"
-          />
+          <!-- 物流配置 -->
+          <div v-else-if="currentTab === 'logistics'" class="logistics-section">
+            <el-table :data="formData.logistics" border stripe>
+              <el-table-column prop="key" label="物流标识" width="150" />
+              <el-table-column prop="name" label="物流名称" width="150" />
+              <el-table-column label="启用状态" width="150">
+                <template #default="{ row }">
+                  <el-switch v-model="row.enabled" :disabled="row.key === 'auto'" @change="handleLogisticsChange" />
+                </template>
+              </el-table-column>
+              <el-table-column label="相关操作" width="120">
+                <template #header>
+                  <el-icon :size="20" style="cursor: pointer" @click="handleAddLogistics">
+                    <Plus />
+                  </el-icon>
+                </template>
+                <template #default="{ row }">
+                  <el-icon v-if="row.key !== 'auto'" :size="18" style="cursor: pointer; color: #f56c6c" @click="handleDeleteLogistics(row)">
+                    <Delete />
+                  </el-icon>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+
+          <!-- 列表配置 -->
+          <InputListConfig v-else-if="currentTab === 'brand'" v-model="formData.brand" label="商品品牌" placeholder="请输入品牌名称" />
+          <InputListConfig v-else-if="currentTab === 'unit'" v-model="formData.unit" label="计量单位" placeholder="请输入计量单位名称" :reserved-items="['多单位', '-1']" />
+          <InputListConfig v-else-if="currentTab === 'customer-category'" v-model="formData.customerCategory" label="客户类别" placeholder="请输入客户类别名称" :protected-items="['常规类别']" :reserved-items="['常规类别']" />
+          <InputListConfig v-else-if="currentTab === 'customer-grade'" v-model="formData.customerGrade" label="客户等级" placeholder="请输入客户等级名称" :protected-items="['常规等级']" :reserved-items="['常规等级']" />
+          <InputListConfig v-else-if="currentTab === 'supplier-category'" v-model="formData.supplierCategory" label="供应商类别" placeholder="请输入供应商类别名称" :protected-items="['常规类别']" :reserved-items="['常规类别']" />
         </div>
-      </template>
-    </my-form>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -193,25 +174,21 @@ const formData = reactive({
   supplierCategory: []
 })
 
-// 表单配置项
-const formItems: MyFormProps<any>['items'] = [
-  { prop: 'basic', label: '基础信息', type: 'input' },
-  { prop: 'function', label: '功能参数', type: 'input' },
-  { prop: 'logistics', label: '物流配置', type: 'input' },
-  { prop: 'brand', label: '商品品牌', type: 'input' },
-  { prop: 'unit', label: '计量单位', type: 'input' },
-  { prop: 'customerCategory', label: '客户类别', type: 'input' },
-  { prop: 'customerGrade', label: '客户等级', type: 'input' },
-  { prop: 'supplierCategory', label: '供应商类别', type: 'input' }
+// 左侧标签页
+const tabs = [
+  { name: 'basic', label: '基础信息' },
+  { name: 'function', label: '功能参数' },
+  { name: 'logistics', label: '物流配置' },
+  { name: 'brand', label: '商品品牌' },
+  { name: 'unit', label: '计量单位' },
+  { name: 'customer-category', label: '客户类别' },
+  { name: 'customer-grade', label: '客户等级' },
+  { name: 'supplier-category', label: '供应商类别' }
 ]
+const currentTab = ref('basic')
 
-// 功能参数表格数据
-const functionTableData = computed<PageDTO<any>>(() => ({
-  total: functionRows.length,
-  pageIndex: 1,
-  pageSize: functionRows.length,
-  rows: functionRows
-}))
+// 功能参数表格数据（演示页结构）
+const functionTableDataArr = computed(() => functionRows)
 
 // 功能参数表格列配置
 const functionColumns: MyTableColumn[] = [
@@ -367,6 +344,10 @@ const getReservedItems = (prop: string) => {
 }
 
 // 事件处理函数
+const getCurrentTabLabel = () => {
+  const tab = tabs.find((t) => t.name === currentTab.value)
+  return tab ? tab.label : '系统设置'
+}
 const handleFunctionChange = (row: any) => {
   switch (row.key) {
     case 'autoAudit':
@@ -467,9 +448,9 @@ const fetchSystemSettings = () => {
 // 保存设置
 const handleSave = (data: any) => {
   ElMessageBox.confirm('确定要保存系统设置吗？', '确认保存', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
   }).then(() => {
     // 使用数据转换器将前端格式转换为后端格式
     const apiData = SystemConfigTransformer.transformToApiFormat(formData)
@@ -497,57 +478,86 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.system-settings {
-  // 使用项目统一的容器样式
-  .basic-info-section,
-  .function-params-section,
-  .logistics-section,
-  .list-config-section {
-    margin-bottom: 24px;
-    
-    h4 {
-      margin: 0 0 16px 0;
-      font-size: 16px;
-      font-weight: 500;
-      color: #303133;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #e4e7ed;
-    }
-  }
+.system-settings-demo {
+  padding: 20px;
+  background-color: #f5f5f5;
+  min-height: calc(100vh - 60px);
 
-  // 税率配置样式
-  .tax-config {
+  .settings-container {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    
-    .tax-label {
-      white-space: nowrap;
-      margin-right: 8px;
+    background-color: #fff;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+    .settings-nav {
+      width: 180px;
+      background-color: #fafafa;
+      border-right: 1px solid #e4e7ed;
+      padding: 20px 0;
+
+      .nav-item {
+        padding: 12px 24px;
+        cursor: pointer;
+        color: #606266;
+        transition: all 0.3s;
+        border-left: 3px solid transparent;
+        position: relative;
+
+        &:hover {
+          background-color: #ecf5ff;
+          color: #409eff;
+        }
+
+        &.active {
+          background-color: #fff;
+          color: #409eff;
+          border-left-color: #409eff;
+          font-weight: 500;
+        }
+      }
     }
-    
-    .tax-input {
-      width: 80px;
+
+    .settings-content {
+      flex: 1;
+      padding: 20px;
+
+      .content-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e4e7ed;
+
+        h2 {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 500;
+          color: #303133;
+        }
+      }
+
+      .content-body {
+        min-height: 400px;
+      }
     }
   }
+}
 
-  // 表格样式调整
-  :deep(.el-table) {
-    margin-top: 16px;
+// 税率配置样式
+.tax-config {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  .tax-label {
+    white-space: nowrap;
+    margin-right: 8px;
   }
-
-  // 表单项样式调整
-  :deep(.el-form-item) {
-    margin-bottom: 20px;
-  }
-
-  // 输入框宽度统一
-  :deep(.el-input) {
-    width: 400px;
-  }
-
-  :deep(.el-textarea) {
-    width: 400px;
+  
+  .tax-input {
+    width: 80px;
   }
 }
 </style>

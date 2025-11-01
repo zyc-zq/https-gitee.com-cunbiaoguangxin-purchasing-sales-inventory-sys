@@ -237,6 +237,34 @@ const menus = reactive([
   {
     path: '/sample/systemSettings',
     text: '系统设置'
+  },
+  {
+    path: '/sample/organization',
+    text: '组织机构管理'
+  },
+  {
+    path: '/sample/userrole',
+    text: '用户角色管理'
+  },
+  {
+    path: '/sample/user',
+    text: '用户管理'
+  },
+  {
+    path: '/sample/people',
+    text: '人员管理'
+  },
+  {
+    path: '/sample/OperationLog',
+    text: '操作日志'
+  },
+  {
+    path: '/sample/period',
+    text: '结账管理'
+  },
+  {
+    path: '/sample/numbertype',
+    text: '单据编号'
   }
 ])
 </script>

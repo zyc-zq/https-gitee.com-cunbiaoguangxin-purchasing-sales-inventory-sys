@@ -21,21 +21,38 @@ export interface SystemDTO {
 }
 
 /**
- * API 响应格式
+ * 保存配置请求数据格式
  */
-export interface ApiResponse<T = any> {
+export type SaveSystemRequest = SystemDTO[]
+
+/**
+ * 获取配置响应格式
+ */
+export interface SystemJsonVO {
   /** 状态码，10000 表示成功 */
   code: number
   /** 提示信息 */
   message: string
   /** 数据对象 */
-  data?: T
+  data?: SystemDTO[]
+}
+
+/**
+ * 保存配置响应格式
+ */
+export interface SystemRespJsonVO {
+  /** 状态码，10000 表示成功 */
+  code: number
+  /** 提示信息 */
+  message: string
+  /** 数据对象 */
+  data?: number
 }
 
 /**
  * 获取系统配置信息
  * @description 调用后端 GET /getMsg 接口获取所有系统配置
- * @returns Promise<ApiResponse<SystemDTO[]>> 返回配置列表
+ * @returns Promise<SystemJsonVO> 返回配置列表
  * 
  * @example
  * ```typescript
@@ -45,16 +62,16 @@ export interface ApiResponse<T = any> {
  * }
  * ```
  */
-export function getSystemSettings(): Promise<ApiResponse<SystemDTO[]>> {
+export function getSystemSettings(): Promise<SystemJsonVO> {
   const http = useHttp()
-  return http.get<SystemDTO[]>('/getMsg')
+  return http.get<SystemJsonVO>('/getMsg') as Promise<SystemJsonVO>
 }
 
 /**
  * 保存系统配置信息
- * @description 调用后端 PUT /putMsg 接口保存系统配置
- * @param configs 配置数据数组，每个元素包含 id、name、info、remark 字段
- * @returns Promise<ApiResponse> 返回保存结果
+ * @description 调用后端 PUT /system/putMsg 接口保存系统配置
+ * @param configs 配置数据数组，根据 OpenAPI 规范是 SystemDTO 对象数组
+ * @returns Promise<SystemRespJsonVO> 返回保存结果
  * 
  * @example
  * ```typescript
@@ -72,9 +89,9 @@ export function getSystemSettings(): Promise<ApiResponse<SystemDTO[]>> {
  * }
  * ```
  */
-export function saveSystemSettings(configs: SystemDTO[]): Promise<ApiResponse> {
+export function saveSystemSettings(configs: SaveSystemRequest): Promise<SystemRespJsonVO> {
   const http = useHttp()
-  return http.put('/putMsg', configs)
+  return http.put<SystemRespJsonVO>('/system/putMsg', configs) as Promise<SystemRespJsonVO>
 }
 
 /**
@@ -85,18 +102,18 @@ export class SystemConfigTransformer {
   /**
    * 将前端表单数据转换为后端 API 格式
    * @param formData 前端表单数据
-   * @returns SystemDTO[] 后端 API 格式数据
+   * @returns SaveSystemRequest 后端 API 格式数据
    */
-  static transformToApiFormat(formData: any): SystemDTO[] {
-    const configs: SystemDTO[] = []
+  static transformToApiFormat(formData: any): SaveSystemRequest {
+    const configs: SaveSystemRequest = []
     
     // 基础信息配置
     if (formData.basic) {
       configs.push(
-        { id: 'basic_system_name', name: '系统名称', info: formData.basic.systemName, remark: '系统基础配置' },
-        { id: 'basic_company_name', name: '公司名称', info: formData.basic.companyName, remark: '公司基础信息' },
-        { id: 'basic_filing_info', name: '备案信息', info: formData.basic.filingInfo, remark: '备案相关信息' },
-        { id: 'basic_notice', name: '公告信息', info: formData.basic.notice, remark: '系统公告内容' }
+        { id: 'basic_system_name', name: '系统名称', info: formData.basic.systemName || '', remark: '系统基础配置' },
+        { id: 'basic_company_name', name: '公司名称', info: formData.basic.companyName || '', remark: '公司基础信息' },
+        { id: 'basic_filing_info', name: '备案信息', info: formData.basic.filingInfo || '', remark: '备案相关信息' },
+        { id: 'basic_notice', name: '公告信息', info: formData.basic.notice || '', remark: '系统公告内容' }
       )
     }
     
@@ -106,14 +123,14 @@ export class SystemConfigTransformer {
       configs.push(
         { id: 'func_auto_audit', name: '自动审核', info: func.autoAudit ? '1' : '0', remark: '是否启用自动审核' },
         { id: 'func_enable_tax', name: '启用税金', info: func.enableTax ? '1' : '0', remark: '是否启用税金计算' },
-        { id: 'func_tax_rate', name: '税率', info: func.taxRate.toString(), remark: '增值税税率百分比' },
+        { id: 'func_tax_rate', name: '税率', info: (func.taxRate || 13).toString(), remark: '增值税税率百分比' },
         { id: 'func_negative_inventory', name: '允许负库存', info: func.allowNegativeInventory ? '1' : '0', remark: '是否允许负库存' },
-        { id: 'func_pricing_method', name: '计价方法', info: func.pricingMethod, remark: '商品计价方式' },
-        { id: 'func_accounting_type', name: '核算类型', info: func.accountingType, remark: '库存核算方式' },
-        { id: 'func_cost_rule', name: '成本规则', info: func.costRule, remark: '成本计算规则' },
-        { id: 'func_quantity_decimal', name: '数量小数位数', info: func.quantityDecimal.toString(), remark: '数量显示小数位数' },
-        { id: 'func_amount_decimal', name: '金额小数位数', info: func.amountDecimal.toString(), remark: '金额显示小数位数' },
-        { id: 'func_report_days', name: '报表天数', info: func.reportDays.toString(), remark: '报表统计天数' }
+        { id: 'func_pricing_method', name: '计价方法', info: func.pricingMethod || '', remark: '商品计价方式' },
+        { id: 'func_accounting_type', name: '核算类型', info: func.accountingType || '', remark: '库存核算方式' },
+        { id: 'func_cost_rule', name: '成本规则', info: func.costRule || '', remark: '成本计算规则' },
+        { id: 'func_quantity_decimal', name: '数量小数位数', info: (func.quantityDecimal || 2).toString(), remark: '数量显示小数位数' },
+        { id: 'func_amount_decimal', name: '金额小数位数', info: (func.amountDecimal || 2).toString(), remark: '金额显示小数位数' },
+        { id: 'func_report_days', name: '报表天数', info: (func.reportDays || 365).toString(), remark: '报表统计天数' }
       )
     }
     
@@ -121,10 +138,10 @@ export class SystemConfigTransformer {
     if (formData.logistics && Array.isArray(formData.logistics)) {
       formData.logistics.forEach((logistics: any) => {
         configs.push({
-          id: `logistics_${logistics.key}`,
-          name: logistics.name,
+          id: `logistics_${logistics.key || ''}`,
+          name: logistics.name || '',
           info: logistics.enabled ? '1' : '0',
-          remark: `物流服务商${logistics.name}的启用状态`
+          remark: `物流服务商${logistics.name || ''}的启用状态`
         })
       })
     }
@@ -233,7 +250,7 @@ export class SystemConfigTransformer {
         const key = id.replace('logistics_', '')
         formData.logistics.push({
           key,
-          name,
+          name: name || '',
           enabled: info === '1'
         })
       }
