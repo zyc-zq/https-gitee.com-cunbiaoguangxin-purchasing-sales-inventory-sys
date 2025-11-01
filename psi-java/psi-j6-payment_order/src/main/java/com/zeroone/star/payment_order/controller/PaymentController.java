@@ -25,7 +25,7 @@ import java.util.List;
  * 付款单控制器（处理导入导出及其他业务接口）
  */
 @RestController
-@RequestMapping("/payment")
+@RequestMapping("/payment-order")
 @Api(tags = "付款单管理接口")
 public class PaymentController {
 
@@ -37,15 +37,13 @@ public class PaymentController {
     /**
          * 批量导入付款单（json导入）
      **/
-@PostMapping("/import")
+@PostMapping("/addmore")
 @ApiOperation(value = "批量导入付款单（JSON格式）")
-public JsonVO<String> batchImport(@RequestBody @Valid List<OmyImportDTO> importList) {
+public JsonVO<String> batchImportOmyInfo(@RequestBody @Valid List<OmyImportDTO> infoList) {
     try {
-        // 调用Service批量导入
-        int successCount = omyService.batchImport(importList);
+        int successCount = omyService.batchImportOmyInfo(infoList);
         return JsonVO.success("导入成功，共导入" + successCount + "条数据");
     } catch (Exception e) {
-        // 异常处理：返回错误信息
         return JsonVO.fail("导入失败：" + e.getMessage());
     }
 }

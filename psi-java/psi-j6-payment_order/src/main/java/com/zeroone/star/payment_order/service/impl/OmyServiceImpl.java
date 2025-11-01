@@ -1,11 +1,11 @@
 package com.zeroone.star.payment_order.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.payment_order.mapper.OmyBillMapper;
 import com.zeroone.star.payment_order.mapper.OmyInfoMapper;
 import com.zeroone.star.payment_order.mapper.OmyMapper;
 import com.zeroone.star.payment_order.service.IOmyService;
 import com.zeroone.star.project.dto.j6.payment_order.OmyImportDTO;
-import com.zeroone.star.project.dto.j6.payment_order.OmyInfoImportDTO;
 import com.zeroone.star.payment_order.entity.OmyDO;
 import com.zeroone.star.payment_order.entity.OmyInfoDO;
 import com.zeroone.star.project.vo.j6.payment_order.OmyInfoDetailVO;
@@ -15,8 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * 付款单Service实现类
@@ -26,35 +28,39 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, OmyDO> implements IOm
 
     @Resource
     private OmyInfoMapper omyInfoMapper;
+    @Resource
+    private OmyBillMapper omyBillMapper;
 
     /**
-     * 批量导入付款单（包含详情）
+     * 批量导入付款单详情（仅导入omy_info表）
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public int batchImport(List<OmyImportDTO> importList) {
+    public int batchImportOmyInfo(List<OmyImportDTO> infoList) {
         int successCount = 0;
-        for (OmyImportDTO dto : importList) {
-            // 1. 保存付款单主表
-            OmyDO omyDO = new OmyDO();
-            BeanUtils.copyProperties(dto, omyDO);
-            baseMapper.insert(omyDO);
+        for (OmyImportDTO infoDTO : infoList) {
+            // 1. 生成主键ID（使用UUID确保唯一性）
+            String id = UUID.randomUUID().toString().replaceAll("-", "");
+            infoDTO.setId(id);
 
-            // 2. 保存付款单详情表
-            if (dto.getInfoList() != null && !dto.getInfoList().isEmpty()) {
-                for (OmyInfoImportDTO infoDTO : dto.getInfoList()) {
-                    OmyInfoDO infoDO = new OmyInfoDO();
-                    BeanUtils.copyProperties(infoDTO, infoDO);
-                    omyInfoMapper.insert(infoDO);
-                }
-            }
+            // 2. 若pid需要默认值或关联逻辑，这里补充（例如从其他地方获取）
+            // 示例：如果pid不需要前端传入，可设置默认值
+//             if (infoDTO.getPid() == null) {
+//                 infoDTO.setPid("默认所属ID");
+//             }
+
+            // 3. 转换DTO为DO并插入数据库
+            OmyInfoDO infoDO = new OmyInfoDO();
+            BeanUtils.copyProperties(infoDTO, infoDO);
+            omyInfoMapper.insert(infoDO);
+
             successCount++;
         }
         return successCount;
     }
 
     /**
-     * 查询所有付款单（用于导出简单报表）
+     * 查询付款单关联核销单（用于导出简单报表）
      */
     @Override
     public List<OmySimpleVO> listAllForSimpleReport() {
@@ -65,8 +71,9 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, OmyDO> implements IOm
             OmySimpleVO vo = new OmySimpleVO();
             BeanUtils.copyProperties(omyDO, vo);
 
-            // 转换状态为文本描述
+            // 转换审核状态为文本
             vo.setExamineDesc(omyDO.getExamine() == 0 ? "未审核" : "已审核");
+            // 转换核销状态为文本
             switch (omyDO.getNucleus()) {
                 case 0:
                     vo.setNucleusDesc("未核销");
@@ -80,6 +87,11 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, OmyDO> implements IOm
                 default:
                     vo.setNucleusDesc("未知");
             }
+
+            // 查询该付款单的核销金额总和
+            BigDecimal writeOffAmount = omyBillMapper.sumMoneyByPid(omyDO.getId());
+            vo.setWriteOffAmount(writeOffAmount == null ? BigDecimal.ZERO : writeOffAmount);
+
             voList.add(vo);
         }
         return voList;

@@ -7,46 +7,19 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 付款单简单报表VO（用于导出Excel）
+ * 付款单+核销单导出简单报表VO（用于导出简单Excel报表）
  */
 @Data
 public class OmySimpleVO {
-    @ExcelProperty(value = "ID", index = 0)
-    private String id;
-
-    @ExcelProperty(value = "所属组织", index = 1)
-    private String frame;
-
-    @ExcelProperty(value = "供应商", index = 2)
-    private String supplier;
-
-    @ExcelProperty(value = "单据时间", index = 3)
-    private LocalDateTime time;
-
-    @ExcelProperty(value = "单据编号", index = 4)
-    private String number;
-
-    @ExcelProperty(value = "单据金额", index = 5)
-    private BigDecimal total;
-
-    @ExcelProperty(value = "关联人员", index = 6)
-    private String people;
-
-    @ExcelProperty(value = "单据附件", index = 7)
-    private String file;
-
-    @ExcelProperty(value = "备注信息", index = 8)
-    private String data;
-
-    @ExcelProperty(value = "扩展信息", index = 9)
-    private String more;
-
-    @ExcelProperty(value = "审核状态", index = 10)
-    private String examineDesc; // 显示文本（如"未审核"、"已审核"）
-
-    @ExcelProperty(value = "核销状态", index = 11)
-    private String nucleusDesc; // 显示文本（如"未核销"、"部分核销"、"已核销"）
-
-    @ExcelProperty(value = "制单人", index = 12)
-    private String user;
+    private String frame; // 所属组织
+    private String supplier; // 供应商
+    private LocalDateTime time; // 单据时间
+    private String number; // 单据编号
+    private BigDecimal total; // 单据金额
+    private BigDecimal writeOffAmount; // 核销金额（新增）
+    private String people; // 关联人员
+    private String examineDesc; // 审核状态描述
+    private String nucleusDesc; // 核销状态描述
+    private String user; // 制单人
+    private String data; // 备注信息
 }
