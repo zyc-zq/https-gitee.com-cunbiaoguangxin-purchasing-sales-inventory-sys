@@ -1,125 +1,104 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-
-    <!-- 继承父工程（统一管理版本和依赖） -->
     <parent>
         <groupId>com.zeroone.star</groupId>
         <artifactId>psi-java</artifactId>
         <version>${revision}</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
-    <!-- 当前模块信息 -->
     <artifactId>psi-sale</artifactId>
-    <name>psi-sale</name>
-    <description>销售模块（psi-sale）：包含销售订单、导入导出等核心业务逻辑</description>
 
-    <!-- 依赖管理：统一版本，避免冲突 -->
     <properties>
-        <!-- 显式指定关键依赖版本（建议父工程统一管理，此处仅作备份） -->
-        <spring-boot.version>2.3.12.RELEASE</spring-boot.version>
-        <spring-cloud-alibaba.version>2.2.9.RELEASE</spring-cloud-alibaba.version>
-        <mybatis-plus.version>3.5.3.1</mybatis-plus.version>
-        <druid.version>1.2.16</druid.version>
-        <mysql-connector.version>8.0.32</mysql-connector.version>
-        <mapstruct.version>1.5.5.Final</mapstruct.version>
-        <easyexcel.version>3.3.2</easyexcel.version>
+        <!-- 统一版本变量，避免硬编码 -->
         <junit-jupiter.version>5.9.2</junit-jupiter.version>
+        <junit-platform.version>1.9.2</junit-platform.version>
         <maven-surefire.version>3.1.2</maven-surefire.version>
+        <spring-boot.version>2.3.12.RELEASE</spring-boot.version>
     </properties>
 
-    <!-- 依赖配置 -->
     <dependencies>
-        <!-- 1. Spring Boot 核心依赖 -->
+        <!-- Spring MVC -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
-            <version>${spring-boot.version}</version>
         </dependency>
 
-        <!-- 2. 项目内置模块依赖（需先通过 mvn install 安装到本地仓库） -->
+        <!-- 系统内置模块 -->
         <dependency>
             <groupId>com.zeroone.star</groupId>
             <artifactId>psi-common</artifactId>
-            <!-- 版本继承自父工程，无需重复指定 -->
         </dependency>
         <dependency>
             <groupId>com.zeroone.star</groupId>
             <artifactId>psi-apis</artifactId>
         </dependency>
 
-        <!-- 3. Nacos 服务发现与配置 -->
+        <!-- Nacos 相关 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
-            <version>${spring-cloud-alibaba.version}</version>
         </dependency>
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
-            <version>${spring-cloud-alibaba.version}</version>
         </dependency>
 
-        <!-- 4. 数据库相关依赖 -->
+        <!-- 数据库相关 -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-boot-starter</artifactId>
-            <version>${mybatis-plus.version}</version>
         </dependency>
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>druid-spring-boot-starter</artifactId>
-            <version>${druid.version}</version>
         </dependency>
         <dependency>
             <groupId>mysql</groupId>
             <artifactId>mysql-connector-java</artifactId>
-            <version>${mysql-connector.version}</version>
-            <scope>runtime</scope> <!-- 运行时依赖，编译不依赖 -->
         </dependency>
 
-        <!-- 5. 工具类依赖 -->
+        <!-- MapStruct -->
         <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
-            <version>${mapstruct.version}</version>
         </dependency>
+
+        <!-- EasyExcel -->
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>easyexcel</artifactId>
-            <version>${easyexcel.version}</version>
+            <version>3.3.2</version>
         </dependency>
 
-        <!-- 6. 服务调用（OpenFeign） -->
+        <!-- OpenFeign -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-openfeign</artifactId>
-            <version>2.2.9.RELEASE</version> <!-- 与 Spring Cloud Alibaba 版本兼容 -->
         </dependency>
 
-        <!-- 7. 测试依赖（JUnit 5 + Spring Boot Test） -->
+        <!-- 测试依赖（修正 JUnit 5 配置，移除废弃依赖） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <version>${spring-boot.version}</version>
             <scope>test</scope>
             <exclusions>
-                <!-- 排除 JUnit 4 依赖，避免版本冲突 -->
+                <!-- 排除 JUnit 4 冲突 -->
                 <exclusion>
                     <groupId>junit</groupId>
                     <artifactId>junit</artifactId>
                 </exclusion>
-                <!-- 排除低版本 JUnit Platform，统一使用指定版本 -->
+                <!-- 排除低版本 JUnit Platform -->
                 <exclusion>
                     <groupId>org.junit.platform</groupId>
                     <artifactId>junit-platform-commons</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- JUnit 5 核心依赖（补充 Spring Boot Test 未覆盖的组件） -->
+
+        <!-- JUnit 5 核心依赖（无需 surefire-provider，已废弃） -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
@@ -132,36 +111,29 @@
             <version>${junit-jupiter.version}</version>
             <scope>test</scope>
         </dependency>
-
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-commons</artifactId>
+            <version>${junit-platform.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
-    <!-- 构建配置 -->
     <build>
-        <finalName>psi-sale</finalName> <!-- 最终生成的 JAR 包名 -->
         <plugins>
-            <!-- 1. Spring Boot 打包插件（生成可执行 JAR） -->
+            <!-- Spring Boot 打包插件 -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>${spring-boot.version}</version>
                 <configuration>
-                    <mainClass>com.zeroone.star.sale.SaleApplication</mainClass> <!-- 主启动类路径 -->
-                    <layout>JAR</layout> <!-- 打包为 JAR 格式 -->
+                    <mainClass>com.zeroone.star.sale.SaleApplication</mainClass>
                 </configuration>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>repackage</goal> <!-- 重打包，确保可执行 -->
-                        </goals>
-                    </execution>
-                </executions>
             </plugin>
 
-            <!-- 2. MyBatis-Plus 代码生成插件 -->
+            <!-- MP 代码生成插件 -->
             <plugin>
                 <groupId>com.zeroone.star</groupId>
                 <artifactId>mp-code-generator-plugin</artifactId>
-                <version>${revision}</version> <!-- 继承父工程版本 -->
                 <configuration>
                     <dbConfig>
                         <host>localhost</host>
@@ -169,30 +141,24 @@
                         <dbname>zo_psi</dbname>
                         <username>root</username>
                         <password>root</password>
-                        <driverClassName>com.mysql.cj.jdbc.Driver</driverClassName> <!-- MySQL 8+ 驱动 -->
                     </dbConfig>
-                    <outDir>${project.basedir}/src/main/java</outDir> <!-- 代码生成目录 -->
-                    <parentPackage>com.zeroone.star.sale</parentPackage> <!-- 基础包路径 -->
+                    <outDir>${project.basedir}/src/main/java</outDir>
                 </configuration>
             </plugin>
 
-            <!-- 3. Maven Surefire 插件（JUnit 5 测试执行，修复兼容性问题） -->
+            <!-- 修正 Surefire 插件配置（移除废弃的 surefire-provider） -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire.version}</version>
                 <configuration>
-                    <testEngineId>junit-jupiter</testEngineId> <!-- 明确使用 JUnit 5 引擎 -->
+                    <!-- 3.1.2 版本无需指定 testEngineId，自动识别 JUnit 5 -->
                     <includes>
-                        <include>**/*Test.java</include> <!-- 执行所有以 Test 结尾的测试类 -->
-                        <include>**/*Tests.java</include>
+                        <include>**/*Test.java</include>
                     </includes>
-                    <excludes>
-                        <exclude>**/Abstract*.java</exclude> <!-- 排除抽象类 -->
-                    </excludes>
                 </configuration>
                 <dependencies>
-                    <!-- 仅保留 JUnit 5 引擎依赖（替代废弃的 junit-platform-surefire-provider） -->
+                    <!-- 仅保留 JUnit 5 引擎依赖，替代废弃的 surefire-provider -->
                     <dependency>
                         <groupId>org.junit.jupiter</groupId>
                         <artifactId>junit-jupiter-engine</artifactId>
@@ -200,27 +166,6 @@
                     </dependency>
                 </dependencies>
             </plugin>
-
-            <!-- 4. 编译插件（可选，指定 JDK 版本） -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
-                <configuration>
-                    <source>1.8</source> <!-- 源代码 JDK 版本 -->
-                    <target>1.8</target> <!-- 编译后 JDK 版本 -->
-                    <encoding>UTF-8</encoding> <!-- 编码格式 -->
-                    <!-- MapStruct 编译期依赖（如果使用 MapStruct 注解处理器） -->
-                    <annotationProcessorPaths>
-                        <path>
-                            <groupId>org.mapstruct</groupId>
-                            <artifactId>mapstruct-processor</artifactId>
-                            <version>${mapstruct.version}</version>
-                        </path>
-                    </annotationProcessorPaths>
-                </configuration>
-            </plugin>
         </plugins>
     </build>
-
 </project>
