@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/payment-order")
+@RequestMapping("/payment-order")
 @Api(tags = "付款单管理")
 public class PaymentOrderController implements PaymentOrderApis {
 
