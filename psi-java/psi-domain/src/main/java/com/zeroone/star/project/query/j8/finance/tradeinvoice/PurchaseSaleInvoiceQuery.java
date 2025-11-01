@@ -39,10 +39,13 @@ public class PurchaseSaleInvoiceQuery extends PageQuery {
     @ApiModelProperty(value = "结束时间", example = "2025-10-22")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
-    // 发票号码
+    /*// 发票号码
     @ApiModelProperty(value = "发票号码", example = "2")
-    private String inr;
+    private String inr;*/
+    // 发票状态
+    @ApiModelProperty(value = "发票状态", example="已开票")
+    private String invoice;
     // 发票抬头
-    @ApiModelProperty(value = "发票抬头", example = "3")
-    private String title;
+   /* @ApiModelProperty(value = "发票抬头", example = "3")
+    private String title;*/
 }
