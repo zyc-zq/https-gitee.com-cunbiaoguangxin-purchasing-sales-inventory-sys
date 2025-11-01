@@ -65,7 +65,7 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
         if (count > 0) {
             throw new BusinessException("单据编号重复：" + addDto.getNumber());
         }
-        // 计算总金额（所有明细之和）
+        // 计算总金额（所有info表里的money之和）
         BigDecimal total = BigDecimal.ZERO;
         for (OmyInfoAddDTO info : addDto.getInfoList()) {
             if (info.getMoney() != null) {
@@ -118,21 +118,21 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateOmyAll(OmyAllDTO dto, String id) {
+    public String updateOmyAll(OmyAllDTO dto, String id) {
         Integer examine = baseMapper.selectById(id).getExamine();
         if (examine == 0) {
             throw new BusinessException("单据未审核，不可修改" );
         }
-        //如果原单据是已审核状态，执行反审核流程
+        //如果单据是已审核状态，执行反审核流程
         if (examine == 1) {
-            // 查询原始明细记录
+            // 查询原始info记录
             QueryWrapper<OmyInfo> originalWrapper = new QueryWrapper<>();
             originalWrapper.eq("pid", id);
             List<OmyInfo> originalInfoList = omyInfoMapper.selectList(originalWrapper);
             // 查询原始主表记录
             Omy originalOmy = baseMapper.selectById(id);
             BigDecimal originalTotal = originalOmy.getTotal();
-            // 恢复账户余额（使用原始明细）
+            // 恢复账户余额（使用原始info里的money）
             for (OmyInfo info : originalInfoList) {
                 if (info.getMoney() != null && info.getMoney().compareTo(BigDecimal.ZERO) > 0) {
                     // 使用账户Mapper直接恢复
@@ -178,7 +178,6 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
                         omyInfo.setPid(id);
                         accountService.updateBatchBalance(omyInfo, id);
                     }
-
             }
             // 减少供应商应付款
             supplierService.updatePayableReduce(id);
@@ -186,7 +185,7 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
             baseMapper.updateExamineStatus(id, 1);
 
         }
-
+        return "修改付款单成功";
     }
 
     /**
@@ -354,8 +353,6 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
             }
             //当前未审核，执行审核流程
             if (omyExamine == 0) {
-
-
                 // 循环扣减每个账户余额
                 for (OmyInfo info : infoList) {
                     if (info.getMoney() != null && info.getMoney().compareTo(BigDecimal.ZERO) > 0) {
@@ -366,13 +363,11 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
                 supplierService.updatePayableReduce(id, recalculatedTotal);
                 // 更新审核状态
                 baseMapper.updateExamineStatus(id, 1);
-
             }
             //当前已审核，执行反审核流程
             if (omyExamine == 1) {
-                accountService.UpdateBatchBalanceRestore(id);
                 // 恢复账户余额
-                //accountService.UpdateBatchBalanceRestore(id);
+                accountService.UpdateBatchBalanceRestore(id);
                 // 恢复供应商应付款
                 supplierService.updatePayableRestore(id,recalculatedTotal);
                 // 更新审核状态

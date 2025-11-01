@@ -20,7 +20,9 @@ public interface SupplierService extends IService<Supplier> {
     //恢复应付款
     void updatePayableRestore(String omyId);
 
+    //减少应付款
     void updatePayableReduce(String omyId, BigDecimal totalAmount);
+    //恢复应付款
     void updatePayableRestore(String omyId, BigDecimal totalAmount);
 
 }

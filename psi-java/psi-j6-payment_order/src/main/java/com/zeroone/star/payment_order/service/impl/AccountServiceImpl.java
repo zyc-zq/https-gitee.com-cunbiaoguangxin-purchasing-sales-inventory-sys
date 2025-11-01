@@ -62,8 +62,6 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
                 accountMapper.updateBalanceAdd(info.getAccount(), info.getMoney());
             }
         }
-
     }
-
     }
 

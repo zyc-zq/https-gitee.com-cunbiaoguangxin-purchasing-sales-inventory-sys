@@ -17,9 +17,9 @@ import java.util.List;
  * @since 2025-10-28
  */
 public interface AccountService extends IService<Account> {
-    //批量扣减余额
+    //扣减余额
     void updateBatchBalance(OmyInfo info, String sourceId);
-    //批量恢复余额
+    //恢复余额
     void UpdateBatchBalanceRestore(String omyId);
 
 }

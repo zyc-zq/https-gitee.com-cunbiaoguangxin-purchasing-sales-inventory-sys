@@ -8,8 +8,9 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import java.util.List;
 
 public interface PaymentOrderService extends IService<Omy>{
+
     String insertOmyWithInfo(OmyWithInfoAddDTO addDto);
-    void updateOmyAll(OmyAllDTO dto,String id);
+    String updateOmyAll(OmyAllDTO dto,String id);
     PageDTO<OmyWithBillDTO> listOmyWithBill(OmyQuery condition);
     OmyWithInfoDTO getOmyWithInfoById(String id);
     String removeOmy(List<String> ids);

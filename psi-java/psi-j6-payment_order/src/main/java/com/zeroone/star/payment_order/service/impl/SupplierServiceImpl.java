@@ -10,7 +10,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 
 /**
@@ -57,6 +56,11 @@ public class SupplierServiceImpl extends ServiceImpl<SupplierMapper, Supplier> i
 
     }
 
+    /**
+     * 审核(批量扣减供应商应付款余额)
+     * @param omyId
+     * @param totalAmount
+     */
     @Override
     public void updatePayableReduce(String omyId, BigDecimal totalAmount) {
         Omy omy = omyMapper.selectById(omyId);
@@ -66,6 +70,11 @@ public class SupplierServiceImpl extends ServiceImpl<SupplierMapper, Supplier> i
         }
     }
 
+    /**
+     * 反审核(批量恢复供应商应付款余额)
+     * @param omyId
+     * @param totalAmount
+     */
     @Override
     public void updatePayableRestore(String omyId, BigDecimal totalAmount) {
         Omy omy = omyMapper.selectById(omyId);
@@ -74,5 +83,4 @@ public class SupplierServiceImpl extends ServiceImpl<SupplierMapper, Supplier> i
             throw new BusinessException("恢复供应商应付款失败");
         }
     }
-
 }

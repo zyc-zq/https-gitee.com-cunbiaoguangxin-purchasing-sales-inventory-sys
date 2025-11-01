@@ -27,7 +27,6 @@ public interface MsPaymentOrderMapper {
     OmyDTO toOmyDTO(Omy entity);
     OmyInfoDTO toOmyInfoDTO(OmyInfo entity);
 
-
     /**
      * DTO转DO映射
      * @param dto
@@ -36,8 +35,6 @@ public interface MsPaymentOrderMapper {
     Omy toOmy(OmyWithInfoAddDTO dto);
     OmyInfo toOmyInfo(OmyInfoAddDTO dto);
     Omy toOmy(OmyAllDTO dto);
-
-
 
 }
 

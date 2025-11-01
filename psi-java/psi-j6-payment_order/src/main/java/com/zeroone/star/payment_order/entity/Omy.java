@@ -3,13 +3,10 @@ package com.zeroone.star.payment_order.entity;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.validator.constraints.Range;
-
 import javax.validation.constraints.*;
 
 /**
@@ -107,11 +104,6 @@ public class Omy implements Serializable {
     @NotBlank(message = "制单人不能为空")
     private String user;
 
-    // 来自信息表的字段,该字段在数据库表中不存在
-    /*@TableField(exist = false)
-    private String account;
-    @TableField(exist = false)
-    private String infoData;*/
 
 
 }

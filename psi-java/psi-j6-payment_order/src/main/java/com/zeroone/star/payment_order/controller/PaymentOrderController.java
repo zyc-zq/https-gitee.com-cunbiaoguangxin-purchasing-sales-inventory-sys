@@ -20,14 +20,24 @@ public class PaymentOrderController implements PaymentOrderApis {
     @Autowired
     private PaymentOrderService paymentOrderService;
 
+    /**
+     * 新增付款单
+     * @param addDto 新增付款单参数
+     * @return 新增结果
+     */
     @PostMapping("/add")
     @Override
     public JsonVO<String> addOmyWithInfo(@Validated @RequestBody OmyWithInfoAddDTO addDto) {
-        paymentOrderService.insertOmyWithInfo(addDto);
-        return JsonVO.success("新增付款单成功");
+        String result = paymentOrderService.insertOmyWithInfo(addDto);
+        return JsonVO.success(result);
     }
 
 
+    /**
+     * 修改付款单
+     * @param dto 修改付款单参数
+     * @return 修改结果
+     */
     @PutMapping("/modify")
     @Override
     public JsonVO<String> modifyOmyAll(@Validated @RequestBody OmyAllDTO dto,String id) {
@@ -35,6 +45,11 @@ public class PaymentOrderController implements PaymentOrderApis {
         return JsonVO.success("修改付款单成功");
     }
 
+    /**
+     * 获取付款单列表
+     * @param condition 查询条件
+     * @return 查询结果
+     */
     @GetMapping("query-all")
     @Override
     public JsonVO<PageDTO<OmyWithBillDTO>> queryAllWithBill(@Validated  OmyQuery condition) {
@@ -42,6 +57,11 @@ public class PaymentOrderController implements PaymentOrderApis {
         return JsonVO.success(result);
     }
 
+    /**
+     * 获取指定付款单详情
+     * @param id 付款单id
+     * @return 详情
+     */
     @GetMapping("/query-by-id/{id}")
     @Override
     public JsonVO<OmyWithInfoDTO> queryByIdWithInfo(@PathVariable String id) {
@@ -49,6 +69,11 @@ public class PaymentOrderController implements PaymentOrderApis {
         return JsonVO.success(result);
     }
 
+    /**
+     * 删除付款单
+     * @param ids 删除的付款单id
+     * @return 删除结果
+     */
     @DeleteMapping("/remove")
     @Override
     public JsonVO<String> removeOmy(@RequestBody List<String> ids) {
@@ -56,6 +81,11 @@ public class PaymentOrderController implements PaymentOrderApis {
         return JsonVO.success(result);
     }
 
+    /**
+     * 修改付款单审核状态(审核/反审核)
+     * @param ids 修改的付款单id
+     * @return 修改结果
+     */
     @PutMapping("/modify-examine-status")
     @Override
     public JsonVO<String> modifyExamineStatus(@RequestBody List<String> ids) {
