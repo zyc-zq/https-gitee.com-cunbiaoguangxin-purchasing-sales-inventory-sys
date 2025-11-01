@@ -6,6 +6,8 @@ import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnInfoDTO;
 import com.zeroone.star.project.query.j4.sale.SaleReturnQuery;
 import com.zeroone.star.sale.entity.SaleReturn;
+import com.zeroone.star.sale.entity.SaleReturnInfo;
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -19,4 +21,9 @@ public interface SaleReturnMapper {
 
     @Select("select * from sre_info where id = #{id}")
     List<SaleReturnInfoDTO> selectSaleRReturnInfo(String id);
+
+
+    void insertBatch(@Param("list") List<SaleReturnInfo> tempList);
+
+    List<SaleReturnInfo> selectSaleReturnByPage(int start, int batchSize);
 }
