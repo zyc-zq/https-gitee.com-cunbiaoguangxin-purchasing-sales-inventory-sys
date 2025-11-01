@@ -44,7 +44,7 @@ public:
 		data->setGoods(resultSet->getString("goods"));
 		data->setAttr(resultSet->getString("attr"));
 		data->setId(resultSet->getString("id"));
-		data->setDsc(resultSet->getString("dsc"));
+		data->setDsc(resultSet->getDouble("dsc"));
 		data->setTat(resultSet->getDouble("tat"));
 		data->setTpt(resultSet->getDouble("tpt"));
         return data;
@@ -62,6 +62,7 @@ public:
 		data->setGoods(resultSet->getString("goods"));
 		data->setNums(resultSet->getInt("nums"));
 		data->setBct(resultSet->getDouble("bct"));
+		data->setAttr(resultSet->getString("attr"));
         return data;
     }
 };

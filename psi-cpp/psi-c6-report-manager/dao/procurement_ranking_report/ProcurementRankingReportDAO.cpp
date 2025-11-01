@@ -1,4 +1,4 @@
-ï»¿#include"dao/procurement_ranking_report/ProcurementRankingReportDAO.h"
+#include"dao/procurement_ranking_report/ProcurementRankingReportDAO.h"
 #include"dao/procurement_ranking_report/ProcurementRankingReportMapper.h"
 #include "stdafx.h"
 
@@ -24,7 +24,14 @@ std::string ProcurementRankingDAO::parseDetailIds(const std::string& type)
 	ids += '(';
 	for (auto id : detailIdsByType[type])
 	{
-		ids += '\'' + id + '\'' + ',';
+		if (id.find(',') != std::string::npos)
+		{
+			std::stringstream ss(id);
+			std::string token;
+			while (std::getline(ss, token, ','))	ids += '\'' + token + '\'' + ',';
+		}
+		else
+			ids += '\'' + id + '\'' + ',';
 	}
 	ids.pop_back();
 	ids += ')';
@@ -80,7 +87,7 @@ uint64_t ProcurementRankingDAO::count(const ProcurementRankingQuery::Wrapper& qu
 {
 	SqlParams params;
 	stringstream sql;
-	//å…ˆè·å–å•†å“IDåˆ—è¡¨
+	//ÏÈ»ñÈ¡ÉÌÆ·IDÁĞ±í
 	selectGoodsData(query);
 
 	std::string goodsIds = parseGoodsIds();
@@ -108,22 +115,29 @@ uint64_t ProcurementRankingDAO::count(const ProcurementRankingQuery::Wrapper& qu
 		) as nodcloud";
 	
 	//std::cout << sql.str()<<std::endl;
-	/*æµ‹è¯•æ•°æ®*/
+	/*²âÊÔÊı¾İ*/
 	//rankingGoodsIds.push_back( "G001");
 	//rankingGoodsIds.push_back("G002");
 	//rankingGoodsIds.push_back("G003");
 	//rankingGoodsIds.push_back("G004");
 	//isGoodsSelected = true;
-	// æ’åæ•°æ®æŸ¥è¯¢
+	// ÅÅÃûÊı¾İ²éÑ¯
 	//selectRankingData(query);
-	// æ˜ç»†æ•°æ®æŸ¥è¯¢
+	// Ã÷Ï¸Êı¾İ²éÑ¯
 	//selectDetailData(query);
-	// æˆæœ¬æ•°æ®æŸ¥è¯¢
+	// ³É±¾Êı¾İ²éÑ¯
 	//detailIdsByType["buy"].emplace_back("BI006");
 	//detailIdsByType["buy"].emplace_back("BI001");
 	//detailIdsByType["bre"].emplace_back("RI001");
 	//detailIdsByType["bre"].emplace_back("RI006");
 	//selectCostData("bre");
+	// ×ÜÊı¾İ²éÑ¯
+	//auto data = selectWithPage(query);
+	//for (auto f : data)
+	//{
+		//std::cout << f.get()->getAttr()<<" "<<f.get()->getBct()<<" "<<f.get()->getDsc()<<" "<<f.get()->getName()<<" "<<f.get()->getNumber()<<" "<<f.get()->getNums()<<" "<<f.get()->getTat()<<" " << f.get()->getTpt() << " "<<f.get()->getUct()<<" "<<f.get()->getUnit()<<" "<<std::endl;
+		//std::cout << f.get()->getName() << " " << f.get()->getAttr() << " " << f.get()->getNumber() << " " << f.get()->getSpec() << " " << f.get()->getUnit() << " " << f.get()->getNums() << " " << f.get()->getDsc() << " " << f.get()->getTat() << " " << f.get()->getTpt() << " " << f.get()->getUct() << " " << f.get()->getBct();
+	//}
 	//---------------------------------------//
 	return sqlSession->executeQueryNumerical(sql.str(), params);
 
@@ -132,34 +146,34 @@ uint64_t ProcurementRankingDAO::count(const ProcurementRankingQuery::Wrapper& qu
 std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(const ProcurementRankingQuery::Wrapper& query)
 {
 	std::list<PtrProcurementRankingViewDO>data;
-	//1.æŸ¥è¯¢å•†å“ä¿¡æ¯
+	//1.²éÑ¯ÉÌÆ·ĞÅÏ¢
 	selectGoodsData(query);
-	//2.æŸ¥è¯¢æ’åä¿¡æ¯
+	//2.²éÑ¯ÅÅÃûĞÅÏ¢
 	auto rankingData=selectRankingData(query);
-	//3.å†æ¬¡æŸ¥è¯¢å•†å“ä¿¡æ¯(æ ¹æ®æ’åå•†å“)
+	//3.ÔÙ´Î²éÑ¯ÉÌÆ·ĞÅÏ¢(¸ù¾İÅÅÃûÉÌÆ·)
 	auto goodsData= selectGoodsData(query);
-	//4.æŸ¥è¯¢æ˜ç»†æ•°æ®
+	//4.²éÑ¯Ã÷Ï¸Êı¾İ
 	auto detailData = selectDetailData(query);
-	//5.æŸ¥è¯¢buyæˆæœ¬
+	//5.²éÑ¯buy³É±¾
 	auto buyCostData = selectCostData("buy");
-	//6.æŸ¥è¯¢breæˆæœ¬
+	//6.²éÑ¯bre³É±¾
 	auto breCostData = selectCostData("bre");
-	//7.ç»„è£…æ•°æ®
+	//7.×é×°Êı¾İ
 	for (auto it : rankingData)
 	{
-		// åˆ›å»ºè§†å›¾å¯¹è±¡
+		// ´´½¨ÊÓÍ¼¶ÔÏó
 		PtrProcurementRankingViewDO viewDO = std::make_shared<ProcurementRankingViewDO>();
 
-		// è®¾ç½®åŸºç¡€å•†å“ä¿¡æ¯
+		// ÉèÖÃ»ù´¡ÉÌÆ·ĞÅÏ¢
 		std::string goodsId = it->getGoods();
 		std::string attr = it->getAttr();
 		double nums = it->getNums();
 
-		// è®¾ç½®åŸºç¡€å±æ€§å€¼
+		// ÉèÖÃ»ù´¡ÊôĞÔÖµ
 		viewDO->setAttr(attr);
 		viewDO->setNums(nums);
 
-		// æŸ¥æ‰¾å¯¹åº”çš„å•†å“ä¿¡æ¯
+		// ²éÕÒ¶ÔÓ¦µÄÉÌÆ·ĞÅÏ¢
 		auto goodsIt = std::find_if(goodsData.begin(), goodsData.end(),
 			[&goodsId](const PtrGoodsDataDO& goods) {
 				return goods->getId() == goodsId;
@@ -172,7 +186,7 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 			viewDO->setUnit((*goodsIt)->getUnit());
 		}
 
-		// æŸ¥æ‰¾å¯¹åº”çš„è¯¦æƒ…ä¿¡æ¯ï¼Œåˆ†åˆ«buyå’Œbre
+		// ²éÕÒ¶ÔÓ¦µÄÏêÇéĞÅÏ¢£¬·Ö±ğbuyºÍbre
 		auto buyDetailIt = std::find_if(detailData.begin(), detailData.end(),
 			[&goodsId, &attr](const PtrDetailDataDO& detail) {
 				return detail->getGoods() == goodsId && detail->getAttr() == attr && detail->getType() == "buy";
@@ -183,7 +197,7 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 				return detail->getGoods() == goodsId && detail->getAttr() == attr && detail->getType() == "bre";
 			});
 
-		// å‡€é¢è®¡ç®—ï¼šé‡‡è´­é¢ - é€€è´§é¢
+		// ¾»¶î¼ÆËã£º²É¹º¶î - ÍË»õ¶î
 		double dsc = 0.0, tat = 0.0, tpt = 0.0;
 
 		if (buyDetailIt != detailData.end()) {
@@ -202,32 +216,52 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 		viewDO->setTat(tat);
 		viewDO->setTpt(tpt);
 
-		// æŸ¥æ‰¾æˆæœ¬ä¿¡æ¯ï¼Œåˆ†åˆ«buyå’Œbreï¼ˆsummaryè¡¨æ²¡æœ‰attrå­—æ®µï¼Œæ‰€ä»¥åªæŒ‰goodsåŒ¹é…ï¼‰
+		// ²éÕÒ³É±¾ĞÅÏ¢£¬·Ö±ğbuyºÍbre	 ×Ü³É±¾ = ²É¹º³É±¾ - ÍË»õ³É±¾
+
+		double totalCost = 0.0;
+
 		auto buyCostIt = std::find_if(buyCostData.begin(), buyCostData.end(),
 			[&goodsId,attr](const PtrCostDataDO& cost) {
-				return cost->getGoods() == goodsId;
+				return cost->getGoods() == goodsId && cost->getAttr() == attr;
 			});
+
+		//for (auto f : buyCostData)
+		//{
+		//	
+		//		std::cout << std::endl << " " <<f->getGoods() << std::endl;
+		//}
+
+		while (buyCostIt != buyCostData.end())
+		{
+			//std::cout << std::endl << "I am " << goodsId << "  " << std::endl;
+			totalCost += (*buyCostIt)->getBct();
+			buyCostIt++;
+			buyCostIt= std::find_if(buyCostIt, buyCostData.end(),
+				[&goodsId, attr](const PtrCostDataDO& cost) {
+					return cost->getGoods() == goodsId && cost->getAttr() == attr;
+				});
+		}
 
 		auto breCostIt = std::find_if(breCostData.begin(), breCostData.end(),
 			[&goodsId,attr](const PtrCostDataDO& cost) {
-				return cost->getGoods() == goodsId;
+				return cost->getGoods() == goodsId  &&  cost->getAttr() == attr;
 			});
 
-		// æ€»æˆæœ¬ = é‡‡è´­æˆæœ¬ - é€€è´§æˆæœ¬
-		double totalCost = 0.0;
-
-		if (buyCostIt != buyCostData.end()) {
-			totalCost += (*buyCostIt)->getBct();
-		}
-
-		if (breCostIt != breCostData.end()) {
+		while (breCostIt != breCostData.end())
+		{
+			//std::cout << std::endl << "I am ber" << goodsId << "  " << std::endl;
 			totalCost -= (*breCostIt)->getBct();
+			breCostIt++;
+			breCostIt= std::find_if(breCostIt, breCostData.end(),
+				[&goodsId, attr](const PtrCostDataDO& cost) {
+					return cost->getGoods() == goodsId && cost->getAttr() == attr;
+				});
 		}
 
-		// è®¾ç½®æˆæœ¬ä¿¡æ¯
+		// ÉèÖÃ³É±¾ĞÅÏ¢
 		viewDO->setBct(totalCost);
 
-		// è®¡ç®—å•ä½æˆæœ¬
+		// ¼ÆËãµ¥Î»³É±¾
 		if (nums > 0) {
 			double unitCost = std::abs(totalCost / nums);
 			viewDO->setUct(unitCost);
@@ -235,9 +269,8 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 			viewDO->setUct(0.0);
 		}
 
-		// æ·»åŠ åˆ°ç»“æœåˆ—è¡¨
+		// Ìí¼Óµ½½á¹ûÁĞ±í
 		data.emplace_back(viewDO);
-
 	}
 	return data;
 }
@@ -250,16 +283,16 @@ std::list<PtrGoodsDataDO> ProcurementRankingDAO::selectGoodsData(const Procureme
 	sql = "SELECT id,name,number,spec,unit FROM goods";
 	if (!isGoodsSelected)
 	{
-		//æ‹¼æ¥æŸ¥è¯¢æ¡ä»¶
+		//Æ´½Ó²éÑ¯Ìõ¼ş
 		sql += queryConditionBuilder(query, params);
-		//std::cout << sql << std::endl;//è°ƒè¯•ä¿¡æ¯
+		//std::cout << sql << std::endl;//µ÷ÊÔĞÅÏ¢
 		data = sqlSession->executeQuery<PtrGoodsDataDO>(sql, PtrGoodsDataMapper(), params);
-		//è°ƒè¯•ä¿¡æ¯
+		//µ÷ÊÔĞÅÏ¢
 		//std::cout << sql<<std::endl;
-		//å•†å“idåŠ å…¥ç¼“å­˜
+		//ÉÌÆ·id¼ÓÈë»º´æ
 		for (auto it = data.begin(); it != data.end(); it++)
 		{
-			//è°ƒè¯•ä¿¡æ¯
+			//µ÷ÊÔĞÅÏ¢
 			//std::cout << it->get()->getId() << " " << it->get()->getName() << " " << it->get()->getNumber() << " " << it->get()->getSpec() << std::endl;
 			rankingGoodsIds.emplace_back(it->get()->getId());
 		}
@@ -267,19 +300,19 @@ std::list<PtrGoodsDataDO> ProcurementRankingDAO::selectGoodsData(const Procureme
 	}
 	else
 	{
-		//æ²¡æœ‰æ¡ä»¶
+		//Ã»ÓĞÌõ¼ş
 		if (rankingGoodsIds.empty())
 		{
 			return data;
 		}
-		//æ•°æ®å·²ç»æ³¨æ„(åœ¨å†…éƒ¨æŸ¥è¯¢æ•°æ®çš„æ—¶å€™æ›¿æ¢ä¸ºæŒ‡å®šå•†å“ID)
-		//é‡æ–°æ‹¼æ¥æˆæŸ¥è¯¢å­—ç¬¦ä¸²
+		//Êı¾İÒÑ¾­×¢Òâ(ÔÚÄÚ²¿²éÑ¯Êı¾İµÄÊ±ºòÌæ»»ÎªÖ¸¶¨ÉÌÆ·ID)
+		//ÖØĞÂÆ´½Ó³É²éÑ¯×Ö·û´®
 		std::string sqlCondition = parseGoodsIds();
-		std::cout << sqlCondition << std::endl; //è°ƒè¯•ä¿¡æ¯
+		//std::cout << sqlCondition << std::endl; //µ÷ÊÔĞÅÏ¢
 		sql += " WHERE id IN"+sqlCondition;
-		//æ‰§è¡ŒæŸ¥è¯¢
+		//Ö´ĞĞ²éÑ¯
 		data = sqlSession->executeQuery<PtrGoodsDataDO>(sql, PtrGoodsDataMapper(), params);
-		//è°ƒè¯•ä¿¡æ¯(æœ€æ–°ç‰ˆæœ¬åˆ é™¤)
+		//µ÷ÊÔĞÅÏ¢(×îĞÂ°æ±¾É¾³ı)
 		//std::cout << sql;
 		//for (auto it = data.begin(); it != data.end(); it++)
 		//{
@@ -294,7 +327,7 @@ std::list<PtrRankingDataDO> ProcurementRankingDAO::selectRankingData(const Procu
 {
 	std::stringstream sql;
 	SqlParams params;
-	//æŸ¥è¯¢æ’åå‰å…ˆæŸ¥è¯¢å•†å“ä¿¡æ¯ï¼Œä»è€Œæ›´æ–°ç¼“å­˜
+	//²éÑ¯ÅÅÃûÇ°ÏÈ²éÑ¯ÉÌÆ·ĞÅÏ¢£¬´Ó¶ø¸üĞÂ»º´æ
 	std::string goodsIds = parseGoodsIds();
 	sql << "SELECT goods,attr,SUM(nums) as nums FROM(\
 		SELECT goods, attr, SUM(nums) as nums\
@@ -312,11 +345,11 @@ std::list<PtrRankingDataDO> ProcurementRankingDAO::selectRankingData(const Procu
 		GROUP BY goods, attr\
 		ORDER BY nums DESC";
 	sql <<" LIMIT " << (std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize));
-	//æ‰§è¡ŒæŸ¥è¯¢
+	//Ö´ĞĞ²éÑ¯
 	std::list<PtrRankingDataDO> data= sqlSession->executeQuery<PtrRankingDataDO>(sql.str(), PtrRankingDataMapper(), params);
 	auto it = data.begin();
 
-	//æ›´æ–°å•†å“IDç¼“å­˜
+	//¸üĞÂÉÌÆ·ID»º´æ
 	rankingGoodsIds.clear();
 	for (it=data.begin(); it!=data.end(); it++)
 	{
@@ -344,7 +377,7 @@ std::list<PtrDetailDataDO> ProcurementRankingDAO::selectDetailData(const Procure
 	sql << "  GROUP BY goods,attr\
 		)as details";
 	auto data=  sqlSession->executeQuery<PtrDetailDataDO>(sql.str(), PtrDetailDataMapper(), params);
-	//åŠ å…¥ç¼“å­˜
+	//¼ÓÈë»º´æ
 	for (auto it : data)
 	{
 		if (it->getType() == "buy")
@@ -362,10 +395,10 @@ std::list<PtrDetailDataDO> ProcurementRankingDAO::selectDetailData(const Procure
 std::list<PtrCostDataDO> ProcurementRankingDAO::selectCostData(const std::string& type)
 {
 	std::stringstream sql;
-	sql << " SELECT type,info,goods,nums,bct\
+	sql << " SELECT type,info,goods,attr,nums,bct\
 		FROM summary\
 		WHERE type = "<<"'"<<type<<"'"<<"\
 		AND info IN" << parseDetailIds(type);
-	std::cout << sql.str();
+	//std::cout << sql.str();
 	return sqlSession->executeQuery<PtrCostDataDO>(sql.str(), PtrCostDataMapper());
 }
