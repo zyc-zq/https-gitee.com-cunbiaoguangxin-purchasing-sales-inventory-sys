@@ -50,18 +50,18 @@ public:
 		// 注册普通字段（字段名，类型标识，成员变量）
 		MYSQL_ADD_FIELD("source", "s", source);
 		MYSQL_ADD_FIELD("frame", "s", frame);
-		MYSQL_ADD_FIELD("supplier", "i", supplier);
-		MYSQL_ADD_FIELD("time", "s", time);  // datetime用字符串存储
+		MYSQL_ADD_FIELD("supplier", "s", supplier);
+		MYSQL_ADD_FIELD("time", "s", time);  
 		MYSQL_ADD_FIELD("number", "s", number);
-		MYSQL_ADD_FIELD("total", "d", total);  // decimal对应double类型
+		MYSQL_ADD_FIELD("total", "d", total);  
 		MYSQL_ADD_FIELD("actual", "d", actual);
 		MYSQL_ADD_FIELD("people", "s", people);
-		MYSQL_ADD_FIELD("arrival", "s", arrival);  // datetime用字符串存储
-		MYSQL_ADD_FIELD("logistics", "s", logistics);  // text对应string
+		MYSQL_ADD_FIELD("arrival", "s", arrival);  
+		MYSQL_ADD_FIELD("logistics", "s", logistics);  
 		MYSQL_ADD_FIELD("file", "s", file);
 		MYSQL_ADD_FIELD("data", "s", data);
 		MYSQL_ADD_FIELD("more", "s", more);
-		MYSQL_ADD_FIELD("examine", "i", examine);  // tinyint对应int
+		MYSQL_ADD_FIELD("examine", "i", examine); 
 		MYSQL_ADD_FIELD("state", "i", state);
 		MYSQL_ADD_FIELD("user", "s", user);
 	}

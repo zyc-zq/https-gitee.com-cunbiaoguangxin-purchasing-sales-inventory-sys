@@ -40,8 +40,6 @@ potable:
  return_create:
   tag: 获取生成指定采购退货单的数据
   summary: 生成指定采购退货单
-  tag: 获取生成采购退货单的数据
-  summary: 生成采购退货单 
 order:  
   tag: 采购单-审核与反审核
   examine:
@@ -158,26 +156,6 @@ bor:
    tpt: 价税合计
    data: 备注信息
    retreat: 退货数量  
-  
-bor:
-  field:
-    id: 详情编号
-    frame: 所属组织
-    supplier: 供应商
-    time: 单据时间
-    number: 单据编号
-    total: 单据金额
-    actual: 实际金额
-    money: 实付金额
-    cost: 单据费用
-    people: 关联人员
-    examine: 审核状态[0:未审核|1:已审核]
-    nucleus: 核销状态[0:未核销|1:部分核销|2:已核销]
-    cse: 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
-    invoice: 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
-    check: 核对状态[0:未核对|1:已核对]
-    user: 制单人
-    data: 备注信息
 
 bor_info:
   field:
@@ -253,29 +231,23 @@ tags:
    suffix: 文件后缀
    img-url: 图片src
    img-alt: 图片文字描述
-   img-href: 图片链接地址       
-    id: 详情编号
-    frame: 所属组织
-    supplier: 供应商
-    time: 单据时间
-    number: 单据编号
-    total: 单据金额
-    actual: 实际金额
-    money: 实付金额
-    cost: 单据费用
-    people: 关联人员
-    examine: 审核状态[0:未审核|1:已审核]
-    nucleus: 核销状态[0:未核销|1:部分核销|2:已核销]
-    cse: 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
-    invoice: 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
-    check: 核对状态[0:未核对|1:已核对]
-    user: 制单人
-    data: 备注信息
+   img-href: 图片链接地址
 
-bor_info:
-  field:
-    id: 详情编号
-    goods: 商品名称
-    attr: 辅助属性
-    tpt: 价税合计
-    data: 备注信息
+   # id: 详情编号
+   # frame: 所属组织
+   # supplier: 供应商
+   # time: 单据时间
+   # number: 单据编号
+   # total: 单据金额
+   # actual: 实际金额
+   # money: 实付金额
+   # cost: 单据费用
+   # people: 关联人员
+   # examine: 审核状态[0:未审核|1:已审核]
+   # nucleus: 核销状态[0:未核销|1:部分核销|2:已核销]
+   # cse: 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
+   # invoice: 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
+   # check: 核对状态[0:未核对|1:已核对]
+   # user: 制单人
+   # data: 备注信息
+

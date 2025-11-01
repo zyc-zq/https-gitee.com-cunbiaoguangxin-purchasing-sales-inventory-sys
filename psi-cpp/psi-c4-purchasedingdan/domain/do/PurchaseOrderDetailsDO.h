@@ -50,7 +50,6 @@ public:
 		MYSQL_ADD_FIELD("attr",      "s", attr);
 		MYSQL_ADD_FIELD("unit",      "s", unit);
 		MYSQL_ADD_FIELD("warehouse", "s", warehouse);
-
 		MYSQL_ADD_FIELD("price",     "d", price);
 		MYSQL_ADD_FIELD("nums",      "d", nums);
 		MYSQL_ADD_FIELD("discount",  "d", discount);
@@ -59,11 +58,9 @@ public:
 		MYSQL_ADD_FIELD("tax",       "d", tax);
 		MYSQL_ADD_FIELD("tat",       "d", tat);
 		MYSQL_ADD_FIELD("tpt",       "d", tpt);
-
 		MYSQL_ADD_FIELD("data",      "s", data);
 		MYSQL_ADD_FIELD("handle",    "d", handle);
 	}
-
 };
 
 typedef std::shared_ptr<PurchaseOrderDetailsDO> PtrPurchaseOrderDetailsDO;

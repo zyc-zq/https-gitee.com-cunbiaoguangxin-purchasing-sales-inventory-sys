@@ -6,7 +6,7 @@
 
 #include "Mapper.h"
 #include "../domain/do/getreturnlistDO.h"
-#include"../domain/do/ReturnorderInfoDO.h"
+#include"../domain/do/BreInfoDO.h"
 #include"domain/do/RoomDO.h"
 #include"domain/do/AccountInfoDO.h"
 
@@ -21,10 +21,10 @@ public:
 	{
 		BreDO data;
 
-		/*cout << "in Review_Mapper resultSet: ";
-		cout << resultSet->getString("id") << " ";
-		cout << resultSet->getString("source") << " ";
-		cout << resultSet->getInt("examine") << endl;*/
+		//cout << "in Review_Mapper resultSet: ";
+		//cout << resultSet->getString("id") << " ";
+		//cout << resultSet->getString("source") << " ";
+		//cout << resultSet->getInt("examine") << endl;
 
 		data.setId(resultSet->getString("id"));
 		data.setSource(resultSet->getString("source"));
@@ -108,9 +108,11 @@ public:
 	{
 		AccountInfoDO data;
 
-		/*cout << "in Review_Account_Info Mapper resultSet: ";
+		cout << "in Review_Account_Info Mapper resultSet: ";
 		cout << "id " << resultSet->getString("id") << endl;
-		cout << "pid " << resultSet->getString("pid") << endl;
+
+
+		/*cout << "pid " << resultSet->getString("pid") << endl;
 		cout << "type " << resultSet->getString("type") << endl;
 		cout << "class " << resultSet->getString("class") << endl;
 		cout << "direction " << resultSet->getInt("direction") << endl;
@@ -118,12 +120,12 @@ public:
 
 
 		data.setId(resultSet->getString("id"));
-		data.setPid(resultSet->getString("pid"));
+		/*data.setPid(resultSet->getString("pid"));
 		data.setType(resultSet->getString("type"));
 		data.setCid(resultSet->getString("class"));
 		data.setTime(resultSet->getString("time"));
 		data.setDirection(resultSet->getInt("direction"));
-		data.setMoney(resultSet->getDouble("money"));
+		data.setMoney(resultSet->getDouble("money"));*/
 
 
 		return data;
@@ -141,13 +143,13 @@ public:
 	{
 		auto data = std::make_shared<BreDO>();
 
-		/*cout << "in Ptr_Review_Bre Mapper resultSet: " << endl;
+		cout << "in Ptr_Review_Bre Mapper resultSet: " << endl;
 		cout << "id " << resultSet->getString("id") << endl;
 		cout << "source " << resultSet->getString("source") << endl;
 		cout << "money " << resultSet->getDouble("money") << endl;
 		cout << "account " << resultSet->getString("account") << endl;
 		cout << "examine " << resultSet->getInt("examine") << endl;
-		cout << "user " << resultSet->getString("user") << endl << endl;*/
+		cout << "user " << resultSet->getString("user") << endl << endl;
 
 		// 如果这里报错了，记得检查 DAO 里的sql语句的select段是否能和这里对应上
 
@@ -215,9 +217,11 @@ public:
 	{
 		auto data = std::make_shared<AccountInfoDO>();
 
-		/*cout << "in Review_Account_Info Mapper resultSet: ";
+		cout << "in Review_Account_Info Mapper resultSet: ";
 		cout << "id " << resultSet->getString("id") << endl << endl;
-		cout << "pid " << resultSet->getString("pid") << endl;
+
+
+		/*cout << "pid " << resultSet->getString("pid") << endl;
 		cout << "type " << resultSet->getString("type") << endl;
 		cout << "class " << resultSet->getString("class") << endl;
 		cout << "direction " << resultSet->getInt("direction") << endl;
@@ -225,6 +229,8 @@ public:
 
 
 		data->setId(resultSet->getString("id"));
+
+
 		/*data->setPid(resultSet->getString("pid"));
 		data->setType(resultSet->getString("type"));
 		data->setCid(resultSet->getString("class"));

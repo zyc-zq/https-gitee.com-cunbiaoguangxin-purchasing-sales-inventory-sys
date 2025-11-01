@@ -13,18 +13,12 @@
 class PurchaseListQuery : public PageQuery
 {
     DTO_INIT(PurchaseListQuery, PageQuery); 
-    // 商品名称
-    API_DTO_FIELD_DEFAULT(String, goodsName, ZH_WORDS_GETTER("purchase.list.goodsName"));
     // 单据编号
     API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("purchase.list.number"));
     // 供应商
     API_DTO_FIELD_DEFAULT(String, supplier, ZH_WORDS_GETTER("purchase.list.supplier"));
     // 关联人员
     API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("purchase.list.people"));
-    // 到货开始日期
-    API_DTO_FIELD_DEFAULT(String, arrivalStart, ZH_WORDS_GETTER("purchase.list.arrivalStart"));
-    // 到货结束日期
-    API_DTO_FIELD_DEFAULT(String, arrivalEnd, ZH_WORDS_GETTER("purchase.list.arrivalEnd"));
     // 制单人
     API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("purchase.list.user"));
     // 审核状态

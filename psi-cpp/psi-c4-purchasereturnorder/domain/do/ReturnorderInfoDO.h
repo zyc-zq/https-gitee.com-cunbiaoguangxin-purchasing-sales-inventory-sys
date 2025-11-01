@@ -90,6 +90,6 @@ public:
 
 
 // 给BreInfoDO智能指针设定一个别名方便使用
-typedef std::shared_ptr<BreInfoDO> PtrBreInfoDO;
+typedef std::shared_ptr<BreInfoDo> PtrBreInfoDO;
 
 #endif

@@ -32,5 +32,5 @@ public:
 };
 
 // 定义智能指针别名
-typedef std::shared_ptr<BuyBillDo> PtrBuyBillDo;
+typedef std::shared_ptr<BuyBillDO> PtrBuyBillDo;
 #endif // !_BUY_BILL_DO_
