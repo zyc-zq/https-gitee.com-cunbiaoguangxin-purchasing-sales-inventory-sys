@@ -9,6 +9,7 @@ import com.zeroone.star.sale.entity.IsSre;
 import com.zeroone.star.sale.service.SaleReturnFormService;
 import com.zeroone.star.project.query.j4.sale.SaleReturnQuery;
 import com.zeroone.star.sale.service.SaleReturnFormService;
+import com.zeroone.star.sale.service.SaleReturnFormplusService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -31,6 +32,8 @@ import java.util.Date;
 import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
+
 /**
  * <p>
  * 描述：销售管理-销售单控制器类
@@ -49,7 +52,8 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @Resource
     private SaleReturnFormService saleReturnFormService;
 
-
+    @Resource
+    private SaleReturnFormplusService saleReturnFormplusService;
 
     @ApiOperation(value = "获取退货订单")
     @GetMapping("/saleReturnList")
@@ -123,15 +127,19 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @PostMapping("/return/check")
     @ApiOperation(value = "核对退货单(支持批量)")
     public JsonVO<Integer> salereturncheck(@RequestBody @ApiParam(value = "退货单ID对象",required = true) SaleReturnIdsDTO saleReturnIdsDTO) {
-        System.out.println(saleReturnIdsDTO.getIds());
-        System.out.println(saleReturnIdsDTO.getStatus());
-        return null;
+        Integer status = saleReturnIdsDTO.getStatus();
+        if (status == 1) {
+            return saleReturnFormplusService.check(saleReturnIdsDTO);
+        }
+        return saleReturnFormplusService.uncheck(saleReturnIdsDTO);
     }
     @PostMapping("/return/examine")
     @ApiOperation(value = "审核退货单(支持批量)")
     public JsonVO<Integer> examine(@RequestBody @ApiParam(value = "退货单ID对象",required = true)SaleReturnIdsDTO saleReturnIdsDTO) {
-        System.out.println(saleReturnIdsDTO.getIds());
-        System.out.println(saleReturnIdsDTO.getStatus());
-        return null;
+        Integer status = saleReturnIdsDTO.getStatus();
+        if(status == 1) {
+            return saleReturnFormplusService.examine(saleReturnIdsDTO);
+        }
+        return saleReturnFormplusService.unexamine(saleReturnIdsDTO);
     }
 }

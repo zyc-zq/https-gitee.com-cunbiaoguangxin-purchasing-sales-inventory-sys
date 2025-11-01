@@ -1,6 +1,7 @@
 package com.zeroone.star.project.query.j4.sale;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.AllArgsConstructor;
@@ -51,6 +52,7 @@ public class SaleReturnCheckQuery implements Serializable {
     /**
      * 单据时间
      */
+   @TableField(value = "`time`")
     private LocalDateTime time;
 
     /**
@@ -96,11 +98,13 @@ public class SaleReturnCheckQuery implements Serializable {
     /**
      * 单据附件
      */
+   @TableField(value = "`file`")
     private String file;
 
     /**
      * 备注信息
      */
+  @TableField(value = "`data`")
     private String data;
 
     /**
@@ -111,32 +115,33 @@ public class SaleReturnCheckQuery implements Serializable {
     /**
      * 审核状态[0:未审核|1:已审核]
      */
-    private Boolean examine;
+    private Integer examine;
 
     /**
      * 核销状态[0:未核销|1:部分核销|2:已核销]
      */
-    private Boolean nucleus;
+    private Integer nucleus;
 
     /**
      * 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
      */
-    private Boolean cse;
+    private Integer cse;
 
     /**
      * 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
      */
-    private Boolean invoice;
+    private Integer invoice;
 
     /**
      * 核对状态[0:未核对|1:已核对]
      */
-    private Boolean check;
+    @TableField(value = "`check`")
+    private Integer checkIn;
 
     /**
      * 制单人
      */
-    private String user;
-
+    @TableField(value = "`user`")
+    private String userId;
 
 }
