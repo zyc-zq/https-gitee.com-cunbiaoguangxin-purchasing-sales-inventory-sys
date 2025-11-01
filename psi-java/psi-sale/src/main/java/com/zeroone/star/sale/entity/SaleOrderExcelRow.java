@@ -18,6 +18,9 @@ import java.util.Date;
 
 // 映射 Excel 单行数据（主表字段0-8 + 明细字段9-21）
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
+@ApiModel("exel数据映射")
 public class SaleOrderExcelRow {
     // ------------------- 主表字段（Excel第1-9列，index=0-8） -------------------
     @ExcelProperty(index = 0) // Excel第1列：客户
