@@ -15,5 +15,10 @@
 
 class SreService {
 public:
-
+	/**
+	 * 删除销售退货单
+	 * @param id 退货单ID
+	 * @return 删除成功返回true，失败返回false
+	 */
+	bool removeSaleReturnOrder(const std::string& id);
 };
