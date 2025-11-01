@@ -6,19 +6,12 @@ import com.zeroone.star.finance.entity.Ice;
 import com.zeroone.star.finance.mapper.IceMapper;
 import com.zeroone.star.finance.service.IIceService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.otherincome.AddOtherIncomeDTO;
-import com.zeroone.star.project.dto.j8.finance.otherincome.OtherIncomeDTO;
-import com.zeroone.star.project.dto.j8.finance.otherincome.OtherIncomeDetailDTO;
-import com.zeroone.star.project.dto.j8.finance.otherincome.OtherIncomeInfoDTO;
+import com.zeroone.star.project.dto.j8.finance.otherincome.*;
 import com.zeroone.star.project.query.j8.finance.otherincome.OtherIncomeQuery;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -48,9 +41,34 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
 
     @Override
     public OtherIncomeDetailDTO getIncomeOrder(String  id) {
-        Ice incomeOrder = this.getById(id);
+        Ice entity = baseMapper.selectOtherIncomeById(id);
+        if (entity == null) {
+            return null;
+        }
         OtherIncomeDetailDTO dto = new OtherIncomeDetailDTO();
-        BeanUtils.copyProperties(incomeOrder, dto);
+        BeanUtils.copyProperties(entity, dto);
+        if (entity.getIceBills() != null && !entity.getIceBills().isEmpty()) {
+            List<OtherIncomeBillDTO> billDTOs = entity.getIceBills().stream()
+                    .map(billEntity -> {
+                        OtherIncomeBillDTO billDTO = new OtherIncomeBillDTO();
+                        BeanUtils.copyProperties(billEntity, billDTO);
+                        return billDTO;
+                    })
+                    .collect(Collectors.toList());
+            dto.setBill(billDTOs); // 假设 DTO 中有 setIceBills 方法
+        }
+
+        // 5. 【关键】手动处理嵌套的明细信息列表
+        if (entity.getIceInfos() != null && !entity.getIceInfos().isEmpty()) {
+            List<OtherIncomeInfoDTO> infoDTOs = entity.getIceInfos().stream()
+                    .map(infoEntity -> {
+                        OtherIncomeInfoDTO infoDTO = new OtherIncomeInfoDTO();
+                        BeanUtils.copyProperties(infoEntity, infoDTO);
+                        return infoDTO;
+                    })
+                    .collect(Collectors.toList());
+            dto.setInfo(infoDTOs); // 假设 DTO 中有 setIceInfos 方法
+        }
         return dto;
     }
 
@@ -59,7 +77,6 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
         Ice incomeOrder = new Ice();
         //转化为实体
         BeanUtils.copyProperties(dto, incomeOrder);
-
         incomeOrder.setExamine(0);
         incomeOrder.setNucleus(0);
         incomeOrder.setUser("null");

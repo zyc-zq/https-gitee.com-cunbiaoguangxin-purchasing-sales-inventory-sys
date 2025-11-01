@@ -17,6 +17,9 @@ import java.time.LocalDate;
 @ApiModel("其他收入单查询参数")
 public class OtherIncomeQuery extends PageQuery {
 
+    @ApiModelProperty(value = "ID")
+    private String id;
+
     @ApiModelProperty(value = "客户", example = "客户001")
     private String customer;
 

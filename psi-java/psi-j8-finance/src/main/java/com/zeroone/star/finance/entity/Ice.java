@@ -3,6 +3,8 @@ package com.zeroone.star.finance.entity;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -97,5 +99,14 @@ public class Ice implements Serializable {
      */
     private String user;
 
+    /**
+     * 核销单列表 (一对多)
+     */
+    private List<IceBill> iceBills;
+
+    /**
+     * 明细信息列表 (一对多)
+     */
+    private List<IceInfo> iceInfos;
 
 }

@@ -1,7 +1,90 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.finance.mapper.IceMapper">
+    <select id="selectOtherIncomeBillById" resultType="com.zeroone.star.finance.entity.IceBill">
+        SELECT
+            id, pid, type, source, time, money
+        FROM
+            ice_bill ib
+        <where>
+            ib.pid = #{id}
+        </where>
+    </select>
+    <select id="selectOtherIncomeInfoById" resultType="com.zeroone.star.finance.entity.IceInfo">
+        SELECT
+            id,pid,iet,money,data
+        FROM
+        ice_info ii
+        <where>
+            ii.pid = #{id}
+        </where>
+    </select>
+    <resultMap id="IncomeDetailResultMap" type="com.zeroone.star.finance.entity.Ice">
+        <!-- (1) 主对象 Ice 的字段映射 -->
+        <id property="id" column="id"/>
+        <result property="frame" column="frame"/>
+        <result property="customer" column="customer"/>
+        <result property="time" column="time"/>
+        <result property="number" column="number"/>
+        <result property="total" column="total"/>
+        <result property="actual" column="actual"/>
+        <result property="money" column="money"/>
+<!--        <result property="billedMoney" column="billedMoney"/>-->
+        <result property="account" column="account"/>
+        <result property="people" column="people"/>
+        <result property="file" column="file"/>
+        <result property="data" column="data"/>
+        <result property="more" column="more"/>
+        <result property="examine" column="examine"/>
+        <result property="nucleus" column="nucleus"/>
+        <result property="user" column="user"/>
 
+        <!-- (2) 关联 "核销单列表" (一对多) -->
+        <collection property="iceBills"
+                    ofType="com.zeroone.star.finance.entity.IceBill"
+                    select="selectOtherIncomeBillById"
+                    column="id">
+        </collection>
+
+        <!-- (3) 关联 "明细信息列表" (一对多) -->
+        <collection property="iceInfos"
+                    ofType="com.zeroone.star.finance.entity.IceInfo"
+                    select="selectOtherIncomeInfoById"
+                    column="id">
+        </collection>
+    </resultMap>
+    <select id="selectOtherIncomeById" resultMap="IncomeDetailResultMap">
+        SELECT
+        i.id,
+        f.name AS frame,
+        c.name AS customer,
+        i.`time`,
+        i.number,
+        i.total,
+        i.actual,
+        i.money,
+        -- COALESCE(ib.billed_sum, 0.00) AS billedMoney,
+        a.name AS account,
+        p.name AS people,
+        i.`file`,
+        i.data,
+        i.more,
+        i.examine,
+        i.nucleus,
+        u.name AS `user`
+        FROM
+        ice i
+        LEFT JOIN frame f ON i.frame = f.id
+        LEFT JOIN customer c ON i.customer = c.id
+        LEFT JOIN account a ON i.account = a.id
+        LEFT JOIN people p ON i.people = p.id
+        LEFT JOIN user u ON i.user = u.id
+        -- LEFT JOIN ( SELECT pid, SUM(money) AS billed_sum FROM ice_bill GROUP BY pid) AS ib ON i.id = ib.pid
+        <where>
+            i.id = #{id}
+        </where>
+
+    </select>
     <select id="selectOtherIncomePage" resultType="com.zeroone.star.finance.entity.Ice">
         SELECT
         i.id,

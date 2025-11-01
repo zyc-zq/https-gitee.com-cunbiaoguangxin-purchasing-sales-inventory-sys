@@ -24,4 +24,13 @@ public interface IceMapper extends BaseMapper<Ice> {
      * @return 分页结果
      */
     Page<Ice> selectOtherIncomePage(@Param("page") Page<Ice> page, @Param("query") OtherIncomeQuery query);
+
+    /**
+     * 根据其它收入单id查询收入单
+     * @param id 收入单ice.id
+     * @return 收入单
+     * */
+    Ice selectOtherIncomeById(String id);
+
+
 }
