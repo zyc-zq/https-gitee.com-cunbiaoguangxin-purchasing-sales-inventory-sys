@@ -23,7 +23,7 @@ import java.util.List;
 public class IsSre {
 
     @ApiModelProperty(value = "主键ID", example = "1")
-    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @TableId(value = "id", type = IdType.AUTO)
     private String id;
 
     @ApiModelProperty(value = "关联销售单ID（来源单据，对应is_sell表）", example = "5")

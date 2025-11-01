@@ -20,8 +20,8 @@ import java.time.LocalDate;
 @TableName("sre_info")
 public class IsSreInfo {
 
-    @ApiModelProperty(value = "主键ID", example = "10")
-    @TableId(value = "id",type = IdType.ASSIGN_ID)
+    @ApiModelProperty(value = "主键ID", example = "1")
+    @TableId(value = "id",type = IdType.AUTO)
     private String id;
 
     @ApiModelProperty(value = "所属退货单ID（关联is_sre表）", example = "1")
