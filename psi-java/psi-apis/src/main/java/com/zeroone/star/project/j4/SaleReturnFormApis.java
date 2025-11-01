@@ -1,32 +1,21 @@
 package com.zeroone.star.project.j4;
 
 import com.zeroone.star.project.vo.JsonVO;
-import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.springframework.web.bind.annotation.PostMapping;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnInfoDTO;
-import com.zeroone.star.project.query.j4.sale.SaleReutrnQuery;
-import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.query.j4.sale.SaleReturnQuery;
 
 import java.util.List;
 
 import com.zeroone.star.project.dto.j4.sale.SalesReturnOrderDTO;
-import com.zeroone.star.project.vo.JsonVO;
 
-import com.zeroone.star.project.vo.JsonVO;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import lombok.SneakyThrows;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.zeroone.star.project.dto.j4.sale.SaleReturnIdsDTO;
-import com.zeroone.star.project.vo.JsonVO;
 
 /**
  * <p>
@@ -55,17 +44,17 @@ public interface SaleReturnFormApis {
 
     /**
      * 查询退货订单
-     * @param saleReutrnQuery
+     * @param saleReturnQuery
      * @return
      */
-    JsonVO<PageDTO<SaleReturnDTO>> querySaleReturnList(SaleReutrnQuery saleReutrnQuery);
+    JsonVO<PageDTO<SaleReturnDTO>> querySaleReturnList(SaleReturnQuery saleReturnQuery);
 
     /**
      * 查询退货订单详情
      * @param id
      * @return
      */
-    JsonVO<List<SaleReturnInfoDTO>> querySaleReturnInfoList(Long id);
+    JsonVO<List<SaleReturnInfoDTO>> querySaleReturnInfoList(String id);
 
     public JsonVO<String> exportSimpleFund();
 

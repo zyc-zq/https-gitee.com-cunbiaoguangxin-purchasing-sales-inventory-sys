@@ -3,8 +3,10 @@ package com.zeroone.star.project.dto.j4.sale;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Data
 @Getter
@@ -16,9 +18,9 @@ import java.math.BigDecimal;
 public class SaleReturnInfoDTO {
 
     @ApiModelProperty(value = "主键ID", example = "1")
-    private Long id;
+    private String id;
     @ApiModelProperty(value = "销售退货单主表ID", example = "1")
-    private Long pid;
+    private String pid;
     @ApiModelProperty(value = "商品名称", example = "xx")
     private String goods;
     @ApiModelProperty(value = "辅助属性", example = "xx")
@@ -29,8 +31,9 @@ public class SaleReturnInfoDTO {
     private Long warehouse;
     @ApiModelProperty(value = "批次号", example = "xxx")
     private String batch;
-    @ApiModelProperty(value = "生产日期", example = "2356478")
-    private Long mfd;
+    @ApiModelProperty(value = "生产日期", example = "2020-01-01")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate mfd;
     @ApiModelProperty(value = "单价", example = "1")
     private BigDecimal price;
     @ApiModelProperty(value = "数量", example = "5")

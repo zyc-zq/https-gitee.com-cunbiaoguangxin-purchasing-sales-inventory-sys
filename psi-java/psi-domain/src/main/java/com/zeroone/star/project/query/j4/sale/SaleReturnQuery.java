@@ -1,11 +1,13 @@
 package com.zeroone.star.project.query.j4.sale;
 
 
+import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
+import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Data
 @Getter
@@ -14,19 +16,21 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Builder
 @ApiModel("销售退货单查询参数")
-public class SaleReutrnQuery {
+public class SaleReturnQuery extends PageQuery {
     @ApiModelProperty(value = "商品名称", example = "刀具")
     private String goods;
     @ApiModelProperty(value = "单据编号", example = "CGTHD2510182208099")
-    private String orderId;
+    private String id;
     @ApiModelProperty(value = "客户", example = "王虎")
     private String customer;
     @ApiModelProperty(value = "关联人员", example = "张三")
     private String people;
     @ApiModelProperty(value = "开始时间", example = "2025-08-22")
-    private LocalDateTime begin;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate begin;
     @ApiModelProperty(value = "结束时间", example = "2025-09-21")
-    private LocalDateTime end;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate end;
     @ApiModelProperty(value = "制单人", example = "张三")
     private String user;
     @ApiModelProperty(value = "审核状态 (0: 未审核 1: 已审核)", example = "1")

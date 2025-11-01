@@ -2,40 +2,28 @@ package com.zeroone.star.sale.controller;
 
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j4.sale.SaleReturnDTO;
-import com.zeroone.star.project.dto.j4.sale.SaleReturnInfoDTO;
-import com.zeroone.star.project.dto.j4.sale.SalesReturnOrderDTO;
-import com.zeroone.star.project.dto.j4.sale.SaleReturnIdsDTO;
+import com.zeroone.star.project.dto.j4.sale.*;
 import com.zeroone.star.project.j4.SaleReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.query.j4.sale.SaleReutrnQuery;
-import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.query.j4.sale.SaleReturnQuery;
+import com.zeroone.star.sale.service.SaleReturnFormService;
 import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.SneakyThrows;
 import org.springframework.http.ResponseEntity;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
 import javax.websocket.server.PathParam;
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -54,11 +42,15 @@ import org.springframework.web.multipart.MultipartFile;
 @Validated
 public class SaleReturnFormController implements SaleReturnFormApis {
 
+    @Resource
+    private SaleReturnFormService saleReturnFormService;
+
     @ApiOperation(value = "获取退货订单")
     @GetMapping("/saleReturnList")
     @Override
-    public JsonVO<PageDTO<SaleReturnDTO>> querySaleReturnList(SaleReutrnQuery saleReutrnQuery) {
-        return null;
+    public JsonVO<PageDTO<SaleReturnDTO>> querySaleReturnList(SaleReturnQuery saleReturnQuery) {
+        PageDTO<SaleReturnDTO> pageDTO = saleReturnFormService.pageSaleReturn(saleReturnQuery);
+        return JsonVO.success(pageDTO);
     }
     @Override
     @PostMapping("/addSalesReturnOrder")
@@ -76,9 +68,11 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @GetMapping("/{id}")
     @ApiOperation(value = "获取退货订单详情")
     @Override
-    public JsonVO<List<SaleReturnInfoDTO>> querySaleReturnInfoList(@PathParam("id") Long id) {
-        return null;
+    public JsonVO<List<SaleReturnInfoDTO>> querySaleReturnInfoList(@PathParam("id") String id) {
+        List<SaleReturnInfoDTO> list =  saleReturnFormService.listSaleReturnInfo(id);
+        return JsonVO.success(list);
     }
+
     @Override
     @PutMapping("/updateSalesReturnOrder")
     @ApiOperation(value = "修改退货销售单")
