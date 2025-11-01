@@ -39,6 +39,8 @@ public:
 
     // 10. °´ÉóºË×´Ì¬²éÑ¯
     std::list<PtrSreDO> selectByExamine(char examine);
+
+
 };
 
 #endif // !_SRE_DAO_

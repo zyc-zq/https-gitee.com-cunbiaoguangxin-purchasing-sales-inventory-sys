@@ -91,3 +91,5 @@ class SaleOrderViewDO : public SellDO {
     // 商品名称集合（前端展示用）
     MYSQL_SYNTHESIZE(std::vector<std::string>, goodsNames, GoodsNames);
 };
+
+typedef std::shared_ptr<SellDO> PtrSellDO;

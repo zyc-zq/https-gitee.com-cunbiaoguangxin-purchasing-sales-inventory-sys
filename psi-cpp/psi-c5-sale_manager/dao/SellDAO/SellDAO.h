@@ -1,32 +1,33 @@
 #pragma once
-#ifndef _SELL_DAO_
-#define _SELL_DAO_
+/*
+ Copyright Zero One Star. All rights reserved.
 
-#include "BaseDAO.h"                  // 项目基础DAO类
-#include "domain/do/SellViewDO.h"    // 销售单主表DO    ——————这里整合时换成#include "domain/do/SellDO.h" 
-#include "SellMapper.h"
-class SellDAO : public BaseDAO {
+ @Author: awei
+ @Date: 2022/10/25 14:23:49
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+	  https://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+*/
+#include "BaseDAO.h"
+#include "../../domain/do/SellDO.h"
+#include"id/UuidFacade.h"
+
+/**
+ * 示例表数据库操作实现
+ */
+class SellDAO : public BaseDAO
+{
+private:
 public:
-    // 1. 条件构建器：拼接销售单列表的查询条件
-    std::string queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
-
-    // 2. 统计符合条件的销售单数量
-    uint64_t count(const SellListQuery::Wrapper& query);
-
-    // 3. 分页查询销售单列表
-    std::list<PtrSellDO> selectWithPage(const SellListQuery::Wrapper& query);
-
-    // 4. 按ID查询销售单详情
-    PtrSellDO selectById(const std::string& id);
-
-    // 5. 新增销售单
-    bool insert(const PtrSellDO& sellDO);
-
-    // 6. 更新销售单
-    bool update(const PtrSellDO& sellDO);
-
-    // 7. 按ID删除销售单
-    bool deleteById(const std::string& id);
+	//根据订单编号获取Sell
+	std::list<SellDO> selectByNumber(const std::string& number);
 };
-
-#endif // !_SELL_DAO_

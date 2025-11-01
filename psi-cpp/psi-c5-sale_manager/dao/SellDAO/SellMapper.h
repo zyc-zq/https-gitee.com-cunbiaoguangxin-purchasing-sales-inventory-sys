@@ -1,48 +1,98 @@
 #pragma once
-#ifndef _SELL_MAPPER_H_
-#define _SELL_MAPPER_H_
+/*
+ Copyright Zero One Star. All rights reserved.
 
-#include "Mapper.h"                  // 项目基础 Mapper 类
-#include "domain/do/SellViewDO.h" // 销售单主表 DO ————合并时换成#include "domain/do/SellDO.h"
+ @Author: awei
+ @Date: 2022/10/25 14:21:55
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+*/
+
+#include "Mapper.h"
+#include "../../domain/do/SellDO.h"
 
 /**
- * 销售单数据映射器（将 ResultSet 映射为 PtrSellDO）
+ * 销售表字段匹配映射
  */
-class SellMapper : public Mapper<PtrSellDO> {
+class SellMapper : public Mapper<SellDO>
+{
 public:
-    /**
-     * 实现 Mapper 的核心方法：从 ResultSet 提取字段并构建 SellDO 对象
-     * @param resultSet 数据库查询结果集
-     * @return 映射后的销售单智能指针对象
-     */
-    PtrSellDO mapper(ResultSet* resultSet) const override {
-        auto sellDO = std::make_shared<SellDO>();
-        // 调用公共setter方法赋值（避免直接访问private字段）
-        sellDO->setId(resultSet->getString(1));         // 第1列：id
-        sellDO->setSource(resultSet->getString(2));     // 第2列：source
-        sellDO->setFrame(resultSet->getString(3));      // 第3列：frame
-        sellDO->setCustomer(resultSet->getString(4));   // 第4列：customer
-        sellDO->setTime(resultSet->getString(5));       // 第5列：time
-        sellDO->setNumber(resultSet->getString(6));     // 第6列：number
-        sellDO->setTotal(resultSet->getDouble(7));      // 第7列：total
-        sellDO->setActual(resultSet->getDouble(8));     // 第8列：actual
-        sellDO->setMoney(resultSet->getDouble(9));      // 第9列：money
-        sellDO->setCost(resultSet->getDouble(10));      // 第10列：cost
-        sellDO->setAccount(resultSet->getString(11));   // 第11列：account
-        sellDO->setPeople(resultSet->getString(12));    // 第12列：people
-        sellDO->setLogistics(resultSet->getString(13)); // 第13列：logistics
-        sellDO->setFile(resultSet->getString(14));      // 第14列：file
-        sellDO->setData(resultSet->getString(15));      // 第15列：data
-        sellDO->setMore(resultSet->getString(16));      // 第16列：more
-        sellDO->setExamine(resultSet->getInt(17));    // 第17列：examine
-        sellDO->setNucleus(resultSet->getInt(18));    // 第18列：nucleus
-        sellDO->setCse(resultSet->getInt(19));        // 第19列：cse
-        sellDO->setInvoice(resultSet->getInt(20));    // 第20列：invoice
-        sellDO->setCheck(resultSet->getInt(21));      // 第21列：check
-        sellDO->setUser(resultSet->getString(22));      // 第22列：user
-        return sellDO;
+    SellDO mapper(ResultSet* resultSet) const override
+    {
+        SellDO data;
+
+        // 按照表中字段顺序依次赋值
+        data.setId(resultSet->getString(1));              // id - varchar -> getString
+        data.setSource(resultSet->getString(2));          // source - varchar -> getString
+        data.setFrame(resultSet->getString(3));           // frame - varchar -> getString
+        data.setCustomer(resultSet->getString(4));        // customer - varchar -> getString
+        data.setTime(resultSet->getString(5));            // time - datetime -> getString
+        data.setNumber(resultSet->getString(6));          // number - varchar -> getString
+        data.setTotal(resultSet->getDouble(7));           // total - decimal -> getDouble
+        data.setActual(resultSet->getDouble(8));          // actual - decimal -> getDouble
+        data.setMoney(resultSet->getDouble(9));           // money - decimal -> getDouble
+        data.setCost(resultSet->getDouble(10));           // cost - decimal -> getDouble
+        data.setAccount(resultSet->getString(11));        // account - varchar -> getString
+        data.setPeople(resultSet->getString(12));         // people - varchar -> getString
+        data.setLogistics(resultSet->getString(13));      // logistics - text -> getString
+        data.setFile(resultSet->getString(14));           // file - text -> getString
+        data.setData(resultSet->getString(15));           // data - varchar -> getString
+        data.setMore(resultSet->getString(16));           // more - text -> getString
+        data.setExamine(resultSet->getInt(17));           // examine - tinyint -> getInt
+        data.setNucleus(resultSet->getInt(18));           // nucleus - tinyint -> getInt
+        data.setCse(resultSet->getInt(19));               // cse - tinyint -> getInt
+        data.setInvoice(resultSet->getInt(20));           // invoice - tinyint -> getInt
+        data.setCheck(resultSet->getInt(21));             // check - tinyint -> getInt
+        data.setUser(resultSet->getString(22));           // user - varchar -> getString
+
+        return data;
     }
 };
 
+/**
+ * 销售表字段匹配映射-创建智能指针对象
+ */
+class PtrSellMapper : public Mapper<PtrSellDO>
+{
+public:
+    PtrSellDO mapper(ResultSet* resultSet) const override
+    {
+        auto data = std::make_shared<SellDO>();
 
-#endif // !_SELL_MAPPER_H_
+        // 按照表中字段顺序依次赋值
+        data->setId(resultSet->getString(1));              // id - varchar -> getString
+        data->setSource(resultSet->getString(2));          // source - varchar -> getString
+        data->setFrame(resultSet->getString(3));           // frame - varchar -> getString
+        data->setCustomer(resultSet->getString(4));        // customer - varchar -> getString
+        data->setTime(resultSet->getString(5));            // time - datetime -> getString
+        data->setNumber(resultSet->getString(6));          // number - varchar -> getString
+        data->setTotal(resultSet->getDouble(7));           // total - decimal -> getDouble
+        data->setActual(resultSet->getDouble(8));          // actual - decimal -> getDouble
+        data->setMoney(resultSet->getDouble(9));           // money - decimal -> getDouble
+        data->setCost(resultSet->getDouble(10));           // cost - decimal -> getDouble
+        data->setAccount(resultSet->getString(11));        // account - varchar -> getString
+        data->setPeople(resultSet->getString(12));         // people - varchar -> getString
+        data->setLogistics(resultSet->getString(13));      // logistics - text -> getString
+        data->setFile(resultSet->getString(14));           // file - text -> getString
+        data->setData(resultSet->getString(15));           // data - varchar -> getString
+        data->setMore(resultSet->getString(16));           // more - text -> getString
+        data->setExamine(resultSet->getInt(17));           // examine - tinyint -> getInt
+        data->setNucleus(resultSet->getInt(18));           // nucleus - tinyint -> getInt
+        data->setCse(resultSet->getInt(19));               // cse - tinyint -> getInt
+        data->setInvoice(resultSet->getInt(20));           // invoice - tinyint -> getInt
+        data->setCheck(resultSet->getInt(21));             // check - tinyint -> getInt
+        data->setUser(resultSet->getString(22));           // user - varchar -> getString
+
+        return data;
+    }
+};

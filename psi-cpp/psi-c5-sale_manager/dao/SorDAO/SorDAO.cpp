@@ -35,16 +35,18 @@ bool SorDAO::importData(const PayloadDTO& payload,const SorImportDTO::Wrapper& d
         `id`, `customer`, `time`, `number`, `total`, `actual`,\
         `people`, `arrival`, `logistics`, `file`, `data`,\
         `examine`, `state`, `user` \
-        ) VALUES( '" + sor_uuid + "','" + dto->customer + "','" + dto->time + "','" + dto->number + "'," +\
-        (dto->total ? std::to_string(dto->total) : std::to_string(dto->actual)) +\
+        ) VALUES( '" + sor_uuid + "','" + dto->customer + "','" + dto->time + "','" + dto->number + "'," + \
+        (dto->total ? std::to_string(dto->total) : std::to_string(dto->actual)) + "," + \
         std::to_string(dto->actual) + ",'" + dto->people + "'," +\
-        (dto->arrival->empty() ? "NULL" : "'" + dto->arrival + "'") + ",'" + \
+        (dto->arrival->empty() ? "NOW()" : "'" + dto->arrival + "'") + ",'" + \
         dto->logistics + "','" + dto->file + "','" + dto->data + "',0,0,'" +\
         payload.getUsername() + "')";
+    //cout << insertSorSQL << '\n';
     if (sqlSession->executeUpdate(insertSorSQL) == 0) {
-        sqlSession->rollbackTransaction();
+        //sqlSession->rollbackTransaction();
         return false;
     }
+    //cout << "sor get\n";
     for (auto& item : (*dto->items)) {
         std::string insertSorInfoSQL = "INSERT INTO `sor_info` (\
         `id`, `pid`, `goods`, `attr`, `unit`, `warehouse`, `price`, `nums`,\
@@ -61,9 +63,10 @@ bool SorDAO::importData(const PayloadDTO& payload,const SorImportDTO::Wrapper& d
         std::to_string(item->tpt ? item->tpt : 0.0000) + "," + \
         (item->data->empty() ? "NULL" : "'" + item->data + "'") + ")";
         if (sqlSession->executeUpdate(insertSorInfoSQL) == 0) {
-            sqlSession->rollbackTransaction();
+            //sqlSession->rollbackTransaction();
             return false;
         }
+        //cout << "item get\n";
     }
     return true;
 }

@@ -2,6 +2,7 @@
 
 #include"domain/query/SaleOrderListQuery.h"
 #include"domain/dto/SaleOrderListDTO.h""
+#include"dao/SorDAO/SorDAO.h"
 
 class SorService
 {
@@ -31,7 +32,7 @@ public:
     bool auditData(const SorAuditDTO::Wrapper& dto);
 
     // 导入数据
-    bool importData(const SorImportDTO::Wrapper& dto);
+    bool importData(const PayloadDTO& payload, const SorImportDTO::Wrapper& dto);
 
     // 导出简单报表
     SorExportSimpleDTO::Wrapper exportSimpleReport(const oatpp::String& query);
