@@ -18,7 +18,7 @@ public:
     SO_by_saleJsonVO::Wrapper getSellGenerateData(const SellGenerateDTO::Wrapper& create);
             
     // 获取生成采购订单数据
-    //PurchaseGenerateDTO::Wrapper getPurchaseGenerateData(const PurchaseGenerateQuery::Wrapper& query);
+    PO_by_saleJsonVO::Wrapper getPurchaseGenerateData(const PurchaseGenerateDTO::Wrapper& query);
 
     // 新增销售订单???
     bool saveData(const SaleOrderAddDTO::Wrapper& dto);

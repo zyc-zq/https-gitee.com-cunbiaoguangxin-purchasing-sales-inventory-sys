@@ -14,6 +14,8 @@ public:
     bool update(const PtrSellInfoDO& /*infoDO*/);
     bool removeById(const std::string& /*id*/);
     PtrSellInfoDO queryById(const std::string& /*id*/);
+    PtrSellInfoDO queryByPid(const std::string& pid);
+
 };
 
 #endif // _SELL_INFO_SERVICE_H_

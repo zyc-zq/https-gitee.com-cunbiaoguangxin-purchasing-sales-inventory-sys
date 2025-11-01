@@ -2,10 +2,10 @@
 #include "SellInfoService.h"
 #include "dao/SellInfoDAO/SellInfoDAO.h"
 
-PtrSellInfoDO SellInfoService::queryById(const std::string& id)
+PtrSellInfoDO SellInfoService::queryByPid(const std::string& pid)
 {
 	SellInfoDAO dao;
-	auto res = dao.selectSellInfoById(id);
+	auto res = dao.selectSellInfoByPid(pid);
 
 	if (!res)
 		return nullptr;

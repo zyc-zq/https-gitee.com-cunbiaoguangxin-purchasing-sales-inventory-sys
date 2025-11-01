@@ -38,6 +38,17 @@ class SO_by_saleJsonVO : public JsonVO<SellGenerateDTO::Wrapper> {
 */
 class PO_by_saleJsonVO : public JsonVO<PurchaseGenerateDTO::Wrapper> {
 	DTO_INIT(PO_by_saleJsonVO, JsonVO<PurchaseGenerateDTO::Wrapper>);
+
+    DTO_FIELD(String, pid);
+    DTO_FIELD(String, goods);
+    DTO_FIELD(String, unit);
+    DTO_FIELD(String, warehouse);
+    DTO_FIELD(Float64, price);
+    DTO_FIELD(Float64, nums);
+    DTO_FIELD(Float64, total);
+    DTO_FIELD(Float64, tax);
+    DTO_FIELD(Float64, tat);
+    DTO_FIELD(Float64, tpt);
 };
 
 // 批量删除销售订单返回结果

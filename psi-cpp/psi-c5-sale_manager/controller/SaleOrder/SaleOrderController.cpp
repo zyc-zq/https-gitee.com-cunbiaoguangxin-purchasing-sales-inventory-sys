@@ -30,7 +30,11 @@ SO_by_saleJsonVO::Wrapper SaleOrderController::executeAddSO(const SellGenerateDT
 
 PO_by_saleJsonVO::Wrapper SaleOrderController::executeAddPO(const PurchaseGenerateDTO::Wrapper& dto)
 {
-	return {};
+    SorService sr;
+
+    auto data = sr.getPurchaseGenerateData(dto);
+
+    return data;
 }
 
 StringJsonVO::Wrapper SaleOrderController::executeAddSaleOrder(const SaleOrderAddDTO::Wrapper& dto) {

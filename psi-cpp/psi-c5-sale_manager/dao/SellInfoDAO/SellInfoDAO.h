@@ -11,5 +11,7 @@ private:
 
 public:
 	PtrSellInfoDO selectSellInfoById(const string& id);
+
+	PtrSellInfoDO selectSellInfoByPid(const string& pid);
 };
 #endif
