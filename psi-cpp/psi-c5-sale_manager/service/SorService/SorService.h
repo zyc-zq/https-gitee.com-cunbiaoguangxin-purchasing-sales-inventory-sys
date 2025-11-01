@@ -1,7 +1,7 @@
 #pragma once
 
-#include"domain/query/SaleOrderListQuery.h"
-#include"domain/dto/SaleOrderListDTO.h""
+#include "domain/query/SaleOrderListQuery.h"
+#include "domain/dto/SaleOrderListDTO.h"
 
 class SorService
 {
@@ -19,7 +19,7 @@ public:
     //PurchaseGenerateDTO::Wrapper getPurchaseGenerateData(const PurchaseGenerateQuery::Wrapper& query);
 
     // 新增销售订单???
-    bool saveData(const SaleOrderAddDTO::Wrapper& dto);
+    std::string saveData(const SaleOrderAddDTO::Wrapper& dto);
 
     // 删除销售订单（支持批量）
     bool removeData(const SorDeleteDTO::Wrapper& ids);
@@ -39,5 +39,7 @@ public:
     // 导出详细报表
     SorExportDetailDTO::Wrapper exportDetailReport(const oatpp::String& query);
 
+    //获取文件服务器地址
+    std::string getDfsServerAddrssUrl();
 };
 

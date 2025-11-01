@@ -28,7 +28,7 @@ public:
 	// 像数据表中插入信息
 	bool insertSorInfo(const SorInfoDO& soiDO);
 	// 根据ID查询记录
-	PtrSor_infoDO querySorInfoByID(const string& id);
+	// PtrSor_infoDO querySorInfoByID(const string& id);
 	// 获取数据列表
 	//std::list<PtrSor_infoDO> selectAll(const SorInfoQuery::Wrapper& query);
 	// 查询总记录数
@@ -37,6 +37,8 @@ public:
 	int deleteSorInfoByID(const string& id);
 	// 更新值
 	int updateSorInfo(const SorInfoDO& soiDO);
+
+	std::list<PtrSorInfoDO> selectByOrderId(string id);
 
 };
 

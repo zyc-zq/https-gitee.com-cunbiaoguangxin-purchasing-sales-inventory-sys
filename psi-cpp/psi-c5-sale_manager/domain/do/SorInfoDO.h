@@ -16,14 +16,14 @@ class SorInfoDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, attr, Attr);
 	MYSQL_SYNTHESIZE(string, unit, Unit);
 	MYSQL_SYNTHESIZE(string, warehouse, Warehouse);
-	MYSQL_SYNTHESIZE(int, price, Price);
+	MYSQL_SYNTHESIZE(double, price, Price);
 	MYSQL_SYNTHESIZE(int, nums, Nums);
-	MYSQL_SYNTHESIZE(int, discount, Discount);
-	MYSQL_SYNTHESIZE(int, dsc, Dsc);
-	MYSQL_SYNTHESIZE(int, total, Total);
-	MYSQL_SYNTHESIZE(int, tax, Tax);
-	MYSQL_SYNTHESIZE(int, tat, Tat);
-	MYSQL_SYNTHESIZE(int, tpt, Tpt);
+	MYSQL_SYNTHESIZE(double, discount, Discount);
+	MYSQL_SYNTHESIZE(double, dsc, Dsc);
+	MYSQL_SYNTHESIZE(double, total, Total);
+	MYSQL_SYNTHESIZE(double, tax, Tax);
+	MYSQL_SYNTHESIZE(double, tat, Tat);
+	MYSQL_SYNTHESIZE(double, tpt, Tpt);
 	MYSQL_SYNTHESIZE(string, data, Data);
 	MYSQL_SYNTHESIZE(int, handle, Handle);
 
@@ -37,19 +37,19 @@ public:
 		MYSQL_ADD_FIELD_PK("attr", "s", attr);
 		MYSQL_ADD_FIELD_PK("unit", "s", unit);
 		MYSQL_ADD_FIELD_PK("warehouse", "s", warehouse);
-		MYSQL_ADD_FIELD_PK("price", "i", price);
+		MYSQL_ADD_FIELD_PK("price", "d", price);
 		MYSQL_ADD_FIELD_PK("nums", "i", nums);
-		MYSQL_ADD_FIELD_PK("discount", "i", discount);
-		MYSQL_ADD_FIELD_PK("dsc", "i", dsc);
-		MYSQL_ADD_FIELD_PK("total", "i", total);
-		MYSQL_ADD_FIELD_PK("tax", "i", tax);
-		MYSQL_ADD_FIELD_PK("tat", "i", tat);
-		MYSQL_ADD_FIELD_PK("tpt", "i", tpt);
+		MYSQL_ADD_FIELD_PK("discount", "d", discount);
+		MYSQL_ADD_FIELD_PK("dsc", "d", dsc);
+		MYSQL_ADD_FIELD_PK("total", "d", total);
+		MYSQL_ADD_FIELD_PK("tax", "d", tax);
+		MYSQL_ADD_FIELD_PK("tat", "d", tat);
+		MYSQL_ADD_FIELD_PK("tpt", "d", tpt);
 		MYSQL_ADD_FIELD_PK("data", "s", data);
 		MYSQL_ADD_FIELD_PK("handle", "i", handle);
 
 	}
 };
-typedef std::shared_ptr<SorInfoDO> PtrSor_infoDO;
+typedef std::shared_ptr<SorInfoDO> PtrSorInfoDO;
 
 #endif // !_SOR_DO_

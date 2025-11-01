@@ -5,24 +5,24 @@
 
 //获取销售订单列表
 SaleOrderListPageJsonVO::Wrapper SaleOrderController::executeQueryAllSaleOrder(const SaleOrderListQuery::Wrapper& query) {
-    //SorService sors;
+    SorService sors;
     auto vo = SaleOrderListPageJsonVO::createShared();
     //这里不用查询是因为查询不到也是正常情况，返回空列表即可
-    //vo->success(us.listAll(query));
+    vo->success(sors.listAll(query));
 	return vo;
 }
 
 //获取销售订单详情
 SaleOrderDetailJsonVO::Wrapper SaleOrderController::executeQuerySaleOrderDetail(const String& id) {
-    //SorInfo soris;
+    SorInfoService soris;
     auto vo = SaleOrderDetailJsonVO::createShared();
-    //auto data = soris.getSaleOrderDetail(id);
-    /*if (data) {
+    auto data = soris.getSaleOrderDetail(id);
+    if (data) {
         vo->success(data);
     }
     else {
         vo->fail({});
-    }*/
+    }
 	return vo;
 }
 
@@ -38,15 +38,15 @@ StringJsonVO::Wrapper SaleOrderController::executeAddPO(const addPO_by_saleDTO::
 }
 
 StringJsonVO::Wrapper SaleOrderController::executeAddSaleOrder(const SaleOrderAddDTO::Wrapper& dto) {
-    //SorService sors;
+    SorService sors;
     auto vo = StringJsonVO::createShared();
-    /*auto id = sors.saveSaleOrder(dto);
+    auto id = sors.saveData(dto);
     if (id == "") {
         vo->fail({});
     }
     else {
         vo->success(id);
-    }*/
+    }
 	return vo;
 }
 
