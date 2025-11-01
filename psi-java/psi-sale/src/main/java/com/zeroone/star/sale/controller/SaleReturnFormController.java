@@ -30,23 +30,23 @@ import javax.annotation.Resource;
 @Validated
 public class SaleReturnFormController implements SaleReturnFormApis {
     @Resource
-    private SaleReturnFormplusService saleReturnFormService;
+    private SaleReturnFormplusService saleReturnFormplusService;
     @PostMapping("/return/check")
     @ApiOperation(value = "核对退货单(支持批量)")
     public JsonVO<Integer> salereturncheck(@RequestBody @ApiParam(value = "退货单ID对象",required = true) SaleReturnIdsDTO saleReturnIdsDTO) {
         Integer status = saleReturnIdsDTO.getStatus();
         if (status == 1) {
-            return saleReturnFormService.check(saleReturnIdsDTO);
+            return saleReturnFormplusService.check(saleReturnIdsDTO);
         }
-        return saleReturnFormService.uncheck(saleReturnIdsDTO);
+        return saleReturnFormplusService.uncheck(saleReturnIdsDTO);
     }
     @PostMapping("/return/examine")
     @ApiOperation(value = "审核退货单(支持批量)")
     public JsonVO<Integer> examine(@RequestBody @ApiParam(value = "退货单ID对象",required = true)SaleReturnIdsDTO saleReturnIdsDTO) {
         Integer status = saleReturnIdsDTO.getStatus();
         if(status == 1) {
-            return saleReturnFormService.examine(saleReturnIdsDTO);
+            return saleReturnFormplusService.examine(saleReturnIdsDTO);
         }
-        return saleReturnFormService.unexamine(saleReturnIdsDTO);
+        return saleReturnFormplusService.unexamine(saleReturnIdsDTO);
     }
 }

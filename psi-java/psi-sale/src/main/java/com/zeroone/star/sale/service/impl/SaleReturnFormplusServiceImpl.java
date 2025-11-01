@@ -20,19 +20,19 @@ import java.util.List;
 @Service
 public class SaleReturnFormplusServiceImpl extends ServiceImpl<SaleReturnplusFormMapper, SaleReturnCheckQuery> implements SaleReturnFormplusService {
     @Resource
-    private LogplusService logService;
+    private LogplusService logplusService;
     @Resource
-    private SaleReturnInfoplusService saleReturnInfoService;
+    private SaleReturnInfoplusService saleReturnInfoplusService;
     @Resource
-    private SaleReturnBillplusService saleReturnBillService;
+    private SaleReturnBillplusService saleReturnBillplusService;
     @Resource
-    private IRoomplusService roomService;
+    private IRoomplusService roomplusService;
     @Resource
-    private IRoomInfoplusService roomInfoService;
+    private IRoomInfoplusService roomInfoplusService;
     @Resource
-    private IAccountplusService accountService;
+    private IAccountplusService accountplusService;
     @Resource
-    private IAccountInfoplusService accountInfoService;
+    private IAccountInfoplusService accountInfoplusService;
     @Override
     @Transactional
     public JsonVO<Integer> check(SaleReturnIdsDTO saleReturnIdsDTO) {
@@ -70,7 +70,7 @@ public class SaleReturnFormplusServiceImpl extends ServiceImpl<SaleReturnplusFor
         for (SaleReturnCheckQuery saleReturnCheckQuery : saleReturnCheckQueries) {
             saleReturnCheckQuery.setCheckIn(1);//修改核对状态，改为已核对
             String info="核对退货单"+saleReturnCheckQuery.getNumber();
-            logService.saveLog(info);//记录日志信息
+            logplusService.saveLog(info);//记录日志信息
         }
         updateBatchById(saleReturnCheckQueries);//修改数据库
         return JsonVO.success(1);
@@ -89,7 +89,7 @@ public class SaleReturnFormplusServiceImpl extends ServiceImpl<SaleReturnplusFor
         for (SaleReturnCheckQuery saleReturnCheckQuery : saleReturnCheckQueries) {
             saleReturnCheckQuery.setCheckIn(0);//修改核对状态，改为未核对
             String info="反核对退货单"+saleReturnCheckQuery.getNumber();
-            logService.saveLog(info);//记录日志信息
+            logplusService.saveLog(info);//记录日志信息
         }
         updateBatchById(saleReturnCheckQueries);//更新数据库
         return JsonVO.success(1);
@@ -110,7 +110,7 @@ public class SaleReturnFormplusServiceImpl extends ServiceImpl<SaleReturnplusFor
         for (SaleReturnCheckQuery query : saleReturnExam) {
             BigDecimal money = query.getTotal();//获取订单总金额
             String id = query.getId();//获取退货单id
-            List<SreInfo> list = saleReturnInfoService.query().eq("pid", id).list();//获取订单对应的详细信息
+            List<SreInfo> list = saleReturnInfoplusService.query().eq("pid", id).list();//获取订单对应的详细信息
             if(list==null || list.isEmpty()){
                 return JsonVO.create(0,400,"审核未通过");
             }
@@ -121,14 +121,14 @@ public class SaleReturnFormplusServiceImpl extends ServiceImpl<SaleReturnplusFor
                 return JsonVO.create(0,400,"审核未通过,金额不对");
             }
             query.setExamine(1);
-            logService.saveLog("审核退货单"+query.getNumber());//记录操作日志
+            logplusService.saveLog("审核退货单"+query.getNumber());//记录操作日志
             SreBill sre = SreBill.builder().pid(id).type("Sre").source(id).time(LocalDateTime.now()).money(total).build();
-            saleReturnBillService.save(sre);//插入退货单核销详情
+            saleReturnBillplusService.save(sre);//插入退货单核销详情
             List<Room> rooms = BeanUtil.copyToList(list, Room.class);
-            roomService.updateAndsave(rooms);//修改仓库数据
-            roomInfoService.saveBySreInfo(list);//添加仓库详情信息
-            accountService.update().eq("id",query.getAccount()).setSql("balance = balance - " + total).update();//减少用户余额
-            accountInfoService.saveinfo(query.getAccount(),query.getId(),total,0);//添加账户信息
+            roomplusService.updateAndsave(rooms);//修改仓库数据
+            roomInfoplusService.saveBySreInfo(list);//添加仓库详情信息
+            accountplusService.update().eq("id",query.getAccount()).setSql("balance = balance - " + total).update();//减少用户余额
+            accountInfoplusService.saveinfo(query.getAccount(),query.getId(),total,0);//添加账户信息
         }
         updateBatchById(saleReturnExam);//更新审核状态
         return JsonVO.success(1);
@@ -149,26 +149,26 @@ public class SaleReturnFormplusServiceImpl extends ServiceImpl<SaleReturnplusFor
         for (SaleReturnCheckQuery examquery : saleReturnExam) {
             examquery.setExamine(0);
             String id=examquery.getId();
-            List<SreInfo> list = saleReturnInfoService.query().eq("pid", id).list();//获取订单对应的详细信息
-            logService.saveLog("反审核退货单"+examquery.getNumber());//记录操作日志
-            boolean remove = saleReturnBillService.remove(
+            List<SreInfo> list = saleReturnInfoplusService.query().eq("pid", id).list();//获取订单对应的详细信息
+            logplusService.saveLog("反审核退货单"+examquery.getNumber());//记录操作日志
+            boolean remove = saleReturnBillplusService.remove(
                     new LambdaQueryWrapper<SreBill>().eq(SreBill::getPid, examquery.getId())
             );//删除退货单核销详情
             if(!remove){
                 throw new RuntimeException("没有该退货单的核销详情");
             }
             List<Room> rooms = BeanUtil.copyToList(list, Room.class);
-            boolean sucess=roomService.updateAndDelete(rooms);//修改仓库数据
+            boolean sucess=roomplusService.updateAndDelete(rooms);//修改仓库数据
             if(!sucess){
                 throw new RuntimeException("仓库产品数量不足");
             }
-            roomInfoService. remove(new LambdaQueryWrapper<RoomInfo>().eq(RoomInfo::getClassName, list.get(0).getPid()));//删除仓库详情信息
-            accountService.update().eq("id",examquery.getAccount()).
+            roomInfoplusService. remove(new LambdaQueryWrapper<RoomInfo>().eq(RoomInfo::getClassName, list.get(0).getPid()));//删除仓库详情信息
+            accountplusService.update().eq("id",examquery.getAccount()).
                     setSql("balance = balance + " + examquery.getTotal()).update();//增加用户余额
 //            accountInfoService.remove(
 //                    new LambdaQueryWrapper<AccountInfo>().eq(AccountInfo::getClassName, list.get(0).getPid())
 //            );//删除账户信息
-            accountInfoService.saveinfo(examquery.getAccount(),examquery.getId(),examquery.getTotal(),1);//添加账户信息
+            accountInfoplusService.saveinfo(examquery.getAccount(),examquery.getId(),examquery.getTotal(),1);//添加账户信息
         }
         updateBatchById(saleReturnExam);//更新审核状态,改为未审核
         return JsonVO.create(1,200,"反审核成功");
