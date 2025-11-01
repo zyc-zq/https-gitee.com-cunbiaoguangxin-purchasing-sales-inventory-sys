@@ -15,6 +15,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import com.zeroone.star.project.dto.PageDTO;
 
@@ -69,7 +70,7 @@ public class AttributeController implements AttributeApis {
     @GetMapping("/record")
     @ApiOperation("获取辅助属性列表")
     @Override
-    public JsonVO<PageDTO<AttributeDTO>> querySupportAttri(AttributeQuery query) {
+    public JsonVO<PageDTO<AttributeDTO>> querySupportAttri(@Validated AttributeQuery query) {
         return JsonVO.success(service.listSupportAttri(query));
     }
     @GetMapping("/get")
@@ -82,7 +83,7 @@ public class AttributeController implements AttributeApis {
     @GetMapping("/select")
     @ApiOperation("获取属性名与属性内容列表")
     @Override
-    public JsonVO<PageDTO<AttributeDetailDTO>> querySupportAttriList(PageQuery query) {
+    public JsonVO<PageDTO<AttributeDetailDTO>> querySupportAttriList(@Validated PageQuery query) {
         return JsonVO.success(service.listSupportAttriList(query));
     }
 }
