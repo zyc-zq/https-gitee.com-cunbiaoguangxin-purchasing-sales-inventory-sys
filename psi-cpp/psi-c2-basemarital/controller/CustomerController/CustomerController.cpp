@@ -50,19 +50,9 @@ StringJsonVO::Wrapper CustomerController::importcus(std::shared_ptr<IncomingRequ
 
 		API_MULTIPART_PARSE_FILE_FIELD(container, "file", file);
 		
-		string filepath = "";
 		if (file)
 		{
 			string filename = partfile->getFilename().getValue("");
-			if (!filename || filename.getValue("") == "")filename = pfn;
-			string suffix = "";
-			size_t pos = pfn.rfind(".");
-			if (pos != string::npos)
-				suffix = pfn.substr(pos + 1);
-			ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
-			filepath = dfs.uploadFile(file->data(), file->size(), suffix);
-			string downloadUrl = urlPrefix + filepath;
-			OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
 		}
 
 		if (!file)
@@ -72,7 +62,7 @@ StringJsonVO::Wrapper CustomerController::importcus(std::shared_ptr<IncomingRequ
 			return jvo;
 		}
 		auto excel = ExcelComponent().readIntoVector(file->data(), file->size(), filename);
-		SupplierService service;
+		CustomerService service;
 		bool status = service.Import(excel);
 
 		auto jvo = StringJsonVO::createShared();
