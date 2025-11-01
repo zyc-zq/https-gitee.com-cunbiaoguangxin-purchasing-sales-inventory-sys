@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_CONTROLLER_
-#define _SAMPLE_CONTROLLER_
+#ifndef _SalesSummaryReport_CONTROLLER_
+#define _SalesSummaryReport_CONTROLLER_
 
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
@@ -80,4 +80,4 @@ private:
 };
 
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen
-#endif //_SAMPLE_CONTROLLER_
+#endif //_SalesSummaryReport_CONTROLLER_
