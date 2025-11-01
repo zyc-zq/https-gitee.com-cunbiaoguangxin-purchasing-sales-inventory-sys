@@ -9,7 +9,6 @@ import com.zeroone.star.reportmanagement.service.SupplierStatementService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -33,7 +32,7 @@ public class SupplierStatementServiceImpl implements SupplierStatementService {
     @Override
     public Page<SupplierStatementMainDTO> listSupplierStatement(SupplierStatementQuery query) {
 
-        Page<SupplierStatementMainDTO> page = new Page<>(query.getPageNum(),query.getPageSize());
+        Page<SupplierStatementMainDTO> page = new Page<>(query.getPageIndex(),query.getPageSize());
 
         List<SupplierStatementMainDTO> list = mapper.selectSupplierStatementMain(query);
 

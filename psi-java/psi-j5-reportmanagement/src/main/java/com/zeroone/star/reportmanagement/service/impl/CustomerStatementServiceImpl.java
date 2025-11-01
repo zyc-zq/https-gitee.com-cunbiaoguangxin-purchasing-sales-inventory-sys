@@ -33,7 +33,7 @@ public class CustomerStatementServiceImpl implements CustomerStatementService {
     @Override
     public Page<CustomerStatementMainDTO> listCustomerStatement(CustomerStatementQuery query) {
 
-        Page<CustomerStatementMainDTO> page = new Page<>(query.getPageNum(),query.getPageSize());
+        Page<CustomerStatementMainDTO> page = new Page<>(query.getPageIndex(),query.getPageSize());
 
         List<CustomerStatementMainDTO> list=mapper.selectCustomerStatementMain(query);
 

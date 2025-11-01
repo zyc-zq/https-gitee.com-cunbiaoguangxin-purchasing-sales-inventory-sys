@@ -18,10 +18,8 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.SneakyThrows;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,10 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
-import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -52,15 +48,13 @@ import java.util.stream.Collectors;
 @Api(tags = "供应商对账单")
 public class SupplierStatementController implements SupplierStatementApi {
 
-    @Autowired
+    @Resource
     SupplierStatementService supplierStatementService;
     @Resource
     EasyExcelComponent easyExcelComponent;
 
     /**
      * 供应商对账单信息查询
-     * @param query
-     * @return
      */
     @Override
     @ApiOperation(value = "获取报表（条件+分页）")
@@ -76,13 +70,11 @@ public class SupplierStatementController implements SupplierStatementApi {
 
     /**
      * 供应商对账单导出
-     * @param query
-     * @return
      */
     @SneakyThrows
     @Override
     @ApiOperation(value = "导出报表")
-    @GetMapping(value = "/export",produces = "application/octet-stream")//大概率是这里的问题，TODO
+    @GetMapping(value = "/export",produces = "application/octet-stream")
     public ResponseEntity<byte[]> supplierStatementExport(@Validated SupplierStatementQuery query) {
 
         ByteArrayOutputStream outputStream=new ByteArrayOutputStream();

@@ -30,13 +30,13 @@ public class SupplierStatementMainDTO {
     @ApiModelProperty(value = "优惠金额",example = "123456789012.1234")
     private BigDecimal discountAmount;
 
-    @ApiModelProperty(value = "应收金额",example = "123456789012.1234")
+    @ApiModelProperty(value = "应付金额",example = "123456789012.1234")
     private BigDecimal actual;
 
-    @ApiModelProperty(value = "实收金额",example = "123456789012.1234")
+    @ApiModelProperty(value = "实付金额",example = "123456789012.1234")
     private BigDecimal money;
 
-    @ApiModelProperty(value = "应收款金额",example = "123456789012.1234")
+    @ApiModelProperty(value = "应付款金额",example = "123456789012.1234")
     private BigDecimal actual2;
 
     //    以下两个是同时要有的

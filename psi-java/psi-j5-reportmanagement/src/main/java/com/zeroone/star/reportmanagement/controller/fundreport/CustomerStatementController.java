@@ -117,12 +117,16 @@ public class CustomerStatementController implements CustomerStatementApi {
         excelWriter.finish();
 
         HttpHeaders headers=new HttpHeaders();
-        headers.add(HttpHeaders.CONTENT_TYPE,
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         String fileName= URLEncoder.encode("sup"+ LocalDateTime.now().
                         format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))+".xlsx",
                 StandardCharsets.UTF_8.name());
-        headers.add(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename*=UTF-8''"+fileName);
+        headers.setContentDispositionFormData("attachment",fileName);
+        headers.setContentType(
+                MediaType.parseMediaType("application/vnd.ms-excel"));
+
+//        headers.add(HttpHeaders.CONTENT_TYPE,
+//                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+//        headers.add(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename*=UTF-8''"+fileName);
 
         return new ResponseEntity<>(outputStream.toByteArray(), headers, HttpStatus.OK);
     }
