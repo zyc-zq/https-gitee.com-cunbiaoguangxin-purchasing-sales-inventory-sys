@@ -1,7 +1,7 @@
 package com.zeroone.star.payment_order.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zeroone.star.project.entity.j6.payment_order.OmyDO;
+import com.zeroone.star.payment_order.entity.OmyDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

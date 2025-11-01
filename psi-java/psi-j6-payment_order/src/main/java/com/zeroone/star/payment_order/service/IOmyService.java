@@ -2,7 +2,7 @@ package com.zeroone.star.payment_order.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zeroone.star.project.dto.j6.payment_order.OmyImportDTO;
-import com.zeroone.star.project.entity.j6.payment_order.OmyDO;
+import com.zeroone.star.payment_order.entity.OmyDO;
 import com.zeroone.star.project.vo.j6.payment_order.OmyInfoDetailVO;
 import com.zeroone.star.project.vo.j6.payment_order.OmySimpleVO;
 
