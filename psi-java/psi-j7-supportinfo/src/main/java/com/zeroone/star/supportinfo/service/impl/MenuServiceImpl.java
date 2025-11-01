@@ -1,7 +1,9 @@
 package com.zeroone.star.supportinfo.service.impl;
 
+import cn.hutool.core.lang.UUID;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.MenuDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.often.SaveOftenReqDTO;
@@ -13,7 +15,6 @@ import com.zeroone.star.supportinfo.entity.Often;
 import com.zeroone.star.supportinfo.mapper.MenuMapper;
 import com.zeroone.star.supportinfo.mapper.OftenMapper;
 import com.zeroone.star.supportinfo.service.IMenuService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.supportinfo.service.IOftenService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -40,8 +40,6 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
 
     @Resource
     private IOftenService oftenService;
-
-
     /**
      * 获取用户可用的常用功能菜单
      *
@@ -89,32 +87,40 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     }
 
     /**
-     * 将 Often 实体转换为 UserOftenDTO（用于 PageDTO.create 回调）
+     * 将 Often 实体转换为 UserOftenDTO
      */
     private UserOftenDTO convertOftenToUserOftenDTO(Often often) {
         UserOftenDTO dto = new UserOftenDTO();
         dto.setUserId(often.getUser());
+        LambdaQueryWrapper<Menu> query = new LambdaQueryWrapper<>();
+        query.eq(Menu::getKey, often.getKey());
+        Menu menu = this.getOne(query);
 
-        // 查询菜单信息
-        Menu menu = this.getById(often.getKey());
+        MenuDTO menuDTO = getMenuDTO(often, menu);
 
+        dto.setMenus(Collections.singletonList(menuDTO));
+        return dto;
+    }
+
+    private static MenuDTO getMenuDTO(Often often, Menu menu) {
         MenuDTO menuDTO = new MenuDTO();
         if (menu != null) {
+            menuDTO.setId(menu.getId());
             menuDTO.setName(menu.getName());
             menuDTO.setKey(menu.getKey());
             menuDTO.setResource(menu.getResource());
             menuDTO.setIco(menu.getIco());
         } else {
-            // 菜单已被删除
+            // 菜单已被删除或不存在
+            menuDTO.setId("");
             menuDTO.setName(often.getName());
             menuDTO.setKey(often.getKey());
             menuDTO.setResource("");
             menuDTO.setIco("");
         }
-
-        dto.setMenus(Collections.singletonList(menuDTO));
-        return dto;
+        return menuDTO;
     }
+
     /**
      * 保存用户常用功能菜单
      *
@@ -176,6 +182,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
 
     private MenuDTO convertToMenuDTO(Menu menu) {
         MenuDTO dto = new MenuDTO();
+        dto.setId(menu.getId());
         dto.setName(menu.getName());
         dto.setKey(menu.getKey());
         dto.setResource(menu.getResource());
