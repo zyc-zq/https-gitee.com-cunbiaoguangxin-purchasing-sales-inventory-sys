@@ -92,3 +92,19 @@ bool FundsService::updateAccount(AccountDetailDTO::Wrapper dto)
 	AccountDAO dao;
 	return dao.update(data) == 1;
 }
+//É¾³ý
+bool FundsService::deleteFunds(const oatpp::List<oatpp::String>& ids)
+{
+	AccountDAO dao;
+	std::list<std::string> datas;
+	for (auto one : *ids.get())
+	{
+		datas.emplace_back(one.getValue({}));
+	}
+	int rows = dao.deleteByIds<AccountDO>(datas);
+	if (rows == ids->size())
+	{
+		return true;
+	}
+	return false;
+}

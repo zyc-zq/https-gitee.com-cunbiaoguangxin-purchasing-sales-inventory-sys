@@ -23,25 +23,25 @@ SupplierListPageDTO::Wrapper SupplierService::listSuppliers(const SupplierQuery:
 	std::list<SupplierDO> result = dao.selectWithPage(query);
 
 	// DO -> DTO
-	/*for (auto& sub : result)
-	{
-		auto dto = SupplierDTO::createShared();
-		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub,
-			id, Id,
-			name, Name,
-			category, Category,
-			rate, Rate,
-			bank, Bank,
-			account, Account,
-			tax, Tax,
-			balance, Balance,
-			frame, Frame,
-			user, User,
-			data, Data,
-			contacts, Contacts
-		);
-		pages->addData(dto);
-	}*/
+	//for (auto& sub : result)
+	//{
+	//	auto dto = SupplierDTO::createShared();
+	//	ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub,
+	//		id, Id,
+	//		name, Name,
+	//		category, Category,
+	//		rate, Rate,
+	//		bank, Bank,
+	//		account, Account,
+	//		tax, Tax,
+	//		balance, Balance,
+	//		frame, Frame,
+	//		user, User,
+	//		data, Data,
+	//		contacts, Contacts
+	//	);
+	//	pages->addData(dto);
+	//}
 	for (auto& sub : result)
 	{
 		auto dto = SupplierListDTO::createShared();
@@ -63,53 +63,25 @@ SupplierListPageDTO::Wrapper SupplierService::listSuppliers(const SupplierQuery:
 	return pages;
 }
 
-//SupplierDetailDTO::Wrapper SupplierService::getSupplierDetail(const oatpp::String& name)
-//{
-//	SupplierDAO dao;
-//	auto res = dao.selectByName(name);
-//
-//	if (!res)
-//		return nullptr;
-//
-//	//auto dto = SupplierDTO::createShared();
-//	//ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, res,
-//	//	id, Id,
-//	//	name, Name,
-//	//	category, Category,
-//	//	rate, Rate,
-//	//	bank, Bank,
-//	//	account, Account,
-//	//	tax, Tax,
-//	//	balance, Balance,
-//	//	frame, Frame,
-//	//	user, User,
-//	//	data, Data,
-//	//	contacts, Contacts
-//	//);
-//	//auto dto = SupplierDetailDTO::createShared();
-//	auto dto = SupplierDetailDTO::createShared();
-//	dto->id = res->getId();
-//	dto->name = res->getName();
-//	dto->category = res->getCategory();
-//	dto->rate = res->getRate();
-//	dto->bank = res->getBank();
-//	dto->account = res->getAccount();
-//	dto->tax = res->getTax();
-//	dto->balance = res->getBalance();
-//	dto->frame = res->getFrame();
-//	dto->user = res->getUser();
-//	dto->data = res->getData();
-//	dto->contacts = res->getContacts();
-//	return dto;
-//}
+SupplierDetailDTO::Wrapper SupplierService::getSupplierDetail(const oatpp::String& names)
+{
+   auto dto = SupplierDetailDTO::createShared();
+   SupplierDAO dao;
+   auto doptr = dao.selectByName(names);
+   if (!doptr)
+	   return nullptr;
+   ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, doptr, id, Id, name, Name, py, Py, number, Number,
+	   frame, Frame, user, User, category, Category, rate, Rate, bank, Bank, account, Account,
+	   tax, Tax, data, Data, contacts, Contacts, balance, Balance, more, More);
+   return dto;
+}
 
 bool SupplierService::Import(const std::vector<std::vector<std::string>>& datas)
 {
 	if (datas.size() < 2)
 	{
 		return false;
-	}
-	SupplierDO supplierDo;
+	}	
 	SupplierDAO supplierDao;
 	bool status = true;
 	for (auto data : datas)
@@ -119,6 +91,7 @@ bool SupplierService::Import(const std::vector<std::vector<std::string>>& datas)
 		}
 		else
 		{
+			SupplierDO supplierDo;
 			int i = 0;
 			UuidFacade uf;
 			supplierDo.setId(uf.genUuid());
@@ -129,15 +102,16 @@ bool SupplierService::Import(const std::vector<std::vector<std::string>>& datas)
 			supplierDo.setUser(data[i++]);
 			supplierDo.setCategory(data[i++]);
 			supplierDo.setRate(stof(data[i++]));
-		}
-		if (!supplierDao.insert(supplierDo))
-		{
-			return false;
+			if (!supplierDao.insert(supplierDo))
+			{
+				return false;
+			}
 		}
 	}
 	return true;
 }
-
+//
+//
 std::string SupplierService::saveSupplier(const SupplierAddDTO::Wrapper& dto)
 {
 	// 生成uuid

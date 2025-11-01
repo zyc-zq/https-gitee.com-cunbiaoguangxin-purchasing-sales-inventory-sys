@@ -138,7 +138,7 @@ StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<Incoming
 	if (!file)
 	{
 		auto jvo = StringJsonVO::createShared();
-		jvo->fail("文件为空");
+		jvo->fail("");
 		return jvo;
 	}
 	auto excel = ExcelComponent().readIntoVector(file->data(), file->size(), filename);
@@ -205,6 +205,15 @@ SupplierListPageJsonVO::Wrapper SupplierController::executeQueryAll(const Suppli
 }
 
 SupplierDetailJsonVO::Wrapper SupplierController::executeQueryDetail(const oatpp::String& name)
-{
-	return {};
+{	
+	auto json = SupplierDetailJsonVO::createShared();
+	if (!name)
+	{
+		json->init(nullptr, RS_PARAMS_INVALID);
+		return json;
+	}
+	SupplierService service;
+	auto detail = service.getSupplierDetail(name.getValue({}));
+	json->success(detail);
+	return json;
 }

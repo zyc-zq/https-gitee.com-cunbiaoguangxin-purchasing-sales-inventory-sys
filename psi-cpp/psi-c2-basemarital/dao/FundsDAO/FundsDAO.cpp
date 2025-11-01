@@ -38,3 +38,4 @@ int AccountDAO::insertAccount(const AccountDO& newAccount)
 	return sqlSession->executeUpdate(sql, "%s%s%s%s%s%f%f%s", newAccount.getId(), newAccount.getAccountname(), \
 		newAccount.getAccountnumber(), newAccount.getFrame(), newAccount.getTime(), newAccount.getInitial(), newAccount.getBalance(), newAccount.getData());
 }
+//在account表里删除数据

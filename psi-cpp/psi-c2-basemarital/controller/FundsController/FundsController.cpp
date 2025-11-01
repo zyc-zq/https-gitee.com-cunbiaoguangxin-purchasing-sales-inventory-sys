@@ -85,5 +85,21 @@ FundsPageJsonVO::Wrapper FundsController::execQueryFunds(const FundsQuery::Wrapp
 
 ListJsonVO<String>::Wrapper FundsController::execRemoveFund(const List<String>& ids)
 {
-	return {};
+	auto json = ListJsonVO<String>::createShared();
+	if (!ids)
+	{
+		json->init(nullptr, RS_PARAMS_INVALID);
+		return json;
+	}
+	FundsService service;
+	auto res = service.deleteFunds(ids);
+	if (res)
+	{
+		json->success(ids);
+	}
+	else
+	{
+		json->fail(nullptr);
+	}
+	return json;
 }

@@ -16,7 +16,8 @@ public:
 	std::string saveNewAccount(AddAccountDTO::Wrapper dto);
 //ÐÞ¸ÄÕË»§
 	bool updateAccount(AccountDetailDTO::Wrapper dto);
-
+// É¾³ý
+	bool deleteFunds(const oatpp::List<oatpp::String>& ids);
 };
 
 
