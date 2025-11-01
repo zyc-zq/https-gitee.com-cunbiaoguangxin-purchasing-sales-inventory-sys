@@ -41,7 +41,7 @@ public class OmyAllDTO {
     @ApiModelProperty(value = "单据编号",example = "N111")
     private String number;
 
-    @ApiModelProperty(value = "单据金额",example = "1000")
+    @ApiModelProperty("单据金额自动计算，无需输入")
     private BigDecimal total;
 
     @ApiModelProperty(value = "关联人员",example = "jack")

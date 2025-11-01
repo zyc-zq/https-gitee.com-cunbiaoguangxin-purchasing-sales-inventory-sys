@@ -63,6 +63,7 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
         }
         //把DTO转成DO并保存主表
         Omy omy = mp.toOmy(addDto);
+        omy.setTotal(addDto.getInfo().getMoney());
         //在插入的时候设置了一个自动填充句柄
         baseMapper.insert(omy);
         String mainId = omy.getId();
@@ -80,7 +81,7 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
 
         // 新增账单表记录（OmyBill）
         OmyBill omyBill = new OmyBill();
-        omyBill.setPid(mainId); //
+        omyBill.setPid(mainId); //所属单据
         omyBill.setType("付款单"); // 核销类型
         omyBill.setSource(addDto.getNumber()); // 关联单据
         omyBill.setTime(LocalDate.now()); // 核销时间
@@ -93,7 +94,7 @@ public class PaymentOrderImpl extends ServiceImpl<OmyMapper, Omy> implements Pay
     /**
      * 修改付款单
      *
-     * @param dto 修改的内容
+     * @param dto 修改后的内容
      * @param id 要修改的付款单ID
      */
     @Override

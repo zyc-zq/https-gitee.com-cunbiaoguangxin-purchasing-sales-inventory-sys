@@ -27,8 +27,9 @@ public class OmyWithInfoAddDTO {
     @ApiModelProperty(value = "单据编号",example = "S111")
     private String number;
 
-    //@NotNull(message="单据金额不能为空")
-    @ApiModelProperty(value = "单据金额",example = "1000")
+
+    @ApiModelProperty("单据金额自动计算，无需输入")
+    //@ApiModelProperty(value = "单据金额",example = "1000")
     private BigDecimal total;
 
     @ApiModelProperty(value = "关联人员",example = "jack")
