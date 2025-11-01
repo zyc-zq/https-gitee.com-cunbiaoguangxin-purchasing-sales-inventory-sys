@@ -18,6 +18,9 @@ class SreInfoDAO : public BaseDAO
 public:
 
 	uint64_t count(const SreDetailQuery::Wrapper& query);
+
 	//通过主id获取所有符合条件的InfoDO
 	list<SreInfoViewDO> selectById(const SreDetailQuery::Wrapper& query);
+
+	bool insert(const shared_ptr<SreInfoDO>& sreInfDO);
 };

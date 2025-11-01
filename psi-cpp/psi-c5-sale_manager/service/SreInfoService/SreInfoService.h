@@ -20,6 +20,6 @@
 class SreInfoService {
 public:
 	//把符合条件的DO转为DTO
-	oatpp::List<SingleInfoDTO::Wrapper> getSreInfosByid(const SreDetailQuery::Wrapper& query);
+	oatpp::List<SreSingleInfoDTO::Wrapper> getSreInfosByid(const SreDetailQuery::Wrapper& query);
 
 };

@@ -13,6 +13,8 @@ public:
 		data.setAttr(res->getString("attr"));
 		data.setUnit(res->getString("unit"));
 		data.setWarehouse(res->getString("warehouse"));
+		data.setBatch(res->getString("batch"));
+		data.setMfd(res->getString("mfd"));
 		data.setPrice(res->getDouble("price"));
 		data.setNums(res->getDouble("nums"));
 		data.setDiscount(res->getDouble("discount"));

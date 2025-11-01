@@ -61,23 +61,18 @@ class SreListDTO : public oatpp::DTO {
 
 };
 
-//获取前端传入的单项退货商品信息
-class SingleInfoDTO : public oatpp::DTO {
-
-	DTO_INIT(SingleInfoDTO, DTO);
-
-	//商品名称
-	API_DTO_FIELD_DEFAULT(String, goodsName, ZH_WORDS_GETTER("goods.field.name"));
-	//商品编号
-	API_DTO_FIELD_DEFAULT(String, goodsNumber, ZH_WORDS_GETTER("goods.field.numebr"));
-	//规格型号
-	API_DTO_FIELD_DEFAULT(String, goodsSpec, ZH_WORDS_GETTER("goods.field.spec"));
+class SreInfoDTO : public oatpp::DTO {
+	DTO_INIT(SreInfoDTO, DTO);
 	//辅助属性
 	API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("goods.field.attr"));
 	//单位
 	API_DTO_FIELD_REQUIRE(String, unit, ZH_WORDS_GETTER("goods.field.unit"), true);
 	//仓库
 	API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("goods.field.warehouse"));
+	//批次号
+	API_DTO_FIELD_DEFAULT(String, batch, ZH_WORDS_GETTER("goods.field.batch"));
+	//生产日期
+	API_DTO_FIELD_DEFAULT(String, mfd, ZH_WORDS_GETTER("goods.field.mfd"));
 	//单价
 	API_DTO_FIELD_REQUIRE(Float64, price, ZH_WORDS_GETTER("goods.field.price"), true);
 	//数量
@@ -92,10 +87,18 @@ class SingleInfoDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("saleReturnOrder.field.data"));
 };
 
-//获取数据库传出的单项退货商品信息
-class SreSingleInfoDTO : public oatpp::DTO {
+//获取前端传入的单项退货商品信息
+class SingleInfoDTO : public SreInfoDTO {
 
-	DTO_INIT(SreSingleInfoDTO, DTO);
+	DTO_INIT(SingleInfoDTO, SreInfoDTO);
+	//商品id
+	API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("goods.field.goods"));
+};
+
+//获取数据库传出的单项退货商品信息
+class SreSingleInfoDTO : public SreInfoDTO {
+
+	DTO_INIT(SreSingleInfoDTO, SreInfoDTO);
 
 	//商品名称
 	API_DTO_FIELD_DEFAULT(String, goodsName, ZH_WORDS_GETTER("goods.field.name"));
@@ -103,32 +106,6 @@ class SreSingleInfoDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(String, goodsNumber, ZH_WORDS_GETTER("goods.field.numebr"));
 	//规格型号
 	API_DTO_FIELD_DEFAULT(String, goodsSpec, ZH_WORDS_GETTER("goods.field.spec"));
-	//辅助属性
-	API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("goods.field.attr"));
-	//单位
-	API_DTO_FIELD_REQUIRE(String, unit, ZH_WORDS_GETTER("goods.field.unit"), true);
-	//仓库
-	API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("goods.field.warehouse"));
-	//单价
-	API_DTO_FIELD_REQUIRE(Float64, price, ZH_WORDS_GETTER("goods.field.price"), true);
-	//数量
-	API_DTO_FIELD_REQUIRE(Float64, nums, ZH_WORDS_GETTER("goods.field.nums"), true);
-	//折扣率
-	API_DTO_FIELD_REQUIRE(Float64, discount, ZH_WORDS_GETTER("goods.field.discount"), true);
-	//折扣额
-	API_DTO_FIELD_REQUIRE(Float64, dsc, ZH_WORDS_GETTER("goods.field.dsc"), true);
-	//金额
-	API_DTO_FIELD_REQUIRE(Float64, total, ZH_WORDS_GETTER("saleReturnOrder.field.total"), true);
-	//税率
-	API_DTO_FIELD_REQUIRE(Float64, tax, ZH_WORDS_GETTER("saleReturnOrder.field.tax"), true);
-	//税额
-	API_DTO_FIELD_REQUIRE(Float64, tat, ZH_WORDS_GETTER("saleReturnOrder.field.tat"), true);
-	//价税合计
-	API_DTO_FIELD_REQUIRE(Float64, tpt, ZH_WORDS_GETTER("saleReturnOrder.field.tpt"), true);
-	//备注信息
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("saleReturnOrder.field.data"));
-	//出库数量
-	API_DTO_FIELD_DEFAULT(Float64, handle, ZH_WORDS_GETTER("saleReturnOrder.field.handle"));
 };
 
 // 获取指定销售退货单详情
@@ -140,7 +117,7 @@ class SreDetailDTO : public SreListDTO {
 	API_DTO_FIELD_DEFAULT(Int64, handle, ZH_WORDS_GETTER("saleReturnOrder.field.handle"));
 
 	//传出的退货单商品信息
-	API_DTO_FIELD_REQUIRE(List<SingleInfoDTO::Wrapper>, sreinfos, ZH_WORDS_GETTER("saleReturnOrder.field.outgoods"), true);
+	API_DTO_FIELD_REQUIRE(List<SreSingleInfoDTO::Wrapper>, sreinfos, ZH_WORDS_GETTER("saleReturnOrder.field.outgoods"), true);
 };
 
 // 新增销售退货单

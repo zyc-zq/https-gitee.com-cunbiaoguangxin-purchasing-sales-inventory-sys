@@ -180,3 +180,48 @@ std::list<SreViewDO> SreDAO::selectById(const SreDetailQuery::Wrapper& query) {
 	)";
 	return sqlSession->executeQuery<SreViewDO>(sql, SreMapper(), "%s", query->id.getValue(""));
 }
+
+bool SreDAO::insert(const PtrSreDO& sreDO) {
+	try {
+		//共插入22个字段
+		std::string sql = R"(
+			INSERT INTO sre
+			(`id`,`source`,`frame`,`customer`,`time`,`number`,`total`,`actual`,`money`,`cost`,`account`,`people`,`logistics`,`file`,`data`,`more`,`user`,`examine`,`nucleus`,`cse`,`invoice`,`check`)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)			 
+		)";
+		//注意:params的顺序要和insert的顺序完全一致
+		SqlParams params;
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getId());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getSource());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getFrame());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getCustomer());
+		SQLPARAMS_PUSH(params, "dt", std::string, sreDO->getTime());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getNumber());
+		SQLPARAMS_PUSH(params, "d", double, sreDO->getTotal());
+		SQLPARAMS_PUSH(params, "d", double, sreDO->getActual());
+		SQLPARAMS_PUSH(params, "d", double, sreDO->getMoney());
+		SQLPARAMS_PUSH(params, "d", double, sreDO->getCost());
+
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getAccount());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getPeople());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getLogistics());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getFile());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getData());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getMore());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getUser());
+
+		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getExamine());
+		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getNucleus());
+		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getCse());
+		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getInvoice());
+		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getCheck());
+		
+		cout << " before sre update" << endl;
+		return sqlSession->executeUpdate(sql, params) > 0;
+	}
+	catch (std::exception& e) {
+		std::cerr << "SreDAO::insert error " << e.what() << std::endl;
+		return false;
+	}
+	return false;
+}

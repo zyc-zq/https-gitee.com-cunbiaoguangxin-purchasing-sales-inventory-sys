@@ -22,8 +22,11 @@ SreDetailJsonVO::Wrapper SaleReturnOrderController::execSreQueryDetail(const Sre
 
 //退货单
 SreAddJsonVO::Wrapper SaleReturnOrderController::execSreAddList(const SreAddDTO::Wrapper& dto) {
-	SreAddJsonVO::Wrapper c;
-	return c;
+	auto jvo = SreAddJsonVO::createShared();
+    SreService service;
+    string id = service.addList(dto);
+    jvo->success(id);
+	return jvo;
 }
 
 // 执行函数：修改销售退货单

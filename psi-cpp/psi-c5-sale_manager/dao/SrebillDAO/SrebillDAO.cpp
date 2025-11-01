@@ -4,10 +4,11 @@
 
 
 
-uint64_t SrebillDAO::insert(const PtSrebillDO& dto) {
+uint64_t SrebillDAO::insert(const PtSrebillDO& billDO) {
     string sql = "INSERT INTO `sre_bill` (`id`,`pid`,`type`,`source`,`time`,`money`) VALUES (?, ?, ?, ?, ?, ?)";
-    return sqlSession->executeInsert(sql, "%s%s%s%s%dt%d", dto->getId(), dto->getPid(), dto->getType(),
-        dto->getSource(), dto->getTime(), dto->getMoney());
+    cout << " before bill update" << endl;
+    return sqlSession->executeInsert(sql, "%s%s%s%s%dt%d", billDO->getId(), billDO->getPid(), billDO->getType(),
+        billDO->getSource(), billDO->getTime(), billDO->getMoney());
 }
 
 bool SrebillDAO::update(const PtSrebillDO& dto) {

@@ -13,7 +13,7 @@ public:
     MYSQL_SYNTHESIZE(string, id, Id);
     // 父级ID
     MYSQL_SYNTHESIZE(string, pid, Pid);
-    // 来源
+    // 关联详情
     MYSQL_SYNTHESIZE(string, source, Source);
     // 商品ID
     MYSQL_SYNTHESIZE(string, goods, Goods);
@@ -25,8 +25,8 @@ public:
     MYSQL_SYNTHESIZE(string, warehouse, Warehouse);
     // 批次号
     MYSQL_SYNTHESIZE(string, batch, Batch);
-    // RFID
-    MYSQL_SYNTHESIZE(string, rfid, Rfid);
+    // 生产日期
+    MYSQL_SYNTHESIZE(string, mfd, Mfd);
     // 单价
     MYSQL_SYNTHESIZE(double, price, Price);
     // 数量
@@ -47,8 +47,6 @@ public:
     MYSQL_SYNTHESIZE(double, tpt, Tpt);
     // 附加数据
     MYSQL_SYNTHESIZE(string, data, Data);
-    // 退货标记
-    MYSQL_SYNTHESIZE(int, retreat, Retreat);
 
 public:
     SreInfoDO() : BaseDO("sre_info")
@@ -61,7 +59,7 @@ public:
         MYSQL_ADD_FIELD_NULLABLE("unit", "s", unit, false);
         MYSQL_ADD_FIELD_NULLABLE("warehouse", "s", warehouse, false);
         MYSQL_ADD_FIELD_NULLABLE("batch", "s", batch, true);
-        MYSQL_ADD_FIELD_NULLABLE("rfid", "s", rfid, true);
+        MYSQL_ADD_FIELD_NULLABLE("mfd", "dt", mfd, true);
         MYSQL_ADD_FIELD_NULLABLE("price", "d", price, false);
         MYSQL_ADD_FIELD_NULLABLE("nums", "d", nums, false); // runs代表数量！！！！！！改为nums
         MYSQL_ADD_FIELD_NULLABLE("serial", "s", serial, true);
@@ -72,7 +70,6 @@ public:
         MYSQL_ADD_FIELD_NULLABLE("tat", "d", tat, true);
         MYSQL_ADD_FIELD_NULLABLE("tpt", "d", tpt, true);
         MYSQL_ADD_FIELD_NULLABLE("data", "s", this->data, true); // data修改为this->data 
-        MYSQL_ADD_FIELD_NULLABLE("retreat", "i", retreat, true);
     }
 };
 
