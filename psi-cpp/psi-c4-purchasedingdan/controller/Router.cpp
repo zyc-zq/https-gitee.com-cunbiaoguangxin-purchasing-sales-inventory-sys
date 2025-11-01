@@ -22,7 +22,7 @@
 #include "ExReportSimController.h"
 #include "ExReportDeController.h"
 #include "ImDataController.h"
-#include "PurchaseDataController .h"
+//#include "PurchaseDataController.h"
 #include "PurchaseListController.h"
 #include "PurchaseDetailController.h"
 #include "AddDeleteOrderController.h"
@@ -53,7 +53,7 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(ExReportDeController);
 
 	ROUTER_SIMPLE_BIND(ImDataController);
-	ROUTER_SIMPLE_BIND(PurchaseDataController);
+	//ROUTER_SIMPLE_BIND(PurchaseDataController);
 	ROUTER_SIMPLE_BIND(PurchaseListController);
 	ROUTER_SIMPLE_BIND(PurchaseDetailController);
 	ROUTER_SIMPLE_BIND(DingdanController);
