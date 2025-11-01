@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -47,17 +48,20 @@ public class AllotController implements AllotApis {
     @PostMapping("/import")
     @ApiOperation(value = "导入转账报表")
     public JsonVO<Object> importAllot(@ApiParam(value = "上传的文件", required = true) @RequestPart("file") MultipartFile  file) {
+        if (file.isEmpty()) {
+            return JsonVO.fail("请选择文件");
+        }
         try {
             allotExportImportService.importAllot(file);
         }catch (Exception e){
-            return JsonVO.fail("导入失败");
+            return JsonVO.fail("导入失败,失败原因为:"+ e.getMessage());
         }
         return JsonVO.success("导入成功");
     }
 
     @GetMapping("/export/detail")
     @ApiOperation(value = "导出转账单详情报表")
-    public ResponseEntity<byte[]> exportAllotDetail( @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
+    public ResponseEntity<byte[]> exportAllotDetail(@Validated @NotNull @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
         byte[] bytes = null;
         try {
             bytes = allotExportImportService.exportAllotDetail(ids);
@@ -77,7 +81,7 @@ public class AllotController implements AllotApis {
 
     @GetMapping("/export")
     @ApiOperation(value = "导出简略转账单报表")
-    public ResponseEntity<byte[]> exportAllot(@ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
+    public ResponseEntity<byte[]> exportAllot(@Validated @NotNull @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
         byte[] bytes = null;
         try {
             bytes = allotExportImportService.exportAllot(ids);

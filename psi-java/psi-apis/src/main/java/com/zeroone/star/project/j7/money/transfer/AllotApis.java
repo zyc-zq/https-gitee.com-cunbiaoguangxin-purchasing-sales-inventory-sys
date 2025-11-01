@@ -42,20 +42,19 @@ public interface AllotApis {
      * @param file excel表
      * @return
      */
-     JsonVO<Object> importAllot(MultipartFile file);
+    JsonVO<Object> importAllot(MultipartFile file);
     /**
      * 导出简略转账单
      * @param ids
      * @return
      */
-     ResponseEntity<byte[]> exportAllot(List<String> ids);
+    ResponseEntity<byte[]> exportAllot(List<String> ids);
     /**
      *
      * @param ids
      * @return
      */
-     ResponseEntity<byte[]> exportAllotDetail(List<String> ids);
-
+    ResponseEntity<byte[]> exportAllotDetail(List<String> ids);
     /**
      * 批量删除
      * @param ids

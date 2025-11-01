@@ -104,7 +104,7 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
     }
 
     @Override
-    public byte[] exportAllotDetail(List<String> ids) {
+    public byte[] exportAllotDetail(List<String> ids) throws Exception{
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         // 生成Excel
         List<AllotInfo> allotInfos = allotInfoMapper.selectBatchIds(ids);
@@ -125,7 +125,7 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
         try {
             excel.export("转账单信息", out, ExportAllotDetailVO.class,allotDetailVOList);
         }catch (Exception e){
-            e.printStackTrace();
+            throw new RuntimeException("导出失败,错误原因为"+e.getMessage());
         }
 
         return out.toByteArray();
