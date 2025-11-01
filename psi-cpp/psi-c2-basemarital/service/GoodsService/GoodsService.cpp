@@ -20,6 +20,9 @@ bool GoodsService::removeGoodsData(const oatpp::List<oatpp::String>& ids) {
 	return false;
 }
 
+
+
+
 //商品导入
 //将文件信息插入数据库goods
 std::string GoodsService::importExcelGoods(const vector<vector<std::string>>& data) {
@@ -29,7 +32,11 @@ std::string GoodsService::importExcelGoods(const vector<vector<std::string>>& da
     int rows = 0;
 
     int count = 1;
+
+    count = 1;
+    //2.创建对象插入数据
     for (auto i : data) {
+
         if (count != 1) {
             // 使用智能指针创建对象
             auto goodsdo = std::make_shared<GoodsDO>();
@@ -42,8 +49,19 @@ std::string GoodsService::importExcelGoods(const vector<vector<std::string>>& da
 
             goodsdo->setPy(i[goodsIndex++]);
             goodsdo->setNumber(i[goodsIndex++]);
+
+            //商品型号
+            goodsdo->setSpec(i[goodsIndex++]);
+
             goodsdo->setCategory(i[goodsIndex++]);
+
+            //商品品牌
+            goodsdo->setBrand(i[goodsIndex++]);
+
             goodsdo->setUnit(i[goodsIndex++]);
+
+            //商品条码
+            goodsdo->setCode(i[goodsIndex++]);
 
             double buy = std::stod(i[goodsIndex++]);
             goodsdo->setBuy(buy);
