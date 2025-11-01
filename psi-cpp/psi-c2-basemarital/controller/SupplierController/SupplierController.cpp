@@ -93,7 +93,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Suppli
 	string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
 	//打印文件上传成功后的下载地址
 	string downloadUrl = urlPrefix + filepath;
-	OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
+	OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());  
 
 	auto response = createResponse(Status::CODE_200, fstring);
 
@@ -108,7 +108,6 @@ StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<Incoming
 {
 	//初始化
 	API_MULTIPART_INIT(container, reader);
-
 	//配置读取器
 	API_MULTIPART_CONFIG_MEMO_DEFAULT(reader, -1);
 
@@ -121,42 +120,273 @@ StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<Incoming
 	API_MULTIPART_PARSE_FILE_FIELD(container, "file", file);
 	API_MULTIPART_PARSE_FORM_FIELD_STR(container, "filename", filename);
 	string filepath = "";
-	if (file)
-	{
-		string pfn = partfile->getFilename().getValue("");
-		if (!filename || filename.getValue("") == "")filename = pfn;
-		string suffix = "";
-		size_t pos = pfn.rfind(".");
-		if (pos != string::npos)
-			suffix = pfn.substr(pos + 1);
-		ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
-		filepath = dfs.uploadFile(file->data(), file->size(), suffix);
-		string downloadUrl = urlPrefix + filepath;
-		OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
-	}
 
 	if (!file)
 	{
 		auto jvo = StringJsonVO::createShared();
-		jvo->fail("");
+		jvo->fail("null");
 		return jvo;
 	}
-	auto excel = ExcelComponent().readIntoVector(file->data(), file->size(), filename);
-	SupplierService service;
-	bool status = service.Import(excel);
 
+	auto excel = ExcelComponent().readIntoVector(file->data(), file->size(), "supplier");
 	auto jvo = StringJsonVO::createShared();
-	if (status)
+	SupplierService service;
+	list<SupplierDTO> dto;
+
+	if (excel.size() < 2)
 	{
-		jvo->success(filename.getValue(""));
+		jvo->fail("empty");
+		return jvo;
 	}
-	else
+
+	int rowNumber = 1;  // 从1开始计数(包含表头)
+	bool isFirstRow = true;
+
+	for (const auto& data : excel)
 	{
-		jvo->fail("");
+		// 跳过表头
+		if (isFirstRow) {
+			isFirstRow = false;
+			rowNumber++;
+			continue;
+		}
+
+		SupplierDTO sdto;
+		int i = 0;
+		UuidFacade uf;
+		auto ids = uf.genUuid();
+		sdto.id = ids;
+
+		// 1. 名字
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.name = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 2. 拼音
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.py = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 3. 编号
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.number = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 4. 框架
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.frame = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 5. 用户
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.user = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 6. 类别
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.category = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 7. 税率
+		if (i < data.size() && !data[i].empty())
+		{
+			try {
+				sdto.rate = std::stoi(data[i]);
+				i++;
+			}
+			catch (const std::exception& e) {
+				std::string str = "[" + filename + "] " +
+					"模板文件第" + std::to_string(rowNumber) + "行 " +
+					"税率格式错误: " + data[i];
+				jvo->fail(str);
+				return jvo;
+			}
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 8. 银行
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.bank = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 9. 账号
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.account = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 10. 税号
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.tax = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 11. 数据
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.data = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 12. 联系人
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.contacts = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 13. 余额
+		if (i < data.size() && !data[i].empty())
+		{
+			try {
+				sdto.balance = std::stoi(data[i]);
+				i++;
+			}
+			catch (const std::exception& e) {
+				std::string str = "[" + std::string(filename->c_str()) + "] " +
+					"模板文件第" + std::to_string(rowNumber) + "行 " +
+					"余额格式错误: " + data[i];
+				jvo->fail(str);
+				return jvo;
+			}
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		// 14. 备注
+		if (i < data.size() && !data[i].empty())
+		{
+			sdto.more = data[i];
+			i++;
+		}
+		else {
+			std::string str = "[" + std::string(filename->c_str()) + "] " +
+				"模板文件第" + std::to_string(rowNumber) + "行 " +
+				"所属" + "" + (i >= data.size() ? "[" + data[i] + "]" + "未匹配" : "");
+			jvo->fail(str);
+			return jvo;
+		}
+
+		dto.push_back(sdto);
+		rowNumber++;
 	}
+
+	auto res = service.Import(dto);
+
+	if (res)
+	{
+		jvo->success("导入成功,共导入" + std::to_string(dto.size()) + "条数据");
+	}
+	else {
+		jvo->fail("fail");
+	}
+
 	return jvo;
 }
-
 
 StringJsonVO::Wrapper SupplierController::executeAddSupplier(const SupplierAddDTO::Wrapper& dto)
 {
@@ -164,7 +394,6 @@ StringJsonVO::Wrapper SupplierController::executeAddSupplier(const SupplierAddDT
 	auto jvo = StringJsonVO::createShared();
 	// 保存数据
 	auto id = sse.saveSupplier(dto);
-
 	// 保存成功
 	if (id != "")
 		jvo->success(id);

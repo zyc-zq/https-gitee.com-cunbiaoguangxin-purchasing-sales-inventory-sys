@@ -2,6 +2,7 @@
 #include "../../dao/SupplierDAO/SupplierDAO.h" 
 
 
+
 SupplierListPageDTO::Wrapper SupplierService::listSuppliers(const SupplierQuery::Wrapper& query)
 {
 	// 构建返回分页对象
@@ -76,39 +77,30 @@ SupplierDetailDTO::Wrapper SupplierService::getSupplierDetail(const oatpp::Strin
    return dto;
 }
 
-bool SupplierService::Import(const std::vector<std::vector<std::string>>& datas)
-{
-	if (datas.size() < 2)
-	{
-		return false;
-	}	
-	SupplierDAO supplierDao;
-	bool status = true;
-	for (auto data : datas)
-	{
-		if (status) {
-			status = false;
-		}
-		else
-		{
-			SupplierDO supplierDo;
-			int i = 0;
-			UuidFacade uf;
-			supplierDo.setId(uf.genUuid());
-			supplierDo.setName(data[i++]);
-			supplierDo.setPy(data[i++]);
-			supplierDo.setNumber(data[i++]);
-			supplierDo.setFrame(data[i++]);
-			supplierDo.setUser(data[i++]);
-			supplierDo.setCategory(data[i++]);
-			supplierDo.setRate(stof(data[i++]));
-			if (!supplierDao.insert(supplierDo))
-			{
-				return false;
-			}
-		}
-	}
-	return true;
+bool SupplierService::Import(std::list<SupplierDTO>& dtos)  
+{  
+	 SupplierDAO dao;  
+	 for (auto& dto : dtos)  
+	 {  
+		 SupplierDO sdo;  
+		 if (dto.id) sdo.setId(dto.id.getValue({}));  
+		 if (dto.name) sdo.setName(dto.name.getValue({}));  
+		 if (dto.py) sdo.setPy(dto.py.getValue({}));  
+		 if (dto.number) sdo.setNumber(dto.number.getValue({}));  
+		 if (dto.frame) sdo.setFrame(dto.frame.getValue({}));  
+		 if (dto.user) sdo.setUser(dto.user.getValue({}));  
+		 if (dto.category) sdo.setCategory(dto.category.getValue({}));  
+		 if (dto.rate) sdo.setRate(dto.rate.getValue({}));  
+		 if (dto.bank) sdo.setBank(dto.bank.getValue({}));  
+		 if (dto.account) sdo.setAccount(dto.account.getValue({}));  
+		 if (dto.tax) sdo.setTax(dto.tax.getValue({}));  
+		 if (dto.data) sdo.setData(dto.data.getValue({}));  
+		 if (dto.contacts) sdo.setContacts(dto.contacts.getValue({}));  
+		 if (dto.balance) sdo.setBalance(dto.balance.getValue({}));  
+		 if (dto.more) sdo.setMore(dto.more.getValue({}));  
+		 dao.insert(sdo);  
+	 }  
+	return true;  
 }
 //
 //
