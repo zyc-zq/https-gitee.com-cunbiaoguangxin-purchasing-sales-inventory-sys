@@ -1,2 +1,0 @@
-D:\mingw64\bin\ar.exe qc libmysql.a "CMakeFiles/lib-mysql.dir/src/BaseDAO.cpp.obj" "CMakeFiles/lib-mysql.dir/src/BaseDO.cpp.obj" "CMakeFiles/lib-mysql.dir/src/ConnectionPool.cpp.obj" "CMakeFiles/lib-mysql.dir/src/DbInit.cpp.obj" "CMakeFiles/lib-mysql.dir/src/SqlSession.cpp.obj"
-D:\mingw64\bin\ranlib.exe libmysql.a

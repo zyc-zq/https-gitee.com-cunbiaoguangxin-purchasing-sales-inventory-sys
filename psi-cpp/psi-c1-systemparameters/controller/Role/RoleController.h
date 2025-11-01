@@ -54,15 +54,15 @@ public:
     API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.query-all.summary"), queryAllRole, RoleQuery, RoleListPageJsonVO::Wrapper, API_TAG);
     API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/roles", queryAllRole, RoleQuery, executeQueryALL(query));
     // 定义查询单个角色接口信息
+   // RoleController.h
     API_DEF_ENDPOINT_INFO_AUTH(
         ZH_WORDS_GETTER("role.query-detail.summary"),
         queryOneRole,
         RoleDetailJsonVO::Wrapper,
         API_TAG,
-        //API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
+        API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("role.field.id"), "", true);
     );
-    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/roles/{id}", queryOneRole, PATH(String, id), executeQueryDetail(id)
-    );
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/roles/detail", queryOneRole, QUERY(String, id), executeQueryDetail(id));
 
     // 定义获取角色列表接口信息
     API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("role.list.summary"), getRoleList, RoleListQuery, RoleNameListJsonVO::Wrapper, API_TAG);
