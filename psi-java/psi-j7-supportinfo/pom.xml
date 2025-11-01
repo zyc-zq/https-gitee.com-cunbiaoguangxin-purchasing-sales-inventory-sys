@@ -50,7 +50,6 @@
             <groupId>com.zeroone.star</groupId>
             <artifactId>psi-domain</artifactId>
         </dependency>
-
         <!-- ZXing barcode generator -->
         <dependency>
             <groupId>com.google.zxing</groupId>

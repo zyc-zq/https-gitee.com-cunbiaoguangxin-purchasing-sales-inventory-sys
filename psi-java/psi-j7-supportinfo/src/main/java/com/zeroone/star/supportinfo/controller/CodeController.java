@@ -96,7 +96,7 @@ public class CodeController implements CodeApis {
             value = "条码id列表（多个ID用逗号分隔）",
             required = true,
             example = "64f2a3b4c5d6e7f8a9b0,74f2a3b4c5d6e7f8a9b0,84f2a3b4c5d6e7f8a9b0"
-    ) @RequestParam List<String> ids) {
+    ) @RequestBody List<String> ids) {
         return JsonVO.success(codeService.removeCodes(ids));
     }
 

@@ -1,6 +1,7 @@
 package com.zeroone.star.supportinfo.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetNameDTO;
 import com.zeroone.star.supportinfo.entity.Iet;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
@@ -25,6 +26,6 @@ public interface IetMapper extends BaseMapper<Iet> {
      * @param queryWrapper
      * @return
      */
-    @Select("select name from iet ${ew.customSqlSegment}")
-    List<String> selectNameByType(@Param("ew") QueryWrapper<Iet> queryWrapper);
+    @Select("select name,id from iet ${ew.customSqlSegment}")
+    List<IetNameDTO> selectNameByType(@Param("ew") QueryWrapper<Iet> queryWrapper);
 }

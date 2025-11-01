@@ -3,10 +3,7 @@ package com.zeroone.star.supportinfo.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetAddDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetDetailDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetListDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.IetUpdateDTO;
+import com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend.*;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetAddQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetUpdateQuery;
@@ -44,10 +41,11 @@ public class IetServiceImpl extends ServiceImpl<IetMapper, Iet> implements IIetS
      * @return
      */
     @Override
-    public List<String> selectIetName(Integer type) {
+    public List<IetNameDTO> selectIetName(Integer type) {
         QueryWrapper<Iet> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("type", type)
-                .select("name");
+                .select("name")
+                .select("id");
         return ietMapper.selectNameByType(queryWrapper);
     }
 

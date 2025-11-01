@@ -1,5 +1,5 @@
 server:
-  port: 18500
+  port: ${sp.moneytransfer}
 spring:
   application:
-    name: MONEYTRANSFER
+    name: ${sn.moneytransfer}

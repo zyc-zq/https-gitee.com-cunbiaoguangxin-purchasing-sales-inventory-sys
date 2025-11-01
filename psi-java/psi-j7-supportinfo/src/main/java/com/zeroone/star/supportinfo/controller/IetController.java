@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.Pattern;
 
 /**
@@ -48,12 +50,13 @@ public class IetController implements InandExApis {
     @GetMapping("/queryByType")
     @ApiOperation(value = "获取指定类别名称列表（条件）")
     @Override
-    public JsonVO<List<String>> listInandexName(
-            @Pattern(regexp = "0|1", message = "状态只能是收入或支出")
-            @RequestParam(required = true)
+    public JsonVO<List<IetNameDTO>> listInandexName(
+            @Min(value = 0, message = "类型必须为0（收入）或1（支出）")
+            @Max(value = 1, message = "类型必须为0（收入）或1（支出）")
+            @RequestParam("type")
             Integer type) {
-        List<String> names = iIetService.selectIetName(type);
-        return JsonVO.success(names);
+        List<IetNameDTO> ietNameDTO = iIetService.selectIetName(type);
+        return JsonVO.success(ietNameDTO);
     }
 
 
@@ -82,7 +85,12 @@ public class IetController implements InandExApis {
     @Override
     public JsonVO<IetDetailDTO> getInandexDetail( String id) {
         IetDetailDTO ietDetailDTO = iIetService.getInandexDetail(id);
-        return JsonVO.success(ietDetailDTO);
+        if(ietDetailDTO != null) {
+            return JsonVO.success(ietDetailDTO);
+        }
+        else {
+            return JsonVO.fail(null);
+        }
     }
 
     /**
