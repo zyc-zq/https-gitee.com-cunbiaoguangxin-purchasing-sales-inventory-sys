@@ -11,16 +11,15 @@ import com.zeroone.star.project.components.easyexcel.ExcelReadListener;
 import com.zeroone.star.project.dto.j4.sale.SaleExportDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleExportDetailDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleImportDTO;
-import com.zeroone.star.project.dto.j4.sale.SaleInfoDTO;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.sale.entity.Sale;
 import com.zeroone.star.sale.entity.SellInfo;
-import com.zeroone.star.sale.entity.sale;
-import com.zeroone.star.sale.mapper.SaleMapper;
+import com.zeroone.star.sale.mapper.MsSaleFormMapper;
+import com.zeroone.star.sale.mapper.SalePortMapper;
 import com.zeroone.star.sale.mapper.SellInfoMapper;
 
 
-import com.zeroone.star.sale.service.SaleFormService;
-import org.apache.poi.ss.formula.functions.T;
+import com.zeroone.star.sale.service.SaleFormPortService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -30,14 +29,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
-
-import static com.zeroone.star.project.vo.JsonVO.success;
 
 /**
  * <p>
@@ -48,13 +44,13 @@ import static com.zeroone.star.project.vo.JsonVO.success;
  * @since 2025-10-26
  */
 @Service
-public class SaleFormServiceImpl extends ServiceImpl<SaleMapper, sale> implements SaleFormService {
+public class SaleFormServicePortImpl extends ServiceImpl<SalePortMapper, Sale> implements SaleFormPortService {
     @Resource
     MsSaleFormMapper msSaleFormMapper;
     @Resource
     EasyExcelComponent excel;
 @Resource
-SaleMapper saleMapper;
+SalePortMapper saleMapper;
 @Resource
     SellInfoMapper sellInfoMapper;
 
@@ -119,9 +115,9 @@ SaleMapper saleMapper;
             throw new RuntimeException("请选择要导出的记录");
         }
         //2 查询简单数据
-        List<sale> sales = this.listByIds(ids);
+        List<Sale> sales = this.listByIds(ids);
         List<SaleExportDTO> dtos = new ArrayList<>();
-        for (sale sale : sales) {
+        for (Sale sale : sales) {
             dtos.add(msSaleFormMapper.toExportDTO(sale));
         }
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -152,7 +148,7 @@ SaleMapper saleMapper;
             throw new RuntimeException(e);
         }
         for ( SaleImportDTO dto : dtos) {
-            sale entity = msSaleFormMapper.toEntity(dto);
+            Sale entity = msSaleFormMapper.toEntity(dto);
             entity.setExamine(0);
             entity.setNucleus(0);
             entity.setInvoice(0);

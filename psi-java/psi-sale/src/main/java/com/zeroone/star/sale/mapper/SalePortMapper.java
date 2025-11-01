@@ -4,7 +4,8 @@ package com.zeroone.star.sale.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 import com.zeroone.star.project.dto.j4.sale.SaleDetailDTO;
-import com.zeroone.star.sale.entity.sale;
+import com.zeroone.star.sale.entity.Sale;
+
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -18,7 +19,7 @@ import java.util.List;
  * @since 2025-10-26
  */
 @Mapper
-public interface SaleMapper extends BaseMapper<sale> {
+public interface SalePortMapper extends BaseMapper<Sale> {
 
 
 }

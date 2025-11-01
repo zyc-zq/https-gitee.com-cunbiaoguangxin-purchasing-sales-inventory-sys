@@ -3,7 +3,8 @@ package com.zeroone.star.sale.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.sale.entity.sale;
+import com.zeroone.star.sale.entity.Sale;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,7 +18,7 @@ import java.util.List;
  * @author renjian
  * @since 2025-10-26
  */
-public interface SaleFormService extends IService<sale> {
+public interface SaleFormPortService extends IService<Sale> {
 
     ResponseEntity<byte[]> exportDetailSaleForm(List<String> ids);
     /**
