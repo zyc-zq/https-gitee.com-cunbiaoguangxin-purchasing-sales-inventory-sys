@@ -25,8 +25,11 @@
             </if>
 
             <!-- 商品查询 -->
-            <if test="query.goods != null and query.goods != ''">
-                AND goods = #{query.goods}
+            <if test="query.goods != null and query.goods.size() >0">
+                AND goods IN
+                <foreach collection="query.goods" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
             </if>
 
             <!-- 仓库查询 -->

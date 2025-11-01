@@ -12,5 +12,5 @@ public interface StockDetailReportService {
 
     JsonVO<PageDTO<StockDetailReportVO>> listStockDetail(StockDetailReportQuery stockDetailReportQuery);
 
-    void exportDetailData(HttpServletResponse response);
+    void exportDetailData(StockDetailReportQuery stockDetailReportQuery,HttpServletResponse response);
 }

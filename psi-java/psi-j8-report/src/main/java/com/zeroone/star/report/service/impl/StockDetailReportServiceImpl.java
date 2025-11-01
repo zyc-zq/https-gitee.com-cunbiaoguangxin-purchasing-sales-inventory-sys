@@ -66,10 +66,20 @@ public class StockDetailReportServiceImpl implements StockDetailReportService {
      * @return null
      */
     @Override
-    public void exportDetailData(HttpServletResponse response) {
+    public void exportDetailData(StockDetailReportQuery stockDetailReportQuery, HttpServletResponse response) {
 
-        //1. 获取数据
-        List<SummaryDO> list = stockDetailReportMapper.list();
+        //先分页查询
+        Page<StockDetailReportVO> page = new Page<>((int) stockDetailReportQuery.getPageIndex(), (int) stockDetailReportQuery.getPageSize());
+        Page<SummaryDO> resultPage = stockDetailReportMapper.pageQuery(page, stockDetailReportQuery);
+//        Page<StockDetailReportVO> pageDTO = resultPage.convert(StockDetailReportVO::new);
+        // 使用 PageDTO.create() 方法进行类型转换
+        PageDTO<StockDetailReportVO> pageDTO = PageDTO.create(resultPage, new DataTransCallBack<StockDetailReportVO, SummaryDO>() {
+            @Override
+            public StockDetailReportVO executeTrans(SummaryDO src) {
+                return convertToVO(src);
+            }
+        });
+        List<SummaryDO> list = resultPage.getRecords();
         List<StockDetailReportVO> listVO = new ArrayList<>();
         for (SummaryDO summaryDO : list) {
             listVO.add(convertToVO(summaryDO));

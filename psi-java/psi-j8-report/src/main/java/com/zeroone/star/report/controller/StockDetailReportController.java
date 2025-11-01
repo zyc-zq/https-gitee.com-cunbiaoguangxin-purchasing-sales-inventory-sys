@@ -43,8 +43,8 @@ public class StockDetailReportController implements StockDetailReportApis {
      */
     @GetMapping("/export")
     @ApiOperation("导出商品收发明细数据")
-    public JsonVO<String> exportDetailData(HttpServletResponse response) {
-        stockDetailReportService.exportDetailData(response);
+    public JsonVO<String> exportDetailData(StockDetailReportQuery stockDetailReportQuery,HttpServletResponse response) {
+        stockDetailReportService.exportDetailData(stockDetailReportQuery, response);
         return null;
     }
 }
