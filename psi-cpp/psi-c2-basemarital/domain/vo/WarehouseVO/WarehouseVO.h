@@ -3,25 +3,29 @@
 
 #include "GlobalInclude.h"
 #include "dto/WarehouseDTO/WarehouseDTO.h"
+// 引入 oatpp 的 List 类型定义
+//#include "oatpp/core/collection/List.hpp"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
- * 仓库列表分页显示JsonVO，用于响应给客户端的Json对象
+ * 仓库列表分页显示JsonVO，用于响应客户端的Json数据
  */
 class WareListPageJsonVO : public JsonVO<WareListPageDTO::Wrapper> {
-	DTO_INIT(WareListPageJsonVO, JsonVO<WareListPageDTO::Wrapper>);
+    DTO_INIT(WareListPageJsonVO, JsonVO<WareListPageDTO::Wrapper>);
 };
 
 /**
- * 仓库名称列表显示JsonVO，用于响应给客户端的Json对象
+ * 仓库名称列表显示JsonVO，用于响应客户端的Json数据
+ * 修复：使用 oatpp::List 完整类型，并正确嵌套模板参数
  */
-class WareNameListJsonVO : public JsonVO<List<WareNameListDTO::Wrapper>> { //返回的是一个列表，用List再包装
-	DTO_INIT(WareNameListJsonVO, JsonVO<List<WareNameListDTO::Wrapper>>);
+class WareNameListJsonVO : public JsonVO<oatpp::List<WareNameListDTO::Wrapper>> {
+    DTO_INIT(WareNameListJsonVO, JsonVO<oatpp::List<WareNameListDTO::Wrapper>>);
 };
 
+
 /*
-* 新增仓库JsonVO，用于响应给客户端的Json对象
+* 添加仓库JsonVO，用于响应客户端的Json数据
 */
 class WarehouseAddJsonVO : public JsonVO<WarehouseAddDTO::Wrapper>
 {
@@ -32,11 +36,11 @@ class WarehouseAddJsonVO : public JsonVO<WarehouseAddDTO::Wrapper>
 };
 
 /*
-* 仓库详情JsonVO，用于响应给客户端的Json对象
+* 仓库详情JsonVO，用于响应客户端的Json数据
 */
 class WarehouseDetailJsonVO : public JsonVO<WarehouseDetailDTO::Wrapper>
 {
-	DTO_INIT(WarehouseDetailJsonVO, JsonVO<WarehouseDetailDTO::Wrapper>);
+    DTO_INIT(WarehouseDetailJsonVO, JsonVO<WarehouseDetailDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

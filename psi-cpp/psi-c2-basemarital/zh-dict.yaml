@@ -23,6 +23,7 @@ goods:
   goods_unit: 商品单位
   term: 商品条款
   type: 商品类型
+  kinds: 商品分类
   memo: 商品备注
   model: 商品型号
   brand: 商品品牌
@@ -84,6 +85,7 @@ cus:
   frame: 所属组织
   user: 所属用户
   bank: 开户银行
+  data: 备注信息
   account: 银行账号
   contacts: 联系资料
   balance: 应收款余额
@@ -187,7 +189,9 @@ sup:
   id: ID
   name: 供应商名称
   number: 供应商编号
+  py: 拼音信息
   category: 供应商类别
+  more: 扩展信息
   rate: 增值税税率
   bank: 开户银行
   account: 银行账号
@@ -226,7 +230,10 @@ Customer:
             tax : 税号账户
             data : 备注信息
             contacts: 联系资料
-            id: 数据库内自增序号
+            id: 数据库内序号
+            py: 拼音
+            more: 扩展信息
+            balance: 应收款余额
         get:
             add : 新增客户接口
             get: 获取用户详情接口

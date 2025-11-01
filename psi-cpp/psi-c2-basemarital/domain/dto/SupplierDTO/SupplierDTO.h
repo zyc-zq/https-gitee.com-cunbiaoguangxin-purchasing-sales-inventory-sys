@@ -1,4 +1,4 @@
-#pragma
+ï»¿#pragma
 #ifndef _SUPPLIER_DTO_H
 #define _SUPPLIER_DTO_H
 
@@ -6,111 +6,150 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 /*
-  ĞÂÔö¹©Ó¦ÉÌÊı¾İ´«ÊäÄ£ĞÍ
+  æ–°å¢ä¾›åº”å•†æ•°æ®ä¼ è¾“æ¨¡å‹
 */
 class SupplierAddDTO : public oatpp::DTO
 {
-  // ³õÊ¼»¯DTO
-  DTO_INIT(SupplierAddDTO, DTO)
-  // ¹©Ó¦ÉÌÃû³Æ
-  API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("supplier.field.name"));
-  // ¹©Ó¦ÉÌ±àºÅ
-  API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("supplier.field.number")); 
-  // ËùÊô×éÖ¯
-  API_DTO_FIELD_DEFAULT(Int32, frame, ZH_WORDS_GETTER("supplier.field.frame"));
-  // ËùÊôÓÃ»§
-  API_DTO_FIELD_DEFAULT(Int32, user, ZH_WORDS_GETTER("supplier.field.user"));
-  // ¹©Ó¦ÉÌÀà±ğ
-  API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("supplier.field.category"));
-  // ÔöÖµË°Ë°ÂÊ
-  API_DTO_FIELD_DEFAULT(Float32, rate, ZH_WORDS_GETTER("supplier.field.rate"));
-  // ¿ª»§ÒøĞĞ
-  API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("supplier.field.bank"));
-  // ÒøĞĞÕËºÅ
-  API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("supplier.field.account"));
-  // ÄÉË°ºÅÂë
-  API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("supplier.field.tax"));
-  // ±¸×¢ĞÅÏ¢
-  API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("supplier.field.data"));
-  // ÁªÏµ×ÊÁÏ
-  API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("supplier.field.contacts"));
+	// åˆå§‹åŒ–DTO
+	DTO_INIT(SupplierAddDTO, DTO)
+	// ä¾›åº”å•†åç§°
+    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("supplier.field.name"));
+	// ä¾›åº”å•†ç¼–å·
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("supplier.field.number"));
+	// æ‰€å±ç»„ç»‡
+	API_DTO_FIELD_DEFAULT(Int32, frame, ZH_WORDS_GETTER("supplier.field.frame"));
+	API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("supplier.field.py"));
+	// æ‰€å±ç”¨æˆ·
+	API_DTO_FIELD_DEFAULT(Int32, user, ZH_WORDS_GETTER("supplier.field.user"));
+	// ä¾›åº”å•†ç±»åˆ«
+	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("supplier.field.category"));
+	// å¢å€¼ç¨ç¨ç‡
+	API_DTO_FIELD_DEFAULT(Float32, rate, ZH_WORDS_GETTER("supplier.field.rate"));
+	// å¼€æˆ·é“¶è¡Œ
+	API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("supplier.field.bank"));
+	// é“¶è¡Œè´¦å·
+	API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("supplier.field.account"));
+	// çº³ç¨å·ç 
+	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("supplier.field.tax"));
+	// å¤‡æ³¨ä¿¡æ¯
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("supplier.field.data"));
+	// è”ç³»èµ„æ–™
+	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("supplier.field.contacts"));
 };
 
 class SupplierUpdateDTO : public SupplierAddDTO
 {
-  // ³õÊ¼»¯DTO
-  DTO_INIT(SupplierUpdateDTO, SupplierAddDTO)
-    // ¹©Ó¦ÉÌid
-  API_DTO_FIELD_DEFAULT(Int32, id, ZH_WORDS_GETTER("supplier.field.id"));
+	// åˆå§‹åŒ–DTO
+	DTO_INIT(SupplierUpdateDTO, SupplierAddDTO)
+		// ä¾›åº”å•†id
+		API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("supplier.field.id"));
 };
 
 class SupplierDTO : public oatpp::DTO
 {
 	DTO_INIT(SupplierDTO, DTO);
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("sup.field.id"));
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("sup.field.name"));
-	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("sup.field.category"));
-	API_DTO_FIELD_DEFAULT(String, rate, ZH_WORDS_GETTER("sup.field.rate"));
-	API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("sup.field.bank"));
-	API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("sup.field.account"));
-	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("sup.field.tax"));
-	API_DTO_FIELD_DEFAULT(String, balance, ZH_WORDS_GETTER("sup.field.balance"));
-	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sup.field.frame"));
-	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sup.field.user"));
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sup.field.data"));
-	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("sup.field.contacts"));
+	// id
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("supplier.field.id"));
+	// ä¾›åº”å•†åç§°
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("supplier.field.name"));
+	// æ‹¼éŸ³ä¿¡æ¯
+	API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("supplier.field.py"));
+	// ä¾›åº”å•†ç¼–å·
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("supplier.field.number"));
+	// æ‰€å±ç»„ç»‡
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("supplier.field.frame"));
+	// æ‰€å±ç”¨æˆ·
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("supplier.field.user"));
+	// ä¾›åº”å•†ç±»åˆ«
+	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("supplier.field.category"));
+	// å¢å€¼ç¨ç¨ç‡
+	API_DTO_FIELD_DEFAULT(Float64, rate, ZH_WORDS_GETTER("supplier.field.rate"));
+	// å¼€æˆ·é“¶è¡Œ
+	API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("supplier.field.bank"));
+	// é“¶è¡Œè´¦å·
+	API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("supplier.field.account"));
+	// çº³ç¨å·ç 
+	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("supplier.field.tax"));
+	// å¤‡æ³¨ä¿¡æ¯
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("supplier.field.data"));
+	// è”ç³»èµ„æ–™
+	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("supplier.field.contacts"));
+	// åº”ä»˜æ¬¾ä½™é¢
+	API_DTO_FIELD_DEFAULT(Float64, balance, ZH_WORDS_GETTER("supplier.field.balance"));
+	// æ‰©å±•ä¿¡æ¯
+	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("supplier.field.more"));
 };
 
-//ÁĞ±íDTO
+//åˆ—è¡¨DTO
 class SupplierListDTO : public oatpp::DTO
 {
 	DTO_INIT(SupplierListDTO, DTO);
-	// ¹©Ó¦ÉÌÃû³Æ
+	// id
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("supplier.field.id"));
+	// ä¾›åº”å•†åç§°
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("supplier.field.name"));
-	// ¹©Ó¦ÉÌ±àºÅ
+	// æ‹¼éŸ³ä¿¡æ¯
+	API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("supplier.field.py"));
+	// ä¾›åº”å•†ç¼–å·
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("supplier.field.number"));
-	// ¹©Ó¦ÉÌÀà±ğ
+	// æ‰€å±ç»„ç»‡
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("supplier.field.frame"));
+	// æ‰€å±ç”¨æˆ·
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("supplier.field.user"));
+	// ä¾›åº”å•†ç±»åˆ«
 	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("supplier.field.category"));
-	//¹©Ó¦ÉÌÁªÏµÓÃ»§
-	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("supplier.field.contacts"));
-	//¹©Ó¦ÉÌÁªÏµµç»°
-	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("supplier.field.tel"));
-	// ¹©Ó¦ÉÌËùÊôÓÃ»§
-	API_DTO_FIELD_DEFAULT(Int32, user, ZH_WORDS_GETTER("supplier.field.user"));
-	// ¹©Ó¦ÉÌ±¸×¢ĞÅÏ¢
+	// å¢å€¼ç¨ç¨ç‡
+	API_DTO_FIELD_DEFAULT(Float32, rate, ZH_WORDS_GETTER("supplier.field.rate"));
+	// å¼€æˆ·é“¶è¡Œ
+	API_DTO_FIELD_DEFAULT(String, bank, ZH_WORDS_GETTER("supplier.field.bank"));
+	// é“¶è¡Œè´¦å·
+	API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("supplier.field.account"));
+	// çº³ç¨å·ç 
+	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("supplier.field.tax"));
+	// å¤‡æ³¨ä¿¡æ¯
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("supplier.field.data"));
+	// è”ç³»èµ„æ–™
+	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("supplier.field.contacts"));
+	// åº”ä»˜æ¬¾ä½™é¢
+	API_DTO_FIELD_DEFAULT(Float32, balance, ZH_WORDS_GETTER("supplier.field.balance"));
+	// æ‰©å±•ä¿¡æ¯
+	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("supplier.field.more"));
 
 };
 
-//·ÖÒ³DTO
+//åˆ†é¡µDTO
 class SupplierListPageDTO : public PageDTO< SupplierListDTO::Wrapper>
 {
 	DTO_INIT(SupplierListPageDTO, PageDTO< SupplierListDTO::Wrapper>);
 
 };
 
-//¹©Ó¦ÉÌÏêÇé»ñÈ¡
-class SupplierDetailDTO : SupplierAddDTO
+class SupplierPageDTO : public PageDTO<SupplierDTO::Wrapper>
 {
-	DTO_INIT(SupplierDetailDTO, SupplierAddDTO);
+	DTO_INIT(SupplierPageDTO, PageDTO<SupplierDTO::Wrapper>);
+};
+
+//ä¾›åº”å•†è¯¦æƒ…è·å–
+class SupplierDetailDTO : public SupplierDTO
+{
+	DTO_INIT(SupplierDetailDTO, SupplierDTO);
 };
 
 class SupFileAddDTO : public oatpp::DTO
 {
 	DTO_INIT(SupFileAddDTO, DTO);
-	// ÎÄ¼şÃû
+	// æ–‡ä»¶å
 	API_DTO_FIELD_DEFAULT(String, filename, ZH_WORDS_GETTER("sup.field.filename"));
-	// ÎÄ¼şÀàĞÍ±àÂë
+	// æ–‡ä»¶ç±»å‹ç¼–ç 
 	API_DTO_FIELD_REQUIRE(String, fileType, ZH_WORDS_GETTER("sup.field.ft"), true);
-	// ÎÄ¼ş´æ´¢ÀàĞÍ±àÂë
+	// æ–‡ä»¶å­˜å‚¨ç±»å‹ç¼–ç 
 	API_DTO_FIELD_REQUIRE(String, saveType, ZH_WORDS_GETTER("sup.field.st"), true);
-	// ±¸×¢
+	// å¤‡æ³¨
 	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("sup.field.remark"));
-	//Êı¾İ
+	//æ•°æ®
 	API_DTO_FIELD_REQUIRE(oatpp::swagger::Binary, file, ZH_WORDS_GETTER("sup.field.file"), true);
 };
 
+
 #include OATPP_CODEGEN_END(DTO)
-
 #endif
-

@@ -40,9 +40,9 @@ public:
 	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/good/delete", removeGood, BODY_DTO(List<String>, ids), execRemoveGood(ids));
 
 
-	// 3.1 定义导出接口描述
+	// 导出商品数据接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods.export.summary"), exportGoods, GoodsQuery, Void, API_TAG);
-	// 3.2 定义导出接口处理
+	// 导出商品数据接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/goods/export", exportGoods, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, GoodsQuery, queryParams); return execExportGoods(userQuery););
 
@@ -70,7 +70,7 @@ public:
 	// 定义获取商品选择列表描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.specs.summary"), queryGoodSpecs, GoodsSpecJsonVO::Wrapper, API_TAG);
 	// 定义获取商品选择列表端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goods/specs", queryGoodSpecs, QUERY(String, id), executeGetSpecs(id));
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/goods/specs", queryGoodSpecs, GoodsQuery, executeGetSpecs(query));
 
 	// 修改商品接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.modify.summary"), modifyCus, StringJsonVO::Wrapper, API_TAG)
@@ -97,7 +97,7 @@ private:
 	//添加商品
 	StringJsonVO::Wrapper executeAdd(const GoodsAddDTO::Wrapper& dto);
 	// 获取商品规格/型号列表
-	GoodsSpecJsonVO::Wrapper executeGetSpecs(const oatpp::String& id);
+	GoodsSpecJsonVO::Wrapper executeGetSpecs(const GoodsQuery::Wrapper& query);
 	//导入数据
 	StringJsonVO::Wrapper execUploadOne(const std::shared_ptr<IncomingRequest>& request);
 };

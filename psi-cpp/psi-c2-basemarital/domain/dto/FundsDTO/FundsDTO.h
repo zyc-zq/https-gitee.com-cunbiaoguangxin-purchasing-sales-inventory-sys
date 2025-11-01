@@ -8,20 +8,23 @@ class AddAccountDTO : public oatpp::DTO
 {
 	DTO_INIT(AddAccountDTO, DTO);
 	
-	API_DTO_FIELD_DEFAULT(String, AccountName, ZH_WORDS_GETTER("funds.field.name"));
-	API_DTO_FIELD_DEFAULT(String, AccountNum, ZH_WORDS_GETTER("funds.field.num"));
-	API_DTO_FIELD_DEFAULT(String, AccountFrame, ZH_WORDS_GETTER("funds.field.frame"));
-	API_DTO_FIELD_DEFAULT(String, AccountTime, ZH_WORDS_GETTER("funds.field.time"));
-	API_DTO_FIELD_DEFAULT(Float64, AccountInitial, ZH_WORDS_GETTER("funds.field.initial"));
-	API_DTO_FIELD_DEFAULT(Float64, AccountBalance, ZH_WORDS_GETTER("funds.field.balance"));
-	API_DTO_FIELD_DEFAULT(String, AccountData, ZH_WORDS_GETTER("funds.field.data"));
+	API_DTO_FIELD_DEFAULT(String, accountname, ZH_WORDS_GETTER("funds.field.name"));
+	API_DTO_FIELD_DEFAULT(String, accountnumber, ZH_WORDS_GETTER("funds.field.number"));
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("funds.field.frame"));
+	API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("funds.field.time"));
+	API_DTO_FIELD_DEFAULT(Float64, initial, ZH_WORDS_GETTER("funds.field.initial"));
+	API_DTO_FIELD_DEFAULT(Float64, balance, ZH_WORDS_GETTER("funds.field.balance"));
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("funds.field.data"));
+
+	// 关联一个PayloadDTO负载数据对象
+	CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
 
 };
 
 class AccountDetailDTO :public AddAccountDTO
 {
 	DTO_INIT(AccountDetailDTO, AddAccountDTO);
-	API_DTO_FIELD_DEFAULT(String, AccountID, ZH_WORDS_GETTER("funds.field.id"));
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("funds.field.id"));
 };
 
 
