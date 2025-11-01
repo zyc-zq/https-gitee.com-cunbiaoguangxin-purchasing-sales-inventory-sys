@@ -64,7 +64,8 @@ public class SaleReturnFormController implements SaleReturnFormApis {
     @SneakyThrows
     @ApiOperation("导出简单销售退货单")
     public JsonVO<String> exportSimpleFund() {
-        return null;
+        String url = saleReturnFormService.exportDetailFund();
+        return JsonVO.success(url);
     }
 
     @GetMapping("/{id}")
