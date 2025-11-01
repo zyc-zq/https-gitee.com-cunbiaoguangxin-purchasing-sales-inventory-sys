@@ -20,6 +20,7 @@ import com.zeroone.star.sale.mapper.SellInfoMapper;
 
 
 import com.zeroone.star.sale.service.SaleFormPortService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -49,10 +50,10 @@ public class SaleFormServicePortImpl extends ServiceImpl<SalePortMapper, Sale> i
     MsSaleFormMapper msSaleFormMapper;
     @Resource
     EasyExcelComponent excel;
-@Resource
-SalePortMapper saleMapper;
-@Resource
-    SellInfoMapper sellInfoMapper;
+    @Autowired
+    private SalePortMapper saleMapper;
+    @Resource
+    private SellInfoMapper sellInfoMapper;
 
     @Override
     public ResponseEntity<byte[]> exportDetailSaleForm(List<String> ids) {

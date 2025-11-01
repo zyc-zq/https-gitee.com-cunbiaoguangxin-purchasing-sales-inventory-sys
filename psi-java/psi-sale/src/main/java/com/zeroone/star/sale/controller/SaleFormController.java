@@ -57,6 +57,9 @@ public class SaleFormController implements SaleFormApis {
     @Resource
     private SaleFormService saleFormService;
 
+    @Resource
+    private SaleFormPortService SaleFormPortService;
+
     /**
      * 获取销售单列表（条件+分页）
      */
