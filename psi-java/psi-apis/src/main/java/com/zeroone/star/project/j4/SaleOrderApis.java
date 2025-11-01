@@ -4,7 +4,6 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderInfoDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderListDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderImportDTO;
-import com.zeroone.star.project.dto.j4.sale.GenerateOrderDTO;
 import com.zeroone.star.project.dto.j4.sale.SaleOrderVerifyDTO;
 import com.zeroone.star.project.dto.j4.sale.*;
 import com.zeroone.star.project.query.j4.sale.SaleOrderQuery;
