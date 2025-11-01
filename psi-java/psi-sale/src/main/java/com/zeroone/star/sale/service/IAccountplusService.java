@@ -11,6 +11,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @author author
  * @since 2025-10-26
  */
-public interface IAccountService extends IService<Account> {
+public interface IAccountplusService extends IService<Account> {
 
 }

@@ -1,8 +1,8 @@
 package com.zeroone.star.sale.service.impl;
 
 import com.zeroone.star.sale.entity.AccountInfo;
-import com.zeroone.star.sale.mapper.AccountInfoMapper;
-import com.zeroone.star.sale.service.IAccountInfoService;
+import com.zeroone.star.sale.mapper.AccountInfoplusMapper;
+import com.zeroone.star.sale.service.IAccountInfoplusService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  * @since 2025-10-26
  */
 @Service
-public class AccountInfoServiceImpl extends ServiceImpl<AccountInfoMapper, AccountInfo> implements IAccountInfoService {
+public class AccountInfoplusServiceImpl extends ServiceImpl<AccountInfoplusMapper, AccountInfo> implements IAccountInfoplusService {
 
     @Override
     public void saveinfo(String account, String id, BigDecimal money,Integer direction) {

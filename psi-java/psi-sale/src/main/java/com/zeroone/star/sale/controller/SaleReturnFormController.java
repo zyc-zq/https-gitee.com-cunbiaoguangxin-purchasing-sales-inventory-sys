@@ -3,7 +3,7 @@ package com.zeroone.star.sale.controller;
 import com.zeroone.star.project.dto.j4.sale.SaleReturnIdsDTO;
 import com.zeroone.star.project.j4.SaleReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.sale.service.SaleReturnFormService;
+import com.zeroone.star.sale.service.SaleReturnFormplusService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -30,7 +30,7 @@ import javax.annotation.Resource;
 @Validated
 public class SaleReturnFormController implements SaleReturnFormApis {
     @Resource
-    private SaleReturnFormService saleReturnFormService;
+    private SaleReturnFormplusService saleReturnFormService;
     @PostMapping("/return/check")
     @ApiOperation(value = "核对退货单(支持批量)")
     public JsonVO<Integer> salereturncheck(@RequestBody @ApiParam(value = "退货单ID对象",required = true) SaleReturnIdsDTO saleReturnIdsDTO) {

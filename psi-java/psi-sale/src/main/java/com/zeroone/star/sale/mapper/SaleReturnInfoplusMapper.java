@@ -5,5 +5,5 @@ import com.zeroone.star.sale.entity.SreInfo;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
-public interface SaleReturnInfoMapper extends BaseMapper<SreInfo> {
+public interface SaleReturnInfoplusMapper extends BaseMapper<SreInfo> {
 }

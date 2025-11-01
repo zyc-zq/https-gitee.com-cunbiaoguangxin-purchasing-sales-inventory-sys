@@ -13,7 +13,7 @@ import java.math.BigDecimal;
  * @author author
  * @since 2025-10-26
  */
-public interface IAccountInfoService extends IService<AccountInfo> {
+public interface IAccountInfoplusService extends IService<AccountInfo> {
 
     void saveinfo(String account, String id, BigDecimal money,Integer direction);
 }

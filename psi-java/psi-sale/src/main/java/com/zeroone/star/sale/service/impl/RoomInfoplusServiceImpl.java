@@ -2,10 +2,9 @@ package com.zeroone.star.sale.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zeroone.star.sale.entity.RoomInfo;
-import com.zeroone.star.sale.entity.SreBill;
 import com.zeroone.star.sale.entity.SreInfo;
-import com.zeroone.star.sale.mapper.RoomInfoMapper;
-import com.zeroone.star.sale.service.IRoomInfoService;
+import com.zeroone.star.sale.mapper.RoomInfoplusMapper;
+import com.zeroone.star.sale.service.IRoomInfoplusService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +21,7 @@ import java.util.List;
  * @since 2025-10-26
  */
 @Service
-public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo> implements IRoomInfoService {
+public class RoomInfoplusServiceImpl extends ServiceImpl<RoomInfoplusMapper, RoomInfo> implements IRoomInfoplusService {
 
     @Override
     public void saveBySreInfo(List<SreInfo> list) {

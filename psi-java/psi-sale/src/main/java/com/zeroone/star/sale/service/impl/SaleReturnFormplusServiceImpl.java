@@ -8,7 +8,7 @@ import com.zeroone.star.project.dto.j4.sale.SaleReturnIdsDTO;
 import com.zeroone.star.project.query.j4.sale.SaleReturnCheckQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.sale.entity.*;
-import com.zeroone.star.sale.mapper.SaleReturnFormMapper;
+import com.zeroone.star.sale.mapper.SaleReturnplusFormMapper;
 import com.zeroone.star.sale.service.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,23 +16,23 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
+
 @Service
-public class SaleReturnFormServiceImpl extends ServiceImpl<SaleReturnFormMapper, SaleReturnCheckQuery> implements SaleReturnFormService{
+public class SaleReturnFormplusServiceImpl extends ServiceImpl<SaleReturnplusFormMapper, SaleReturnCheckQuery> implements SaleReturnFormplusService {
     @Resource
-    private LogService logService;
+    private LogplusService logService;
     @Resource
-    private SaleReturnInfoService saleReturnInfoService;
+    private SaleReturnInfoplusService saleReturnInfoService;
     @Resource
-    private SaleReturnBillService saleReturnBillService;
+    private SaleReturnBillplusService saleReturnBillService;
     @Resource
-    private IRoomService roomService;
+    private IRoomplusService roomService;
     @Resource
-    private IRoomInfoService roomInfoService;
+    private IRoomInfoplusService roomInfoService;
     @Resource
-    private IAccountService accountService;
+    private IAccountplusService accountService;
     @Resource
-    private IAccountInfoService accountInfoService;
+    private IAccountInfoplusService accountInfoService;
     @Override
     @Transactional
     public JsonVO<Integer> check(SaleReturnIdsDTO saleReturnIdsDTO) {

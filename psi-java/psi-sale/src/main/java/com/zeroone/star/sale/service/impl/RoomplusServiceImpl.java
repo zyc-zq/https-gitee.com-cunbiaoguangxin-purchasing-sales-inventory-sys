@@ -1,9 +1,8 @@
 package com.zeroone.star.sale.service.impl;
 
-import com.baomidou.mybatisplus.extension.conditions.query.QueryChainWrapper;
 import com.zeroone.star.sale.entity.Room;
-import com.zeroone.star.sale.mapper.RoomMapper;
-import com.zeroone.star.sale.service.IRoomService;
+import com.zeroone.star.sale.mapper.RoomplusMapper;
+import com.zeroone.star.sale.service.IRoomplusService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +18,7 @@ import java.util.List;
  * @since 2025-10-26
  */
 @Service
-public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements IRoomService {
+public class RoomplusServiceImpl extends ServiceImpl<RoomplusMapper, Room> implements IRoomplusService {
 
     @Override
     public void updateAndsave(List<Room> rooms) {

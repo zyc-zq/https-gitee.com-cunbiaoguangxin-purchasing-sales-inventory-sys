@@ -14,7 +14,7 @@ import java.util.List;
  * @author author
  * @since 2025-10-26
  */
-public interface IRoomInfoService extends IService<RoomInfo> {
+public interface IRoomInfoplusService extends IService<RoomInfo> {
 
     void saveBySreInfo(List<SreInfo> list);
 

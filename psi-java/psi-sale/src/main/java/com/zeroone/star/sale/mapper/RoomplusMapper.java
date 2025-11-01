@@ -13,6 +13,6 @@ import org.apache.ibatis.annotations.Mapper;
  * @since 2025-10-26
  */
 @Mapper
-public interface RoomMapper extends BaseMapper<Room> {
+public interface RoomplusMapper extends BaseMapper<Room> {
 
 }

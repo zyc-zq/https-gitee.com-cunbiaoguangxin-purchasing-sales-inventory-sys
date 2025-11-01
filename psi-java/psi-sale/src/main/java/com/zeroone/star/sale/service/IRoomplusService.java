@@ -13,7 +13,7 @@ import java.util.List;
  * @author author
  * @since 2025-10-26
  */
-public interface IRoomService extends IService<Room> {
+public interface IRoomplusService extends IService<Room> {
 
     void updateAndsave(List<Room> rooms);
 

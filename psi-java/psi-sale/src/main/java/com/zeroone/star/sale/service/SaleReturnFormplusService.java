@@ -5,7 +5,7 @@ import com.zeroone.star.project.dto.j4.sale.SaleReturnIdsDTO;
 import com.zeroone.star.project.query.j4.sale.SaleReturnCheckQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
-public interface SaleReturnFormService extends IService<SaleReturnCheckQuery> {
+public interface SaleReturnFormplusService extends IService<SaleReturnCheckQuery> {
     JsonVO<Integer> check(SaleReturnIdsDTO saleReturnIdsDTO);
 
     JsonVO<Integer> uncheck(SaleReturnIdsDTO saleReturnIdsDTO);
