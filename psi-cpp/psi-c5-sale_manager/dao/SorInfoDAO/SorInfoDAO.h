@@ -4,7 +4,7 @@
 #define _DETAILSALEORDER_DAO_
 #include "BaseDAO.h"
 #include "../../domain/do/SorInfoDO.h"
-#include "../../domain/query/SorInfoQuery.h"
+//#include "../../domain/query/SorInfoQuery.h"
 
 
 /*
@@ -30,7 +30,7 @@ public:
 	// 根据ID查询记录
 	PtrSor_infoDO querySorInfoByID(const string& id);
 	// 获取数据列表
-	std::list<PtrSor_infoDO> selectAll(const SorInfoQuery::Wrapper& query);
+	//std::list<PtrSor_infoDO> selectAll(const SorInfoQuery::Wrapper& query);
 	// 查询总记录数
 	int64_t count();
 	// 根据销售订单ID删除对应记录

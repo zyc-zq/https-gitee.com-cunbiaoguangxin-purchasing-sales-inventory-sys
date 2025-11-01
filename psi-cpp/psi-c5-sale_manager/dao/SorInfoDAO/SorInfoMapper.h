@@ -22,16 +22,16 @@ public:
 		data.setAttr(res->getString("attr"));
 		data.setUnit(res->getString("unit"));
 		data.setWarehouse(res->getString("warehouse"));
-		data.setPrice(res->getInt("price"));
-		data.setNums(res->getInt("nums"));
-		data.setDiscount(res->getInt("discount"));
-		data.setDsc(res->getInt("dsc"));
-		data.setTotal(res->getInt("total"));
-		data.setTax(res->getInt("tax"));
-		data.setTat(res->getInt("tat"));
-		data.setTpt(res->getInt("tpt"));
+		data.setPrice(res->getDouble("price"));
+		data.setNums(res->getDouble("nums"));
+		data.setDiscount(res->getDouble("discount"));
+		data.setDsc(res->getDouble("dsc"));
+		data.setTotal(res->getDouble("total"));
+		data.setTax(res->getDouble("tax"));
+		data.setTat(res->getDouble("tat"));
+		data.setTpt(res->getDouble("tpt"));
 		data.setData(res->getString("data"));
-		data.setHandle(res->getInt("handle"));
+		data.setHandle(res->getDouble("handle"));
 		return data;
 
 	}
@@ -52,16 +52,16 @@ public:
 		data->setGoods(res->getString("goods"));
 		data->setUnit(res->getString("unit"));
 		data->setWarehouse(res->getString("warehouse"));
-		data->setPrice(res->getInt("price"));
-		data->setNums(res->getInt("nums"));
-		data->setDiscount(res->getInt("discount"));
-		data->setDsc(res->getInt("dsc"));
-		data->setTotal(res->getInt("total"));
-		data->setTax(res->getInt("tax"));
-		data->setTat(res->getInt("tat"));
-		data->setTpt(res->getInt("tpt"));
+		data->setPrice(res->getDouble("price"));
+		data->setNums(res->getDouble("nums"));
+		data->setDiscount(res->getDouble("discount"));
+		data->setDsc(res->getDouble("dsc"));
+		data->setTotal(res->getDouble("total"));
+		data->setTax(res->getDouble("tax"));
+		data->setTat(res->getDouble("tat"));
+		data->setTpt(res->getDouble("tpt"));
 		data->setData(res->getString("data"));
-		data->setHandle(res->getInt("handle"));
+		data->setHandle(res->getDouble("handle"));
 		return data;
 	}
 };

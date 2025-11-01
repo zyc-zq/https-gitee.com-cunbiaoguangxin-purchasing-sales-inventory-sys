@@ -4,6 +4,8 @@
 #define _SELL_VIEW_DO_
 #include "DoInclude.h"
 #include "domain/query/SellQuery.h"  
+#include "domain/do/SellInfoDO.h"
+
 //   这里为了避免未定义问题实现了SellDO和SellInfoDO，将下面两个类删除再#include你们实现的就行，替换时最后面有注意事项
 class SellDO : public BaseDO {
 public:
@@ -78,6 +80,10 @@ public:
         MYSQL_ADD_FIELD("user", "s", user);
     }
 };
+
+/*
+* 重复定义，建议使用 domain/do/SellInfoDO.h 文件
+* 
 class SellInfoDO : public BaseDO {
     // 明细ID（主键）
     MYSQL_SYNTHESIZE(string, id, Id);
@@ -139,8 +145,11 @@ public:
         MYSQL_ADD_FIELD("data", "s", data);      // 备注
     }
 };
+
+
 // 注意事项：：注意这里的智能指针类型名称为  PtrSellInfoDO 和 PtrSellDO，如果名字有冲突，请自行修改
 typedef std::shared_ptr<SellInfoDO> PtrSellInfoDO;
+*/
 typedef std::shared_ptr<SellDO> PtrSellDO;
 
 

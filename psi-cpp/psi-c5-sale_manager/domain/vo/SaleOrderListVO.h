@@ -16,15 +16,28 @@ class SaleOrderDetailJsonVO :public JsonVO<SaleOrderDetailDTO::Wrapper> {
 /*
 	将生成的销售单响应给客户端的JSON对象
 */
-class SO_by_saleJsonVO : public JsonVO<addSO_by_saleDTO::Wrapper> {
-	DTO_INIT(SO_by_saleJsonVO, JsonVO<addSO_by_saleDTO::Wrapper>);
+class SO_by_saleJsonVO : public JsonVO<SellGenerateDTO::Wrapper> {
+	DTO_INIT(SO_by_saleJsonVO, JsonVO<SellGenerateDTO::Wrapper>);
+
+    DTO_FIELD(String, pid);
+    DTO_FIELD(String, goods);
+    DTO_FIELD(String, unit);
+    DTO_FIELD(String, warehouse);
+    DTO_FIELD(Float64, price);
+    DTO_FIELD(Float64, nums);
+    DTO_FIELD(Float64, total);
+    DTO_FIELD(Float64, tax);
+    DTO_FIELD(Float64, tat);
+    DTO_FIELD(Float64, tpt);
+
+
 };
 
 /*
-	将生成的销售单响应给客户端的JSON对象
+	将生成的采购订单响应给客户端的JSON对象
 */
-class PO_by_saleJsonVO : public JsonVO<addPO_by_saleDTO::Wrapper> {
-	DTO_INIT(PO_by_saleJsonVO, JsonVO<addPO_by_saleDTO::Wrapper>);
+class PO_by_saleJsonVO : public JsonVO<PurchaseGenerateDTO::Wrapper> {
+	DTO_INIT(PO_by_saleJsonVO, JsonVO<PurchaseGenerateDTO::Wrapper>);
 };
 
 // 批量删除销售订单返回结果

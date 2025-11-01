@@ -3,8 +3,6 @@
 #include "SorInfoMapper.h"
 
 
-
-
 bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 {
 	string id = soiDO.getId();
@@ -13,16 +11,16 @@ bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 	string attr = soiDO.getAttr();
 	string unit = soiDO.getUnit();
 	string warehouse = soiDO.getWarehouse();
-	int price = soiDO.getPrice();
-	int nums = soiDO.getNums();
-	int discount = soiDO.getDiscount();
-	int dsc = soiDO.getDsc();
-	int total = soiDO.getTotal();
-	int tax = soiDO.getTax();
-	int tat = soiDO.getTat();
-	int tpt = soiDO.getTpt();
+	double price = soiDO.getPrice();
+	double nums = soiDO.getNums();
+	double discount = soiDO.getDiscount();
+	double dsc = soiDO.getDsc();
+	double total = soiDO.getTotal();
+	double tax = soiDO.getTax();
+	double tat = soiDO.getTat();
+	double tpt = soiDO.getTpt();
 	string data = soiDO.getData();
-	int handle = soiDO.getHandle();
+	double handle = soiDO.getHandle();
 
 	if (id.empty() || pid.empty() || goods.empty())
 		return false;
@@ -31,7 +29,7 @@ bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 		"INSERT INTO `sor_info` (`id`,`pid`,`goods`,`attr`,\
 								`unit`,`warehouse`,`price`,`nums`,\
 								`discouce`,`dsc`,`total`,`tax`,`tat`,`tpt`,`data`,`handle`)\
-		VALUE ('%s','%s','%s','%s','%s','%s','%i','%i','%i','%i','%i','%i','%i','%s','%i',)";
+		VALUE ('%s','%s','%s','%s','%s','%s','%d','%d','%d','%d','%d','%d','%d','%s','%d',)";
 	snprintf
 	(
 		sqlBuffer,
@@ -60,26 +58,26 @@ bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 
 }
 
-PtrSor_infoDO SorInfoDAO::querySorInfoByID(const string& id)
-{
-	const std::string sql = "SELECT * FROM sor_info WHERE id = ?";
-	return sqlSession->executeQueryOne<PtrSor_infoDO>(sql, PtrSorInfoMapper(), "%s", id);
-}
+//PtrSor_infoDO SorInfoDAO::querySorInfoByID(const string& id)
+//{
+//	const std::string sql = "SELECT * FROM sor_info WHERE id = ?";
+//	return sqlSession->executeQueryOne<PtrSor_infoDO>(sql, PtrSorInfoMapper(), "%s", id);
+//}
 
 int64_t SorInfoDAO::count()
 {
 	return 0;
 }
 
-std::list<PtrSor_infoDO> SorInfoDAO::selectAll(const SorInfoQuery::Wrapper& query)
-{
-	string sql = "select * from sor_info ORDER BY id ASC;";
-	return sqlSession->executeQuery<PtrSor_infoDO>(sql, PtrSorInfoMapper());
-}
+//std::list<PtrSor_infoDO> SorInfoDAO::selectAll(const SorInfoQuery::Wrapper& query)
+//{
+//	string sql = "select * from sor_info ORDER BY id ASC;";
+//	return sqlSession->executeQuery<PtrSor_infoDO>(sql, PtrSorInfoMapper());
+//}
 
 int SorInfoDAO::deleteSorInfoByID(const string& id)
 {
-	if(id.empty())
+	if (id.empty())
 	{
 		std::cerr << "SorInfoDAO::deleteSorInfoByID: ²éÑ¯Ê§°Ü£¬IDÎª¿Õ" << std::endl;
 		return 0;
@@ -119,16 +117,16 @@ int SorInfoDAO::updateSorInfo(const SorInfoDO& soiDO)
 		string attr = soiDO.getAttr();
 		string unit = soiDO.getUnit();
 		string warehouse = soiDO.getWarehouse();
-		int price = soiDO.getPrice();
-		int nums = soiDO.getNums();
-		int discount = soiDO.getDiscount();
-		int dsc = soiDO.getDsc();
-		int total = soiDO.getTotal();
-		int tax = soiDO.getTax();
-		int tat = soiDO.getTat();
-		int tpt = soiDO.getTpt();
+		double price = soiDO.getPrice();
+		double nums = soiDO.getNums();
+		double discount = soiDO.getDiscount();
+		double dsc = soiDO.getDsc();
+		double total = soiDO.getTotal();
+		double tax = soiDO.getTax();
+		double tat = soiDO.getTat();
+		double tpt = soiDO.getTpt();
 		string data = soiDO.getData();
-		int handle = soiDO.getHandle();
+		double handle = soiDO.getHandle();
 
 		char sqlBuffer[1024] = { 0 };
 		string sqlTemplate = "UPDATE UPDATE sor_info \
@@ -151,18 +149,18 @@ int SorInfoDAO::updateSorInfo(const SorInfoDO& soiDO)
 			handle = %d,\
 			WHERE id = %s ";
 		snprintf(sqlBuffer, sizeof(sqlBuffer),
-			id.c_str(),pid.c_str(),goods.c_str(),attr.c_str(),unit.c_str(),warehouse.c_str(),price,nums,discount,dsc,total,tax,tat,tpt,data.c_str(),handle
+			id.c_str(), pid.c_str(), goods.c_str(), attr.c_str(), unit.c_str(), warehouse.c_str(), price, nums, discount, dsc, total, tax, tat, tpt, data.c_str(), handle
 		);
 
 		SqlSession* session = getSqlSession();
 		int affectedRows = session->executeUpdate(sqlBuffer);
 
-		if(affectedRows > 0)
+		if (affectedRows > 0)
 			std::cout << "SorInfo with ID " << id << " updated successfully." << std::endl;
 		else
 			std::cout << "No SorInfo found with ID " << id << "." << std::endl;
 	}
-	catch(const std::exception& e)
+	catch (const std::exception& e)
 	{
 		std::cerr << "Error updating SorInfo with ID " << id << ": " << e.what() << std::endl;
 		return 0;

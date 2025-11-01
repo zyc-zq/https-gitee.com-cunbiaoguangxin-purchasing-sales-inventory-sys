@@ -11,6 +11,7 @@
 #include "domain/dto/SaleOrderListDTO.h"
 #include "domain/query/SaleOrderListQuery.h"
 #include "domain/vo/SaleOrderListVO.h"
+#include "domain/vo/SellVO.h"
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 #define API_TAG_SALE_ORDER ZH_WORDS_GETTER("saleOrder.tag")
@@ -59,7 +60,7 @@ public:
 
 	//定义端点：获得生成销售单数据
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sor/addSO-by-sale",
-		addSO_by_sale, BODY_DTO(addSO_by_saleDTO::Wrapper, dto), executeAddSO(dto));
+		addSO_by_sale, BODY_DTO(SellGenerateDTO::Wrapper, dto), executeAddSO(dto));
 
 
 	//定义描述：获得生成采购订单数据
@@ -68,7 +69,7 @@ public:
 
 	//定义端点：获得生成采购订单数据
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sor/addPO-by-sale",
-		addPO_by_sale, BODY_DTO(addPO_by_saleDTO::Wrapper, dto), executeAddPO(dto));
+		addPO_by_sale, BODY_DTO(PurchaseGenerateDTO::Wrapper, dto), executeAddPO(dto));
 
 	//新增销售订单描述
 	API_DEF_ENDPOINT_INFO_AUTH(
@@ -188,9 +189,9 @@ private:
 	//获取指定销售订单详情执行函数
 	SaleOrderDetailJsonVO::Wrapper executeQuerySaleOrderDetail(const String& id);
 	//获得生成销售单执行函数
-	StringJsonVO::Wrapper executeAddSO(const addSO_by_saleDTO::Wrapper& dto);
-	//获得生成采购订单执行函数
-	StringJsonVO::Wrapper executeAddPO(const addPO_by_saleDTO::Wrapper& dto);
+	SO_by_saleJsonVO::Wrapper executeAddSO(const SellGenerateDTO::Wrapper& dto);
+	//获得生成采购订单执行函数(待修改)
+	PO_by_saleJsonVO::Wrapper executeAddPO(const PurchaseGenerateDTO::Wrapper& dto);
 	//新增销售订单执行函数
 	StringJsonVO::Wrapper executeAddSaleOrder(const SaleOrderAddDTO::Wrapper& dto);
 	// 删除销售订单（支持批量）
