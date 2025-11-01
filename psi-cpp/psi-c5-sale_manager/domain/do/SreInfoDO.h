@@ -47,8 +47,7 @@ public:
     MYSQL_SYNTHESIZE(double, tpt, Tpt);
     // 附加数据
     MYSQL_SYNTHESIZE(string, data, Data);
-    // 退货标记
-    MYSQL_SYNTHESIZE(int, retreat, Retreat);
+    
 
 public:
     SreInfoDO() : BaseDO("sre_info")
