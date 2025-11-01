@@ -63,6 +63,8 @@ class SreListDTO : public oatpp::DTO {
 
 class SreInfoDTO : public oatpp::DTO {
 	DTO_INIT(SreInfoDTO, DTO);
+	//关联单据|SELL
+	API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("saleReturnOrder.field.source"));
 	//辅助属性
 	API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("goods.field.attr"));
 	//单位
@@ -92,7 +94,7 @@ class SingleInfoDTO : public SreInfoDTO {
 
 	DTO_INIT(SingleInfoDTO, SreInfoDTO);
 	//商品id
-	API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("goods.field.goods"));
+	API_DTO_FIELD_REQUIRE(String, goods, ZH_WORDS_GETTER("goods.field.goods"), true);
 };
 
 //获取数据库传出的单项退货商品信息

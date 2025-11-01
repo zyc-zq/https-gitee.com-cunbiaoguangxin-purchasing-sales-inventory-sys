@@ -2,6 +2,75 @@
 #include "SaleReturnOrderController.h"
 #include "../../service/SreService/SreService.h"
 
+//判断info关键字段非空  (数据库内的非空字段+仓库+批次)
+static bool is_sreinfo_notnull(const SingleInfoDTO::Wrapper& dto) {
+    return dto->unit && dto->price && dto->nums && dto->discount && dto->dsc && dto->total && dto->goods && dto->warehouse && dto->batch;
+}
+
+//判断sre关键字段非空
+static bool is_sre_notnull(const SreAddDTO::Wrapper& dto) {
+    bool notnull = 
+        dto->frame && dto->customer && dto->time && dto->number && dto->user
+     && dto->totalMoney && dto->actual && dto->money && dto->cost && dto->infos
+     && dto->examine && dto->nucleus && dto->cse && dto->invoice && dto->check;
+    if (notnull) {
+        for (auto& one : *dto->infos) {
+            if (!is_sreinfo_notnull(one)) return false;
+        }
+        return true;
+    }
+    return false;
+}
+
+//判断sreinfo所有字段的有效性(不支持价格，数量<0)
+static bool is_sreinfo_valid(const SingleInfoDTO::Wrapper& dto) {
+    if (dto->source && dto->source->size() > 32) return false;
+    if (dto->goods->empty() || dto->goods->size() > 32) return false;
+    if (dto->attr && dto->attr->size() > 64) return false;
+    if (dto->unit->empty() || dto->unit->size() > 32) return false;
+    if (dto->warehouse->empty() || dto->warehouse->size() > 32) return false;
+    if (dto->batch->empty() || dto->batch->size() > 32) return false;
+    if (dto->mfd && dto->mfd->size() > 30) return false;                //暂时不解析时间
+    if (dto->price.getPtr() == nullptr || dto->price < 0 || dto->price > 1e13) return false;
+    if (dto->nums.getPtr() == nullptr || dto->nums < 0 || dto->nums > 1e13) return false;
+    if (dto->discount.getPtr() == nullptr || dto->discount < 0 || dto->discount > 1e6) return false;
+    if (dto->dsc.getPtr() == nullptr || dto->dsc < 0 || dto->dsc > 1e13) return false;
+    if (dto->total.getPtr() == nullptr || dto->total < 0 || dto->total > 1e13) return false;
+    if (dto->data && dto->data->size() > 256) return false;
+    return true;
+}
+
+
+//判断sre所有字段的有效性
+static bool is_sre_valid(const SreAddDTO::Wrapper& dto) {
+    if (dto->source && dto->source->size() > 32) return false;
+    if (dto->frame->empty() || dto->frame->size() > 32) return false;
+    if (dto->customer->empty() || dto->customer->size() > 32) return false;
+    if (dto->time->empty() || dto->time->size() > 30) return false;         //暂时不解析时间
+    if (dto->number->empty() || dto->number->size() > 32) return false;
+    if (dto->actual.getPtr() == nullptr || dto->actual < 0 || dto->actual > 1e17) return false;
+    if (dto->money.getPtr() == nullptr || dto->money < 0 || dto->money > 1e17) return false;
+    if (dto->cost.getPtr() == nullptr || dto->cost < 0 || dto->cost > 1e17) return false;
+    if (dto->account && dto->account->size() > 32) return false;
+    if (dto->people && dto->people->size() > 32) return false;
+    if (dto->logistics && dto->logistics->size() > 65535) return false;
+    if (dto->file && dto->file->size() > 65535) return false;
+    if (dto->data && dto->data->size() > 256) return false;
+    if (dto->more && dto->more->size() > 65535) return false;
+    if (dto->examine.getPtr() == nullptr || dto->examine < 0 || dto->examine > 1) return false;
+    if (dto->nucleus.getPtr() == nullptr || dto->nucleus < 0 || dto->nucleus > 2) return false;
+    if (dto->cse.getPtr() == nullptr || dto->cse < 0 || dto->cse > 3) return false;
+    if (dto->invoice.getPtr() == nullptr || dto->invoice < 0 || dto->invoice > 3) return false;
+    if (dto->check.getPtr() == nullptr || dto->check < 0 || dto->check > 1) return false;
+    if (dto->user->empty() || dto->user->size() > 32) return false;
+    for (const auto& one : *dto->infos) {
+        if (!is_sreinfo_valid(one)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 //退货单分页查询数据
 SreListJsonVO::Wrapper SaleReturnOrderController::execSreQueryList(const SreListQuery::Wrapper& query) {
      SreService service;
@@ -24,11 +93,20 @@ SreDetailJsonVO::Wrapper SaleReturnOrderController::execSreQueryDetail(const Sre
 SreAddJsonVO::Wrapper SaleReturnOrderController::execSreAddList(const SreAddDTO::Wrapper& dto) {
 	auto jvo = SreAddJsonVO::createShared();
     SreService service;
+
+    if (!is_sre_notnull(dto)) {
+        jvo->init(nullptr, RS_PARAMS_INVALID);
+        return jvo;
+    }
+    if (!is_sre_valid(dto)) {
+        jvo->init(nullptr, RS_PARAMS_INVALID);
+        return jvo;
+    }
+
     string id = service.addList(dto);
     jvo->success(id);
 	return jvo;
 }
-
 // 执行函数：修改销售退货单
 StringJsonVO::Wrapper SaleReturnOrderController::executeUpdateSre(const SreUpdateDTO::Wrapper& sreUpdateDto) {
     auto resp = StringJsonVO::createShared();

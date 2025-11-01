@@ -135,7 +135,7 @@ std::string SreService::addList(const SreAddDTO::Wrapper& dto) {
 			auto infoDO = make_shared<SreInfoDO>();
 			infoDO->setId(uf.genUuid());
 			infoDO->setPid(sreid);
-			infoDO->setSource(dto->source ? dto->source->c_str() : "");
+			infoDO->setSource(one->source ? one->source->c_str() : "");
 			infoDO->setGoods(one->goods ? one->goods->c_str() : "");
 			infoDO->setAttr(one->attr ? one->attr->c_str() : "");
 			infoDO->setUnit(one->unit ? one->unit->c_str() : "");
