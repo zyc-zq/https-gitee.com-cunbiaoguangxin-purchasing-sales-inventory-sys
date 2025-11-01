@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.sale.mapper.SaleReturnMapper">
     <insert id="insertBatch">
-        INSERT INTO is_sre_info (
+        INSERT INTO sre_info (
         goods,
         attr,
         unit,
@@ -111,7 +111,7 @@
             tat,
             tpt,
             data
-        from is_sre_info
+        from sre_info
         order by id
         limit #{start},#{batchSize}
     </select>

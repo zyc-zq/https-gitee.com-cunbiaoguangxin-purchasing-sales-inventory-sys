@@ -90,7 +90,7 @@ public class SaleReturnFormServiceImpl implements SaleReturnFormService {
             path = dfs.fetchUrl(info, fileServerUrl, true);
             path = path.replaceAll("\\\\\\\\", "/")  // 先替换多个反斜杠
                     .replaceAll("\\\\", "/")       // 再替换单个反斜杠
-                    .replaceAll("http:/([^/])", "http://$1")  // 修复 http:/ip 为 http://ip
+                    .replaceAll("http:/([^/])", "http://$1")
                     .replaceAll("https:/([^/])", "https://$1");
             log.info("文件上传成功，路径：{}", path);
             try (InputStream inputStream = new URL(path).openStream()) {

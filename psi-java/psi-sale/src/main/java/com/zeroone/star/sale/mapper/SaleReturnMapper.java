@@ -19,7 +19,7 @@ public interface SaleReturnMapper {
 
     Page<SaleReturnDTO> selectSaleReturnPage(Page<SaleReturnDTO> page, @Param("query") SaleReturnQuery query);
 
-    @Select("select * from is_sre_info where id = #{id}")
+    @Select("select * from sre_info where id = #{id}")
     List<SaleReturnInfoDTO> selectSaleRReturnInfo(String id);
 
 
