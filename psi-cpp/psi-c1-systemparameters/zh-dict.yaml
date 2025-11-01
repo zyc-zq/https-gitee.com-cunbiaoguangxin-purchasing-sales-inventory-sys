@@ -190,7 +190,7 @@ personnel:
   py: 拼音信息
   number: 人员编号
   frame: 所属组织
-  sex: 人员性别（男：1 女：0）
+  sex: 人员性别
   tel: 联系电话
   add: 联系地址
   card: 身份证号

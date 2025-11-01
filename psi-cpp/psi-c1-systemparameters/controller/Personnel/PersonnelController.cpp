@@ -313,9 +313,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Person
 		[result](ExcelComponent* ex) {
 			// 写入表头
 			ex->addHeader({
-				ZH_WORDS_GETTER("personnel.field.id") ,
 				ZH_WORDS_GETTER("personnel.field.name") ,
-				ZH_WORDS_GETTER("personnel.field.py") ,
 				ZH_WORDS_GETTER("personnel.field.number"),
 				ZH_WORDS_GETTER("personnel.field.frame") ,
 				ZH_WORDS_GETTER("personnel.field.sex") ,
@@ -323,26 +321,26 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Person
 				ZH_WORDS_GETTER("personnel.field.add"),
 				ZH_WORDS_GETTER("personnel.field.card") ,
 				ZH_WORDS_GETTER("personnel.field.data") ,
-				ZH_WORDS_GETTER("personnel.field.more") 
 				});
 			// 写入数据
 			int row = 2;
 			int col = 1;
 			for (auto item : *(result.get())) {
 				col = 1;
-				ex->setCellValue(row, col++, item->id ? (item->id) : "");
 				ex->setCellValue(row, col++, item->name ? (item->name) : "");
-				ex->setCellValue(row, col++, item->py ? (item->py) : "");
 				ex->setCellValue(row, col++, item->number ? (item->number) : "");
 				ex->setCellValue(row, col++, item->frame ? (item->frame) : "");
-				ex->setCellValue(row, col++, std::to_string(item->sex));
+				if(item->sex==1) ex->setCellValue(row, col++, u8"男");
+				else ex->setCellValue(row, col++, u8"女");
 				ex->setCellValue(row, col++, item->tel ? (item->tel) : "");
 				ex->setCellValue(row, col++, item->add ? (item->add) : "");
 				ex->setCellValue(row, col++, item->card ? (item->card) : "");
 				ex->setCellValue(row, col++, item->data ? (item->data) : "");
-				ex->setCellValue(row, col++, item->more ? (item->more) : "");
 				ex->setRowProperties(row++);
 			}
+
+			int totalCount = result->size();
+			ex->setCellValue(row, 1, u8"总数：" + std::to_string(totalCount));
 		});
 
 	// 组装下发数据
@@ -420,22 +418,22 @@ PersonnelImportJsonVO::Wrapper PersonnelController::execImportPeople(std::shared
 	for (int i = 1; i < rows.size(); i++) {
 		auto dto = PersonnelImportDTO::createShared();
 		dto->name = rows[i][0];
-		dto->py = rows[i][1];
-		dto->number = rows[i][2];
-		dto->frame = rows[i][3];
-		if (rows[i][4] == u8"1") {
+		dto->py = "";
+		dto->number = rows[i][1];
+		dto->frame = rows[i][2];
+		if (rows[i][3] == u8"男") {
 			dto->sex = (int8_t)1;
-		}else if (rows[i][4] == u8"0") {
+		}else if (rows[i][3] == u8"女") {
 			dto->sex = (int8_t)0;
 		}
 		else {
 			dto->sex = (int8_t)-1;
 		}
-		dto->tel = rows[i][5];
-		dto->add = rows[i][6];
-		dto->card = rows[i][7];
-		dto->data = rows[i][8];
-		dto->more = rows[i][9];
+		dto->tel = rows[i][4];
+		dto->add = rows[i][5];
+		dto->card = rows[i][6];
+		dto->data = rows[i][7];
+		dto->more = "";
 		peoplelist->push_back(dto);
 	}
 
