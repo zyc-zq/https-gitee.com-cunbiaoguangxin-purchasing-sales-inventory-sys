@@ -24,7 +24,7 @@
     @change="$emit('update:model', $event)"
   >
     <el-option
-      v-for="(option, index) in (item.fprops as MyFormSelectProps).options"
+      v-for="(option, index) in ((item.fprops as MyFormSelectProps)?.options || [])"
       :key="index"
       :="option"
     />
@@ -54,7 +54,7 @@
     @change="$emit('update:model', $event)"
   >
     <el-checkbox
-      v-for="(checkbox, index) in (item.fprops as MyFormCheckBoxGroupProps).checkboxes"
+      v-for="(checkbox, index) in ((item.fprops as MyFormCheckBoxGroupProps)?.checkboxes || [])"
       :key="index"
       :style="{ width: item.fprops?.width }"
       :="checkbox"
@@ -77,7 +77,7 @@
     @change="$emit('update:model', $event)"
   >
     <el-radio
-      v-for="(radio, index) in (item.fprops as MyFormRadioBoxGroupProps).radioboxes"
+      v-for="(radio, index) in ((item.fprops as MyFormRadioBoxGroupProps)?.radioboxes || [])"
       :key="index"
       :style="{ width: item.fprops?.width }"
       :="radio"

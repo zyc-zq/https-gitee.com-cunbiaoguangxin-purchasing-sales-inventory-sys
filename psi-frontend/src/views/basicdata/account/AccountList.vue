@@ -1,402 +1,607 @@
 <template>
-  <div class="account-management">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>资金账户</span>
+  <div class="sys-area">
+    <!-- 操作按钮区域 -->
+    <div class="operation-bar">
+      <div class="operation-left">
+        <!-- 三点下拉菜单 -->
+        <div class="dropdown-menu">
+          <button class="dropdown-button" @click="dropdownVisible = !dropdownVisible">
+            <span class="dots-menu">•••</span>
+          </button>
+          <div
+            v-if="dropdownVisible"
+            class="dropdown-content"
+            @click.stop
+          >
+            <!-- 搜索表单 -->
+            <div class="search-form">
+              <div class="form-row">
+                <el-input
+                  v-model="searchForm.name"
+                  placeholder="请输入账户名称"
+                  clearable
+                  size="large"
+                  class="form-input"
+                />
+                <el-input
+                  v-model="searchForm.code"
+                  placeholder="请输入账户编号"
+                  clearable
+                  size="large"
+                  class="form-input"
+                />
+              </div>
+              <div class="form-row">
+                <el-input
+                  v-model="searchForm.remark"
+                  placeholder="请输入备注信息"
+                  clearable
+                  size="large"
+                  class="form-input"
+                />
+              </div>
+              <div class="form-row search-button-row">
+                <el-button circle @click="handleSearch">
+                  <el-icon><Search /></el-icon>
+                </el-button>
+                <el-button @click="handleResetSearch">重置</el-button>
+              </div>
+            </div>
+          </div>
         </div>
-      </template>
-
-      <!-- 搜索区域 -->
-      <el-form :model="searchForm" :inline="true" class="search-form">
-        <el-form-item label="账户名称">
-          <el-input v-model="searchForm.name" placeholder="请输入账户名称" clearable />
-        </el-form-item>
-        <el-form-item label="账户编码">
-          <el-input v-model="searchForm.code" placeholder="请输入账户编码" clearable />
-        </el-form-item>
-        <el-form-item label="账户类型">
-          <el-select v-model="searchForm.type" placeholder="请选择账户类型" clearable>
-            <el-option label="银行账户" value="银行账户" />
-            <el-option label="第三方支付" value="第三方支付" />
-            <el-option label="现金账户" value="现金账户" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="请选择状态" clearable>
-            <el-option label="启用" :value="1" />
-            <el-option label="禁用" :value="0" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">查询</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-
-      <!-- 操作按钮区域 -->
-      <div class="action-buttons">
-        <el-button type="primary" @click="handleAdd">新增账户</el-button>
-        <el-button type="danger" @click="handleBatchDelete" :disabled="!hasSelection">批量删除</el-button>
       </div>
 
-      <!-- 数据表格 -->
-      <el-table
-        v-loading="loading"
-        :data="accountList"
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="code" label="账户编码" width="120" />
-        <el-table-column prop="name" label="账户名称" show-overflow-tooltip />
-        <el-table-column prop="type" label="账户类型" width="120" />
-        <el-table-column prop="balance" label="账户余额" width="120">
-          <template #default="scope">
-            {{ formatPrice(scope.row.balance) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="bank" label="开户银行" width="120" show-overflow-tooltip />
-        <el-table-column prop="accountNo" label="账户号码" width="180" show-overflow-tooltip />
-        <el-table-column prop="status" label="状态" width="80">
-          <template #default="scope">
-            <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
-              {{ scope.row.status === 1 ? '启用' : '禁用' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" />
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="scope">
-            <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div class="operation-right">
+        <el-button type="primary" @click="handleAdd" class="action-btn">
+          <el-icon><Plus /></el-icon>
+          新增
+        </el-button>
+        <el-button @click="handleRefresh" class="action-btn">
+          <el-icon><Refresh /></el-icon>
+          刷新
+        </el-button>
+      </div>
+    </div>
 
-      <!-- 分页 -->
-      <div class="pagination">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.size"
-          :page-sizes="[10, 20, 50, 100]"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="pagination.total"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
+    <el-divider class="custom-divider" />
+
+    <!-- 主内容区域：表格和右侧操作栏 -->
+    <div class="main-content">
+      <!-- 数据表格 -->
+      <div class="table-section">
+        <!-- 表格容器 - 添加滚动条 -->
+        <div class="table-container">
+          <el-table
+            :data="paginatedAccounts"
+            style="width: 100%"
+            border
+            highlight-current-row
+          >
+            <el-table-column prop="name" label="账户名称" width="180" />
+            <el-table-column prop="code" label="账户编号" width="150" />
+            <el-table-column prop="org" label="所属组织" width="120" />
+            <el-table-column prop="balance" label="账户余额" width="150" :formatter="formatPrice" />
+            <el-table-column prop="remark" label="备注信息" />
+            <el-table-column label="相关操作" width="120" fixed="right">
+              <template #default="{ row }">
+                <el-button-group>
+                  <el-button size="small" @click="handleView(row)">详情</el-button>
+                  <el-button type="danger" size="small" @click="handleDelete(row)">删除</el-button>
+                </el-button-group>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <!-- 分页 -->
+        <div class="pagination">
+          <el-pagination
+            v-model:current-page="currentPage"
+            v-model:page-size="pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="filteredAccounts.length"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 账户详情对话框 -->
+  <el-dialog
+    v-model="dialogVisible"
+    :title="dialogType === 'add' ? '新增账户' : '账户详情'"
+    width="720px"
+    :before-close="handleDialogClose"
+  >
+    <div class="form-content">
+      <div class="form-grid">
+        <div class="form-item">
+          <label class="required">账户名称</label>
+          <el-input v-model="accountForm.name" placeholder="请输入账户名称" />
+        </div>
+        <div class="form-item">
+          <label class="required">账户编号</label>
+          <el-input v-model="accountForm.code" placeholder="请输入账户编号" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-item">
+          <label class="required">所属组织</label>
+          <el-select v-model="accountForm.org" placeholder="请选择所属组织">
+            <el-option label="默认组织" value="默认组织" />
+            <el-option label="四川" value="四川" />
+            <el-option label="达利西亚" value="达利西亚" />
+          </el-select>
+        </div>
+        <div class="form-item">
+          <label class="required">余额日期</label>
+          <el-date-picker
+            v-model="accountForm.balanceDate"
+            type="date"
+            placeholder="请输入余额日期"
+            style="width: 100%"
+          />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-item">
+          <label class="required">期初余额</label>
+          <el-input-number
+            v-model="accountForm.balance"
+            :precision="2"
+            :step="0.01"
+            :min="0"
+            style="width: 100%"
+          />
+        </div>
+      </div>
+      <div class="form-item full-width">
+        <label>备注信息</label>
+        <el-input
+          v-model="accountForm.remark"
+          placeholder="请输入备注信息"
+          type="textarea"
+          :rows="3"
         />
       </div>
-    </el-card>
+    </div>
 
-    <!-- 编辑弹窗 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogType === 'add' ? '新增账户' : '编辑账户'"
-      width="600px"
-      destroy-on-close
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        label-width="100px"
-      >
-        <el-form-item label="账户名称" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入账户名称" />
-        </el-form-item>
-        <el-form-item label="账户编码" prop="code">
-          <el-input v-model="formData.code" placeholder="请输入账户编码" />
-        </el-form-item>
-        <el-form-item label="账户类型" prop="type">
-          <el-select v-model="formData.type" placeholder="请选择账户类型">
-            <el-option label="银行账户" value="银行账户" />
-            <el-option label="第三方支付" value="第三方支付" />
-            <el-option label="现金账户" value="现金账户" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="初始余额" prop="balance">
-          <el-input-number
-            v-model="formData.balance"
-            :min="0"
-            :precision="2"
-            placeholder="请输入初始余额"
-          />
-        </el-form-item>
-        <el-form-item label="开户银行" prop="bank">
-          <el-input v-model="formData.bank" placeholder="请输入开户银行" />
-        </el-form-item>
-        <el-form-item label="账户号码" prop="accountNo">
-          <el-input v-model="formData.accountNo" placeholder="请输入账户号码" />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-switch v-model="formData.status" :active-value="1" :inactive-value="0" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
-  </div>
+    <template #footer>
+      <div style="display: flex; justify-content: flex-end; gap: 10px">
+        <el-button @click="handleDialogClose">取消</el-button>
+        <el-button type="primary" @click="handleSave">保存</el-button>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import '../styles/common-styles.css';
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { AccountAPI, type Account, type AccountQuery } from '@/apis/basicdata/account'
+import { Search, Plus, Refresh } from '@element-plus/icons-vue'
 
-// 搜索表单
+// 接口定义
+interface Account {
+  id: string
+  name: string
+  code: string
+  org: string
+  balance: number
+  balanceDate?: string
+  remark: string
+}
+
+interface AccountQuery {
+  name: string
+  code: string
+  remark: string
+}
+
+// 响应式数据
+const dropdownVisible = ref(false)
+const currentPage = ref(1)
+const pageSize = ref(10)
+const accountList = ref<Account[]>([
+  { id: '1', name: '111', code: '222', org: '默认组织', balance: -702, remark: '' },
+  { id: '2', name: '四川账户', code: '4523423', org: '四川', balance: -1339871.27, remark: '' },
+  { id: '3', name: '让让让', code: 'qweqwe', org: '默认组织', balance: 809306790, remark: '' },
+  { id: '4', name: 'qwe', code: 'qwe', org: '达利西亚', balance: 651164523, remark: '' },
+  { id: '5', name: '中国现金', code: '111', org: '默认组织', balance: 605841123.56, remark: '' },
+  { id: '6', name: '1', code: '1', org: '默认组织', balance: 11359430, remark: '' }
+])
+const dialogVisible = ref(false)
+const dialogType = ref<'add' | 'edit'>('add')
+const currentAccount = ref<Account | null>(null)
+
+// 表单数据
 const searchForm = reactive<AccountQuery>({
   name: '',
   code: '',
-  type: '',
-  status: undefined
+  remark: ''
 })
 
-// 分页数据
-const pagination = reactive({
-  current: 1,
-  size: 10,
-  total: 0
-})
-
-// 表格数据
-const accountList = ref<Account[]>([])
-const loading = ref(false)
-const selectedRows = ref<Account[]>([])
-
-// 弹窗相关
-const dialogVisible = ref(false)
-const dialogType = ref<'add' | 'edit'>('add')
-const formRef = ref()
-const formData = reactive<Partial<Account>>({
+const accountForm = reactive<Partial<Account>>({
   name: '',
   code: '',
-  type: '银行账户',
+  org: '默认组织',
   balance: 0,
-  bank: '',
-  accountNo: '',
-  status: 1
+  balanceDate: new Date().toISOString().split('T')[0],
+  remark: ''
 })
 
-// 表单验证规则
-const formRules = {
-  name: [{ required: true, message: '请输入账户名称', trigger: 'blur' }],
-  code: [{ required: true, message: '请输入账户编码', trigger: 'blur' }],
-  type: [{ required: true, message: '请选择账户类型', trigger: 'change' }],
-  balance: [{ required: true, message: '请输入初始余额', trigger: 'blur' }],
-  bank: [
-    {
-      required: (rule: any, value: any, callback: any) => {
-        // 如果不是现金账户，则需要填写银行信息
-        if (formData.type !== '现金账户' && !value) {
-          callback(new Error('请输入开户银行'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur'
-    }
-  ],
-  accountNo: [
-    {
-      required: (rule: any, value: any, callback: any) => {
-        // 如果不是现金账户，则需要填写账户号码
-        if (formData.type !== '现金账户' && !value) {
-          callback(new Error('请输入账户号码'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-}
-
 // 计算属性
-const hasSelection = computed(() => selectedRows.value.length > 0)
+const filteredAccounts = computed(() => {
+  return accountList.value.filter(account => {
+    const nameMatch = !searchForm.name || account.name.toLowerCase().includes(searchForm.name.toLowerCase())
+    const codeMatch = !searchForm.code || account.code.toLowerCase().includes(searchForm.code.toLowerCase())
+    const remarkMatch = !searchForm.remark || account.remark.toLowerCase().includes(searchForm.remark.toLowerCase())
+    return nameMatch && codeMatch && remarkMatch
+  })
+})
+
+const paginatedAccounts = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  return filteredAccounts.value.slice(start, end)
+})
 
 // 生命周期
 onMounted(() => {
-  loadAccountList()
+  document.addEventListener('click', handleDocumentClick)
 })
 
-// 加载账户列表
-async function loadAccountList() {
-  loading.value = true
-  try {
-    const params = {
-      ...searchForm,
-      current: pagination.current,
-      size: pagination.size
-    }
-    const res = await AccountAPI.getAccountList(params)
-    accountList.value = res.data.records
-    pagination.total = res.data.total
-  } catch (error) {
-    ElMessage.error('加载账户列表失败')
-    console.error('加载账户列表失败:', error)
-  } finally {
-    loading.value = false
+onUnmounted(() => {
+  document.removeEventListener('click', handleDocumentClick)
+})
+
+// 事件处理函数
+function handleDocumentClick(event: MouseEvent) {
+  const target = event.target as HTMLElement
+  if (!target.closest('.dropdown-menu')) {
+    dropdownVisible.value = false
   }
 }
 
-// 查询
 function handleSearch() {
-  pagination.current = 1
-  loadAccountList()
+  currentPage.value = 1
+  dropdownVisible.value = false
+  console.log('搜索条件:', searchForm)
 }
 
-// 重置
-function handleReset() {
-  Object.assign(searchForm, {
-    name: '',
-    code: '',
-    type: '',
-    status: undefined
-  })
+function handleResetSearch() {
+  searchForm.name = ''
+  searchForm.code = ''
+  searchForm.remark = ''
+  currentPage.value = 1
 }
 
-// 选择变化
-function handleSelectionChange(val: Account[]) {
-  selectedRows.value = val
-}
-
-// 分页大小变化
 function handleSizeChange(val: number) {
-  pagination.size = val
-  loadAccountList()
+  pageSize.value = val
+  currentPage.value = 1
 }
 
-// 页码变化
 function handleCurrentChange(val: number) {
-  pagination.current = val
-  loadAccountList()
+  currentPage.value = val
 }
 
-// 新增
 function handleAdd() {
   dialogType.value = 'add'
-  // 清空表单数据
-  Object.assign(formData, {
+  currentAccount.value = null
+  Object.assign(accountForm, {
     name: '',
     code: '',
-    type: '银行账户',
+    org: '默认组织',
     balance: 0,
-    bank: '',
-    accountNo: '',
-    status: 1
+    balanceDate: new Date().toISOString().split('T')[0],
+    remark: ''
   })
-  // 打开弹窗
   dialogVisible.value = true
 }
 
-// 编辑
-function handleEdit(row: Account) {
+function handleView(row: Account) {
   dialogType.value = 'edit'
-  // 复制数据到表单
-  Object.assign(formData, row)
-  // 打开弹窗
+  currentAccount.value = row
+  Object.assign(accountForm, {
+    name: row.name,
+    code: row.code,
+    org: row.org,
+    balance: row.balance,
+    balanceDate: row.balanceDate || new Date().toISOString().split('T')[0],
+    remark: row.remark
+  })
   dialogVisible.value = true
 }
 
-// 删除
 function handleDelete(row: Account) {
   ElMessageBox.confirm(`确定要删除账户「${row.name}」吗？`, '删除确认', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(async () => {
-    try {
-      await AccountAPI.deleteAccount(row.id)
-      ElMessage.success('删除成功')
-      loadAccountList()
-    } catch (error) {
-      ElMessage.error('删除失败')
-    }
+  }).then(() => {
+    accountList.value = accountList.value.filter(account => account.id !== row.id)
+    ElMessage.success('删除成功')
+  }).catch(() => {
+    // 取消删除
   })
 }
 
-// 批量删除
-function handleBatchDelete() {
-  if (selectedRows.value.length === 0) {
-    ElMessage.warning('请选择要删除的账户')
+function handleSave() {
+  if (!accountForm.name || !accountForm.code || !accountForm.org) {
+    ElMessage.error('请填写必填项')
     return
   }
 
-  ElMessageBox.confirm(`确定要删除选中的 ${selectedRows.value.length} 个账户吗？`, '删除确认', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    try {
-      const ids = selectedRows.value.map(row => row.id)
-      await AccountAPI.batchDeleteAccount(ids)
-      ElMessage.success('删除成功')
-      loadAccountList()
-      selectedRows.value = []
-    } catch (error) {
-      ElMessage.error('删除失败')
+  if (dialogType.value === 'add') {
+    const newAccount: Account = {
+      id: Date.now().toString(),
+      name: accountForm.name!,
+      code: accountForm.code!,
+      org: accountForm.org!,
+      balance: accountForm.balance || 0,
+      balanceDate: accountForm.balanceDate,
+      remark: accountForm.remark || ''
     }
-  })
-}
-
-// 提交表单
-async function handleSubmit() {
-  if (!formRef.value) return
-  
-  try {
-    await formRef.value.validate()
-    
-    if (dialogType.value === 'add') {
-      await AccountAPI.addAccount(formData)
-      ElMessage.success('新增成功')
-    } else {
-      await AccountAPI.updateAccount(formData.id!, formData)
-      ElMessage.success('更新成功')
+    accountList.value.unshift(newAccount)
+    ElMessage.success('新增成功')
+  } else {
+    if (currentAccount.value) {
+      const index = accountList.value.findIndex(acc => acc.id === currentAccount.value!.id)
+      if (index !== -1) {
+        accountList.value[index] = {
+          ...accountList.value[index],
+          name: accountForm.name!,
+          code: accountForm.code!,
+          org: accountForm.org!,
+          balance: accountForm.balance || 0,
+          balanceDate: accountForm.balanceDate,
+          remark: accountForm.remark || ''
+        }
+        ElMessage.success('更新成功')
+      }
     }
-    
-    dialogVisible.value = false
-    loadAccountList()
-  } catch (error: any) {
-    if (error === false) {
-      // 表单验证失败
-      return
-    }
-    ElMessage.error(dialogType.value === 'add' ? '新增失败' : '更新失败')
   }
+  
+  dialogVisible.value = false
 }
 
-// 格式化价格
+function handleDialogClose() {
+  dialogVisible.value = false
+}
+
+function handleRefresh() {
+  // 模拟刷新数据
+  ElMessage.success('数据已刷新')
+  console.log('刷新数据')
+}
+
 function formatPrice(price: number) {
   return price.toFixed(2)
 }
 </script>
 
 <style scoped>
-.account-management {
+.sys-area {
   padding: 20px;
 }
 
-.card-header {
+.operation-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 16px;
 }
 
-.search-form {
-  margin-bottom: 20px;
-}
-
-.action-buttons {
-  margin-bottom: 20px;
+.operation-left {
   display: flex;
+  align-items: center;
+}
+
+.operation-right {
+  display: flex;
+  align-items: center;
   gap: 10px;
 }
 
-.pagination {
-  margin-top: 20px;
+.action-btn {
+  margin-left: 8px;
+}
+
+.custom-divider {
+  margin: 16px 0;
+}
+
+.main-content {
   display: flex;
+  gap: 16px;
+}
+
+.table-section {
+  flex: 1;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.table-container {
+  padding: 20px;
+  max-height: calc(100vh - 240px);
+  overflow-y: auto;
+  font-size: 14px;
+}
+
+.pagination {
+  padding: 16px 20px;
+  border-top: 1px solid #ebeef5;
+  background: #fafafa;
+}
+
+.dropdown-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-button {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 5px 10px;
+  color: #606266;
+}
+
+.dots-menu {
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+
+.dropdown-content {
+  position: absolute;
+  background-color: #f9f9f9;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  padding: 16px;
+  z-index: 1000;
+  border-radius: 4px;
+  left: 0;
+  top: 100%;
+  margin-top: 4px;
+  min-width: 800px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+}
+
+.form-input,
+.form-select {
+  flex: 1;
+}
+
+.search-button-row {
   justify-content: flex-end;
+  gap: 10px;
+}
+
+/* 确保搜索按钮没有背景色 */
+.search-button-row .el-button {
+  background-color: transparent !important;
+  border: 1px solid #dcdfe6;
+  color: #606266;
+}
+
+.search-button-row .el-button:hover {
+  background-color: #ecf5ff;
+  border-color: #c6e2ff;
+  color: #409eff;
+}
+
+.form-content {
+  padding: 10px 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.form-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-item.full-width {
+  grid-column: span 2;
+}
+
+.form-item label {
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.form-item .required::after {
+  content: '*';
+  color: #f56c6c;
+  margin-left: 4px;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .main-content {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .operation-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .operation-right {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .form-row,
+  .form-grid {
+    flex-direction: column;
+    grid-template-columns: 1fr;
+  }
+
+  .form-item.full-width {
+    grid-column: span 1;
+  }
+}
+
+/* 滚动条样式优化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* 确保文字清晰可见的样式 */
+:deep(.el-input__inner),
+:deep(.el-select__input),
+:deep(.el-button),
+:deep(.el-table__header th),
+:deep(.el-table__body td) {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #303133;
+}
+
+:deep(.el-table__header th) {
+  font-weight: 600;
+  background-color: #fafafa;
 }
 </style>
