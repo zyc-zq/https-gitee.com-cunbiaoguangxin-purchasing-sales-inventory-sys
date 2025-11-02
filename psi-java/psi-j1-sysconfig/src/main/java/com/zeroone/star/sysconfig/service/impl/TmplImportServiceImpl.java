@@ -42,6 +42,8 @@ public class TmplImportServiceImpl extends ServiceImpl<TmplImportMapper, TmplImp
     FastDfsClientComponent fastDfsClientComponent;
     @Value("${fastdfs.nginx-servers}")
     private String fileServerUrl;
+    @Value("${fastdfs.http-secret-key}")
+    private String httpSecretKey;
 
     /*
     * 导入模板
@@ -195,7 +197,7 @@ public class TmplImportServiceImpl extends ServiceImpl<TmplImportMapper, TmplImp
                 .storageId(storageId)
                 .build();
 
-        boolean isToken = false;
+        boolean isToken = true;
 
         String downloadUrl = fastDfsClientComponent.fetchUrl(fileInfo, fileServerUrl, isToken);
 
