@@ -43,5 +43,9 @@ public interface AllotMapper extends BaseMapper<Allot> {
 
     @Select("select * from allot_info where pid =#{pid}")
     List<AllotInfo> getAllotInfoList(String pid);
+
     String insertBackId(Allot allot);
+
+    @Select("select *from allot where ids in #{ids}")
+    List<Allot> allotList(List<String> ids);
 }

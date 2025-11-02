@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
 import lombok.Data;
 
+import javax.validation.constraints.NotNull;
+
 /**
  * 类名：AllotExamineQuery
  * 包名：com.zeroone.star.project.query.j7.money.transfer
@@ -16,6 +18,7 @@ import lombok.Data;
 @Data
 @ApiModel("审核状态参数")
 public class AllotExamineQuery {
+    @NotNull(message = "审核状态不能为空")
     @ApiModelProperty(value = "要执行的审核状态",example = "1")
     private Integer examine;
 }

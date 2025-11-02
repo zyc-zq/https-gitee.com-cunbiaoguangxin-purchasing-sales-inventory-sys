@@ -248,19 +248,61 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
     @Override
     @Transactional
     public boolean examine(AllotExamineQuery query, List<String> ids) {
-        if(ids == null || ids.isEmpty()) {
-            return false;
+        Integer examine=query.getExamine();
+        //取出所有的allots
+        List<Allot> allotList=allotMapper.allotList(ids);
+        try {
+            for(Allot allot:allotList) {
+                //设置账单状态
+                allot.setExamine(examine);
+                //根据allot拿到allot_info
+                String pid = allot.getId();
+                List<AllotInfo> allotInfoList = allotMapper.getAllotInfoList(pid);
+                for (AllotInfo allotInfo : allotInfoList) {
+                    Account account = allotMapper.getAccount(allotInfo.getAccount());
+                    Account tat = allotMapper.getAccount(allotInfo.getTat());
+                    BigDecimal money = allotInfo.getMoney();
+                    if (examine == 1) {//更新账户信息
+                        account.setBalance(account.getBalance().subtract(money));
+                        tat.setBalance(tat.getBalance().add(money));
+
+                    } else {
+                        account.setBalance(account.getBalance().add(money));
+                        tat.setBalance(tat.getBalance().subtract(money));
+                    }
+                    allotMapper.updateAccount(account);
+                    allotMapper.updateAccount(tat);
+                    //这里直接插入新的accountinfo记录
+                    AccountInfo accountInfo=new AccountInfo();
+                    AccountInfo tatInfo=new AccountInfo();
+                    accountInfo.setPid(account.getId());
+                    tatInfo.setPid(tat.getId());
+                    tatInfo.setId(IdWorker.getIdStr());
+                    //默认设置为单据类型
+                    //不想引入account_infoMapper手动设置雪花id
+                    accountInfo.setId(IdWorker.getIdStr());
+                    accountInfo.setType("单据类型");
+                    accountInfo.setClassName("所属类");
+                    tatInfo.setType("单据类型");
+                    tatInfo.setClassName("所属类");
+                    accountInfo.setMoney(allotInfo.getMoney());
+                    tatInfo.setMoney(allotInfo.getMoney());
+                    if(examine==1){
+                        accountInfo.setDirection(0);//表示支出
+                        tatInfo.setDirection(1);//表示收入
+                    }else if(examine==0){
+
+                        accountInfo.setDirection(1);//表示收入
+                        tatInfo.setDirection(0);//表示支出
+                    }
+                    allotMapper.insertAccountInfo(accountInfo);
+                    allotMapper.insertAccountInfo(tatInfo);
+                }
+            }
+        } catch (Exception e) {
+            return  false;
         }
-
-        // 创建一个用于更新的实体对象
-        Allot allot = new Allot();
-        // 设置要更新的审核状态
-        allot.setExamine(query.getExamine());
-
-        // 构建批量更新的条件
-        QueryWrapper<Allot> queryWrapper = new QueryWrapper<>();
-        queryWrapper.in("id", ids);
-        return this.update(allot, queryWrapper);
+        return  true;
     }
 
     /**

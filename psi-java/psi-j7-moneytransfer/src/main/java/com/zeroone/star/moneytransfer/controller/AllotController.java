@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 
@@ -123,7 +124,7 @@ public class AllotController implements AllotApis {
     @Override
     public JsonVO<AllotDetailDTO> queryDetail(
             @ApiParam(value = "转账单id",example = "1")
-            @RequestParam String id) {
+           @Validated @NotBlank(message = "id不能为空") @RequestParam String id) {
         AllotDetailDTO detailDTO=allotService.getAllotdetail(id);
         if(detailDTO==null){
             return JsonVO.fail(null);
@@ -143,11 +144,11 @@ public class AllotController implements AllotApis {
     @ApiOperation("批量审核/反审核")
     @PutMapping("/examineAllots")
     @Override
-    public JsonVO<List<String>> examine(AllotExamineQuery query, @ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@RequestBody List<String> ids) {
+    public JsonVO<List<String>> examine(@Validated AllotExamineQuery query, @ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@Validated @NotNull(message = "id不能为空")@RequestBody List<String> ids) {
         if(allotService.examine(query,ids)) {
             return JsonVO.success(ids);
         }
-        return JsonVO.fail(ids);
+        return JsonVO.fail(null);
     }
 
     @ApiOperation("修改转账单")
