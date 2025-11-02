@@ -48,7 +48,7 @@ class PotableInfoDO :public BaseDO
 	MYSQL_SYNTHESIZE(string, data, Data);
 
 public:
-	PotableInfoDo() :BaseDO("potableInfo")
+	PotableInfoDO() :BaseDO("potableInfo")
 	{
 		MYSQL_ADD_FIELD("name", "s", name);
 		MYSQL_ADD_FIELD("attr", "s", attr);
