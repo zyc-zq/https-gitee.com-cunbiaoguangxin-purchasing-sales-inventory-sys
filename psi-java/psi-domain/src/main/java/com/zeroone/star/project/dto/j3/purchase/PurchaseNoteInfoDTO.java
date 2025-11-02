@@ -21,11 +21,11 @@ public class PurchaseNoteInfoDTO {
 
     @ApiModelProperty(value = "关联详情ID", required = true, example = "0")
     @NotNull(message = "关联详情ID不能为空")
-    private Integer source;
+    private String source;
 
     @ApiModelProperty(value = "所属商品ID", required = true, example = "3")
     @NotNull(message = "所属商品ID不能为空")
-    private Integer goods;
+    private String goods;
 
     @ApiModelProperty(value = "辅助属性", required = true, example = "")
     @NotNull(message = "辅助属性不能为空") // 允许空字符串，但不允许null
@@ -37,7 +37,7 @@ public class PurchaseNoteInfoDTO {
 
     @ApiModelProperty(value = "仓库ID", required = true, example = "1")
     @NotNull(message = "仓库ID不能为空")
-    private Integer warehouse;
+    private String warehouse;
 
     @ApiModelProperty(value = "批次号", required = true, example = "1")
     @NotBlank(message = "批次号不能为空")

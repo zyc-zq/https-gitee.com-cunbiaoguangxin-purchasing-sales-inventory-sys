@@ -7,6 +7,7 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteInfoDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.ApiParam;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
@@ -27,18 +28,22 @@ import java.util.List;
 public interface PurchaseNoteApis {
 
     /**
-     * 获取采购单列表
+     * 获取采购单列表（条件＋分页）
      * @param query 查询参数
      * @return 采购单列表
+     * @author: 加减法
      */
     JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(@NotNull(message = "查询参数不能为空") PurchaseNoteQuery query);
 
     /**
-     * 获取采购单详情
+     * 获取指定采购单详情
      * @param id 采购单id
      * @return 采购单详情
+     * @author: 加减法
      */
-    JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(@NotEmpty(message = "ID不能为空") String id);
+    JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(@ApiParam(value = "采购单的主键ID", required = true, example = "1")
+                                                    @NotEmpty(message = "ID不能为空")
+                                                    String id);
 
     /**
      * 导入采购单

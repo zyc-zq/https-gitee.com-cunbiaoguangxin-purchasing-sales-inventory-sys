@@ -8,6 +8,7 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseNoteApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.purchase.service.IBuyInfoService;
 import com.zeroone.star.purchase.service.IBuyService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -19,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
 import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
@@ -35,17 +37,23 @@ public class PurchaseNoteController implements PurchaseNoteApis {
 
     @Autowired
     private IBuyService buyService;
+    @Autowired
+    private IBuyInfoService buyInfoService;
     @ApiOperation("获取采购单列表(条件＋分页)")
     @GetMapping("/list")
-    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(@Validated PurchaseNoteQuery query) {
+    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(PurchaseNoteQuery query) {
         PageDTO<PurchaseNoteListDTO> result = buyService.listPurchaseNote(query);
         return JsonVO.success(result);
     }
 
     @ApiOperation("获取指定采购单详情")
     @GetMapping("/info")
-    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(String id) {
-        return null;
+    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(@RequestParam("id") String id) {
+        PurchaseNoteInfoDTO purchaseNoteInfo = buyInfoService.getPurchaseNoteInfo(id);
+        if (purchaseNoteInfo == null) {
+            return JsonVO.fail((PurchaseNoteInfoDTO) null);
+        }
+        return JsonVO.success(purchaseNoteInfo);
     }
 
     @ApiOperation("导入采购单")
