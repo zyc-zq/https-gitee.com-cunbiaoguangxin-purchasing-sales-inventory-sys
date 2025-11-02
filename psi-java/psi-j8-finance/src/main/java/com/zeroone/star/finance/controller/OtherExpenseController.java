@@ -68,29 +68,41 @@ public class OtherExpenseController implements OtherExpenseApis {
     /**
      * 3.新增支出单
      *
-     * @param otherExpense 新增支出单数据
-     * @param otherExpenseInfoList 新增支出单明细数据
      * @return 新增是否成功
      */
     @PostMapping("/add")
     @ApiOperation("新增支出单")
-    public JsonVO<String> addOtherExpense(@RequestBody OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
-        boolean ok = otherExpenseService.addOtherExpense(otherExpense, otherExpenseInfoList);
-        return ok ? JsonVO.success("新增成功") : JsonVO.fail("新增失败");
+    public JsonVO<String> addOtherExpense(@RequestBody OtherExpenseViewSampleDTO dto) {
+        // dto 内封装了主表与子表数据
+        // 调用 Service 层处理业务逻辑
+        OtherExpenseViewDTO main = dto.getOtherExpense();
+        List<OtherExpenseInfoViewDTO> details = dto.getOtherExpenseInfoList();
+
+        boolean ok = otherExpenseService.addOtherExpense(main, details);
+        if (ok) {
+            return JsonVO.success("新增支出单成功");
+        } else {
+            return JsonVO.fail("新增支出单失败");
+        }
     }
 
     /**
      * 4.修改支出单
      *
-     * @param otherExpense 修改支出单数据
-     * @param otherExpenseInfoList 修改支出单明细数据
      * @return 修改是否成功
      */
     @PutMapping("/update")
     @ApiOperation("修改支出单")
-    public JsonVO<String> updateOtherExpense(@RequestBody OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
-        boolean ok = otherExpenseService.updateOtherExpense(otherExpense, otherExpenseInfoList);
-        return ok ? JsonVO.success("修改成功") : JsonVO.fail("修改失败");
+    public JsonVO<String> updateOtherExpense(@RequestBody OtherExpenseViewSampleDTO dto) {
+        OtherExpenseViewDTO main = dto.getOtherExpense();
+        List<OtherExpenseInfoViewDTO> details = dto.getOtherExpenseInfoList();
+
+        boolean ok = otherExpenseService.addOtherExpense(main, details);
+        if (ok) {
+            return JsonVO.success("新增支出单成功");
+        } else {
+            return JsonVO.fail("新增支出单失败");
+        }
     }
 
     /**

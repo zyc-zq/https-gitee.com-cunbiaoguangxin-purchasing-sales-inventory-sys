@@ -48,7 +48,7 @@ public interface OtherExpenseApis {
      *
      * @return 新增支出单结果
      */
-    JsonVO<String> addOtherExpense(OtherExpenseViewDTO otherExpense,List<OtherExpenseInfoViewDTO> otherExpenseInfoList);
+    JsonVO<String> addOtherExpense(OtherExpenseViewSampleDTO otherExpense);
 
     /**
      * 4.修改支出单
@@ -56,7 +56,7 @@ public interface OtherExpenseApis {
      *
      * @return 修改支出单结果
      */
-    JsonVO<String> updateOtherExpense(OtherExpenseViewDTO otherExpense,List<OtherExpenseInfoViewDTO> otherExpenseInfoList);
+    JsonVO<String> updateOtherExpense(OtherExpenseViewSampleDTO otherExpense);
 
     /**
      * 5.审核/反审核支出单（支持批量）
