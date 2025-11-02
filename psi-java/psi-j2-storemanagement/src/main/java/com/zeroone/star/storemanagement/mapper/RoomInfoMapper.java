@@ -8,12 +8,10 @@ import org.apache.ibatis.annotations.Select;
 
 @Mapper
 public interface RoomInfoMapper {
-    @Select("select max(id) from room_info")
-    Integer getMaxId();
 
-    @Insert("insert into room_info (id, pid, type, class, info, time, direction, price, nums) VALUE (#{id},#{pid},#{type},#{cls},#{info},#{time},#{direction},#{price},#{nums})")
+    @Insert("insert into is_room_info (id, pid, type, class, info, time, direction, price, nums) VALUE (#{id},#{pid},#{type},#{cls},#{info},UNIX_TIMESTAMP(#{time}),#{direction},#{price},#{nums})")
     void insert(RoomInfoDO roomInfoDO);
 
-    @Delete("delete from room_info where info = #{info}")
+    @Delete("delete from is_room_info where info = #{info}")
     void deleteByInfo(String id);
 }
