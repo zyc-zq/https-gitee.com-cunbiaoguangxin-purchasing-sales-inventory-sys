@@ -1,5 +1,6 @@
 package com.zeroone.star.project.dto.j5.fundreport;
 
+import com.alibaba.excel.annotation.ExcelIgnore;
 import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -37,11 +38,11 @@ public class UnitArrearsReportDTO {
     @ApiModelProperty(value = "应付款余额", example = "0")
     private BigDecimal balancePay;
 
-    @ExcelProperty("总应收款余额")
+    @ExcelIgnore
     @ApiModelProperty(value = "总应收款余额", example = "0")
     private BigDecimal balanceColSum;
 
-    @ExcelProperty("总应付款余额")
+    @ExcelIgnore
     @ApiModelProperty(value = "总应付款余额", example = "0")
     private BigDecimal balancePaySum;
 
