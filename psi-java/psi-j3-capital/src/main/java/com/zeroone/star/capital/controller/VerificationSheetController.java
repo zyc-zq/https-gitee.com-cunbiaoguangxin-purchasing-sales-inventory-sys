@@ -1,8 +1,9 @@
 package com.zeroone.star.capital.controller;
 
-import com.zeroone.star.capital.service.IBillInfoService;
+import com.alibaba.excel.EasyExcel;
 import com.zeroone.star.capital.service.IBillService;
 import com.zeroone.star.project.dto.j3.capital.*;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailReportDTO;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
 import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
 import com.zeroone.star.project.query.j3.capital.VerificationPendingBillQuery;
@@ -13,13 +14,12 @@ import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
 
-import javax.validation.constraints.NotEmpty;
+import java.io.ByteArrayOutputStream;
 import java.util.List;
 
 /**
@@ -153,7 +153,32 @@ public class VerificationSheetController implements VerificationSheetApis {
     @ApiOperation("导出详细报表")
     @Override
     public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<String> ids) {
-        return null;
+        if(ids==null||ids.isEmpty()){
+            return ResponseEntity.noContent().build();
+        }
+        //1 查询核销单列表
+        List<PurchaseReturnDetailReportDTO> reportDTOList=billService.exportBillInfo(ids);
+        //2 判断是否为空
+        if(reportDTOList==null||reportDTOList.isEmpty()){
+            return ResponseEntity.noContent().build();
+        }
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        //3 使用EasyExcel生成字节数组
+        EasyExcel.write(outputStream, PurchaseReturnDetailReportDTO.class)
+                //.registerConverter(new LocalDateConverter())
+                .sheet("核销单详细报表")
+                .doWrite(reportDTOList);
+        byte[] byteArray = outputStream.toByteArray();
+        //4 返回文件流
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.setContentDispositionFormData(
+                "attachment",
+                System.currentTimeMillis()+".xlsx"
+        );
+        httpHeaders.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        return ResponseEntity.ok()
+                .headers(httpHeaders)
+                .body(byteArray);
     }
 
     /**

@@ -6,7 +6,7 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteAddDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteInfoDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseNoteApis;
-import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
+import com.zeroone.star.project.query.j3.capital.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
-import javax.validation.Valid;
+
 import java.util.List;
 
 /**

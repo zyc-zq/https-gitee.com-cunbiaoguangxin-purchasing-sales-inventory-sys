@@ -103,8 +103,8 @@ public interface PurchaseReturnFormApis {
     /**
      * @author 斗气化码
      * 批量导出采购退货单详细报表
-     * @param purchaseReturnBreInfoDTOList 导出采购退货单详细报表列表
+     * @Param ids 采购退货单id
      * @return 采购退货单详细信息
      */
-    ResponseEntity<byte[]> exportBreInfo(@NotEmpty(message = "导出数据列表不能为空") List<PurchaseReturnBreInfoDTO> purchaseReturnBreInfoDTOList);
+    ResponseEntity<byte[]> exportBreInfo(@NotEmpty(message = "导出数据列表不能为空") List<String> ids);
 }

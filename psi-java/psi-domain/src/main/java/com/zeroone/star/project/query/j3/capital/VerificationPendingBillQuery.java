@@ -22,27 +22,35 @@ import java.time.LocalDate;
 @Setter
 @ApiModel("待核销单查询参数")
 public class VerificationPendingBillQuery extends PageQuery {
-    //该类的字段对应数据库表 is_bill
-    //bill表中的number与buy表中的number为关联字段
+    //bill+buy+(imy_bill  sell_bill sre_bill  ice_bill)
 
-
+    //bill
     @ApiModelProperty(value = "单据编号",example = "SKD2509231616598")
     private String number;
 
-    @ApiModelProperty(value = "核销状态",example = "1",notes = "核销类型[0:预收冲应收|1:预付冲应付|2:应收冲应付|3:销退冲销售|4:购退冲采购]")
-    private Integer type;
+    //buy
+    @ApiModelProperty(value = "核销状态[0:未核销|1:部分核销|2:已核销]",example = "1")
+    private Integer nucleus;
 
+    //bill
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @ApiModelProperty(value = "核销开始日期",example = "2025-10-19")
-    private LocalDate startTime;
+    @ApiModelProperty(value = "核销开始日期",example = "2020-10-19")
+    private String startTime;
 
+    //bill
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     @ApiModelProperty(value = "核销截至日期",example = "2025-10-19")
-    private LocalDate endTime;
+    private String endTime;
 
+    //bill
     @ApiModelProperty(value = "制单人",example = "张三")
     private String user;
 
+    //bill
     @ApiModelProperty(value = "备注信息",example = "无")
     private String data;
+
+    //imy_bill  sell_bill sre_bill   ice_bill
+    @ApiModelProperty(value="业务单据类型 [0:收款单|1:销售单|2:销售退货单|3:其他收入单]",example = "1")
+    private Integer type2=0;
 }
