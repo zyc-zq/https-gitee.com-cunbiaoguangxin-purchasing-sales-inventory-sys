@@ -1,9 +1,9 @@
 package com.zeroone.star.project.j3.capital;
 
-import cn.hutool.http.server.HttpServerRequest;
 import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.query.j3.capital.VerificationImportQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j3.capital.VerificationSheetVO;
 import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
 import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -62,7 +62,7 @@ public interface VerificationSheetApis {
      * @param id 核销单id
      * @return JsonVO<VerificationSheetDTO>
      */
-    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(@NotEmpty(message = "核销单ID不能为空") String id);
+    public JsonVO<VerificationSheetVO> getVerificationSheetDetail(@NotEmpty(message = "核销单ID不能为空") String id);
 
     /**
      * 新增核销单
@@ -78,7 +78,7 @@ public interface VerificationSheetApis {
      * @param verificationSheetModifyDTO
      * @return JsonVO<VeritificationSheetAddVO>
      */
-    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@NotNull(message = "核销单修改数据不能为空") VerificationSheetModifyDTO verificationSheetModifyDTO,@RequestHeader("token") String token);
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@NotNull(message = "核销单修改数据不能为空") VerificationSheetModifyDTO verificationSheetModifyDTO,@RequestHeader("Authorization") String authorization);
 
     /**
      * 获取待核销单单据列表

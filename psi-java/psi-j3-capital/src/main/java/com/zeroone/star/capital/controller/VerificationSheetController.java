@@ -1,6 +1,5 @@
 package com.zeroone.star.capital.controller;
 
-import cn.hutool.http.server.HttpServerRequest;
 import com.zeroone.star.capital.service.impl.BillServiceImpl;
 import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
@@ -8,6 +7,7 @@ import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
 import com.zeroone.star.project.query.j3.capital.VerificationPendingBillQuery;
 import com.zeroone.star.project.query.j3.capital.VerificationImportQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j3.capital.VerificationSheetVO;
 import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
 import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
 import io.swagger.annotations.Api;
@@ -98,9 +98,9 @@ public class VerificationSheetController implements VerificationSheetApis {
      * @date: 2025/10/28
      */
     @PostMapping("/bill/get")
-    @ApiOperation(value = "获取核销单详情")
+    @ApiOperation(value = "获取指定核销单详情")
     @Override
-    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(String id) {
+    public JsonVO<VerificationSheetVO> getVerificationSheetDetail(@RequestParam("id") String id) {
         return JsonVO.success(billService.getVSDetailById(id));
     }
 
@@ -128,8 +128,8 @@ public class VerificationSheetController implements VerificationSheetApis {
     @PostMapping("/bill/update")
     @ApiOperation(value = "修改核销单")
     @Override
-    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@Validated @RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO, @RequestHeader("token") String token) {
-        return JsonVO.success(billService.updateVS(verificationSheetModifyDTO, token));
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@Validated @RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO, @RequestHeader("Authorization") String authorization) {
+        return JsonVO.success(billService.updateVS(verificationSheetModifyDTO, authorization));
     }
     /**
      * 获取待核销单列表

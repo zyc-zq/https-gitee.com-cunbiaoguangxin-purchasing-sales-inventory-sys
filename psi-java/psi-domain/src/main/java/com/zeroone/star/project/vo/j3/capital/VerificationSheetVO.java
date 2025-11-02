@@ -1,4 +1,4 @@
-package com.zeroone.star.project.dto.j3.capital;
+package com.zeroone.star.project.vo.j3.capital;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
@@ -8,6 +8,7 @@ import lombok.Data;
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
@@ -19,23 +20,8 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("核销单DTO")
-public class VerificationSheetDTO {
-
-    /**
-     * 核销单id
-     */
-    @ApiModelProperty(value = "核销单id", example = "1572864789012345678")
-    @NotBlank(message = "核销单id不能为空")
-    private String id;
-
-    /**
-     * 所属组织
-     */
-    @ApiModelProperty(value = "所属组织", example = "暂无")
-    @NotBlank(message = "所属组织不能为空")
-    private String frame;
-
+@ApiModel("核销单VO")
+public class VerificationSheetVO {
     /**
      * 客户
      */
@@ -51,11 +37,11 @@ public class VerificationSheetDTO {
     private String supplier;
 
     /**
-     * 单据时间
+     * 单据日期
      */
-    @ApiModelProperty(value = "单据时间", example = "2022-01-01")
+    @ApiModelProperty(value = "单据日期", example = "2022-01-01")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @NotBlank(message = "单据时间不能为空")
+    @NotBlank(message = "单据日期不能为空")
     private Date time;
 
     /**
@@ -93,45 +79,26 @@ public class VerificationSheetDTO {
      * 关联人员
      */
     @ApiModelProperty(value = "关联人员", example = "张三")
+    @Size(max = 32, message = "关联人员长度不能超过32个字符")
     private String people;
 
     /**
      * 单据附件
      */
-    @ApiModelProperty(value = "单据附件", example = "test.png")
+    @ApiModelProperty(value = "单据附件", example = "单据附件")
     private String file;
 
     /**
      * 备注信息
      */
-    @ApiModelProperty(value = "备注信息", example = "暂无")
+    @ApiModelProperty(value = "备注信息", example = "备注信息")
+    @Size(max = 256, message = "备注信息长度不能超过256个字符")
     private String data;
-
-    /**
-     * 扩展信息
-     */
-    @ApiModelProperty(value = "扩展信息")
-    private String more;
-
-    /**
-     * 审核状态[0:未审核|1:已审核]
-     */
-    @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]", example = "0")
-    @NotBlank(message = "审核状态不能为空")
-    @Pattern(regexp = "^[01]$", message = "审核状态只能为0或1")
-    private Integer examine;
-
-    /**
-     * 制单人
-     */
-    @ApiModelProperty(value = "制单人", example = "张三")
-    @NotBlank(message = "制单人不能为空")
-    private String user;
 
     /**
      * 核销单详情
      */
     @ApiModelProperty(value = "核销单详情")
     @NotBlank(message = "核销单详情不能为空")
-    private List<VerificationSheetDetailDTO> detail;
+    private List<VerificationSheetDetailVO> detail;
 }

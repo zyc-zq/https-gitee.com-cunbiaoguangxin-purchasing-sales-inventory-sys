@@ -3,8 +3,8 @@ package com.zeroone.star.capital.service;
 import com.zeroone.star.capital.DO.BillDO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetAddDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetDTO;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetModifyDTO;
+import com.zeroone.star.project.vo.j3.capital.VerificationSheetVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 
@@ -26,7 +26,7 @@ public interface IBillService extends IService<BillDO> {
      * @author: a
      * @date: 2025/10/28
      */
-    VerificationSheetDTO getVSDetailById(String id);
+    VerificationSheetVO getVSDetailById(String id);
 
     /**
      * 新增核销单
