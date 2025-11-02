@@ -15,6 +15,7 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -58,30 +59,30 @@ public class TradeExpenseController implements TradeExpenseApis {
      */
     @GetMapping("/getSettles")
     @ApiOperation("获取结算单数据")
-    public JsonVO<List<OceInfoDTO>> getSettles(List<Integer> ids) {
-        return null;
+    public JsonVO<List<OceInfoDTO>> getSettles(@RequestParam List<Integer> ids) {
+        return JsonVO.success(tradeExpenseService.getSettles(ids));
     }
 
 
     /**
-     * 获取购销费用报表（支持条件查询 + 分页）
+     * 4.获取购销费用报表（支持条件查询 + 分页）
      *
      * @param query 查询参数
      * @return 购销费用列表
      */
     @GetMapping("/list")
-    @ApiOperation(value = "获取购销费用报表")
+    @ApiOperation(value = "购销费用报表(条件+分页)")
     public JsonVO<PageDTO<TradeExpenseReportDTO>> listBill(BillQuery query) {
         return JsonVO.success(tradeExpenseService.queryTradeExpenseReportPage(query));
     }
 
     /**
-     * 导出费用数据（Excel/CSV）
+     * 3.导出费用数据（Excel/CSV）
      *
      * @return 报表
      */
     @GetMapping(value = "/export/expense", produces = "application/octet-stream")
-    @ApiOperation("导出Excel")
+    @ApiOperation("导出数据")
     public ResponseEntity<byte[]> exportBillExcel() {
         return null;
     }

@@ -13,10 +13,7 @@ public class OceInfoDTO {
     private String id;
 
     @ApiModelProperty(value = "支出类别",example = "生活")
-    private String source;  //需联表查询
-
-    @ApiModelProperty(value = "支出类别",example = "生活")
-    private String expenseType;
+    private String type;
 
     @ApiModelProperty(value = "结算金额",example = "生活")
     private BigDecimal money;

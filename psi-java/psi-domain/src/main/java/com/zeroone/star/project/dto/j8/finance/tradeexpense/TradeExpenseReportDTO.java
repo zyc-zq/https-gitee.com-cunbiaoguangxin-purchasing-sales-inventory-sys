@@ -10,20 +10,38 @@ import java.time.LocalDateTime;
 @Data
 @ApiModel(value = "TradeExpenseReportDTO", description = "购销费用报表查询响应DTO")
 public class TradeExpenseReportDTO {
-    @ApiModelProperty(value = "关联单据",example = "10")
-    private String source;  //在sell表
-    @ApiModelProperty(value = "所属组织") //需联表查询
+    @ApiModelProperty(value = "record主键ID")
+    private Integer id;
+    @ApiModelProperty(value = "关联单据主键ID")
+    private Integer clazz;
+    @ApiModelProperty(value = "单据类型（如：采购订单、销售订单等）")
+    private String documentType;
+    /** 所属组织 */
+    @ApiModelProperty(value = "所属组织")
     private String organization;
-    @ApiModelProperty(value = "往来单位") //需联表查询
+
+    /** 往来单位 */
+    @ApiModelProperty(value = "往来单位")
     private String partnerUnit;
-    @ApiModelProperty(value = "单据时间",example = "2024-10-22")
-    private LocalDateTime time;
-    @ApiModelProperty(value = "单据编号",example = "XSD2506131730194\n")
-    private String number;
+
+    /** 单据时间（可用作查询区间：开始时间 / 结束时间） */
+    @ApiModelProperty(value = "单据时间（可用作查询区间：开始时间 / 结束时间）")
+    private String documentDate;
+
+    /** 单据编号 */
+    @ApiModelProperty(value = "单据编号")
+    private String documentNumber;
+
+    /** 支出类别（如：运输费、包装费、差旅费等） */
     @ApiModelProperty(value = "支出类别（如：运输费、包装费、差旅费等）")
-    private String expenseType;  //需联表查询
-    @ApiModelProperty(value = "结算状态",example = "0")
-    private Integer ces;  //在sell表
-    @ApiModelProperty(value = "金额",example = "10")
-    private Decimal total;  //在sell表
+    private String expenseType;
+
+    /** 结算状态（如：已结算、未结算、部分结算） */
+    @ApiModelProperty(value = "结算状态（如：已结算、未结算、部分结算）")
+    private String settlementStatus;
+
+    /** 金额 */
+    @ApiModelProperty(value = "金额")
+    private Double amount;
+
 }

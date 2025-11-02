@@ -1,11 +1,15 @@
 package com.zeroone.star.finance.mapper.tradeexpense;
 
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.OceInfoDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseReportDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.BillQuery;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 @Mapper
 public interface TradeExpenseMapper{
@@ -13,4 +17,6 @@ public interface TradeExpenseMapper{
     PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query);
 
     PageDTO<TradeExpenseReportDTO> queryTradeExpenseReportPage(BillQuery query);
+
+    List<OceInfoDTO> getSettles(@Param("ids") List<Integer> ids);
 }

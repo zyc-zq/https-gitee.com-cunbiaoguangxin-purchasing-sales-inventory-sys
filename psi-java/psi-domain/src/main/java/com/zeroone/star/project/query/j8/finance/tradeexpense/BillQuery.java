@@ -1,28 +1,40 @@
 package com.zeroone.star.project.query.j8.finance.tradeexpense;
 
+import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
 @ApiModel("单据费用参数")
-public class BillQuery {
-    @ApiModelProperty(value = "供应商",example = "中创集团")
-    private String supplier;
-    @ApiModelProperty(value = "客户",example = "理想")
-    private String customer;
-    @ApiModelProperty(value = "单据编号",example = "XSD2506131730194\n")
-    private String number;
-    @ApiModelProperty(value = "支出类别",example = "生活")
-    private String iet;
-    @ApiModelProperty(value = "起始时间",example = "2024-10-22")
-    private LocalDateTime startTime;
-    @ApiModelProperty(value = "结束时间",example = "2025-10-22")
-    private  LocalDateTime endTime;
-    @ApiModelProperty(value = "结算状态",example = "部分结算")
-    private String state;
-    @ApiModelProperty(value = "单据类型",example = "采购单")
-    private String mold;
+public class BillQuery extends PageQuery {
+    @ApiModelProperty(value = "供应商ID", example = "9")
+    private Integer supplierId;
+
+    @ApiModelProperty(value = "客户ID", example = "22")
+    private Integer customerId;
+
+    @ApiModelProperty(value = "单据编号", example = "XSD2506131730194")
+    private String documentNumber;
+
+    @ApiModelProperty(value = "支出类别ID", example = "3")
+    private Integer expenseTypeId;
+
+    @ApiModelProperty(value = "单据开始日期（yyyy-MM-dd）", example = "2025-06-01")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate startDate;
+
+    @ApiModelProperty(value = "单据结束日期（yyyy-MM-dd）", example = "2025-06-30")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate endDate;
+
+    @ApiModelProperty(value = "结算状态（0=未结算，1=已结算）", example = "1")
+    private Integer settlementStatus;
+
+    @ApiModelProperty(value = "单据类型（如：销售单、采购单、支出单）", example = "销售单")
+    private String documentType;
 }
