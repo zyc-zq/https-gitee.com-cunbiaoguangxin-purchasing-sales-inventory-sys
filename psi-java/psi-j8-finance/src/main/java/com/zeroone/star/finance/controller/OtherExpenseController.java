@@ -99,7 +99,7 @@ public class OtherExpenseController implements OtherExpenseApis {
         OtherExpenseViewDTO main = dto.getOtherExpense();
         List<OtherExpenseInfoViewDTO> details = dto.getOtherExpenseInfoList();
 
-        boolean ok = otherExpenseService.addOtherExpense(main, details);
+        boolean ok = otherExpenseService.updateOtherExpense(main, details);
         if (ok) {
             return JsonVO.success("修改支出单成功");
         } else {
