@@ -15,6 +15,10 @@ public interface OceInfoViewMapper {
     int insertOceInfoView(@Param("list") List<OtherExpenseInfoViewDTO> otherExpenseInfoList);
     //更新其它支出单详情（支持批量）
     int updateOceInfoView(@Param("list") List<OtherExpenseInfoViewDTO> otherExpenseInfoList);
+
+    //删除某个其它支出单的所有详情
+    int deleteOceInfoView(@Param("pid") String pid);
+
     //查询某个其它支出单的所有详情
     List<OtherExpenseInfoViewDTO> selectAllByPid(String pid);
 }

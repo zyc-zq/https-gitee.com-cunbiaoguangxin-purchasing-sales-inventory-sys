@@ -6,6 +6,7 @@ import com.zeroone.star.project.dto.j8.finance.otherexpense.*;
 import com.zeroone.star.project.j8.finance.OtherExpenseApis;
 import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.ResultStatus;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -72,7 +74,7 @@ public class OtherExpenseController implements OtherExpenseApis {
      */
     @PostMapping("/add")
     @ApiOperation("新增支出单")
-    public JsonVO<String> addOtherExpense(@RequestBody OtherExpenseViewSampleDTO dto) {
+    public JsonVO<String> addOtherExpense(@RequestBody @Validated OtherExpenseViewSampleDTO dto) {
         // dto 内封装了主表与子表数据
         // 调用 Service 层处理业务逻辑
         OtherExpenseViewDTO main = dto.getOtherExpense();
@@ -82,7 +84,7 @@ public class OtherExpenseController implements OtherExpenseApis {
         if (ok) {
             return JsonVO.success("新增支出单成功");
         } else {
-            return JsonVO.fail("新增支出单失败");
+            return JsonVO.create("新增支出单失败", ResultStatus.SERVER_ERROR);
         }
     }
 
@@ -93,7 +95,7 @@ public class OtherExpenseController implements OtherExpenseApis {
      */
     @PutMapping("/update")
     @ApiOperation("修改支出单")
-    public JsonVO<String> updateOtherExpense(@RequestBody OtherExpenseViewSampleDTO dto) {
+    public JsonVO<String> updateOtherExpense(@RequestBody @Validated OtherExpenseViewSampleDTO dto) {
         OtherExpenseViewDTO main = dto.getOtherExpense();
         List<OtherExpenseInfoViewDTO> details = dto.getOtherExpenseInfoList();
 
@@ -101,7 +103,7 @@ public class OtherExpenseController implements OtherExpenseApis {
         if (ok) {
             return JsonVO.success("修改支出单成功");
         } else {
-            return JsonVO.fail("修改支出单失败");
+            return JsonVO.create("修改支出单失败", ResultStatus.SERVER_ERROR);
         }
     }
 

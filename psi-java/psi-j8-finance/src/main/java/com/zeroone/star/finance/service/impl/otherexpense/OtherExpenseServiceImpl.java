@@ -33,10 +33,9 @@ import java.io.*;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -228,66 +227,112 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
 
     // 新增支出单
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean addOtherExpense(OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
-        // 实际金额/实付金额校验
-        if (otherExpense.getActual().compareTo(otherExpense.getTotal()) > 0) {
+        // ===== 基础校验 =====
+        if (otherExpense == null) {
+            throw new RuntimeException("主表对象不能为空");
+        }
+        if (otherExpenseInfoList == null || otherExpenseInfoList.isEmpty()) {
+            throw new RuntimeException("子表明细不能为空");
+        }
+        if (simpleViewMapper == null) {
+            throw new RuntimeException("simpleViewMapper 未注入");
+        }
+        if (infoMapper == null) {
+            throw new RuntimeException("infoMapper 未注入");
+        }
+
+        // ===== 自动生成主表ID =====
+        String mainId = "oce" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
+        otherExpense.setId(mainId);
+
+        // ===== 检查主表主键是否重复 =====
+        OtherExpenseViewDTO existMain = simpleViewMapper.selectById(mainId);
+        if (existMain != null) {
+            throw new RuntimeException("主表主键重复: " + mainId);
+        }
+
+        // ===== 计算总金额 =====
+        BigDecimal total = otherExpenseInfoList.stream()
+                .map(i -> i.getMoney() == null ? BigDecimal.ZERO : i.getMoney())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        otherExpense.setTotal(total);
+
+        // ===== 金额校验 =====
+        if (otherExpense.getActual().compareTo(total) > 0) {
             throw new RuntimeException("实际金额不能大于单据金额");
         }
         if (otherExpense.getMoney().compareTo(otherExpense.getActual()) > 0) {
             throw new RuntimeException("实付金额不能大于实际金额");
         }
 
-        // 计算总金额
-        BigDecimal total = otherExpenseInfoList.stream()
-                .map(OtherExpenseInfoViewDTO::getMoney)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        otherExpense.setTotal(total);
-
-        // 默认审核状态 = 未审核
+        // ===== 默认审核与核销状态 =====
         otherExpense.setExamine(0);
-
-        // 默认核销状态 = 未核销
         otherExpense.setNucleus(0);
 
-        // 插入支出单
+        // ===== 插入主表 =====
         int r1 = simpleViewMapper.insertOce(otherExpense);
 
-        // 插入支出单详情
+        // ===== 生成并插入子表 =====
         for (OtherExpenseInfoViewDTO detail : otherExpenseInfoList) {
-            detail.setPid(otherExpense.getId());
+            // 子表主键 = 时间戳 + 随机后缀，防止重复
+            String detailId = "oce_info" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"))
+                    + "_" + UUID.randomUUID().toString().substring(0, 6);
+            detail.setId(detailId);
+            detail.setPid(mainId);
         }
         int r2 = infoMapper.insertOceInfoView(otherExpenseInfoList);
+
         return r1 > 0 && r2 > 0;
     }
 
     // 修改支出单
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean updateOtherExpense(OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
-// 先查询当前状态
-        List<OtherExpenseInfoViewDTO> existList = infoMapper.selectAllByPid(otherExpense.getId());
-        if (existList == null) throw new RuntimeException("单据不存在");
-
-        // 判断是否可修改
+        // ===== 校验主表存在性 =====
         OtherExpenseViewDTO origin = simpleViewMapper.selectById(otherExpense.getId());
-        if (origin == null) throw new RuntimeException("单据不存在");
+        if (origin == null) {
+            throw new RuntimeException("单据不存在");
+        }
         if (origin.getExamine() != 0) {
             throw new RuntimeException("单据[" + otherExpense.getId() + "]已审核，不能修改");
         }
 
-        // 校验金额
-        if (otherExpense.getActual().compareTo(otherExpense.getTotal()) > 0)
-            throw new RuntimeException("实际金额不能大于单据金额");
-        if (otherExpense.getMoney().compareTo(otherExpense.getActual()) > 0)
-            throw new RuntimeException("实付金额不能大于实际金额");
+        // ===== 校验子表 =====
+        if (otherExpenseInfoList == null || otherExpenseInfoList.isEmpty()) {
+            throw new RuntimeException("子表明细不能为空");
+        }
 
-        // 更新主表
+        // ===== 重新计算总金额 =====
+        BigDecimal total = otherExpenseInfoList.stream()
+                .map(i -> i.getMoney() == null ? BigDecimal.ZERO : i.getMoney())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        otherExpense.setTotal(total);
+
+        // ===== 金额校验 =====
+        if (otherExpense.getActual().compareTo(total) > 0) {
+            throw new RuntimeException("实际金额不能大于单据金额");
+        }
+        if (otherExpense.getMoney().compareTo(otherExpense.getActual()) > 0) {
+            throw new RuntimeException("实付金额不能大于实际金额");
+        }
+
+        // ===== 更新主表 =====
         int r1 = simpleViewMapper.updateOce(otherExpense);
 
-        // 更新详情
+        // ===== 删除旧子表 =====
+        infoMapper.deleteOceInfoView(otherExpense.getId());
+
+        // ===== 新增新子表 =====
         for (OtherExpenseInfoViewDTO detail : otherExpenseInfoList) {
+            String detailId = "oce_info" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"))
+                    + "_" + UUID.randomUUID().toString().substring(0, 6);
+            detail.setId(detailId);
             detail.setPid(otherExpense.getId());
         }
-        int r2 = infoMapper.updateOceInfoView(otherExpenseInfoList);
+        int r2 = infoMapper.insertOceInfoView(otherExpenseInfoList);
 
         return r1 > 0 && r2 > 0;
     }

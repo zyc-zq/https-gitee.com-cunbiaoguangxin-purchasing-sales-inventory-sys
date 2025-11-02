@@ -31,6 +31,12 @@
             WHERE id=#{item.id}
         </foreach>
     </update>
+
+    <!--删除某个其它支出单的所有详情-->
+    <delete id="deleteOceInfoView" parameterType="string">
+        DELETE FROM oce_info WHERE pid = #{pid}
+    </delete>
+
     <!--查询某个其它支出单的所有详情-->
     <select id="selectAllByPid" resultType="com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseInfoViewDTO">
         SELECT id, pid, source, iet, money, data
