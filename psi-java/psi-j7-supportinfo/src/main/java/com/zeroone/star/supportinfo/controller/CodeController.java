@@ -118,14 +118,9 @@ public class CodeController implements CodeApis {
     @GetMapping("/getCodeList")
     @ApiOperation(value = "获取条码列表")
     @Override
-    public JsonVO<PageDTO<CodeListDTO>> getCodeList(CodeFormQuery query) {
+    public JsonVO<PageDTO<CodeListDTO>> getCodeList(@Validated CodeFormQuery query) {
         try {
-            // 参数校验
-            if (query == null) {
-                return JsonVO.create(null, ResultStatus.PARAMS_INVALID);
-            }
-
-            // 调用服务层获取条码列表（服务层会处理分页参数校验）
+            // 调用服务层获取条码列表
             Page<Code> pageResult = codeService.queryCodeList(query);
 
             // 获取实际的记录列表
@@ -147,40 +142,35 @@ public class CodeController implements CodeApis {
                 totalRecords = records.size();
             }
 
-            // 创建ExtendPageDTO时使用正确的long类型参数
-            ExtendPageDTO<CodeListDTO> pageDTO = new ExtendPageDTO<>(
-                    // 数据列表
-                    codeListDtos,
-                    // 当前页码（使用pageResult中的值）
-                    pageResult.getCurrent(),
-                    // 每页大小（使用pageResult中的值，确保与实际查询一致）
-                    pageResult.getSize(),
-                    // 总记录数
-                    totalRecords
-            );
+            // 创建PageDTO，使用正确的构造方式
+            PageDTO<CodeListDTO> pageDTO = new PageDTO<>();
+            pageDTO.setRows(codeListDtos);
+            pageDTO.setPageIndex(pageResult.getCurrent());
+            pageDTO.setPageSize(pageResult.getSize());
+            pageDTO.setTotal(totalRecords);
+            pageDTO.setPages(pageResult.getPages());
 
             return JsonVO.success(pageDTO);
+        } catch (RuntimeException e) {
+            // 捕获服务层抛出的业务异常，返回具体的错误信息
+            return JsonVO.fail((PageDTO<CodeListDTO>) null);
         } catch (Exception e) {
-            return JsonVO.create(null, ResultStatus.SERVER_ERROR);
+            // 处理其他未预期异常
+            return JsonVO.fail((PageDTO<CodeListDTO>) null);
         }
     }
 
     @GetMapping("/getCodeDetail")
     @ApiOperation(value = "获取指定条码详情")
     @Override
-    public JsonVO<CodeDetailDTO> getCodeDetail(CodeDetailQuery query) {
+    public JsonVO<CodeDetailDTO> getCodeDetail(@Validated CodeDetailQuery query) {
         try {
-            // 参数校验
-            if (query == null || query.getId() == null || query.getId().trim().isEmpty()) {
-                return JsonVO.create(null, ResultStatus.PARAMS_INVALID);
-            }
-
             // 调用服务层获取条码详情
             Code code = codeService.getCodeById(query.getId());
 
             // 检查是否找到条码
             if (code == null) {
-                return JsonVO.create(null, ResultStatus.FAIL);
+                return JsonVO.fail((CodeDetailDTO) null);
             }
 
             // 使用MapStruct转换为DTO
@@ -188,36 +178,31 @@ public class CodeController implements CodeApis {
 
             // 检查转换结果
             if (codeDetailDTO == null) {
-                return JsonVO.create(null, ResultStatus.SERVER_ERROR);
+                return JsonVO.fail((CodeDetailDTO) null);
             }
 
             // 返回成功响应
             return JsonVO.success(codeDetailDTO);
         } catch (Exception e) {
-            return JsonVO.create(null, ResultStatus.SERVER_ERROR);
+            return JsonVO.fail((CodeDetailDTO) null);
         }
     }
 
     @GetMapping("/getCodeImage")
     @ApiOperation(value = "获取指定条码图片")
     @Override
-    public JsonVO<String> getCodeImage(CodeImgQuery query) {
+    public JsonVO<String> getCodeImage(@Validated CodeImgQuery query) {
         try {
-            // 参数校验
-            if (query == null || query.getId() == null || query.getId().trim().isEmpty()) {
-                return JsonVO.create(null, ResultStatus.PARAMS_INVALID);
-            }
-
             // 直接使用默认值300x300，只传入id参数
             String base64Image = codeService.generateCodeImage(query.getId(), 300, 300);
 
             return JsonVO.success(base64Image);
         } catch (RuntimeException e) {
             // 处理服务层抛出的业务异常
-            return JsonVO.create(null, ResultStatus.FAIL);
+            return JsonVO.fail((String) null);
         } catch (Exception e) {
             // 处理其他未预期异常
-            return JsonVO.create(null, ResultStatus.SERVER_ERROR);
+            return JsonVO.fail((String) null);
         }
     }
 

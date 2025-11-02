@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 类名：CodeListDTO
- * 包名：com.zeroone.star.project.vo.j7.sysargs.supportinfo.codemanage
+ * 包名：com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage
  * 描述：条码列表响应数据对象
  * 作者：star
  * 创建日期：2025/10/18
