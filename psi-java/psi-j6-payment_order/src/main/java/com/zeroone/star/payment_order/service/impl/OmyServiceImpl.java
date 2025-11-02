@@ -43,11 +43,9 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, OmyDO> implements IOm
             String id = UUID.randomUUID().toString().replaceAll("-", "");
             infoDTO.setId(id);
 
-            // 2. 若pid需要默认值或关联逻辑，这里补充（例如从其他地方获取）
-            // 示例：如果pid不需要前端传入，可设置默认值
-//             if (infoDTO.getPid() == null) {
-//                 infoDTO.setPid("默认所属ID");
-//             }
+            // 2. 生成pid（用UUID生成唯一值）
+            String pid = UUID.randomUUID().toString().replaceAll("-", "");
+            infoDTO.setPid(pid); // 赋值给DTO的pid字段
 
             // 3. 转换DTO为DO并插入数据库
             OmyInfoDO infoDO = new OmyInfoDO();

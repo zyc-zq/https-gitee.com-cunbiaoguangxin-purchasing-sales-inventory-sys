@@ -15,8 +15,8 @@ public class OmyImportDTO {
     // 主键ID由后端生成，不需要前端传入
     private String id;
 
-    // 所属付款单ID（根据业务是否需要前端传入，这里保留字段）
-    //private String pid;
+    // 所属付款单ID
+    private String pid;
 
     // 结算账户（允许为null）
     @ExcelProperty(value = "结算账户", index = 0)

@@ -49,7 +49,7 @@ public JsonVO<String> batchImportOmyInfo(@RequestBody @Valid List<OmyImportDTO> 
 }
 
     /**
-     * 导出简单报表（付款单主表）
+     * 导出简单报表（付款单+核销单）
      */
     @SneakyThrows
     @GetMapping(value = "/export/simple", produces = "application/octet-stream")
