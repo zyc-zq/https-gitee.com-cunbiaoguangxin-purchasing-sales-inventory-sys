@@ -6,6 +6,7 @@ import com.alibaba.excel.ExcelReader;
 import com.alibaba.excel.read.listener.PageReadListener;
 import com.alibaba.excel.read.metadata.ReadSheet;
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.zeroone.star.finance.entity.*;
 import com.zeroone.star.finance.mapper.*;
 import com.zeroone.star.finance.service.otherexpense.OtherExpenseService;
@@ -191,6 +192,10 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
     private SupplierMapper supplierMapper;
 
 
+    @Resource
+    private IetMapper ietMapper;
+
+
     /**
      *
      * @param file 上传的文件
@@ -221,6 +226,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
             List<Oce> oceList = new ArrayList<>();
             List<OceInfo> oceInfoList = new ArrayList<>();
             List<OceBill> oceBillList = new ArrayList<>();
+            List<Iet> ietList = new ArrayList<>();
 
             // 3. 使用 EasyExcel 读取多 Sheet
             try (InputStream inputStream = file.getInputStream()) {
@@ -241,6 +247,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
                         .registerReadListener(new PageReadListener<OceBill>(oceBillList::addAll))
                         .build();
 
+
                 excelReader.read(sheet1, sheet2, sheet3);
                 excelReader.finish();
             }
@@ -249,6 +256,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
             oceList.removeIf(o -> o.getId() == null || o.getId().trim().isEmpty());
             oceInfoList.removeIf(i -> i.getId() == null || i.getId().trim().isEmpty());
             oceBillList.removeIf(b -> b.getId() == null || b.getId().trim().isEmpty());
+
 
             // 5. 统计总有效记录数（过滤空行后）
             totalCount = oceList.size() + oceInfoList.size() + oceBillList.size();
@@ -322,6 +330,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
                         oce.setUser(u.getId());
                     }
                 }
+
                 // 记录结果
                 if (errors.isEmpty()) {
                     validOceList.add(oce);
@@ -331,10 +340,14 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
                 }
             }
 
+
+
+
             // 6.2 提取有效Oce的ID
             Set<String> validOceIds = validOceList.stream()
                     .map(Oce::getId)
                     .collect(Collectors.toSet());
+
 
             System.err.println(validOceIds);
 
@@ -372,18 +385,39 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
                     failCount++;
                 }
             }
+
+
+
+
+
+            //检验oce_info的iet是否存在
+            ArrayList<OceInfo> validOceInfoList1 = new ArrayList<>();
+            validOceInfoList.forEach(oceInfo -> {
+                List<String> errors = new ArrayList<>();
+                if (oceInfo.getIet() != null) {
+                    Iet i = ietMapper.selectOneIet(oceInfo.getIet());
+                    if (i == null) {
+                        errors.add("关联的people不存在：" + oceInfo.getIet());
+                    } else {
+                        validOceInfoList1.add(oceInfo);
+                    }
+                }
+            });
+
+
             // 7. 批量插入有效数据
             if (!validOceList.isEmpty()) {
                 oceMapper.insertBatchOce(validOceList);
             }
             if (!validOceInfoList.isEmpty()) {
-                oceInfoMapper.insertBatchOceBill(validOceInfoList);
+                oceInfoMapper.insertBatchOceBill(validOceInfoList1);
+                //插入对应的iet
             }
             if (!validOceBillList.isEmpty()) {
                 oceBillMapper.insertBatchtOceBill(validOceBillList);
             }
             // 8. 统计成功数量
-            successCount = validOceList.size() + validOceInfoList.size() + validOceBillList.size();
+            successCount = validOceList.size() + validOceInfoList1.size() + validOceBillList.size();
             // 9. 返回结果
             OtherExpenseImportResultDTO result = new OtherExpenseImportResultDTO(
                     totalCount, successCount, failCount, failMessages
