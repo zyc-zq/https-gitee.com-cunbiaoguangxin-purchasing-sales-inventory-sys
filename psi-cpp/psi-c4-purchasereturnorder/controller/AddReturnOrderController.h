@@ -47,8 +47,6 @@ private:
     }
 };
 
-
-#undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)
 
 #endif // _ADDRETURNORDERCONTROLLER_H_

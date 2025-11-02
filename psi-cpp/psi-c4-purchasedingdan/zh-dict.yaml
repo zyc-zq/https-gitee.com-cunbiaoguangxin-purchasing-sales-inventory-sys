@@ -150,15 +150,10 @@ dingdan:
    summary: 审核采购订单(支持批量)	
    ids: 订单编号列表
    state: 审核状态(0-未审核，1-已审核)
-   errmsg1: 以下订单已入库或已关闭，无法反审核：
-   detail:
-   actionDesc1: 审核
-   successMsg1: 审核成功
-   failMsg1: 审核失败"
-   actionDesc2: 反审核
-   successMsg2: 反审核成功
-   failMsg2: 反审核失败
-   nothing: 没有可反审核的订单
+  unexamine:
+   summary: 反审核采购订单(支持批量)
+   ids: 订单编号列表
+   state: 审核状态(0-未审核，1-已审核)
   field:
    id: 订单编号
    source: 关联单据
@@ -177,28 +172,23 @@ dingdan:
    examine: 审核状态
    state: 入库状态
    user: 制单人
-   fileUrl: 附件地址
   detail:
    id: 编号
-   supplier: 供应商
-   time: 单据日期
-   number: 单据编号
-   goodsName: 商品名称
-   goodsNo: 商品编号
-   specModel: 规格型号
+   pid: 所属ID
+   goods: 所属商品
    attr: 辅助属性
    unit: 单位
    warehouse: 仓库
    price: 单价
-   qty: 数量
-   inQty: 入库数量
-   docAmount: 单据金额
-   actualAmount: 实际金额
-   relatedPerson: 关联人员
-   arrivalDate: 到货日期
-   logisticsInfo: 物流信息
-   file: 单据附件
-   remark: 备注信息
+   nums: 数量
+   discount: 折扣率
+   dsc: 折扣额
+   total: 金额
+   tax: 税率
+   tat: 税额
+   tpt: 价税合计
+   data: 备注信息
+   handle: 入库数量
   
   
   

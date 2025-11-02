@@ -35,7 +35,6 @@
 #endif
 #define _HAS_STD_BYTE 0
 
-
 // 添加要在此处预编译的标头
 #include "jwt/jwt.hpp"
 #include "mysql/jdbc.h"

@@ -1,11 +1,12 @@
 #ifndef _AddDeleteOrderController_H_
 #define _AddDeleteOrderController_H_
-
 #include "domain/dto/AddDeleteOrderDTO.h"
+#include "domain/vo/AddDeleteOrderVO.h"
 #include "ApiHelper.h"
 #include "oatpp/web/server/api/ApiController.hpp"
 #include "oatpp/core/macro/codegen.hpp"
 #include "domain/vo/BaseJsonVO.h"
+//#include "Macros.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController) ///< Begin ApiController codegen section
 
@@ -23,7 +24,7 @@ public:
     ENDPOINT_INFO(addOrder) {
         info->summary = ZH_WORDS_GETTER("purchasedingdan.add.summary");
         info->addConsumes<Object<AddOrderDTO>>("application/json");
-        info->addResponse<Object<StringJsonVO>>(Status::CODE_200, "application/json");
+        info->addResponse<Object<AddOrderJsonVO>>(Status::CODE_200, "application/json");
         info->addSecurityRequirement("bearer_auth");
     }
     ENDPOINT("POST", "/purchasedingdan/add", addOrder,
@@ -44,7 +45,7 @@ public:
         return createResponse(Status::CODE_200, "Hello World!");
     }
 private:
-    StringJsonVO::Wrapper execAddOrder(const AddOrderDTO::Wrapper& dto);
+    AddOrderJsonVO::Wrapper execAddOrder(const AddOrderDTO::Wrapper& dto);
     ListJsonVO<String>::Wrapper execDeleteOrder(const List<String>& ids);
 };
 #include OATPP_CODEGEN_END(ApiController) ///< End ApiController codegen section

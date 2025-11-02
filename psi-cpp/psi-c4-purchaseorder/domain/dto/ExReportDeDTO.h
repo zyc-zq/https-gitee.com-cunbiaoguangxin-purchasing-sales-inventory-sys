@@ -31,67 +31,67 @@ class ExReportDeAddDTO : public oatpp::DTO
 {
     DTO_INIT(ExReportDeAddDTO, DTO);
 
-    // 商品名称（保持字符串）
+    // 商品名称
     DTO_FIELD(String, goods);
     DTO_FIELD_INFO(goods) {
         info->description = ZH_WORDS_GETTER("bor_info.field.goods");
     }
 
-    // 辅助属性（保持字符串）
+    // 辅助属性
     DTO_FIELD(String, attr);
     DTO_FIELD_INFO(attr) {
         info->description = ZH_WORDS_GETTER("bor_info.field.attr");
     }
 
-    // 单位（保持字符串）
+    // 单位
     DTO_FIELD(String, unit);
     DTO_FIELD_INFO(unit) {
         info->description = ZH_WORDS_GETTER("bor_info.field.unit");
     }
 
-    // 补充：关联单据（source）
-    DTO_FIELD(String, source);
-    DTO_FIELD_INFO(source) {
-        info->description = ZH_WORDS_GETTER("bor.field.source"); // 需确保语言包中有对应描述，或补充业务说明
-    }
-    // 仓库（保持字符串）
+    // 仓库
     DTO_FIELD(String, warehouse);
     DTO_FIELD_INFO(warehouse) {
         info->description = ZH_WORDS_GETTER("bor_info.field.warehouse");
     }
 
-    // 数值型字段改为 Float64
-    DTO_FIELD(Float64, price);
+    // 单价
+    DTO_FIELD(String, price);
     DTO_FIELD_INFO(price) {
         info->description = ZH_WORDS_GETTER("bor_info.field.price");
     }
 
-    DTO_FIELD(Float64, nums);
+    // 数量
+    DTO_FIELD(String, nums);
     DTO_FIELD_INFO(nums) {
         info->description = ZH_WORDS_GETTER("bor_info.field.nums");
     }
 
-    DTO_FIELD(Float64, total);
+    // 金额
+    DTO_FIELD(String, total);
     DTO_FIELD_INFO(total) {
         info->description = ZH_WORDS_GETTER("bor_info.field.total");
     }
 
-    DTO_FIELD(Float64, tax);
+    // 税率(%)
+    DTO_FIELD(String, tax);
     DTO_FIELD_INFO(tax) {
         info->description = ZH_WORDS_GETTER("bor_info.field.tax");
     }
 
-    DTO_FIELD(Float64, tat);
+    // 税额
+    DTO_FIELD(String, tat);
     DTO_FIELD_INFO(tat) {
         info->description = ZH_WORDS_GETTER("bor_info.field.tat");
     }
 
-    DTO_FIELD(Float64, tpt);
+    // 价税合计
+    DTO_FIELD(String, tpt);
     DTO_FIELD_INFO(tpt) {
         info->description = ZH_WORDS_GETTER("bor_info.field.tpt");
     }
 
-    // 备注信息（保持字符串）
+    // 备注信息
     DTO_FIELD(String, data);
     DTO_FIELD_INFO(data) {
         info->description = ZH_WORDS_GETTER("bor_info.field.data");

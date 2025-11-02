@@ -9,9 +9,7 @@ class PotableInfoDAO :public BaseDAO
 {
 public:
 	// 查询数据
-	std::list<PotableInfoDo> selectPotableInfoPID(const PotableInfoQuery::Wrapper& query);
-	// 统计数据条数
-	uint64_t count(const PotableInfoQuery::Wrapper& query);
+	std::list<PotableInfoDO> selectPotableInfoPID(const PotableInfoQuery::Wrapper& query);
 };
 
 #endif

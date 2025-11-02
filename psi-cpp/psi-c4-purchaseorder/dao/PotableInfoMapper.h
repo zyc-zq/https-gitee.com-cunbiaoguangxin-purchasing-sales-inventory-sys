@@ -6,17 +6,17 @@
 #include "../domain/do/PotableInfoDO.h"
 
 //²É¹ºµ¥±í×Ö¶ÎÓ³Éä
-class PotableInfoMapper : public Mapper<PotableInfoDo>
+class PotableInfoMapper : public Mapper<PotableInfoDO>
 {
 public:
-	PotableInfoDo mapper(ResultSet* resultSet) const override
+	PotableInfoDO mapper(ResultSet* resultSet) const override
 	{
-		PotableInfoDo data;
+		PotableInfoDO data;
 		data.setAttr(resultSet->getString(1));
 		data.setName(resultSet->getString(2));
 		data.setUnit(resultSet->getString(3));
 		data.setPrice(resultSet->getDouble(4));
-		data.setWarehouse(resultSet->getInt(5));
+		data.setWarehouse(resultSet->getString(5));
 		data.setNums(resultSet->getDouble(6));
 		data.setDiscount(resultSet->getDouble(7));
 		data.setDsc(resultSet->getDouble(8));

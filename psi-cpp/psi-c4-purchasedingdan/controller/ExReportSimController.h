@@ -24,7 +24,7 @@ public:
 	// 3.1 定义导出接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("file.SimEx"), exportSample, ExReportSimQuery, Void, API_TAG);
 	// 3.2 定义导出接口处理
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/purchasedingdan/export/reportSim", exportSample, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/reportSim/export", exportSample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, ExReportSimQuery, queryParams); return execExportSim(userQuery););
 private:
 	// 3.3 演示导出数据
