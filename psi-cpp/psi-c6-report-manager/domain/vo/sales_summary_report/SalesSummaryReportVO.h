@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_VO_
-#define _SAMPLE_VO_
+#ifndef _SalesSummaryReport_VO_
+#define _SalesSummaryReport_VO_
 
 #include "../../GlobalInclude.h"
 #include "../../dto/sales_summary_report/SalesSummaryReportDTO.h"
@@ -25,4 +25,4 @@ class SalesSummaryReportPageVO : public JsonVO<SalesSummaryReportPageDTO::Wrappe
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif //_SAMPLE_VO_
+#endif //_SalesSummaryReport_VO_
