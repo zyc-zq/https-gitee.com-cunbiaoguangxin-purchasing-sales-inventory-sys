@@ -9,18 +9,19 @@
  // DTO
 #include "domain/dto/SaleReturnOrderDTO.h"                               
 // DAO
-#include "dao/SreDAO/SreDAO.h"   
-#include "dao/SrebillDAO/SrebillDAO.h"   
-
+#include "dao/SreDAO/SreDAO.h"        
 //DO
-#include"domain/do/SreDO.h"
+#include "domain/do/SreDO.h"
+//Query
+#include "domain/query/SaleReturnOrderQuery.h"
 
 class SreService {
 public:
-	/**
-	 * 删除销售退货单
-	 * @param id 退货单ID
-	 * @return 删除成功返回true，失败返回false
-	 */
-	bool removeSaleReturnOrder(const std::string& id);
+	//月庄负责的 接口
+	//1.分页查询所有数据
+	SrePageDTO::Wrapper listAll(const SreListQuery::Wrapper& query);
+	//2.查询数据详情
+	SreDetailDTO::Wrapper getDetail(const SreDetailQuery::Wrapper& query);
+	////3.新增销售退货单
+	std::string addList(const SreAddDTO::Wrapper& dto);
 };

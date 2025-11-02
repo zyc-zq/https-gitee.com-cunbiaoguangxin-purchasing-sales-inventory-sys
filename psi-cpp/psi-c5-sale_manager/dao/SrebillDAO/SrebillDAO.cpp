@@ -3,17 +3,17 @@
 #include "SrebillMapper.h"
 
 
-uint64_t SrebillDAO::insert(const PtSrebillDO& dto) {
-    string sql = "INSERT INTO `sre_bill` (`id`,`pid`,`type`,`source`,`time`,`money`) VALUES (?, ?, ?, ?, ?, ?)";
-  return sqlSession->executeInsert(sql, "%s%s%s%s%dt%d", dto->getId(), dto->getPid(), dto->getType(), 
-     dto->getSource(), dto->getTime(), dto->getMoney());
 
+uint64_t SrebillDAO::insert(const PtSrebillDO& billDO) {
+    string sql = "INSERT INTO `sre_bill` (`id`,`pid`,`type`,`source`,`time`,`money`) VALUES (?, ?, ?, ?, ?, ?)";
+    return sqlSession->executeInsert(sql, "%s%s%s%s%dt%d", billDO->getId(), billDO->getPid(), billDO->getType(),
+        billDO->getSource(), billDO->getTime(), billDO->getMoney());
 }
 
 bool SrebillDAO::update(const PtSrebillDO& dto) {
     string sql = "UPDATE `sre_bill` SET `pid`=?, `type`=?, `source`=?, `time`=?, `money`=? WHERE `id`=?";
-    return sqlSession->executeUpdate(sql, "%s%s%s%dt%d%s", dto->getPid(), dto->getType(), 
-      dto->getSource(), dto->getTime(), dto->getMoney(), dto->getId()) == 1;
+    return sqlSession->executeUpdate(sql, "%s%s%s%dt%d%s", dto->getPid(), dto->getType(),
+        dto->getSource(), dto->getTime(), dto->getMoney(), dto->getId()) == 1;
 }
 
 bool SrebillDAO::removeById(const string& id) {
@@ -38,4 +38,3 @@ bool SrebillDAO::removeByPid(const string& pid) {
 //    return sqlSession->executeQuery<PtSrebillDO>(sql, mapper, "%s", pid);
 //
 //}
-
