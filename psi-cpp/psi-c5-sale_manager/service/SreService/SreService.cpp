@@ -71,9 +71,57 @@ SreDetailDTO::Wrapper SreService::getDetail(const SreDetailQuery::Wrapper& query
 std::string SreService::addList(const SreAddDTO::Wrapper& dto) {
 	//虽然标了下划线，但是生成id没问题
 	UuidFacade uf(1);
-	//获取SreDO并插入
 	string sreid = uf.genUuid();
 
+	//获取多条SreInfoDO并插入
+	double totalMoney = 0;
+	double actual = 0;
+	if (dto->infos) {
+		int serial = 0;
+		SreInfoDAO infoDAO;
+		for (auto& one : *dto->infos) {
+			serial++;
+			auto infoDO = make_shared<SreInfoDO>();
+			infoDO->setId(uf.genUuid());
+			infoDO->setPid(sreid);
+			infoDO->setSource(one->source ? one->source->c_str() : "");
+			infoDO->setGoods(one->goods ? one->goods->c_str() : "");
+			infoDO->setAttr(one->attr ? one->attr->c_str() : "");
+			infoDO->setUnit(one->unit ? one->unit->c_str() : "");
+			infoDO->setWarehouse(one->warehouse ? one->warehouse->c_str() : "");
+			infoDO->setBatch(one->batch ? one->batch->c_str() : "");
+			infoDO->setMfd(one->mfd ? one->mfd->c_str() : "2025-1-1");
+			infoDO->setSerial(std::to_string(serial));
+			infoDO->setData(one->mfd ? one->data->c_str() : "");
+			infoDO->setPrice(one->price ? *one->price : 0.0);
+			infoDO->setNums(one->nums ? *one->nums : 0.0);
+			infoDO->setDiscount(one->discount ? *one->discount : 0.0);
+			
+			//计算金额
+			double total = infoDO->getNums() * infoDO->getPrice();
+			totalMoney += total;
+			double dsc = infoDO->getDiscount() * total;
+			total -= dsc;
+			actual += total;
+
+			infoDO->setTotal(total);
+			infoDO->setDsc(dsc);
+			infoDO->setTax(0.0);		//找不到税率相关的传入入口
+			infoDO->setTat(0.0);
+			infoDO->setTpt(0.0);
+			try {
+				infoDAO.insert(infoDO);
+			}
+			catch (const exception& e) {
+				OATPP_LOGE("SreService", "addList SreInfoDO Failed %s,serial = %d", e.what(),serial);
+				return "";
+			}
+		}
+	}else{
+		return "";
+	}
+
+	//获取SreDO并插入
 	auto sreDO = std::make_shared<SreDO>();
 	sreDO->setId(sreid);
 	sreDO->setSource(dto->source ? dto->source->c_str() : "");
@@ -82,8 +130,8 @@ std::string SreService::addList(const SreAddDTO::Wrapper& dto) {
 	sreDO->setTime(dto->time ? dto->time->c_str() : "2025-1-1");
 	sreDO->setNumber(dto->number ? dto->source->c_str() : "xxxx");
 
-	sreDO->setTotal(dto->totalMoney ? *dto->totalMoney : 0.0);
-	sreDO->setActual(dto->actual ? *dto->actual : 0.0);
+	sreDO->setTotal(totalMoney);
+	sreDO->setActual(actual);
 	sreDO->setMoney(dto->money ? *dto->money : 0.0);
 	sreDO->setCost(dto->cost ? *dto->cost : 0.0);
 
@@ -105,7 +153,7 @@ std::string SreService::addList(const SreAddDTO::Wrapper& dto) {
 		sreDAO.insert(sreDO);
 	}
 	catch (const exception& e) {
-		OATPP_LOGE("SreService","addList sreDO Failed:%s", e.what());
+		OATPP_LOGE("SreService", "addList sreDO Failed:%s", e.what());
 		return "";
 	}
 
@@ -125,45 +173,5 @@ std::string SreService::addList(const SreAddDTO::Wrapper& dto) {
 		OATPP_LOGE("SreService", "addList SrebillDO Failed %s", e.what());
 		return "";
 	}
-
-	//获取多条SreInfoDO并插入
-	if (dto->infos) {
-		int serial = 0;
-		SreInfoDAO infoDAO;
-		for (auto& one : *dto->infos) {
-			serial++;
-			auto infoDO = make_shared<SreInfoDO>();
-			infoDO->setId(uf.genUuid());
-			infoDO->setPid(sreid);
-			infoDO->setSource(one->source ? one->source->c_str() : "");
-			infoDO->setGoods(one->goods ? one->goods->c_str() : "");
-			infoDO->setAttr(one->attr ? one->attr->c_str() : "");
-			infoDO->setUnit(one->unit ? one->unit->c_str() : "");
-			infoDO->setWarehouse(one->warehouse ? one->warehouse->c_str() : "");
-			infoDO->setBatch(one->batch ? one->batch->c_str() : "");
-			infoDO->setMfd(one->mfd ? one->mfd->c_str() : "2025-1-1");
-			infoDO->setSerial(std::to_string(serial));
-			infoDO->setData(one->mfd ? one->data->c_str() : "");
-
-			infoDO->setPrice(one->price ? *one->price : 0.0);
-			infoDO->setNums(one->nums ? *one->nums : 0.0);
-			infoDO->setDiscount(one->discount ? *one->discount : 0.0);
-			infoDO->setDsc(one->dsc ? *one->dsc : 0.0);
-			infoDO->setTotal(one->total ? *one->total : 0.0);
-			infoDO->setTax(0.0);		//找不到税率相关的传入入口
-			infoDO->setTat(0.0);
-			infoDO->setTpt(0.0);
-			try {
-				infoDAO.insert(infoDO);
-			}
-			catch (const exception& e) {
-				OATPP_LOGE("SreService", "addList SreInfoDO Failed %s,serial = %d", e.what(),serial);
-				return "";
-			}
-		}
-		//插入结束，返回sreDO的id
-		return sreDO->getId();
-	}
-
-	return "";
+	return sreDO->getId();
 }
