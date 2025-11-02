@@ -34,27 +34,27 @@ SellGenerateReturnDTO SellService::getSellGenerateReturn(const oatpp::String& nu
     dto.invoice = selldo.getInvoice();
     dto.check = selldo.getCheck();
     dto.user = selldo.getUser();
-
+    //以下代码报错
     for (auto& tmp : sellinfodos) {
-        SellToSreInfoDTO sellinfodo;
-        sellinfodo.source = tmp.getSource();
-        sellinfodo.goods = tmp.getGoods();
-        sellinfodo.attr = tmp.getAttr();
-        sellinfodo.unit = tmp.getUnit();
-        sellinfodo.warehouse = tmp.getWarehouse();
-        sellinfodo.batch = tmp.getBatch();
-        sellinfodo.mfd = tmp.getMfd();
-        sellinfodo.price = tmp.getPrice();
-        sellinfodo.nums = tmp.getNums();
-        sellinfodo.serial = tmp.getSerial();
-        sellinfodo.discount = tmp.getDiscount();
-        sellinfodo.dsc = tmp.getDsc();
-        sellinfodo.total = tmp.getTotal();
-        sellinfodo.tax = tmp.getTax();
-        sellinfodo.tat = tmp.getTat();
-        sellinfodo.tpt = tmp.getTpt();
-        sellinfodo.data = tmp.getData();
-        dto.items->push_back(sellinfodo);
+        auto sellinfodto = SellToSreInfoDTO::createShared();
+        sellinfodto->source = tmp.getSource();
+        sellinfodto->goods = tmp.getGoods();
+        sellinfodto->attr = tmp.getAttr();
+        sellinfodto->unit = tmp.getUnit();
+        sellinfodto->warehouse = tmp.getWarehouse();
+        sellinfodto->batch = tmp.getBatch();
+        sellinfodto->mfd = tmp.getMfd();
+        sellinfodto->price = tmp.getPrice();
+        sellinfodto->nums = tmp.getNums();
+        sellinfodto->serial = tmp.getSerial();
+        sellinfodto->discount = tmp.getDiscount();
+        sellinfodto->dsc = tmp.getDsc();
+        sellinfodto->total = tmp.getTotal();
+        sellinfodto->tax = tmp.getTax();
+        sellinfodto->tat = tmp.getTat();
+        sellinfodto->tpt = tmp.getTpt();
+        sellinfodto->data = tmp.getData();
+        dto.items->emplace_back(sellinfodto);
     }
 	return dto;
 }

@@ -20,7 +20,7 @@
 #include "SellDAO.h"
 #include "SellMapper.h"
 
-std::list<SellDO> selectByNumber(const std::string& number)
+std::list<SellDO> SellDAO::selectByNumber(const std::string& number)
 {
     // ππΩ®≤È—ØSQL
     std::string sql = "SELECT * FROM `sell` WHERE `number` = ?";
