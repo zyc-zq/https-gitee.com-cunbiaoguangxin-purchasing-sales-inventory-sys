@@ -64,7 +64,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
     @Override
     @Transactional
     public void examine(List<Integer> ids) {
-        //测试表业务。
+        //测试表业务版本1
         for (Integer extryId : ids) {
             //1.取出出库单ID
             //2.判断该出库单是否已经审核
@@ -95,6 +95,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                                         .select("goods", "nums")
                                         .eq("warehouse", warehouse)
                                         .eq("goods", goodsId)
+                                        .eq("attr", extryInfoDO.getAttr())
                         );
                         if (roomDOS == null) {
                             throw new RuntimeException("仓储信息不存在!");
@@ -125,13 +126,19 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                             }
                         }
                         //6.常规商品出库后减少对应仓库中该商品库存
-                        RoomDO roomDO = roomMapper.selectOne(new QueryWrapper<RoomDO>().eq("warehouse", extryInfoDO.getWarehouse()).eq("goods", goodsId));
+                        RoomDO roomDO = roomMapper.selectOne(new QueryWrapper<RoomDO>().eq("warehouse", extryInfoDO.getWarehouse())
+                                .eq("goods", goodsId)
+                                .eq("attr", extryInfoDO.getAttr())
+                        );
                         BigDecimal roomStock = roomDO.getNums().subtract(extryInfoDO.getNums());
                         roomDO.setNums(roomStock);
                         roomMapper.updateById(roomDO);
 
                         //7.生成库存信息
-                        Integer roomId = roomMapper.selectOne(new QueryWrapper<RoomDO>().eq("warehouse", extryInfoDO.getWarehouse()).eq("goods", goodsId)).getId();
+                        Integer roomId = roomMapper.selectOne(new QueryWrapper<RoomDO>().eq("warehouse", extryInfoDO.getWarehouse())
+                                .eq("goods", goodsId)
+                                .eq("attr", extryInfoDO.getAttr())
+                        ).getId();
                         RoomInfoDO roomInfoDO = new RoomInfoDO();
                         roomInfoDO.setPid(roomId);
                         roomInfoDO.setType("extry");
@@ -141,9 +148,15 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                         roomInfoDO.setDirection(0);
                         roomInfoDO.setPrice(extryInfoDO.getPrice());
                         roomInfoDO.setNums(extryInfoDO.getNums());
+                        roomInfoMapper.insert(roomInfoDO);
                         //获取回调id
-                        String result = String.valueOf(roomInfoMapper.insert(roomInfoDO));
-
+                        // 通过查询刚插入的记录获取 ID
+                        RoomInfoDO insertedRoomInfo = roomInfoMapper.selectOne(new QueryWrapper<RoomInfoDO>()
+                                .eq("pid", roomInfoDO.getPid())
+                                .eq("info", roomInfoDO.getInfo())
+                                .orderByDesc("id")
+                                .last("LIMIT 1"));
+                        String result = insertedRoomInfo.getId().toString();
                         //8.生成收支单
                         SummaryDO summaryDO = new SummaryDO();
                         summaryDO.setId(Integer.parseInt(result));
@@ -209,7 +222,9 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                     GoodsDO goodsDO = goodsMapper.selectById(extryInfoDO.getGoods());
                     if (goodsDO.getType() == 0) {
                         RoomDO roomDO = roomMapper.selectOne(new QueryWrapper<RoomDO>().eq("warehouse", extryInfoDO.getWarehouse())
-                                .eq("goods", extryInfoDO.getGoods()));
+                                .eq("goods", extryInfoDO.getGoods())
+                                .eq("attr", extryInfoDO.getAttr())
+                        );
                         BigDecimal stock = roomDO.getNums();
                         roomDO.setNums(stock.add(extryInfoDO.getNums()));
                         roomMapper.updateById(roomDO);
@@ -227,7 +242,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                 }
             }
             //11.生成操作与日志记录
-            update().set("examine", extryDO.getExamine() == 0 ? 1 : 0).eq("id", ids.get(0)).update();
+            update().set("examine", extryDO.getExamine() == 0 ? 1 : 0).eq("id", extryId).update();
             //添加记录和日志
             RecordDO recordDO = new RecordDO();
             recordDO.setType("extry");
@@ -263,7 +278,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
             ExtryDO extryDO = otherOutMapper.selectById(extryId);
             if (extryDO != null) {
                 boolean flag = extryDO.getCheck() == 1;
-                update().set("`check`", flag? 0:1).eq("id", ids.get(0)).update();
+                update().set("`check`", flag? 0:1).eq("id", extryId).update();
                 //添加记录和日志
                 RecordDO recordDO = new RecordDO();
                 recordDO.setType("extry");
@@ -400,7 +415,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
             cost.setId((++maxId).toString());
             costList.add(cost);
         }
-            costMapper.insertBatch(costList);
+        costMapper.insertBatch(costList);
 
         return JsonVO.success("添加成功");
     }
