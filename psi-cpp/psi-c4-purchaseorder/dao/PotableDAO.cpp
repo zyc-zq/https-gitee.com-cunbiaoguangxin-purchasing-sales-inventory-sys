@@ -14,7 +14,7 @@ std::string PotableDAO::queryConditionBuilder(const PotableQuery::Wrapper& query
 	if (query->supplier) {
 
 		sqlCondition << " AND `supplier`=?";
-		SQLPARAMS_PUSH(params, "i", int, query->supplier.getValue(0));
+		SQLPARAMS_PUSH(params, "s", string, query->supplier.getValue(""));
 	}
 	if (query->number) {
 
@@ -24,22 +24,22 @@ std::string PotableDAO::queryConditionBuilder(const PotableQuery::Wrapper& query
 	if (query->user) {
 
 		sqlCondition << " AND user=?";
-		SQLPARAMS_PUSH(params, "i", int, query->user.getValue(0));
+		SQLPARAMS_PUSH(params, "s", string, query->user.getValue(""));
 	}
 	if (query->s_time) {
 
 		sqlCondition << " AND time>=?";
-		SQLPARAMS_PUSH(params, "i", int, query->s_time.getValue(0));
+		SQLPARAMS_PUSH(params, "s", string, query->s_time.getValue(""));
 	}
 	if (query->e_time) {
 
 		sqlCondition << " AND time<=?";
-		SQLPARAMS_PUSH(params, "i", int, query->e_time.getValue(0));
+		SQLPARAMS_PUSH(params, "s", string, query->e_time.getValue(""));
 	}
 	if (query->people) {
 
 		sqlCondition << " AND people=?";
-		SQLPARAMS_PUSH(params, "i", int, query->people.getValue(0));
+		SQLPARAMS_PUSH(params, "s", string, query->people.getValue(""));
 	}
 	if (query->examine) {
 

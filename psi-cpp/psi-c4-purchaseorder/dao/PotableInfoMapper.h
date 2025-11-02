@@ -16,12 +16,15 @@ public:
 		data.setName(resultSet->getString(2));
 		data.setUnit(resultSet->getString(3));
 		data.setPrice(resultSet->getDouble(4));
-		data.setWarehouse(resultSet->getInt(5));
+		data.setWarehouse(resultSet->getString(5));
 		data.setNums(resultSet->getDouble(6));
 		data.setDiscount(resultSet->getDouble(7));
 		data.setDsc(resultSet->getDouble(8));
 		data.setTotal(resultSet->getDouble(9));
 		data.setData(resultSet->getString(10));
+		data.setTat(resultSet->getDouble(11));
+		data.setTpt(resultSet->getDouble(12));
+		data.setTax(resultSet->getDouble(13));
 		return data;
 	}
 };

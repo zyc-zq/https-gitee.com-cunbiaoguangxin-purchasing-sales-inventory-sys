@@ -12,16 +12,16 @@ public:
 	PotableDo mapper(ResultSet* resultSet) const override
 	{
 		PotableDo data;
-		data.setFrame(resultSet->getInt(1));
+		data.setFrame(resultSet->getString(1));
 		data.setNumber(resultSet->getString(2));
-		data.setSupplier(resultSet->getInt(3));
-		data.setUser(resultSet->getInt(4));
-		data.setTime(resultSet->getInt(5));
+		data.setSupplier(resultSet->getString(3));
+		data.setUser(resultSet->getString(4));
+		data.setTime(resultSet->getString(5));
 		data.setTotal(resultSet->getDouble(6));
 		data.setActual(resultSet->getDouble(7));
 		data.setMoney(resultSet->getDouble(8));
 		data.setCost(resultSet->getDouble(9));
-		data.setPeople(resultSet->getInt(10));
+		data.setPeople(resultSet->getString(10));
 		data.setExamine(resultSet->getInt(11));
 		data.setNucleus(resultSet->getInt(12));
 		data.setCse(resultSet->getInt(13));

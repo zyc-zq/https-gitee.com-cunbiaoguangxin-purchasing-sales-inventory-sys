@@ -1,6 +1,7 @@
 potable:
  tag: 获取采购单接口
  is_buy:
+  summary: 分页条件指定采购单报表
   supplier: 供应商
   number: 单据编号
   user: 制单人
@@ -21,11 +22,9 @@ potable:
   data: 备注信息
  is_goods:
   name: 商品名称
- get:
-  summary: 分页条件获取采购单报表
  is_buy_info:
-  tag: 获取采购单详情接口
-  summary: 获取采购单详情
+  tag: 获取指定采购单详情接口
+  summary: 获取指定采购单详情
   pid: 所属采购表id
   attr: 辅助属性
   unit: 单位
