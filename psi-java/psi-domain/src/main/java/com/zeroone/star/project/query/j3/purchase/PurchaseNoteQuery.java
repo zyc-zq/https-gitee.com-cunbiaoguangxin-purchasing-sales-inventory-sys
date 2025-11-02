@@ -1,6 +1,7 @@
 package com.zeroone.star.project.query.j3.purchase;
 
 import cn.hutool.core.date.DateTime;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -29,7 +30,7 @@ public class PurchaseNoteQuery extends PageQuery {
     private String supplier;
     @ApiModelProperty(value = "制单人", example = "ADMIN")
     @NotNull(message = "制单人不能为空")
-    private String user;
+    private String noteUser;
     @ApiModelProperty(value = "开始时间", example = "2025-10-01")
     private String startTime;
     @ApiModelProperty(value = "结束时间", example = "2025-10-31")
@@ -45,7 +46,7 @@ public class PurchaseNoteQuery extends PageQuery {
     @ApiModelProperty(value = "发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]", example = "2")
     private Integer invoice;
     @ApiModelProperty(value = "核销状态[0:未核销|1:已核销]（对应数据库字段`check`）", example = "1")
-    private Integer check;
+    private Integer checkStatus;
     @ApiModelProperty(value = "备注信息", example = "季度常规补货")
     private String data;
 }

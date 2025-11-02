@@ -59,7 +59,7 @@ public class PurchaseOrderController implements PurchaseOrderApis {
         return null;
     }
 
-    @ApiOperation("导出采购订单详细报表")
+    @ApiOperation("导出详细报表")
     @GetMapping("/export/detail")
     @Override
     public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@RequestBody List<String> ids) {

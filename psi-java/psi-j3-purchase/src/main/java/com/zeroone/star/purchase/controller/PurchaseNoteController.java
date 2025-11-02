@@ -8,8 +8,10 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseNoteApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.purchase.service.IBuyService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -31,13 +33,16 @@ import java.util.List;
 @Validated
 public class PurchaseNoteController implements PurchaseNoteApis {
 
-    @ApiOperation("获取采购单列表")
+    @Autowired
+    private IBuyService buyService;
+    @ApiOperation("获取采购单列表(条件＋分页)")
     @GetMapping("/list")
     public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(@Validated PurchaseNoteQuery query) {
-        return null;
+        PageDTO<PurchaseNoteListDTO> result = buyService.listPurchaseNote(query);
+        return JsonVO.success(result);
     }
 
-    @ApiOperation("获取采购单详情")
+    @ApiOperation("获取指定采购单详情")
     @GetMapping("/info")
     public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(String id) {
         return null;
