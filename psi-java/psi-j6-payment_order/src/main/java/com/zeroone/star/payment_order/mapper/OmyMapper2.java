@@ -9,5 +9,5 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 //继承了BaseMapper就不用写xml了
-public interface OmyMapper extends BaseMapper<OmyDO> {
+public interface OmyMapper2 extends BaseMapper<OmyDO> {
 }

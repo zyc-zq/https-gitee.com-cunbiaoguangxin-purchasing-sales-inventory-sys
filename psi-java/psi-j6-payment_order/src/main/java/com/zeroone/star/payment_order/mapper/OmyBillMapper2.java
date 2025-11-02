@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Select;
 import java.math.BigDecimal;
 
 @Mapper
-public interface OmyBillMapper extends BaseMapper<OmyBillDO> {
+public interface OmyBillMapper2 extends BaseMapper<OmyBillDO> {
     /**
      * 根据付款单主表id，查询该单据的核销金额总和
      */

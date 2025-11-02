@@ -1,9 +1,7 @@
 package com.zeroone.star.payment_order.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zeroone.star.payment_order.mapper.OmyBillMapper;
-import com.zeroone.star.payment_order.mapper.OmyInfoMapper;
-import com.zeroone.star.payment_order.mapper.OmyMapper;
+import com.zeroone.star.payment_order.mapper.*;
 import com.zeroone.star.payment_order.service.IOmyService;
 import com.zeroone.star.project.dto.j6.payment_order.OmyImportDTO;
 import com.zeroone.star.payment_order.entity.OmyDO;
@@ -24,12 +22,13 @@ import java.util.UUID;
  * 付款单Service实现类
  */
 @Service
-public class OmyServiceImpl extends ServiceImpl<OmyMapper, OmyDO> implements IOmyService {
+public class OmyServiceImpl extends ServiceImpl<OmyMapper2, OmyDO> implements IOmyService {
 
-    @Resource
-    private OmyInfoMapper omyInfoMapper;
-    @Resource
-    private OmyBillMapper omyBillMapper;
+    @Resource(name = "omyInfoMapper2")
+    private OmyInfoMapper2 omyInfoMapper2;
+
+    @Resource(name = "omyBillMapper2")
+    private OmyBillMapper2 omyBillMapper2;
 
     /**
      * 批量导入付款单详情（仅导入omy_info表）
@@ -50,7 +49,7 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, OmyDO> implements IOm
             // 3. 转换DTO为DO并插入数据库
             OmyInfoDO infoDO = new OmyInfoDO();
             BeanUtils.copyProperties(infoDTO, infoDO);
-            omyInfoMapper.insert(infoDO);
+            omyInfoMapper2.insert(infoDO);
 
             successCount++;
         }
@@ -87,7 +86,7 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, OmyDO> implements IOm
             }
 
             // 查询该付款单的核销金额总和
-            BigDecimal writeOffAmount = omyBillMapper.sumMoneyByPid(omyDO.getId());
+            BigDecimal writeOffAmount = omyBillMapper2.sumMoneyByPid(omyDO.getId());
             vo.setWriteOffAmount(writeOffAmount == null ? BigDecimal.ZERO : writeOffAmount);
 
             voList.add(vo);
@@ -106,7 +105,7 @@ public class OmyServiceImpl extends ServiceImpl<OmyMapper, OmyDO> implements IOm
 
         // 2. 逐个查询详情并转换
         for (OmyDO omyDO : omyList) {
-            List<OmyInfoDO> infoList = omyInfoMapper.selectByPid(omyDO.getId());
+            List<OmyInfoDO> infoList = omyInfoMapper2.selectByPid(omyDO.getId());
             for (OmyInfoDO infoDO : infoList) {
                 OmyInfoDetailVO vo = new OmyInfoDetailVO();
                 BeanUtils.copyProperties(infoDO, vo);
