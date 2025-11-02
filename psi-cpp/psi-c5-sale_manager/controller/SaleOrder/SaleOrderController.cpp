@@ -50,6 +50,7 @@ StringJsonVO::Wrapper SaleOrderController::executeAddSaleOrder(const SaleOrderAd
     auto vo = StringJsonVO::createShared();
     auto id = sors.saveData(dto);
     if (id == "") {
+        cout << "false" << endl;
         vo->fail({});
     }
     else {

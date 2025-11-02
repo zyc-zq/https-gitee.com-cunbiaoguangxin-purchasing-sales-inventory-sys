@@ -87,6 +87,12 @@ class SaleOrderAddDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("saleOrder.field.logistics"));
 	//
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("saleOrder.field.data"));
+
+	API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("saleOrder.field.examine"));
+
+	API_DTO_FIELD_DEFAULT(Int32, state, ZH_WORDS_GETTER("saleOrder.field.state"));
+
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("saleOrder.field.user"));
 	//销售订单详情与商品联表字段
 	API_DTO_FIELD_DEFAULT(oatpp::List<SaleInfoGoodsDTO::Wrapper>, goodses, ZH_WORDS_GETTER("saleOrder.field.goodses"));
 };

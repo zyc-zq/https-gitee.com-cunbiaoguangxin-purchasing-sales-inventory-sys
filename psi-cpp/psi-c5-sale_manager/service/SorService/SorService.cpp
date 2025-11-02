@@ -60,10 +60,12 @@ std::string SorService::saveData(const SaleOrderAddDTO::Wrapper& dto) {
 	//存储销售订单字段
 	SorDO sdo;
 	sdo.setId(id);
+	sdo.setExamine(0);
 	ZO_STAR_DOMAIN_DTO_TO_DO(sdo, dto, Customer, customer, Time, time, Number, number, Total, total, Actual,
-		actual, People, people, Arrival, arrival, Logistics, logistics, Data, data);
+		actual, People, people, Arrival, arrival, Logistics, logistics, Data, data, Examine, examine, State,
+		state, User, user);
 	SorDAO sd;
-
+	cout << "in" << endl;
 	if (sd.insert(sdo)) {
 		if (dto->goodses && !dto->goodses->empty()) {
 			//存储销售订单详情与商品字段
@@ -84,5 +86,6 @@ std::string SorService::saveData(const SaleOrderAddDTO::Wrapper& dto) {
 		}
 		return id;
 	}
+	cout << "insert error" << endl;
 	return "";
 }
