@@ -9,21 +9,11 @@
           <!-- 客户 -->
           <div class="form-item">
             <label class="form-label">客户</label>
-            <!-- 方形三点按钮 -->
-            <el-popover
-              placement="bottom-start"
-              trigger="click"
-              popper-class="customer-pop"
-              width="800"
-            >
-              <template #reference>
-                <el-button plain class="square-btn">
-                  <el-icon><MoreFilled /></el-icon>
-                </el-button>
-              </template>
-              <!-- 客户组件 -->
-              <Customer v-model="customerModel" />
-            </el-popover>
+            <CustomerSelect
+              v-model="headerForm.customer"
+              placeholder="请选择客户"
+              input-class="customer-select"
+            />
           </div>
 
           <!-- 单据日期 -->
@@ -32,7 +22,7 @@
             <el-date-picker
               v-model="headerForm.documentDate"
               type="date"
-              placeholder="2025-10-26"
+              placeholder="请选择日期"
               format="YYYY-MM-DD"
               value-format="YYYY-MM-DD"
               class="date-input"
@@ -44,7 +34,7 @@
             <label class="form-label">单据编号</label>
             <el-input
               v-model="headerForm.documentNumber"
-              placeholder="CGD2510262244385"
+              placeholder="请输入单据编号"
               clearable
               class="number-input"
             />
@@ -352,8 +342,8 @@ import Storehouse from '@/components/ag-Grid/Storehouse.vue'
 import Price from '@/components/ag-Grid/Price.vue'
 
 import { nextTick } from 'vue'
-import Customer from '@/components/goodSearchConpoent/Customer.vue'
 import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
+import CustomerSelect from '@/components/goodSearchConpoent/CustomerSelect.vue'
 
 // 当前选中的行索引
 const currentWarehouseIndex = ref<number | null>(null)
@@ -388,12 +378,7 @@ function handleBatchWarehouseSelect(selected: any) {
   ElMessage.success(`已批量设置仓库：${selectedName}`)
 }
 
-/* 客户组件 */
-const customerModel = ref({})
-const header = reactive({
-  documentDate: '',
-  documentNumber: ''
-})
+// 客户选项（已移除，改用 CustomerSelect 组件）
 
 /** 计算 el 内（纯文本）的光标位置 */
 function getCaretPosition(el: HTMLElement): number {
@@ -504,7 +489,7 @@ async function loadWarehouseList() {
   // }
 }
 
-// 页面加载时获取仓库数据
+// 页面加载时获取数据
 onMounted(() => {
   loadWarehouseList()
 })
@@ -725,9 +710,9 @@ const purchaseOrderFields = [
 
 // 头部表单数据
 const headerForm = reactive({
-  supplier: '测试客户1',
-  documentDate: '2025-10-26',
-  documentNumber: 'CGD2510262244385'
+  customer: '',
+  documentDate: '2025-11-01',
+  documentNumber: 'XSDD2511012119410'
 })
 
 // 初始化 Pinia store
@@ -1714,18 +1699,9 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-/* 供应商输入框 */
-.supplier-input {
+/* 客户选择框 */
+.customer-select {
   width: 240px;
-}
-
-.supplier-input :deep(.el-input__inner) {
-  cursor: pointer;
-}
-
-.search-icon {
-  cursor: pointer;
-  color: #409eff;
 }
 
 /* 单据日期 */

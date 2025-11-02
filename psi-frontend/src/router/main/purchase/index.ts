@@ -32,7 +32,7 @@ const routes = [
     meta: {
       label: '采购订单报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/purchase/order/PurchaseOrderForm.vue')
   },
   {
     path: '/purchase-return',
