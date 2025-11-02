@@ -3,7 +3,6 @@
 #ifndef _WAREHOUSE_SERVICE_
 #define _WAREHOUSE_SERVICE_
 
-
 #include "domain/dto/WarehouseDTO/WarehouseDTO.h"
 #include "domain/query/WarehouseQuery/WarehouseQuery.h"
 #include "domain/vo/WarehouseVO/WarehouseVO.h"

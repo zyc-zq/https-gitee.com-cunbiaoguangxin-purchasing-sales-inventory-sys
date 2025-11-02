@@ -17,7 +17,7 @@ public:
 	bool removeData(const oatpp::List<oatpp::String>& ids);
 	//分页查询所有数据
 	SupplierPageDTO::Wrapper listAll(const SupplierQuery::Wrapper& query);
-	bool Import(const std::vector<std::vector<std::string>>& datas);
+	bool Import(list<SupplierDTO>& dtos);
 	//添加供应商
 	std::string saveSupplier(const SupplierAddDTO::Wrapper& dto);
 	//修改供应商

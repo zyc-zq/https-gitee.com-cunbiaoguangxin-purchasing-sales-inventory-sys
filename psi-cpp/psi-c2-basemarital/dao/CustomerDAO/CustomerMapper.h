@@ -5,7 +5,7 @@
 #include "../../domain/do/CustomerDO.h"
 
 /**
- * 商品表字段匹配映射
+ * 客户表字段匹配映射
  */
 class CustomerMapper : public Mapper<CustomerDO>
 {
@@ -33,7 +33,7 @@ public:
 };
 
 /**
- * 示例表字段匹配映射-创建智能指针对象
+ * 客户表字段匹配映射-创建智能指针对象
  */
 class PtrCustomerMapper : public Mapper<CustomerDOPtr>
 {

@@ -38,13 +38,13 @@ class GoodsQuery : public PageQuery
 	// 规格型号
 	API_DTO_FIELD_DEFAULT(String, specification_model, ZH_WORDS_GETTER("goods.field.specification_model"));
 	//商品分类
-	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("goods.field.category"));
+	API_DTO_FIELD_DEFAULT(String, category, ZH_WORDS_GETTER("goods.field.kinds"));
 	//商品品牌
 	API_DTO_FIELD_DEFAULT(String, brand, ZH_WORDS_GETTER("goods.field.brand"));
 	//商品单位
 	API_DTO_FIELD_DEFAULT(String, goods_unit, ZH_WORDS_GETTER("goods.field.goods_unit"));
-	//商品条款
-	API_DTO_FIELD_DEFAULT(String, term, ZH_WORDS_GETTER("goods.field.term"));
+	//商品条码
+	API_DTO_FIELD_DEFAULT(String, code, ZH_WORDS_GETTER("goods.field.code"));
 	//商品类型
 	API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("goods.field.type"));
 	//商品备注
