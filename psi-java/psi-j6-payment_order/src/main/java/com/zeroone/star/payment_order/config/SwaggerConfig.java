@@ -1,6 +1,7 @@
 package com.zeroone.star.payment_order.config;
 
 
+import com.zeroone.star.project.config.swagger.SwaggerCore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -26,33 +27,9 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 public class SwaggerConfig {
 
     @Bean
-    public Docket docket(){
-        ApiInfo apiInfo = new ApiInfoBuilder()
-                .title("j6小组接口文档")
-                .version("1.0")
-                .description("资金管理_付款")
-                .build();
-
-        Docket docket = new Docket(DocumentationType.SWAGGER_2)
-                .apiInfo(apiInfo)
-                .select()
-                //指定生成接口需要扫描的包
-                .apis(RequestHandlerSelectors.basePackage("com.zeroone.star.payment_order.controller"))
-                .paths(PathSelectors.any())
-                .build();
-
-        return docket;
+    Docket sampleApi() {
+        return SwaggerCore.defaultDocketBuilder("资金管理_付款",
+                "com.zeroone.star.payment_order.controller", "payment_order");
     }
-
-    protected void addResourceHandlers(ResourceHandlerRegistry registry) {
-
-        registry.addResourceHandler("/doc.html")
-                .addResourceLocations("classpath:/META-INF/resources/");
-
-        // 配置 webjars 的静态资源路径
-        registry.addResourceHandler("/webjars/**")
-                .addResourceLocations("classpath:/META-INF/resources/webjars/");
-    }
-
 
 }

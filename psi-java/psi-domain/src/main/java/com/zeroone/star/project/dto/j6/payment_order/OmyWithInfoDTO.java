@@ -6,19 +6,16 @@ import lombok.Data;
 
 import java.util.List;
 
+
 @Data
 @ApiModel("主表和信息关联DTO")
 public class OmyWithInfoDTO {
     @ApiModelProperty("主表信息")
     private OmyDTO omy;
 
-    @ApiModelProperty("关联信息列表")
-    private List<OmyInfoDTO> infos;
+    @ApiModelProperty("关联信息")
+    private List<OmyInfoDTO> infoList;
 
-    @ApiModelProperty("是否可以切换审核状态")
-    public boolean getCanToggleExamine(){
-        return omy != null && omy.getExamine() == 1;
-    }
 
 
 }
