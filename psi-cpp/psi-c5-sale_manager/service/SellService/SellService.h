@@ -26,6 +26,9 @@ public:
     // 删除销售单
     bool removeById(const std::string& id);
 
+    //导入数据
+    bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto);
+
 private:
     SellDAO sellDAO;
 };

@@ -5,6 +5,7 @@
 #include "BaseDAO.h"                  // 项目基础DAO类
 #include "domain/do/SellViewDO.h"    // 销售单主表DO    ——————这里整合时换成#include "domain/do/SellDO.h" 
 #include "SellMapper.h"
+#include "domain/dto/SellDTO.h"
 class SellDAO : public BaseDAO {
 public:
     // 1. 条件构建器：拼接销售单列表的查询条件
@@ -27,6 +28,10 @@ public:
 
     // 7. 按ID删除销售单
     bool deleteById(const std::string& id);
+
+    //
+    bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto, std::string& sell_uuid);
 };
+
 
 #endif // !_SELL_DAO_

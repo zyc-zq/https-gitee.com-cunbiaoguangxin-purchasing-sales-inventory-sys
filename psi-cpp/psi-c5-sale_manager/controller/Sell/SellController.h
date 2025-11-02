@@ -57,10 +57,14 @@ public://定义接口
 		API_HANDLER_RESP_VO(mockBatchUnapprove(dto));
 	}
 
-	// 定义导入数据接口描述
-	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("summary.sell.import"), importSell, SellimportDTO::Wrapper, StringJsonVO::Wrapper, API_TAG_SELL);
-	// 定义导入数据处理端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sell/import", importSell, REQUEST(shared_ptr<IncomingRequest>, request), execImportSell(request));
+	//导入数据（前端解析表格后发给后端）
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.import"),
+			modifySellImport, Boolean, API_TAG_SELL);
+
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sell/modifySellImport",
+		modifySellImport,
+		BODY_DTO(SellImportDTO::Wrapper, dto),
+		execSellImport(authObject->getPayload(), dto));
 
 	//接口描述部分3个
 	ENDPOINT_INFO(querySellList)
@@ -163,7 +167,7 @@ private://定义接口执行函数
 	}
 
 	// 导入数据
-	StringJsonVO::Wrapper execImportSell(const std::shared_ptr<IncomingRequest>& request);
+	Boolean execSellImport(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto);
 	SellListJsonVO::Wrapper execSellQueryList(const SellListQuery::Wrapper& query);
 	SellDetailJsonVO::Wrapper execSellQueryDetail(const SellDetailQuery::Wrapper& query);
 	SellAddJsonVO::Wrapper execSellAddList(const SellCreateDTO::Wrapper& dto);

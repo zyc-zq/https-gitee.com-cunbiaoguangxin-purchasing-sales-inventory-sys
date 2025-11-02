@@ -1,9 +1,10 @@
 #include "stdafx.h"
 #include "SellController.h"
+#include "service/SellService/SellService.h"
 
-StringJsonVO::Wrapper SellController::execImportSell(const std::shared_ptr<IncomingRequest>& request)
-{
-	return {};
+Boolean SellController::execSellImport(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto) {
+    SellService service;
+    return Boolean(service.importData(payload, dto));
 }
 
 // 查询销售单列表

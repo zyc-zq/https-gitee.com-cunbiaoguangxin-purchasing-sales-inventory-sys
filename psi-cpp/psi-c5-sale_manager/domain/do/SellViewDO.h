@@ -36,7 +36,7 @@ public:
     // 单据附件
     MYSQL_SYNTHESIZE(string, file, File);
     // 备注信息
-    MYSQL_SYNTHESIZE(string, data, Data);
+    MYSQL_SYNTHESIZE(string, _data, Data);
     // 扩展信息
     MYSQL_SYNTHESIZE(string, more, More);
     // 审核状态（0未审核/1已审核）
@@ -68,7 +68,7 @@ public:
         MYSQL_ADD_FIELD("people", "s", people);
         MYSQL_ADD_FIELD("logistics", "s", logistics);
         MYSQL_ADD_FIELD("file", "s", file);
-        MYSQL_ADD_FIELD("data", "s", data);
+        MYSQL_ADD_FIELD("data", "s", _data);
         MYSQL_ADD_FIELD("more", "s", more);
         MYSQL_ADD_FIELD("examine", "i", examine);
         MYSQL_ADD_FIELD("nucleus", "i", nucleus);
@@ -114,7 +114,7 @@ class SellInfoDO : public BaseDO {
     // 价税合计（折扣后）
     MYSQL_SYNTHESIZE(double, tpt, Tpt);
     // 备注信息
-    MYSQL_SYNTHESIZE(string, data, Data);
+    MYSQL_SYNTHESIZE(string, _data, Data);
 public:
     // 构造函数：指定对应的数据表名 "sell_info"，并映射所有字段
     SellInfoDO() : BaseDO("sell_info")
@@ -136,7 +136,7 @@ public:
         MYSQL_ADD_FIELD("tax", "d", tax);        // 税率
         MYSQL_ADD_FIELD("tat", "d", tat);        // 税额
         MYSQL_ADD_FIELD("tpt", "d", tpt);        // 价税合计
-        MYSQL_ADD_FIELD("data", "s", data);      // 备注
+        MYSQL_ADD_FIELD("data", "s", _data);      // 备注
     }
 };
 // 注意事项：：注意这里的智能指针类型名称为  PtrSellInfoDO 和 PtrSellDO，如果名字有冲突，请自行修改
