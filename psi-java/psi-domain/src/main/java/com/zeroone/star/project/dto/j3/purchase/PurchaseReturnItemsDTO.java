@@ -37,33 +37,21 @@ public class PurchaseReturnItemsDTO {
 
     @Past
     @ApiModelProperty(value = "生产日期")
-    private LocalDateTime mfd;
+    private String mfd;
 
-    @Positive
+    @PositiveOrZero
     @ApiModelProperty(value = "单价")
     private BigDecimal price;
 
-    @Positive
+    @PositiveOrZero
     @ApiModelProperty(value = "数量")
     private BigDecimal nums;
 
-    @Positive
+    @PositiveOrZero
     @ApiModelProperty(value = "金额")
     private BigDecimal total;
 
-    @PositiveOrZero
-    @ApiModelProperty(value = "税率")
-    private BigDecimal tax;
-
-    @PositiveOrZero
-    @ApiModelProperty(value = "税额")
-    private BigDecimal tat;
-
-    @Positive
-    @ApiModelProperty(value = "价税合计")
-    private BigDecimal tpt;
-
-    @Size(min = 1, max = 256)
+    @Size(max = 256)
     @ApiModelProperty(value = "备注信息")
     private String data;
 }

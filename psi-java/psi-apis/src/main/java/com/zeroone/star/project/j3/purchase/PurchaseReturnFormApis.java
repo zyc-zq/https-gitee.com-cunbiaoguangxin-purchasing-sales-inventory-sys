@@ -1,14 +1,9 @@
 package com.zeroone.star.project.j3.purchase;
 
-import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
+import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreInfoDTO;
 import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
 import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
 import org.springframework.http.ResponseEntity;
@@ -42,10 +37,10 @@ public interface PurchaseReturnFormApis {
     JsonVO<Integer> updatePurchaseReturnForm(@NotNull(message = "更新数据不能为空") PurchaseUpdateDTO purchaseUpdateDTO);
 
     /**
-     * @param pid 需要核对或者反核对的订单
+     * @param checkOutReturnGoodsDTO 需要核对或者反核对的订单
      * @return 核对或反核对之后的状态 0表示失败 1表示成功
      * */
-    JsonVO<Integer> checkOut(@NotEmpty(message = "核对ID列表不能为空") List<String> pid);
+    JsonVO<Integer> checkOut(@NotEmpty(message = "核对ID列表不能为空")CheckOutReturnGoodsDTO checkOutReturnGoodsDTO);
 
     /**
      * @Author: xiaoliu

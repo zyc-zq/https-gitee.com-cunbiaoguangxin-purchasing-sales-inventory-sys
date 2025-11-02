@@ -17,6 +17,9 @@ import org.apache.ibatis.annotations.Update;
 @Mapper
 public interface BreMapper extends BaseMapper<BreDO> {
 
-    @Update("update bre set `check` = #{checked} where id = #{id}")
-    void checkOut(@Param("checked") Integer checked, @Param("id") String id);
+    @Update("update bre set `check` = 1 where id = #{id}")
+    void checkOut( @Param("id") String id);
+
+    @Update("update bre set `check` = 0 where id = #{id}")
+    void notCheckOut(@Param("id") String id);
 }

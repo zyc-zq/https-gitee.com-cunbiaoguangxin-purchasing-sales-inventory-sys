@@ -1,6 +1,7 @@
 package com.zeroone.star.purchase.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.zeroone.star.project.dto.j3.purchase.CheckOutReturnGoodsDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.purchase.DO.BreDO;
@@ -10,7 +11,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import javax.validation.constraints.NotBlank;
 
 /**
  * <p>
@@ -39,9 +40,7 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
     }
 
     private void copy(PurchaseUpdateDTO purchaseUpdateDTO, BreDO breDO) {
-        breDO.setFrame(null);
-        breDO.setSupplier(null);
-        breDO.setTime(purchaseUpdateDTO.getTime());
+        breDO.setSupplier(purchaseUpdateDTO.getSupplier());
         breDO.setNumber(purchaseUpdateDTO.getNumber());
         breDO.setTotal(purchaseUpdateDTO.getTotal_money());
         breDO.setActual(purchaseUpdateDTO.getActual());
@@ -51,18 +50,29 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         breDO.setPeople(purchaseUpdateDTO.getPeople());
         breDO.setLogistics(purchaseUpdateDTO.getLogistics());
         breDO.setFile(purchaseUpdateDTO.getFile());
-        breDO.setData(purchaseUpdateDTO.getData_bre());
+        breDO.setData(purchaseUpdateDTO.getData());
     }
 
     @Override
-    public JsonVO<Integer> checkOut(List<String> pid) {
-        for (String id : pid) {
-            Integer checked = this.getById(id).getCheck();
-            checked = 1 - checked;
-            try {
-                breMapper.checkOut(checked,id);
-            } catch (Exception e) {
-                throw new RuntimeException(e);
+    public JsonVO<Integer> checkOut(CheckOutReturnGoodsDTO checkOutReturnGoodsDTO) {
+        @NotBlank String[] pids = checkOutReturnGoodsDTO.getPids();
+        if (checkOutReturnGoodsDTO.getType() == 0){
+            for (@NotBlank String pid : pids) {
+                try {
+                    breMapper.checkOut(pid);
+                } catch (Exception e) {
+                    throw new RuntimeException("核对失败");
+                }
+            }
+        }
+
+        if (checkOutReturnGoodsDTO.getType() == 1) {
+            for (@NotBlank String pid : pids) {
+                try {
+                    breMapper.notCheckOut(pid);
+                } catch (Exception e) {
+                    throw new RuntimeException("反核对失败");
+                }
             }
         }
         return JsonVO.success(1);

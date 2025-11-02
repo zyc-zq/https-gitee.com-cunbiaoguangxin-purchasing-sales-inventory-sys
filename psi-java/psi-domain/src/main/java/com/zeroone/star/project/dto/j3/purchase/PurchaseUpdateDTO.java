@@ -27,7 +27,7 @@ public class PurchaseUpdateDTO {
     private String supplier;
 
     @ApiModelProperty(value = "单据日期")
-    private LocalDateTime time;
+    private String time;
 
     @ApiModelProperty(value = "单据编号")
     private String number;
@@ -61,15 +61,14 @@ public class PurchaseUpdateDTO {
     @ApiModelProperty(value = "物流信息")
     private String logistics;
 
-    @Pattern(regexp = "^(https?|ftp)://[^\\s/$.?#].[^\\s]*$", message = "附件URL格式不正确")
+//    @Pattern(regexp = "^(https?|ftp)://[^\\s/$.?#].[^\\s]*$", message = "附件URL格式不正确")
     @ApiModelProperty(value = "单据附件")
     private String file;
 
-    @Size(min = 1, max = 256)
+    @Size(max = 256)
     @ApiModelProperty(value = "备注信息")
     private String data;
 
-    @NotBlank
     @ApiModelProperty(value = "退货商品列表")
     List<PurchaseReturnItemsDTO> returnItems;
 }

@@ -16,7 +16,7 @@ import javax.validation.constraints.NotBlank;
 @ApiModel(value = "核对和反核对DTO")
 public class CheckOutReturnGoodsDTO {
     @NotBlank
-    @ApiModelProperty(value = "核对或是反核对,核对是0 反核对是1")
+    @ApiModelProperty(value = "核对或是反核对,对一批订单执行核对是0 对一批订单执行反核对是1")
     int type;
     @NotBlank
     @ApiModelProperty(value = "反核对的订单id列表")

@@ -1,6 +1,6 @@
 package com.zeroone.star.purchase.controller;
 
-import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
+import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.purchase.service.impl.BreInfoServiceImpl;
@@ -12,14 +12,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
 
 import io.swagger.annotations.ApiImplicitParam;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreInfoDTO;
 import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
 import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
 import org.springframework.http.ResponseEntity;
@@ -69,14 +64,13 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     }
 
     /**
-     * @param pid 需要核对或者反核对的订单
+     * @param checkOutReturnGoodsDTO 需要核对或者反核对的订单
      * @return 核对或反核对之后的状态 0表示失败 1表示成功
-     *
      */
     @ApiOperation(value = "核对/反核对 (支持批量)")
     @PostMapping("/checkout")
-    public JsonVO<Integer> checkOut(@RequestBody List<String> pid) {
-        return breService.checkOut(pid);
+    public JsonVO<Integer> checkOut(@RequestBody CheckOutReturnGoodsDTO checkOutReturnGoodsDTO) {
+        return breService.checkOut(checkOutReturnGoodsDTO);
     }
 
     /**
