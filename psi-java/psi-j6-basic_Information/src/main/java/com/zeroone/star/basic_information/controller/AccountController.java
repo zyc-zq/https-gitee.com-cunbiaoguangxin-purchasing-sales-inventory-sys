@@ -13,7 +13,6 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.*;
 
-
 import javax.annotation.Resource;
 
 /**
@@ -35,8 +34,7 @@ public class AccountController implements AccountApis {
     @ApiOperation("查询账户列表")
     @GetMapping("/list")
     @Override
-    public JsonVO<PageDTO<AccountListDTO>> listAccounts
-            (@ApiParam("账户条件查询参数")AccountQuery accountQuery, PageQuery pageQuery)
+    public JsonVO<PageDTO<AccountListDTO>> listAccounts(@ApiParam("账户条件查询参数")AccountQuery accountQuery, PageQuery pageQuery)
     {
         PageDTO<AccountListDTO> pageDTO =accountService.listAccounts(accountQuery,pageQuery);
         return JsonVO.success(pageDTO);
