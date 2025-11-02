@@ -224,7 +224,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import SupplierSample from './SupplierSample.vue'
 import UserListSample from './UserListtSample.vue'
