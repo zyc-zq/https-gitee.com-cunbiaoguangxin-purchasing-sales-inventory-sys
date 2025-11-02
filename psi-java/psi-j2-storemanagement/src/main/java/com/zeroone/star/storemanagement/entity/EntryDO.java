@@ -6,11 +6,14 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.zeroone.star.project.dto.j2.store.FileDTO;
+import com.zeroone.star.project.dto.j2.store.LogisticsDTO;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @TableName(value = "entry")
@@ -40,7 +43,7 @@ public class EntryDO {
 
         private String data;
 
-        private String more;
+        private Object more;
 
         private Integer examine;
 

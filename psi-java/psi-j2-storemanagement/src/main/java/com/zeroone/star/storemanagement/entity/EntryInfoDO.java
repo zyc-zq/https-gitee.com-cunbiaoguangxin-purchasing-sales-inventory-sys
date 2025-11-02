@@ -7,6 +7,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @TableName(value = "entry_info")
@@ -32,7 +33,7 @@ public class EntryInfoDO {
 
     private BigDecimal nums;
 
-    private String serial;
+    private List<String> serial;
 
     private BigDecimal total;
 
