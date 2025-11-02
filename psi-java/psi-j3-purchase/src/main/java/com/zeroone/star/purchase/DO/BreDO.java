@@ -32,7 +32,7 @@ public class BreDO implements Serializable {
     /**
      * 所属组织
      */
-    private String frame;
+    private String frame = "默认组织";
 
     /**
      * 供应商

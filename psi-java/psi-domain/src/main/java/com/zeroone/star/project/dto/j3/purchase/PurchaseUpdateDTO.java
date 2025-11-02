@@ -32,22 +32,22 @@ public class PurchaseUpdateDTO {
     @ApiModelProperty(value = "单据编号")
     private String number;
 
-    @Positive
+    @PositiveOrZero
     @ApiModelProperty(value = "单据金额")
     /*对应数据库bre表的 total */
     private BigDecimal total_money;
 
     @NotNull
-    @Positive
+    @PositiveOrZero
     @ApiModelProperty(value = "实际金额")
     private BigDecimal actual;
 
     @NotNull
-    @Positive
+    @PositiveOrZero
     @ApiModelProperty(value = "实收金额")
     private BigDecimal money;
 
-    @Positive
+    @PositiveOrZero
     @ApiModelProperty(value = "单据费用")
     private BigDecimal cost;
 
