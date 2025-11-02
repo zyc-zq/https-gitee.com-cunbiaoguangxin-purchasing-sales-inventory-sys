@@ -34,7 +34,7 @@ public:
     bool update(const SreViewDO& sreDO);
 
     // 7. 按ID删除销售退货单
-    bool deleteById(const std::string& id);
+    bool delById(const std::string& id);
 
     // 8. 按退货单号查询
     std::list<SreViewDO> selectByNumber(const std::string& number);

@@ -224,3 +224,18 @@ bool SreDAO::insert(const PtrSreDO& sreDO) {
 	}
 	return false;
 }
+
+
+bool SreDAO::delById(const std::string& id) {
+	try {
+		std::string sql = "DELETE FROM sre WHERE `id`=?";
+		SqlParams params;
+		SQLPARAMS_PUSH(params, "s", std::string, id);
+		return sqlSession->executeUpdate(sql, params) > 0;
+	}
+	catch (std::exception& e) {
+		std::cerr << "SreDAO::delById error " << e.what() << std::endl;
+		return false;
+	}
+	return false;
+}
