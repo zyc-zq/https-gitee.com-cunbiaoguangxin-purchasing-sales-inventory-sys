@@ -52,7 +52,6 @@ public class CategoryController implements GoodsCateApis {
     @ApiOperation(value = "获取商品类别详情")
     @ApiImplicitParam(name = "id",value = "查询单个商品id",required = true,example = "1")
     @Override
-
     public JsonVO<CategoryDTO> queryById(@RequestParam("id") String id){
         return  JsonVO.success(categoryService.getById(id));
     }
@@ -62,7 +61,7 @@ public class CategoryController implements GoodsCateApis {
     @GetMapping("/query-all")
     @ApiOperation(value = "获取商品类别列表")
     @Override
-    public JsonVO<PageDTO<CategoryDTO>> queryAll(CategoryQuery condition) {
+    public JsonVO<PageDTO<CategoryDTO>> queryAll(@Validated CategoryQuery condition) {
         return JsonVO.success(categoryService.listAll(condition));
     }
 
