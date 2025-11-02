@@ -1,6 +1,7 @@
 package com.zeroone.star.supportinfo.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AnnexDTO;
@@ -83,6 +84,10 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
 
     @Override
     public boolean deleteById(String id){
+        // 参数校验--id不为空
+        if (id == null || id.trim().isEmpty()) {
+            throw new RuntimeException("附件ID不能为空");
+        }
         //查询附件
         try {
             Annex annex = annexMapper.selectById(id);
@@ -109,20 +114,39 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
     @Override
     public boolean update(AnnexDTO dto) throws Exception {
         try {
+            // 参数校验--id不为空
+            if (dto == null || dto.getId() == null) {
+                throw new Exception("附件ID不能为空");
+            }
             // 查询原附件
             Annex oldAnnex = annexMapper.selectById(dto.getId());
             if (oldAnnex == null) {
                 throw new Exception("附件不存在");
             }
+            // 校验附件名称唯一性（排除当前附件自身）
+            if (dto.getName() != null && !dto.getName().equals(oldAnnex.getName())) {
+                // 查询是否存在相同名称的其他附件
+                LambdaQueryWrapper<Annex> queryWrapper = new LambdaQueryWrapper<>();
+                queryWrapper.eq(Annex::getName, dto.getName())
+                        .ne(Annex::getId, dto.getId()); // 排除自身
+                Long count = annexMapper.selectCount(queryWrapper);
+                if (count > 0) {
+                    throw new Exception("附件名称已存在，请修改名称");
+                }
+            }
 
-            //为什么新增时候要创建新的对象阿
-            // 创建新的附件对象
-//            Annex newAnnex = newAnnexDetail(dto, oldAnnex);----你原本有，我给你注释掉了
+            // 文件路径校验
+            if (dto.getSavePath() == null || dto.getSavePath().trim().isEmpty()) {
+                throw new Exception("文件保存路径不能为空");
+            }
+            File file = new File(dto.getSavePath());
+            if (!file.exists()) {
+                throw new Exception("文件不存在: " + dto.getSavePath());
+            }
 
             Annex annex=msAnnexMapper.annexDtoToAnnex(dto);
             int res=baseMapper.updateById(annex);
-            // 更新附件
-//            return annexMapper.updateById(newAnnex) > 0;---你原本有，我给你注释掉了
+
             return  res>0;
         } catch (Exception e) {
             throw new Exception("更新附件失败: " + e.getMessage());

@@ -52,6 +52,5 @@ public interface AttachApis {
      * @return   修改结果
      */
 
-    JsonVO<String>  updateAnnex(UpdateQuery query, @RequestBody AnnexDTO annexDTO);
-
+    JsonVO<String>  updateAnnex( @RequestBody AnnexDTO annexDTO);
 }

@@ -20,11 +20,14 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 
 /**
  * 类名：AnnexController
@@ -52,7 +55,7 @@ public class AnnexController implements AttachApis {
     @GetMapping("/list")
     @ApiOperation(value = "分页条件查询附件列表")
     @Override
-    public JsonVO<PageDTO<AnnexDTO>> listByPage(AnnexQuery query) {
+    public JsonVO<PageDTO<AnnexDTO>> listByPage(@Validated AnnexQuery query) {
         return JsonVO.success(annexService.listByPage(query));
     }
 
@@ -80,7 +83,7 @@ public class AnnexController implements AttachApis {
     @SneakyThrows
     @PutMapping("/update")
     @ApiOperation("修改附件")
-    public JsonVO<String> updateAnnex(UpdateQuery query, @RequestBody AnnexDTO annexDTO) {
+    public JsonVO<String> updateAnnex(@RequestBody AnnexDTO annexDTO) {
         if(annexService.update(annexDTO)){
             return JsonVO.success(annexDTO.getId());
         }else return JsonVO.fail("修改失败");
@@ -90,7 +93,10 @@ public class AnnexController implements AttachApis {
     @SneakyThrows
     @DeleteMapping("/{id}")
     @ApiOperation("删除附件")
-    public JsonVO<String> deleteAnnex(@PathVariable String id) {
+    public JsonVO<String> deleteAnnex(@PathVariable
+                                      @ApiParam(value = "附件ID", required = true, example = "123456")
+                                        @Validated @NotBlank(message = "附件id不能为空")
+                                      String id) {
         Annex annex = annexService.getById(id);
         if (annex == null) return JsonVO.fail("删除失败");
         String savePath = annex.getSavePath();

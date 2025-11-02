@@ -133,7 +133,7 @@ public class AllotController implements AllotApis {
     @DeleteMapping("/deleteAllots")
     @ApiOperation("批量删除")
     @Override
-    public JsonVO<List<String>> deleteallots(@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@RequestBody List<String> ids) {
+    public JsonVO<List<String>> deleteallots(@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@Validated @NotNull(message = "id不能为空")@RequestBody List<String> ids) {
         if(allotService.removeAllots(ids)) {
             return JsonVO.success(ids);
         }
@@ -153,7 +153,7 @@ public class AllotController implements AllotApis {
     @ApiOperation("修改转账单")
     @PutMapping("/updateAllot")
     @Override
-    public JsonVO<String> updateAllot(@RequestBody AllotModifyDTO allotModifyDTO) {
+    public JsonVO<String> updateAllot(@Validated @RequestBody AllotModifyDTO allotModifyDTO) {
         if(allotService.updateAllot(allotModifyDTO)) {
             return JsonVO.success("修改成功");
         }
