@@ -1,7 +1,11 @@
 package com.zeroone.star.storemanagement.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.dto.j2.store.TransferDetailListDTO;
 import com.zeroone.star.project.dto.j2.store.TransferListDTO;
+import com.zeroone.star.project.query.j2.store.TransferQuery;
+import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.storemanagement.entity.SwapDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -11,7 +15,21 @@ import java.util.List;
 
 @Mapper
 public interface SwapMapper extends BaseMapper<SwapDO> {
+    /**用来查询swap表中是否已经存在该数据，存在则返回id*/
+    String selectSwap(@Param("swapDO") SwapDO swapDO);
+    /**
+     * 获取调拨单列表
+     * @param transferQuery 调拨单列表查询参数
+     * @return 包含调拨单列表信息的Page对象
+     */
+     Page<TransferListDTO> queryTransfer(
+            @Param("page")
+            Page<TransferListDTO> page,
+            @Param("query")
+            TransferQuery transferQuery);
 
+    /*给swap表添加数据，返回值是swap_info的pid值*/
+     void insertSwap(SwapDO swap);
     /**
      * 根据id查询调拨单状态
      */

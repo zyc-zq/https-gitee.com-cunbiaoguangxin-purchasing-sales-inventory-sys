@@ -1,6 +1,9 @@
 package com.zeroone.star.storemanagement.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.zeroone.star.project.dto.j2.store.TransferDetailListDTO;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -9,12 +12,13 @@ import java.util.Date;
 @Data
 @TableName("swap_info")
 public class SwapInfoDO {
-
+    //给id字段配置自定义的雪花算法生成策略
+    @TableId(type = IdType.NONE)
     private String id;
 
     private String pid;
-
-    private String good;
+    @TableId(type = IdType.NONE)
+    private String goods;
 
     private String attr;
 
@@ -37,6 +41,5 @@ public class SwapInfoDO {
     private BigDecimal total;
 
     private String data;
-
 
 }

@@ -45,7 +45,7 @@ public class TransferController implements TransferApis {
             @ApiParam(value = "调拨单查询条件", required = true)
             @RequestBody
             TransferQuery transferQuery) {
-        return null;
+        return transferService.queryTransferListAchieve(transferQuery);
     }
 
     @GetMapping("/detail-transferInfo")
@@ -55,19 +55,19 @@ public class TransferController implements TransferApis {
             /*根据商品信息获取调拨单*/
             @ApiParam(value = "商品信息", required = false)
             @RequestBody
-            ShopListDTO shopListDto) {
-        return null;
+            String id) {
+        return transferService.detailTransferListAchieve(id);
     }
 
     @PostMapping("/add-transferList")
     @ApiOperation(value = "新增调拨单")
     @Override
-    public JsonVO<List<TransferDetailListDTO>> addTransferList(
-            /*根据商品列表新增调拨单，可以批量*/
+    public JsonVO<String> addTransferList(
+            /*根据前端传来的信息新增调拨单*/
             @ApiParam(value = "商品列表", required = false)
             @RequestBody
-            List<ShopListDTO> shopListDto) {
-        return null;
+            TransferDetailListDTO transferDetailListDTO) {
+        return transferService.addTransferListAchieve(transferDetailListDTO);
     }
 
     @PutMapping("/modify-transfer")

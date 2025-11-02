@@ -1,19 +1,24 @@
 package com.zeroone.star.storemanagement.entity;
 
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.zeroone.star.project.dto.j2.store.TransferDetailListDTO;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Data
 public class SwapDO {
-
+    //给id字段配置自定义的雪花算法生成策略
+    @TableId(type = IdType.NONE)
     private String id;
 
     private String frame;
 
-    private Date time;
+    private LocalDateTime time;
 
     private String number;
 
@@ -37,5 +42,10 @@ public class SwapDO {
 
     private String user;
 
+    //给不能为空但是插入时dto没有的字段设置默认值
+    public void setValue() {
+        this.frame = "默认组织";
+        this.user = "默认制单人";
+    }
 
 }
