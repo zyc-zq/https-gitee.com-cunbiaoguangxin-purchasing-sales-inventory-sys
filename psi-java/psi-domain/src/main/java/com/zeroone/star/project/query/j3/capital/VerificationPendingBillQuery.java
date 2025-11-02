@@ -25,7 +25,7 @@ public class VerificationPendingBillQuery extends PageQuery {
     //bill+buy+(imy_bill  sell_bill sre_bill  ice_bill)
 
     //bill
-    @ApiModelProperty(value = "单据编号",example = "SKD2509231616598")
+    @ApiModelProperty(value = "单据编号",example = "")
     private String number;
 
     //buy
@@ -43,7 +43,7 @@ public class VerificationPendingBillQuery extends PageQuery {
     private String endTime;
 
     //bill
-    @ApiModelProperty(value = "制单人",example = "张三")
+    @ApiModelProperty(value = "制单人",example = "USER")
     private String user;
 
     //bill

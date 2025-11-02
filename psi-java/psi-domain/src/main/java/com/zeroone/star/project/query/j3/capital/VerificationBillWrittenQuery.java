@@ -32,7 +32,7 @@ public class VerificationBillWrittenQuery extends PageQuery {
     @ApiModelProperty(value = "单据编号",example = "BILL")
     private String number;
 
-    @ApiModelProperty(value = "核销类型 [0:预收冲应收|1:预付冲应付|2:应收冲应付|3:销退冲销售|4:购退冲采购]",example = "0")
+    @ApiModelProperty(value = "核销类型 [0:预收冲应收|1:预付冲应付|2:应收冲应付|3:销退冲销售|4:购退冲采购]",example = "2")
     private Integer type;
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
@@ -46,12 +46,12 @@ public class VerificationBillWrittenQuery extends PageQuery {
     @ApiModelProperty(value = "制单人",example = "USER")
     private String user;
 
-    @ApiModelProperty(value = "关联人员",example = " ")
+    @ApiModelProperty(value = "关联人员",example = "")
     private String people;
 
-    @ApiModelProperty(value = "审核状态 [0:未审核|1:已审核]",example = "1")
+    @ApiModelProperty(value = "审核状态 [0:未审核|1:已审核]",example = "0")
     private Integer examine;
 
-    @ApiModelProperty(value = "备注信息",example = " ")
+    @ApiModelProperty(value = "备注信息",example = "")
     private String data;
 }

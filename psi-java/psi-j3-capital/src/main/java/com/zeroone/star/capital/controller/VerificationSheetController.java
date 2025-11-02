@@ -149,38 +149,6 @@ public class VerificationSheetController implements VerificationSheetApis {
         return billService.listPendingWriteOff(query);
     }
 
-    @PostMapping("/export-billInfo")
-    @ApiOperation("导出详细报表")
-    @Override
-    public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<String> ids) {
-        if(ids==null||ids.isEmpty()){
-            return ResponseEntity.noContent().build();
-        }
-        //1 查询核销单列表
-        List<PurchaseReturnDetailReportDTO> reportDTOList=billService.exportBillInfo(ids);
-        //2 判断是否为空
-        if(reportDTOList==null||reportDTOList.isEmpty()){
-            return ResponseEntity.noContent().build();
-        }
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        //3 使用EasyExcel生成字节数组
-        EasyExcel.write(outputStream, PurchaseReturnDetailReportDTO.class)
-                //.registerConverter(new LocalDateConverter())
-                .sheet("核销单详细报表")
-                .doWrite(reportDTOList);
-        byte[] byteArray = outputStream.toByteArray();
-        //4 返回文件流
-        HttpHeaders httpHeaders = new HttpHeaders();
-        httpHeaders.setContentDispositionFormData(
-                "attachment",
-                System.currentTimeMillis()+".xlsx"
-        );
-        httpHeaders.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        return ResponseEntity.ok()
-                .headers(httpHeaders)
-                .body(byteArray);
-    }
-
     /**
      * 获取核销单列表
      *
@@ -200,6 +168,13 @@ public class VerificationSheetController implements VerificationSheetApis {
     @ApiOperation("导出简单报表")
     @Override
     public ResponseEntity<byte[]> exportBill(@RequestBody List<String> ids) {
+        return null;
+    }
+
+    @PostMapping("/export-billInfo")
+    @ApiOperation("导出详细报表")
+    @Override
+    public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<String> ids) {
         return null;
     }
 }
