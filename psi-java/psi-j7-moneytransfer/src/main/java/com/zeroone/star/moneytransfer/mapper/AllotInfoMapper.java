@@ -53,4 +53,6 @@ public interface AllotInfoMapper extends BaseMapper<AllotInfo> {
     String selectByNumber(String number);
 
     User selectUserById(String id);
+
+    List<AllotInfo> selectBatchPids(List<String> ids);
 }

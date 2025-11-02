@@ -107,10 +107,14 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
     public byte[] exportAllotDetail(List<String> ids) throws Exception{
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         // 生成Excel
-        List<AllotInfo> allotInfos = allotInfoMapper.selectBatchIds(ids);
+        List<AllotInfo> allotInfos = allotInfoMapper.selectBatchPids(ids);
+        if (allotInfos==null || allotInfos.isEmpty()) {
+            throw new RuntimeException("没有数据");
+        }
         List<ExportAllotDetailVO> allotDetailVOList = new ArrayList<>();
         for (int i = 0; i < allotInfos.size(); i++) {
             AllotInfo allotInfo = allotInfos.get(i);
+            if (allotInfo==null) continue;
             ExportAllotDetailVO allotDetailVO = BeanUtil.copyProperties(allotInfo, ExportAllotDetailVO.class);
             String pid = allotInfo.getPid();
             Allot allot = allotMapper.selectById(pid);
@@ -137,12 +141,16 @@ public class AllotExportImportServiceImpl implements IAllotExportImportService {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         // 生成Excel
         List<Allot> allotVOList = allotMapper.selectBatchIds(ids);
+        if (allotVOList==null || allotVOList.isEmpty()) {
+            throw new RuntimeException("没有数据");
+        }
         List<ExportAllotVO> exportAllotVOS = new ArrayList<>();
         BigDecimal sumMoney = BigDecimal.valueOf(0);
         int count = 0;
         for (int i = 0; i < allotVOList.size(); i++) {
             count++;
             Allot allot = allotVOList.get(i);
+            if (allot== null) continue;
             ExportAllotVO exportAllotVO = new ExportAllotVO();
             BeanUtil.copyProperties(allot, exportAllotVO);
             System.out.println(exportAllotVO);

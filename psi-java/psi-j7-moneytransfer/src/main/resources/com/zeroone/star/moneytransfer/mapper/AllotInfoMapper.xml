@@ -16,4 +16,11 @@
     <select id="selectUserById" resultType="com.zeroone.star.moneytransfer.entity.User">
         select name,frame from user where id=#{id}
     </select>
+    <select id="selectBatchPids" resultType="com.zeroone.star.moneytransfer.entity.AllotInfo">
+        select * from allot_info where pid in
+        <foreach item="item" index="index" collection="list"
+                 open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
 </mapper>
