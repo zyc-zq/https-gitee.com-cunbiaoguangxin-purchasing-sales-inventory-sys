@@ -3,6 +3,7 @@ package com.zeroone.star.finance.entity;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,7 +13,7 @@ import lombok.Setter;
  * </p>
  *
  * @author zyj
- * @since 2025-10-26
+ * @since 2025-11-02
  */
 @Getter
 @Setter
@@ -88,8 +89,15 @@ public class Otherincomeexportsimplereportview implements Serializable {
     private String user;
 
     /**
-     * 核销金额
+     * ice_bill表的id字段
      */
+    @TableField("bill_id")
+    private String billId;
+
+    /**
+     * 核销金额（bill表的money字段）
+     */
+    @TableField("bill_money")
     private BigDecimal billMoney;
 
 

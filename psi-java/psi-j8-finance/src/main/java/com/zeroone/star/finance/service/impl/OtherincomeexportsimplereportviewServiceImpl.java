@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
  * </p>
  *
  * @author zyj
- * @since 2025-10-26
+ * @since 2025-11-02
  */
 @Service
 public class OtherincomeexportsimplereportviewServiceImpl extends ServiceImpl<OtherincomeexportsimplereportviewMapper, Otherincomeexportsimplereportview> implements IOtherincomeexportsimplereportviewService {

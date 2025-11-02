@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
  * </p>
  *
  * @author zyj
- * @since 2025-10-26
+ * @since 2025-11-02
  */
 @Mapper
 public interface OtherincomeexportsimplereportviewMapper extends BaseMapper<Otherincomeexportsimplereportview> {

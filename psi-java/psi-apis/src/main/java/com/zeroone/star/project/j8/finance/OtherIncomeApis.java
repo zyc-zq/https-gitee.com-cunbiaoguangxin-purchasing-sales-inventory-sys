@@ -87,25 +87,17 @@ public interface OtherIncomeApis {
     /**
      * 8.导出其他收入单简单报表Excel（支持单个或批量导出）
      *
-     * @param body 请求体，支持以下格式：
-     *             1. 单个：{"number": "ICE20251020001"}
-     *             2. 批量（方式1）：{"number": ["ICE20251020001", "ICE20251020002"]}
-     *             3. 批量（方式2）：{"numbers": ["ICE20251020001", "ICE20251020002"]}
-     * @param request HTTP请求对象
+
      * @return Excel文件流
      */
-    ResponseEntity<byte[]> exportSimpleReportExcel(@RequestBody Map<String, Object> body, HttpServletRequest request);
+    ResponseEntity<byte[]> exportSimpleReportExcel(@RequestBody Map<String, Object> body);
 
     /**
      * 9.导出其他收入单详细报表Excel（支持单个或批量导出）
      *
-     * @param body 请求体，支持以下格式：
-     *             1. 单个：{"number": "ICE20251020001"}
-     *             2. 批量（方式1）：{"number": ["ICE20251020001", "ICE20251020002"]}
-     *             3. 批量（方式2）：{"numbers": ["ICE20251020001", "ICE20251020002"]}
-     * @param request HTTP请求对象
+
      * @return Excel文件流
      */
-    ResponseEntity<byte[]> exportDetailedReportExcel(@RequestBody Map<String, Object> body, HttpServletRequest request);
+    ResponseEntity<byte[]> exportDetailedReportExcel(@RequestBody Map<String, Object> body,HttpServletRequest request);
     
 }

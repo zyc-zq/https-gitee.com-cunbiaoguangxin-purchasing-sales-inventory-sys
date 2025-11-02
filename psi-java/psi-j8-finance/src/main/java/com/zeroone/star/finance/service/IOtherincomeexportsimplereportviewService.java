@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * </p>
  *
  * @author zyj
- * @since 2025-10-26
+ * @since 2025-11-02
  */
 public interface IOtherincomeexportsimplereportviewService extends IService<Otherincomeexportsimplereportview> {
 
