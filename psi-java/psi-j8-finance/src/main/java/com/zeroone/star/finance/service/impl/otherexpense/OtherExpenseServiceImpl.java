@@ -397,8 +397,9 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
                 if (oceInfo.getIet() != null) {
                     Iet i = ietMapper.selectOneIet(oceInfo.getIet());
                     if (i == null) {
-                        errors.add("关联的people不存在：" + oceInfo.getIet());
+                        errors.add("关联的iet不存在：" + oceInfo.getIet());
                     } else {
+                        oceInfo.setIet(i.getId());
                         validOceInfoList1.add(oceInfo);
                     }
                 }
