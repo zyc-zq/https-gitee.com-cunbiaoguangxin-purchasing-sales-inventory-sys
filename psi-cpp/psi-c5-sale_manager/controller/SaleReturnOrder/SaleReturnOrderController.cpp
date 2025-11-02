@@ -134,6 +134,7 @@ BatchOperationVO::Wrapper SaleReturnOrderController::executeAudit(const SreAudit
     return {};
 }
 
+//销售退货单的核对/反核对
 BatchOperationVO::Wrapper SaleReturnOrderController::executeCheck(const SreCheckDTO::Wrapper& dto) {
 	auto result = BatchOperationVO::createShared();
 	
@@ -191,6 +192,7 @@ BatchOperationVO::Wrapper SaleReturnOrderController::executeCheck(const SreCheck
 	return result;
 }
 
+//销售退货单的删除
 DelSaleReturnResultVO::Wrapper SaleReturnOrderController::DelSaleReturn(const DelSaleReturnDTO::Wrapper& dto) {
 	auto result = DelSaleReturnResultVO::createShared();
 	
