@@ -53,7 +53,12 @@ public:
 	 */
 	CustomerListPageDTO::Wrapper listAll(const CustomerQuery::Wrapper& query);
 
-
+	/**
+	* 导入文件新增客户@c2-快乐五香蛋
+	* @param datas excel表格的数据
+	* @return 响应结果
+	 */
+	bool CustomerService::Import(const std::vector<std::vector<std::string>>& datas);
 };
 
 

@@ -154,8 +154,6 @@ class CustomerDetailDTO : public CustomerAddDTO
 class CusFileAddFormDTO : public oatpp::DTO
 {
 	DTO_INIT(CusFileAddFormDTO, DTO);
-	// 文件名
-	API_DTO_FIELD_DEFAULT(String, filename, ZH_WORDS_GETTER("file.field.filename"));
 
 };
 

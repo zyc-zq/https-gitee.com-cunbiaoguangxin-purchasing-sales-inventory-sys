@@ -102,3 +102,40 @@ CustomerListPageDTO::Wrapper CustomerService::listAll(const CustomerQuery::Wrapp
 	}
 	return pages;
 }
+
+//c2-快乐五香蛋，将解析后的导入文件插入数据库
+bool CustomerService::Import(const std::vector<std::vector<std::string>>& datas)
+{
+	//客户如果在文件没有输入一条完整的客户信息就取消导入
+	if (datas.size() < 3)
+	{
+		return false;
+	}
+	CustomerDAO customerDAO;
+	bool status = true;
+	for (int i=2;i<datas.size();i++)
+	{
+			CustomerDO CustomerDo;
+			int j = 0;
+			UuidFacade uf;
+			CustomerDo.setId(uf.genUuid());
+			CustomerDo.setName(datas[i][j++]);
+			CustomerDo.setNumber(datas[i][j++]);
+			CustomerDo.setFrame(datas[i][j++]);
+			CustomerDo.setCategory(datas[i][j++]);
+			CustomerDo.setGrade(datas[i][j++]);
+			CustomerDo.setBank(datas[i][j++]);
+			CustomerDo.setAccount(datas[i][j++]);
+			CustomerDo.setTax(datas[i][j++]);
+			CustomerDo.setData_(datas[i][j++]);
+			CustomerDo.setPy("NULL");
+			CustomerDo.setUser("NULL");
+
+			if (!customerDAO.BaseDAO::insert(CustomerDo))
+			{
+				return false;
+			}
+		
+	}
+	return status;
+}

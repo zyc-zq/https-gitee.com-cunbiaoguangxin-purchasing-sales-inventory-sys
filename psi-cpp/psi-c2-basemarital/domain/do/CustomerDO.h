@@ -41,7 +41,7 @@ public:
 
 
 public:
-	CustomerDO() :BaseDO("Customer") {
+	CustomerDO() :BaseDO("customer") {
 		MYSQL_ADD_FIELD_NULLABLE("id", "s", id, false);
 		MYSQL_ADD_FIELD_PK("number", "s", number);
 		MYSQL_ADD_FIELD_NULLABLE("name", "s", name, false);

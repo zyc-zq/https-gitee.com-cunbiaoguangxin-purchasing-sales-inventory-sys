@@ -33,7 +33,7 @@ StringJsonVO::Wrapper CustomerController::executeDeleteCustomer(const List<Strin
 	return res;
 }
 
-
+//定义导入数据函数@快乐五香蛋
 StringJsonVO::Wrapper CustomerController::importcus(std::shared_ptr<IncomingRequest> request)
 {
 		//初始化
@@ -49,11 +49,6 @@ StringJsonVO::Wrapper CustomerController::importcus(std::shared_ptr<IncomingRequ
 		OATPP_LOGD("Multipart", "parts_count=%d", container->count());
 
 		API_MULTIPART_PARSE_FILE_FIELD(container, "file", file);
-		
-		if (file)
-		{
-			string filename = partfile->getFilename().getValue("");
-		}
 
 		if (!file)
 		{
@@ -61,14 +56,15 @@ StringJsonVO::Wrapper CustomerController::importcus(std::shared_ptr<IncomingRequ
 			jvo->fail("文件为空");
 			return jvo;
 		}
-		auto excel = ExcelComponent().readIntoVector(file->data(), file->size(), filename);
+		auto excel = ExcelComponent().readIntoVector(file->data(), file->size(), "NodCloud");
+	
 		CustomerService service;
 		bool status = service.Import(excel);
 
 		auto jvo = StringJsonVO::createShared();
 		if (status)
 		{
-			jvo->success(filename.getValue(""));
+			jvo->success("success");
 		}
 		else
 		{
