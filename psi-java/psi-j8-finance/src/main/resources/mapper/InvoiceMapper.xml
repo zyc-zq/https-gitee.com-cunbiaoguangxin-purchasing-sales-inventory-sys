@@ -8,7 +8,7 @@
         '采购单' AS billType,
         f.name AS org,
         sup.name AS contactUnit,
-        FROM_UNIXTIME(b.time / 1000) AS billTime,
+        b.time AS billTime, -- 直接用 DATETIME 列
         b.number AS billNumber,
         CASE
         WHEN b.invoice = 0 THEN '未开具'
@@ -40,7 +40,7 @@
         '销售单' AS billType,
         f.name AS org,
         cus.name AS contactUnit,
-        FROM_UNIXTIME(s.time / 1000) AS billTime,
+        s.time AS billTime, -- 这里也直接用 DATETIME
         s.number AS billNumber,
         CASE
         WHEN s.invoice = 0 THEN '未开具'
@@ -72,7 +72,7 @@
         '采购退货单' AS billType,
         f.name AS org,
         sup.name AS contactUnit,
-        FROM_UNIXTIME(br.time / 1000) AS billTime,
+        br.time AS billTime,
         br.number AS billNumber,
         CASE
         WHEN br.invoice = 0 THEN '未开具'
@@ -104,7 +104,7 @@
         '销售退货单' AS billType,
         f.name AS org,
         cus.name AS contactUnit,
-        FROM_UNIXTIME(sr.time / 1000) AS billTime,
+        sr.time AS billTime,
         sr.number AS billNumber,
         CASE
         WHEN sr.invoice = 0 THEN '未开具'

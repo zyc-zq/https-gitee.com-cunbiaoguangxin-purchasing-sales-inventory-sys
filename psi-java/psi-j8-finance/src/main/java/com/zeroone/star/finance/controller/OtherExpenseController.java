@@ -1,9 +1,6 @@
 package com.zeroone.star.finance.controller;
 
-import com.zeroone.star.finance.mapper.OceMapper;
 import com.zeroone.star.finance.service.IOceService;
-import com.zeroone.star.finance.service.impl.OceServiceImpl;
-import com.zeroone.star.finance.service.impl.otherexpense.OtherExpenseServiceImpl;
 import com.zeroone.star.finance.service.otherexpense.OtherExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherexpense.AddOtherExpenseDTO;
@@ -42,7 +39,7 @@ import java.util.List;
  */
 @Validated
 @RestController
-@RequestMapping("/finance/otherexpense")
+@RequestMapping("/finance/other-expense")
 @Api(tags = "资金管理 - 其它支出单")
 public class OtherExpenseController implements OtherExpenseApis {
     @Resource
@@ -158,7 +155,7 @@ public class OtherExpenseController implements OtherExpenseApis {
      * @return 表格
      */
     @SneakyThrows
-    @GetMapping(value = "/export", produces = "application/octet-stream")
+    @GetMapping(value = "/export-simple", produces = "application/octet-stream")
     @ApiOperation(value = "导出其它支出单")
     public ResponseEntity<byte[]> export(String date) {
         return otherExpenseService.export(date);
@@ -171,7 +168,7 @@ public class OtherExpenseController implements OtherExpenseApis {
      * @return 表格
      */
     @SneakyThrows
-    @GetMapping(value = "/exportDetail", produces = "application/pdf")
+    @GetMapping(value = "/export-detail", produces = "application/pdf")
     @ApiOperation(value = "导出其它支出单明细")
     public ResponseEntity<byte[]> exportDetail(String date) {
         return otherExpenseService.exportDetail(date);

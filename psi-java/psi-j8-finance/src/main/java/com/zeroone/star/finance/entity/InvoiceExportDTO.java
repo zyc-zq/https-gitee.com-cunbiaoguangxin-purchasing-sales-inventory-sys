@@ -1,6 +1,7 @@
 package com.zeroone.star.finance.entity;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -8,7 +9,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -36,6 +36,7 @@ public class InvoiceExportDTO {
 
     @ApiModelProperty(value = "单据时间", example = "2025-10-27 00:00:00")
     @ExcelProperty("单据时间")
+    @DateTimeFormat("yyyy-MM-dd HH:mm:ss")
     private LocalDateTime billTime;
 
     @ApiModelProperty(value = "单据编号", example = "ZCGD2510271738512")
