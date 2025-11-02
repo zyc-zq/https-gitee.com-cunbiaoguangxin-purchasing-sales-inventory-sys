@@ -1,10 +1,6 @@
 package com.zeroone.star.storemanagement.convertor;
 
-import com.zeroone.star.project.dto.j2.store.OtherInImportExcelDTO;
-import com.zeroone.star.project.dto.j2.store.OtherInListAddDTO;
-import com.zeroone.star.project.dto.j2.store.OtherInListDTO;
-import com.zeroone.star.project.dto.j2.store.OtherInListDetailDTO;
-import com.zeroone.star.project.dto.j2.store.OtherOutListInfoDTO;
+import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.storemanagement.entity.EntryDO;
 import com.zeroone.star.storemanagement.entity.EntryInfoDO;
 import org.mapstruct.*;
@@ -88,7 +84,7 @@ public interface MsEntryMapper {
      * OtherInImportExcelDTO --> EntryInfoDO 的After方法
      */
     @AfterMapping
-    default void otherInImportExcelDTOToEntryInfoDOBefore(OtherInImportExcelDTO source, @MappingTarget EntryInfoDO target){
+    default void otherInImportExcelDTOToEntryInfoDOAfter(OtherInImportExcelDTO source, @MappingTarget EntryInfoDO target){
         if(source.getMfd() != null) {
             target.setMfd(LocalDate.parse(source.getMfd()));
         }
@@ -100,4 +96,8 @@ public interface MsEntryMapper {
      * OtherInImportExcelDTO --> EntryInfoDO 的List方法
      */
     List<EntryInfoDO> otherInImportExcelDTOListToEntryInfoDOList(List<OtherInImportExcelDTO> otherInImportExcelDTOList);
+
+
+    OtherInDetailExportExcelDTO entryInfoDOToOtherInDetailExportExcel(EntryInfoDO entryInfoDO);
+
 }

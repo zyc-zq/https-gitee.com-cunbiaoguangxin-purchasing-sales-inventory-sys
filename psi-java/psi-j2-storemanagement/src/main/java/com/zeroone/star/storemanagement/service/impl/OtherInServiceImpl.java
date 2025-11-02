@@ -1,9 +1,14 @@
 package com.zeroone.star.storemanagement.service.impl;
 
+import cn.hutool.core.date.DateTime;
 import com.alibaba.excel.EasyExcel;
 import cn.hutool.core.lang.Snowflake;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.cloud.commons.lang.StringUtils;
+import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.metadata.WriteSheet;
+import com.alibaba.excel.write.metadata.fill.FillConfig;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.components.easyexcel.ExcelReadListener;
@@ -25,19 +30,27 @@ import com.zeroone.star.storemanagement.mapper.OtherInMapper;
 import com.zeroone.star.storemanagement.service.IOtherInService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.zip.Deflater;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @Service
 @Slf4j
@@ -82,6 +95,9 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
 
     @Resource
     private UserHolder userHolder;
+
+    @Resource
+    private GoodsMapper goodsMapper;
 
     //雪花算法
     private final Snowflake snowflake = IdUtil.getSnowflake();
@@ -618,6 +634,9 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         }
 
         EntryDO entryDO = msEntryMapper.otherInImportExcelDTOToEntryDO(dataList.get(0));
+        if(entryDO.getSupplier().isEmpty() || entryDO.getTime()==null || entryDO.getNumber().isEmpty() || entryDO.getType()==-1){
+            return JsonVO.fail("存在数据缺失");
+        }
         entryDO.setCost(new BigDecimal(0));
         entryDO.setFile(null);
         entryDO.setMore(null);
@@ -625,10 +644,10 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         entryDO.setCse(3); //TODO: 未确定
         entryDO.setCheck(0);
         try {
-//            String frameId = userHolder.getCurrentUser().getFrameId();
-//            String username = userHolder.getCurrentUser().getUsername();
-            String frameId = "1";
-            String username = "233";
+            String frameId = userHolder.getCurrentUser().getFrameId();
+            String username = userHolder.getCurrentUser().getUsername();
+//            String frameId = "1";
+//            String username = "233";
             entryDO.setFrame(frameId);
             entryDO.setUser(username);
         } catch (Exception e) {
@@ -637,10 +656,114 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         otherInMapper.insert(entryDO);
 
         List<EntryInfoDO> entryInfoDOList = msEntryMapper.otherInImportExcelDTOListToEntryInfoDOList(dataList);
-        entryInfoDOList.forEach(entryInfoDO -> {
+        for (EntryInfoDO entryInfoDO : entryInfoDOList) {
             entryInfoDO.setPid(entryDO.getId());
-        });
+            QueryWrapper<GoodsDO> wrapper = new QueryWrapper<>();
+            wrapper.lambda().eq(GoodsDO::getName, entryInfoDO.getGoods());
+            GoodsDO goodsDO = goodsMapper.selectOne(wrapper);
+            if(goodsDO == null){
+                return JsonVO.fail("商品不存在");
+            }
+            entryInfoDO.setGoods(goodsDO.getId());
+            // 判空
+            if(entryInfoDO.getGoods().isEmpty() || entryInfoDO.getWarehouse().isEmpty() || entryInfoDO.getPrice()==null || entryInfoDO.getNums()==null){
+                return JsonVO.fail("存在数据缺失");
+            }
+        }
+        otherInInfoMapper.insertBatch(entryInfoDOList);
 
         return JsonVO.success(entryDO.getId());
+    }
+
+    @Override
+    public JsonVO<ResponseEntity<byte[]>> exportDetailExcel(String ids) {
+        List<String> idList = Arrays.asList(ids.split("\\+"));
+        List<EntryDO> entryDOList = this.lambdaQuery()
+                .in(EntryDO::getId, idList)
+                .list();
+        // 字节流
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        // 压缩包
+        ZipOutputStream zos = new ZipOutputStream(baos);
+        zos.setLevel(Deflater.BEST_COMPRESSION);
+
+
+        // 遍历Entry表，生成zip
+        for (EntryDO entryDO : entryDOList) {
+            // 查找对应的entry_info和goods表，组装成otherInDetailExportExcelList
+            QueryWrapper<EntryInfoDO> wrapper = new QueryWrapper<>();
+            wrapper.lambda().eq(EntryInfoDO::getPid, entryDO.getId());
+            List<EntryInfoDO> entryInfoDOList = otherInInfoMapper.selectList(wrapper);
+            List<OtherInDetailExportExcelDTO> otherInDetailExportExcelList = entryInfoDOList.stream()
+                    .map(entryInfoDO -> {
+                        OtherInDetailExportExcelDTO otherInDetailExportExcel = msEntryMapper.entryInfoDOToOtherInDetailExportExcel(entryInfoDO);
+                        GoodsDO goodsDO = goodsMapper.selectById(entryInfoDO.getGoods());
+                        otherInDetailExportExcel.setGoodName(goodsDO.getName());
+                        otherInDetailExportExcel.setSpec(goodsDO.getSpec());
+                        return otherInDetailExportExcel;
+                    })
+                    .collect(Collectors.toList());
+
+            try {
+                zos.putNextEntry(new ZipEntry(entryDO.getId().toString()+".xlsx"));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            // 模板
+            InputStream is = null;
+            try {
+                is = new ClassPathResource("templates/detailExcelTemplate.xlsx").getInputStream();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            ExcelWriter workBook = EasyExcel.write(zos, OtherInDetailExportExcelDTO.class).autoCloseStream(false).withTemplate(is).build();
+            WriteSheet sheet = EasyExcel.writerSheet().build();
+            Map<String, String> map = new HashMap<>();
+            FillConfig build = FillConfig.builder().forceNewRow(true).build();
+
+            map.put("supplier", entryDO.getSupplier());
+            map.put("time", entryDO.getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            map.put("number", entryDO.getNumber());
+            map.put("type", entryDO.getType()==0? "其他入库单":"盘盈单");
+            map.put("total1", entryDO.getTotal().toString());
+            map.put("cost", entryDO.getCost().toString());
+            map.put("people", entryDO.getPeople());
+            map.put("logistics", entryDO.getLogistics());
+            map.put("data1", entryDO.getData());
+
+            workBook.fill(otherInDetailExportExcelList, build, sheet);
+            workBook.fill(map, build, sheet);
+
+            workBook.finish();
+            try {
+                is.close();
+                zos.closeEntry();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+
+        try {
+
+            zos.finish();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+        String filename = "OtherIn_"+ DateTime.now().toString("yyyyMMddHHmmssS") + ".zip";
+        headers.setContentDispositionFormData("attachment", filename);
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        byte[] byteArray = baos.toByteArray();
+
+        try {
+            zos.close();
+            baos.close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        return JsonVO.success(new ResponseEntity<>(byteArray, headers, HttpStatus.OK));
     }
 }

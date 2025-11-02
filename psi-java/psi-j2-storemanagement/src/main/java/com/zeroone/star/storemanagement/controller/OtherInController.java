@@ -106,7 +106,7 @@ public class OtherInController implements OtherInApis {
     @ApiOperation(value = "导出详细报表")
     @Override
     public JsonVO<ResponseEntity<byte[]>> exportDetailExcel(@ApiParam(value = "例：\"1+2+4\"") String ids) {
-        return null;
+        return otherInListService.exportDetailExcel(ids);
     }
 
     /**

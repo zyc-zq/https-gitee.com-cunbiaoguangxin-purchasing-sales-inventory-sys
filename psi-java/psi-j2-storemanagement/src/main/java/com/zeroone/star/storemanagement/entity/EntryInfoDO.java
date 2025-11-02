@@ -1,6 +1,7 @@
 package com.zeroone.star.storemanagement.entity;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -8,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
+@TableName(value = "entry_info")
 public class EntryInfoDO {
 
     private String id;
