@@ -27,20 +27,20 @@ class SorDO : public BaseDO {
 public:
 	SorDO() : BaseDO("sor") {
 		MYSQL_ADD_FIELD_PK("id", "s", id);
-		MYSQL_ADD_FIELD_PK("frame", "s", frame);
-		MYSQL_ADD_FIELD_PK("customer", "s", customer);
-		MYSQL_ADD_FIELD_PK("time", "s", time);
-		MYSQL_ADD_FIELD_PK("number", "s", number);
-		MYSQL_ADD_FIELD_PK("total", "d", total);
-		MYSQL_ADD_FIELD_PK("actual", "d", actual);
-		MYSQL_ADD_FIELD_PK("people", "s", people);
-		MYSQL_ADD_FIELD_PK("arrival", "s", arrival);
-		MYSQL_ADD_FIELD_PK("logistics", "s", logistics);
-		MYSQL_ADD_FIELD_PK("data", "s", data);
-		MYSQL_ADD_FIELD_PK("more", "s", more);
-		MYSQL_ADD_FIELD_PK("examine", "c", examine);
-		MYSQL_ADD_FIELD_PK("state", "c", state);
-		MYSQL_ADD_FIELD_PK("user", "s", user);
+		MYSQL_ADD_FIELD_NULLABLE("frame", "s", frame, false);
+		MYSQL_ADD_FIELD_NULLABLE("customer", "s", customer, false);
+		MYSQL_ADD_FIELD_NULLABLE("time", "s", time, false);
+		MYSQL_ADD_FIELD_NULLABLE("number", "s", number, false);
+		MYSQL_ADD_FIELD_NULLABLE("total", "d", total, false);
+		MYSQL_ADD_FIELD_NULLABLE("actual", "d", actual, false);
+		MYSQL_ADD_FIELD_NULLABLE("people", "s", people, true);
+		MYSQL_ADD_FIELD_NULLABLE("arrival", "s", arrival, false);
+		MYSQL_ADD_FIELD_NULLABLE("logistics", "s", logistics, true);
+		MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
+		MYSQL_ADD_FIELD_NULLABLE("more", "s", more, true);
+		MYSQL_ADD_FIELD_NULLABLE("examine", "c", examine, false);
+		MYSQL_ADD_FIELD_NULLABLE("state", "c", state, false);
+		MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
 	}
 };
 

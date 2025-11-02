@@ -170,13 +170,14 @@ int SorInfoDAO::updateSorInfo(const SorInfoDO& soiDO)
 }
 
 std::list<PtrSorInfoDO> SorInfoDAO::selectByOrderId(string id) {
-	string sql = "select id,pid,goods,attr,unit,warehouse,price,nums,discount,dsc,total,data "
+	string sql = "select id,pid,goods,attr,unit,warehouse,price,nums,discount,dsc,total,`data` "
 		"FROM sor_info "
 		"WHERE pid = ?";
 	SqlParams params;
 	SQLPARAMS_PUSH(params, "s", std::string, id);
-	cout << sql << endl;//为什么主表会有pid
-	return sqlSession->executeQuery<PtrSorInfoDO>(sql, SorInfoMapper(), params);
+	//cout << sql << endl;//为什么主表会有pid
+	cout << "id=" << endl;
+	return sqlSession->executeQuery<PtrSorInfoDO>(sql, SorInfoByPidMapper(), params);
 }
 
 

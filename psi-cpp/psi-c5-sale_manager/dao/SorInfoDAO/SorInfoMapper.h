@@ -69,4 +69,24 @@ public:
 	}
 };
 
+class SorInfoByPidMapper : public Mapper<PtrSorInfoDO> {
+public:
+	PtrSorInfoDO mapper(ResultSet* res)const override {
+		PtrSorInfoDO data = std::make_shared<SorInfoDO>();
+		data->setId(res->getString("id"));
+		data->setPid(res->getString("pid"));
+        data->setGoods(res->getString("goods"));
+		data->setAttr(res->getString("attr"));
+		data->setUnit(res->getString("unit"));
+		data->setWarehouse(res->getString("warehouse"));
+		data->setPrice(res->getDouble("price"));
+		data->setNums(res->getInt("nums"));
+		data->setDiscount(res->getDouble("discount"));
+		data->setDsc(res->getDouble("dsc"));
+		data->setTotal(res->getDouble("total"));
+		data->setData(res->getString("data"));
+		return data;
+	}
+};
+
 #endif // ! _DETAUKSAKEORDER_MAPPER_

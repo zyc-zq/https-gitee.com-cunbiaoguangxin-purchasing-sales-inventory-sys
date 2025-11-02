@@ -4,6 +4,7 @@
 #include "oatpp/core/utils/ConversionUtils.hpp"
 //头文件
 #include "domain/do/SorInfoDO.h"
+#include "dao/SorDAO/SorMapper.h"
 #include "dao/SorInfoDAO/SorInfoMapper.h"
 // 在 SorDAO.cpp 顶部定义（仅用于调试）
 #ifndef LOG_INFO
@@ -29,54 +30,57 @@ std::string SorDAO::queryConditionBuilder(const SaleOrderListQuery::Wrapper& que
 		SQLPARAMS_PUSH(params, "s", std::string, query->name.getValue(""));
 	}
 	if (query->number) {
-		sqlCondition << " AND sor.number LIKE CONCAT('%',?,'%')";
+		sqlCondition << " AND number LIKE CONCAT('%',?,'%')";
 		SQLPARAMS_PUSH(params, "s", std::string, query->number.getValue(""));
 	}
 	if (query->customer) {
-		sqlCondition << " AND sor.customer=?";
+		sqlCondition << " AND customer=?";
 		SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue(""));
 	}
 	if (query->people) {
-		sqlCondition << " AND sor.people=?";
+		sqlCondition << " AND people=?";
 		SQLPARAMS_PUSH(params, "s", std::string, query->people.getValue(""));
 	}
 	if (query->begintime) {
-		sqlCondition << " AND sor.time >= ?";
+		sqlCondition << " AND time >= ?";
 		SQLPARAMS_PUSH(params, "dt", std::string, query->begintime.getValue(""));
 	}
 	if (query->endtime) {
-		sqlCondition << " AND sor.time <= ?";
+		sqlCondition << " AND time <= ?";
 		SQLPARAMS_PUSH(params, "dt", std::string, query->endtime.getValue(""));
 	}
 	if (query->user) {
-		sqlCondition << " AND sor.user=?";
+		sqlCondition << " AND user=?";
 		SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
 	}
 	if (query->examine) {
-		sqlCondition << " AND sor.examine=?";
+		sqlCondition << " AND examine=?";
 		SQLPARAMS_PUSH(params, "i", int32_t, query->examine.getValue(0));
 	}
-	if (query->nucleus) {
-		sqlCondition << " AND sor.nucleus=?";
+	/*if (query->nucleus) {
+		sqlCondition << " AND nucleus=?";
 		SQLPARAMS_PUSH(params, "i", int32_t, query->nucleus.getValue(0));
-	}
-	if (query->cse) {
-		sqlCondition << " AND sor.cse=?";
+	}*/
+	/*if (query->cse) {
+		sqlCondition << " AND cse=?";
 		SQLPARAMS_PUSH(params, "i", int32_t, query->cse.getValue(0));
-	}
-	if (query->invoice) {
-		sqlCondition << " AND sor.invoice=?";
+	}*/
+	/*if (query->invoice) {
+		sqlCondition << " AND invoice=?";
 		SQLPARAMS_PUSH(params, "i", int32_t, query->invoice.getValue(0));
-	}
-	if (query->check) {
+	}*/
+	/*if (query->check) {
 		sqlCondition << " AND sor.check=?";
 		SQLPARAMS_PUSH(params, "i", int32_t, query->check.getValue(0));
-	}
+	}*/
 	if (query->data) {
 		sqlCondition << " AND `data` LIKE CONCAT('%',?,'%')";
 		SQLPARAMS_PUSH(params, "s", std::string, query->data.getValue(""));
 	}
 	LOG_INFO << "Params size: " << params.size();
+	for (const auto& param : params) {
+		LOG_INFO << "Key: " << param.key << ", Value: " << (*std::static_pointer_cast<std::string>(param.value));
+	}
 	return sqlCondition.str();
 }
 
@@ -105,7 +109,7 @@ std::string SorDAO::queryOrderBuilder(const SaleOrderListQuery::Wrapper& query, 
 		sqlOrder << " cost " << SORT_ORDER(query->costSortOrder.getValue(false));
 	}*/
 	else {
-		sqlOrder << " NULL";
+		sqlOrder.str("");
 	}
 	return sqlOrder.str();
 }
@@ -121,35 +125,39 @@ uint64_t SorDAO::count(const SaleOrderListQuery::Wrapper& query) {
 
 //获取原始数据
 std::list<PtrSorDO> SorDAO::selectAll(const SaleOrderListQuery::Wrapper& query) {
+	LOG_INFO << "Page size: " << query->pageSize << ", Page index: " << query->pageIndex;
 	LOG_INFO << "Customer value: " << (query->customer ? query->customer.getValue("") : "NULL");
 	SqlParams params;
 	//获取基础信息
 	std::string sql = R"(
 	SELECT 
 	sor.id `id`,
-	sor.frame frame,
-	sor.customer customer,
-	sor.time `time`,
-	sor.number `number`,
-	sor.total total,
-	sor.actual actual,
-	sor.people people,
-	sor.examine examine,
-	sor.user `user`,
-	sor.data `data`
+	frame frame,
+	customer customer,
+	time `time`,
+	number `number`,
+	total total,
+	actual actual,
+	arrival arrival,
+	people people,
+	examine examine,
+	`state` `state`,
+	`user` `user`,
+	`data` `data`
 	FROM sor
 	)";
-
-	std::string finalSql = sql + queryConditionBuilder(query, params) + queryOrderBuilder(query, params) + " LIMIT " + std::to_string(query->pageSize) + " OFFSET " + std::to_string((query->pageIndex - 1) * query->pageSize);     
-	LOG_INFO << "Executing SQL: " << finalSql;
+	
+	/*std::string finalSql = sql + queryConditionBuilder(query, params) + queryOrderBuilder(query, params) + " LIMIT " + std::to_string(query->pageSize) + " OFFSET " + std::to_string((query->pageIndex - 1) * query->pageSize);     
+	LOG_INFO << "Executing SQL: " << finalSql;*/
 
 	//构建查询条件
 	sql += queryConditionBuilder(query, params);
 	//构建排序语句
 	sql += queryOrderBuilder(query, params);
 	//构建分页条件
-	sql += " LIMIT " + std::to_string(query->pageSize) + " OFFSET " + std::to_string((query->pageIndex - 1) * query->pageSize);
-	return sqlSession->executeQuery<PtrSorDO>(sql, SorMapper(), params);
+	std::stringstream limitClause; limitClause << " LIMIT " << query->pageSize << " OFFSET " << ((query->pageIndex - 1) * query->pageSize);
+	sql += limitClause.str();
+	return sqlSession->executeQuery<PtrSorDO>(sql, SorSimpleMapper(), params);
 }
 
 //PtrSorDO SorDAO::selectById(const string& id) {
@@ -192,13 +200,13 @@ std::list<PtrSorDO> SorDAO::selectAll(const SaleOrderListQuery::Wrapper& query) 
 //}
 
 PtrSorDO SorDAO::selectById(const string& id) {
-	string sql = R"(select frame,customer,`time`,number,total,actual,arrival,people
+	string sql = R"(select id,frame,customer,`time`,`number`,`total`,actual,arrival,people,examine,`state`,`user`,`data`
 		FROM sor 
-		WHERE id = ?)";//SQL错了，没连在一起，说明都没从表里找那得有+吧
+		WHERE id = ?)";
 	SqlParams params;
 	SQLPARAMS_PUSH(params, "s", std::string, id);
-	//你可以在每个阶段后面输出一下，看一下是哪里的pid字段转化出问题了，比如说
-	cout << sql << endl;
-	return sqlSession->executeQueryOne<PtrSorDO>(sql, SorMapper(), params);
+	//cout << sql << endl;
+	cout << "id = " << id << endl;
+	return sqlSession->executeQueryOne<PtrSorDO>(sql, SorSimpleMapper(), params);
 }
 
