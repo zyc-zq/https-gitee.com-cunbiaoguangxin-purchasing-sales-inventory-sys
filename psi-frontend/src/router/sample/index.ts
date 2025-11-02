@@ -125,6 +125,46 @@ const routes = [
         name: 'sgoodsearch',
         path: '/sample/goodsearch',
         component: () => import('@/views/sample/goodsearch/Index.vue')
+      },
+      {
+        name: 'ssystemSettings',
+        path: '/sample/systemSettings',
+        component: () => import('@/views/sample/systemsettings/SystemSettingsDemo.vue')
+      },
+      {
+        name: 'sorganization',
+        path: '/sample/organization',
+        component: () => import('@/views/sample/organization/OrganizationDemo.vue')
+      },
+      {
+        name: 'suserrole',
+        path: '/sample/userrole',
+        component: () => import('@/views/sample/userrole/UserRoleDemo.vue')
+      },
+      {
+        name: 'suser',
+        path: '/sample/user',
+        component: () => import('@/views/sample/user/UserManageDemo.vue')
+      },
+      {
+        name: 'speople',
+        path: '/sample/people',
+        component: () => import('@/views/sample/people/PeopleManageDemo.vue')
+      },
+      {
+        name: 'slog',
+        path: '/sample/OperationLog',
+        component: () => import('@/views/sample/OperationLog/logDemo.vue')
+      },
+      {
+        name: 'speriod',
+        path: '/sample/period',
+        component: () => import('@/views/sample/period/periodDemo.vue')
+      },
+      {
+        name: 'snumbertype',
+        path: '/sample/numbertype',
+        component: () => import('@/views/sample/numbertype/numbertypeDemo.vue')
       }
     ]
   }
