@@ -58,5 +58,5 @@ public interface TradeExpenseApis {
      *
      * @return 数据表
      */
-    ResponseEntity<byte[]> exportReportData();
+    ResponseEntity<byte[]> exportReportData(String date);
 }
