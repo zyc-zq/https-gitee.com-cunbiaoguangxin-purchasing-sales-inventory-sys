@@ -208,9 +208,9 @@ public:// 2.定义查询接口
 		info->addResponse<Object<DelSaleReturnResultVO>>(Status::CODE_200, "application/json");
 	}
 	//实现
-	ENDPOINT(API_M_POST, "/api/sale-return/delete", delSaleReturn,
+	ENDPOINT(API_M_POST, "/sre/delete", delSaleReturn,
 		BODY_DTO(DelSaleReturnDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
-		API_HANDLER_RESP_VO(mockDelSaleReturn(dto));
+		API_HANDLER_RESP_VO(DelSaleReturn(dto));
 	}
 
 private://3.定义接口执行函数
@@ -234,7 +234,7 @@ private://3.定义接口执行函数
 	BatchOperationVO::Wrapper executeAudit(const SreAuditDTO::Wrapper& dto);
 	ImportResponseVO::Wrapper executeImport(const SreImportDTO::Wrapper& dto);
 
-	DelSaleReturnResultVO::Wrapper mockDelSaleReturn(const DelSaleReturnDTO::Wrapper& dto);
+	DelSaleReturnResultVO::Wrapper DelSaleReturn(const DelSaleReturnDTO::Wrapper& dto);
 };
 
 #undef API_TAG_SALE_RETURN

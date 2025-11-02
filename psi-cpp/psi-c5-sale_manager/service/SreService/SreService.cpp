@@ -167,3 +167,45 @@ std::string SreService::addList(const SreAddDTO::Wrapper& dto) {
 
 	return "";
 }
+
+bool SreService::removeById(const std::string& id) {
+	SreDAO sreDAO;
+	SreInfoDAO infoDAO;
+	SrebillDAO billDAO;
+	
+	try {
+		OATPP_LOGI("SreService", "removeById: Starting deletion for sale return order id=%s", id.c_str());
+		
+		// 1. 首先删除退货单详情表（sre_info）中的关联记录
+		// 注意：这里的id在sre_info表中对应的是pid字段
+		bool infoDeleted = infoDAO.removeByPid(id);
+		if (!infoDeleted) {
+			OATPP_LOGE("SreService", "removeById: Failed to delete sre_info records for pid=%s", id.c_str());
+			return false;
+		}
+		OATPP_LOGI("SreService", "removeById: Successfully deleted sre_info records for pid=%s", id.c_str());
+		
+		// 2. 删除退货单账单表（sre_bill）中的关联记录
+		// 注意：这里的id在sre_bill表中对应的是pid字段
+		bool billDeleted = billDAO.removeByPid(id);
+		if (!billDeleted) {
+			OATPP_LOGE("SreService", "removeById: Failed to delete sre_bill records for pid=%s", id.c_str());
+			return false;
+		}
+		OATPP_LOGI("SreService", "removeById: Successfully deleted sre_bill records for pid=%s", id.c_str());
+		
+		// 3. 最后删除退货单主表（sre）记录
+		bool sreDeleted = sreDAO.delById(id);
+		if (!sreDeleted) {
+			OATPP_LOGE("SreService", "removeById: Failed to delete sre record for id=%s", id.c_str());
+			return false;
+		}
+		
+		OATPP_LOGI("SreService", "removeById: Successfully deleted sale return order id=%s and all related records", id.c_str());
+		return true;
+	}
+	catch (const exception& e) {
+		OATPP_LOGE("SreService", "removeById: Exception occurred while deleting id=%s - %s", id.c_str(), e.what());
+		return false;
+	}
+}

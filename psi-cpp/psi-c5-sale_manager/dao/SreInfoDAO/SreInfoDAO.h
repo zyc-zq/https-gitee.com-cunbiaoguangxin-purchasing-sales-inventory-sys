@@ -23,4 +23,7 @@ public:
 	list<SreInfoViewDO> selectById(const SreDetailQuery::Wrapper& query);
 
 	bool insert(const shared_ptr<SreInfoDO>& sreInfDO);
+	
+	//?根据ID(pid)删除所有关联的销售退货单详情记录
+	bool removeByPid(const string& pid);
 };

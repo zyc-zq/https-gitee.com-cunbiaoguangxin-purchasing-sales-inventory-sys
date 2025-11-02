@@ -134,16 +134,56 @@ BatchOperationVO::Wrapper SaleReturnOrderController::executeAudit(const SreAudit
     return {};
 }
 
-DelSaleReturnResultVO::Wrapper SaleReturnOrderController::mockDelSaleReturn(const DelSaleReturnDTO::Wrapper& dto) {
-    auto result = DelSaleReturnResultVO::createShared();
-    if (dto && dto->returnIds && dto->returnIds->size() > 0) {
-        result->successCount = (v_int32)dto->returnIds->size();
-        result->failureCount = 0;
-    }
-    else {
-        result->successCount = 0;
-        result->failureCount = 1;
-        result->failedReturnIds = { "EMPTY_INPUT" };
-    }
-    return result;
+DelSaleReturnResultVO::Wrapper SaleReturnOrderController::DelSaleReturn(const DelSaleReturnDTO::Wrapper& dto) {
+	auto result = DelSaleReturnResultVO::createShared();
+	
+	// 校验输入参数
+	if (!dto || !dto->returnIds || dto->returnIds->size() == 0) {
+		result->successCount = 0;
+		result->failureCount = 1;
+		result->failedReturnIds = { "EMPTY_INPUT" };
+		return result;
+	}
+	
+	// 创建 Service 实例
+	SreService service;
+	
+	// 初始化计数器
+	int successCount = 0;
+	int failureCount = 0;
+	auto failedIds = oatpp::List<oatpp::String>::createShared();
+	
+	// 遍历所有要删除的退货单ID
+	for (const auto& returnId : *dto->returnIds) {
+		if (!returnId || returnId->empty()) {
+			failureCount++;
+			failedIds->push_back("EMPTY_ID");
+			continue;
+		}
+		
+		try {
+			// 调用 Service 层的删除方法
+			bool deleted = service.removeById(returnId->c_str());
+			if (deleted) {
+				successCount++;
+			} else {
+				failureCount++;
+				failedIds->push_back(returnId);
+			}
+		}
+		catch (const std::exception& e) {
+			// 捕获异常，记录失败
+			failureCount++;
+			failedIds->push_back(returnId);
+			OATPP_LOGE("SaleReturnOrderController", "Delete return order failed: id=%s, error=%s", 
+				returnId->c_str(), e.what());
+		}
+	}
+	
+	// 设置返回结果
+	result->successCount = successCount;
+	result->failureCount = failureCount;
+	result->failedReturnIds = failedIds;
+	
+	return result;
 }

@@ -87,3 +87,16 @@ bool SreInfoDAO::insert(const shared_ptr<SreInfoDO>& sreInfDO) {
 		return false;
 	}
 }
+
+bool SreInfoDAO::removeByPid(const string& pid) {
+	try {
+		string sql = "DELETE FROM sre_info WHERE `pid`=?";
+		SqlParams params;
+		SQLPARAMS_PUSH(params, "s", std::string, pid);
+		return sqlSession->executeUpdate(sql, params) >= 0;
+	}
+	catch (std::exception& e) {
+		std::cerr << "SreInfoDAO::removeByPid error : " << e.what() << endl;
+		return false;
+	}
+}

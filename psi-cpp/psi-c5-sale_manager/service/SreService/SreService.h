@@ -24,4 +24,6 @@ public:
 	SreDetailDTO::Wrapper getDetail(const SreDetailQuery::Wrapper& query);
 	////3.新增销售退货单
 	std::string addList(const SreAddDTO::Wrapper& dto);
+	//4.删除销售退货单
+	bool removeById(const std::string& id);
 };
