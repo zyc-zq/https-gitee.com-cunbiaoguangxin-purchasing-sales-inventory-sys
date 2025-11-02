@@ -29,7 +29,7 @@ public:
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD_NULLABLE("frame", "s", frame, false);
 		MYSQL_ADD_FIELD_NULLABLE("customer", "s", customer, false);
-		MYSQL_ADD_FIELD_NULLABLE("time", "s", time, false);
+		MYSQL_ADD_FIELD_NULLABLE("`time`", "s", time, false);
 		MYSQL_ADD_FIELD_NULLABLE("number", "s", number, false);
 		MYSQL_ADD_FIELD_NULLABLE("total", "d", total, false);
 		MYSQL_ADD_FIELD_NULLABLE("actual", "d", actual, false);
@@ -38,8 +38,8 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("logistics", "s", logistics, true);
 		MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
 		MYSQL_ADD_FIELD_NULLABLE("more", "s", more, true);
-		MYSQL_ADD_FIELD_NULLABLE("examine", "c", examine, false);
-		MYSQL_ADD_FIELD_NULLABLE("state", "c", state, false);
+		MYSQL_ADD_FIELD_NULLABLE("examine", "i", examine, false);
+		MYSQL_ADD_FIELD_NULLABLE("state", "i", state, false);
 		MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
 	}
 };

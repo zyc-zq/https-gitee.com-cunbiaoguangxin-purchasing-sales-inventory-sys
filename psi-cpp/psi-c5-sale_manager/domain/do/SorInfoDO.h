@@ -32,21 +32,21 @@ public:
 	SorInfoDO() :BaseDO("sor_info")
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
-		MYSQL_ADD_FIELD_PK("pid", "s", pid);
-		MYSQL_ADD_FIELD_PK("goods", "s", goods);
-		MYSQL_ADD_FIELD_PK("attr", "s", attr);
-		MYSQL_ADD_FIELD_PK("unit", "s", unit);
-		MYSQL_ADD_FIELD_PK("warehouse", "s", warehouse);
-		MYSQL_ADD_FIELD_PK("price", "d", price);
-		MYSQL_ADD_FIELD_PK("nums", "i", nums);
-		MYSQL_ADD_FIELD_PK("discount", "d", discount);
-		MYSQL_ADD_FIELD_PK("dsc", "d", dsc);
-		MYSQL_ADD_FIELD_PK("total", "d", total);
-		MYSQL_ADD_FIELD_PK("tax", "d", tax);
-		MYSQL_ADD_FIELD_PK("tat", "d", tat);
-		MYSQL_ADD_FIELD_PK("tpt", "d", tpt);
-		MYSQL_ADD_FIELD_PK("data", "s", data);
-		MYSQL_ADD_FIELD_PK("handle", "i", handle);
+		MYSQL_ADD_FIELD_NULLABLE("pid", "s", pid, false);
+		MYSQL_ADD_FIELD_NULLABLE("goods", "s", goods, false);
+		MYSQL_ADD_FIELD_NULLABLE("attr", "s", attr, true);
+		MYSQL_ADD_FIELD_NULLABLE("unit", "s", unit, false);
+		MYSQL_ADD_FIELD_NULLABLE("warehouse", "s", warehouse, true);
+		MYSQL_ADD_FIELD_NULLABLE("price", "d", price, false);
+		MYSQL_ADD_FIELD_NULLABLE("nums", "i", nums, false);
+		MYSQL_ADD_FIELD_NULLABLE("discount", "d", discount, false);
+		MYSQL_ADD_FIELD_NULLABLE("dsc", "d", dsc, false);
+		MYSQL_ADD_FIELD_NULLABLE("total", "d", total, false);
+		MYSQL_ADD_FIELD_NULLABLE("tax", "d", tax, false);
+		MYSQL_ADD_FIELD_NULLABLE("tat", "d", tat, false);
+		MYSQL_ADD_FIELD_NULLABLE("tpt", "d", tpt, false);
+		MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
+		MYSQL_ADD_FIELD_NULLABLE("handle", "i", handle, true);
 
 	}
 };

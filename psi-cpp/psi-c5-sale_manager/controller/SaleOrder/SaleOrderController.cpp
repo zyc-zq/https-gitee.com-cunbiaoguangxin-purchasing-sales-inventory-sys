@@ -2,19 +2,11 @@
 #include "SaleOrderController.h"
 #include "service/SorService/SorService.h"
 #include "service/SorInfoService/SorInfoService.h"
-#include "oatpp/core/base/Environment.hpp"
-#include "oatpp/core/utils/ConversionUtils.hpp"
-// 在 SorDAO.cpp 顶部定义（仅用于调试）
-#ifndef LOG_INFO
-#define LOG_INFO std::cout << "[INFO] "
-#endif
 
 //获取销售订单列表
 SaleOrderListPageJsonVO::Wrapper SaleOrderController::executeQueryAllSaleOrder(const SaleOrderListQuery::Wrapper& query) {
     SorService sors;
     auto vo = SaleOrderListPageJsonVO::createShared();
-    // 打印 query 对象的值，用于调试
-    LOG_INFO << "Query customer: " << (query->customer ? query->customer.getValue("") : "NULL");
     //这里不用查询是因为查询不到也是正常情况，返回空列表即可
     vo->success(sors.listAll(query));
 	return vo;

@@ -169,3 +169,4 @@ if(UNIX)
 endif()
 # 在后面添加你的模块
 add_subdirectory("psi-c5-sale_manager")
+add_subdirectory("arch-tests")

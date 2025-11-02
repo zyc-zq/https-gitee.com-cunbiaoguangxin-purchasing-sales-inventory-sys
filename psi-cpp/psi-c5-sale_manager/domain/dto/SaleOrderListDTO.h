@@ -23,6 +23,7 @@ class SaleInfoGoodsDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(Float64, discount, ZH_WORDS_GETTER("saleOrder.field.discount"));
 	API_DTO_FIELD_DEFAULT(Float64, dsc, ZH_WORDS_GETTER("saleOrder.field.dsc"));
 	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("saleOrder.field.total"));
+	API_DTO_FIELD_DEFAULT(Float64, tat, ZH_WORDS_GETTER("saleOrder.field.tat"));
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("saleOrder.field.data"));
 	//没有出库数量
 };

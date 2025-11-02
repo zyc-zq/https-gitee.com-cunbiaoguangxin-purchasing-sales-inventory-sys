@@ -60,22 +60,10 @@ bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 
 }
 
-//PtrSor_infoDO SorInfoDAO::querySorInfoByID(const string& id)
-//{
-//	const std::string sql = "SELECT * FROM sor_info WHERE id = ?";
-//	return sqlSession->executeQueryOne<PtrSor_infoDO>(sql, PtrSorInfoMapper(), "%s", id);
-//}
-
 int64_t SorInfoDAO::count()
 {
 	return 0;
 }
-
-//std::list<PtrSor_infoDO> SorInfoDAO::selectAll(const SorInfoQuery::Wrapper& query)
-//{
-//	string sql = "select * from sor_info ORDER BY id ASC;";
-//	return sqlSession->executeQuery<PtrSor_infoDO>(sql, PtrSorInfoMapper());
-//}
 
 int SorInfoDAO::deleteSorInfoByID(const string& id)
 {
@@ -175,8 +163,6 @@ std::list<PtrSorInfoDO> SorInfoDAO::selectByOrderId(string id) {
 		"WHERE pid = ?";
 	SqlParams params;
 	SQLPARAMS_PUSH(params, "s", std::string, id);
-	//cout << sql << endl;//为什么主表会有pid
-	cout << "id=" << endl;
 	return sqlSession->executeQuery<PtrSorInfoDO>(sql, SorInfoByPidMapper(), params);
 }
 

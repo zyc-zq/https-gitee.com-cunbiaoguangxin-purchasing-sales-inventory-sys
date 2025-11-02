@@ -4,6 +4,7 @@
 #include "dao/SorInfoDAO/SorInfoDAO.h"
 #include "../../Macros.h"
 #include "NacosClient.h"
+#include "TransactionManager.h"
 
 
 ////获取文件服务器地址
@@ -54,38 +55,39 @@ SaleOrderListPageDTO::Wrapper SorService::listAll(const SaleOrderListQuery::Wrap
 std::string SorService::saveData(const SaleOrderAddDTO::Wrapper& dto) {
 	//将dto中数据提取到do中
 	//dto中sor字段正常，sorinfo和good字段存储在列表字段中
-	UuidFacade uf{ 1 };
+	UuidFacade uf(1);
 	auto id = uf.genUuid();
+	std::cout << id << " " << id.size() << '\n';
 
 	//存储销售订单字段
 	SorDO sdo;
 	sdo.setId(id);
-	sdo.setExamine(0);
+	//sdo.setExamine(0);
 	ZO_STAR_DOMAIN_DTO_TO_DO(sdo, dto, Customer, customer, Time, time, Number, number, Total, total, Actual,
 		actual, People, people, Arrival, arrival, Logistics, logistics, Data, data, Examine, examine, State,
 		state, User, user);
 	SorDAO sd;
-	cout << "in" << endl;
-	if (sd.insert(sdo)) {
-		if (dto->goodses && !dto->goodses->empty()) {
-			//存储销售订单详情与商品字段
-			for (auto& goodinfodto : *dto->goodses) {
-				SorInfoDO sido;
-				sido.setId(UuidFacade{ 1 }.genUuid());
-				sido.setPid(id);
-				SorInfoDAO sid;
-				ZO_STAR_DOMAIN_DTO_TO_DO(sido, goodinfodto, Goods, goods, Attr, attr, Unit, unit, Warehouse,
-					warehouse, Price, price, Nums, nums, Discount, discount, Dsc, dsc, Total, total);
-				sid.insert(sido);
-				cout << "1" << endl;
-
-				/*if (!sid.insert(sido)) {
-					return "";
-				}*///暂时注释一下主要是为了在这后面输出一下，这个是数据库qurey返回result，然后Mapper之后，大概定个范围
-			}
-		}
+	SorInfoDAO sid;
+	// 定义事务管理器
+	TransactionManager tm(&sd, &sid);
+	int rows = sd.insert(sdo);
+	// 存储销售订单详情
+	for (auto& goodinfodto : *dto->goodses) {
+		SorInfoDO sido;
+		sido.setId(uf.genUuid());
+		sido.setPid(id);
+		ZO_STAR_DOMAIN_DTO_TO_DO(sido, goodinfodto, Total, total, Tat, tat);
+		sido.setTpt(sido.getTotal() - sido.getTat());
+		ZO_STAR_DOMAIN_DTO_TO_DO(sido, goodinfodto, Goods, goods, Attr, attr, Unit, unit, Warehouse,
+			warehouse, Price, price, Nums, nums, Discount, discount, Dsc, dsc, Total, total);
+		rows += sid.insert(sido);
+	}
+	// 判断是否提交事务
+	if (rows == dto->goodses->size() + 1) 
+	{
+		tm.commit();
 		return id;
 	}
-	cout << "insert error" << endl;
+	tm.rollback();
 	return "";
 }
