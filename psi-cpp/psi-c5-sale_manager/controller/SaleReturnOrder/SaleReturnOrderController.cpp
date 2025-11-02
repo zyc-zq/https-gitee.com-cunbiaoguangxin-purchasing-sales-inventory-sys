@@ -134,6 +134,63 @@ BatchOperationVO::Wrapper SaleReturnOrderController::executeAudit(const SreAudit
     return {};
 }
 
+BatchOperationVO::Wrapper SaleReturnOrderController::executeCheck(const SreCheckDTO::Wrapper& dto) {
+	auto result = BatchOperationVO::createShared();
+	
+	// 校验输入参数
+	if (!dto || !dto->ids || dto->ids->size() == 0) {
+		result->code = 400;
+		result->message = "参数无效：ID列表为空";
+		result->successCount = 0;
+		result->failureCount = 0;
+		return result;
+	}
+	
+	// 创建 Service 实例
+	SreService service;
+	
+	// 初始化计数器
+	int successCount = 0;
+	int failureCount = 0;
+	auto failedIds = oatpp::Vector<oatpp::String>::createShared();
+	
+	// 遍历需要核对的退货单ID
+	for (const auto& id : *dto->ids) {
+		if (!id || id->empty()) {
+			failureCount++;
+			failedIds->push_back("EMPTY_ID");
+			continue;
+		}
+		
+		try {
+			// 调用 Service 层的核对方法
+			bool checked = service.checkById(id->c_str(), dto->checkStatus);
+			if (checked) {
+				successCount++;
+			} else {
+				failureCount++;
+				failedIds->push_back(id);
+			}
+		}
+		catch (const std::exception& e) {
+			// 捕获异常，记录失败
+			failureCount++;
+			failedIds->push_back(id);
+			OATPP_LOGE("SaleReturnOrderController", "Check return order failed: id=%s, error=%s", 
+				id->c_str(), e.what());
+		}
+	}
+	
+	// 设置返回结果
+	result->code = 200;
+	result->message = dto->checkStatus ? "核对操作完成" : "反核对操作完成";
+	result->successCount = successCount;
+	result->failureCount = failureCount;
+	result->failureIds = failedIds;
+	
+	return result;
+}
+
 DelSaleReturnResultVO::Wrapper SaleReturnOrderController::DelSaleReturn(const DelSaleReturnDTO::Wrapper& dto) {
 	auto result = DelSaleReturnResultVO::createShared();
 	

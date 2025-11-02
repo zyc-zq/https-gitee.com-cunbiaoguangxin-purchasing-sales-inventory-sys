@@ -189,6 +189,16 @@ public:// 2.定义查询接口
 	// 审核/反审核销售退货单端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sre/audit", auditSre, BODY_DTO(SreAuditDTO::Wrapper, dto), executeAudit(dto));
 
+	// 核对/反核对销售退货单描述
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("summary.saleReturnOrder.check"),
+		checkSre,
+		BatchOperationVO::Wrapper,
+		API_TAG_SALE_RETURN
+	);
+	// 核对/反核对销售退货单端点
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sre/check", checkSre, BODY_DTO(SreCheckDTO::Wrapper, dto), executeCheck(dto));
+
 	// 导入销售退货单数据描述
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("summary.saleReturnOrder.import"),
@@ -232,6 +242,7 @@ private://3.定义接口执行函数
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportSreDetail(const  SreExportDetailQuery::Wrapper& query);
 
 	BatchOperationVO::Wrapper executeAudit(const SreAuditDTO::Wrapper& dto);
+	BatchOperationVO::Wrapper executeCheck(const SreCheckDTO::Wrapper& dto);
 	ImportResponseVO::Wrapper executeImport(const SreImportDTO::Wrapper& dto);
 
 	DelSaleReturnResultVO::Wrapper DelSaleReturn(const DelSaleReturnDTO::Wrapper& dto);

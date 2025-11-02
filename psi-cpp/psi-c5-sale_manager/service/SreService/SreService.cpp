@@ -209,3 +209,30 @@ bool SreService::removeById(const std::string& id) {
 		return false;
 	}
 }
+
+bool SreService::checkById(const std::string& id, bool checkStatus) {
+	SreDAO sreDAO;
+	
+	try {
+		OATPP_LOGI("SreService", "checkById: Starting check operation for sale return order id=%s, checkStatus=%d", 
+			id.c_str(), checkStatus ? 1 : 0);
+		
+		// 更新销售退货单的核对状态
+		// checkStatus: true表示核对(状态值为1), false表示反核对(状态值为0)
+		bool updated = sreDAO.updateCheckStatus(id, checkStatus ? 1 : 0);
+		
+		if (!updated) {
+			OATPP_LOGE("SreService", "checkById: Failed to update check status for id=%s", id.c_str());
+			return false;
+		}
+		
+		OATPP_LOGI("SreService", "checkById: Successfully updated check status for id=%s to %d", 
+			id.c_str(), checkStatus ? 1 : 0);
+		return true;
+	}
+	catch (const exception& e) {
+		OATPP_LOGE("SreService", "checkById: Exception occurred while updating check status for id=%s - %s", 
+			id.c_str(), e.what());
+		return false;
+	}
+}

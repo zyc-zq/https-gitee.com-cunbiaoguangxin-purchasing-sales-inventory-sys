@@ -26,4 +26,6 @@ public:
 	std::string addList(const SreAddDTO::Wrapper& dto);
 	//4.删除销售退货单
 	bool removeById(const std::string& id);
+	//5.核对/反核对销售退货单
+	bool checkById(const std::string& id, bool checkStatus);
 };
