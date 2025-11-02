@@ -1,5 +1,7 @@
 package com.zeroone.star.capital.controller;
 
+import com.zeroone.star.capital.service.IBillInfoService;
+import com.zeroone.star.capital.service.IBillService;
 import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
 import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
@@ -14,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
@@ -41,6 +44,12 @@ import java.util.List;
 @Slf4j
 @Validated
 public class VerificationSheetController implements VerificationSheetApis {
+
+    @Resource
+    IBillInfoService billInfoService;
+
+    @Resource
+    IBillService billService;
 
     /**
      * 批量审核与反审核核销单
@@ -145,7 +154,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     @ApiOperation("导出详细报表")
     @Override
     public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<String> ids) {
-        return null;
+        return billInfoService.exportBillInfo(ids);
     }
 
     /**
@@ -167,6 +176,6 @@ public class VerificationSheetController implements VerificationSheetApis {
     @ApiOperation("导出简单报表")
     @Override
     public ResponseEntity<byte[]> exportBill(@RequestBody List<String> ids) {
-        return null;
+        return billService.exportBill(ids);
     }
 }

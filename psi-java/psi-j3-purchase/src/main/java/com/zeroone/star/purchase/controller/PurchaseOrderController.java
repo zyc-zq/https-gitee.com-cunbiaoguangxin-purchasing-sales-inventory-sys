@@ -5,6 +5,7 @@ import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.j3.purchase.PurchaseOrderApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.purchase.service.IBorService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.annotation.Resource;
 
 /**
  * @Author: 小夏
@@ -24,6 +27,9 @@ import org.springframework.web.multipart.MultipartFile;
 @Api(tags = "采购管理-采购订单")
 @Validated
 public class PurchaseOrderController implements PurchaseOrderApis {
+
+    @Resource
+    IBorService borService;
 
     /**
      * 新增采购订单
@@ -98,13 +104,17 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @ApiOperation("导入数据")
     @Override
     public JsonVO<String> importBor(@RequestParam("file") MultipartFile file) {
-        return null;
+        if (borService.importBor(file)) {
+            return JsonVO.success("导入数据成功!");
+        }else {
+            return JsonVO.fail("导入数据失败!");
+        }
     }
 
     @PostMapping("/export-bor")
     @ApiOperation("导出简单报表")
     @Override
     public ResponseEntity<byte[]> exportBor(@RequestBody List<String> pid) {
-        return null;
+        return borService.exportBor(pid);
     }
 }
