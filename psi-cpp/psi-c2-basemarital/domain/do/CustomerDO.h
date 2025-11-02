@@ -1,7 +1,7 @@
 ﻿#ifndef _CUSTOMERDO_H
 #define _CUSTOMERDO_H
 
-#include"Doinclude.h"
+#include "DoInclude.h"
 /**
  * 客户数据对象
  */

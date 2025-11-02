@@ -4,12 +4,11 @@
 #include "../ApiDeclarativeServicesHelper.h"
 #include "ExcelComponent.h"
 #include "SimpleDateTimeFormat.h"
-// FastDFS需要导入的头
 #include "ServerInfo.h"
 #include "NacosClient.h"
+#include "id/UuidFacade.h"
 #include "FastDfsClient.h"
 
-#include "service/SupplierService/SupplierService.h"
 
 ListJsonVO<oatpp::web::server::api::ApiController::String>::Wrapper SupplierController::execRemove(const List<String> ids)
 {

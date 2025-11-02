@@ -2,6 +2,7 @@
 #include "../../Macros.h"
 #include <set>
 #include <string>
+#include "id/UuidFacade.h"
 
 // 分页查询所有数据
 GoodsListPageDTO::Wrapper GoodsService::listAll(const GoodsQuery::Wrapper& query) {

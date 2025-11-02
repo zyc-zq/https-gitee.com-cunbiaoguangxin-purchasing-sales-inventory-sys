@@ -30,7 +30,7 @@ public:
 	 * @param dto 查询条件
 	 * @return 响应结果
 	 */
-	std::shared_ptr<CustomerGetResponseVO> CustomerService::getCustomerInfo(const CustomerGetDTO::Wrapper& dto);
+	std::shared_ptr<CustomerGetResponseVO> getCustomerInfo(const CustomerGetDTO::Wrapper& dto);
 
 	/**
 	 * 修改客户

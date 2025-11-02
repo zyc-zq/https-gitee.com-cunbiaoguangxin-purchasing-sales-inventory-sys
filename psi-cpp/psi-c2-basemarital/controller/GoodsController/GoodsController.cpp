@@ -9,6 +9,7 @@
 #include "NacosClient.h"
 #include "FastDfsClient.h"
 
+
 static bool is_goods_notnull(const GoodsAddDTO::Wrapper& dto) {
 	return dto->name && dto->py && dto->number && dto->spec && dto->category && dto->brand
 		&& dto->unit && dto->buy && dto->sell && dto->code && dto->location && dto->stock
