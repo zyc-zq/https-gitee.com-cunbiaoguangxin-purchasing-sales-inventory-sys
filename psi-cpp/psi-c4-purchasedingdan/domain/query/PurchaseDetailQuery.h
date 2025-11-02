@@ -15,7 +15,7 @@ class PurchaseDetailQuery : public PageQuery
     DTO_INIT(PurchaseDetailQuery, PageQuery);
     // 供应商
     API_DTO_FIELD_DEFAULT(String, supplier, ZH_WORDS_GETTER("purchase.detail.supplier"));
-    // 单据日期
+    // 单据时间
     API_DTO_FIELD_DEFAULT(String, docDate, ZH_WORDS_GETTER("purchase.detail.docDate"));
     // 单据编号
     API_DTO_FIELD_DEFAULT(String, docNo, ZH_WORDS_GETTER("purchase.detail.docNo"));

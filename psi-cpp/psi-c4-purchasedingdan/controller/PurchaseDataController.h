@@ -4,7 +4,6 @@
 #include "ApiHelper.h"
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/PurchaseDataQuery.h"
-#include "domain/dto/PurchaseDataDTO.h"
 #include "domain/vo/PurchaseDataVO.h"
 
 // 0 定义API控制器使用宏

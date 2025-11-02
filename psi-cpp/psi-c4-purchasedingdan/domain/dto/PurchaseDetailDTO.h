@@ -27,23 +27,18 @@ class PurchaseDetailDTO : public oatpp::DTO
     // 单价
     API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("purchase.detail.price"));
     // 数量
-    API_DTO_FIELD_DEFAULT(Int32, qty, ZH_WORDS_GETTER("purchase.detail.qty"));
+    API_DTO_FIELD_DEFAULT(Float64, nums, ZH_WORDS_GETTER("purchase.detail.nums"));
+    // 金额
+    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("purchase.detail.total"));
     // 入库数量
-    API_DTO_FIELD_DEFAULT(Int32, inQty, ZH_WORDS_GETTER("purchase.detail.inQty"));
-    // 单据金额
-    API_DTO_FIELD_DEFAULT(Float64, docAmount, ZH_WORDS_GETTER("purchase.detail.docAmount"));
-    // 实际金额
-    API_DTO_FIELD_DEFAULT(Float64, actualAmount, ZH_WORDS_GETTER("purchase.detail.actualAmount"));
-    // 关联人员
-    API_DTO_FIELD_DEFAULT(String, relatedPerson, ZH_WORDS_GETTER("purchase.detail.relatedPerson"));
-    // 到货日期
-    API_DTO_FIELD_DEFAULT(String, arrivalDate, ZH_WORDS_GETTER("purchase.detail.arrivalDate"));
-    // 物流信息
-    API_DTO_FIELD_DEFAULT(String, logisticsInfo, ZH_WORDS_GETTER("purchase.detail.logisticsInfo"));
+    API_DTO_FIELD_DEFAULT(Float64, handle, ZH_WORDS_GETTER("purchase.detail.handle"));
     // 备注信息
     API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("purchase.detail.remark"));
 };
 
-
-#include OATPP_CODEGEN_END(DTO)
-#endif // !_PURCHASEDETAILDTO_
+/*** 采购订单详情分页数据传输模型*/
+class PurchaseDetailPageDTO : public PageDTO<PurchaseDetailDTO::Wrapper>
+{
+    DTO_INIT(PurchaseDetailPageDTO, PageDTO<PurchaseDetailDTO::Wrapper>);
+};
+#endif
