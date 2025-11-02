@@ -1,6 +1,8 @@
 package com.zeroone.star.purchase.service;
 
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnGoodsDetailDTO;
+import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnDetailVO;
 import com.zeroone.star.purchase.DO.BreInfoDO;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -17,11 +19,10 @@ import java.util.List;
 public interface IBreInfoService extends IService<BreInfoDO> {
 
     /**
-     * @author xiaoliu
-     * 获取采购退货商品详情DTO
+     * @auther xiaoliu
+     * 获取取指定采购退货单详情VO
      * @param id
      * @return
      */
-    List<PurchaseReturnGoodsDetailDTO> getPurchaseReturnGoodsDetailDTO(String id);
-
+    PurchaseReturnDetailVO getPurchaseReturnDetailVO(String id);
 }

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,6 +18,7 @@ import java.time.LocalDateTime;
  * @Data 2025/10/29
  * @Description: 采购退货单列表VO
  */
+@ApiModel("PurchaseReturnListVO《采购退货单列表VO》")
 @Getter
 @Setter
 public class PurchaseReturnListVO implements Serializable {
@@ -95,17 +97,17 @@ public class PurchaseReturnListVO implements Serializable {
     @ApiModelProperty(value = "关联人员",example = "张三")
     private String people;
 
-    /**
-     * 单据附件
-     */
-    @ApiModelProperty(value = "单据附件",example = "http://www.file.word")
-    private String file;
+//    /**
+//     * 单据附件
+//     */
+//    @ApiModelProperty(value = "单据附件",example = "http://www.file.word")
+//    private String file;
 
-    /**
-     * 扩展信息
-     */
-    @ApiModelProperty(value = "扩展信息",example = "扩展信息")
-    private String more;
+//    /**
+//     * 扩展信息
+//     */
+//    @ApiModelProperty(value = "扩展信息",example = "扩展信息")
+//    private String more;
 
     /**
      * 审核状态[0:未审核|1:已审核]
@@ -150,34 +152,34 @@ public class PurchaseReturnListVO implements Serializable {
     @ApiModelProperty(value = "备注信息",example = "小米供应")
     private String data;
 
-    /**
-     * 总单据金额
-     */
-    @ApiModelProperty(value = "总单据金额",example = "100")
-    private BigDecimal totalAmount;
-
-    /**
-     * 总实际金额
-     */
-    @ApiModelProperty(value = "总实际金额",example = "1000")
-    private BigDecimal totalActualAmount;
-
-    /**
-     * 总单据收款
-     */
-    @ApiModelProperty(value = "总单据收款",example = "1000")
-    private BigDecimal totalMoney;
-
-    /**
-     * 总核销金额
-     */
-    @ApiModelProperty(value = "总核销金额",example = "10000")
-    private BigDecimal totalWriteoffAmount;
-
-    /**
-     * 总单据费用
-     */
-    @ApiModelProperty(value = "总单据费用",example = "10000")
-    private BigDecimal totalCost;
+//    /**
+//     * 总单据金额
+//     */
+//    @ApiModelProperty(value = "总单据金额",example = "100")
+//    private BigDecimal totalAmount;
+//
+//    /**
+//     * 总实际金额
+//     */
+//    @ApiModelProperty(value = "总实际金额",example = "1000")
+//    private BigDecimal totalActualAmount;
+//
+//    /**
+//     * 总单据收款
+//     */
+//    @ApiModelProperty(value = "总单据收款",example = "1000")
+//    private BigDecimal totalMoney;
+//
+//    /**
+//     * 总核销金额
+//     */
+//    @ApiModelProperty(value = "总核销金额",example = "10000")
+//    private BigDecimal totalWriteoffAmount;
+//
+//    /**
+//     * 总单据费用
+//     */
+//    @ApiModelProperty(value = "总单据费用",example = "10000")
+//    private BigDecimal totalCost;
 
 }

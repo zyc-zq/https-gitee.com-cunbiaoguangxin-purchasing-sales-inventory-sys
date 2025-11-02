@@ -73,7 +73,7 @@ public interface PurchaseReturnFormApis {
      * @param purchaseReturnAddDTO 采购退货单详情
      * @return 采购退货单id
      */
-    JsonVO<Long> savePurchaseReturn(@NotNull(message = "采购退货单数据不能为空") @Validated PurchaseReturnAddDTO purchaseReturnAddDTO);
+    JsonVO<String> savePurchaseReturn(@NotNull(message = "采购退货单数据不能为空") @Validated PurchaseReturnAddDTO purchaseReturnAddDTO);
 
     /**
      * @author 斗气化码

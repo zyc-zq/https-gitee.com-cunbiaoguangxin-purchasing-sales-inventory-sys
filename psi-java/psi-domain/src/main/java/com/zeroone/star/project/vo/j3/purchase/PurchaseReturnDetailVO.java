@@ -21,7 +21,7 @@ import java.util.List;
  * @Description: 采购退货单详情VO
  * @Version 1.0
  */
-@ApiModel("采购退货单详情VO")
+@ApiModel("PurchaseReturnDetailVO《采购退货单详情VO》")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

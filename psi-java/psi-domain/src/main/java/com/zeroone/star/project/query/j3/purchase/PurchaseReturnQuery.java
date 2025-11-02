@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  * @Version 1.0
  */
 @Data
-@ApiModel(description = "采购退货单分页查询参数")
+@ApiModel("PurchaseReturnQuery《采购退货单分页查询参数》")
 @NoArgsConstructor
 @AllArgsConstructor
 public class PurchaseReturnQuery extends PageQuery {
@@ -35,9 +35,11 @@ public class PurchaseReturnQuery extends PageQuery {
     @ApiModelProperty(value = "制单人", example = "张三")
     private String createUser;
 
+    // TODO 后面换成String
     @ApiModelProperty(value = "单据开始日期",example = "2024-10-19")
     private LocalDateTime timeStart;
 
+    // TODO 后面换成String
     @ApiModelProperty(value = "单据结束日期",example = "2024-10-19")
     private LocalDateTime timeEnd;
 

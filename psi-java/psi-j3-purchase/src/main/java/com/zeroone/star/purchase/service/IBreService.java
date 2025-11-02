@@ -1,8 +1,11 @@
 package com.zeroone.star.purchase.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
 import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnDetailVO;
+import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnListVO;
 import com.zeroone.star.purchase.DO.BreDO;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -20,26 +23,21 @@ public interface IBreService extends IService<BreDO> {
 
     /**
      * @author xiaoliu
+     * 获取获取采购退货单列表VO并封装为PageDTO
      * @param purchaseReturnQuery
      * @return
-     * 获取查询包装类（用户根据哪些字段查询，根据前端用户传来的请求对象，得到 mybatis 框架支持的查询类）
      */
-    //QueryWrapper<BreDO> getQueryWrapper(PurchaseReturnQuery purchaseReturnQuery);
+    PageDTO<PurchaseReturnListVO> getPurchaseReturnPageDATO(PurchaseReturnQuery purchaseReturnQuery);
+
 
     /**
      * @author xiaoliu
-     * @param purchaseReturnQuery
+     * 新增采购退货单
+     * @param purchaseReturnAddDTO
      * @return
-     * 获取BreDO列表
      */
-    List<BreDO> getBreDOList(PurchaseReturnQuery purchaseReturnQuery);
+    String addPurchaseReturn(PurchaseReturnAddDTO purchaseReturnAddDTO);
 
-    /**
-     * @author xiaoliu
-     * 获取采购退货单详情VO
-     * @param id
-     * @return
-     */
-    PurchaseReturnDetailVO getPurchaseReturnDetailVO(String id);
+
 }
 

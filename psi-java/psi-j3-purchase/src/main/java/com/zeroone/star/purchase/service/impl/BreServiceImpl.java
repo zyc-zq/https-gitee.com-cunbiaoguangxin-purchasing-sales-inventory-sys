@@ -1,19 +1,32 @@
 package com.zeroone.star.purchase.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.components.user.UserDTO;
+import com.zeroone.star.project.components.user.UserHolder;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
 import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnDetailVO;
+import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnListVO;
 import com.zeroone.star.purchase.DO.BreDO;
+import com.zeroone.star.purchase.DO.BreInfoDO;
 import com.zeroone.star.purchase.mapper.BreMapper;
+import com.zeroone.star.purchase.service.IBreBillService;
+import com.zeroone.star.purchase.service.IBreInfoService;
 import com.zeroone.star.purchase.service.IBreService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.purchase.service.IGoodsService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -27,11 +40,110 @@ import java.util.List;
 public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBreService {
 
     /**
+     * @author xiaoliu
+     * 注入IGoodsService
+     */
+    @Autowired
+    private IGoodsService iGoodsService;
+
+    /**
+     * @author xiaoliu
+     * 注入IGoodsService
+     */
+    @Autowired
+    private IBreInfoService iBreInfoService;
+
+    /**
+     * @author xiaoliu
+     * 注入IGoodsService
+     */
+    @Autowired
+    private IBreBillService iBreBillService;
+
+    /**
+     * @author xiaoliu
+     * 获取获取采购退货单列表VO
+     * @param purchaseReturnQuery
+     * @return
+     */
+    @Override
+    public PageDTO<PurchaseReturnListVO> getPurchaseReturnPageDATO(PurchaseReturnQuery purchaseReturnQuery) {
+        // 1.查询主表bre：获取BreDO列表
+        // 1.1获取查询构造器
+        QueryWrapper<BreDO> queryWrapper = this.getQueryWrapper(purchaseReturnQuery);
+        // 1.2查询数据
+        List<BreDO> breDOList = this.list(queryWrapper);
+
+        // 2.查询核销金额 并风封装VO：bre_bill
+        List<PurchaseReturnListVO> purchaseReturnListVOList = iBreBillService.getBreVOList(breDOList);
+
+        // 3.封装为MP的Page对象
+        long pageIndex = purchaseReturnQuery.getPageIndex();
+        long pageSize = purchaseReturnQuery.getPageSize();
+        Page<PurchaseReturnListVO> breVOPage = new Page<>(pageIndex, pageSize);
+        breVOPage.setRecords(purchaseReturnListVOList);
+
+        // 4.Page转PageDTO并返回数据
+        return PageDTO.create(breVOPage);
+    }
+
+    /**
+     * @author xiaoliu
+     * 新增采购退货单
+     * @param purchaseReturnAddDTO
+     * @return
+     */
+    @Override
+    @Transactional  //涉及多表操作，开始事务
+    public String addPurchaseReturn(PurchaseReturnAddDTO purchaseReturnAddDTO) {
+        // 1.保存主表
+        BreDO breDO = new BreDO();
+        BeanUtils.copyProperties(purchaseReturnAddDTO, breDO);
+        // 2.设置默认业务字段
+        breDO.setExamine(0);   // 审核状态
+        breDO.setNucleus(0);   // 核销状态
+        breDO.setCse(0);       // 费用状态
+        breDO.setInvoice(0);   // 发票状态
+        breDO.setCheckStatus(0);     // 核对状态
+        breDO.setSource("BUY"); // 来源
+        breDO.setFrame("默认组织");   // 组织结构
+        // 2.1获取当前登录用户
+        UserHolder userHolder = new UserHolder();
+        try {
+            // TODO 测试阶段，采用模拟数据
+            //UserDTO currentUser = userHolder.getCurrentUser();
+            breDO.setCreateUser("xiaoliu"); // 制单人（当前登录用户）
+            this.save(breDO);
+
+            // 3.处理明细
+            List<BreInfoDO> breInfoList = purchaseReturnAddDTO.getDetails().stream().map(detail -> {
+                BreInfoDO breInfoDO = new BreInfoDO();
+
+                //拷贝相同字段
+                BeanUtils.copyProperties(detail, breInfoDO);
+
+                // 从goods表查出商品id
+                String goodsId = iGoodsService.findGoodsId(detail.getGoods(), detail.getNumber(), detail.getSpec());
+                breInfoDO.setGoods(goodsId);
+                breInfoDO.setPid(breDO.getId());
+                return breInfoDO;
+            }).collect(Collectors.toList());
+
+            // 4.批量插入bre_info表
+            iBreInfoService.saveBatch(breInfoList);
+
+            // 5.返回数据
+            return breDO.getId();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * @author xiaoliu
      * @param purchaseReturnQuery
      * @return QueryWrapper<BreDO>
-     * @author: xiaoliu
-     * @author xiaoliu
-     * 获取查询包装类（用户根据哪些字段查询，根据前端用户传来的请求对象，得到 mybatis 框架支持的查询类）
+     * 获取采购退货单查询包装类（用户根据哪些字段查询，根据前端用户传来的请求对象，得到 mybatis 框架支持的查询类）
      */
     //@Override
     public QueryWrapper<BreDO> getQueryWrapper(PurchaseReturnQuery purchaseReturnQuery) {
@@ -107,40 +219,4 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         return queryWrapper;
     }
 
-    /**
-     * @param purchaseReturnQuery
-     * @return List<BreDO>
-     * @author xiaoliu
-     * 获取BreDO列表
-     */
-    @Override
-    public List<BreDO> getBreDOList(PurchaseReturnQuery purchaseReturnQuery) {
-        // 1.获取查询构造器
-        QueryWrapper<BreDO> queryWrapper = this.getQueryWrapper(purchaseReturnQuery);
-
-        // 2.查询数据
-        List<BreDO> breDOList = this.list(queryWrapper);
-
-        // 3.返回数据
-        return breDOList == null ? Collections.emptyList() : breDOList;
-    }
-
-    /**
-     * @author xiaoliu
-     * 获取采购退货单详情VO
-     * @param id
-     * @return
-     */
-    @Override
-    public PurchaseReturnDetailVO getPurchaseReturnDetailVO(String id) {
-        // 1.查询bre表，得到BreDO
-        BreDO breDO = this.getById(id);
-
-        // 2.BreDO转PurchaseReturnDetailVO
-        PurchaseReturnDetailVO purchaseReturnDetailVO = new PurchaseReturnDetailVO();
-        BeanUtils.copyProperties(breDO, purchaseReturnDetailVO);
-
-        // 3.返回数据
-        return purchaseReturnDetailVO;
-    }
 }
