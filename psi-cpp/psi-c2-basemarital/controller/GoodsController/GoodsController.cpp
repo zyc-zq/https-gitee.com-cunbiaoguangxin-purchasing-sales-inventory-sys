@@ -1,4 +1,4 @@
-#include "stdafx.h"
+ #include "stdafx.h"
 #include "GoodsController.h"
 #include "../../service/GoodsService/GoodsService.h"
 #include "../ApiDeclarativeServicesHelper.h"
