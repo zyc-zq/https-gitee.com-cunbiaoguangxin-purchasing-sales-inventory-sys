@@ -18,5 +18,5 @@ import java.util.List;
 @Mapper
 public interface OftenMapper extends BaseMapper<Often> {
 
-    List<CommonMenuDTO> getCommonMenus();
+    List<CommonMenuDTO> getCommonMenus(String userId);
 }
