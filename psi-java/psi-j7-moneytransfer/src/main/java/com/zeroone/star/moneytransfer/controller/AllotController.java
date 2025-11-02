@@ -102,6 +102,7 @@ public class AllotController implements AllotApis {
     @ApiOperation("获取转账单列表(条件+分页)")
     @Override
     public JsonVO<PageDTO<AllotListDTO>> allotList(@Validated AllotQuery query) {
+
         return JsonVO.success(allotService.listAllot(query));
     }
 
@@ -110,7 +111,11 @@ public class AllotController implements AllotApis {
     @Override
     public JsonVO<String> addAllot(@Validated @RequestBody AddAllotDTO addAllotDTO) {
         //新增包含allot表和allotinfo表的变化
-        return JsonVO.success(allotService.saveAllot(addAllotDTO));
+        String res=allotService.saveAllot(addAllotDTO);
+        if(res==null){
+            return JsonVO.fail("新增失败");
+        }
+        return JsonVO.success(res);
     }
 
     @GetMapping("/getAllotDetail")

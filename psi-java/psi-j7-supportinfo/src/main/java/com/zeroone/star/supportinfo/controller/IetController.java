@@ -7,6 +7,7 @@ import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetAddQ
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.inandexpend.IetUpdateQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.supportinfo.exception.ResourceNotFoundException;
 import com.zeroone.star.supportinfo.service.IIetService;
 import com.zeroone.star.supportinfo.service.impl.MsIetMapper;
 import io.swagger.annotations.Api;
@@ -14,6 +15,7 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import  java.util.List;
 
+import io.swagger.annotations.ApiParam;
 import org.springframework.beans.BeanUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -106,7 +108,15 @@ public class IetController implements InandExApis {
 
 //        IetAddDTO addIetAddDto=new IetAddDTO();
 //        BeanUtils.copyProperties(ietAddDTO,addIetAddDto);
-        return JsonVO.success(iIetService.insertIet(ietAddDTO));
+        String id=null;
+        try {
+            id = iIetService.insertIet(ietAddDTO);
+        }catch (IllegalArgumentException e){
+            return JsonVO.fail(e.getMessage());
+        }
+        return JsonVO.success(id);
+
+
     }
 
     /**
@@ -119,12 +129,18 @@ public class IetController implements InandExApis {
     @PutMapping("/updateIet")
     @ApiOperation("更新收支类别")
     @Override
-    public JsonVO<String> updateInandex(@Valid @RequestBody IetUpdateDTO ietUpdateDTO) {
+    public JsonVO<String> updateInandex(@Validated @RequestBody IetUpdateDTO ietUpdateDTO) {
 
         // 调用Service更新（直接传DTO，Service层按需处理）
-        String id = iIetService.updateIet(ietUpdateDTO);
-
-       return JsonVO.success(id);
+        String id=null;
+        try {
+            id = iIetService.updateIet(ietUpdateDTO);
+        }catch (ResourceNotFoundException e){
+            return JsonVO.fail(e.getMessage());
+        }catch (IllegalArgumentException e){
+            return JsonVO.fail(e.getMessage());
+        }
+        return JsonVO.success(id);
     }
     /**
      * 删除指定类别
@@ -135,8 +151,14 @@ public class IetController implements InandExApis {
     @DeleteMapping("/deleteIet")
     @ApiOperation("删除收支类别")
     @Override
-    public JsonVO<String> deleteInandex(String id) {
-        iIetService.deleteIet(id);
-       return JsonVO.success(id);
+    public JsonVO<String> deleteInandex(@ApiParam(value = "收支类别id",example = "1",required = true)
+            @RequestParam String id) {
+        String res=null;
+        try{
+            res=iIetService.deleteIet(id);
+        }catch (ResourceNotFoundException e){
+            return  JsonVO.fail(e.getMessage());
+        }
+        return JsonVO.success(id);
     }
 }

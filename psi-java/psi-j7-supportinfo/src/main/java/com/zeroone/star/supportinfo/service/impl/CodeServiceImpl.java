@@ -212,20 +212,21 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
 
             return code.getId();
         }else{
-            return "新增失败";
+            return null;
         }
 
     }
 
     public List<String> removeCodes(List<String> ids) {
         List<String> successIds = new ArrayList<>();
-
         // 遍历每个ID，逐个删除并记录成功的ID
         for (String id : ids) {
             if (this.removeById(id)) {
                 successIds.add(id);
             }
         }
+       // System.out.println("删除的记录数量："+successIds.size());
+        if (successIds.size()==0)return null;
         return successIds;
     }
 
@@ -234,7 +235,7 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
         if(baseMapper.updateById(code)==1){
             return  code.getId();
         }
-        else return "更新失败";
+        else return null;
     }
 
 }

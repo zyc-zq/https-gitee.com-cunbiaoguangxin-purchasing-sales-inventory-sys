@@ -40,7 +40,8 @@ public interface IIetService extends IService<Iet> {
      */
     IetDetailDTO getInandexDetail(String id);
 
-     String insertIet(IetAddDTO ietAddDto);
-     String updateIet(IetUpdateDTO ietUpdateDTO);
-     String deleteIet(String id);
+
+    String insertIet(IetAddDTO ietAddDto);
+    String updateIet(IetUpdateDTO ietUpdateDTO);
+    String deleteIet(String id);
 }

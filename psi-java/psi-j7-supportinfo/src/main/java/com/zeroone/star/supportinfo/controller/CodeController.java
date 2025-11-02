@@ -70,7 +70,11 @@ public class CodeController implements CodeApis {
     @ApiOperation("新增条码")
     @PostMapping("/addCode")
     public JsonVO<String> addCode(@Validated  @RequestBody CodeDTO codeDTO) {
-        return JsonVO.success(codeService.saveCode(codeDTO));
+        String res=codeService.saveCode(codeDTO);
+        if(res==null){
+            return JsonVO.fail("新增失败");
+        }
+        return JsonVO.success(res);
     }
 
     /**
@@ -81,8 +85,11 @@ public class CodeController implements CodeApis {
     @ApiOperation(("修改指定条码"))
     @PutMapping ("/updateCode")
     public JsonVO<String> modifyCode(@Validated @RequestBody UpdateCodeDTO codeTO) {
-
-        return JsonVO.success( codeService.updateCode(codeTO));
+        String res=codeService.updateCode(codeTO);
+        if(res==null){
+            return JsonVO.fail("更新记录为0");
+        }
+        return JsonVO.success( res);
     }
 
     /**
@@ -95,9 +102,14 @@ public class CodeController implements CodeApis {
     public JsonVO<List<String>> removeCodes(@ApiParam(
             value = "条码id列表（多个ID用逗号分隔）",
             required = true,
-            example = "64f2a3b4c5d6e7f8a9b0,74f2a3b4c5d6e7f8a9b0,84f2a3b4c5d6e7f8a9b0"
+            example = "1,2"
     ) @RequestBody List<String> ids) {
-        return JsonVO.success(codeService.removeCodes(ids));
+        List<String> res=codeService.removeCodes(ids);
+
+        if(res==null){
+           return JsonVO.fail(null);
+        }
+        return JsonVO.success(res);
     }
 
 
