@@ -1,7 +1,6 @@
 package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.service.IInvoiceService;
-import com.zeroone.star.finance.service.impl.InvoiceServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
@@ -66,24 +65,24 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     /**
      * 3.导出的购销的发票为excel
      *
-     * @param
+     * @param Ids ID集合
      * @return JsonVO<byte [ ]> 报表下载的路径
      */
     @ApiOperation("导出购销发票（Excel）")
-    @PostMapping(value = "/export/excel", produces = "application/octet-stream")
-    public ResponseEntity<Object> exportExcel(@RequestBody List<String> Ids) throws IOException {
+    @GetMapping(value = "/export/excel", produces = "application/octet-stream")
+    public ResponseEntity<Object> exportExcel(@RequestParam("Ids") List<String> Ids) throws IOException {
         return invoiceService.exportInvoiceExcel(Ids);
     }
 
     /**
      * 3.导出的购销发票为csv
      *
-     * @param
+     * @param Ids ID集合
      * @return JsonVO<byte [ ]> 报表下载的路径
      */
     @ApiOperation("导出购销发票（CSV）")
-    @PostMapping(value = "/export/csv", produces = "application/octet-stream")
-    public ResponseEntity<Object> exportCsv(@RequestBody List<String> Ids) {
+    @GetMapping(value = "/export/csv", produces = "application/octet-stream")
+    public ResponseEntity<Object> exportCsv(@RequestParam("Ids") List<String> Ids) {
         return invoiceService.exportInvoiceCsv(Ids);
     }
 
