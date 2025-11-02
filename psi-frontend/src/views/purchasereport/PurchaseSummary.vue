@@ -33,27 +33,107 @@
                 </el-select>
               </div>
 
-              <!-- 仓库选择下拉框 -->
+              <!-- 仓库选择 -->
               <div class="form-item">
-                <el-select
+                <nodList
                   v-model="searchForm.warehouse"
                   placeholder="请选择仓库"
-                  clearable
+                  action="service/warehouseRecord"
+                  scene="warehouse"
                   style="width: 100%"
-                >
-                  <el-option label="一号仓库" value="一号仓库" />
-                  <el-option label="二号仓库" value="二号仓库" />
-                </el-select>
+                />
               </div>
 
-              <!-- 集成搜索组件 -->
-              <GoodSearch
-                v-model="searchForm.goodSearchData"
-                :config="goodSearchConfig"
-                :defaultDays="30"
-                @search="handleGoodSearch"
-                class="integrated-search"
-              />
+              <!-- 商品名称 -->
+              <div class="form-item">
+                <el-input
+                  v-model="searchForm.goods"
+                  placeholder="请输入商品名称"
+                  clearable
+                  style="width: 100%"
+                />
+              </div>
+
+              <!-- 供应商选择 - 改为搜索组件样式 -->
+              <div class="form-item">
+                <el-input
+                  v-model="searchForm.supplier"
+                  placeholder="请选择供应商"
+                  readonly
+                  clearable
+                  style="cursor: pointer; width: 100%"
+                  @focus="handleSupplierInputFocus"
+                  @clear="handleClearSupplier"
+                  :disabled="supplierDisabled"
+                >
+                  <template #suffix>
+                    <el-icon @click.stop="handleSupplierInputFocus" style="cursor: pointer">
+                      <Search />
+                    </el-icon>
+                  </template>
+                </el-input>
+              </div>
+
+              <!-- 用户选择 - 改为搜索组件样式 -->
+              <div class="form-item">
+                <el-input
+                  v-model="searchForm.user"
+                  placeholder="请选择用户"
+                  readonly
+                  clearable
+                  style="cursor: pointer; width: 100%"
+                  @focus="handleUserInputFocus"
+                  @clear="handleClearUser"
+                  :disabled="userDisabled"
+                >
+                  <template #suffix>
+                    <el-icon @click.stop="handleUserInputFocus" style="cursor: pointer">
+                      <Search />
+                    </el-icon>
+                  </template>
+                </el-input>
+              </div>
+
+              <!-- 关联人员选择 - 改为搜索组件样式 -->
+              <div class="form-item">
+                <el-input
+                  v-model="searchForm.people"
+                  placeholder="请选择关联人员"
+                  readonly
+                  clearable
+                  style="cursor: pointer; width: 100%"
+                  @focus="handlePeopleInputFocus"
+                  @clear="handleClearPeople"
+                  :disabled="peopleDisabled"
+                >
+                  <template #suffix>
+                    <el-icon @click.stop="handlePeopleInputFocus" style="cursor: pointer">
+                      <Search />
+                    </el-icon>
+                  </template>
+                </el-input>
+              </div>
+
+              <!-- 单据日期范围 -->
+              <div class="form-item">
+                <el-date-picker
+                  v-model="dateRange"
+                  type="daterange"
+                  range-separator="至"
+                  start-placeholder="单据开始日期"
+                  end-placeholder="单据结束日期"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </div>
+
+              <!-- 搜索按钮 -->
+              <div class="form-item">
+                <el-button type="primary" @click="handleSearch" style="width: 100%">
+                  <el-icon><Search /></el-icon>
+                  搜索
+                </el-button>
+              </div>
             </div>
           </div>
         </el-popover>
@@ -70,6 +150,57 @@
         </el-button>
       </div>
     </div>
+
+    <!-- 供应商高级搜索弹窗 -->
+    <el-dialog
+      :model-value="showSupplierDialog"
+      @update:model-value="handleSupplierDialogUpdate"
+      title="供应商搜索"
+      width="720px"
+      append-to-body
+      :close-on-click-modal="false"
+      :modal="true"
+      destroy-on-close
+    >
+      <Supplier @search="handleSupplierDialogSearch" />
+      <template #footer>
+        <el-button @click="handleCloseSupplierDialog">关闭</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 人员高级搜索弹窗 -->
+    <el-dialog
+      :model-value="showPeopleDialog"
+      @update:model-value="handlePeopleDialogUpdate"
+      title="人员搜索"
+      width="720px"
+      append-to-body
+      :close-on-click-modal="false"
+      :modal="true"
+      destroy-on-close
+    >
+      <PeopleList @search="handlePeopleDialogSearch" />
+      <template #footer>
+        <el-button @click="handleClosePeopleDialog">关闭</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 用户高级搜索弹窗 -->
+    <el-dialog
+      :model-value="showUserDialog"
+      @update:model-value="handleUserDialogUpdate"
+      title="用户搜索"
+      width="720px"
+      append-to-body
+      :close-on-click-modal="false"
+      :modal="true"
+      destroy-on-close
+    >
+      <UserList @search="handleUserDialogSearch" />
+      <template #footer>
+        <el-button @click="handleCloseUserDialog">关闭</el-button>
+      </template>
+    </el-dialog>
 
     <el-divider class="custom-divider" />
 
@@ -249,9 +380,11 @@
 <script setup lang="ts">
 import { reactive, ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Download, Refresh } from '@element-plus/icons-vue'
-import GoodSearch from '@/components/goodSearchConpoent/GoodSearchForm.vue'
-import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
+import { Download, Refresh, Search } from '@element-plus/icons-vue'
+import NodList from '@/components/lib/NodList.vue'
+import Supplier from '@/components/goodSearchConpoent/Supplier.vue'
+import PeopleList from '@/components/goodSearchConpoent/PeopleList.vue'
+import UserList from '@/components/goodSearchConpoent/UserList.vue'
 
 // 搜索弹框显示状态
 const searchPopoverVisible = ref(false)
@@ -259,109 +392,187 @@ const searchPopoverVisible = ref(false)
 // 搜索表单数据 - 默认筛选类型为"按商品"
 const searchForm = reactive({
   filterType: 'product', // 默认选择"按商品"
-  goodSearchData: {} as SearchFormData,
   warehouse: '', // 仓库选择
-  orderStartDate: '',
-  orderEndDate: ''
+  goods: '', // 商品名称
+  supplier: '', // 供应商
+  user: '', // 用户
+  people: '', // 关联人员
+  startTime: '', // 开始日期
+  endTime: '' // 结束日期
 })
 
-// 搜索组件配置 - 根据筛选类型动态配置，但商品搜索始终可用
-const goodSearchConfig = computed<GoodSearchConfig>(() => {
-  const baseConfig = {
-    inline: true,
-    showNumber: true,
-    showCustomer: false,
-    showBillDate: true,
-    showArrivalDate: false,
-    showExamine: false,
-    showState: false,
-    showRemark: false,
-    showGoods: true // 始终显示商品搜索
-  }
+// 日期范围选择
+const dateRange = ref([])
 
-  switch (searchForm.filterType) {
-    case 'product':
-      return {
-        ...baseConfig,
-        showSupplier: false,
-        showUser: false,
-        showPeople: false
-      }
-    case 'supplier':
-      return {
-        ...baseConfig,
-        showSupplier: true,
-        showUser: false,
-        showPeople: false
-      }
-    case 'user':
-      return {
-        ...baseConfig,
-        showSupplier: false,
-        showUser: true,
-        showPeople: false
-      }
-    case 'person':
-      return {
-        ...baseConfig,
-        showSupplier: false,
-        showUser: false,
-        showPeople: true
-      }
-    default:
-      return {
-        ...baseConfig,
-        showSupplier: true,
-        showUser: true,
-        showPeople: true
-      }
-  }
+// 计算字段禁用状态
+const supplierDisabled = computed(() => {
+  return searchForm.filterType !== 'supplier'
 })
+
+const userDisabled = computed(() => {
+  return searchForm.filterType !== 'user'
+})
+
+const peopleDisabled = computed(() => {
+  return searchForm.filterType !== 'person'
+})
+
+// 供应商弹窗控制
+const showSupplierDialog = ref(false)
+
+// 人员弹窗控制
+const showPeopleDialog = ref(false)
+
+// 用户弹窗控制
+const showUserDialog = ref(false)
 
 // 筛选类型改变处理
 const handleFilterTypeChange = () => {
-  // 重置搜索组件数据
-  searchForm.goodSearchData = {}
+  // 重置相关字段
+  if (searchForm.filterType !== 'supplier') {
+    searchForm.supplier = ''
+  }
+  if (searchForm.filterType !== 'user') {
+    searchForm.user = ''
+  }
+  if (searchForm.filterType !== 'person') {
+    searchForm.people = ''
+  }
 }
 
-// 搜索组件搜索事件处理 - 现在这是唯一的搜索按钮
-const handleGoodSearch = (searchData: SearchFormData) => {
-  searchForm.goodSearchData = searchData
-  searchPopoverVisible.value = false
+// 供应商相关处理函数
+const handleSupplierInputFocus = () => {
+  if (!supplierDisabled.value) {
+    showSupplierDialog.value = true
+  }
+}
+
+const handleClearSupplier = () => {
+  searchForm.supplier = ''
+}
+
+const handleCloseSupplierDialog = () => {
+  showSupplierDialog.value = false
+}
+
+const handleSupplierDialogUpdate = (val: boolean) => {
+  showSupplierDialog.value = val
+}
+
+const handleSupplierDialogSearch = (params: any) => {
+  if (params && typeof params === 'object') {
+    const name = params.name || params.supplierName || ''
+    searchForm.supplier = name
+  }
+  showSupplierDialog.value = false
+}
+
+// 人员相关处理函数
+const handlePeopleInputFocus = () => {
+  if (!peopleDisabled.value) {
+    showPeopleDialog.value = true
+  }
+}
+
+const handleClearPeople = () => {
+  searchForm.people = ''
+}
+
+const handleClosePeopleDialog = () => {
+  showPeopleDialog.value = false
+}
+
+const handlePeopleDialogUpdate = (val: boolean) => {
+  showPeopleDialog.value = val
+}
+
+const handlePeopleDialogSearch = (params: any) => {
+  if (params && typeof params === 'object') {
+    const name = params.name || params.peopleName || ''
+    searchForm.people = name
+  }
+  showPeopleDialog.value = false
+}
+
+// 用户相关处理函数
+const handleUserInputFocus = () => {
+  if (!userDisabled.value) {
+    showUserDialog.value = true
+  }
+}
+
+const handleClearUser = () => {
+  searchForm.user = ''
+}
+
+const handleCloseUserDialog = () => {
+  showUserDialog.value = false
+}
+
+const handleUserDialogUpdate = (val: boolean) => {
+  showUserDialog.value = val
+}
+
+const handleUserDialogSearch = (params: any) => {
+  if (params && typeof params === 'object') {
+    const name = params.name || params.userName || ''
+    searchForm.user = name
+  }
+  showUserDialog.value = false
+}
+
+// 搜索处理
+const handleSearch = () => {
+  // 更新日期范围
+  if (dateRange.value && dateRange.value.length === 2) {
+    searchForm.startTime = dateRange.value[0]
+    searchForm.endTime = dateRange.value[1]
+  } else {
+    searchForm.startTime = ''
+    searchForm.endTime = ''
+  }
 
   // 构建搜索条件信息
   const searchConditions = []
   if (searchForm.warehouse) {
     searchConditions.push(`仓库：${searchForm.warehouse}`)
   }
-  if (searchForm.goodSearchData.goods) {
-    searchConditions.push(`商品：${searchForm.goodSearchData.goods}`)
+  if (searchForm.goods) {
+    searchConditions.push(`商品：${searchForm.goods}`)
   }
-  if (searchForm.goodSearchData.supplier) {
-    searchConditions.push(`供应商：${searchForm.goodSearchData.supplier}`)
+  if (searchForm.supplier) {
+    searchConditions.push(`供应商：${searchForm.supplier}`)
   }
-  if (searchForm.goodSearchData.user) {
-    searchConditions.push(`用户：${searchForm.goodSearchData.user}`)
+  if (searchForm.user) {
+    searchConditions.push(`用户：${searchForm.user}`)
   }
-  if (searchForm.goodSearchData.people) {
-    searchConditions.push(`人员：${searchForm.goodSearchData.people}`)
+  if (searchForm.people) {
+    searchConditions.push(`人员：${searchForm.people}`)
+  }
+  if (searchForm.startTime && searchForm.endTime) {
+    searchConditions.push(`日期：${searchForm.startTime} 至 ${searchForm.endTime}`)
   }
 
   const searchInfo =
     searchConditions.length > 0 ? `搜索条件：${searchConditions.join('，')}` : '显示全部数据'
 
+  searchPopoverVisible.value = false
   ElMessage.success(`搜索完成，${searchInfo}`)
 }
 
 // 重置搜索
 const handleResetSearch = () => {
   Object.assign(searchForm, {
-    filterType: 'product', // 重置时也默认为"按商品"
-    goodSearchData: {},
+    filterType: 'product',
     warehouse: '',
-    orderStartDate: '',
-    orderEndDate: ''
+    goods: '',
+    supplier: '',
+    user: '',
+    people: '',
+    startTime: '',
+    endTime: ''
   })
+  dateRange.value = []
   ElMessage.info('已重置搜索条件')
 }
 
@@ -577,27 +788,27 @@ const originalTableData = ref([
   }
 ])
 
-// 过滤后的表格数据 - 修改过滤逻辑，包含仓库过滤
+// 过滤后的表格数据
 const filteredTableData = computed(() => {
   let result = [...originalTableData.value]
-  const { filterType, goodSearchData, warehouse } = searchForm
+  const { filterType, warehouse, goods, supplier, user, people } = searchForm
 
   // 商品名称过滤：无论什么筛选类型，只要输入了商品名称就进行过滤
-  if (goodSearchData.goods) {
-    result = result.filter((item) => item.productName.includes(goodSearchData.goods as string))
+  if (goods) {
+    result = result.filter((item) => item.productName.includes(goods))
   }
 
   // 根据筛选类型进行其他过滤
-  if (filterType === 'supplier' && goodSearchData.supplier) {
-    result = result.filter((item) => item.supplierName.includes(goodSearchData.supplier as string))
+  if (filterType === 'supplier' && supplier) {
+    result = result.filter((item) => item.supplierName.includes(supplier))
   }
 
-  if (filterType === 'user' && goodSearchData.user) {
-    result = result.filter((item) => item.userName.includes(goodSearchData.user as string))
+  if (filterType === 'user' && user) {
+    result = result.filter((item) => item.userName.includes(user))
   }
 
-  if (filterType === 'person' && goodSearchData.people) {
-    result = result.filter((item) => item.personName.includes(goodSearchData.people as string))
+  if (filterType === 'person' && people) {
+    result = result.filter((item) => item.personName.includes(people))
   }
 
   // 根据仓库过滤
@@ -700,13 +911,6 @@ onMounted(() => {
   font-size: 14px;
   color: #606266;
   font-weight: 500;
-}
-
-/* 集成搜索组件样式 */
-.integrated-search {
-  margin-top: 16px;
-  border-top: 1px solid #e4e7ed;
-  padding-top: 16px;
 }
 
 /* 分割线样式 */

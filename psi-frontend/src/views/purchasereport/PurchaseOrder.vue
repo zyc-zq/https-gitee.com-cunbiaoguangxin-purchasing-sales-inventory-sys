@@ -386,7 +386,7 @@ const searchFormData = reactive<SearchFormData>({
   sortType: ''
 })
 
-// 搜索配置
+// 搜索配置 - 使用 nodList 类型的仓库字段
 const searchConfig = reactive<GoodSearchConfig>({
   showGoods: true,
   showNumber: true,
@@ -403,18 +403,17 @@ const searchConfig = reactive<GoodSearchConfig>({
   customFields: [
     {
       key: 'warehouse',
-      type: 'select',
       label: '仓库',
-      options: [
-        { label: '一号仓库', value: '一号仓库' },
-        { label: '二号仓库', value: '二号仓库' },
-        { label: '三号仓库', value: '三号仓库' }
-      ]
+      type: 'nodList',
+      nodListConfig: {
+        action: 'service/warehouseRecord',
+        scene: 'warehouse'
+      }
     },
     {
       key: 'sortType',
       type: 'select',
-      label: '排序方式',
+      label: '排列方式',
       options: [
         { label: '单据排序', value: '单据排序' },
         { label: '商品排序', value: '商品排序' }
@@ -464,10 +463,17 @@ const applySearchFilters = (formData: SearchFormData) => {
         if (!hasMatchingChild) return false
       }
 
-      // 过滤仓库
+      // 过滤仓库 - 处理 nodList 返回的数据结构
       if (formData.warehouse) {
+        let warehouseValue = formData.warehouse
+
+        // 如果 nodList 返回的是对象，提取 name 属性
+        if (typeof formData.warehouse === 'object' && formData.warehouse !== null) {
+          warehouseValue = (formData.warehouse as any).name || formData.warehouse
+        }
+
         const filteredChildren = parent.children?.filter(
-          (child: { warehouse: any }) => child.warehouse === formData.warehouse
+          (child: { warehouse: any }) => child.warehouse === warehouseValue
         )
         if (!filteredChildren || filteredChildren.length === 0) return false
         parent.children = filteredChildren
@@ -758,7 +764,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* 样式保持不变 */
 .sys.area {
   position: relative;
   padding: 16px;
