@@ -87,14 +87,14 @@ public class TradeExpenseController implements TradeExpenseApis {
 
 
     /**
-     * 5.导出报表数据
+     * 5.导出报表数据(excel)
      *
      * @return 报表
      */
-    @GetMapping("/export/report")
+    @GetMapping(value = "/export/report", produces = "application/octet-stream")
     @ApiOperation("导出报表数据")
-    public ResponseEntity<byte[]> exportReportData() {
-        // TODO: 导出报表数据逻辑
-        return null;
+    public ResponseEntity<byte[]> exportReportData(String date) {
+
+        return tradeExpenseService.exportReportData(date);
     }
 }

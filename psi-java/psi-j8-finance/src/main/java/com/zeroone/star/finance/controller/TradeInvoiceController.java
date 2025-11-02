@@ -59,7 +59,6 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     @PostMapping("/add")
     @ApiOperation("开票")
     public JsonVO<String> addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO) {
-        //TODO 开票逻辑
         iInvoiceService.addTradeInvoice(tradeInvoiceDTO);
         return JsonVO.success("开票成功");
 
