@@ -72,7 +72,8 @@ public class OtherExpenseController implements OtherExpenseApis {
      * @param otherExpenseInfoList 新增支出单明细数据
      * @return 新增是否成功
      */
-    @Override
+    @PostMapping("/add")
+    @ApiOperation("新增支出单")
     public JsonVO<String> addOtherExpense(@RequestBody OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
         boolean ok = otherExpenseService.addOtherExpense(otherExpense, otherExpenseInfoList);
         return ok ? JsonVO.success("新增成功") : JsonVO.fail("新增失败");
@@ -85,7 +86,8 @@ public class OtherExpenseController implements OtherExpenseApis {
      * @param otherExpenseInfoList 修改支出单明细数据
      * @return 修改是否成功
      */
-    @Override
+    @PutMapping("/update")
+    @ApiOperation("修改支出单")
     public JsonVO<String> updateOtherExpense(@RequestBody OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
         boolean ok = otherExpenseService.updateOtherExpense(otherExpense, otherExpenseInfoList);
         return ok ? JsonVO.success("修改成功") : JsonVO.fail("修改失败");
@@ -98,7 +100,8 @@ public class OtherExpenseController implements OtherExpenseApis {
      * @param approve 是否审核
      * @return 是否成功
      */
-    @Override
+    @PostMapping("/examine")
+    @ApiOperation("审核/反审核支出单")
     public JsonVO<String> examineOtherExpense(
             @RequestBody
             @ApiParam(value = "支出单id列表", required = true, example = "[\"1\",\"2\"]")List<String> ids,
