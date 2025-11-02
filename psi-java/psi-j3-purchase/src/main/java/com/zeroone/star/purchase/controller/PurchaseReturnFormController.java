@@ -163,7 +163,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      * @param ids 导出采购退货单详细报表列表
      * @return 带有导出报表信息的响应实体
      */
-    @PostMapping("/breInfo-export")
+    @GetMapping("/breInfo-export")
     @ApiOperation(value = "导出详细报表")
     @ApiImplicitParam(name = "breInfoDTOList", value = "导出采购退货单详细报表列表", required = true)
     @Override
