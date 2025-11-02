@@ -156,20 +156,3 @@ goods:
   protect: 保质期
   threshold: 预警阀值
   more: 扩展信息
-
-
-  borInfo:
-    field:
-      name: "商品名称"
-      attr: "辅助属性"
-      unit: "单位"
-      warehouse: "仓库"
-      price: "单价"
-      nums: "数量"
-      discount: "折扣率"
-      dsc: "折扣额"
-      total: "金额"
-      tax: "税率"
-      tat: "税额"
-      tpt: "价税合计"
-      data: "备注信息"

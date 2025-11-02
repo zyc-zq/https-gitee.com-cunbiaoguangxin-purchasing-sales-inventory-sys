@@ -7,7 +7,9 @@ SellGenerateReturnDTO SellService::getSellGenerateReturn(const oatpp::String& nu
 {
 	SellDAO selldao;
 	SellInfoDAO sellinfodao;
-	auto& selldo = (selldao.selectByNumber(number)).front();//不知道这算不算移动构造会不会半路销毁
+    auto& res = selldao.selectByNumber(number);
+    if (res.empty())return SellGenerateReturnDTO();
+	auto& selldo = res.front();//不知道这算不算移动构造会不会半路销毁
 	//SellDO selldo;
 	auto sellinfodos = sellinfodao.selectBySource(selldo.getId());
 	SellGenerateReturnDTO dto;

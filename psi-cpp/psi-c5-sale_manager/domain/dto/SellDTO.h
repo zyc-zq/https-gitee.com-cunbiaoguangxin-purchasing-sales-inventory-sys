@@ -381,7 +381,7 @@ class SellGenerateReturnDTO : public oatpp::DTO {
     API_DTO_FIELD_DEFAULT(Int32, invoice, ZH_WORDS_GETTER("sre.field.invoice"), true); // 发票状态 必要
     API_DTO_FIELD_DEFAULT(Int32, check, ZH_WORDS_GETTER("sre.field.check"), true); // 核对状态 必要
     API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sre.field.user"), true); // 制单人 必要
-    API_DTO_FIELD_DEFAULT(List<SellToSreInfoDTO::Wrapper>, items, ZH_WORDS_GETTER("sre.field.items"), true); // 退货明细 必要
+    API_DTO_FIELD_DEFAULT(List<Object<SellToSreInfoDTO>>, items, ZH_WORDS_GETTER("sre.field.items"), true); // 退货明细 必要
 };
 
 // 销售退货单明细 DTO
