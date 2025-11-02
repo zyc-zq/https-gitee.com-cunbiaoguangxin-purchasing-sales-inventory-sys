@@ -1,9 +1,12 @@
 package com.zeroone.star.capital.DO;
 
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
@@ -15,6 +18,9 @@ import java.math.BigDecimal;
  **/
 @Data
 @ApiModel("核销单详情实体")
+@TableName("bill_info")
+@AllArgsConstructor
+@NoArgsConstructor
 public class BillInfoDO {
 
     @ApiModelProperty(value = "核销类型", example = "预收冲应收")

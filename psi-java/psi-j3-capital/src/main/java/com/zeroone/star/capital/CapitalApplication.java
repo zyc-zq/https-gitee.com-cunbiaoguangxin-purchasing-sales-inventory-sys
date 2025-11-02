@@ -1,10 +1,16 @@
 package com.zeroone.star.capital;
 
+import com.zeroone.star.purchase.mapper.BreMapper;
+import com.zeroone.star.purchase.mapper.ImyMapper;
+import com.zeroone.star.purchase.mapper.SellMapper;
+import com.zeroone.star.purchase.mapper.SreMapper;
+import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
+import org.springframework.context.annotation.Bean;
 
 /**
  * <p>
@@ -19,10 +25,32 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @EnableFeignClients
 @EnableDiscoveryClient
 @SpringBootApplication
+@MapperScan("com.zeroone.star.capital.mapper") // 只扫描自己模块
 public class CapitalApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(CapitalApplication.class, args);
     }
+
+    @Bean
+    public BreMapper breMapper(SqlSessionTemplate sqlSessionTemplate) {
+        return sqlSessionTemplate.getMapper(BreMapper.class);
+    }
+
+    @Bean
+    public ImyMapper imyMapper(SqlSessionTemplate sqlSessionTemplate) {
+        return sqlSessionTemplate.getMapper(ImyMapper.class);
+    }
+
+    @Bean
+    public SellMapper sellMapper(SqlSessionTemplate sqlSessionTemplate) {
+        return sqlSessionTemplate.getMapper(SellMapper.class);
+    }
+
+    @Bean
+    public SreMapper sreMapper(SqlSessionTemplate sqlSessionTemplate) {
+        return sqlSessionTemplate.getMapper(SreMapper.class);
+    }
+
 }
 

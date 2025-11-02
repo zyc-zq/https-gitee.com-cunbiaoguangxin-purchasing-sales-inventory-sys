@@ -1,12 +1,17 @@
 package com.zeroone.star.capital.DO;
 
 
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * @Author: 小王
@@ -16,6 +21,9 @@ import java.time.LocalDateTime;
  **/
 @Data
 @ApiModel("核销单实体")
+@TableName("bill")
+@AllArgsConstructor
+@NoArgsConstructor
 public class BillDO {
 
     @ApiModelProperty(value = "客户", example = "张三客户")
@@ -55,7 +63,7 @@ public class BillDO {
     private String supplier;
 
     @ApiModelProperty(value = "单据时间", example = "2025-10-24")
-    private LocalDateTime time;
+    private Date time;
 
     @ApiModelProperty(value = "核销类型[0:预收冲应收|1:预付冲应付...]", example = "0")
     private Integer type;

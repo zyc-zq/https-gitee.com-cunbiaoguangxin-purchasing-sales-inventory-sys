@@ -1,9 +1,12 @@
 package com.zeroone.star.purchase.DO;
 
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -16,6 +19,9 @@ import java.time.LocalDateTime;
  **/
 @Data
 @ApiModel("批次号实体")
+@TableName("batch")
+@AllArgsConstructor
+@NoArgsConstructor
 public class batchDO {
 
     @ApiModelProperty(value = "所属商品",example = "铅笔")
