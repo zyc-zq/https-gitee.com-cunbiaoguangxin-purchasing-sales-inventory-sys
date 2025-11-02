@@ -2,8 +2,13 @@ package com.zeroone.star.sysconfig.service;
 
 import com.zeroone.star.project.dto.j1.sysconfig.TemplateAddDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.TemplateUpdateDTO;
+import com.zeroone.star.project.query.j1.sysconfig.TempImportQuery;
+import com.zeroone.star.project.vo.j1.sysconfig.TempImportDownloadVO;
+import com.zeroone.star.project.vo.j1.sysconfig.TempImportVO;
 import com.zeroone.star.sysconfig.entity.TmplImport;
 import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 /**
  * <p>
@@ -25,4 +30,8 @@ public interface ITmplImportService extends IService<TmplImport> {
      int deleteTemplate(String id);
 
      int updateTemplate(TemplateUpdateDTO templateUpdateDTO);
+
+     List<TempImportVO> queryTemplateList(TempImportQuery Query);
+
+    TempImportDownloadVO getDownloadInfoById(String id);
 }

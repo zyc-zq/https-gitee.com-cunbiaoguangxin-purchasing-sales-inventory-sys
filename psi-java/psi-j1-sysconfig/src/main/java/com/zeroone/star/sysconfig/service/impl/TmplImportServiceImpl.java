@@ -5,6 +5,9 @@ import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
 import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
 import com.zeroone.star.project.dto.j1.sysconfig.TemplateAddDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.TemplateUpdateDTO;
+import com.zeroone.star.project.query.j1.sysconfig.TempImportQuery;
+import com.zeroone.star.project.vo.j1.sysconfig.TempImportDownloadVO;
+import com.zeroone.star.project.vo.j1.sysconfig.TempImportVO;
 import com.zeroone.star.sysconfig.entity.TmplImport;
 import com.zeroone.star.sysconfig.enums.TemplateStatus;
 import com.zeroone.star.sysconfig.mapper.TmplImportMapper;
@@ -12,12 +15,14 @@ import com.zeroone.star.sysconfig.service.ITmplImportService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 //import org.mozilla.universalchardet.UniversalDetector;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -35,6 +40,8 @@ public class TmplImportServiceImpl extends ServiceImpl<TmplImportMapper, TmplImp
     TmplImportMapper tmplImportMapper;
     @Autowired
     FastDfsClientComponent fastDfsClientComponent;
+    @Value("${fastdfs.nginx-servers}")
+    private String fileServerUrl;
 
     /*
     * 导入模板
@@ -148,6 +155,56 @@ public class TmplImportServiceImpl extends ServiceImpl<TmplImportMapper, TmplImp
             return "";
         }
         return name.substring(index+1);
+    }
+
+    /*
+     * 获取模板列表（条件+分页）
+     * @param Query
+     * @auther nuochezi2cc
+     * @return
+     */
+    @Override
+    public List<TempImportVO> queryTemplateList(TempImportQuery Query) {
+        return tmplImportMapper.selectTemplateList(Query);
+    }
+
+    /*
+     * 获取指定模板详情
+     * @param id
+     * @auther nuochezi2cc
+     * @return
+     */
+    @Override
+    public TempImportDownloadVO getDownloadInfoById(String id) {
+        TempImportDownloadVO vo = tmplImportMapper.selectDownloadInfoById(id);
+        if (vo == null) {
+            throw new RuntimeException("未找到模板，ID: " + id);
+        }
+
+        String savedPath = vo.getDownloadUrl();
+        if (savedPath == null || !savedPath.contains(",")) {
+            throw new RuntimeException("无效的文件存储路径: " + savedPath);
+        }
+
+        String[] parts = savedPath.split(",", 2);
+        String group = parts[0];
+        String storageId = parts[1];
+
+        FastDfsFileInfo fileInfo = FastDfsFileInfo.builder()
+                .group(group)
+                .storageId(storageId)
+                .build();
+
+        boolean isToken = false;
+
+        String downloadUrl = fastDfsClientComponent.fetchUrl(fileInfo, fileServerUrl, isToken);
+
+        if (downloadUrl == null) {
+            throw new RuntimeException("生成下载链接失败");
+        }
+        vo.setDownloadUrl(downloadUrl);
+
+        return vo;
     }
 
 

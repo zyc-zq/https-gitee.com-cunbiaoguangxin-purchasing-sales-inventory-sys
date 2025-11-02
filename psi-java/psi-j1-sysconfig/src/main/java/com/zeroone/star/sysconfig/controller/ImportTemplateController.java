@@ -80,14 +80,14 @@ public class ImportTemplateController implements ImportTemplateApis {
     @Override
     @ApiOperation("获取模板列表（条件+分页）")
     public JsonVO<List<TempImportVO>> queryTemplateList(TempImportQuery query) {
-        return JsonVO.success(new ArrayList<TempImportVO>());
+        return JsonVO.success(tmplImportService.queryTemplateList(query));
     }
 
     @GetMapping("/download/{id}")
     @Override
     @ApiOperation("获取指定模板详情")
     public JsonVO<TempImportDownloadVO> getDownloadInfoById(@PathVariable("id") String id) {
-        return JsonVO.success(new TempImportDownloadVO());
+        return JsonVO.success(tmplImportService.getDownloadInfoById(id));
     }
 
 
