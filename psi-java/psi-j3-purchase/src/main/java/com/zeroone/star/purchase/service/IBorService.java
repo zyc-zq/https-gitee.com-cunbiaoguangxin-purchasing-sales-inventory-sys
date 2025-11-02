@@ -1,7 +1,15 @@
 package com.zeroone.star.purchase.service;
 
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.AuditRequestDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteGenerateDataDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderDetailDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderListDTO;
+import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.purchase.DO.BorDO;
 import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 /**
  * <p>
@@ -12,5 +20,23 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2025-10-27
  */
 public interface IBorService extends IService<BorDO> {
+    /**
+     * 获取采购订单列表(条件+分页)
+     */
+    PageDTO<PurchaseOrderListDTO> listPurchaseOrders(PurchaseOrderQuery query);
 
+    /**
+     * 获取采购订单详情
+     */
+    PurchaseOrderDetailDTO getPurchaseOrderDetail(String id);
+
+    ///**
+    // * 生成采购单数据
+    // */
+    //PurchaseNoteGenerateDataDTO generatePurchaseData(List<String> ids);
+
+    /**
+     * 批量审核/反审核
+     */
+    List<String> batchApprovePurchaseOrders(AuditRequestDTO dto);
 }

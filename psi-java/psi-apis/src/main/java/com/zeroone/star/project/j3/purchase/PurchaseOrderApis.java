@@ -1,13 +1,9 @@
 package com.zeroone.star.project.j3.purchase;
 
+import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderAddDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderUpdateDTO;
 import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteGenerateDataDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderDetailDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseOrderListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
@@ -67,17 +63,17 @@ public interface PurchaseOrderApis {
 
     /**
      * 获取生成采购单数据
-     * @param dto
+     * @param ids
      * @return
      */
-    JsonVO<PurchaseNoteGenerateDataDTO> generatePurchaseData(@NotNull(message = "采购单生成数据不能为空") PurchaseNoteGenerateDataDTO dto);
+    JsonVO<PurchaseNoteGenerateDataDTO> generatePurchaseData(@NotNull(message = "采购单生成数据不能为空") List<String> ids);
 
     /**
      * 审核/反审核(支持批量)
-     * @param parm
+     * @param dto
      * @return
      */
-    JsonVO<String> batchApprovePurchaseOrders(@NotEmpty(message = "审核ID列表不能为空") List<Long> parm);
+    JsonVO<List<String>> batchApprovePurchaseOrders(@NotNull(message = "审核ID列表不能为空") AuditRequestDTO dto);
 
     /**
      * 导入数据

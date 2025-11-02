@@ -5,6 +5,7 @@ import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.j3.purchase.PurchaseOrderApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.purchase.service.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
@@ -12,6 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.annotation.Resource;
+import javax.validation.constraints.NotEmpty;
 
 /**
  * @Author: 小夏
@@ -66,32 +70,43 @@ public class PurchaseOrderController implements PurchaseOrderApis {
         return null;
     }
 
-    @GetMapping("list")
+    @Resource
+    private IBorService borService;
+
+    @Resource
+    private IBuyService buyService;
+
+    @GetMapping("/list")
     @ApiOperation("获取采购订单列表(条件+分页)")
     @Override
     public JsonVO<PageDTO<PurchaseOrderListDTO>> listPurchaseOrders(@Validated PurchaseOrderQuery query) {
-        return null;
+        return JsonVO.success(borService.listPurchaseOrders(query));
     }
 
     @GetMapping("/detail")
     @ApiOperation("获取指定采购订单详情")
     @Override
     public JsonVO<PurchaseOrderDetailDTO> getDetailPurchaseOrder(@RequestParam String id) {
-        return null;
+        return JsonVO.success(borService.getPurchaseOrderDetail(id));
     }
 
     @GetMapping("/generate-purchaseData")
     @ApiOperation("获取生成采购单数据")
     @Override
-    public JsonVO<PurchaseNoteGenerateDataDTO> generatePurchaseData(@Validated PurchaseNoteGenerateDataDTO dto) {
-        return null;
+    public JsonVO<PurchaseNoteGenerateDataDTO> generatePurchaseData(@RequestParam @Validated List<String> ids) {
+        return JsonVO.success(buyService.generatePurchaseData(ids));
     }
 
+    /**
+     * 返回审核结果
+     * @param dto
+     * @return
+     */
     @PutMapping("/audit")
     @ApiOperation("审核/反审核(支持批量)")
     @Override
-    public JsonVO<String> batchApprovePurchaseOrders(@RequestBody List<Long> parm) {
-        return null;
+    public JsonVO<List<String>> batchApprovePurchaseOrders(@RequestBody @Validated AuditRequestDTO dto) {
+        return JsonVO.success(borService.batchApprovePurchaseOrders(dto));
     }
 
     @PostMapping("/import-bor")

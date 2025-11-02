@@ -25,7 +25,7 @@ public class PurchaseOrderListDTO {
     @NotBlank(message = "商品名称不能为空")
     @Size(max = 32, message = "商品名称长度不能超过32个字符")
     @ApiModelProperty(value = "商品名称", example = "小刀")
-    private String goods;
+    private String name;
     @ApiModelProperty(value = "所属组织", example = "默认组织")
     @NotBlank(message = "所属组织不能为空")
     @Size(max = 32, message = "所属组织长度不能超过32个字符")
