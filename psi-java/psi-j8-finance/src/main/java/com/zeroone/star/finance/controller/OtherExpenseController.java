@@ -99,9 +99,9 @@ public class OtherExpenseController implements OtherExpenseApis {
 
         boolean ok = otherExpenseService.addOtherExpense(main, details);
         if (ok) {
-            return JsonVO.success("新增支出单成功");
+            return JsonVO.success("修改支出单成功");
         } else {
-            return JsonVO.fail("新增支出单失败");
+            return JsonVO.fail("修改支出单失败");
         }
     }
 
