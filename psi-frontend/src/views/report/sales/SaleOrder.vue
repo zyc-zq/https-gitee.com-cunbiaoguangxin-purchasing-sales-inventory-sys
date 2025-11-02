@@ -388,11 +388,11 @@ const originalTableData = ref([
 // 当前显示的表格数据（只包含父级行）
 const currentTableData = ref(JSON.parse(JSON.stringify(originalTableData.value)))
 
-// 搜索表单数据 - 改为与采购表一致
+// 搜索表单数据 - 与采购表一致
 const searchFormData = reactive<SearchFormData>({
   goods: '',
   number: '',
-  supplier: '', // 使用供应商字段
+  supplier: '', // 使用供应商字段来搜索客户
   customer: null,
   people: null,
   user: null,
@@ -403,15 +403,15 @@ const searchFormData = reactive<SearchFormData>({
   examine: '',
   state: '',
   data: '',
-  warehouse: '',
+  warehouse: '', // 仓库字段
   sortType: ''
 })
 
-// 搜索配置 - 改为与采购跟踪表一致
+// 搜索配置 - 改为与采购跟踪表一致的配置
 const searchConfig = reactive<GoodSearchConfig>({
   showGoods: true,
   showNumber: true,
-  showSupplier: true, // 显示供应商字段
+  showSupplier: true, // 显示供应商字段（实际用于搜索客户）
   showCustomer: false, // 隐藏客户字段
   showPeople: false,
   showBillDate: true,
@@ -420,17 +420,10 @@ const searchConfig = reactive<GoodSearchConfig>({
   showExamine: false,
   showState: false,
   showRemark: false,
+  showWarehouse: true, // 启用默认的仓库搜索
   inline: false,
   customFields: [
-    {
-      key: 'warehouse',
-      label: '仓库',
-      type: 'nodList', // 改为与采购表一致的nodList类型
-      nodListConfig: {
-        action: 'service/warehouseRecord',
-        scene: 'warehouse'
-      }
-    },
+    // 移除仓库字段，只保留排列方式
     {
       key: 'sortType',
       type: 'select',
@@ -455,7 +448,7 @@ const handleGoodSearch = (formData: SearchFormData) => {
   ElMessage.success('搜索完成')
 }
 
-// 应用搜索过滤 - 改为与采购表一致的逻辑
+// 应用搜索过滤 - 与采购表一致的逻辑
 const applySearchFilters = (formData: SearchFormData) => {
   let filteredData = JSON.parse(JSON.stringify(originalTableData.value))
 
@@ -484,15 +477,9 @@ const applySearchFilters = (formData: SearchFormData) => {
         if (!hasMatchingChild) return false
       }
 
-      // 过滤仓库 - 处理 nodList 返回的数据结构
+      // 过滤仓库 - 使用默认的仓库搜索（返回字符串）
       if (formData.warehouse) {
-        let warehouseValue = formData.warehouse
-
-        // 如果 nodList 返回的是对象，提取 name 属性
-        if (typeof formData.warehouse === 'object' && formData.warehouse !== null) {
-          warehouseValue = (formData.warehouse as any).name || formData.warehouse
-        }
-
+        const warehouseValue = formData.warehouse
         const filteredChildren = parent.children?.filter(
           (child: { warehouse: any }) => child.warehouse === warehouseValue
         )
@@ -567,7 +554,7 @@ const handleRefresh = () => {
     goodSearchRef.value.resetForm()
   }
 
-  // 重置搜索条件 - 改为与采购表一致
+  // 重置搜索条件 - 与采购表一致
   Object.assign(searchFormData, {
     goods: '',
     number: '',
@@ -576,7 +563,7 @@ const handleRefresh = () => {
     endTime: '',
     startArrival: '',
     endArrival: '',
-    warehouse: '',
+    warehouse: '', // 重置仓库字段
     sortType: ''
   })
 

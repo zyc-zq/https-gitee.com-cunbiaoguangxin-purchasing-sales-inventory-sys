@@ -184,8 +184,8 @@
 import { reactive, ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download, Refresh } from '@element-plus/icons-vue'
-import GoodSearch from '@/components/goodSearchConpoent/GoodSearchForm.vue' // 根据实际路径调整
-import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type' // 根据实际路径调整
+import GoodSearch from '@/components/goodSearchConpoent/GoodSearchForm.vue'
+import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
 
 // 搜索配置 - 使用与采购明细表相同的配置
 const searchConfig: GoodSearchConfig = {
@@ -213,8 +213,10 @@ const searchConfig: GoodSearchConfig = {
   showState: false,
   /** 是否显示备注输入框 */
   showRemark: true,
+  /** 是否显示仓库选择 */
+  showWarehouse: true, // 启用默认的仓库搜索
 
-  // 自定义字段 - 使用与采购明细表相同的配置
+  // 自定义字段 - 移除仓库字段，只保留单据类型
   customFields: [
     {
       key: 'orderType',
@@ -224,21 +226,28 @@ const searchConfig: GoodSearchConfig = {
         { label: '销售单', value: '销售单' },
         { label: '销售退货单', value: '销售退货单' }
       ]
-    },
-    {
-      key: 'warehouse',
-      label: '仓库',
-      type: 'nodList',
-      nodListConfig: {
-        action: 'service/warehouseRecord',
-        scene: 'warehouse'
-      }
     }
   ]
 }
 
-// 搜索表单数据
-const searchFormData = reactive<SearchFormData>({})
+// 搜索表单数据 - 初始化所有字段
+const searchFormData = reactive<SearchFormData>({
+  goods: '',
+  number: '',
+  supplier: '',
+  customer: '',
+  people: null,
+  user: null,
+  startTime: '',
+  endTime: '',
+  startArrival: '',
+  endArrival: '',
+  examine: '',
+  state: '',
+  data: '',
+  warehouse: '', // 仓库字段
+  orderType: ''
+})
 
 // 搜索处理 - 使用与采购明细表相同的逻辑
 const handleSearch = (formData: SearchFormData) => {
@@ -252,7 +261,7 @@ const handleSearch = (formData: SearchFormData) => {
 const handleRefresh = () => {
   // 清空搜索表单数据
   Object.keys(searchFormData).forEach((key) => {
-    delete searchFormData[key]
+    searchFormData[key] = ''
   })
 
   // 重置分页到第一页
@@ -511,20 +520,14 @@ const filteredTableData = computed(() => {
     result = result.filter((item) => item.orderNo.includes(searchFormData.number as string))
   }
 
-  // 根据单据类型过滤（新增）
+  // 根据单据类型过滤
   if (searchFormData.orderType) {
     result = result.filter((item) => item.orderType === searchFormData.orderType)
   }
 
-  // 根据仓库过滤（新增）- 处理 nodList 返回的数据结构
+  // 根据仓库过滤 - 使用默认的仓库搜索（返回字符串）
   if (searchFormData.warehouse) {
-    let warehouseValue = searchFormData.warehouse
-
-    // 如果 nodList 返回的是对象，提取 name 属性
-    if (typeof searchFormData.warehouse === 'object' && searchFormData.warehouse !== null) {
-      warehouseValue = (searchFormData.warehouse as any).name || searchFormData.warehouse
-    }
-
+    const warehouseValue = searchFormData.warehouse
     result = result.filter((item) => item.warehouse === warehouseValue)
   }
 
@@ -822,8 +825,8 @@ onMounted(() => {
   background: #a8a8a8;
 }
 
-/* 金额样式 */
-/* .positive-amount {
+/* 金额样式
+.positive-amount {
   color: #67c23a;
   font-weight: bold;
 }

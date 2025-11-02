@@ -382,11 +382,11 @@ const searchFormData = reactive<SearchFormData>({
   examine: '',
   state: '',
   data: '',
-  warehouse: '',
+  warehouse: '', // 仓库字段
   sortType: ''
 })
 
-// 搜索配置 - 使用 nodList 类型的仓库字段
+// 搜索配置 - 使用默认的仓库搜索弹框
 const searchConfig = reactive<GoodSearchConfig>({
   showGoods: true,
   showNumber: true,
@@ -399,17 +399,10 @@ const searchConfig = reactive<GoodSearchConfig>({
   showExamine: false,
   showState: false,
   showRemark: false,
+  showWarehouse: true, // 启用默认的仓库搜索
   inline: false,
   customFields: [
-    {
-      key: 'warehouse',
-      label: '仓库',
-      type: 'nodList',
-      nodListConfig: {
-        action: 'service/warehouseRecord',
-        scene: 'warehouse'
-      }
-    },
+    // 移除仓库字段，只保留排列方式
     {
       key: 'sortType',
       type: 'select',
@@ -463,15 +456,9 @@ const applySearchFilters = (formData: SearchFormData) => {
         if (!hasMatchingChild) return false
       }
 
-      // 过滤仓库 - 处理 nodList 返回的数据结构
+      // 过滤仓库 - 使用默认的仓库搜索（返回字符串）
       if (formData.warehouse) {
-        let warehouseValue = formData.warehouse
-
-        // 如果 nodList 返回的是对象，提取 name 属性
-        if (typeof formData.warehouse === 'object' && formData.warehouse !== null) {
-          warehouseValue = (formData.warehouse as any).name || formData.warehouse
-        }
-
+        const warehouseValue = formData.warehouse
         const filteredChildren = parent.children?.filter(
           (child: { warehouse: any }) => child.warehouse === warehouseValue
         )
@@ -555,7 +542,7 @@ const handleRefresh = () => {
     endTime: '',
     startArrival: '',
     endArrival: '',
-    warehouse: '',
+    warehouse: '', // 重置仓库字段
     sortType: ''
   })
 
@@ -690,7 +677,7 @@ const handleCurrentChange = (page: number) => {
   currentPage.value = page
 }
 
-// 辅助函数 - 父级行显示汇总信息
+// 辅助函数 - 父级行显示汇总信息（保持不变）
 const getDateRange = (parent: any) => {
   if (!parent.children || parent.children.length === 0) return '-'
   const dates = parent.children.map((child: any) => child.orderDate)
