@@ -1,6 +1,8 @@
 package com.zeroone.star.capital.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
+import cn.hutool.core.util.ReflectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.zeroone.star.capital.DO.*;
@@ -12,6 +14,7 @@ import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetAddDTO;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetAddDetailDTO;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetModifyDTO;
+import com.zeroone.star.project.dto.j3.capital.VerificationSheetModifyDetailDTO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetDetailVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
@@ -19,20 +22,18 @@ import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 import com.zeroone.star.purchase.mapper.BuyMapper;
 import com.zeroone.star.capital.service.IBillService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zeroone.star.capital.utils.StatusConvertUtil;
-import com.zeroone.star.project.vo.j3.capital.Extension;
-import com.zeroone.star.project.vo.j3.capital.SourceData;
 import com.zeroone.star.purchase.DO.*;
 import com.zeroone.star.purchase.mapper.*;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.*;
-import java.util.stream.Collectors;
 /**
  * <p>
  * 核销单 服务实现类
@@ -100,6 +101,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
         mapperMap.put("bre", breMapper);
         mapperMap.put("oce", oceMapper);
 
+
         billMapperMap = new HashMap<>();
         billMapperMap.put("imy", imyBillMapper);
         billMapperMap.put("omy", omyBillMapper);
@@ -150,10 +152,10 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
 
 
             BigDecimal money = billInfoDO.getMoney(); // 核销金额
-            BigDecimal total = BigDecimal.ZERO; // 单据金额
+            BigDecimal total; // 单据金额
             BigDecimal amount = BigDecimal.ZERO; // 已核销金额
-            BigDecimal anwo = BigDecimal.ZERO; // 未核销金额
-            Date time = new Date();
+            BigDecimal anwo; // 未核销金额
+            Date time;
             switch (mold) {
                 case "imy": {
                     ImyDO imy = (ImyDO) data;
@@ -292,28 +294,6 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
      */
     @Override
     public VerificationSheetAddVO addVS(VerificationSheetAddDTO vsAddDTO, String token) {
-        /*
-        // 0. 参数检查
-        // 会把前后空格去掉后判断是否为空，避免用户传 " " 这种无效编号。
-        if (vsAddDTO == null || vsAddDTO.getNumber() == null || vsAddDTO.getNumber().trim().isEmpty()) {
-            return VerificationSheetAddVO.builder()
-                    .msg("单据编号不能为空")
-                    .id(null)
-                    .build();
-        }
-
-        // 1. 判断单据编号是否重复
-        QueryWrapper<BillDO> wrapper = new QueryWrapper<>();
-        wrapper.eq("number", vsAddDTO.getNumber());
-        int count = Math.toIntExact(billMapper.selectCount(wrapper));  // 查询符合条件的记录数
-
-        if (count > 0) {
-            return VerificationSheetAddVO.builder()
-                    .msg("该单据编号已存在，禁止重复添加")
-                    .id(null)  // 或者返回已有记录的 id（自己处理）
-                    .build();
-        }*/
-
         // 1.添加到核销单主表(bill)
         // 1.1 vsAddDTO 转换为 BillDO
         BillDO billDO = new BillDO();
@@ -330,19 +310,19 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     .id(null)
                     .build();
         }
-        // TODO
         //billDO.setUser("admin");
         // 1.2 添加到核销单主表
         billMapper.insert(billDO);
         // 1.3 获取核销单id
-        String id = billDO.getId();
+        String billId = billDO.getId();
+
         for(VerificationSheetAddDetailDTO detail: vsAddDTO.getDetail()){
             // 2.添加到核销单详情表bill_info
             BillInfoDO billInfoDO = new BillInfoDO();
             billInfoDO.setBill(detail.getBill());
             billInfoDO.setMold(detail.getMold());
             billInfoDO.setMoney(detail.getMoney());
-            billInfoDO.setPid(id);
+            billInfoDO.setPid(billId);
             billInfoDO.setSource(detail.getSource());
 
             billInfoMapper.insert(billInfoDO);
@@ -353,30 +333,34 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
             switch (mold) {
                 case "imy": {
                     ImyBillDO imyBillDO = new ImyBillDO();
-                    imyBillDO.setPid(billInfoDO.getId());
+
+                    imyBillDO.setPid(detail.getSource());
                     imyBillDO.setType(detail.getBill());
-                    imyBillDO.setSource(detail.getSource());
+                    imyBillDO.setSource(billInfoDO.getId());
                     imyBillDO.setTime(detail.getTime());
                     imyBillDO.setMoney(detail.getMoney());
                     imyBillMapper.insert(imyBillDO);
+
                     break;
                 }
                 case "omy": {
                     OmyBillDO omyBillDO = new OmyBillDO();
-                    omyBillDO.setPid(billInfoDO.getId());
+
+                    omyBillDO.setPid(detail.getSource());
                     omyBillDO.setType(detail.getBill());
-                    omyBillDO.setSource(detail.getSource());
+                    omyBillDO.setSource(billInfoDO.getId());
                     omyBillDO.setTime(detail.getTime());
                     omyBillDO.setMoney(detail.getMoney());
+
                     omyBillMapper.insert(omyBillDO);
                     break;
                 }
                 case "sell": {
                     SellBillDO sellBillDO = new SellBillDO();
 
-                    sellBillDO.setPid(billInfoDO.getId());
+                    sellBillDO.setPid(detail.getSource());
                     sellBillDO.setType(detail.getBill());
-                    sellBillDO.setSource(detail.getSource());
+                    sellBillDO.setSource(billInfoDO.getId());
                     sellBillDO.setTime(detail.getTime());
                     sellBillDO.setMoney(detail.getMoney());
                     sellBillMapper.insert(sellBillDO);
@@ -384,9 +368,9 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                 }
                 case "sre": {
                     SreBillDO sreBillDO = new SreBillDO();
-                    sreBillDO.setPid(billInfoDO.getId());
+                    sreBillDO.setPid(detail.getSource());
                     sreBillDO.setType(detail.getBill());
-                    sreBillDO.setSource(detail.getSource());
+                    sreBillDO.setSource(billInfoDO.getId());
                     sreBillDO.setTime(detail.getTime());
                     sreBillDO.setMoney(detail.getMoney());
                     sreBillMapper.insert(sreBillDO);
@@ -394,9 +378,9 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                 }
                 case "ice": {
                     IceBillDO iceBillDO = new IceBillDO();
-                    iceBillDO.setPid(billInfoDO.getId());
+                    iceBillDO.setPid(detail.getSource());
                     iceBillDO.setType(detail.getBill());
-                    iceBillDO.setSource(detail.getSource());
+                    iceBillDO.setSource(billInfoDO.getId());
                     iceBillDO.setTime(detail.getTime());
                     iceBillDO.setMoney(detail.getMoney());
                     iceBillMapper.insert(iceBillDO);
@@ -404,9 +388,9 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                 }
                 case "buy": {
                     BuyBillDO buyBillDO = new BuyBillDO();
-                    buyBillDO.setPid(billInfoDO.getId());
+                    buyBillDO.setPid(detail.getSource());
                     buyBillDO.setType(detail.getBill());
-                    buyBillDO.setSource(detail.getSource());
+                    buyBillDO.setSource(billInfoDO.getId());
                     buyBillDO.setTime(detail.getTime());
                     buyBillDO.setMoney(detail.getMoney());
                     buyBillMapper.insert(buyBillDO);
@@ -414,9 +398,9 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                 }
                 case "bre": {
                     BreBillDO breBillDO = new BreBillDO();
-                    breBillDO.setPid(billInfoDO.getId());
+                    breBillDO.setPid(detail.getSource());
                     breBillDO.setType(detail.getBill());
-                    breBillDO.setSource(detail.getSource());
+                    breBillDO.setSource(billInfoDO.getId());
                     breBillDO.setTime(detail.getTime());
                     breBillDO.setMoney(detail.getMoney());
                     breBillMapper.insert(breBillDO);
@@ -424,9 +408,9 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                 }
                 case "oce": {
                     OceBillDO oceBillDO = new OceBillDO();
-                    oceBillDO.setPid(billInfoDO.getId());
+                    oceBillDO.setPid(detail.getSource());
                     oceBillDO.setType(detail.getBill());
-                    oceBillDO.setSource(detail.getSource());
+                    oceBillDO.setSource(billInfoDO.getId());
                     oceBillDO.setTime(detail.getTime());
                     oceBillDO.setMoney(detail.getMoney());
                     oceBillMapper.insert(oceBillDO);
@@ -440,7 +424,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
         // 4.返回
         return VerificationSheetAddVO.builder()
                 .msg("success")
-                .id(id)
+                .id(billId)
                 .build();
     }
 
@@ -468,139 +452,44 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     .id(null)
                     .build();
         }
-        billMapper.updateById(billDO);
-        String id = billDO.getId();
-        for(VerificationSheetAddDetailDTO detail: vsModifyDTO.getDetail()){
-            // 2.根据pid修改核销单详情表bill_info
+        //billDO.setUser("admin");
+        int i = billMapper.updateById(billDO);
+        if(i == 0){
+            return VerificationSheetModifyVO.builder()
+                    .msg("主表更新失败：id=" + billDO.getId())
+                    .id(null)
+                    .build();
+        }
+        String billId = billDO.getId();
+
+        // 2. 遍历详情列表：根据id判断是否更新或新增
+        for(VerificationSheetModifyDetailDTO detail: vsModifyDTO.getDetail()) {
+            // 2.1构建billInfoDO
             BillInfoDO billInfoDO = new BillInfoDO();
             billInfoDO.setBill(detail.getBill());
             billInfoDO.setMold(detail.getMold());
             billInfoDO.setMoney(detail.getMoney());
-            billInfoDO.setPid(id);
+            billInfoDO.setPid(billId);
             billInfoDO.setSource(detail.getSource());
 
-            billInfoMapper.update(billInfoDO, new QueryWrapper<BillInfoDO>().eq("pid", id));
-
-            // 3.修改关联单据核销单，如bre_bill
-            String mold = detail.getMold();
-
-            switch (mold) {
-                case "imy": {
-                    ImyBillDO imyBillDO = new ImyBillDO();
-                    imyBillDO.setPid(billInfoDO.getId());
-                    imyBillDO.setType(detail.getBill());
-                    imyBillDO.setSource(detail.getSource());
-                    imyBillDO.setTime(detail.getTime());
-                    imyBillDO.setMoney(detail.getMoney());
-                    imyBillMapper.update(imyBillDO, new QueryWrapper<ImyBillDO>().eq("pid", billInfoDO.getSource()));
-                    break;
-                }
-                case "omy": {
-                    OmyBillDO omyBillDO = new OmyBillDO();
-                    omyBillDO.setPid(billInfoDO.getId());
-                    omyBillDO.setType(detail.getBill());
-                    omyBillDO.setSource(detail.getSource());
-                    omyBillDO.setTime(detail.getTime());
-                    omyBillDO.setMoney(detail.getMoney());
-                    omyBillMapper.update(omyBillDO, new QueryWrapper<OmyBillDO>().eq("pid", billInfoDO.getSource()));
-                    break;
-                }
-                case "sell": {
-                    SellBillDO sellBillDO = new SellBillDO();
-
-                    sellBillDO.setPid(billInfoDO.getId());
-                    sellBillDO.setType(detail.getBill());
-                    sellBillDO.setSource(detail.getSource());
-                    sellBillDO.setTime(detail.getTime());
-                    sellBillDO.setMoney(detail.getMoney());
-                    sellBillMapper.update(sellBillDO, new QueryWrapper<SellBillDO>().eq("pid", billInfoDO.getSource()));
-                    break;
-                }
-                case "sre": {
-                    SreBillDO sreBillDO = new SreBillDO();
-                    sreBillDO.setPid(billInfoDO.getId());
-                    sreBillDO.setType(detail.getBill());
-                    sreBillDO.setSource(detail.getSource());
-                    sreBillDO.setTime(detail.getTime());
-                    sreBillDO.setMoney(detail.getMoney());
-                    sreBillMapper.update(sreBillDO, new QueryWrapper<SreBillDO>().eq("pid", billInfoDO.getSource()));
-                    break;
-                }
-                case "ice": {
-                    IceBillDO iceBillDO = new IceBillDO();
-                    iceBillDO.setPid(billInfoDO.getId());
-                    iceBillDO.setType(detail.getBill());
-                    iceBillDO.setSource(detail.getSource());
-                    iceBillDO.setTime(detail.getTime());
-                    iceBillDO.setMoney(detail.getMoney());
-                    iceBillMapper.update(iceBillDO, new QueryWrapper<IceBillDO>().eq("pid", billInfoDO.getSource()));
-                    break;
-                }
-                case "buy": {
-                    BuyBillDO buyBillDO = new BuyBillDO();
-                    buyBillDO.setPid(billInfoDO.getId());
-                    buyBillDO.setType(detail.getBill());
-                    buyBillDO.setSource(detail.getSource());
-                    buyBillDO.setTime(detail.getTime());
-                    buyBillDO.setMoney(detail.getMoney());
-                    buyBillMapper.update(buyBillDO, new QueryWrapper<BuyBillDO>().eq("pid", billInfoDO.getSource()));
-                    break;
-                }
-                case "bre": {
-                    BreBillDO breBillDO = new BreBillDO();
-                    breBillDO.setPid(billInfoDO.getId());
-                    breBillDO.setType(detail.getBill());
-                    breBillDO.setSource(detail.getSource());
-                    breBillDO.setTime(detail.getTime());
-                    breBillDO.setMoney(detail.getMoney());
-                    breBillMapper.update(breBillDO, new QueryWrapper<BreBillDO>().eq("pid", billInfoDO.getSource()));
-                    break;
-                }
-                case "oce": {
-                    OceBillDO oceBillDO = new OceBillDO();
-                    oceBillDO.setPid(billInfoDO.getId());
-                    oceBillDO.setType(detail.getBill());
-                    oceBillDO.setSource(detail.getSource());
-                    oceBillDO.setTime(detail.getTime());
-                    oceBillDO.setMoney(detail.getMoney());
-                    oceBillMapper.update(oceBillDO, new QueryWrapper<OceBillDO>().eq("pid", billInfoDO.getSource()));
-                    break;
-                }
-                default:
-                    throw new IllegalArgumentException("不支持的单据类型：" + mold);
+            BillInfoDO existing = billInfoMapper.selectById(detail.getId());
+            if (existing != null) {
+                // 更新
+                billInfoDO.setId(detail.getId());
+                billInfoMapper.updateById(billInfoDO);
+            } else {
+                // 新增
+                billInfoDO.setId(null);
+                billInfoMapper.insert(billInfoDO);
             }
+
+            // 3. 同步更新/新增关联单据
+            syncRelatedBill(detail, billInfoDO);
         }
         return VerificationSheetModifyVO.builder()
                 .msg("success")
-                .id(vsModifyDTO.getId())
+                .id(billId)
                 .build();
-    }
-
-
-    /**
-     * 根据单据类型和ID查询对应的 BillDO
-     */
-    private Object getBillDetailByMoldAndId(String mold, String id) {
-        switch (mold) {
-            case "imy":
-                return imyBillMapper.selectOne(new QueryWrapper<ImyBillDO>().eq("pid", id));
-            case "omy":
-                return omyBillMapper.selectOne(new QueryWrapper<OmyBillDO>().eq("pid", id));
-            case "sell":
-                return sellBillMapper.selectOne(new QueryWrapper<SellBillDO>().eq("pid", id));
-            case "sre":
-                return sreBillMapper.selectOne(new QueryWrapper<SreBillDO>().eq("pid", id));
-            case "ice":
-                return iceBillMapper.selectOne(new QueryWrapper<IceBillDO>().eq("pid", id));
-            case "buy":
-                return buyBillMapper.selectOne(new QueryWrapper<BuyBillDO>().eq("pid", id));
-            case "bre":
-                return breBillMapper.selectOne(new QueryWrapper<BreBillDO>().eq("pid", id));
-            case "oce":
-                return oceBillMapper.selectOne(new QueryWrapper<OceBillDO>().eq("pid", id));
-            default:
-                throw new IllegalArgumentException("不支持的单据类型：" + mold);
-        }
     }
 
     /**
@@ -612,7 +501,6 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
      * @author: a
      * @date: 2025/10/28
      */
-    @SuppressWarnings("unchecked")
     public <T> T getBillByMoldAndId(String mold, String id) {
         BaseMapper<T> mapper = (BaseMapper<T>) mapperMap.get(mold);
         if (mapper == null) {
@@ -621,124 +509,78 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
         return mapper.selectById(id);
     }
 
-    /**
-     * 填充源数据
-     *
-     * @param sd   源数据
-     * @param data 单据信息
-     * @param info 单据详情信息
-     * @param mold 单据类型
-     * @return SourceData
-     * @author: a
-     * @date: 2025/10/28
-     */
-    private SourceData fillSourceData(SourceData sd, Object data, Object info, String mold) {
-        if (sd == null || data == null || info == null) return sd;
 
-        // 通用属性填充
-        BeanUtil.copyProperties(data, sd);
+    private void syncRelatedBill(Object detail, BillInfoDO billInfoDO) {
+        String mold = (String) ReflectUtil.getFieldValue(detail, "mold");
+        String bill = (String) ReflectUtil.getFieldValue(detail, "bill");
+        String source = (String) ReflectUtil.getFieldValue(detail, "source");
+        BigDecimal money = (BigDecimal) ReflectUtil.getFieldValue(detail, "money");
+        Date time = (Date) ReflectUtil.getFieldValue(detail, "time");
 
-        Extension extension = new Extension();
-
-        BigDecimal total = null;
-        BigDecimal billMoney = null;
-        Integer nucleus = null;
-        Integer examine = null;
-        Integer check = null;
-        Integer cse = null;
-        Integer invoice = null;
-
+        // 根据 mold 调用 upsert
         switch (mold) {
             case "imy":
-                ImyDO imy = (ImyDO) data;
-                ImyBillDO imyBill = (ImyBillDO) info;
-                total = imy.getTotal();
-                billMoney = imyBill.getMoney();
-                nucleus = imy.getNucleus();
-                examine = imy.getExamine();
+                upsertRelated(imyBillMapper, new ImyBillDO(), detail, billInfoDO);
                 break;
             case "omy":
-                OmyDO omy = (OmyDO) data;
-                OmyBillDO omyBill = (OmyBillDO) info;
-                total = omy.getTotal();
-                billMoney = omyBill.getMoney();
-                nucleus = omy.getNucleus();
-                examine = omy.getExamine();
+                upsertRelated(omyBillMapper, new OmyBillDO(), detail, billInfoDO);
                 break;
             case "sell":
-                SellDO sell = (SellDO) data;
-                SellBillDO sellBill = (SellBillDO) info;
-                total = sell.getTotal();
-                billMoney = sellBill.getMoney();
-                nucleus = sell.getNucleus();
-                examine = sell.getExamine();
-                check = sell.getCheck();
-                cse = sell.getCse();
-                invoice = sell.getInvoice();
+                upsertRelated(sellBillMapper, new SellBillDO(), detail, billInfoDO);
                 break;
             case "sre":
-                SreDO sre = (SreDO) data;
-                SreBillDO sreBill = (SreBillDO) info;
-                total = sre.getTotal();
-                billMoney = sreBill.getMoney();
-                nucleus = sre.getNucleus();
-                examine = sre.getExamine();
-                check = sre.getCheck();
-                cse = sre.getCse();
-                invoice = sre.getInvoice();
+                upsertRelated(sreBillMapper, new SreBillDO(), detail, billInfoDO);
                 break;
             case "ice":
-                IceDO ice = (IceDO) data;
-                IceBillDO iceBill = (IceBillDO) info;
-                total = ice.getTotal();
-                billMoney = iceBill.getMoney();
-                nucleus = ice.getNucleus();
-                examine = ice.getExamine();
+                upsertRelated(iceBillMapper, new IceBillDO(), detail, billInfoDO);
                 break;
             case "buy":
-                BuyDO buy = (BuyDO) data;
-                BuyBillDO buyBill = (BuyBillDO) info;
-                total = buy.getTotal();
-                billMoney = buyBill.getMoney();
-                nucleus = buy.getNucleus();
-                examine = buy.getExamine();
-                check = buy.getCheck();
-                cse = buy.getCse();
-                invoice = buy.getInvoice();
+                upsertRelated(buyBillMapper, new BuyBillDO(), detail, billInfoDO);
                 break;
             case "bre":
-                BreDO bre = (BreDO) data;
-                BreBillDO breBill = (BreBillDO) info;
-                total = bre.getTotal();
-                billMoney = breBill.getMoney();
-                nucleus = bre.getNucleus();
-                examine = bre.getExamine();
-                check = bre.getCheck();
-                cse = bre.getCse();
-                invoice = bre.getInvoice();
+                upsertRelated(breBillMapper, new BreBillDO(), detail, billInfoDO);
                 break;
             case "oce":
-                OceDO oce = (OceDO) data;
-                OceBillDO oceBill = (OceBillDO) info;
-                total = oce.getTotal();
-                billMoney = oceBill.getMoney();
-                nucleus = oce.getNucleus();
-                examine = oce.getExamine();
+                upsertRelated(oceBillMapper, new OceBillDO(), detail, billInfoDO);
                 break;
             default:
-                throw new IllegalArgumentException("不支持的单据类型：" + mold);
+                log.warn("未知单据类型：{}", mold);
+        }
+    }
+
+
+    /**
+     * 通用 upsert 方法（根据 id 判断：存在则更新，否则新增）
+     */
+    private <T> void upsertRelated(BaseMapper<T> mapper, T entity,
+                                   Object detail, BillInfoDO billInfoDO) {
+        // ✅ 使用 Hutool BeanUtil 拷贝字段（忽略空值）
+        BeanUtil.copyProperties(detail, entity, CopyOptions.create().ignoreNullValue());
+
+        // ✅ 用反射统一设置公共字段（根据实际数据库结构调整）
+        ReflectUtil.setFieldValue(entity, "pid", ReflectUtil.getFieldValue(detail, "source"));       // 来源id
+        ReflectUtil.setFieldValue(entity, "type", ReflectUtil.getFieldValue(detail, "bill"));        // 单据类型
+        ReflectUtil.setFieldValue(entity, "source", billInfoDO.getId());                             // 对应核销详情id
+        ReflectUtil.setFieldValue(entity, "time", ReflectUtil.getFieldValue(detail, "time"));        // 时间
+        ReflectUtil.setFieldValue(entity, "money", ReflectUtil.getFieldValue(detail, "money"));      // 金额
+
+        // ✅ 获取 id 判断是否存在
+        Object detailId = ReflectUtil.getFieldValue(entity, "id");
+        if (detailId != null) {
+            T existing = mapper.selectById((Serializable) detailId);
+            if (existing != null) {
+                int updated = mapper.updateById(entity);
+                log.info("关联单据 [{}] 更新成功, id={}, 影响行数={}",
+                        entity.getClass().getSimpleName(), detailId, updated);
+                return;
+            }
         }
 
-        // 通用 extension 填充
-        extension.setAmount(total);
-        extension.setAnwo(total.subtract(billMoney));
-        extension.setNucleus(StatusConvertUtil.nucleus(nucleus));
-        extension.setExamine(StatusConvertUtil.examine(examine));
-        if (check != null) extension.setCheck(StatusConvertUtil.check(check));
-        if (cse != null) extension.setCse(StatusConvertUtil.cse(cse));
-        if (invoice != null) extension.setInvoice(StatusConvertUtil.invoice(invoice));
-
-        sd.setExtension(extension);
-        return sd;
+        // ✅ 不存在则新增
+        ReflectUtil.setFieldValue(entity, "id", null);
+        int inserted = mapper.insert(entity);
+        log.info("关联单据 [{}] 新增成功, 影响行数={}",
+                entity.getClass().getSimpleName(), inserted);
     }
+
 }

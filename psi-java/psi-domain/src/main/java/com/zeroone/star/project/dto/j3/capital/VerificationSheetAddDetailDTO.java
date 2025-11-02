@@ -74,7 +74,7 @@ public class VerificationSheetAddDetailDTO {
     private BigDecimal money;
 
     /**
-     * 关联单据
+     * 关联单据--关联单据的id字段
      */
     @ApiModelProperty(value = "关联单据", required = true, example = "3")
     @NotBlank(message = "关联单据不能为空")
