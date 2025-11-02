@@ -1,6 +1,10 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.finance.mapper.OceMapper;
+import com.zeroone.star.finance.service.IOceService;
+import com.zeroone.star.finance.service.impl.OceServiceImpl;
 import com.zeroone.star.finance.service.impl.otherexpense.OtherExpenseServiceImpl;
+import com.zeroone.star.finance.service.otherexpense.OtherExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherexpense.AddOtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
@@ -19,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -41,7 +46,10 @@ import java.util.List;
 @Api(tags = "资金管理 - 其它支出单")
 public class OtherExpenseController implements OtherExpenseApis {
     @Resource
-    private OtherExpenseServiceImpl otherExpenseService;
+    private OtherExpenseService otherExpenseService;
+
+    @Resource
+    private IOceService oceService;
 
     /**
      * 1.获取支出单列表（支持条件 + 分页）
@@ -116,7 +124,9 @@ public class OtherExpenseController implements OtherExpenseApis {
     @DeleteMapping("/batch-delete")
     @ApiOperation("批量删除支出单")
     public JsonVO<String> deleteExpenseForm(@RequestBody @ApiParam(value = "删除的id列表", required = true, example = "[\"1\" , \"2\" ]") List<String> ids) {
-        return null;
+        //调用service
+        return oceService.deleteOtherExpenseForm(ids);
+
     }
 
 
@@ -129,7 +139,16 @@ public class OtherExpenseController implements OtherExpenseApis {
     @PostMapping("/import")
     @ApiOperation("导入支出单数据(Excel/CSV)")
     public JsonVO<OtherExpenseImportResultDTO> importExpenseData(@RequestParam("file") MultipartFile file) {
-        return null;
+        try {
+            OtherExpenseImportResultDTO result = otherExpenseService.importOtherExpenseExcel(file).getData();
+            return JsonVO.success(result); // 成功时返回结果
+        } catch (Exception e) {
+            // 异常时返回错误信息
+            OtherExpenseImportResultDTO errorResult = new OtherExpenseImportResultDTO(
+                    0, 0, 0, Collections.singletonList("导入失败：" + e.getMessage())
+            );
+            return JsonVO.fail(errorResult);
+        }
     }
 
     /**

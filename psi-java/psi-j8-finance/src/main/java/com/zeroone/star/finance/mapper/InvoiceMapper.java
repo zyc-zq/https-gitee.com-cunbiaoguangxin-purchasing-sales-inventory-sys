@@ -2,7 +2,11 @@ package com.zeroone.star.finance.mapper;
 
 import com.zeroone.star.finance.entity.Invoice;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+
+import com.zeroone.star.finance.entity.InvoiceExportDTO;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * <p>
@@ -15,4 +19,9 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface InvoiceMapper extends BaseMapper<Invoice> {
 
+    /**
+     * 查询购销发票的数据
+     * @return List<InvoiceExportDTO>
+     */
+    List<InvoiceExportDTO> getInvoiceExportData(List<String> ids);
 }

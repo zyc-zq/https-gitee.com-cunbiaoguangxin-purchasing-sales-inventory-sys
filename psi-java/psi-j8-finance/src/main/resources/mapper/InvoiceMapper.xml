@@ -2,4 +2,215 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.finance.mapper.InvoiceMapper">
 
+    <select id="getInvoiceExportData" resultType="com.zeroone.star.finance.entity.InvoiceExportDTO">
+        <!-- 采购单 -->
+        SELECT
+        '采购单' AS billType,
+        f.name AS org,
+        sup.name AS contactUnit,
+        FROM_UNIXTIME(b.time / 1000) AS billTime,
+        b.number AS billNumber,
+        CASE
+        WHEN b.invoice = 0 THEN '未开具'
+        WHEN b.invoice = 1 THEN '部分开票'
+        WHEN b.invoice = 2 THEN '已开票'
+        WHEN b.invoice = 3 THEN '无需开票'
+        END AS invoiceStatus,
+        b.total AS billAmount,
+        SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS invoicedAmount,
+        b.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS uninvoicedAmount
+        FROM buy b
+        LEFT JOIN frame f ON b.frame = f.id
+        LEFT JOIN supplier sup ON b.supplier = sup.id
+        LEFT JOIN invoice inv ON b.id = inv.`class` AND inv.type = '采购'
+        <where>
+            <if test="ids != null and ids.size() > 0">
+                inv.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY b.id, f.name, sup.name, b.time, b.number, b.invoice, b.total
+
+        UNION ALL
+
+        <!-- 销售单 -->
+        SELECT
+        '销售单' AS billType,
+        f.name AS org,
+        cus.name AS contactUnit,
+        FROM_UNIXTIME(s.time / 1000) AS billTime,
+        s.number AS billNumber,
+        CASE
+        WHEN s.invoice = 0 THEN '未开具'
+        WHEN s.invoice = 1 THEN '部分开票'
+        WHEN s.invoice = 2 THEN '已开票'
+        WHEN s.invoice = 3 THEN '无需开票'
+        END AS invoiceStatus,
+        s.total AS billAmount,
+        SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS invoicedAmount,
+        s.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS uninvoicedAmount
+        FROM sell s
+        LEFT JOIN frame f ON s.frame = f.id
+        LEFT JOIN customer cus ON s.customer = cus.id
+        LEFT JOIN invoice inv ON s.id = inv.`class` AND inv.type = '销售'
+        <where>
+            <if test="ids != null and ids.size() > 0">
+                inv.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY s.id, f.name, cus.name, s.time, s.number, s.invoice, s.total
+
+        UNION ALL
+
+        <!-- 采购退货单 -->
+        SELECT
+        '采购退货单' AS billType,
+        f.name AS org,
+        sup.name AS contactUnit,
+        FROM_UNIXTIME(br.time / 1000) AS billTime,
+        br.number AS billNumber,
+        CASE
+        WHEN br.invoice = 0 THEN '未开具'
+        WHEN br.invoice = 1 THEN '部分开票'
+        WHEN br.invoice = 2 THEN '已开票'
+        WHEN br.invoice = 3 THEN '无需开票'
+        END AS invoiceStatus,
+        br.total AS billAmount,
+        SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS invoicedAmount,
+        br.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS uninvoicedAmount
+        FROM bre br
+        LEFT JOIN frame f ON br.frame = f.id
+        LEFT JOIN supplier sup ON br.supplier = sup.id
+        LEFT JOIN invoice inv ON br.id = inv.`class` AND inv.type = '采购退货'
+        <where>
+            <if test="ids != null and ids.size() > 0">
+                inv.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY br.id, f.name, sup.name, br.time, br.number, br.invoice, br.total
+
+        UNION ALL
+
+        <!-- 销售退货单 -->
+        SELECT
+        '销售退货单' AS billType,
+        f.name AS org,
+        cus.name AS contactUnit,
+        FROM_UNIXTIME(sr.time / 1000) AS billTime,
+        sr.number AS billNumber,
+        CASE
+        WHEN sr.invoice = 0 THEN '未开具'
+        WHEN sr.invoice = 1 THEN '部分开票'
+        WHEN sr.invoice = 2 THEN '已开票'
+        WHEN sr.invoice = 3 THEN '无需开票'
+        END AS invoiceStatus,
+        sr.total AS billAmount,
+        SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS invoicedAmount,
+        sr.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS uninvoicedAmount
+        FROM sre sr
+        LEFT JOIN frame f ON sr.frame = f.id
+        LEFT JOIN customer cus ON sr.customer = cus.id
+        LEFT JOIN invoice inv ON sr.id = inv.`class` AND inv.type = '销售退货'
+        <where>
+            <if test="ids != null and ids.size() > 0">
+                inv.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY sr.id, f.name, cus.name, sr.time, sr.number, sr.invoice, sr.total
+
+        UNION ALL
+
+        <!-- 汇总行 -->
+        SELECT
+        '合计' AS billType,
+        '' AS org,
+        '' AS contactUnit,
+        NULL AS billTime,
+        '' AS billNumber,
+        '' AS invoiceStatus,
+        SUM(totalSum.billAmount) AS billAmount,
+        SUM(totalSum.invoicedAmount) AS invoicedAmount,
+        SUM(totalSum.uninvoicedAmount) AS uninvoicedAmount
+        FROM (
+        SELECT b.total AS billAmount, SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS invoicedAmount,
+        b.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS uninvoicedAmount
+        FROM buy b
+        LEFT JOIN frame f ON b.frame = f.id
+        LEFT JOIN supplier sup ON b.supplier = sup.id
+        LEFT JOIN invoice inv ON b.id = inv.`class` AND inv.type = '采购'
+        <where>
+            <if test="ids != null and ids.size() > 0">
+                inv.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY b.id, f.name, sup.name, b.total
+
+        UNION ALL
+        SELECT s.total, SUM(IF(inv.money IS NOT NULL, inv.money, 0)),
+        s.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0))
+        FROM sell s
+        LEFT JOIN frame f ON s.frame = f.id
+        LEFT JOIN customer cus ON s.customer = cus.id
+        LEFT JOIN invoice inv ON s.id = inv.`class` AND inv.type = '销售'
+        <where>
+            <if test="ids != null and ids.size() > 0">
+                inv.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY s.id, f.name, cus.name, s.total
+
+        UNION ALL
+        SELECT br.total, SUM(IF(inv.money IS NOT NULL, inv.money, 0)),
+        br.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0))
+        FROM bre br
+        LEFT JOIN frame f ON br.frame = f.id
+        LEFT JOIN supplier sup ON br.supplier = sup.id
+        LEFT JOIN invoice inv ON br.id = inv.`class` AND inv.type = '采购退货'
+        <where>
+            <if test="ids != null and ids.size() > 0">
+                inv.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY br.id, f.name, sup.name, br.total
+
+        UNION ALL
+        SELECT sr.total, SUM(IF(inv.money IS NOT NULL, inv.money, 0)),
+        sr.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0))
+        FROM sre sr
+        LEFT JOIN frame f ON sr.frame = f.id
+        LEFT JOIN customer cus ON sr.customer = cus.id
+        LEFT JOIN invoice inv ON sr.id = inv.`class` AND inv.type = '销售退货'
+        <where>
+            <if test="ids != null and ids.size() > 0">
+                inv.id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY sr.id, f.name, cus.name, sr.total
+        ) AS totalSum;
+
+    </select>
+
 </mapper>

@@ -1,12 +1,17 @@
 package com.zeroone.star.finance.service.impl.otherexpense;
 
 import cn.hutool.core.date.DateTime;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelReader;
+import com.alibaba.excel.read.listener.PageReadListener;
+import com.alibaba.excel.read.metadata.ReadSheet;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.zeroone.star.finance.entity.OceDetailViewDO;
-import com.zeroone.star.finance.entity.OceInfoViewDO;
-import com.zeroone.star.finance.entity.OceSimpleViewDO;
+import com.zeroone.star.finance.entity.*;
+import com.zeroone.star.finance.mapper.OceBillMapper;
+import com.zeroone.star.finance.mapper.OceInfoMapper;
+import com.zeroone.star.finance.mapper.OceMapper;
 import com.zeroone.star.finance.mapper.otherexpense.OceDetailViewMapper;
 import com.zeroone.star.finance.mapper.otherexpense.OceInfoViewMapper;
 import com.zeroone.star.finance.mapper.otherexpense.OceSimpleViewMapper;
@@ -27,18 +32,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+
 
 /**
  * 其它支出单服务实现
@@ -72,6 +76,15 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
 
     @Resource
     private OceInfoViewMapper infoMapper;
+
+    @Resource
+    private OceMapper oceMapper;
+
+    @Resource
+    private OceInfoMapper oceInfoMapper;
+
+    @Resource
+    private OceBillMapper oceBillMapper;
 
     /**
      * 1.获取支出单列表（支持条件 + 分页）
@@ -258,6 +271,262 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
             }
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+
+    @Resource
+    private FrameMapper frameMapper;
+
+    @Resource
+    private AccountMapper accountMapper;
+
+    @Resource
+    PeopleMapper peopleMapper;
+
+    @Resource
+    UserMapper userMapper;
+
+    @Resource
+    private SupplierMapper supplierMapper;
+
+
+    @Resource
+    private IetMapper ietMapper;
+
+
+    /**
+     * 导入支出单
+     *
+     * @param file 上传的文件
+     * @return JsonVO<String>
+     */
+    @Override
+    @Transactional
+    public JsonVO<OtherExpenseImportResultDTO> importOtherExpenseExcel(MultipartFile file) {
+        int totalCount = 0;
+        int successCount = 0;
+        int failCount = 0;
+        List<String> failMessages = new ArrayList<>();
+        System.err.println("校验文件");
+        try {
+            // 1. 校验文件
+            if (file.isEmpty()) {
+                return JsonVO.fail(new OtherExpenseImportResultDTO(0, 0, 0,
+                        Collections.singletonList("文件为空")));
+            }
+
+            String filename = file.getOriginalFilename();
+            if (filename == null || (!filename.endsWith(".xlsx") && !filename.endsWith(".xls"))) {
+                return JsonVO.fail(new OtherExpenseImportResultDTO(0, 0, 0,
+                        Collections.singletonList("请上传Excel文件")));
+            }
+
+            // 2. 定义存储容器
+            List<Oce> oceList = new ArrayList<>();
+            List<OceInfo> oceInfoList = new ArrayList<>();
+            List<OceBill> oceBillList = new ArrayList<>();
+            List<Iet> ietList = new ArrayList<>();
+
+            // 3. 使用 EasyExcel 读取多 Sheet
+            try (InputStream inputStream = file.getInputStream()) {
+                ExcelReader excelReader = EasyExcel.read(inputStream).build();
+
+                ReadSheet sheet1 = EasyExcel.readSheet("其它支出单主表")
+                        .head(Oce.class)
+                        .registerReadListener(new PageReadListener<Oce>(oceList::addAll))
+                        .build();
+
+                ReadSheet sheet2 = EasyExcel.readSheet("其它支出单详情")
+                        .head(OceInfo.class)
+                        .registerReadListener(new PageReadListener<OceInfo>(oceInfoList::addAll))
+                        .build();
+
+                ReadSheet sheet3 = EasyExcel.readSheet("其它支出单核销详情")
+                        .head(OceBill.class)
+                        .registerReadListener(new PageReadListener<OceBill>(oceBillList::addAll))
+                        .build();
+
+
+                excelReader.read(sheet1, sheet2, sheet3);
+                excelReader.finish();
+            }
+
+            // 4. 过滤空行
+            oceList.removeIf(o -> o.getId() == null || o.getId().trim().isEmpty());
+            oceInfoList.removeIf(i -> i.getId() == null || i.getId().trim().isEmpty());
+            oceBillList.removeIf(b -> b.getId() == null || b.getId().trim().isEmpty());
+
+
+            // 5. 统计总有效记录数（过滤空行后）
+            totalCount = oceList.size() + oceInfoList.size() + oceBillList.size();
+            if (totalCount == 0) {
+                return JsonVO.success(new OtherExpenseImportResultDTO(0, 0, 0,
+                        Collections.singletonList("无有效数据")));
+            }
+
+            System.err.println("校验并筛选有效数据");
+            // 6. 校验并筛选有效数据
+            // 6.1 校验Oce主表（关联frame、supplier、account、people表）
+            List<Oce> validOceList = new ArrayList<>();
+            for (Oce oce : oceList) {
+                List<String> errors = new ArrayList<>();
+
+                // 校验frame表ID是否存在
+                System.err.println("检测frame");
+                if (oce.getFrame() != null) {
+                    Frame f = frameMapper.existsByName(oce.getFrame());
+                    System.out.println(f);
+                    if (f == null) {
+                        errors.add("关联的frame不存在：" + oce.getFrame());
+                    } else {
+                        oce.setFrame(f.getId());
+                    }
+                }
+
+                // 校验supplier表ID是否存在
+                System.err.println("检测supplier");
+                if (oce.getSupplier() != null) {
+                    Supplier s = supplierMapper.existsByName(oce.getSupplier());
+                    System.out.println(s);
+                    if (s == null) {
+                        errors.add("关联的supplier不存在：" + oce.getSupplier());
+                    } else {
+                        oce.setSupplier(s.getId());
+                    }
+                }
+                // 校验account表ID是否存在
+                System.err.println("检测account");
+                if (oce.getAccount() != null) {
+                    Account a = accountMapper.existsByName(oce.getAccount());
+                    System.out.println(a);
+                    if (a == null) {
+                        errors.add("关联的account不存在：" + oce.getAccount());
+                    } else {
+                        oce.setAccount(a.getId());
+                    }
+                }
+
+                // 校验people表ID是否存在
+                System.err.println("检测people");
+                if (oce.getPeople() != null) {
+                    People p = peopleMapper.existsByName(oce.getPeople());
+                    System.out.println(p);
+                    if (p == null) {
+                        errors.add("关联的people不存在：" + oce.getPeople());
+                    } else {
+                        oce.setPeople(p.getId());
+                    }
+                }
+
+                // 校验user表ID是否存在
+                System.err.println("检测user");
+                if (oce.getUser() != null) {
+                    User u = userMapper.existsByName(oce.getUser());
+                    System.out.println(u);
+                    if (u == null) {
+                        errors.add("关联的user不存在：" + oce.getUser()); // 修正原错误信息中的"people"为"user"
+                    } else {
+                        oce.setUser(u.getId());
+                    }
+                }
+
+                // 记录结果
+                if (errors.isEmpty()) {
+                    validOceList.add(oce);
+                } else {
+                    failMessages.add("其它支出单主表（ID：" + oce.getId() + "）导入失败：" + String.join("；", errors));
+                    failCount++;
+                }
+            }
+
+
+            // 6.2 提取有效Oce的ID
+            Set<String> validOceIds = validOceList.stream()
+                    .map(Oce::getId)
+                    .collect(Collectors.toSet());
+
+
+            System.err.println(validOceIds);
+
+            // 6.3 校验OceInfo详情表（关联Oce主表和user表）
+            List<OceInfo> validOceInfoList = new ArrayList<>();
+            for (OceInfo info : oceInfoList) {
+                List<String> errors = new ArrayList<>();
+                // 校验关联的Oce主表ID是否有效
+                if (info.getPid() == null || !validOceIds.contains(info.getPid())) {
+                    errors.add("关联的其它支出单主表ID不存在或无效：" + info.getPid());
+                }
+                // 记录结果
+                if (errors.isEmpty()) {
+                    validOceInfoList.add(info);
+                } else {
+                    failMessages.add("其它支出单详情（ID：" + info.getId() + "）导入失败：" + String.join("；", errors));
+                    failCount++;
+                }
+            }
+
+            // 6.4 校验OceBill核销表
+            List<OceBill> validOceBillList = new ArrayList<>();
+            for (OceBill bill : oceBillList) {
+                List<String> errors = new ArrayList<>();
+
+                // 校验关联的Oce主表ID是否有效
+                if (bill.getPid() == null || !validOceIds.contains(bill.getPid())) {
+                    errors.add("关联的其它支出单主表ID不存在或无效：" + bill.getPid());
+                }
+                // 记录结果
+                if (errors.isEmpty()) {
+                    validOceBillList.add(bill);
+                } else {
+                    failMessages.add("其它支出单核销详情（ID：" + bill.getId() + "）导入失败：" + String.join("；", errors));
+                    failCount++;
+                }
+            }
+
+
+            //检验oce_info的iet是否存在
+            ArrayList<OceInfo> validOceInfoList1 = new ArrayList<>();
+            validOceInfoList.forEach(oceInfo -> {
+                List<String> errors = new ArrayList<>();
+                if (oceInfo.getIet() != null) {
+                    Iet i = ietMapper.selectOneIet(oceInfo.getIet());
+                    if (i == null) {
+                        errors.add("关联的iet不存在：" + oceInfo.getIet());
+                    } else {
+                        oceInfo.setIet(i.getId());
+                        validOceInfoList1.add(oceInfo);
+                    }
+                }
+            });
+
+
+            // 7. 批量插入有效数据
+            if (!validOceList.isEmpty()) {
+                oceMapper.insertBatchOce(validOceList);
+            }
+            if (!validOceInfoList.isEmpty()) {
+                oceInfoMapper.insertBatchOceBill(validOceInfoList1);
+                //插入对应的iet
+            }
+            if (!validOceBillList.isEmpty()) {
+                oceBillMapper.insertBatchtOceBill(validOceBillList);
+            }
+            // 8. 统计成功数量
+            successCount = validOceList.size() + validOceInfoList1.size() + validOceBillList.size();
+            // 9. 返回结果
+            OtherExpenseImportResultDTO result = new OtherExpenseImportResultDTO(
+                    totalCount, successCount, failCount, failMessages
+            );
+            return JsonVO.success(result);
+        } catch (Exception e) {
+            //log.error("Excel导入失败", e);
+            failCount = totalCount; // 异常时所有已统计的记录视为失败
+            failMessages.add("系统异常导致导入失败：" + e.getMessage());
+            OtherExpenseImportResultDTO result = new OtherExpenseImportResultDTO(
+                    totalCount, successCount, failCount, failMessages
+            );
+            return JsonVO.fail(result);
         }
     }
 }
