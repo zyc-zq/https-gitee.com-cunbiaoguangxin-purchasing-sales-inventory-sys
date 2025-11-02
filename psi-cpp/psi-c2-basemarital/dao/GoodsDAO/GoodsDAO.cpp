@@ -67,10 +67,10 @@ inline std::string GoodsDAO::queryConditionBuilder(const GoodsQuery::Wrapper& qu
 		sqlCondition << " AND goods_unit=?";
 		SQLPARAMS_PUSH(params, "s", std::string, query->goods_unit.getValue(""));
 	}	
-	if (query->term) {
+	if (query->code) {
 
 		sqlCondition << " AND term=?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->term.getValue(""));
+		SQLPARAMS_PUSH(params, "s", std::string, query->code.getValue(""));
 	}
 	if (query->type) {
 
