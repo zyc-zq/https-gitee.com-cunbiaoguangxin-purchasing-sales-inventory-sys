@@ -95,4 +95,29 @@
         WHERE id = #{id}
     </select>
 
+    <!-- 校验账户 -->
+    <select id="countAccountById" resultType="int" parameterType="string">
+        SELECT COUNT(1) FROM account WHERE id = #{id}
+    </select>
+
+    <!-- 校验组织 -->
+    <select id="countFrameById" resultType="int" parameterType="string">
+        SELECT COUNT(1) FROM frame WHERE id = #{id}
+    </select>
+
+    <!-- 校验供应商 -->
+    <select id="countSupplierById" resultType="int" parameterType="string">
+        SELECT COUNT(1) FROM supplier WHERE id = #{id}
+    </select>
+
+    <!-- 校验人员 -->
+    <select id="countPeopleById" resultType="int" parameterType="string">
+        SELECT COUNT(1) FROM people WHERE id = #{id}
+    </select>
+
+    <!-- 校验用户 -->
+    <select id="countUserById" resultType="int" parameterType="string">
+        SELECT COUNT(1) FROM `user` WHERE id = #{id}
+    </select>
+
 </mapper>

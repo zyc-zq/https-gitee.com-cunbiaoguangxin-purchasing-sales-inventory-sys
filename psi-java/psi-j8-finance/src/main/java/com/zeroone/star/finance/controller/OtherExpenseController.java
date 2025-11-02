@@ -80,11 +80,16 @@ public class OtherExpenseController implements OtherExpenseApis {
         OtherExpenseViewDTO main = dto.getOtherExpense();
         List<OtherExpenseInfoViewDTO> details = dto.getOtherExpenseInfoList();
 
-        boolean ok = otherExpenseService.addOtherExpense(main, details);
-        if (ok) {
-            return JsonVO.success("新增支出单成功");
-        } else {
-            return JsonVO.create("新增支出单失败", ResultStatus.SERVER_ERROR);
+        try {
+            boolean ok = otherExpenseService.addOtherExpense(main, details);
+            if (ok) {
+                return JsonVO.success("新增支出单成功");
+            } else {
+                return JsonVO.create("新增支出单失败", ResultStatus.SERVER_ERROR);
+            }
+        } catch (RuntimeException e) {
+            // 捕获 Service 抛出的校验异常，并返回前端
+            return JsonVO.fail(e.getMessage());
         }
     }
 
@@ -99,11 +104,16 @@ public class OtherExpenseController implements OtherExpenseApis {
         OtherExpenseViewDTO main = dto.getOtherExpense();
         List<OtherExpenseInfoViewDTO> details = dto.getOtherExpenseInfoList();
 
-        boolean ok = otherExpenseService.updateOtherExpense(main, details);
-        if (ok) {
-            return JsonVO.success("修改支出单成功");
-        } else {
-            return JsonVO.create("修改支出单失败", ResultStatus.SERVER_ERROR);
+        try {
+            boolean ok = otherExpenseService.updateOtherExpense(main, details);
+            if (ok) {
+                return JsonVO.success("修改支出单成功");
+            } else {
+                return JsonVO.create("修改支出单失败", ResultStatus.SERVER_ERROR);
+            }
+        } catch (RuntimeException e) {
+            // 捕获 Service 抛出的校验异常，并返回前端
+            return JsonVO.fail(e.getMessage());
         }
     }
 

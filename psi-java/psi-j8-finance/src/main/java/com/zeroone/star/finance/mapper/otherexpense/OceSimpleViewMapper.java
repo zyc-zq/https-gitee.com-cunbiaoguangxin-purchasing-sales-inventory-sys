@@ -23,4 +23,19 @@ public interface OceSimpleViewMapper {
     int updateExamine(@Param("ids") List<String> ids, @Param("examine") int examine);
     //查询某个其它支出单
     OtherExpenseViewDTO selectById(String id);
+
+    // 校验 account 是否存在
+    int countAccountById(@Param("id") String accountId);
+
+    // 校验 frame 是否存在
+    int countFrameById(@Param("id") String frameId);
+
+    // 校验 supplier 是否存在
+    int countSupplierById(@Param("id") String supplierId);
+
+    // 校验 people 是否存在
+    int countPeopleById(@Param("id") String peopleId);
+
+    // 校验 user 是否存在
+    int countUserById(@Param("id") String userId);
 }

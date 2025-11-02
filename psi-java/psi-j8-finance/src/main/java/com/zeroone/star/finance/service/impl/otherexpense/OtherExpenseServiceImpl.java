@@ -253,6 +253,23 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
             throw new RuntimeException("主表主键重复: " + mainId);
         }
 
+        // 检查account、frame、supplier、user、people字段是否存在于对应的表中
+        if (simpleViewMapper.countAccountById(otherExpense.getAccount()) == 0) {
+            throw new RuntimeException("账户不存在：" + otherExpense.getAccount());
+        }
+        if (simpleViewMapper.countFrameById(otherExpense.getFrame()) == 0) {
+            throw new RuntimeException("组织不存在：" + otherExpense.getFrame());
+        }
+        if (simpleViewMapper.countSupplierById(otherExpense.getSupplier()) == 0) {
+            throw new RuntimeException("供应商不存在：" + otherExpense.getSupplier());
+        }
+        if (simpleViewMapper.countPeopleById(otherExpense.getPeople()) == 0) {
+            throw new RuntimeException("人员不存在：" + otherExpense.getPeople());
+        }
+        if (simpleViewMapper.countUserById(otherExpense.getUser()) == 0) {
+            throw new RuntimeException("用户不存在：" + otherExpense.getUser());
+        }
+
         // ===== 计算总金额 =====
         BigDecimal total = otherExpenseInfoList.stream()
                 .map(i -> i.getMoney() == null ? BigDecimal.ZERO : i.getMoney())
@@ -303,6 +320,23 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         // ===== 校验子表 =====
         if (otherExpenseInfoList == null || otherExpenseInfoList.isEmpty()) {
             throw new RuntimeException("子表明细不能为空");
+        }
+
+        // 检查account、frame、supplier、user、people字段是否存在于对应的表中
+        if (simpleViewMapper.countAccountById(otherExpense.getAccount()) == 0) {
+            throw new RuntimeException("账户不存在：" + otherExpense.getAccount());
+        }
+        if (simpleViewMapper.countFrameById(otherExpense.getFrame()) == 0) {
+            throw new RuntimeException("组织不存在：" + otherExpense.getFrame());
+        }
+        if (simpleViewMapper.countSupplierById(otherExpense.getSupplier()) == 0) {
+            throw new RuntimeException("供应商不存在：" + otherExpense.getSupplier());
+        }
+        if (simpleViewMapper.countPeopleById(otherExpense.getPeople()) == 0) {
+            throw new RuntimeException("人员不存在：" + otherExpense.getPeople());
+        }
+        if (simpleViewMapper.countUserById(otherExpense.getUser()) == 0) {
+            throw new RuntimeException("用户不存在：" + otherExpense.getUser());
         }
 
         // ===== 重新计算总金额 =====
