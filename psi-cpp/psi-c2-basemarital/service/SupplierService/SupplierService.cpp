@@ -1,6 +1,6 @@
 ﻿#include "SupplierService.h"
 #include "../../dao/SupplierDAO/SupplierDAO.h" 
-
+#include "id/UuidFacade.h"
 
 
 SupplierListPageDTO::Wrapper SupplierService::listSuppliers(const SupplierQuery::Wrapper& query)

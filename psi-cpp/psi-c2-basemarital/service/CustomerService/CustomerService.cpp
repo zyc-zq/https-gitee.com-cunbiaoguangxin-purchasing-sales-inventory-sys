@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "dao/CustomerDAO/CustomerDAO.h"
 #include "CustomerService.h"
+#include "id/UuidFacade.h"
 
 std::shared_ptr<CustomerAddResponseVO> CustomerService::addCustomer(const CustomerDTO::Wrapper& dto)
 {
