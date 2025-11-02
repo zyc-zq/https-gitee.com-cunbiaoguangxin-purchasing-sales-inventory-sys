@@ -64,6 +64,14 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
                     .map(infoEntity -> {
                         OtherIncomeInfoDTO infoDTO = new OtherIncomeInfoDTO();
                         BeanUtils.copyProperties(infoEntity, infoDTO);
+
+                        if(infoEntity.getIetData()!=null  ){
+                            IncomeExpendTypeDTO ietDTO = new IncomeExpendTypeDTO();
+                            BeanUtils.copyProperties(infoEntity.getIetData(), ietDTO);
+                            infoDTO.setIetData(ietDTO);
+                        }
+
+
                         return infoDTO;
                     })
                     .collect(Collectors.toList());

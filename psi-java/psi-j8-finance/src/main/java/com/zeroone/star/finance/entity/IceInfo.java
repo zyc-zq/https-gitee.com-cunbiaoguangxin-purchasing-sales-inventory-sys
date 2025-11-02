@@ -43,5 +43,7 @@ public class IceInfo implements Serializable {
      */
     private String data;
 
+    private Iet ietData;
+
 
 }

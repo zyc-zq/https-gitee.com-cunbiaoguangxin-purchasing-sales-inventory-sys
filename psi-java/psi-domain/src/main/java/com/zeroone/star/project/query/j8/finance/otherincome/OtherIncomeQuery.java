@@ -20,6 +20,9 @@ public class OtherIncomeQuery extends PageQuery {
     @ApiModelProperty(value = "ID")
     private String id;
 
+    @ApiModelProperty(value = "所属组织")
+    private String frame;
+
     @ApiModelProperty(value = "客户", example = "客户001")
     private String customer;
 

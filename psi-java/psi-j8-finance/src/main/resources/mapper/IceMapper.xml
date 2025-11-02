@@ -1,6 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.finance.mapper.IceMapper">
+
+    <select id = "selectIncomeExpendTypeById" resultType="com.zeroone.star.finance.entity.Iet">
+        SELECT id ,name ,type,sort,data
+        FROM
+            iet i
+        <where>
+            i.id = #{iet}
+        </where>
+    </select>
+    <resultMap id="OtherIncomeInfoResultMap" type="com.zeroone.star.finance.entity.IceInfo">
+        <id property="id" column="id"/>
+        <result property="pid" column="pid"/>
+        <result property="iet" column="iet"/>
+        <result property="money" column="money"/>
+        <result property="data" column="data"/>
+        <association
+            property="ietData"
+            javaType="com.zeroone.star.finance.entity.Iet"
+            select="selectIncomeExpendTypeById"
+            column="iet">
+        </association>
+
+    </resultMap>
+    <select id="selectOtherIncomeInfoById" resultMap="OtherIncomeInfoResultMap">
+        SELECT
+        id,pid,iet,money,data
+        FROM
+        ice_info ii
+        <where>
+            ii.pid = #{id}
+        </where>
+    </select>
     <select id="selectOtherIncomeBillById" resultType="com.zeroone.star.finance.entity.IceBill">
         SELECT
             id, pid, type, source, time, money
@@ -10,15 +42,7 @@
             ib.pid = #{id}
         </where>
     </select>
-    <select id="selectOtherIncomeInfoById" resultType="com.zeroone.star.finance.entity.IceInfo">
-        SELECT
-            id,pid,iet,money,data
-        FROM
-        ice_info ii
-        <where>
-            ii.pid = #{id}
-        </where>
-    </select>
+
     <resultMap id="IncomeDetailResultMap" type="com.zeroone.star.finance.entity.Ice">
         <!-- (1) 主对象 Ice 的字段映射 -->
         <id property="id" column="id"/>
@@ -115,9 +139,17 @@
         FROM ice_bill
         GROUP BY pid) AS ib ON i.id = ib.pid
         <where>
+            <!-- id (模糊查询id) -->
+            <if test="query.id != null and query.id != ''">
+                AND i.id LIKE CONCAT('%', #{query.id}, '%')
+            </if>
+            <!-- 组织 (模糊查询组织) -->
+            <if test="query.frame != null and query.frame != ''">
+                AND i.frame LIKE CONCAT('%', #{query.frame}, '%')
+            </if>
             <!-- 客户 (模糊查询客户名称) -->
             <if test="query.customer != null and query.customer != ''">
-                AND c.name LIKE CONCAT('%', #{query.customer}, '%')
+                AND i.customer LIKE CONCAT('%', #{query.customer}, '%')
             </if>
             <!-- 单据编号 (模糊查询) -->
             <if test="query.number != null and query.number != ''">
@@ -133,15 +165,15 @@
             </if>
             <!-- 结算/资金账户 (模糊查询账户名称) -->
             <if test="query.account != null and query.account != ''">
-                AND a.name LIKE CONCAT('%', #{query.account}, '%')
+                AND i.account LIKE CONCAT('%', #{query.account}, '%')
             </if>
             <!-- 关联人员 (模糊查询人员名称) -->
             <if test="query.people != null and query.people != ''">
-                AND p.name LIKE CONCAT('%', #{query.people}, '%')
+                AND i.people LIKE CONCAT('%', #{query.people}, '%')
             </if>
             <!-- 制单人 (模糊查询人员名称) -->
             <if test="query.user != null and query.user != ''">
-                AND u.name LIKE CONCAT('%', #{query.user}, '%')
+                AND i.user LIKE CONCAT('%', #{query.user}, '%')
             </if>
             <!-- 审核状态 (精确匹配) -->
             <if test="query.examine != null">

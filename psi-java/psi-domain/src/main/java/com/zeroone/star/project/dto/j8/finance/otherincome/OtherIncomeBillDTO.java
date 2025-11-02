@@ -1,6 +1,8 @@
 package com.zeroone.star.project.dto.j8.finance.otherincome;
 
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -14,8 +16,10 @@ import java.time.LocalDateTime;
  */
 @Data
 @ApiModel("其他收入单核销记录")
+@JsonPropertyOrder({"uuid","type", "money", "source", "money", "time","pid" })
 public class OtherIncomeBillDTO {
     @ApiModelProperty(value = "核销记录ID")
+    @JsonProperty("uuid")
     private String id;
     @ApiModelProperty(value = "所属单据")
     private String pid;
