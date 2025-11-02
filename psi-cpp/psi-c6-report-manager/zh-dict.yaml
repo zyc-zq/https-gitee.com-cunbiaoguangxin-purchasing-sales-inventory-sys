@@ -118,14 +118,20 @@ sales_order_tracking_report:
     frame: 所属组织
     customer: 客户
     time: 单据时间
+    orderStartTime: 单据开始时间
+    orderEndTime: 单据结束时间
     number: 单据编号
-    state: 入库状态
+    state: 出库状态
+    state0: 未出库
+    state1: 部分出库
+    state2: 已出库
+    state3: 关闭
     arrival: 到货日期
-    arrival_start: 到货开始日期
-    arrival_end: 到货结束日期
+    arrivalStart: 到货开始日期
+    arrivalEnd: 到货结束日期
     data: 订单整体备注
-    sort_type: 排序方式
-  sorifo:
+    sortType: 排序方式
+  sorinfo:
     goods: 商品名称
     attr: 辅助属性
     warehouse: 仓库
@@ -133,8 +139,8 @@ sales_order_tracking_report:
     price: 单价
     nums: 数量
     total: 金额
-    unstocked_quantity: 未入库数量
-    unstocked_amount: 未入库金额
+    unshippedQuantity: 未出库数量
+    unshippedAmount: 未出库金额
     data: 商品明细备注
 
 goods_summary_report:
@@ -299,12 +305,12 @@ sales_summary_report:
     customer: 客户
     time: 单据时间
     number: 单据编号
-    state: 入库状态
+    state: 出库状态
     arrival: 到货日期
-    arrival_start: 到货开始日期
-    arrival_end: 到货结束日期
+    arrivalStart: 到货开始日期
+    arrivalEnd: 到货结束日期
     data: 订单整体备注
-    sort_type: 排序方式
+    sortType: 排序方式
   sorinfo:
     goods: 商品名称
     attr: 辅助属性
@@ -313,8 +319,8 @@ sales_summary_report:
     price: 单价
     nums: 数量
     total: 金额
-    unstocked_quantity: 未入库数量
-    unstocked_amount: 未入库金额
+    unshippedQuantity: 未出库数量
+    unshippedAmount: 未出库金额
     data: 商品明细备注
 other_income_expense_details_report:
   tags:
@@ -325,12 +331,16 @@ other_income_expense_details_report:
     summary: 导出其他收入支出明细报表数据
   ioce:
     type: 单据类型
+    type0: 其它收入单
+    type1: 其它支出单
     frame: 所属组织
-    contact_unit: 往来单位
+    contactUnit: 往来单位
     time: 单据时间
+    startTime: 开始单据时间
+    endTime: 结束单据时间
     number: 单据编号
-    ice_total: 收入
-    oce_total: 支出
+    iceTotal: 收入
+    oceTotal: 支出
     account: 结算账户
     data: 备注信息
   ioceinfo:
@@ -503,7 +513,7 @@ procurementSummary:
     
     stock_receipt: 入库
     stock_issue: 出库
-    summary: 汇总
+
     balance:
       cost: 成本
       quantity: 数量

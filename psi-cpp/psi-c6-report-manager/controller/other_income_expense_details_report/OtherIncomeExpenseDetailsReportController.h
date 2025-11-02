@@ -19,7 +19,6 @@
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
 
 #define API_TAG ZH_WORDS_GETTER("other_income_expense_details_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("other_income_expense_details_report.tags.t1")
 
 /*
 其他收支明细表控制器
@@ -44,35 +43,32 @@ public:
 		API_DEF_ADD_PAGE_PARAMS();
 
 		// 定义其他查询参数描述      暂时放着需要补充完整，已补充
-		API_DEF_ADD_QUERY_PARAMS(Int32, "type", ZH_WORDS_GETTER("other_income_expense_details_report.ioce.type"), , false);//单据类型 0其他收入单 1其他支出单
+		API_DEF_ADD_QUERY_PARAMS(Int32, "type", ZH_WORDS_GETTER("other_income_expense_details_report.ioce.type"), 2, false);//单据类型(0:其他收入单|1:其他支出单  默认2或其他值都查询)
 		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("other_income_expense_details_report.ioce.number"), "", false);//单据编号
-		API_DEF_ADD_QUERY_PARAMS(String, "start_time", ZH_WORDS_GETTER("other_income_expense_details_report.ioce.time"), "", false);//单据开始时间 点击展开日历
-		API_DEF_ADD_QUERY_PARAMS(String, "end_time", ZH_WORDS_GETTER("other_income_expense_details_report.ioce.time"), "", false);//单据截止时间 点击展开日历
-		API_DEF_ADD_QUERY_PARAMS(Int32, "iet", ZH_WORDS_GETTER("other_income_expense_details_report.ioceinfo.iet"), , false);//收支类别 有所有已有的收支类别供选择
+		API_DEF_ADD_QUERY_PARAMS(String, "startTime", ZH_WORDS_GETTER("other_income_expense_details_report.ioce.startTime"), "", false);//单据开始时间 点击展开日历
+		API_DEF_ADD_QUERY_PARAMS(String, "endTime", ZH_WORDS_GETTER("other_income_expense_details_report.ioce.endTime"), "", false);//单据截止时间 点击展开日历
+		API_DEF_ADD_QUERY_PARAMS(String, "iet", ZH_WORDS_GETTER("other_income_expense_details_report.ioceinfo.iet"), , false);//收支类别 有所有已有的收支类别供选择
 		API_DEF_ADD_QUERY_PARAMS(String, "account", ZH_WORDS_GETTER("other_income_expense_details_report.ioce.account"), "", false);//资金账户
 		API_DEF_ADD_QUERY_PARAMS(String, "data", ZH_WORDS_GETTER("other_income_expense_details_report.ioce.data"), "", false);//备注信息
 	}
 	// 3.2 获取查询接口处理
-	ENDPOINT(API_M_GET, "/other_income_expense_details_report", queryOtherIncomeExpenseDetailsReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/otherIncomeExpenseDetailsReport", queryOtherIncomeExpenseDetailsReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 解析查询参数为Query领域模型
 		API_HANDLER_QUERY_PARAM(oiedrQuery, OtherIncomeExpenseDetailsReportQuery, queryParams);
 		// 呼叫执行函数响应结果
 		API_HANDLER_RESP_VO(execQueryOIEDR(oiedrQuery));
 	}
+
+
 	// 3.1 导出接口描述 导出全部
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("other_income_expense_details_report.export.summary"),
-		exportOtherIncomeExpenseDetailsReportXlsx, OtherIncomeExpenseDetailsReportQuery, Void, API_TAG2
+		exportOtherIncomeExpenseDetailsReportXlsx, OtherIncomeExpenseDetailsReportQuery, Void, API_TAG
 	);
-
 	// 3.2 导出接口处理
-	API_HANDLER_ENDPOINT_OPTION_AUTH(
-		API_M_GET,
-		"/other_income_expense_details_report/export.xlsx",
-		exportOtherIncomeExpenseDetailsReportXlsx, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/otherIncomeExpenseDetailsReport/export.xlsx", exportOtherIncomeExpenseDetailsReportXlsx, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(oiedrQuery, OtherIncomeExpenseDetailsReportQuery, queryParams);
-		return execQueryOIEDRX(oiedrQuery);
-		)
+		return execQueryOIEDRX(oiedrQuery);)
 
 private:
 	OtherIncomeExpenseDetailsReportPageVO::Wrapper execQueryOIEDR(const OtherIncomeExpenseDetailsReportQuery::Wrapper& query);

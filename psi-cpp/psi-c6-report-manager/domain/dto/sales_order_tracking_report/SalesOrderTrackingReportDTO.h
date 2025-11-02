@@ -49,7 +49,7 @@ class SalesOrderTrackingReportDTO : public oatpp::DTO
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.attr");
 	}
 	//7仓库信息 有所有仓库的名称供选择
-	DTO_FIELD(Int32, warehouse);
+	DTO_FIELD(String, warehouse);
 	DTO_FIELD_INFO(warehouse) {
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.warehouse");
 	}
@@ -59,34 +59,34 @@ class SalesOrderTrackingReportDTO : public oatpp::DTO
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.unit");
 	}
 	//9单价
-	DTO_FIELD(Int64, price);
+	DTO_FIELD(Float64, price);
 	DTO_FIELD_INFO(price) {
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.price");
 	}
 	//10数量
-	DTO_FIELD(Int64, nums);
+	DTO_FIELD(Float64, nums);
 	DTO_FIELD_INFO(nums) {
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.nums");
 	}
-	//11金额Int32够吗改为Int64？
-	DTO_FIELD(Int64, total);
+	//11金额Int32够吗改为Float64？
+	DTO_FIELD(Float64, total);
 	DTO_FIELD_INFO(total) {
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.total");
 	}
-	//12入库状态 0未入库 1部分入库 2已入库
-	DTO_FIELD(Int32, state);
+	//12出库状态（0:未出库|1:部分出库|2:已出库|3:关闭）
+	DTO_FIELD(String, state);
 	DTO_FIELD_INFO(state) {
 		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sor.state");
 	}
-	//13未入库数量
-	DTO_FIELD(Int64, unstocked_quantity);
-	DTO_FIELD_INFO(unstocked_quantity) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.unstocked_quantity");
+	//13未出库数量
+	DTO_FIELD(Float64, unshippedQuantity);
+	DTO_FIELD_INFO(unshippedQuantity) {
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.unshippedQuantity");
 	}
-	//14未入库金额Int32够吗改为Int64？
-	DTO_FIELD(Int64, unstocked_amount);
-	DTO_FIELD_INFO(unstocked_amount) {
-		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.unstocked_amount");
+	//14未出库金额Int32够吗改为Int64？
+	DTO_FIELD(Float64, unshippedAmount);
+	DTO_FIELD_INFO(unshippedAmount) {
+		info->description = ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.unshippedAmount");
 	}
 	//15到货日期
 	DTO_FIELD(String, arrival);
