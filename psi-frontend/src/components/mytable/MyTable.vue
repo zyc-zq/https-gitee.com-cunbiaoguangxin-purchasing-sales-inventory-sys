@@ -13,7 +13,7 @@
     <el-table
       ref="tableRef"
       :data="tabdata.rows"
-      :="reltabattr"
+      v-bind="reltabattr"
       @row-dblclick="handleRowDblclick"
       @selection-change="handleSelectionChange"
     >
@@ -40,7 +40,7 @@
       <el-table-column
         v-for="(column, index) in tabdatacolumns"
         :key="column.prop || index"
-        :="column"
+        v-bind="column"
       >
         <template #default="scope">
           <!-- 声明一个具名插槽，用于支持外部自定义单元格显示内容 -->
