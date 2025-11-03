@@ -6,6 +6,7 @@ import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseReportDT
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.BillQuery;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -15,4 +16,6 @@ public interface TradeExpenseService {
     PageDTO<TradeExpenseReportDTO> queryTradeExpenseReportPage(BillQuery query);
 
     List<OceInfoDTO> getSettles(List<Integer> ids);
+
+    ResponseEntity<byte[]> exportBillExcel();
 }
