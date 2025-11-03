@@ -6,9 +6,10 @@
 
 #include "../GlobalInclude.h"
 #include "../dto/SellDTO.h"
+#include "domain/vo/BaseJsonVO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
-/*
+ 
 // 获取销售单列表（条件+分页）
 class SellListJsonVO : public JsonVO<Object<SellListDTO>>
 {
@@ -42,7 +43,7 @@ class SellAddJsonVO : public StringJsonVO
     // 销售单 id
     API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.listid"), false);
 };
-*/
+
 // 批量删除销售单返回结果
 class SalenoteDeleteResultVO : public oatpp::DTO {
     DTO_INIT(SalenoteDeleteResultVO, DTO);

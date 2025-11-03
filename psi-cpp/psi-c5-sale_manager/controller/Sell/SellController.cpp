@@ -1,6 +1,6 @@
 #include "stdafx.h"
 #include "SellController.h"
-/*
+
 StringJsonVO::Wrapper SellController::execImportSell(const std::shared_ptr<IncomingRequest>& request)
 {
 	return {};
@@ -46,7 +46,7 @@ SellGenerateReturnDTO::Wrapper SellController::execSellGenerateReturn(const oatp
 {
     return SellGenerateReturnDTO::Wrapper();
 }
-*/
+
 SalenoteDeleteJsonVO::Wrapper SellController::executeBatchDelete(const SalenoteDeleteDTO::Wrapper& dto)
 {
     auto jvo = SalenoteDeleteJsonVO::createShared();
