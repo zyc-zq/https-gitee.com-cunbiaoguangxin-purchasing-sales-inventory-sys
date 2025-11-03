@@ -46,10 +46,11 @@ public interface PurchaseOrderApis {
 
     /**
      * 导出采购订单详细报表
-     * @param ids 采购订单id列表
-     * @return ResponseEntity<byte[]> 文件流
+     * @param response
+     * @return
+     * @author: 加减法
      */
-    ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@NotEmpty(message = "采购订单ID列表不能为空") List<String> ids);
+    void exportPurchaseOrderDetailReport(javax.servlet.http.HttpServletResponse response);
 
     /**
      * 查询采购订单列表

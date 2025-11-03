@@ -5,13 +5,17 @@ import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.j3.purchase.PurchaseOrderApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.purchase.service.IPurchaseOrderReportService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * @Author: 小夏
@@ -24,6 +28,9 @@ import org.springframework.web.multipart.MultipartFile;
 @Api(tags = "采购管理-采购订单")
 @Validated
 public class PurchaseOrderController implements PurchaseOrderApis {
+
+    @Autowired
+    private IPurchaseOrderReportService purchaseOrderReportService;
 
     /**
      * 新增采购订单
@@ -62,8 +69,9 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @ApiOperation("导出详细报表")
     @GetMapping("/export/detail")
     @Override
-    public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@RequestBody List<String> ids) {
-        return null;
+    public void exportPurchaseOrderDetailReport(HttpServletResponse response) {
+        //响应头和写入数据流
+        purchaseOrderReportService.exportPurchaseOrderReport(response);
     }
 
     @GetMapping("list")
