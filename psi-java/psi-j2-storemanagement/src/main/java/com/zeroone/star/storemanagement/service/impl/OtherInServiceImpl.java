@@ -104,6 +104,15 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
     @Resource
     private GoodsMapper goodsMapper;
 
+    @Resource
+    private FrameMapper frameMapper;
+
+    @Resource
+    private PeopleMapper peopleMapper;
+
+    @Resource
+    private UserMapper userMapper;
+
     //雪花算法
     private final Snowflake snowflake = IdUtil.getSnowflake();
 
@@ -119,7 +128,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             throw new RuntimeException("入库单已审核,无法修改");
         }
         //2.更新入库单
-        EntryDO entry = ms.otherInListDetailDtoToEntry(otherInListDetailDTO);
+        EntryDO entry = msEntryMapper.otherInListDetailDtoToEntry(otherInListDetailDTO);
         otherInMapper.update(entry);
 
 
@@ -665,10 +674,10 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         entryDO.setCse(3); //TODO: 未确定
         entryDO.setCheck(0);
         try {
-            String frameId = userHolder.getCurrentUser().getFrameId();
-            String username = userHolder.getCurrentUser().getUsername();
-//            String frameId = "1";
-//            String username = "233";
+//            String frameId = userHolder.getCurrentUser().getFrameId();
+//            String username = userHolder.getCurrentUser().getUsername();
+            String frameId = "1";
+            String username = "233";
             entryDO.setFrame(frameId);
             entryDO.setUser(username);
         } catch (Exception e) {
@@ -694,6 +703,89 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         otherInInfoMapper.insertBatch(entryInfoDOList);
 
         return JsonVO.success(entryDO.getId());
+    }
+
+    @Override
+    public JsonVO<ResponseEntity<byte[]>> exportEasyExcel(String ids) {
+        List<String> idList = Arrays.asList(ids.split("\\+"));
+        List<EntryDO> entryDOList = this.lambdaQuery()
+                .in(EntryDO::getId, idList)
+                .list();
+        List<OtherInEasyExportExcelDTO> otherInEasyExportExcelDTOList = msEntryMapper.entryDOListToOtherInEasyExportExcelDTOList(entryDOList);
+        Integer sumNum = entryDOList.size();
+        BigDecimal sumTotal = new BigDecimal(0);
+        BigDecimal sumCost = new BigDecimal(0);
+
+        for(int i=0; i<sumNum; i++){
+            String frameCv = frameMapper.selectById(entryDOList.get(i).getFrame()).getName();
+            String typeCv = null;
+            if(entryDOList.get(i).getType().equals("0")) typeCv = "其他入库单";
+            else if(entryDOList.get(i).getType().equals("1")) typeCv = "盘盈单";
+            else {
+                throw new RuntimeException("单据类型异常");
+            }
+            String timeCv = entryDOList.get(i).getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            String peopleCv = peopleMapper.selectById(entryDOList.get(i).getPeople()).getName();
+            String examineCv = null;
+            if(entryDOList.get(i).getExamine() == 0) examineCv = "未审核";
+            else if(entryDOList.get(i).getExamine() == 1) examineCv = "已审核";
+            else {
+                throw new RuntimeException("审核状态异常");
+            }
+            String cseCv = null;
+            if(entryDOList.get(i).getCse() == 0) cseCv = "未结算";
+            else if(entryDOList.get(i).getCse() == 1) cseCv = "部分结算";
+            else if(entryDOList.get(i).getCse() == 2) cseCv = "已结算";
+            else if(entryDOList.get(i).getCse() == 3) cseCv = "无需结算";
+            else {
+                throw new RuntimeException("费用状态异常");
+            }
+            String checkCv = null;
+            if(entryDOList.get(i).getCheck() == 0) checkCv = "未核对";
+            else if(entryDOList.get(i).getCheck() == 1) checkCv = "已核对";
+            else {
+                throw new RuntimeException("核对状态异常");
+            }
+            String userCv = userMapper.selectById(entryDOList.get(i).getUser()).getUsername();
+
+            otherInEasyExportExcelDTOList.get(i).setFrameCv(frameCv);
+            otherInEasyExportExcelDTOList.get(i).setTypeCv(typeCv);
+            otherInEasyExportExcelDTOList.get(i).setTimeCv(timeCv);
+            otherInEasyExportExcelDTOList.get(i).setPeopleCv(peopleCv);
+            otherInEasyExportExcelDTOList.get(i).setExamineCv(examineCv);
+            otherInEasyExportExcelDTOList.get(i).setCseCv(cseCv);
+            otherInEasyExportExcelDTOList.get(i).setCheckCv(checkCv);
+            otherInEasyExportExcelDTOList.get(i).setUserCv(userCv);
+
+            sumTotal.add(entryDOList.get(i).getTotal());
+            sumCost.add(entryDOList.get(i).getCost());
+        }
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        InputStream is = null;
+        try {
+            is = new ClassPathResource("templates/easyExcelTemplate.xlsx").getInputStream();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        ExcelWriter workBook = EasyExcel.write(baos, OtherInEasyExportExcelDTO.class).withTemplate(is).build();
+        WriteSheet sheet = EasyExcel.writerSheet().build();
+        Map<String, String> map = new HashMap<>();
+        FillConfig build = FillConfig.builder().forceNewRow(true).build();
+
+        map.put("sumNum", sumNum.toString());
+        map.put("sumTotal", sumTotal.toString());
+        map.put("sumCost", sumCost.toString());
+
+        workBook.fill(otherInEasyExportExcelDTOList, build, sheet);
+        workBook.fill(map, build, sheet);
+        workBook.finish();
+        byte[] byteArray = baos.toByteArray();
+        HttpHeaders headers = new HttpHeaders();
+        String filename = "OtherIn_"+ DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+        headers.setContentDispositionFormData("attachment", filename);
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        return JsonVO.success(new ResponseEntity<>(byteArray, headers, HttpStatus.OK));
     }
 
     @Override

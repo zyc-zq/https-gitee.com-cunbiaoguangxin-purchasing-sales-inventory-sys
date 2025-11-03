@@ -4,9 +4,9 @@
 
 
     <insert id="insertBatch">
-        insert into is_entry_info (id,pid, goods, attr, unit, warehouse, batch, mfd, price, nums, total, data,serial) values
+        insert into entry_info (id,pid, goods, attr, unit, warehouse, batch, mfd, price, nums, total, data,serial) values
         <foreach collection="entryInfoList" item="item" separator=",">
-            (#{item.id},#{item.pid}, #{item.goods}, #{item.attr}, #{item.unit}, #{item.warehouse}, #{item.batch}, UNIX_TIMESTAMP(#{item.mfd}), #{item.price}, #{item.nums}, #{item.total}, #{item.data},'1')
+            (#{item.id},#{item.pid}, #{item.goods}, #{item.attr}, #{item.unit}, #{item.warehouse}, #{item.batch}, #{item.mfd}, #{item.price}, #{item.nums}, #{item.total}, #{item.data},'1')
         </foreach>
     </insert>
 

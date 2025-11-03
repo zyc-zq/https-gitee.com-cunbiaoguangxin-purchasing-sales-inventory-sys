@@ -33,7 +33,7 @@ public class EntryInfoDO {
 
     private BigDecimal nums;
 
-    private List<String> serial;
+    private String serial;
 
     private BigDecimal total;
 

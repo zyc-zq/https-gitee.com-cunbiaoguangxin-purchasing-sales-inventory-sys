@@ -93,7 +93,7 @@ public class OtherInController implements OtherInApis {
     @ApiOperation(value = "导出简单报表")
     @Override
     public JsonVO<ResponseEntity<byte[]>> exportEasyExcel(@ApiParam(value = "例：\"1+2+4\"") String ids) {
-        return null;
+        return otherInListService.exportEasyExcel(ids);
     }
 
     @PostMapping(value = "/exportDetailExcel")

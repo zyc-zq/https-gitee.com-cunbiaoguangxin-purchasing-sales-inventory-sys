@@ -5,6 +5,7 @@ import com.zeroone.star.storemanagement.entity.EntryDO;
 import com.zeroone.star.storemanagement.entity.EntryInfoDO;
 import org.mapstruct.*;
 
+import java.lang.annotation.Target;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -105,7 +106,22 @@ public interface MsEntryMapper {
      */
     List<EntryInfoDO> otherInImportExcelDTOListToEntryInfoDOList(List<OtherInImportExcelDTO> otherInImportExcelDTOList);
 
-
+    /**
+     * EntryInfoDO --> OtherInDetailExportExcel
+     * @param entryInfoDO
+     * @return
+     */
     OtherInDetailExportExcelDTO entryInfoDOToOtherInDetailExportExcel(EntryInfoDO entryInfoDO);
 
+
+    /**
+     * EntryDO --> OtherInEasyExportExcelDTO
+     * @param entryDO
+     * @return
+     */
+    OtherInEasyExportExcelDTO entryDOToOtherInEasyExportExcelDTO(EntryDO entryDO);
+    /**
+     * EntryDO --> OtherInEasyExportExcelDTO 的List映射
+     */
+    List<OtherInEasyExportExcelDTO> entryDOListToOtherInEasyExportExcelDTOList (List<EntryDO> entryDOList);
 }
