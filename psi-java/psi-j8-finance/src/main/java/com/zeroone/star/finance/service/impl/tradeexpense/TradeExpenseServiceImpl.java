@@ -1,6 +1,8 @@
 package com.zeroone.star.finance.service.impl.tradeexpense;
 
 import cn.hutool.core.date.DateTime;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.finance.entity.TradeExpenseDO;
 import com.zeroone.star.finance.mapper.tradeexpense.TradeExpenseMapper;
 import com.zeroone.star.finance.service.tradeexpense.TradeExpenseService;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
@@ -28,10 +30,8 @@ public class TradeExpenseServiceImpl implements TradeExpenseService {
     @Resource
     private EasyExcelComponent excel;
 
-    @Override
-    public PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query) {
-        return tradeExpenseMapper.queryTradeExpensePage(query);
-    }
+
+
 
     @Override
     public PageDTO<TradeExpenseReportDTO> queryTradeExpenseReportPage(BillQuery query) {
