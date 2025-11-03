@@ -18,22 +18,22 @@
 
 class SellController : public oatpp::web::server::api::ApiController {
 	API_ACCESS_DECLARE(SellController);
-public://¶¨Òå½Ó¿Ú
-	// ÅúÁ¿É¾³ıÏúÊÛµ¥ - ½Ó¿ÚÃèÊö
+public://å®šä¹‰æ¥å£
+	// æ‰¹é‡åˆ é™¤é”€å”®å• - æ¥å£æè¿°
 	ENDPOINT_INFO(batchDelete) {
 		API_DEF_ADD_AUTH();
 		info->summary = ZH_WORDS_GETTER("summary.sell.delsell");
 		info->addTag(API_TAG_SELL);
 		info->addResponse<Object<SalenoteDeleteResultVO>>(Status::CODE_200, "application/json");
 	}
-	// ÅúÁ¿É¾³ıÏúÊÛµ¥ - ½Ó¿ÚÊµÏÖ
+	// æ‰¹é‡åˆ é™¤é”€å”®å• - æ¥å£å®ç°
 	ENDPOINT(API_M_POST, "/api/sales-note/batch-delete", batchDelete,
 		BODY_DTO(SalenoteDeleteDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
-		// µ÷ÓÃÄ£ÄâÖ´ĞĞº¯Êı£¬²¢ÓÃ API_HANDLER_RESP_VO °ü×°·µ»Ø
+		// è°ƒç”¨æ¨¡æ‹Ÿæ‰§è¡Œå‡½æ•°ï¼Œå¹¶ç”¨ API_HANDLER_RESP_VO åŒ…è£…è¿”å›
 		API_HANDLER_RESP_VO(mockBatchDelete(dto));
 	}
 
-	// ÅúÁ¿ÉóºËÏú¶©µ¥
+	// æ‰¹é‡å®¡æ ¸é”€è®¢å•
 	ENDPOINT_INFO(batchApprove) {
 		API_DEF_ADD_AUTH();
 		info->summary = ZH_WORDS_GETTER("summary.sell.review");
@@ -45,7 +45,7 @@ public://¶¨Òå½Ó¿Ú
 		API_HANDLER_RESP_VO(mockBatchApprove(dto));
 	}
 
-	// ÅúÁ¿·´ÉóºËÏúÊÛµ¥
+	// æ‰¹é‡åå®¡æ ¸é”€å”®å•
 	ENDPOINT_INFO(batchUnapprove) {
 		API_DEF_ADD_AUTH();
 		info->summary = ZH_WORDS_GETTER("summary.sell.counterreview");
@@ -57,7 +57,7 @@ public://¶¨Òå½Ó¿Ú
 		API_HANDLER_RESP_VO(mockBatchUnapprove(dto));
 	}
 
-	//µ¼ÈëÊı¾İ£¨Ç°¶Ë½âÎö±í¸ñºó·¢¸øºó¶Ë£©
+	//å¯¼å…¥æ•°æ®ï¼ˆå‰ç«¯è§£æè¡¨æ ¼åå‘ç»™åç«¯ï¼‰
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.import"),
 			modifySellImport, Boolean, API_TAG_SELL);
 
@@ -66,7 +66,7 @@ public://¶¨Òå½Ó¿Ú
 		BODY_DTO(SellImportDTO::Wrapper, dto),
 		execSellImport(authObject->getPayload(), dto));
 
-	//½Ó¿ÚÃèÊö²¿·Ö3¸ö
+	//æ¥å£æè¿°éƒ¨åˆ†3ä¸ª
 	ENDPOINT_INFO(querySellList)
 	{
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("summary.sell.queryall"));
@@ -75,7 +75,7 @@ public://¶¨Òå½Ó¿Ú
 		API_DEF_ADD_TAG(API_TAG_SELL);
 		// API_DEF_ADD_PAGE_PARAMS();
 
-		// ²éÑ¯Ìõ¼ş²ÎÊı
+		// æŸ¥è¯¢æ¡ä»¶å‚æ•°
 		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("goods.field.name"), "computer", false);
 		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("sell.field.number"), "", false);
 		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sell.field.customer"), "", false);
@@ -108,52 +108,52 @@ public://¶¨Òå½Ó¿Ú
 		API_DEF_ADD_TAG(API_TAG_SELL);
 	}
 
-	// ²éÑ¯ÏúÊÛµ¥ÁĞ±í
+	// æŸ¥è¯¢é”€å”®å•åˆ—è¡¨
 	ENDPOINT(API_M_GET, "/sell/list", querySellList, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME)
 	{
 		API_HANDLER_QUERY_PARAM(sellListQuery, SellListQuery, queryParams);
 		API_HANDLER_RESP_VO(execSellQueryList(sellListQuery));
 	}
 
-	// ²éÑ¯ÏúÊÛµ¥ÏêÇé
+	// æŸ¥è¯¢é”€å”®å•è¯¦æƒ…
 	ENDPOINT(API_M_GET, "/sell/detail", querySellDetail, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME)
 	{
 		API_HANDLER_QUERY_PARAM(sellDetailQuery, SellDetailQuery, queryParams);
 		API_HANDLER_RESP_VO(execSellQueryDetail(sellDetailQuery));
 	}
 
-	// ĞÂÔöÏúÊÛµ¥
+	// æ–°å¢é”€å”®å•
 	ENDPOINT(API_M_POST, "/sell/add", sellAddList, BODY_DTO(SellCreateDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME)
 	{
 		API_HANDLER_RESP_VO(execSellAddList(dto));
 	}
 
 
-	//Ä£¿é2--ã¼ÀÁµÄÍô¸ºÔğ
+	//æ¨¡å—2--æ…µæ‡’çš„æ±ªè´Ÿè´£
 
-	//ĞŞ¸ÄÏúÊÛµ¥ÃèÊö
+	//ä¿®æ”¹é”€å”®å•æè¿°
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.modify"), modifySell, StringJsonVO::Wrapper, API_TAG_SELL);
-	//ĞŞ¸ÄÏúÊÛµ¥¶Ëµã
+	//ä¿®æ”¹é”€å”®å•ç«¯ç‚¹
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/Sell/modify", modifySell, BODY_DTO(SellUpdateDTO::Wrapper, dto), executeModify(dto));
 
-	//µ¼³ö¼òµ¥±¨±íÃèÊö
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("summary.sell.exportsimple"), exportsample, SellListQuery, Void, API_TAG_SELL);//2.Òªµ¼³öÎªexcel 3.dtoÒª¸ù¾İÔ­ĞÍÍ¼À´.
-	//µ¼³ö¼òµ¥±¨±í¶Ëµã
+	//å¯¼å‡ºç®€å•æŠ¥è¡¨æè¿°
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("summary.sell.exportsimple"), exportsample, SellListQuery, Void, API_TAG_SELL);//2.è¦å¯¼å‡ºä¸ºexcel 3.dtoè¦æ ¹æ®åŸå‹å›¾æ¥.
+	//å¯¼å‡ºç®€å•æŠ¥è¡¨ç«¯ç‚¹
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/sell/simple", exportsample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerysimple(userQuery););
 
-	//µ¼³öÏêÏ¸±¨±íÃèÊö
+	//å¯¼å‡ºè¯¦ç»†æŠ¥è¡¨æè¿°
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("summary.sell.exportdetail"), querymore, SellListQuery, Void, API_TAG_SELL);
-	//µ¼³öÏêÏ¸±¨±í¶Ëµã
+	//å¯¼å‡ºè¯¦ç»†æŠ¥è¡¨ç«¯ç‚¹
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/Detial", querymore, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerymore(userQuery););
 
-	//»ñÈ¡Éú³ÉÏúÊÛÍË»õµ¥Êı¾İ,¸ù¾İµ¥¾İ±àºÅ·µ»Ø
+	//è·å–ç”Ÿæˆé”€å”®é€€è´§å•æ•°æ®,æ ¹æ®å•æ®ç¼–å·è¿”å›
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.modifySellGenerateReturn"), modifySellGenerateReturn, SellGenerateReturnDTO::Wrapper, API_TAG_SELL);
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySellGenerateReturn/{code}", modifySellGenerateReturn, PATH(String, code), execSellGenerateReturn(code));
 
-private://¶¨Òå½Ó¿ÚÖ´ĞĞº¯Êı
-	// Ä£ÄâÖ´ĞĞº¯Êı£¨·µ»Ø VO£©
+private://å®šä¹‰æ¥å£æ‰§è¡Œå‡½æ•°
+	// æ¨¡æ‹Ÿæ‰§è¡Œå‡½æ•°ï¼ˆè¿”å› VOï¼‰
 	SalenoteDeleteResultVO::Wrapper mockBatchDelete(const SalenoteDeleteDTO::Wrapper& dto) {
 		return std::make_shared<SalenoteDeleteResultVO>();
 	}
@@ -166,13 +166,13 @@ private://¶¨Òå½Ó¿ÚÖ´ĞĞº¯Êı
 		return std::make_shared<SalenoteAuditResultVO>();
 	}
 
-	// µ¼ÈëÊı¾İ
+	// å¯¼å…¥æ•°æ®
 	Boolean execSellImport(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto);
 	SellListJsonVO::Wrapper execSellQueryList(const SellListQuery::Wrapper& query);
 	SellDetailJsonVO::Wrapper execSellQueryDetail(const SellDetailQuery::Wrapper& query);
 	SellAddJsonVO::Wrapper execSellAddList(const SellCreateDTO::Wrapper& dto);
 
-	//Ä£¿é2--ã¼ÀÁµÄÍô¸ºÔğ
+	//æ¨¡å—2--æ…µæ‡’çš„æ±ªè´Ÿè´£
 	StringJsonVO::Wrapper executeModify(const SellUpdateDTO::Wrapper& dto);
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executequerysimple(const SellListQuery::Wrapper& query);
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executequerymore(const SellListQuery::Wrapper& query);

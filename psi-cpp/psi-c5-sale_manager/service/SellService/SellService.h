@@ -11,22 +11,22 @@
 class SellService
 {
 public:
-    // ·ÖÒ³²éÑ¯ÏúÊÛµ¥Ö÷±í
+    // åˆ†é¡µæŸ¥è¯¢é”€å”®å•ä¸»è¡¨
     std::list<PtrSellDO> queryWithPage(const SellListQuery::Wrapper& query);
 
-    // °´ID²éÑ¯ÏúÊÛµ¥
+    // æŒ‰IDæŸ¥è¯¢é”€å”®å•
     PtrSellDO queryById(const std::string& id);
 
-    // ÐÂÔöÏúÊÛµ¥£¨·µ»ØÊÇ·ñ³É¹¦£©
+    // æ–°å¢žé”€å”®å•ï¼ˆè¿”å›žæ˜¯å¦æˆåŠŸï¼‰
     bool create(const PtrSellDO& sellDO);
 
-    // ¸üÐÂÏúÊÛµ¥
+    // æ›´æ–°é”€å”®å•
     bool update(const PtrSellDO& sellDO);
 
-    // É¾³ýÏúÊÛµ¥
+    // åˆ é™¤é”€å”®å•
     bool removeById(const std::string& id);
 
-    //µ¼ÈëÊý¾Ý
+    //å¯¼å…¥æ•°æ®
     bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto);
 
 private:

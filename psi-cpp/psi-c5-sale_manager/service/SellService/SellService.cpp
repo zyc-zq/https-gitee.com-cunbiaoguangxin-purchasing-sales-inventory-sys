@@ -2,7 +2,7 @@
 #include "SellService.h"
 
 bool SellService::importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto) {
-	// TODO: ²ÎÊıĞ£Ñé£¨±ØÌîÏî¡¢È¡Öµ·¶Î§¡¢Ê±¼ä¸ñÊ½µÈ£©
+	// TODO: å‚æ•°æ ¡éªŒï¼ˆå¿…å¡«é¡¹ã€å–å€¼èŒƒå›´ã€æ—¶é—´æ ¼å¼ç­‰ï¼‰
 	SellDAO dao;
 	std::string sell_uuid;
 	return dao.importData(payload, dto, sell_uuid);

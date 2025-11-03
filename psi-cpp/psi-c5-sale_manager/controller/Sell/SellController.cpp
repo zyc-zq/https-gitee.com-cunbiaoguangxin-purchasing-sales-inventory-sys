@@ -7,30 +7,30 @@ Boolean SellController::execSellImport(const PayloadDTO& payload, const SellImpo
     return Boolean(service.importData(payload, dto));
 }
 
-// ²éÑ¯ÏúÊÛµ¥ÁĞ±í
+// æŸ¥è¯¢é”€å”®å•åˆ—è¡¨
 SellListJsonVO::Wrapper SellController::execSellQueryList(const SellListQuery::Wrapper& query)
 {
     SellListJsonVO::Wrapper result = SellListJsonVO::createShared();
     return result;
 }
 
-// ²éÑ¯ÏúÊÛµ¥ÏêÇé
+// æŸ¥è¯¢é”€å”®å•è¯¦æƒ…
 SellDetailJsonVO::Wrapper SellController::execSellQueryDetail(const SellDetailQuery::Wrapper& query)
 {
     SellDetailJsonVO::Wrapper result = SellDetailJsonVO::createShared();
     return result;
 }
 
-// ĞÂÔöÏúÊÛµ¥
+// æ–°å¢é”€å”®å•
 SellAddJsonVO::Wrapper SellController::execSellAddList(const SellCreateDTO::Wrapper& dto)
 {
     SellAddJsonVO::Wrapper result = SellAddJsonVO::createShared();
-    result->id = "S20251022001"; // Ê¾ÀıÖµ
+    result->id = "S20251022001"; // ç¤ºä¾‹å€¼
     return result;
 }
 
 
-//Ä£¿é--ã¼ÀÁµÄÍô¸ºÔğ
+//æ¨¡å—--æ…µæ‡’çš„æ±ªè´Ÿè´£
 StringJsonVO::Wrapper SellController::executeModify(const SellUpdateDTO::Wrapper& dto) {
     return {};
 }
@@ -41,7 +41,7 @@ std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SellController::
 
     return {};
 }
-//½ØÖ¹
+//æˆªæ­¢
 
 SellGenerateReturnDTO::Wrapper SellController::execSellGenerateReturn(const oatpp::String& code)
 {

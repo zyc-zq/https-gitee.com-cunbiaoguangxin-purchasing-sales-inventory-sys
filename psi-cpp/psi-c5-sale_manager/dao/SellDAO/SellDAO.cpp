@@ -6,31 +6,31 @@ std::string SellDAO::queryConditionBuilder(const SellListQuery::Wrapper& query, 
     std::stringstream sqlCondition;
     sqlCondition << " WHERE 1=1";
 
-    // Æ´½Ó¡°µ¥¾Ý±àºÅ¡±Ìõ¼þ
+    // æ‹¼æŽ¥â€œå•æ®ç¼–å·â€æ¡ä»¶
     if (query->number) {
         sqlCondition << " AND `number`=?";
         SQLPARAMS_PUSH(params, "s", std::string, query->number.getValue(""));
     }
 
-    // Æ´½Ó¡°¿Í»§Ãû³Æ¡±Ìõ¼þ
+    // æ‹¼æŽ¥â€œå®¢æˆ·åç§°â€æ¡ä»¶
     if (query->customer) {
         sqlCondition << " AND `customer`=?";
         SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue(""));
     }
 
-    // Æ´½Ó¡°ÏúÊÛÈËÔ±¡±Ìõ¼þ
+    // æ‹¼æŽ¥â€œé”€å”®äººå‘˜â€æ¡ä»¶
     if (query->people) {
         sqlCondition << " AND `people`=?";
         SQLPARAMS_PUSH(params, "s", std::string, query->people.getValue(""));
     }
 
-    // Æ´½Ó¡°Ê±¼ä·¶Î§¡±Ìõ¼þ£¨¿ªÊ¼Ê±¼ä£©
+    // æ‹¼æŽ¥â€œæ—¶é—´èŒƒå›´â€æ¡ä»¶ï¼ˆå¼€å§‹æ—¶é—´ï¼‰
     if (query->begintime) {
         sqlCondition << " AND `time` >= ?";
         SQLPARAMS_PUSH(params, "dt", std::string, query->begintime.getValue(""));
     }
 
-    // Æ´½Ó¡°Ê±¼ä·¶Î§¡±Ìõ¼þ£¨½áÊøÊ±¼ä£¬¼ÙÉèDTOÓÐendtime×Ö¶Î£©
+    // æ‹¼æŽ¥â€œæ—¶é—´èŒƒå›´â€æ¡ä»¶ï¼ˆç»“æŸæ—¶é—´ï¼Œå‡è®¾DTOæœ‰endtimeå­—æ®µï¼‰
     if (query->endtime) {
         sqlCondition << " AND `time` <= ?";
         SQLPARAMS_PUSH(params, "dt", std::string, query->endtime.getValue(""));
@@ -51,13 +51,13 @@ std::list<PtrSellDO> SellDAO::selectWithPage(const SellListQuery::Wrapper& query
     std::string sql = "SELECT * FROM `sell` ";
     sql += queryConditionBuilder(query, params);
 
-    // ·ÖÒ³Âß¼­£ºÒ³Âë´Ó1¿ªÊ¼£¬offset = (Ò³Âë-1)*Ò³´óÐ¡
+    // åˆ†é¡µé€»è¾‘ï¼šé¡µç ä»Ž1å¼€å§‹ï¼Œoffset = (é¡µç -1)*é¡µå¤§å°
     int offset = (query->pageIndex.getValue(1) - 1) * query->pageSize.getValue(10);
     sql += " LIMIT ?, ?";
     SQLPARAMS_PUSH(params, "i", int, offset);
     SQLPARAMS_PUSH(params, "i", int, query->pageSize.getValue(10));
 
-    // µ÷ÓÃÄ£°å»¯µÄ executeQuery£¬Í¨¹ý SellMapper Ó³ÉäÊý¾Ý
+    // è°ƒç”¨æ¨¡æ¿åŒ–çš„ executeQueryï¼Œé€šè¿‡ SellMapper æ˜ å°„æ•°æ®
     auto result = sqlSession->executeQuery<PtrSellDO>(sql, SellMapper(), params);
     return result;
 }
@@ -69,7 +69,7 @@ PtrSellDO SellDAO::selectById(const std::string& id) {
     std::string sql = "SELECT * FROM `sell` WHERE `id`=?";
     SQLPARAMS_PUSH(params, "s", std::string, id);
 
-    // µ÷ÓÃ executeQueryOne£¨²éÑ¯µ¥ÌõÊý¾Ý£©
+    // è°ƒç”¨ executeQueryOneï¼ˆæŸ¥è¯¢å•æ¡æ•°æ®ï¼‰
     return sqlSession->executeQueryOne<PtrSellDO>(sql, SellMapper(), params);
 }
 
@@ -79,7 +79,7 @@ bool SellDAO::insert(const PtrSellDO& sellDO) {
     SqlParams params;
     std::string sql = "INSERT INTO `sell` (`id`, `source`, `frame`, `customer`, `time`, `number`, `total`, `actual`, `money`, `cost`, `account`, `people`, `logistics`, `file`, `data`, `more`, `examine`, `nucleus`, `cse`, `invoice`, `check`, `user`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-    // Í¨¹ý¹«¹²getter·½·¨»ñÈ¡×Ö¶ÎÖµ£¨±ÜÃâÖ±½Ó·ÃÎÊprivate×Ö¶Î£©
+    // é€šè¿‡å…¬å…±getteræ–¹æ³•èŽ·å–å­—æ®µå€¼ï¼ˆé¿å…ç›´æŽ¥è®¿é—®privateå­—æ®µï¼‰
     SQLPARAMS_PUSH(params, "s", std::string, sellDO->getId());
     SQLPARAMS_PUSH(params, "s", std::string, sellDO->getSource());
     SQLPARAMS_PUSH(params, "s", std::string, sellDO->getFrame());
@@ -112,7 +112,7 @@ bool SellDAO::update(const PtrSellDO& sellDO) {
     SqlParams params;
     std::string sql = "UPDATE `sell` SET `source`=?, `frame`=?, `customer`=?, `time`=?, `number`=?, `total`=?, `actual`=?, `money`=?, `cost`=?, `account`=?, `people`=?, `logistics`=?, `file`=?, `data`=?, `more`=?, `examine`=?, `nucleus`=?, `cse`=?, `invoice`=?, `check`=?, `user`=? WHERE `id`=?";
 
-    // Í¨¹ý¹«¹²getter·½·¨»ñÈ¡×Ö¶ÎÖµ
+    // é€šè¿‡å…¬å…±getteræ–¹æ³•èŽ·å–å­—æ®µå€¼
     SQLPARAMS_PUSH(params, "s", std::string, sellDO->getSource());
     SQLPARAMS_PUSH(params, "s", std::string, sellDO->getFrame());
     SQLPARAMS_PUSH(params, "s", std::string, sellDO->getCustomer());
@@ -134,7 +134,7 @@ bool SellDAO::update(const PtrSellDO& sellDO) {
     SQLPARAMS_PUSH(params, "i", int, sellDO->getInvoice());
     SQLPARAMS_PUSH(params, "i", int, sellDO->getCheck());
     SQLPARAMS_PUSH(params, "s", std::string, sellDO->getUser());
-    SQLPARAMS_PUSH(params, "s", std::string, sellDO->getId()); // WHEREÌõ¼þ°ó¶¨id
+    SQLPARAMS_PUSH(params, "s", std::string, sellDO->getId()); // WHEREæ¡ä»¶ç»‘å®šid
 
     return sqlSession->executeUpdate(sql, params) > 0;
 }
@@ -161,7 +161,7 @@ bool SellDAO::importData(const PayloadDTO& payload, const SellImportDTO::Wrapper
         ") VALUES ('" + sell_uuid + "','" + dto->frame + "','" + dto->customer + "','" + dto->time + "','" + dto->number + "'," +
         (dto->total ? std::to_string(dto->total) : std::to_string(dto->actual)) + "," +
         std::to_string(dto->actual) + ",'" + (dto->people ? std::string(dto->people) : "") + "'," +
-        // cost/account ¿ÉÎª¿ÕÊ±°´ÄãµÄ±í½á¹¹´¦Àí£¬ÕâÀï¸ø NULL
+        // cost/account å¯ä¸ºç©ºæ—¶æŒ‰ä½ çš„è¡¨ç»“æž„å¤„ç†ï¼Œè¿™é‡Œç»™ NULL
         "NULL,NULL,'" + (dto->logistics ? std::string(dto->logistics) : "") + "','" +
         (dto->file ? std::string(dto->file) : "") + "','" +
         (dto->data ? std::string(dto->data) : "") + "','" +

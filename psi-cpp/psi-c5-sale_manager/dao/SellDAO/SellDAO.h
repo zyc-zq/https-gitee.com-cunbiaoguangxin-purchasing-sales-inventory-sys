@@ -2,31 +2,31 @@
 #ifndef _SELL_DAO_
 #define _SELL_DAO_
 
-#include "BaseDAO.h"                  // ÏîÄ¿»ù´¡DAOÀà
-#include "domain/do/SellViewDO.h"    // ÏúÊÛµ¥Ö÷±íDO    ¡ª¡ª¡ª¡ª¡ª¡ªÕâÀïÕûºÏÊ±»»³É#include "domain/do/SellDO.h" 
+#include "BaseDAO.h"                  // é¡¹ç›®åŸºç¡€DAOç±»
+#include "domain/do/SellViewDO.h"    // é”€å”®å•ä¸»è¡¨DO    â€”â€”â€”â€”â€”â€”è¿™é‡Œæ•´åˆæ—¶æ¢æˆ#include "domain/do/SellDO.h" 
 #include "SellMapper.h"
 #include "domain/dto/SellDTO.h"
 class SellDAO : public BaseDAO {
 public:
-    // 1. Ìõ¼ş¹¹½¨Æ÷£ºÆ´½ÓÏúÊÛµ¥ÁĞ±íµÄ²éÑ¯Ìõ¼ş
+    // 1. æ¡ä»¶æ„å»ºå™¨ï¼šæ‹¼æ¥é”€å”®å•åˆ—è¡¨çš„æŸ¥è¯¢æ¡ä»¶
     std::string queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
 
-    // 2. Í³¼Æ·ûºÏÌõ¼şµÄÏúÊÛµ¥ÊıÁ¿
+    // 2. ç»Ÿè®¡ç¬¦åˆæ¡ä»¶çš„é”€å”®å•æ•°é‡
     uint64_t count(const SellListQuery::Wrapper& query);
 
-    // 3. ·ÖÒ³²éÑ¯ÏúÊÛµ¥ÁĞ±í
+    // 3. åˆ†é¡µæŸ¥è¯¢é”€å”®å•åˆ—è¡¨
     std::list<PtrSellDO> selectWithPage(const SellListQuery::Wrapper& query);
 
-    // 4. °´ID²éÑ¯ÏúÊÛµ¥ÏêÇé
+    // 4. æŒ‰IDæŸ¥è¯¢é”€å”®å•è¯¦æƒ…
     PtrSellDO selectById(const std::string& id);
 
-    // 5. ĞÂÔöÏúÊÛµ¥
+    // 5. æ–°å¢é”€å”®å•
     bool insert(const PtrSellDO& sellDO);
 
-    // 6. ¸üĞÂÏúÊÛµ¥
+    // 6. æ›´æ–°é”€å”®å•
     bool update(const PtrSellDO& sellDO);
 
-    // 7. °´IDÉ¾³ıÏúÊÛµ¥
+    // 7. æŒ‰IDåˆ é™¤é”€å”®å•
     bool deleteById(const std::string& id);
 
     //
