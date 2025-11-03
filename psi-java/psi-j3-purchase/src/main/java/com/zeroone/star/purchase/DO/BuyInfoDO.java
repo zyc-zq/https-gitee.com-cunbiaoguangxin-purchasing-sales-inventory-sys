@@ -9,6 +9,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import javax.validation.constraints.*;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -22,7 +23,7 @@ import java.time.LocalDateTime;
 @Data
 @TableName("buy_info")
 @ApiModel(value = "BuyInfoDO对象", description = "采购单详情")
-public class BuyInfoDO {
+public class BuyInfoDO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
