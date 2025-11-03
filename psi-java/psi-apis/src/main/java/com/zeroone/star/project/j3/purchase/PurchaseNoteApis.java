@@ -7,8 +7,10 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteInfoDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.ApiParam;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
@@ -16,6 +18,7 @@ import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import java.util.List;
 
 /**
@@ -46,14 +49,20 @@ public interface PurchaseNoteApis {
      * @param excelFile excel文件
      * @return
      */
-    JsonVO<String> importPurchaseNote(@NotNull(message = "文件不能为空") MultipartFile excelFile);
+    JsonVO<String> importPurchaseNote(
+            @NotNull(message = "文件不能为空")
+            MultipartFile excelFile
+    );
 
     /**
      * 导出采购单简易报表
      * @author: 小阳
      * @param ids 采购单id
      */
-    ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(@NotEmpty(message = "采购单ID列表不能为空") @RequestBody List<String> ids);
+    ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(
+            @NotEmpty(message = "采购单ID列表不能为空")
+            List<@Pattern(regexp = "\\d+", message = "采购单ID必须是数字") String> ids
+    );
 
     /**
      * 导出采购单详细报表
@@ -61,7 +70,10 @@ public interface PurchaseNoteApis {
      * @param ids
      * @return
      */
-    ResponseEntity<byte[]> exportPurchaseNoteDetailReport(@NotEmpty(message = "采购单ID列表不能为空") @RequestBody List<String> ids);
+    ResponseEntity<byte[]> exportPurchaseNoteDetailReport(
+            @NotEmpty(message = "采购单ID列表不能为空")
+            List<@Pattern(regexp = "\\d+", message = "采购单ID必须是数字") String> ids
+    );
 
     /**
      * 获取生成采购退货单数据

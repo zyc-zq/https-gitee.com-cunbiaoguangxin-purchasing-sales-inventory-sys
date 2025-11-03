@@ -1,5 +1,8 @@
 package com.zeroone.star.purchase.DO;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,6 +20,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
+@TableName("buy")
 public class BuyDO implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -101,32 +105,33 @@ public class BuyDO implements Serializable {
     /**
      * 审核状态[0:未审核|1:已审核]
      */
-    private Boolean examine;
+    private Integer examine;  // 修正：由Boolean改为Integer
 
     /**
      * 核销状态[0:未核销|1:部分核销|2:已核销]
      */
-    private Boolean nucleus;
+    private Integer nucleus;  // 修正：由Boolean改为Integer
 
     /**
      * 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
      */
-    private Boolean cse;
+    private Integer cse;  // 修正：由Boolean改为Integer
 
     /**
      * 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
      */
-    private Boolean invoice;
+    private Integer invoice;  // 修正：由Boolean改为Integer
 
     /**
      * 核对状态[0:未核对|1:已核对]
      */
-    private Boolean check;
+    @TableField("`check`")
+    private Integer check;  // 修正：由Boolean改为Integer
 
     /**
      * 制单人
      */
+    @TableField("`user`")
     private String user;
-
 
 }
