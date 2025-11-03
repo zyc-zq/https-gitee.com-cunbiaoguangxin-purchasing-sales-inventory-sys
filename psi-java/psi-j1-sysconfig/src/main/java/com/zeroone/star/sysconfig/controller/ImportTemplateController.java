@@ -1,5 +1,6 @@
 package com.zeroone.star.sysconfig.controller;
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.TemplateAddDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.TemplateUpdateDTO;
 import com.zeroone.star.project.j1.sysconfig.ImportTemplateApis;
@@ -12,6 +13,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -79,15 +81,15 @@ public class ImportTemplateController implements ImportTemplateApis {
     @GetMapping("/list")
     @Override
     @ApiOperation("获取模板列表（条件+分页）")
-    public JsonVO<List<TempImportVO>> queryTemplateList(TempImportQuery query) {
-        return JsonVO.success(new ArrayList<TempImportVO>());
+    public JsonVO<PageDTO<TempImportVO>> queryTemplateList(@Validated TempImportQuery query) {
+        return JsonVO.success(tmplImportService.queryTemplateList(query));
     }
 
     @GetMapping("/download/{id}")
     @Override
     @ApiOperation("获取指定模板详情")
     public JsonVO<TempImportDownloadVO> getDownloadInfoById(@PathVariable("id") String id) {
-        return JsonVO.success(new TempImportDownloadVO());
+        return JsonVO.success(tmplImportService.getDownloadInfoById(id));
     }
 
 
