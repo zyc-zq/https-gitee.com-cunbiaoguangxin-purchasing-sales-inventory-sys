@@ -25,8 +25,8 @@ summary:
   exportsimple: 导出简单报表
   exportdetail: 导出详细报表
   counterreview: 反审核（支持批量）
-  check: 核对（支持批量）
-  countercheck: 反核对（支持批量）
+  check: 核对/反核对（支持批量）
+ 
 
 
 
@@ -43,8 +43,8 @@ summary:
   exportsimple: 导出简单报表
   exportdetail: 导出详细报表
   counterreview: 反审核（支持批量）
-  check: 核对（支持批量）
-  countercheck: 反核对（支持批量）
+  check: 核对/反核对（支持批量）
+  
 
 
 
