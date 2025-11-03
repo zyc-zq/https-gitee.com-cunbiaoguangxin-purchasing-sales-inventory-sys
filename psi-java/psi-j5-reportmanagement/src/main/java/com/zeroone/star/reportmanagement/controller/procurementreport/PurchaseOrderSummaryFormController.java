@@ -1,6 +1,8 @@
 package com.zeroone.star.reportmanagement.controller.procurementreport;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateTime;
+import com.alibaba.excel.EasyExcel;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderSummaryFormDTO;
@@ -15,16 +17,20 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
- * 采购订单汇总表控制器类
+ * 采购汇总表控制器类
  * @author yu
  * @date 2025/10/18
  */
@@ -37,33 +43,17 @@ public class PurchaseOrderSummaryFormController implements PurchaseOrderSummaryF
     private PurchaseOrderSummaryFormService service;
 
     @GetMapping()
-    @ApiOperation(value = "查询采购订单汇总表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
-    public JsonVO<PageDTO<PurchaseOrderSummaryFormDTO>> listPurchaseOrderSummaryForm(PurchaseOrderSummaryFormQuery query) {
+    public JsonVO<PageDTO<PurchaseOrderSummaryFormDTO>> listPurchaseOrderSummaryForm(@Validated PurchaseOrderSummaryFormQuery query) {
         return JsonVO.success(service.listPurchaseSummary(query));
     }
 
-    @Resource
-    EasyExcelComponent excel;
-
     @SneakyThrows
     @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出采购订单汇总表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportPurchaseOrderSummaryFormToExcel(PurchaseOrderSummaryFormQuery query) {
-        PageDTO<PurchaseOrderSummaryFormDTO> pageDTO = service.listPurchaseSummary(query);
-        List<PurchaseOrderSummaryFormDTO> rows = pageDTO.getRows();
-        // 定义输出流
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        // 生成Excel
-        excel.export("采购订单汇总表", out, PurchaseOrderSummaryFormDTO.class, rows);
-        // 响应给前端
-        HttpHeaders headers = new HttpHeaders();
-        String filename = "rep-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
-        headers.setContentDispositionFormData("attachment", filename);
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        ResponseEntity<byte[]> res = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.CREATED);
-        out.close();
-        return res;
+        return service.export(query);
     }
 }

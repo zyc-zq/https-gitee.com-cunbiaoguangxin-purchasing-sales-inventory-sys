@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
- * 采购订单汇总表 Mapper
+ * 采购汇总表 Mapper
  */
 @Mapper
 public interface PurchaseOrderSummaryFormMapper extends BaseMapper<PurchaseOrderSummaryFormDTO> {
