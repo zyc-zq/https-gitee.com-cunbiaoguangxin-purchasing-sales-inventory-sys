@@ -30,19 +30,19 @@ std::string SimpleReportDAO::queryConditionBuilder(const ExReportSimQuery::Wrapp
     // 所属组织
     if (query->frame) {
         sqlCondition << " AND frame=?";
-        SQLPARAMS_PUSH(params, "s", string, query->frame.getValue(0));
+        SQLPARAMS_PUSH(params, "s", std::string, query->frame.getValue(""));
     }
 
     // 供应商
     if (query->supplier) {
         sqlCondition << " AND supplier=?";
-        SQLPARAMS_PUSH(params, "s", string, query->supplier.getValue(0));
+        SQLPARAMS_PUSH(params, "s", std::string, query->supplier.getValue(""));
     }
 
     // 单据时间
     if (query->time) {
         sqlCondition << " AND time=?";
-        SQLPARAMS_PUSH(params, "s", string, query->time.getValue(0));
+        SQLPARAMS_PUSH(params, "s", string, query->time.getValue(""));
     }
 
     // 单据编号
@@ -84,7 +84,7 @@ std::string SimpleReportDAO::queryConditionBuilder(const ExReportSimQuery::Wrapp
     // 关联人员
     if (query->people) {
         sqlCondition << " AND people=?";
-        SQLPARAMS_PUSH(params, "s", string, query->people.getValue(0));
+        SQLPARAMS_PUSH(params, "s", std::string, query->people.getValue(""));
     }
 
 
@@ -118,7 +118,7 @@ std::string SimpleReportDAO::queryConditionBuilder(const ExReportSimQuery::Wrapp
 
     // 核对状态
     if (query->check) {
-        sqlCondition << " AND check=?";
+        sqlCondition << " AND 'check'=?";
         SQLPARAMS_PUSH(params, "i", int, query->check.getValue(0));
     }
 
@@ -127,7 +127,7 @@ std::string SimpleReportDAO::queryConditionBuilder(const ExReportSimQuery::Wrapp
     // 制单人
     if (query->user) {
         sqlCondition << " AND user=?";
-        SQLPARAMS_PUSH(params, "s", string, query->user.getValue(0));
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
     }
 
     // 备注信息
@@ -156,12 +156,17 @@ std::list<BreDO> SimpleReportDAO::selectWithPage(const ExReportSimQuery::Wrapper
         "LEFT JOIN bre_bill g ON b.id=g.id";*/
     
     string sql = "SELECT b.id,b.frame,b.supplier,b.time,b.number,b.total,b.actual,b.money,g.money,b.cost,b.people,b.examine,b.nucleus,b.cse,b.invoice,b.check,b.user,b.data "
-        " FROM bre b"
-        "LEFT JOIN bre_bill g ON b.source = g.pid";  // 关联goods表";
+        " FROM bre b LEFT JOIN bre_bill g ON b.source = g.pid";  // 关联goods表";
     // 构建查询条件
     sql += queryConditionBuilder(query, params);
     // 构建排序语句
-    sql += " ORDER BY IFNULL(update_time, create_time) DESC, id DESC ";
+    sql += " ORDER BY IFNULL(b.time, b.id) DESC, id DESC ";
+   
+   
+
+    //// 方案2：直接按id排序（若无需时间排序）
+    //sql += " ORDER BY id DESC ";
+
     // 构建分页条件
     sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
 

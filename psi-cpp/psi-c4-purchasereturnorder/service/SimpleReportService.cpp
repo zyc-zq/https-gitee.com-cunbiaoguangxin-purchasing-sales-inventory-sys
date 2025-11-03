@@ -34,6 +34,7 @@ ExReportSimPageDTO::Wrapper SimpleReportService::listAll(const ExReportSimQuery:
     // 查询数据总条数
     SimpleReportDAO dao;
     uint64_t count = dao.count(query);
+    printf("count = %", (unsigned long long)count);
     if (count <= 0)
     {
         return pages;
