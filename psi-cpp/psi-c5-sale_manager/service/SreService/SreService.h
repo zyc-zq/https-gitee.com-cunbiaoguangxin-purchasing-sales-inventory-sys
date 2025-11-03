@@ -11,9 +11,17 @@
 // DAO
 #include "dao/SreDAO/SreDAO.h"        
 //DO
-#include"domain/do/SreDO.h"
+#include "domain/do/SreDO.h"
+//Query
+#include "domain/query/SaleReturnOrderQuery.h"
 
 class SreService {
 public:
-
+	//月庄负责的 接口
+	//1.分页查询所有数据
+	SrePageDTO::Wrapper listAll(const SreListQuery::Wrapper& query);
+	//2.查询数据详情
+	SreDetailDTO::Wrapper getDetail(const SreDetailQuery::Wrapper& query);
+	////3.新增销售退货单
+	std::string addList(const SreAddDTO::Wrapper& dto);
 };
