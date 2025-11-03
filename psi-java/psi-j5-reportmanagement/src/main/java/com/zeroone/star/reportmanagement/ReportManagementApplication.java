@@ -20,4 +20,5 @@ public class ReportManagementApplication {
     public static void main(String[] args) {
         SpringApplication.run(ReportManagementApplication.class, args);
     }
+
 }
