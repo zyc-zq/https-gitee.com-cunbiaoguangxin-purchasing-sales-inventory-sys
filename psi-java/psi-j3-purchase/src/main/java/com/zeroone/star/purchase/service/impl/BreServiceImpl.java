@@ -64,25 +64,27 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
     @Transactional
     public JsonVO<Integer> checkOut(CheckOutReturnGoodsDTO checkOutReturnGoodsDTO) {
         String[] pids = checkOutReturnGoodsDTO.getPids();
-        /*将所有订单审核*/
+        /*将所有订单核对*/
         if (checkOutReturnGoodsDTO.getType() == 0) {
             for (String pid : pids) {
                 try {
                     if (StrUtil.isNotBlank(pid)) {
                         breMapper.checkOut(pid);
                     }
+                    else return JsonVO.fail(0);
                 } catch (Exception e) {
                     throw new RuntimeException("核对失败");
                 }
             }
         }
-        /*将所有订单反审核*/
+        /*将所有订单反核对*/
         if (checkOutReturnGoodsDTO.getType() == 1) {
             for (String pid : pids) {
                 try {
                     if (StrUtil.isNotBlank(pid)) {
                         breMapper.checkOut(pid);
                     }
+                    else return JsonVO.fail(0);
                     breMapper.notCheckOut(pid);
                 } catch (Exception e) {
                     throw new RuntimeException("反核对失败");
