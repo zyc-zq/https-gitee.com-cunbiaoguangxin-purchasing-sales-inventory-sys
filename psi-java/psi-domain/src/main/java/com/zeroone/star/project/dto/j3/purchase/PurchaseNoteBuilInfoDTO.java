@@ -9,19 +9,19 @@ import java.math.BigDecimal;
 @ApiModel(description = "采购商品明细（关联buy_info表及关联数据）")
 public class PurchaseNoteBuilInfoDTO {
     @ApiModelProperty(value = "明细ID", example = "6")
-    private Integer id;
+    private Long id;
     @ApiModelProperty(value = "关联采购单主表ID", example = "8")
-    private Integer pid;
+    private Long pid;
     @ApiModelProperty(value = "关联上游单据ID", example = "6")
-    private Integer source;
+    private Long source;
     @ApiModelProperty(value = "商品ID", example = "3")
-    private Integer goods;
+    private Long goods;
     @ApiModelProperty(value = "辅助属性", example = "")
     private String attr;
     @ApiModelProperty(value = "商品单位", example = "个")
     private String unit;
     @ApiModelProperty(value = "仓库ID", example = "1")
-    private Integer warehouse;
+    private Long warehouse;
     @ApiModelProperty(value = "批次号", example = "5")
     private String batch;
     @ApiModelProperty(value = "生产日期", example = "2025-10-21")

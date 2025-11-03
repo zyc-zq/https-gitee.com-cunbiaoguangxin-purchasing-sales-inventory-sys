@@ -484,10 +484,10 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
         PurchaseNoteBorDTO borDTO = new PurchaseNoteBorDTO();
 
         // 设置关联上游单据ID（采购单ID）
-        borDTO.setSource(Integer.valueOf(buyDO.getId()));
+        borDTO.setSource(Long.valueOf(buyDO.getId()));
 
         // 设置供应商ID
-        borDTO.setSupplier(Integer.valueOf(buyDO.getSupplier()));
+        borDTO.setSupplier(Long.valueOf(buyDO.getSupplier()));
 
         // 设置采购单总金额
         borDTO.setTotal(buyDO.getTotal());
@@ -514,13 +514,13 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
             PurchaseNoteBuilInfoDTO builInfoDTO = new PurchaseNoteBuilInfoDTO();
 
             // 设置基本信息
-            builInfoDTO.setId(Integer.valueOf(buyInfo.getId()));
-            builInfoDTO.setPid(Integer.valueOf(buyInfo.getPid()));
-            builInfoDTO.setSource(Integer.valueOf(buyInfo.getSource()));
-            builInfoDTO.setGoods(Integer.valueOf(buyInfo.getGoods()));
+            builInfoDTO.setId(Long.valueOf(buyInfo.getId()));
+            builInfoDTO.setPid(Long.valueOf(buyInfo.getPid()));
+            builInfoDTO.setSource(Long.valueOf(buyInfo.getSource()));
+            builInfoDTO.setGoods(Long.valueOf(buyInfo.getGoods()));
             builInfoDTO.setAttr(buyInfo.getAttr());
             builInfoDTO.setUnit(buyInfo.getUnit());
-            builInfoDTO.setWarehouse(Integer.valueOf(buyInfo.getWarehouse()));
+            builInfoDTO.setWarehouse(Long.valueOf(buyInfo.getWarehouse()));
             builInfoDTO.setBatch(buyInfo.getBatch());
 
             // 转换生产日期格式

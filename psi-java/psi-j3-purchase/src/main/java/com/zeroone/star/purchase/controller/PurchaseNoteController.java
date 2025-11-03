@@ -9,8 +9,7 @@ import com.zeroone.star.project.j3.purchase.PurchaseNoteApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.purchase.service.PurchaseNoteService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -80,7 +79,7 @@ public class PurchaseNoteController implements PurchaseNoteApis {
     @Override
     @ApiOperation("获取生成采购退货单数据")
     @GetMapping("/getBuildBre")
-    public JsonVO<PurchaseNoteBuildDTO> getBuildBre(String id) {
+    public JsonVO<PurchaseNoteBuildDTO> getBuildBre( @ApiParam(value = "采购单ID", required = true, example = "PUR20251103001") String id) {
         try {
             PurchaseNoteBuildDTO result = purchaseNoteService.getBuildBreData(id);
             return JsonVO.success(result);
@@ -127,7 +126,22 @@ public class PurchaseNoteController implements PurchaseNoteApis {
      * @author TWTW
      */
     @Override
-    @ApiOperation("删除采购单（支持批量）")
+    @ApiOperation(value = "删除采购单", notes = "批量删除采购单，传入采购单ID列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "ids",
+                    value = "采购单ID列表",
+                    required = true,
+                    dataType = "java.util.List",
+                    paramType = "body", // 关键：指定为请求体参数
+                    examples = @io.swagger.annotations.Example(value = {
+                            @io.swagger.annotations.ExampleProperty(
+                                    mediaType = "application/json",
+                                    value = "[\"PUR20251103001\", \"PUR20251103002\", \"PUR20251103003\"]" // 请求体示例（字符串数组）
+                            )
+                    })
+            )
+    })
     @PostMapping("/delete")
     public JsonVO<String> deletePurchase(@RequestBody List<String> ids) {
         try {
