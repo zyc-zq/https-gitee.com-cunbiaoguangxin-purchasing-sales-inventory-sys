@@ -66,11 +66,11 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * 3.导出的购销的发票为excel
      *
      * @param Ids ID集合
-     * @return JsonVO<byte [ ]> 报表下载的路径
+     * @return 报表文件
      */
     @ApiOperation("导出购销发票（Excel）")
-    @GetMapping(value = "/export/excel", produces = "application/octet-stream")
-    public ResponseEntity<Object> exportExcel(@RequestParam("Ids") List<String> Ids) throws IOException {
+    @PostMapping(value = "/export/excel", produces = "application/octet-stream")
+    public ResponseEntity<Object> exportExcel(@RequestBody List<String> Ids) throws IOException {
         return invoiceService.exportInvoiceExcel(Ids);
     }
 
@@ -78,11 +78,11 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * 3.导出的购销发票为csv
      *
      * @param Ids ID集合
-     * @return JsonVO<byte [ ]> 报表下载的路径
+     * @return 报表文件
      */
     @ApiOperation("导出购销发票（CSV）")
-    @GetMapping(value = "/export/csv", produces = "application/octet-stream")
-    public ResponseEntity<Object> exportCsv(@RequestParam("Ids") List<String> Ids) {
+    @PostMapping(value = "/export/csv", produces = "application/octet-stream")
+    public ResponseEntity<Object> exportCsv(@RequestBody List<String> Ids) {
         return invoiceService.exportInvoiceCsv(Ids);
     }
 

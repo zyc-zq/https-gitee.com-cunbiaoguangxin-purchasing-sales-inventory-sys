@@ -9,6 +9,9 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import org.springframework.http.ResponseEntity;
 
+import java.io.IOException;
+import java.util.List;
+
 /**
  * 购销发票接口
  * ---------------------------------
@@ -22,8 +25,8 @@ import org.springframework.http.ResponseEntity;
 public interface TradeInvoiceApis {
     JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
     JsonVO<String> addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO);
-    JsonVO<byte[]> exportExcel();
-    JsonVO<byte[]> exportCsv();
+    ResponseEntity<Object> exportExcel( List<String> Ids) throws IOException;
+    ResponseEntity<Object> exportCsv( List<String> Ids);
     JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query);
     ResponseEntity<byte[]> exportInvoiceReportExcel();
 }

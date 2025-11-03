@@ -55,4 +55,33 @@
         ORDER BY o.time DESC, o.id DESC
     </select>
 
+    <select id="selectByIds" resultType="com.zeroone.star.finance.entity.OceSimpleViewDO">
+        SELECT
+        o.id,
+        f.`name` AS frame,
+        s.`name` AS supplier,
+        o.`time`,
+        o.`number`,
+        o.`total`,
+        o.`actual`,
+        o.`money`,
+        COALESCE(b.sum, 0) AS writeOffAmount,
+        a.`name` AS account,
+        p.`name` AS people,
+        o.examine,
+        o.nucleus,
+        u.`name` AS user,
+        o.`data`
+        FROM oce o
+        LEFT JOIN (SELECT pid, SUM(money) AS sum FROM oce_bill GROUP BY pid) b ON b.pid = o.id
+        LEFT JOIN frame f ON f.id = o.frame
+        LEFT JOIN supplier s ON s.id = o.supplier
+        LEFT JOIN people p ON p.id = o.people
+        LEFT JOIN account a ON a.id = o.account
+        LEFT JOIN `user` u ON u.id = o.`user`
+        WHERE o.id IN
+        <foreach item="item" index="index" collection="ids" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
 </mapper>

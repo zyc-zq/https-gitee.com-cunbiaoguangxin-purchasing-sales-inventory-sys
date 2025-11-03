@@ -13,6 +13,7 @@ import java.util.List;
 public interface OceSimpleViewMapper {
     IPage<OceSimpleViewDO> selectByCondition(Page<OceSimpleViewDO> page,
                                              @Param("q") OtherExpenseQuery query);
+
     List<OceSimpleViewDO> selectByCondition(@Param("q") OtherExpenseQuery query);
 
     long countByCondition(@Param("q") OtherExpenseQuery query);

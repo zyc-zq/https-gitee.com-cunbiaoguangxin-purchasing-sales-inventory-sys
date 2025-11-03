@@ -152,7 +152,7 @@ public class OtherExpenseController implements OtherExpenseApis {
      * 8.导出简表（基础字段）
      *
      * @param ids 支出单ID列表
-     * @return 表格
+     * @return 文件字节流（ResponseEntity<byte[]>）
      */
     @SneakyThrows
     @PostMapping(value = "/export", produces = "application/octet-stream")
@@ -165,7 +165,7 @@ public class OtherExpenseController implements OtherExpenseApis {
      * 9. 导出详表（含明细字段）
      *
      * @param ids 选中支出单id列表
-     * @return 表格
+     * @return 文件字节流（ResponseEntity<byte[]>）
      */
     @SneakyThrows
     @PostMapping(value = "/exportDetail", produces = "application/octet-stream")
