@@ -5,7 +5,6 @@ import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelReader;
 import com.alibaba.excel.read.listener.PageReadListener;
 import com.alibaba.excel.read.metadata.ReadSheet;
-import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.*;
@@ -17,7 +16,10 @@ import com.zeroone.star.finance.service.otherexpense.OtherExpenseService;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.components.pdf.PdfComponent;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.*;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseImportResultDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseInfoDTO;
 import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import lombok.SneakyThrows;
@@ -145,21 +147,23 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         return JsonVO.success(mainDTO);
     }
 
+
     /**
-     * 8.导出简表（基础字段）
-     *
-     * @param date
-     * @return 表格
+     * 导出选中ids的其它支出单excel
+     * @param ids 支出单ID列表
+     * @return ResponseEntity<byte[]> excel文件
      */
     @SneakyThrows
-    public ResponseEntity<byte[]> export(String date) {
-        //处理数据
-        List<OceBillDTO> oceBillDTOS = JSON.parseArray(date, OceBillDTO.class);
-        // 定义输出流
+    @Override
+    public ResponseEntity<byte[]> export(List<String> ids) {
+        List<OceSimpleViewDO> doList = simpleViewMapper.selectByIds(ids);
+        List<OtherExpenseDTO> dtoList = doList.stream().map(o -> {
+            OtherExpenseDTO dto = new OtherExpenseDTO();
+            BeanUtils.copyProperties(o, dto);
+            return dto;
+        }).collect(Collectors.toList());
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        // 生成Excel
-        easyExcel.export("用户信息", out, OceBillDTO.class, oceBillDTOS);
-        // 响应给前端
+        easyExcel.export("其它支出单", out, OtherExpenseDTO.class, dtoList);
         HttpHeaders headers = new HttpHeaders();
         String filename = "rep-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
         headers.setContentDispositionFormData("attachment", filename);
@@ -170,50 +174,63 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
     }
 
     /**
-     * 9. 导出详表（含明细字段）
-     *
-     * @param date
-     * @return 表格
+     * 批量导出其它支出单明细excel
+     * @param ids 支出单ID列表
+     * @return ResponseEntity<byte[]> excel
      */
     @SneakyThrows
-    public ResponseEntity<byte[]> exportDetail(String date) {
-        List<String> files = new ArrayList<>();
+    @Override
+    public ResponseEntity<byte[]> exportDetail(List<String> ids) {
         String desktopPath = null;
-        //处理数据
-        List<OtherExpenseExcelDTO> otherExpenseExcelDTOS = JSON.parseArray(date, OtherExpenseExcelDTO.class);
-        if (!otherExpenseExcelDTOS.isEmpty()) {
-            for (OtherExpenseExcelDTO otherExpenseExcelDTO : otherExpenseExcelDTOS) {
-                OtherExpenseExcelDTO.ClassInfo classInfo = otherExpenseExcelDTO.getClassInfo();
-                List<OtherExpenseExcelDTO.InfoItem> info = otherExpenseExcelDTO.getInfo();
-                //设置模板数据
-                Map<String, Object> datas = new HashMap<>();
-                datas.put("supplier", classInfo.getSupplier());
-                datas.put("time", classInfo.getTime());
-                datas.put("pid", classInfo.getPid());
-                datas.put("number", classInfo.getNumber());
-                datas.put("total", classInfo.getTotal());
-                datas.put("actual", classInfo.getActual());
-                datas.put("money", classInfo.getMoney());
-                datas.put("account", classInfo.getAccount());
-                datas.put("people", classInfo.getPeople());
-                datas.put("data", classInfo.getData());
-                datas.put("nucleusUrl", classInfo.getNucleusUrl());
-                datas.put("items", info);
-                // 生成PDF
-                // 获取桌面路径（跨平台）
-                desktopPath = System.getProperty("user.home") + File.separator + "Desktop" + File.separator + "pdfTemp";
-
-                // 创建桌面上的 pdfTemp 目录（如果不存在）
-                File dir = new File(desktopPath);
-                if (!dir.exists()) {
-                    dir.mkdirs();
+        List<String> files = new ArrayList<>();
+        List<OtherExpenseDetailDTO> detailDTOList = new ArrayList<>();
+        for (String id : ids) {
+            // 获取主单信息
+            OceDetailViewDO mainDO = detailMapper.selectById(id);
+            if(mainDO == null) continue;
+            OtherExpenseDetailDTO mainDTO = new OtherExpenseDetailDTO();
+            BeanUtils.copyProperties(mainDO, mainDTO);
+            // 获取明细信息
+            List<OceInfoViewDO> infoDOS = infoMapper.selectByPid(id);
+            List<OtherExpenseInfoDTO> infoDTOS = new ArrayList<>();
+            if(infoDOS != null) {
+                for (OceInfoViewDO infoDO : infoDOS) {
+                    OtherExpenseInfoDTO infoDTO = new OtherExpenseInfoDTO();
+                    BeanUtils.copyProperties(infoDO, infoDTO);
+                    infoDTOS.add(infoDTO);
                 }
-
-                // 拼接 PDF 文件输出路径
-                String outputPath = desktopPath + File.separator + classInfo.getNumber() + ".pdf";
-                files.add(outputPath);
-                pdfComponent.generateToFile("ocedetail.fo", datas, outputPath);
             }
+            mainDTO.setInfo(infoDTOS);
+            detailDTOList.add(mainDTO);
+        }
+        if(detailDTOList.isEmpty()) return null;
+        for (OtherExpenseDetailDTO otherExpenseDetailDTO : detailDTOList) {
+            Map<String, Object> datas = new HashMap<>();
+            datas.put("supplier", otherExpenseDetailDTO.getSupplier());
+            datas.put("time", otherExpenseDetailDTO.getTime());
+            datas.put("pid", otherExpenseDetailDTO.getId());
+            datas.put("number", otherExpenseDetailDTO.getNumber());
+            datas.put("total", otherExpenseDetailDTO.getTotal());
+            datas.put("actual", otherExpenseDetailDTO.getActual());
+            datas.put("money", otherExpenseDetailDTO.getMoney());
+            datas.put("account", otherExpenseDetailDTO.getAccount());
+            datas.put("people", otherExpenseDetailDTO.getPeople());
+            datas.put("data", otherExpenseDetailDTO.getData());
+            datas.put("items", otherExpenseDetailDTO.getInfo());
+            // 生成PDF
+            // 获取桌面路径（跨平台）
+            desktopPath = System.getProperty("user.home") + File.separator + "Desktop" + File.separator + "pdfTemp";
+
+            // 创建桌面上的 pdfTemp 目录（如果不存在）
+            File dir = new File(desktopPath);
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+
+            // 拼接 PDF 文件输出路径
+            String outputPath = desktopPath + File.separator + otherExpenseDetailDTO.getNumber() + ".pdf";
+            files.add(outputPath);
+            pdfComponent.generateToFile("ocedetail.fo", datas, outputPath);
         }
         String zipName = "pdfs.zip";
         if (desktopPath == null) {
@@ -230,9 +247,9 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         deleteFile(zipPath);
         // 响应给前端
         HttpHeaders headers = new HttpHeaders();
-        String filename = "rep-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".pdf";
+        String filename = "rep-detail-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".zip";
         headers.setContentDispositionFormData("attachment", filename);
-        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
         return new ResponseEntity<>(bytes, headers, HttpStatus.CREATED);
     }
 
@@ -271,7 +288,6 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
             e.printStackTrace();
         }
     }
-
 
     @Resource
     private FrameMapper frameMapper;

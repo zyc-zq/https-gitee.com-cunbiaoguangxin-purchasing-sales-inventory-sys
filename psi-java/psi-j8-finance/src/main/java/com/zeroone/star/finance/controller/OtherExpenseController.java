@@ -151,27 +151,26 @@ public class OtherExpenseController implements OtherExpenseApis {
     /**
      * 8.导出简表（基础字段）
      *
-     * @param date
+     * @param ids 支出单ID列表
      * @return 表格
      */
     @SneakyThrows
-    @GetMapping(value = "/export-simple", produces = "application/octet-stream")
+    @PostMapping(value = "/export", produces = "application/octet-stream")
     @ApiOperation(value = "导出其它支出单")
-    public ResponseEntity<byte[]> export(String date) {
-        return otherExpenseService.export(date);
+    public ResponseEntity<byte[]> export(@RequestBody List<String> ids) {
+        return otherExpenseService.export(ids);
     }
 
     /**
      * 9. 导出详表（含明细字段）
      *
-     * @param date
+     * @param ids 选中支出单id列表
      * @return 表格
      */
     @SneakyThrows
-    @GetMapping(value = "/export-detail", produces = "application/pdf")
+    @PostMapping(value = "/exportDetail", produces = "application/octet-stream")
     @ApiOperation(value = "导出其它支出单明细")
-    public ResponseEntity<byte[]> exportDetail(String date) {
-        return otherExpenseService.exportDetail(date);
+    public ResponseEntity<byte[]> exportDetail(@RequestBody List<String> ids) {
+        return otherExpenseService.exportDetail(ids);
     }
-
 }

@@ -9,6 +9,8 @@ import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 /**
  * <p>
  * 资金详情 服务类
@@ -22,10 +24,10 @@ public interface OtherExpenseService {
 
     JsonVO<OtherExpenseDetailDTO> getDetailById(String id);
 
-    ResponseEntity<byte[]> export(String date);
-
-    ResponseEntity<byte[]> exportDetail(String date);
-
-
     JsonVO<OtherExpenseImportResultDTO> importOtherExpenseExcel(MultipartFile file);
+
+    ResponseEntity<byte[]> export(List<String> ids);
+
+    ResponseEntity<byte[]> exportDetail(List<String> ids);
+
 }

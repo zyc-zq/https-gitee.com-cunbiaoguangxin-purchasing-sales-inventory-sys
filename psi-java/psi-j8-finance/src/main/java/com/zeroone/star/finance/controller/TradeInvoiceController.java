@@ -89,7 +89,8 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     /**
      * 4. 获取购销发票报表（支持条件查询 + 分页）
      *
-     * @param query@return
+     * @param query
+     * @return
      */
     @GetMapping("/list/report")
     @ApiOperation("获取发票列表")
