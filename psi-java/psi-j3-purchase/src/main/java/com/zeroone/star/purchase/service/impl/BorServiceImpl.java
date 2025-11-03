@@ -60,7 +60,7 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
         String id = bor.getId();
 
         // 2、将borInfo插入到数据库中
-        ArrayList<BorInfoDO> borInfoList = new ArrayList<>();
+        List<BorInfoDO> borInfoList = new ArrayList<>();
         for (PurchaseOrderInfoDTO borInfoDTO : borInfoDTOList) {
             BorInfoDO borInfo = BeanUtil.copyProperties(borInfoDTO, BorInfoDO.class);
             borInfo.setPid(id);    // 设置所属id
