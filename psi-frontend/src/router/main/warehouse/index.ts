@@ -50,30 +50,7 @@ const routes = [
     },
     component: () => import('@/views/warehouse/transfer/TransferOrder.vue')
   },
-  {
-      path: '/transfer-order-report',
-      name: 'TransferOrderReport',
-      meta: {
-        label: '调拨单报表'
-      },
-      component: () => import('@/views/warehouse/transfer/TransferOrderReport.vue')
-    },
-  {
-    path: '/other-inbound-report',
-    name: 'OtherInboundReport',
-    meta: {
-      label: '其他入库单报表'
-    },
-    component: () => import('@/views/warehouse/inbound/OtherInboundReport.vue')
-  },
-  {
-    path: '/other-outbound-report',
-    name: 'OtherOutboundReport',
-    meta: {
-      label: '其他出库单报表'
-    },
-    component: () => import('@/views/warehouse/outbound/OtherOutboundReport.vue')
-  },
+
   // 单据管理子菜单
   {
     path: '/warehouse/outbound-order',

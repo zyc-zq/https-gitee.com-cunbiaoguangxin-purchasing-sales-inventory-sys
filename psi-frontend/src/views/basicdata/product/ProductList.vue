@@ -8,11 +8,7 @@
           <button class="dropdown-button" @click="dropdownVisible = !dropdownVisible">
             <span class="dots-menu">•••</span>
           </button>
-          <div
-            v-if="dropdownVisible"
-            class="dropdown-content"
-            @click.stop
-          >
+          <div v-if="dropdownVisible" class="dropdown-content" @click.stop>
             <!-- 搜索表单 -->
             <div class="search-form">
               <div class="form-row">
@@ -39,16 +35,15 @@
                   size="large"
                   class="form-input"
                 />
-                <el-select
+                <el-cascader
                   v-model="searchForm.category"
+                  :options="categoryOptions"
                   placeholder="请选择商品类别"
                   clearable
                   size="large"
                   class="form-select"
-                >
-                  <el-option label="类别1" value="类别1" />
-                  <el-option label="类别2" value="类别2" />
-                </el-select>
+                  :props="{ expandTrigger: 'hover', multiple: false }"
+                />
               </div>
               <div class="form-row">
                 <el-select
@@ -64,6 +59,25 @@
                 <el-input
                   v-model="searchForm.barcode"
                   placeholder="请输入商品条码"
+                  clearable
+                  size="large"
+                  class="form-input"
+                />
+              </div>
+              <div class="form-row">
+                <el-select
+                  v-model="searchForm.type"
+                  placeholder="请选择商品类型"
+                  clearable
+                  size="large"
+                  class="form-select"
+                >
+                  <el-option label="常规商品" value="常规商品" />
+                  <el-option label="特殊商品" value="特殊商品" />
+                </el-select>
+                <el-input
+                  v-model="searchForm.remark"
+                  placeholder="请输入备注信息"
                   clearable
                   size="large"
                   class="form-input"
@@ -104,43 +118,15 @@
       <div class="table-section">
         <!-- 表格容器 - 添加滚动条 -->
         <div class="table-container">
-          <el-table
-            :data="paginatedProducts"
-            style="width: 100%"
-            border
-            highlight-current-row
+          <NormalTable
+            :tabdata="tablePageData"
+            :tabdatacolumns="tabdatacolumns"
+            :taboperbtns="taboperbtns"
+            :istabmultiple="true"
             @selection-change="handleSelectionChange"
-          >
-            <el-table-column type="selection" width="55" />
-            <el-table-column prop="name" label="商品名称" width="180" />
-            <el-table-column prop="code" label="商品编号" width="120" />
-            <el-table-column prop="model" label="商品型号" width="120" />
-            <el-table-column prop="category" label="商品类别" width="100" />
-            <el-table-column prop="brand" label="商品品牌" width="100" />
-            <el-table-column prop="type" label="商品类型" width="100" />
-            <el-table-column prop="barcode" label="商品条码" width="150" />
-            <el-table-column prop="remark" label="备注" />
-            <el-table-column label="相关操作" width="150" fixed="right">
-              <template #default="{ row }">
-                <el-button-group>
-                  <el-button size="small" @click="handleView(row)">详情</el-button>
-                  <el-button type="danger" size="small" @click="handleDelete(row)">删除</el-button>
-                </el-button-group>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
-
-        <!-- 分页 -->
-        <div class="pagination">
-          <el-pagination
-            v-model:current-page="currentPage"
-            v-model:page-size="pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            layout="total, sizes, prev, pager, next, jumper"
-            :total="filteredProducts.length"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
+            @taboper-click="handleTableOperClick"
+            @page-change="handlePageChange"
+            :tabattr="tableAttr"
           />
         </div>
       </div>
@@ -246,7 +232,7 @@
         </div>
       </el-tab-pane>
 
-      <!-- 辅助属性标签页 -->
+      <!-- 辅助属性标签页（补充所有勾选项） -->
       <el-tab-pane label="辅助属性" name="auxiliary">
         <div class="attributes-container">
           <div class="attribute-item">
@@ -304,6 +290,18 @@
             </el-checkbox-group>
           </div>
           <div class="attribute-item">
+            <span class="attribute-name">sn</span>
+            <el-checkbox-group v-model="productForm.attributes.sn2">
+              <el-checkbox label="编号">编号</el-checkbox>
+            </el-checkbox-group>
+          </div>
+          <div class="attribute-item">
+            <span class="attribute-name">4444</span>
+            <el-checkbox-group v-model="productForm.attributes.code4444">
+              <el-checkbox label="ee">ee</el-checkbox>
+            </el-checkbox-group>
+          </div>
+          <div class="attribute-item">
             <span class="attribute-name">渠道</span>
             <el-checkbox-group v-model="productForm.attributes.channel">
               <el-checkbox label="自研">自研</el-checkbox>
@@ -324,62 +322,101 @@
               <el-checkbox label="生产日期">生产日期</el-checkbox>
             </el-checkbox-group>
           </div>
+          <div class="attribute-item">
+            <span class="attribute-name">长</span>
+            <el-checkbox-group v-model="productForm.attributes.length">
+              <el-checkbox label="1">1</el-checkbox>
+              <el-checkbox label="2">2</el-checkbox>
+              <el-checkbox label="3">3</el-checkbox>
+            </el-checkbox-group>
+          </div>
+          <div class="attribute-item">
+            <span class="attribute-name">色温</span>
+            <el-checkbox-group v-model="productForm.attributes.colorTemp">
+              <el-checkbox label="www">www</el-checkbox>
+              <el-checkbox label="34343">34343</el-checkbox>
+            </el-checkbox-group>
+          </div>
+          <div class="attribute-item">
+            <span class="attribute-name">宽</span>
+            <el-checkbox-group v-model="productForm.attributes.width">
+              <el-checkbox label="1111">1111</el-checkbox>
+              <el-checkbox label="11111">11111</el-checkbox>
+            </el-checkbox-group>
+          </div>
+          <div class="custom-table-container" style="margin-top: 30px">
+            <NormalTable
+              :tabdata="{ rows: attributeTableData, total: attributeTableData.length }"
+              :tabdatacolumns="attributeTableColumns"
+              emptyText="暂无数据"
+              :istabpage="false"
+              :containerStyle="{ border: '1px solid #ebeef5', borderRadius: '4px' }"
+            />
+          </div>
         </div>
       </el-tab-pane>
 
       <!-- 属性配置标签页 -->
       <el-tab-pane label="属性配置" name="config">
         <div class="config-container">
-            <!-- 折扣策略标题行 -->
-            <div 
-              class="discount-strategy-header"
-              @click="showDiscountTable = !showDiscountTable"
-              style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 10px 0; background-color: transparent; border: none;"
-            >
-              <span>折扣策略</span>
-              <i 
-                class="el-icon-arrow-down" 
-                :class="{ 'rotate-180': showDiscountTable }"
-                style="font-size: 14px; transition: transform 0.3s;"
-              ></i>
-            </div>
-            
-            <!-- 折扣策略表格（使用公共组件） -->
-            <div v-if="showDiscountTable" class="discount-table-container" style="margin-bottom: 15px;">
-              <NormalTable 
-                :tabdata="{ rows: discountStrategies, total: discountStrategies.length }"
-                :tabdatacolumns="discountTableColumns"
-                :taboperbtns="discountTableButtons"
-                @taboper-click="handleDiscountTableOperate"
-                :istabpage="false"
-                :istabseq="false"
-                :containerStyle="{ border: '1px solid #ebeef5', borderRadius: '0 0 4px 4px' }"
-                emptyText="暂无数据"
-              >
-                <!-- 自定义操作列 -->
-                <template #customercell="{ column, row, index }">
-                  <template v-if="column.prop === 'operate'">
-                    <el-dropdown @command="(cmd) => handleDiscountStrategy(cmd, index)">
-                      <el-button type="text" size="small">
-                        相关操作 <i class="el-icon-more"></i>
-                      </el-button>
-                      <template #dropdown>
-                        <el-dropdown-menu>
-                          <el-dropdown-item command="edit">编辑</el-dropdown-item>
-                          <el-dropdown-item command="delete">删除</el-dropdown-item>
-                        </el-dropdown-menu>
-                      </template>
-                    </el-dropdown>
-                  </template>
-                </template>
-              </NormalTable>
-            </div>
-            
-            <!-- 序列商品和批次商品配置 -->
-            <div class="config-item">
-            <span>序列商品</span>
-            <el-switch v-model="productForm.config.serialProduct" style="float: right" />
+          <!-- 折扣策略标题行 -->
+          <div
+            class="discount-strategy-header"
+            @click="showDiscountTable = !showDiscountTable"
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              cursor: pointer;
+              padding: 10px 0;
+              background-color: transparent;
+              border: none;
+            "
+          >
+            <span>折扣策略</span>
+            <i
+              class="el-icon-arrow-down"
+              :class="{ 'rotate-180': showDiscountTable }"
+              style="font-size: 14px; transition: transform 0.3s"
+            ></i>
           </div>
+
+          <!-- 折扣策略表格（使用公共组件） -->
+          <div
+            v-if="showDiscountTable"
+            class="discount-table-container"
+            style="margin-bottom: 15px"
+          >
+            <NormalTable
+              :tabdata="{ rows: discountStrategies, total: discountStrategies.length }"
+              :tabdatacolumns="discountTableColumns"
+              :taboperbtns="discountTableButtons"
+              @taboper-click="handleDiscountTableOperate"
+              :istabpage="false"
+              :istabseq="false"
+              :containerStyle="{ border: '1px solid #ebeef5', borderRadius: '0 0 4px 4px' }"
+              emptyText="暂无数据"
+            >
+              <!-- 自定义操作列 -->
+              <template #customercell="{ column, row, index }">
+                <template v-if="column.prop === 'operate'">
+                  <el-dropdown @command="(cmd) => handleDiscountStrategy(cmd, index)">
+                    <el-button type="text" size="small">
+                      相关操作 <i class="el-icon-more"></i>
+                    </el-button>
+                    <template #dropdown>
+                      <el-dropdown-menu>
+                        <el-dropdown-item command="edit">编辑</el-dropdown-item>
+                        <el-dropdown-item command="delete">删除</el-dropdown-item>
+                      </el-dropdown-menu>
+                    </template>
+                  </el-dropdown>
+                </template>
+              </template>
+            </NormalTable>
+          </div>
+
+          <!-- 序列商品和批次商品配置 -->
           <div class="config-item">
             <span>批次商品</span>
             <el-switch v-model="productForm.config.batchProduct" style="float: right" />
@@ -388,7 +425,10 @@
             <span>有效期</span>
             <el-switch v-model="productForm.config.validPeriod" style="float: right" />
           </div>
-          <div class="config-item" v-if="productForm.config.batchProduct && productForm.config.validPeriod">
+          <div
+            class="config-item"
+            v-if="productForm.config.batchProduct && productForm.config.validPeriod"
+          >
             <label class="required">保质期</label>
             <el-input
               v-model.number="productForm.config.shelfLife"
@@ -399,7 +439,10 @@
               <template #append>天</template>
             </el-input>
           </div>
-          <div class="config-item" v-if="productForm.config.batchProduct && productForm.config.validPeriod">
+          <div
+            class="config-item"
+            v-if="productForm.config.batchProduct && productForm.config.validPeriod"
+          >
             <label class="required">预警阈值</label>
             <el-input
               v-model.number="productForm.config.warningThreshold"
@@ -460,6 +503,64 @@
           </div>
         </div>
       </el-tab-pane>
+
+      <!-- 拓展信息标签页 -->
+      <el-tab-pane label="拓展信息" name="extension">
+        <div class="extension-container">
+          <div class="form-grid">
+            <div class="form-item">
+              <label>多选菜单</label>
+              <el-checkbox-group v-model="productForm.extension.multiSelect1">
+                <el-checkbox label="选项1">选项1</el-checkbox>
+                <el-checkbox label="选项2">选项2</el-checkbox>
+              </el-checkbox-group>
+            </div>
+            <div class="form-item">
+              <label>附件数据</label>
+              <div class="upload-container">
+                <el-input
+                  v-model="productForm.extension.attachment"
+                  placeholder="点击上传"
+                  readonly
+                  style="width: 200px"
+                >
+                  <template #append>
+                    <el-button @click="handleAttachmentUpload">上传</el-button>
+                  </template>
+                </el-input>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-item">
+              <label>多选菜单</label>
+              <el-checkbox-group v-model="productForm.extension.multiSelect2">
+                <el-checkbox label="选项1">选项1</el-checkbox>
+                <el-checkbox label="选项2">选项2</el-checkbox>
+              </el-checkbox-group>
+            </div>
+            <div class="form-item">
+              <label>单选菜单</label>
+              <el-select v-model="productForm.extension.singleSelect" placeholder="请选择">
+                <el-option label="选项1" value="选项1" />
+                <el-option label="选项2" value="选项2" />
+                <el-option label="选项3" value="选项3" />
+              </el-select>
+            </div>
+          </div>
+
+          <div class="form-item full-width">
+            <label>多行文本</label>
+            <el-input
+              v-model="productForm.extension.multiText"
+              placeholder="请输入内容..."
+              type="textarea"
+              :rows="4"
+            />
+          </div>
+        </div>
+      </el-tab-pane>
     </el-tabs>
 
     <template #footer>
@@ -513,11 +614,17 @@
 </template>
 
 <script setup lang="ts">
-import '../styles/common-styles.css';
+import '../styles/common-styles.css'
 import { ref, computed, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, ElFilePicker } from 'element-plus'
+import { ElMessage, ElMessageBox, ElFilePicker, ElCascader } from 'element-plus'
 import { Plus, Refresh, Collection, Search, Delete } from '@element-plus/icons-vue'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
+import {
+  type PageDTO,
+  createPageDTO,
+  type MyTableColumn,
+  type MyTableOperationsBtn
+} from '@/components/normaltable/type'
 
 // 三点下拉菜单可见性
 const dropdownVisible = ref(false)
@@ -545,6 +652,12 @@ const fileList = ref<
 
 const uploadDisabled = ref(false)
 
+// 表格属性配置 - 复刻InventoryQuery样式
+const tableAttr = reactive({
+  'header-cell-style': { textAlign: 'center', backgroundColor: '#f5f7fa' },
+  'cell-style': { textAlign: 'center' }
+})
+
 // 搜索表单数据
 const searchForm = reactive({
   name: '',
@@ -557,7 +670,7 @@ const searchForm = reactive({
   remark: ''
 })
 
-// 商品表单数据
+// 商品表单数据（补充所有辅助属性）
 const productForm = reactive({
   id: '',
   name: '',
@@ -574,19 +687,23 @@ const productForm = reactive({
   type: '常规商品',
   remark: '',
   attributes: {
-    sn: [],
-    oem: [],
-    material: [],
-    surface: [],
-    color: [],
-    memory: [],
-    storage: [],
-    channel: [],
-    size: [],
-    productionDate: []
+    sn: [], // SN码
+    oem: [], // OEM
+    material: [], // 材质
+    surface: [], // 表面
+    color: [], // 颜色
+    memory: [], // 内存
+    storage: [], // 存储空间
+    sn2: [], // sn 编号
+    code4444: [], // 4444 ee
+    channel: [], // 渠道
+    size: [], // 尺码
+    productionDate: [], // 生产日期
+    length: [], // 长
+    colorTemp: [], // 色温
+    width: [] // 宽
   },
   config: {
-    serialProduct: false,
     batchProduct: false,
     validPeriod: false,
     shelfLife: 0,
@@ -595,12 +712,19 @@ const productForm = reactive({
   detail: {
     images: [],
     content: ''
+  },
+  // 拓展信息
+  extension: {
+    multiSelect1: [], // 多选菜单1
+    attachment: '', // 附件数据
+    multiSelect2: [], // 多选菜单2
+    singleSelect: '', // 单选菜单
+    multiText: '' // 多行文本
   }
 })
 
 // 分页数据
-const currentPage = ref(1)
-const pageSize = ref(10)
+const tablePageData = ref<PageDTO<any>>(createPageDTO())
 const selectedProducts = ref<any[]>([])
 
 // 折扣策略数据
@@ -621,13 +745,8 @@ const discountTableButtons = []
 
 // 折扣表格操作处理函数（预留，便于后续扩展）
 const handleDiscountTableOperate = (index, row, evtName) => {
-  // 可以根据需要扩展其他操作
   console.log('Table operation:', evtName, row)
 }
-// 序列商品开关状态
-const sequenceProductEnabled = ref(false)
-// 批次商品开关状态
-const batchProductEnabled = ref(false)
 
 // 表格数据
 const tableData = ref([
@@ -639,6 +758,7 @@ const tableData = ref([
     category: '类别1',
     brand: '品牌1',
     type: '类型1',
+    unit: '个',
     barcode: '1234567890',
     remark: '备注1'
   },
@@ -650,6 +770,7 @@ const tableData = ref([
     category: '类别2',
     brand: '品牌2',
     type: '类型2',
+    unit: '件',
     barcode: '0987654321',
     remark: '备注2'
   },
@@ -661,6 +782,7 @@ const tableData = ref([
     category: '类别3',
     brand: '品牌3',
     type: '类型3',
+    unit: '箱',
     barcode: '1122334455',
     remark: '备注3'
   },
@@ -672,6 +794,7 @@ const tableData = ref([
     category: '类别4',
     brand: '品牌4',
     type: '类型4',
+    unit: '个',
     barcode: '5544332211',
     remark: '备注4'
   },
@@ -683,19 +806,116 @@ const tableData = ref([
     category: '类别5',
     brand: '品牌5',
     type: '类型5',
+    unit: '件',
     barcode: '1234567895',
     remark: '备注5'
   }
 ])
 
+// 商品类别树形数据
+const categoryOptions = ref([
+  {
+    value: '默认类别',
+    label: '默认类别',
+    children: [
+      { value: '电脑/配件', label: '电脑/配件' },
+      { value: '染色器', label: '染色器' },
+      { value: '医疗器械', label: '医疗器械' }
+    ]
+  },
+  {
+    value: '水果',
+    label: '水果',
+    children: [
+      { value: '瓜类', label: '瓜类' },
+      { value: '手机', label: '手机' }
+    ]
+  },
+  {
+    value: '1',
+    label: '1',
+    children: [{ value: '2', label: '2' }]
+  },
+  {
+    value: '下一代防火墙',
+    label: '下一代防火墙'
+  },
+  {
+    value: '鞋子',
+    label: '鞋子'
+  },
+  {
+    value: '办公耗材',
+    label: '办公耗材'
+  }
+])
+
+// 表格列配置
+const tabdatacolumns: MyTableColumn[] = [
+  { prop: 'name', label: '商品名称', width: 180 },
+  { prop: 'code', label: '商品编号', width: 120 },
+  { prop: 'model', label: '商品型号', width: 120 },
+  { prop: 'category', label: '商品类别', width: 100 },
+  { prop: 'brand', label: '商品品牌', width: 100 },
+  { prop: 'type', label: '商品类型', width: 100 },
+  { prop: 'unit', label: '商品单位', width: 80 },
+  { prop: 'barcode', label: '商品条码', width: 150 },
+  { prop: 'remark', label: '备注' },
+  { prop: 'operate', label: '相关操作', width: 150, fixed: 'right' }
+]
+
+// 表格操作按钮配置
+const taboperbtns: MyTableOperationsBtn[] = [
+  {
+    text: '详情',
+    attr: {
+      size: 'small',
+      type: 'primary',
+      style: {
+        backgroundColor: 'white',
+        color: '#409eff',
+        borderColor: '#dcdfe6',
+        marginRight: '4px'
+      }
+    },
+    evtname: 'view'
+  },
+  {
+    text: '删除',
+    attr: {
+      size: 'small',
+      type: 'danger',
+      style: {
+        backgroundColor: 'white',
+        color: '#f56c6c',
+        borderColor: '#dcdfe6'
+      }
+    },
+    evtname: 'delete'
+  }
+]
+
+// 表格操作处理函数
+const handleTableOperClick = (index: number, row: any, evtname: string) => {
+  if (evtname === 'view') {
+    handleView(row)
+  } else if (evtname === 'delete') {
+    handleDelete(row)
+  }
+}
+
 // 计算过滤后的商品
 const filteredProducts = computed(() => {
   return tableData.value.filter((product) => {
+    const categoryValue = Array.isArray(searchForm.category)
+      ? searchForm.category[searchForm.category.length - 1]
+      : searchForm.category
+
     return (
       (!searchForm.name || product.name.includes(searchForm.name)) &&
       (!searchForm.code || product.code.includes(searchForm.code)) &&
       (!searchForm.model || product.model.includes(searchForm.model)) &&
-      (!searchForm.category || product.category.includes(searchForm.category)) &&
+      (!categoryValue || product.category.includes(categoryValue)) &&
       (!searchForm.brand || product.brand.includes(searchForm.brand)) &&
       (!searchForm.type || product.type.includes(searchForm.type)) &&
       (!searchForm.barcode || product.barcode.includes(searchForm.barcode)) &&
@@ -704,12 +924,18 @@ const filteredProducts = computed(() => {
   })
 })
 
-// 计算分页后的商品
-const paginatedProducts = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value
-  const end = start + pageSize.value
-  return filteredProducts.value.slice(start, end)
-})
+// 更新表格数据
+const updateTableData = () => {
+  const filtered = filteredProducts.value
+  tablePageData.value = {
+    ...tablePageData.value,
+    rows: filtered.slice(
+      (tablePageData.value.pageIndex - 1) * tablePageData.value.pageSize,
+      tablePageData.value.pageIndex * tablePageData.value.pageSize
+    ),
+    total: filtered.length
+  }
+}
 
 // 处理选中项变化
 const handleSelectionChange = (val: any[]) => {
@@ -717,20 +943,16 @@ const handleSelectionChange = (val: any[]) => {
 }
 
 // 分页处理函数
-const handleSizeChange = (size: number) => {
-  pageSize.value = size
-  currentPage.value = 1
-}
-
-const handleCurrentChange = (current: number) => {
-  currentPage.value = current
+const handlePageChange = (data: PageDTO<any>) => {
+  tablePageData.value = data
+  updateTableData()
 }
 
 // 搜索处理
 const handleSearch = () => {
-  currentPage.value = 1
+  tablePageData.value.pageIndex = 1
   dropdownVisible.value = false
-  console.log('搜索条件:', searchForm)
+  updateTableData()
 }
 
 // 重置搜索
@@ -738,43 +960,31 @@ const handleResetSearch = () => {
   Object.keys(searchForm).forEach((key) => {
     searchForm[key as keyof typeof searchForm] = ''
   })
-  currentPage.value = 1
+  tablePageData.value.pageIndex = 1
+  updateTableData()
 }
 
 // 批量操作
 const handleBatch = () => {
-  // 打开批量操作对话框
   batchDialogVisible.value = true
-  // 默认显示导入数据标签页
   batchActiveTab.value = 'import'
 }
 
 // 下载模板
 const handleDownloadTemplate = () => {
   ElMessage.success('模板下载中...')
-  // 这里应该调用后端API下载模板文件
 }
 
 // 上传模板
 const handleUploadTemplate = () => {
-  // 创建一个隐藏的文件输入框
   const fileInput = document.createElement('input')
   fileInput.type = 'file'
   fileInput.accept = '.xlsx,.xls'
 
-  // 监听文件选择事件
   fileInput.onchange = (event) => {
     const files = (event.target as HTMLInputElement).files
     if (files && files.length > 0) {
-      const selectedFile = files[0]
-      ElMessage.success(`已选择文件: ${selectedFile.name}`)
-
-      // 这里应该实现文件上传的实际逻辑
-      // 例如使用FormData和fetch/axios上传文件
-      const formData = new FormData()
-      formData.append('file', selectedFile)
-
-      // 模拟上传过程
+      ElMessage.success(`已选择文件: ${files[0].name}`)
       uploadDisabled.value = true
       setTimeout(() => {
         ElMessage.success('文件上传成功')
@@ -783,7 +993,6 @@ const handleUploadTemplate = () => {
     }
   }
 
-  // 触发文件选择对话框
   fileInput.click()
 }
 
@@ -795,23 +1004,13 @@ const handleExportData = () => {
   }
 
   ElMessage.success(`正在导出${selectedProducts.value.length}条数据...`)
-
-  // 这里应该实现数据导出的实际逻辑
-  // 例如调用后端API获取Excel文件，或者在前端生成Excel文件
-
-  // 模拟导出过程
   setTimeout(() => {
     ElMessage.success('数据导出成功')
-
-    // 模拟文件下载（实际项目中应该由后端提供下载链接或前端生成文件）
-    // 这里创建一个简单的CSV内容作为示例
     const csvContent =
       '商品ID,商品名称,商品编号,商品型号,商品类别,商品品牌\n' +
       selectedProducts.value
         .map((p) => `${p.id},${p.name},${p.code},${p.model},${p.category},${p.brand}`)
         .join('\n')
-
-    // 创建下载链接
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -832,16 +1031,9 @@ const handleBatchDialogClose = () => {
 // 刷新
 const handleRefresh = () => {
   ElMessage.info('正在刷新数据...')
-
-  // 模拟数据刷新过程
-  // 在实际项目中，这里应该调用API重新获取数据
   setTimeout(() => {
-    // 重置当前页码
-    currentPage.value = 1
-
-    // 刷新表格数据（这里使用模拟数据，可以替换为实际API调用）
-    // 例如: tableData.value = await fetchProductData();
-
+    tablePageData.value.pageIndex = 1
+    updateTableData()
     ElMessage.success('数据刷新成功')
   }, 500)
 }
@@ -853,29 +1045,18 @@ const handleDiscountStrategy = (command, index = null) => {
       ElMessage.success('添加折扣')
       break
     case 'edit':
-      if (index !== null) {
-        ElMessage.success(`编辑第${index + 1}个折扣`)
-      } else {
-        ElMessage.success('编辑折扣')
-      }
+      ElMessage.success(index !== null ? `编辑第${index + 1}个折扣` : '编辑折扣')
       break
     case 'delete':
-      if (index !== null) {
-        ElMessage.success(`删除第${index + 1}个折扣`)
-      } else {
-        ElMessage.success('删除折扣')
-      }
+      ElMessage.success(index !== null ? `删除第${index + 1}个折扣` : '删除折扣')
       break
   }
 }
 
 // 处理新增商品
 const handleAdd = () => {
-  // 重置表单数据
   resetProductForm()
-  // 打开对话框
   dialogVisible.value = true
-  // 激活第一个标签页
   activeTab.value = 'basic'
 }
 
@@ -911,39 +1092,37 @@ const resetProductForm = () => {
   // 重置详情
   productForm.detail.content = ''
   productForm.detail.images = []
+
+  // 重置拓展信息
+  productForm.extension.multiSelect1 = []
+  productForm.extension.attachment = ''
+  productForm.extension.multiSelect2 = []
+  productForm.extension.singleSelect = ''
+  productForm.extension.multiText = ''
 }
 
 // 处理图片上传
 const handleImageUpload = () => {
-  // 创建一个隐藏的文件输入框
   const fileInput = document.createElement('input')
   fileInput.type = 'file'
   fileInput.accept = 'image/*'
   fileInput.multiple = true
 
-  // 监听文件选择事件
   fileInput.onchange = (event) => {
     const files = (event.target as HTMLInputElement).files
     if (files && files.length > 0) {
       ElMessage.success(`已选择 ${files.length} 张图片`)
-
-      // 处理每个选择的文件
       Array.from(files).forEach((file) => {
-        // 创建文件读取器来预览图片
         const reader = new FileReader()
         reader.onload = (e) => {
           const imageUrl = e.target?.result as string
           productForm.detail.images.push(imageUrl)
         }
         reader.readAsDataURL(file)
-
-        // 这里应该实现图片上传到服务器的实际逻辑
-        // 例如使用FormData和fetch/axios上传文件
       })
     }
   }
 
-  // 触发文件选择对话框
   fileInput.click()
 }
 
@@ -963,16 +1142,31 @@ const handleDeleteImage = (index: number) => {
     })
 }
 
+// 处理附件上传
+const handleAttachmentUpload = () => {
+  const fileInput = document.createElement('input')
+  fileInput.type = 'file'
+  fileInput.accept = '*'
+
+  fileInput.onchange = (event) => {
+    const files = (event.target as HTMLInputElement).files
+    if (files && files.length > 0) {
+      productForm.extension.attachment = files[0].name
+      ElMessage.success(`附件「${files[0].name}」上传成功`)
+    }
+  }
+
+  fileInput.click()
+}
+
 // 处理对话框关闭
 const handleDialogClose = () => {
   dialogVisible.value = false
-  // 重置表单数据
   resetProductForm()
 }
 
 // 处理保存
 const handleSave = () => {
-  // 验证表单数据
   if (
     !productForm.name ||
     !productForm.code ||
@@ -986,7 +1180,6 @@ const handleSave = () => {
     return
   }
 
-  // 如果启用了有效期，需要验证保质期和预警阈值
   if (
     productForm.config.validPeriod &&
     (productForm.config.shelfLife === null || productForm.config.warningThreshold === null)
@@ -995,11 +1188,8 @@ const handleSave = () => {
     return
   }
 
-  // 模拟保存操作
   const productData = JSON.parse(JSON.stringify(productForm))
-
   if (!productForm.id) {
-    // 新增操作
     const newProduct = {
       id: Date.now().toString(),
       ...productData
@@ -1007,7 +1197,6 @@ const handleSave = () => {
     tableData.value.push(newProduct)
     ElMessage.success('商品新增成功')
   } else {
-    // 编辑操作
     const index = tableData.value.findIndex((item) => item.id === productForm.id)
     if (index > -1) {
       tableData.value[index] = {
@@ -1018,15 +1207,12 @@ const handleSave = () => {
     }
   }
 
-  // 关闭对话框
   dialogVisible.value = false
+  updateTableData()
 }
-
-// 已在前面定义
 
 // 查看商品详情
 const handleView = (product: any) => {
-  // 填充表单数据
   productForm.id = product.id
   productForm.name = product.name || ''
   productForm.code = product.code || ''
@@ -1042,11 +1228,16 @@ const handleView = (product: any) => {
   productForm.type = product.type || '常规商品'
   productForm.remark = product.remark || ''
 
-  // 填充详情数据
   productForm.detail.images = product.detail?.images || []
   productForm.detail.content = product.detail?.content || ''
 
-  // 打开对话框
+  // 加载拓展信息
+  productForm.extension.multiSelect1 = product.extension?.multiSelect1 || []
+  productForm.extension.attachment = product.extension?.attachment || ''
+  productForm.extension.multiSelect2 = product.extension?.multiSelect2 || []
+  productForm.extension.singleSelect = product.extension?.singleSelect || ''
+  productForm.extension.multiText = product.extension?.multiText || ''
+
   dialogVisible.value = true
 }
 
@@ -1062,20 +1253,35 @@ const handleDelete = (product: any) => {
       if (index > -1) {
         tableData.value.splice(index, 1)
         ElMessage.success('删除成功')
+        updateTableData()
       }
     })
     .catch(() => {
       ElMessage.info('已取消删除')
     })
 }
+// 表格列配置
+const attributeTableColumns: MyTableColumn[] = [
+  { prop: 'name', label: '属性名称', width: 200 },
+  { prop: 'purchasePrice', label: '采购价格', width: 120, sortable: true },
+  { prop: 'salesPrice', label: '销售价格', width: 120, sortable: true },
+  { prop: 'barcode', label: '条形码', flex: 1 } // 改为flex: 1，自动填充剩余宽度
+]
 
+// 表格数据（初始为空）
+const attributeTableData = ref<any[]>([])
 // 组件挂载时的初始化操作
 onMounted(() => {
-  console.log('商品管理页面已加载')
+  updateTableData()
 })
 </script>
 
 <style scoped>
+.custom-table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
 .sys-area {
   padding: 20px;
   background-color: #f0f2f5;
@@ -1134,77 +1340,6 @@ onMounted(() => {
   padding: 20px 0;
 }
 
-/* 折扣策略样式 */
-.discount-strategy-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
-  background-color: #fff;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.discount-strategy-header:hover {
-  background-color: #f5f7fa;
-}
-
-/* 使用NormalTable组件后，自定义表格样式已不再需要 */
-
-/* 配置选项样式 */
-.config-option {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
-  margin-top: 10px;
-  background-color: #fff;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-}
-
-/* 有效期配置样式 */
-.validity-period-config {
-  padding: 10px;
-  margin-top: 10px;
-  background-color: #fff;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-}
-
-/* 箭头旋转动画 */
-.rotate-180 {
-  transform: rotate(180deg);
-}
-
-:deep(.el-icon-arrow-down) {
-  transition: transform 0.3s ease;
-}
-
-.discount-table table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.discount-table th,
-.discount-table td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.discount-table th {
-  background-color: #f5f7fa;
-  font-weight: 500;
-  color: #303133;
-}
-
-.discount-table tr:last-child td {
-  border-bottom: none;
-}
-
 .attribute-item {
   margin-bottom: 20px;
   display: flex;
@@ -1223,6 +1358,31 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* 折扣策略样式 */
+.discount-strategy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background-color: #fff;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.discount-strategy-header:hover {
+  background-color: #f5f7fa;
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+:deep(.el-icon-arrow-down) {
+  transition: transform 0.3s ease;
 }
 
 /* 配置样式 */
@@ -1349,6 +1509,27 @@ onMounted(() => {
   content: attr(placeholder);
   color: #c0c4cc;
   pointer-events: none;
+}
+
+/* 拓展信息样式 */
+.extension-container {
+  padding: 20px 0;
+}
+
+.upload-container {
+  display: flex;
+  align-items: center;
+}
+
+.upload-container .el-input {
+  margin-right: 8px;
+}
+
+.form-item .el-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 5px;
 }
 
 /* 批量操作对话框样式 */
@@ -1548,23 +1729,50 @@ onMounted(() => {
   margin-bottom: 16px;
 }
 
-/* 分页样式 */
-.pagination {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
+/* 表格样式优化 */
+:deep(.el-table) {
+  border: 1px solid #ebeef5;
 }
+
+:deep(.el-table__header th) {
+  text-align: center;
+  background-color: #f5f7fa;
+  padding: 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+}
+
+:deep(.el-table__body td) {
+  text-align: center;
+  padding: 12px 0;
+  font-size: 14px;
+  color: #606266;
+  border-bottom: 1px solid #ebeef5;
+}
+
+:deep(.el-table__body tr:hover > td) {
+  background-color: #f5f7fa;
+}
+
+/* 确保选择框居中 */
+:deep(.el-table__row .el-checkbox__inner) {
+  margin: 0 auto;
+  display: block;
+}
+
+/* 操作按钮样式 */
+:deep(.el-table .el-button--small) {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* 分页样式已由NormalTable组件内部实现 */
 
 /* 响应式设计 */
 @media (max-width: 1200px) {
   .main-content {
     flex-direction: column;
-  }
-
-  .side-actions {
-    width: 100%;
-    max-height: 300px;
-    position: static;
   }
 }
 
@@ -1582,6 +1790,14 @@ onMounted(() => {
 
   .form-row {
     flex-direction: column;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-item.full-width {
+    grid-column: span 1;
   }
 }
 

@@ -8,11 +8,7 @@
           <button class="dropdown-button" @click="dropdownVisible = !dropdownVisible">
             <span class="dots-menu">•••</span>
           </button>
-          <div
-            v-if="dropdownVisible"
-            class="dropdown-content"
-            @click.stop
-          >
+          <div v-if="dropdownVisible" class="dropdown-content" @click.stop>
             <!-- 搜索表单 -->
             <div class="search-form">
               <div class="form-row">
@@ -42,22 +38,6 @@
                   <el-option label="常规类别" value="常规类别" />
                   <el-option label="特殊类别" value="特殊类别" />
                 </el-select>
-                <el-input
-                  v-model="searchForm.contactPerson"
-                  placeholder="请输入联系人员"
-                  clearable
-                  size="large"
-                  class="form-input"
-                />
-              </div>
-              <div class="form-row">
-                <el-input
-                  v-model="searchForm.phone"
-                  placeholder="请输入联系电话"
-                  clearable
-                  size="large"
-                  class="form-input"
-                />
                 <el-select
                   v-model="searchForm.belongUser"
                   placeholder="请选择所属用户"
@@ -68,6 +48,16 @@
                   <el-option label="管理员" value="管理员" />
                   <el-option label="操作员" value="操作员" />
                 </el-select>
+                <el-cascader
+                  v-model="searchForm.orgName"
+                  :options="organizationOptions"
+                  placeholder="请选择所属组织"
+                  clearable
+                  size="large"
+                  class="form-select"
+                  :props="{ expandTrigger: 'hover', multiple: false }"
+                  @change="handleOrgNameChange"
+                />
               </div>
               <div class="form-row">
                 <el-input
@@ -76,13 +66,12 @@
                   clearable
                   size="large"
                   class="form-input"
-                  style="width: calc(100% - 100px)"
                 />
+              </div>
+              <div class="form-row search-button-row">
                 <el-button circle @click="handleSearch">
                   <el-icon><Search /></el-icon>
                 </el-button>
-              </div>
-              <div class="form-row search-button-row">
                 <el-button @click="handleResetSearch">重置</el-button>
               </div>
             </div>
@@ -108,50 +97,21 @@
 
     <el-divider class="custom-divider" />
 
-    <!-- 主内容区域：表格和右侧操作栏 -->
+    <!-- 主内容区域：表格 -->
     <div class="main-content">
       <!-- 数据表格 -->
       <div class="table-section">
-        <!-- 表格容器 - 添加滚动条 -->
+        <!-- 表格容器 -->
         <div class="table-container">
-          <el-table
-            v-loading="loading"
-            :data="paginatedSuppliers"
-            style="width: 100%"
-            border
-            highlight-current-row
+          <NormalTable
+            :tabdata="tablePageData"
+            :tabdatacolumns="tabdatacolumns"
+            :taboperbtns="taboperbtns"
+            :istabmultiple="true"
             @selection-change="handleSelectionChange"
-          >
-            <el-table-column type="selection" width="55" />
-            <el-table-column prop="name" label="供应商名称" width="180" />
-            <el-table-column prop="code" label="供应商编号" width="120" />
-            <el-table-column prop="category" label="供应商类别" width="100" />
-            <el-table-column prop="contactPerson" label="联系人员" width="100" />
-            <el-table-column prop="phone" label="联系电话" width="120" />
-            <el-table-column prop="email" label="电子邮箱" width="150" />
-            <el-table-column prop="taxRate" label="增值税率" width="100" />
-            <el-table-column prop="remark" label="备注" />
-            <el-table-column label="相关操作" width="150" fixed="right">
-              <template #default="{ row }">
-                <el-button-group>
-                  <el-button size="small" @click="handleView(row)">详情</el-button>
-                  <el-button type="danger" size="small" @click="handleDelete(row)">删除</el-button>
-                </el-button-group>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
-
-        <!-- 分页 -->
-        <div class="pagination">
-          <el-pagination
-            v-model:current-page="currentPage"
-            v-model:page-size="pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            layout="total, sizes, prev, pager, next, jumper"
-            :total="filteredSuppliers.length"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
+            @taboper-click="handleTableOperClick"
+            @page-change="handlePageChange"
+            :tabattr="tableAttr"
           />
         </div>
       </div>
@@ -161,7 +121,7 @@
   <!-- 供应商编辑对话框 -->
   <el-dialog
     v-model="dialogVisible"
-    title="详情"
+    :title="dialogType === 'add' ? '新增供应商' : '供应商详情'"
     width="800px"
     :before-close="handleDialogClose"
   >
@@ -172,61 +132,98 @@
           <div class="form-grid">
             <div class="form-item">
               <label class="required">供应商名称</label>
-              <el-input v-model="supplierForm.name" placeholder="请输入供应商名称" />
+              <el-input v-model="supplierForm.name" placeholder="请输入供应商名称" :disabled="dialogType === 'view'" />
             </div>
             <div class="form-item">
               <label class="required">供应商编号</label>
-              <el-input v-model="supplierForm.code" placeholder="请输入供应商编号" />
+              <el-input v-model="supplierForm.code" placeholder="请输入供应商编号" :disabled="dialogType === 'view'" />
             </div>
           </div>
           <div class="form-grid">
             <div class="form-item">
               <label class="required">所属组织</label>
-              <el-input v-model="supplierForm.orgName" placeholder="默认组织" readonly />
+              <el-cascader
+                v-model="supplierForm.orgName"
+                :options="organizationOptions"
+                placeholder="请选择所属组织"
+                clearable
+                :props="{ expandTrigger: 'hover', multiple: false }"
+                :disabled="dialogType === 'view'"
+              />
             </div>
             <div class="form-item">
               <label class="required">所属用户</label>
-              <el-input v-model="supplierForm.belongUser" placeholder="管理员" readonly />
+              <el-select 
+                v-model="supplierForm.belongUser" 
+                placeholder="请选择所属用户"
+                filterable
+                remote
+                :remote-method="handleUserRemoteSearch"
+                @visible-change="handleUserVisibleChange"
+                ref="userSelectRef"
+                class="user-select"
+                popper-class="user-select-popper"
+                :disabled="dialogType === 'view'"
+              >
+                <template #default>
+                  <div class="search-tip">
+                    🔍 F1 输入内容回车搜索
+                  </div>
+                  <div v-for="user in filteredUserList" :key="user" class="user-select-item">
+                    <el-option :label="user" :value="user" />
+                  </div>
+                  <div class="pagination-container">
+                    <el-button 
+                      size="small" 
+                      :disabled="userPageData.currentPage === 1"
+                      @click="handleUserPageChange(-1)"
+                    >
+                      <i>←</i>
+                    </el-button>
+                    <span class="pagination-info">共{{ userPageData.total }}条</span>
+                    <el-button 
+                      size="small" 
+                      :disabled="userPageData.currentPage >= userPageData.totalPages"
+                      @click="handleUserPageChange(1)"
+                    >
+                      <i>→</i>
+                    </el-button>
+                  </div>
+                </template>
+              </el-select>
             </div>
           </div>
           <div class="form-grid">
             <div class="form-item">
               <label>供应商类别</label>
-              <el-select v-model="supplierForm.category" placeholder="请选择供应商类别">
+              <el-select v-model="supplierForm.category" placeholder="请选择供应商类别" :disabled="dialogType === 'view'">
                 <el-option label="常规类别" value="常规类别" />
                 <el-option label="特殊类别" value="特殊类别" />
               </el-select>
             </div>
             <div class="form-item">
-              <label class="required">增值税率</label>
-              <div class="rate-input-wrapper">
-                <el-input
-                  v-model.number="supplierForm.taxRate"
-                  placeholder="0"
-                  type="number"
-                />
-                <span class="rate-unit">%</span>
-              </div>
+              <label>应付款余额</label>
+              <el-input v-model.number="supplierForm.应付余额" placeholder="0" type="number" :disabled="dialogType === 'view'" />
             </div>
           </div>
           <div class="form-grid">
             <div class="form-item">
               <label>开户银行</label>
-              <el-input v-model="supplierForm.bank" placeholder="请输入开户银行" />
+              <el-input v-model="supplierForm.bank" placeholder="请输入开户银行" :disabled="dialogType === 'view'" />
             </div>
             <div class="form-item">
               <label>银行账号</label>
-              <el-input v-model="supplierForm.account" placeholder="请输入银行账号" />
+              <el-input v-model="supplierForm.account" placeholder="请输入银行账号" :disabled="dialogType === 'view'" />
             </div>
           </div>
           <div class="form-grid">
             <div class="form-item">
               <label>纳税号码</label>
-              <el-input v-model="supplierForm.taxNo" placeholder="请输入纳税人识别号" />
+              <el-input v-model="supplierForm.taxNo" placeholder="请输入纳税人识别号" :disabled="dialogType === 'view'" />
             </div>
             <div class="form-item">
               <label>备注信息</label>
-              <el-input v-model="supplierForm.remark" placeholder="请输入备注信息" />
+              <el-input v-model="supplierForm.remark" placeholder="请输入备注信息" :disabled="dialogType === 'view'" />
             </div>
           </div>
         </div>
@@ -234,33 +231,38 @@
 
       <!-- 联系资料标签页 -->
       <el-tab-pane label="联系资料" name="contact">
-        <div class="contact-container">
-          <div class="contact-header">
-            <span>主联系人</span>
-            <span>联系人员</span>
-            <span>联系号码</span>
-            <span>联系地址</span>
-            <span>相关操作</span>
-          </div>
-          <div class="contact-content table-responsive">
-            <div v-if="contactList.length === 0" class="empty-data">
-              暂无数据
+        <div class="form-content">
+          <div class="contact-section">
+            <div class="section-header">
+              <span>联系人信息</span>
             </div>
-            <div v-else v-for="(item, index) in contactList" :key="index" class="contact-item">
-              <el-checkbox v-model="item.isMain" :disabled="index !== 0"></el-checkbox>
-              <el-input v-model="item.contactPerson" placeholder="联系人" />
-              <el-input v-model="item.phone" placeholder="联系电话" />
-              <el-input v-model="item.address" placeholder="联系地址" />
-              <div class="contact-actions">
-                <el-button size="small" type="text" @click="handleEditContact(index)">编辑</el-button>
-                <el-button size="small" type="text" danger @click="handleDeleteContact(index)">删除</el-button>
-              </div>
+            <div class="contact-table-container">
+              <NormalTable
+                :tabdata="{ rows: contactList, total: contactList.length }"
+                :tabdatacolumns="contactTableColumns"
+                :taboperbtns="contactTableOperBtns"
+                :istabmultiple="false"
+                @taboper-click="handleContactTableOperClick"
+                :tabattr="{
+                  'header-cell-style': {
+                    textAlign: 'center',
+                    backgroundColor: '#f5f7fa',
+                    fontWeight: 600
+                  },
+                  'cell-style': {
+                    textAlign: 'center',
+                    padding: '12px 0'
+                  }
+                }"
+              >
+                <template #header>
+                  <el-button v-if="dialogType !== 'view'" size="small" type="primary" icon="Plus" @click="handleAddContact">
+                    新增
+                  </el-button>
+                </template>
+              </NormalTable>
+              <div v-if="contactList.length === 0" class="no-data">暂无数据</div>
             </div>
-          </div>
-          <div class="contact-footer">
-            <el-button type="primary" size="small" @click="handleAddContact">
-              <el-icon><Plus /></el-icon> 新增联系人
-            </el-button>
           </div>
         </div>
       </el-tab-pane>
@@ -269,7 +271,54 @@
     <template #footer>
       <div style="display: flex; justify-content: flex-end; gap: 10px">
         <el-button @click="handleDialogClose">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">保存</el-button>
+          <el-button v-if="dialogType !== 'view'" type="primary" @click="handleSave">保存</el-button>
+      </div>
+    </template>
+  </el-dialog>
+
+  <!-- 联系资料编辑对话框 -->
+  <el-dialog
+    v-model="contactDialogVisible"
+    title="联系资料"
+    width="600px"
+    @close="handleContactDialogClose"
+  >
+    <div class="contact-form-content">
+      <!-- 主联系人开关 -->
+      <div style="margin-bottom: 20px">
+        <el-switch
+          v-model="contactForm.isMain"
+          active-text="主联系人"
+          @change="handleMainContactChange"
+        />
+      </div>
+
+      <!-- 垂直排列的表单项 -->
+      <div class="form-item">
+        <label class="required">联系人员</label>
+        <el-input v-model="contactForm.name" placeholder="请输入联系人员" />
+      </div>
+
+      <div class="form-item">
+        <label class="required">联系号码</label>
+        <el-input v-model="contactForm.phone" placeholder="请输入联系号码" />
+      </div>
+
+      <div class="form-item">
+        <label>联系地址</label>
+        <el-input v-model="contactForm.address" placeholder="请输入联系地址" />
+      </div>
+
+      <div class="form-item">
+        <label>备注信息</label>
+        <el-input v-model="contactForm.remark" placeholder="请输入备注信息" />
+      </div>
+    </div>
+
+    <template #footer>
+      <div style="display: flex; justify-content: flex-end; gap: 10px">
+        <el-button @click="handleContactDialogClose">取消</el-button>
+        <el-button type="primary" @click="handleSaveContact">保存</el-button>
       </div>
     </template>
   </el-dialog>
@@ -277,7 +326,7 @@
   <!-- 批量操作对话框 -->
   <el-dialog
     v-model="batchDialogVisible"
-    title="批量"
+    title="批量操作"
     width="400px"
     @close="handleBatchDialogClose"
     :close-on-click-modal="false"
@@ -287,37 +336,26 @@
       <!-- 导入数据标签页 -->
       <el-tab-pane label="导入数据" name="import">
         <div class="import-content">
-          <ol>
-            <li>下载导入模板，按照模板格式填写数据</li>
-            <li>确保数据格式正确，避免导入失败</li>
-            <li>导入数据会覆盖已存在的相同编码记录</li>
+          <ol class="import-instructions">
+            <li>该功能适用于批量导入数据。</li>
+            <li>您需要下载数据模板后使用Excel录入数据。</li>
+            <li>录入数据时，请勿修改首行数据标题以及排序。</li>
+            <li>请查询使用文档获取字段格式内容以及相关导入须知。</li>
+            <li>点击下方上传模板，选择您编辑好的模板文件即可。</li>
           </ol>
           <div class="import-actions">
-            <el-button type="primary" @click="handleDownloadTemplate">下载模板</el-button>
-            <el-upload
-              class="upload-demo"
-              drag
-              action=""
-              :auto-upload="false"
-              :on-change="handleFileChange"
-              accept=".xlsx,.xls"
-            >
-              <i class="el-icon-upload"></i>
-              <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-              <div class="el-upload__tip">仅支持 xlsx/xls 格式文件</div>
-            </el-upload>
-            <el-button v-if="uploadFile" type="success" @click="handleImportData">确认导入</el-button>
+            <el-button @click="handleDownloadTemplate">下载模板</el-button>
+            <el-button type="primary" @click="handleUploadTemplate">上传模板</el-button>
           </div>
         </div>
       </el-tab-pane>
 
       <!-- 导出数据标签页 -->
       <el-tab-pane label="导出数据" name="export">
-        <div class="export-content">
-          <p>导出说明：</p>
-          <p style="color: #606266; margin-top: 10px;">根据当前搜索条件导出供应商数据</p>
+        <div class="export-content" @click="handleExportData">
           <div class="export-button-container">
-            <el-button type="primary" @click="handleExportData">导出数据</el-button>
+            <el-icon class="export-icon"><Refresh /></el-icon>
+            <span class="export-text">导出数据</span>
           </div>
         </div>
       </el-tab-pane>
@@ -326,46 +364,79 @@
 </template>
 
 <script setup lang="ts">
-import '../styles/common-styles.css';
+import '../styles/common-styles.css'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Plus, Collection, Refresh, Delete } from '@element-plus/icons-vue'
-import { SupplierAPI, type Supplier, type SupplierQuery } from '@/apis/basicdata/supplier'
+import { Search, Plus, Collection, Refresh } from '@element-plus/icons-vue'
+import NormalTable from '@/components/normaltable/NormalTable.vue'
+import {
+  type PageDTO,
+  createPageDTO,
+  type MyTableColumn,
+  type MyTableOperationsBtn
+} from '@/components/normaltable/type'
 
-// 搜索表单
-const searchForm = reactive({
-  name: '',
-  code: '',
-  category: '',
-  contactPerson: '',
-  phone: '',
-  belongUser: '',
-  remark: ''
-})
+// 组织树形数据
+const organizationOptions = ref([
+  {
+    value: '默认组织',
+    label: '默认组织',
+    children: [
+      { value: '公司1', label: '公司1' },
+      { value: '法师', label: '法师' },
+      { value: '超级管理员', label: '超级管理员' },
+      { value: '四川', label: '四川' },
+      { value: '二', label: '二', children: [
+        { value: 'NTJK', label: 'NTJK' },
+        { value: 'SCS', label: 'SCS' }
+      ]}
+    ]
+  },
+  {
+    value: '其他组织',
+    label: '其他组织',
+    children: [
+      { value: '子组织1', label: '子组织1' },
+      { value: '子组织2', label: '子组织2' }
+    ]
+  }
+])
 
-// 下拉菜单状态
+// 接口定义
+interface Supplier {
+  id: string
+  name: string
+  code: string
+  category: string
+ 应付余额?: number
+  orgName: string | string[]
+  belongUser: string
+  bank?: string
+  account?: string
+  taxNo?: string
+  remark?: string
+}
+
+interface SupplierContact {
+  id: string
+  name: string
+  phone: string
+  address: string
+  remark?: string
+  isMain: boolean
+}
+
+// 响应式数据
 const dropdownVisible = ref(false)
-
-// 批量操作对话框
-const batchDialogVisible = ref(false)
-const batchActiveTab = ref('import')
-const uploadFile = ref<File | null>(null)
-
-// 分页数据
-const currentPage = ref(1)
-const pageSize = ref(10)
-
-// 表格数据 - 模拟数据
-const supplierList = ref([
+const supplierList = ref<Supplier[]>([
   {
     id: '1',
     name: '测试供应商有限公司',
     code: 'S001',
     category: '常规类别',
-    contactPerson: '张三',
-    phone: '13800138001',
-    email: 'test@example.com',
-    taxRate: 13,
+    应付余额: 10000.00,
+    orgName: '默认组织',
+    belongUser: '管理员',
     remark: '测试供应商'
   },
   {
@@ -373,104 +444,356 @@ const supplierList = ref([
     name: '示例公司',
     code: 'S002',
     category: '特殊类别',
-    contactPerson: '李四',
-    phone: '13900139002',
-    email: 'example@demo.com',
-    taxRate: 9,
+    应付余额: 5000.50,
+    orgName: '默认组织',
+    belongUser: '管理员',
     remark: '示例数据'
-  },
-  {
-    id: '3',
-    name: 'ABC贸易公司',
-    code: 'S003',
-    category: '常规类别',
-    contactPerson: '王五',
-    phone: '13700137003',
-    email: 'abc@trade.com',
-    taxRate: 13,
-    remark: ''
-  },
-  {
-    id: '4',
-    name: 'XYZ供应商',
-    code: 'S004',
-    category: '常规类别',
-    contactPerson: '赵六',
-    phone: '13600136004',
-    email: 'xyz@supplier.com',
-    taxRate: 6,
-    remark: '长期合作供应商'
-  },
-  {
-    id: '5',
-    name: '供应商测试',
-    code: 'S005',
-    category: '特殊类别',
-    contactPerson: '孙七',
-    phone: '13500135005',
-    email: 'test@supplier.com',
-    taxRate: 0,
-    remark: '测试账号'
   }
 ])
 
-const loading = ref(false)
-const selectedRows = ref<any[]>([])
-
-// 对话框相关
 const dialogVisible = ref(false)
+const batchDialogVisible = ref(false)
 const activeTab = ref('basic')
-const supplierForm = reactive({
-  id: '',
+const batchActiveTab = ref('import')
+const dialogType = ref<'add' | 'edit'>('add')
+const currentSupplierId = ref('')
+const selectedSuppliers = ref<Supplier[]>([])
+
+// 用户列表数据
+const userList = ref<string[]>([
+  '管理员',
+  '操作员',
+  '张三',
+  '李四',
+  '王五',
+  '赵六',
+  '钱七',
+  '孙八',
+  '周九',
+  '吴十',
+  '郑十一',
+  '王十二',
+  '李十三',
+  '赵十四',
+  '钱十五'
+])
+
+// 用户分页数据
+const userPageData = reactive({
+  currentPage: 1,
+  pageSize: 6,
+  total: 0,
+  totalPages: 0
+})
+
+// 用户搜索关键词
+const userSearchQuery = ref('')
+
+// 用户选择框引用
+const userSelectRef = ref<InstanceType<typeof import('element-plus')['ElSelect']>>()
+
+// 分页数据
+const tablePageData = ref<PageDTO<Supplier>>(createPageDTO())
+
+// 表格列配置
+const tabdatacolumns: MyTableColumn[] = [
+  { prop: 'name', label: '供应商名称', width: 180 },
+  { prop: 'code', label: '供应商编号', width: 120 },
+  { prop: 'category', label: '供应商类别', width: 100 },
+  { prop: '应付余额', label: '应付款余额', width: 120 },
+  { 
+    prop: 'orgName', 
+    label: '所属组织', 
+    width: 150,
+    formatter: (row: any) => {
+      if (Array.isArray(row.orgName) && row.orgName.length > 0) {
+        return row.orgName[row.orgName.length - 1]
+      }
+      return row.orgName || ''
+    }
+  },
+  { prop: 'belongUser', label: '所属用户', width: 120 },
+  { prop: 'remark', label: '备注信息' },
+  { prop: 'operate', label: '相关操作', width: 150, fixed: 'right' }
+]
+
+// 表格操作按钮配置
+const taboperbtns = computed(() => {
+  // 如果有数据，显示详情和删除按钮；如果没有数据，则不显示操作按钮
+  if (supplierList.value.length > 0) {
+    return [
+      {
+        text: '详情',
+        attr: { 
+          size: 'small',
+          type: 'primary',
+          style: {
+            backgroundColor: 'white',
+            color: '#409eff',
+            borderColor: '#dcdfe6',
+            marginRight: '4px'
+          }
+        },
+        evtname: 'view'
+      },
+      {
+        text: '删除',
+        attr: { 
+          size: 'small', 
+          type: 'danger',
+          style: {
+            backgroundColor: 'white',
+            color: '#f56c6c',
+            borderColor: '#dcdfe6'
+          }
+        },
+        evtname: 'delete'
+      }
+    ]
+  }
+  return []
+})
+
+// 表格属性配置
+const tableAttr = reactive({
+  'header-cell-style': {
+    textAlign: 'center',
+    backgroundColor: '#f5f7fa',
+    fontWeight: 600
+  },
+  'cell-style': {
+    textAlign: 'center',
+    padding: '12px 0'
+  }
+})
+
+// 搜索表单
+const searchForm = reactive({
   name: '',
   code: '',
-  orgName: '默认组织',
+  category: '',
+  belongUser: '',
+  remark: '',
+  orgName: []
+})
+
+// 处理组织选择变化（用于搜索表单）
+const handleOrgNameChange = (value: string[]) => {
+  searchForm.orgName = value
+}
+
+// 用户下拉框可见性变化处理
+const handleUserVisibleChange = (visible: boolean) => {
+  if (visible) {
+    // 重置搜索和分页状态
+    userSearchQuery.value = ''
+    userPageData.currentPage = 1
+    
+    // 添加键盘事件监听
+    setTimeout(() => {
+      const input = document.querySelector('.user-select .el-input__inner')
+      if (input) {
+        input.addEventListener('keydown', handleUserInputKeydown)
+      }
+    }, 0)
+  } else {
+    // 移除键盘事件监听
+    const input = document.querySelector('.user-select .el-input__inner')
+    if (input) {
+      input.removeEventListener('keydown', handleUserInputKeydown)
+    }
+  }
+}
+
+// 用户输入框键盘事件处理
+const handleUserInputKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Enter') {
+    handleUserRemoteSearch((event.target as HTMLInputElement).value)
+  }
+}
+
+// 用户远程搜索处理
+const handleUserRemoteSearch = (query: string) => {
+  // 模拟远程搜索延迟
+  setTimeout(() => {
+    userSearchQuery.value = query
+    userPageData.currentPage = 1
+  }, 300)
+}
+
+// 用户分页变化处理
+const handleUserPageChange = (direction: number) => {
+  userPageData.currentPage += direction
+  // 滚动到顶部
+  setTimeout(() => {
+    const popper = document.querySelector('.user-select-popper .el-select-dropdown__wrap')
+    if (popper) {
+      popper.scrollTop = 0
+    }
+  }, 0)
+}
+
+// 供应商表单
+const supplierForm = reactive<Partial<Supplier>>({
+  name: '',
+  code: '',
+  orgName: ['默认组织'],
   belongUser: '管理员',
   category: '常规类别',
-  taxRate: 0,
+  应付余额: 0,
   bank: '',
   account: '',
   taxNo: '',
   remark: ''
 })
 
-// 联系资料列表
-const contactList = ref([
+// 联系人列表
+const contactList = ref<SupplierContact[]>([
   {
-    id: '',
-    supplierId: '',
-    contactPerson: '',
+    id: Date.now().toString(),
+    name: '',
     phone: '',
-    email: '',
     address: '',
+    remark: '',
     isMain: true
   }
 ])
 
+// 联系资料编辑弹窗相关
+const contactDialogVisible = ref(false)
+const contactDialogType = ref<'add' | 'edit'>('add')
+const currentContactIndex = ref(-1)
+const contactForm = reactive<Partial<SupplierContact>>({
+  name: '',
+  phone: '',
+  address: '',
+  remark: '',
+  isMain: false
+})
+
+// 联系人表格列配置
+const contactTableColumns = ref<MyTableColumn[]>([
+  { prop: 'name', label: '联系人员', width: 150 },
+  { prop: 'phone', label: '联系号码', width: 150 },
+  { prop: 'address', label: '联系地址', width: 200 },
+  { prop: 'remark', label: '备注信息', width: 200 },
+  {
+    prop: 'operate',
+    label: '相关操作',
+    width: 180,
+    fixed: 'right'
+  }
+])
+
+// 联系人表格操作按钮
+const contactTableOperBtns = computed(() => {
+  // 检查是否有有效的联系人数据且不是只读模式
+  const hasValidContacts = contactList.value.length > 0 && 
+    contactList.value.some(contact => contact.name || contact.phone || contact.address);
+    
+  if (hasValidContacts && dialogType.value !== 'view') {
+    return [
+      {
+        text: '详情',
+        attr: {
+          size: 'small',
+          type: 'primary',
+          style: {
+            backgroundColor: 'white',
+            color: '#409eff',
+            borderColor: '#dcdfe6',
+            marginRight: '4px'
+          }
+        },
+        evtname: 'detail'
+      },
+      {
+        text: '删除',
+        attr: {
+          size: 'small',
+          type: 'danger',
+          style: {
+            backgroundColor: 'white',
+            color: '#f56c6c',
+            borderColor: '#dcdfe6'
+          }
+        },
+        evtname: 'delete'
+      }
+    ]
+  }
+  return []
+})
+
 // 计算属性
 const filteredSuppliers = computed(() => {
-  return supplierList.value.filter(supplier => {
+  return supplierList.value.filter((supplier) => {
+    const nameMatch =
+      !searchForm.name || supplier.name.toLowerCase().includes(searchForm.name.toLowerCase())
+    const codeMatch =
+      !searchForm.code || supplier.code.toLowerCase().includes(searchForm.code.toLowerCase())
+    const categoryMatch = !searchForm.category || supplier.category === searchForm.category
+    const belongUserMatch =
+      !searchForm.belongUser || supplier.belongUser.includes(searchForm.belongUser)
+    const remarkMatch =
+      !searchForm.remark || (supplier.remark && supplier.remark.includes(searchForm.remark))
+    
+    // 处理组织过滤
+    const orgNameMatch = !searchForm.orgName || searchForm.orgName.length === 0 || 
+      (Array.isArray(searchForm.orgName) && searchForm.orgName.length > 0 && 
+       (Array.isArray(supplier.orgName) && supplier.orgName.some(item => searchForm.orgName!.includes(item)) || 
+        supplier.orgName === searchForm.orgName[searchForm.orgName.length - 1]))
+
     return (
-      (!searchForm.name || supplier.name.includes(searchForm.name)) &&
-      (!searchForm.code || supplier.code.includes(searchForm.code)) &&
-      (!searchForm.category || supplier.category === searchForm.category) &&
-      (!searchForm.contactPerson || supplier.contactPerson.includes(searchForm.contactPerson)) &&
-      (!searchForm.phone || supplier.phone.includes(searchForm.phone)) &&
-      (!searchForm.belongUser || supplier.belongUser?.includes(searchForm.belongUser)) &&
-      (!searchForm.remark || supplier.remark?.includes(searchForm.remark))
+      nameMatch &&
+      codeMatch &&
+      categoryMatch &&
+      belongUserMatch &&
+      remarkMatch &&
+      orgNameMatch
     )
   })
 })
 
-const paginatedSuppliers = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value
-  const end = start + pageSize.value
-  return filteredSuppliers.value.slice(start, end)
+// 计算属性 - 过滤后的用户列表
+const filteredUserList = computed(() => {
+  const filtered = userSearchQuery.value
+    ? userList.value.filter(user => 
+        user.toLowerCase().includes(userSearchQuery.value.toLowerCase())
+      )
+    : userList.value
+  
+  // 更新总数和总页数
+  userPageData.total = filtered.length
+  userPageData.totalPages = Math.ceil(filtered.length / userPageData.pageSize)
+  
+  // 确保当前页不超过总页数
+  if (userPageData.currentPage > userPageData.totalPages && userPageData.totalPages > 0) {
+    userPageData.currentPage = userPageData.totalPages
+  }
+  
+  // 返回当前页的数据
+  const startIndex = (userPageData.currentPage - 1) * userPageData.pageSize
+  const endIndex = startIndex + userPageData.pageSize
+  return filtered.slice(startIndex, endIndex)
 })
+
+// 更新表格数据
+const updateTableData = () => {
+  const filtered = filteredSuppliers.value
+  tablePageData.value = {
+    ...tablePageData.value,
+    rows: filtered.slice(
+      (tablePageData.value.pageIndex - 1) * tablePageData.value.pageSize,
+      tablePageData.value.pageIndex * tablePageData.value.pageSize
+    ),
+    total: filtered.length
+  }
+}
 
 // 生命周期
 onMounted(() => {
-  loadSupplierList()
+  updateTableData()
   document.addEventListener('click', handleDocumentClick)
 })
 
@@ -478,31 +801,7 @@ onUnmounted(() => {
   document.removeEventListener('click', handleDocumentClick)
 })
 
-// 加载供应商列表
-async function loadSupplierList() {
-  loading.value = true
-  try {
-    // 实际项目中应该调用API获取数据
-    // const params = {
-    //   ...searchForm,
-    //   current: currentPage.value,
-    //   size: pageSize.value
-    // }
-    // const res = await SupplierAPI.getSupplierList(params)
-    // supplierList.value = res.data.records
-    // pagination.total = res.data.total
-    
-    // 使用模拟数据
-    await new Promise(resolve => setTimeout(resolve, 500))
-  } catch (error) {
-    ElMessage.error('加载供应商列表失败')
-    console.error('加载供应商列表失败:', error)
-  } finally {
-    loading.value = false
-  }
-}
-
-// 点击文档其他区域关闭下拉菜单
+// 事件处理函数
 function handleDocumentClick(event: MouseEvent) {
   const target = event.target as HTMLElement
   if (!target.closest('.dropdown-menu')) {
@@ -510,252 +809,350 @@ function handleDocumentClick(event: MouseEvent) {
   }
 }
 
-// 查询
 function handleSearch() {
-  currentPage.value = 1
+  tablePageData.value.pageIndex = 1
   dropdownVisible.value = false
+  updateTableData()
 }
 
-// 重置搜索
 function handleResetSearch() {
   Object.assign(searchForm, {
     name: '',
     code: '',
     category: '',
-    contactPerson: '',
-    phone: '',
     belongUser: '',
-    remark: ''
+    remark: '',
+    orgName: []
   })
-  currentPage.value = 1
+  tablePageData.value.pageIndex = 1
+  updateTableData()
 }
 
-// 刷新
-function handleRefresh() {
-  handleResetSearch()
-  loadSupplierList()
+// 处理选中项变化
+const handleSelectionChange = (val: any[]) => {
+  selectedSuppliers.value = val
 }
 
-// 选择变化
-function handleSelectionChange(val: any[]) {
-  selectedRows.value = val
+// 分页处理函数
+const handlePageChange = (data: PageDTO<any>) => {
+  tablePageData.value = data
+  updateTableData()
 }
 
-// 批量操作
-function handleBatch() {
-  batchDialogVisible.value = true
-}
-
-// 下载模板
-function handleDownloadTemplate() {
-  // 实际项目中应该调用API下载模板
-  ElMessage.success('模板下载成功')
-}
-
-// 文件变化
-function handleFileChange(file: any) {
-  uploadFile.value = file.raw
-}
-
-// 导入数据
-function handleImportData() {
-  if (!uploadFile.value) {
-    ElMessage.warning('请选择要导入的文件')
-    return
+// 表格操作处理函数
+const handleTableOperClick = (index: number, row: any, evtname: string) => {
+  if (evtname === 'view') {
+    handleView(row)
+  } else if (evtname === 'delete') {
+    handleDelete(row)
   }
-  
-  loading.value = true
-  // 实际项目中应该调用API导入数据
-  setTimeout(() => {
-    ElMessage.success('导入成功')
-    batchDialogVisible.value = false
-    uploadFile.value = null
-    loadSupplierList()
-    loading.value = false
-  }, 1000)
 }
 
-// 导出数据
-function handleExportData() {
-  // 实际项目中应该调用API导出数据
-  ElMessage.success('导出成功')
-  batchDialogVisible.value = false
-}
-
-// 分页大小变化
-function handleSizeChange(val: number) {
-  pageSize.value = val
-  currentPage.value = 1
-}
-
-// 页码变化
-function handleCurrentChange(val: number) {
-  currentPage.value = val
-}
-
-// 新增
 function handleAdd() {
-  // 清空表单数据
+  dialogType.value = 'add'
+  currentSupplierId.value = ''
   Object.assign(supplierForm, {
-    id: '',
     name: '',
     code: '',
-    orgName: '默认组织',
+    orgName: ['默认组织'],
     belongUser: '管理员',
     category: '常规类别',
-    taxRate: 0,
+    应付余额: 0,
     bank: '',
     account: '',
     taxNo: '',
     remark: ''
   })
-  
-  // 清空联系资料
-  contactList.value = [{
-    id: '',
-    supplierId: '',
-    contactPerson: '',
-    phone: '',
-    email: '',
-    address: '',
-    isMain: true
-  }]
-  
+  contactList.value = [
+    {
+      id: Date.now().toString(),
+      name: '',
+      phone: '',
+      address: '',
+      remark: '',
+      isMain: true
+    }
+  ]
   activeTab.value = 'basic'
   dialogVisible.value = true
 }
 
-// 查看详情
-function handleView(row: any) {
-  // 复制数据到表单
-  Object.assign(supplierForm, row)
-  
-  // 模拟联系资料数据
-  contactList.value = [{
-    id: '1',
-    supplierId: row.id,
-    contactPerson: row.contactPerson,
-    phone: row.phone,
-    email: row.email,
-    address: '',
-    isMain: true
-  }]
-  
+function handleView(row: Supplier) {
+  dialogType.value = 'view'
+  currentSupplierId.value = row.id
+  // 确保orgName是数组格式
+  const orgNameValue = Array.isArray(row.orgName) ? row.orgName : [row.orgName]
+  Object.assign(supplierForm, {
+    name: row.name,
+    code: row.code,
+    orgName: orgNameValue,
+    belongUser: row.belongUser,
+    category: row.category,
+    应付余额: row.应付余额 || 0,
+    bank: row.bank || '',
+    account: row.account || '',
+    taxNo: row.taxNo || '',
+    remark: row.remark || ''
+  })
+  // 模拟联系人数据
+  contactList.value = [
+    {
+      id: Date.now().toString(),
+      name: '',
+      phone: '',
+      address: '',
+      remark: '',
+      isMain: true
+    }
+  ]
   activeTab.value = 'basic'
   dialogVisible.value = true
 }
 
-// 关闭对话框
-function handleDialogClose() {
-  dialogVisible.value = false
-}
-
-// 批量对话框关闭
-function handleBatchDialogClose() {
-  batchActiveTab.value = 'import'
-  uploadFile.value = null
-}
-
-// 删除
-function handleDelete(row: any) {
+function handleDelete(row: Supplier) {
   ElMessageBox.confirm(`确定要删除供应商「${row.name}」吗？`, '删除确认', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(async () => {
-    try {
-      // 实际项目中应该调用API删除数据
-      supplierList.value = supplierList.value.filter(item => item.id !== row.id)
-      ElMessage.success('删除成功')
-    } catch (error) {
-      ElMessage.error('删除失败')
-    }
   })
+    .then(() => {
+      supplierList.value = supplierList.value.filter((supplier) => supplier.id !== row.id)
+      ElMessage.success('删除成功')
+      updateTableData()
+    })
+    .catch(() => {
+      // 取消删除
+    })
 }
 
-// 提交表单
-async function handleSubmit() {
-  try {
-    // 表单验证
-    if (!supplierForm.name || !supplierForm.code) {
-      ElMessage.warning('请填写必填项')
-      return
-    }
-    
-    // 实际项目中应该调用API保存数据
-    if (!supplierForm.id) {
-      // 新增
-      const newSupplier = {
-        ...supplierForm,
-        id: Date.now().toString(),
-        contactPerson: contactList.value[0]?.contactPerson || '',
-        phone: contactList.value[0]?.phone || '',
-        email: contactList.value[0]?.email || ''
-      }
-      supplierList.value.unshift(newSupplier)
-      ElMessage.success('新增成功')
-    } else {
-      // 编辑
-      const index = supplierList.value.findIndex(item => item.id === supplierForm.id)
-      if (index !== -1) {
-        supplierList.value[index] = {
-          ...supplierList.value[index],
-          ...supplierForm,
-          contactPerson: contactList.value[0]?.contactPerson || '',
-          phone: contactList.value[0]?.phone || '',
-          email: contactList.value[0]?.email || ''
-        }
-        ElMessage.success('更新成功')
-      }
-    }
-    
-    dialogVisible.value = false
-  } catch (error) {
-    ElMessage.error('保存失败')
+// 处理联系人表格操作点击
+const handleContactTableOperClick = (index: number, row: SupplierContact, evtname: string) => {
+  if (evtname === 'detail') {
+    handleEditContact(row, index)
+  } else if (evtname === 'delete') {
+    handleDeleteContact(index)
   }
 }
 
-// 新增联系人
 function handleAddContact() {
-  contactList.value.push({
-    id: '',
-    supplierId: supplierForm.id,
-    contactPerson: '',
+  contactDialogType.value = 'add'
+  currentContactIndex.value = -1
+  // 重置表单
+  Object.assign(contactForm, {
+    name: '',
     phone: '',
-    email: '',
     address: '',
+    remark: '',
     isMain: false
   })
+  contactDialogVisible.value = true
 }
 
-// 编辑联系人
-function handleEditContact(index: number) {
-  // 可以在这里打开编辑联系人的对话框
-  ElMessage.info('编辑联系人功能待实现')
+function handleEditContact(contact: SupplierContact, index: number) {
+  contactDialogType.value = 'edit'
+  currentContactIndex.value = index
+  // 填充表单数据
+  Object.assign(contactForm, contact)
+  contactDialogVisible.value = true
 }
 
-// 删除联系人
 function handleDeleteContact(index: number) {
   if (contactList.value.length <= 1) {
     ElMessage.warning('至少保留一个联系人')
     return
   }
-  contactList.value.splice(index, 1)
+  ElMessageBox.confirm('确定要删除该联系人吗？', '删除确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  })
+    .then(() => {
+      contactList.value.splice(index, 1)
+      ElMessage.success('删除成功')
+    })
+    .catch(() => {
+      ElMessage.info('已取消删除')
+    })
+}
+
+// 处理主联系人状态变化
+const handleMainContactChange = () => {
+  if (contactForm.isMain) {
+    // 如果当前联系人设为主联系人，将其他联系人设为非主联系人
+    contactList.value.forEach((contact) => {
+      contact.isMain = false
+    })
+  }
+}
+
+// 处理保存联系人
+const handleSaveContact = () => {
+  // 验证必填项
+  if (!contactForm.name || !contactForm.phone) {
+    ElMessage.error('请填写必填项（联系人员和联系号码）')
+    return
+  }
+
+  if (contactDialogType.value === 'add') {
+    // 添加新联系人
+    const newContact: SupplierContact = {
+      id: Date.now().toString(),
+      name: contactForm.name!,
+      phone: contactForm.phone!,
+      address: contactForm.address || '',
+      remark: contactForm.remark,
+      isMain: contactForm.isMain
+    }
+
+    // 如果新联系人设为主联系人，将其他联系人设为非主联系人
+    if (newContact.isMain) {
+      contactList.value.forEach((contact) => {
+        contact.isMain = false
+      })
+    }
+
+    contactList.value.push(newContact)
+    ElMessage.success('添加成功')
+  } else {
+    // 编辑现有联系人
+    if (currentContactIndex.value !== -1) {
+      const updatedContact = {
+        ...contactList.value[currentContactIndex.value],
+        name: contactForm.name!,
+        phone: contactForm.phone!,
+        address: contactForm.address || '',
+        remark: contactForm.remark,
+        isMain: contactForm.isMain
+      }
+
+      // 如果更新后的联系人设为主联系人，将其他联系人设为非主联系人
+      if (updatedContact.isMain) {
+        contactList.value.forEach((contact, index) => {
+          if (index !== currentContactIndex.value) {
+            contact.isMain = false
+          }
+        })
+      }
+
+      contactList.value[currentContactIndex.value] = updatedContact
+      ElMessage.success('更新成功')
+    }
+  }
+
+  contactDialogVisible.value = false
+}
+
+// 处理联系资料对话框关闭
+const handleContactDialogClose = () => {
+  contactDialogVisible.value = false
+}
+
+function handleSave() {
+  if (
+    !supplierForm.name ||
+    !supplierForm.code ||
+    !supplierForm.orgName ||
+    !supplierForm.belongUser
+  ) {
+    ElMessage.error('请填写必填项')
+    return
+  }
+
+  if (dialogType.value === 'add') {
+    const newSupplier: Supplier = {
+      id: Date.now().toString(),
+      name: supplierForm.name!,
+      code: supplierForm.code!,
+      category: supplierForm.category || '常规类别',
+      应付余额: supplierForm.应付余额 || 0,
+      orgName: supplierForm.orgName!,
+      belongUser: supplierForm.belongUser!,
+      bank: supplierForm.bank,
+      account: supplierForm.account,
+      taxNo: supplierForm.taxNo,
+      remark: supplierForm.remark
+    }
+    supplierList.value.unshift(newSupplier)
+    ElMessage.success('新增成功')
+  }
+  // 移除编辑功能，只保留新增功能
+
+  dialogVisible.value = false
+  updateTableData()
+}
+
+function handleDialogClose() {
+  dialogVisible.value = false
+}
+
+function handleRefresh() {
+  ElMessage.info('正在刷新数据...')
+  setTimeout(() => {
+    ElMessage.success('数据刷新成功')
+    updateTableData()
+  }, 500)
+}
+
+// 批量操作相关函数
+function handleBatch() {
+  batchDialogVisible.value = true
+}
+
+function handleBatchDialogClose() {
+  batchDialogVisible.value = false
+}
+
+function handleDownloadTemplate() {
+  ElMessage.success('模板下载中...')
+}
+
+function handleUploadTemplate() {
+  const fileInput = document.createElement('input')
+  fileInput.type = 'file'
+  fileInput.accept = '.xlsx,.xls'
+  fileInput.onchange = (event) => {
+    const files = (event.target as HTMLInputElement).files
+    if (files && files.length > 0) {
+      const selectedFile = files[0]
+      ElMessage.success(`已选择文件: ${selectedFile.name}`)
+      // 模拟上传过程
+      setTimeout(() => {
+        ElMessage.success('文件上传成功')
+      }, 1000)
+    }
+  }
+  fileInput.click()
+}
+
+function handleExportData() {
+  if (selectedSuppliers.value.length === 0) {
+    ElMessage.warning('请先选择要导出的供应商')
+    return
+  }
+  ElMessage.success(`正在导出${selectedSuppliers.value.length}条数据...`)
+  setTimeout(() => {
+    ElMessage.success('数据导出成功')
+  }, 1000)
 }
 </script>
 
 <style scoped>
 .sys-area {
   padding: 20px;
+  background-color: #f0f2f5;
+  min-height: 100vh;
 }
 
+/* 操作栏样式 */
 .operation-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  position: relative;
-  z-index: 10;
+  background: white;
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
 }
 
 .operation-left {
@@ -769,91 +1166,60 @@ function handleDeleteContact(index: number) {
 }
 
 .action-btn {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  min-width: 80px;
+  font-size: 14px;
 }
 
-/* 确保新增按钮使用与 CustomerList.vue 相同的背景色 */
-.operation-right .el-button--primary {
-  background-color: #409eff !important;
-  border-color: #409eff !important;
-  color: white !important;
-}
-
-.custom-divider {
-  margin: 10px 0 20px 0;
-}
-
-.main-content {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.table-section {
-  background-color: #ffffff;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.table-container {
-  margin-bottom: 20px;
-  overflow-x: auto;
-}
-
-.pagination {
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* 下拉菜单样式 */
+/* 三点下拉菜单样式 */
 .dropdown-menu {
   position: relative;
+  display: inline-block;
 }
 
 .dropdown-button {
   background: none;
   border: none;
-  cursor: pointer;
   font-size: 20px;
-  padding: 8px;
-  color: #606266;
-  transition: color 0.3s;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 4px;
+  transition: background-color 0.3s;
 }
 
 .dropdown-button:hover {
-  color: #409eff;
-}
-
-.dots-menu {
-  letter-spacing: 2px;
+  background-color: #f5f5f5;
 }
 
 .dropdown-content {
   position: absolute;
-  top: 100%;
   left: 0;
-  z-index: 1000;
-  background-color: #ffffff;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  padding: 16px;
-  margin-top: 4px;
+  top: 100%;
+  background-color: white;
   min-width: 800px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  padding: 16px;
+  z-index: 1000;
+  margin-top: 4px;
   max-height: calc(100vh - 100px);
   overflow-y: auto;
 }
 
+/* 搜索表单样式 */
 .search-form {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 16px;
 }
 
 .form-row {
+  display: flex;
+  gap: 16px;
+}
+
+.form-input,
+.form-select {
+  flex: 1;
 }
 
 .search-button-row {
@@ -874,75 +1240,33 @@ function handleDeleteContact(index: number) {
   color: #409eff;
 }
 
-.form-row {
+/* 分割线样式 */
+.custom-divider {
+  margin: 16px 0;
+}
+
+/* 主内容区域样式 */
+.main-content {
   display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  gap: 16px;
 }
 
-.form-input,
-.form-select {
+.table-section {
   flex: 1;
-  min-width: 200px;
-}
-
-/* 批量操作对话框样式 */
-.batch-tabs .el-tabs__content {
-  padding: 20px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
-}
-
-.import-content {
-  background-color: #ffffff;
-  padding: 20px;
-  border-radius: 4px;
-}
-
-.import-content ol {
-  margin: 0 0 20px 20px;
-  color: #606266;
-}
-
-.import-content li {
-  margin-bottom: 8px;
-}
-
-.import-actions {
   display: flex;
   flex-direction: column;
-  gap: 15px;
 }
 
-.upload-demo {
-  border: 2px dashed #c0ccda;
-  border-radius: 6px;
-  padding: 40px 20px;
-  text-align: center;
-  background-color: #fafafa;
-  transition: all 0.3s;
-}
-
-.upload-demo:hover {
-  border-color: #409eff;
-}
-
-.export-content {
-  background-color: #ffffff;
-  padding: 20px;
-  border-radius: 4px;
-}
-
-.export-button-container {
-  margin-top: 30px;
-  display: flex;
-  justify-content: center;
+/* 表格容器样式 */
+.table-container {
+  flex: 1;
+  overflow-x: auto;
+  margin-bottom: 16px;
 }
 
 /* 表单样式 */
 .form-content {
-  padding: 10px 0;
+  padding: 20px 0;
 }
 
 .form-grid {
@@ -955,12 +1279,11 @@ function handleDeleteContact(index: number) {
 .form-item {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  position: relative;
+  gap: 5px;
 }
 
 .form-item label {
-  font-weight: 500;
+  font-size: 14px;
   color: #606266;
 }
 
@@ -973,75 +1296,205 @@ function handleDeleteContact(index: number) {
 .rate-input-wrapper {
   display: flex;
   align-items: center;
-}
-
-.rate-unit {
-  margin-left: 8px;
-  color: #606266;
-}
-
-/* 联系资料样式 */
-.contact-container {
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-}
-
-.contact-header {
-  display: grid;
-  grid-template-columns: 80px 120px 120px 1fr 100px;
-  padding: 12px 16px;
-  background-color: #f5f7fa;
-  font-weight: 500;
-  color: #606266;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.contact-content {
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.contact-item {
-  display: grid;
-  grid-template-columns: 80px 120px 120px 1fr 100px;
-  padding: 12px 16px;
-  border-bottom: 1px solid #ebeef5;
-  align-items: center;
   gap: 8px;
 }
 
-.contact-item:last-child {
-  border-bottom: none;
+.rate-unit {
+  color: #606266;
+  font-size: 14px;
 }
 
-.contact-item .el-input {
+/* 联系人部分样式 */
+.contact-section {
+  margin-top: 10px;
+}
+
+/* 用户选择框样式 */
+.user-select {
   width: 100%;
 }
 
-.contact-actions {
+.user-select-item {
+  padding: 5px 0;
+}
+
+.search-tip {
+  padding: 10px;
+  text-align: center;
+  color: #909399;
+  font-size: 14px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.pagination-container {
   display: flex;
-  gap: 5px;
-}
-
-.contact-footer {
-  padding: 12px 16px;
-  text-align: right;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
   border-top: 1px solid #ebeef5;
+  margin-top: 5px;
 }
 
-.empty-data {
+.pagination-info {
+  color: #606266;
+  font-size: 14px;
+}
+
+.user-select-popper .el-select-dropdown__wrap {
+  max-height: 250px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.contact-table-container {
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.no-data {
   text-align: center;
   padding: 40px;
   color: #909399;
+  font-size: 14px;
+}
+
+/* 联系资料表单样式 */
+.contact-form-content {
+  padding: 20px 0;
+}
+
+/* 批量操作对话框样式 */
+.batch-tabs .el-tabs__content {
+  padding: 20px 0;
+}
+
+.import-content {
+  min-height: 200px;
+}
+
+.import-instructions {
+  margin: 0 0 30px 0;
+  padding-left: 20px;
+  color: #606266;
+  font-size: 14px;
+  line-height: 28px;
+}
+
+.import-instructions li {
+  margin-bottom: 8px;
+}
+
+.import-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* 导出数据样式 */
+.export-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  cursor: pointer;
+}
+
+.export-button-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  border: 1px dashed #dcdfe6;
+  border-radius: 4px;
+  width: 150px;
+  transition: all 0.3s ease;
+}
+
+.export-button-container:hover {
+  border-color: #409eff;
+  color: #409eff;
+}
+
+.export-icon {
+  font-size: 32px;
+  margin-bottom: 10px;
+  transform: rotate(180deg);
+}
+
+.export-text {
+  font-size: 14px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .operation-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .operation-right {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* 表格样式 */
+:deep(.el-table) {
+  border: 1px solid #ebeef5;
+}
+
 :deep(.el-table__header th) {
+  text-align: center;
   background-color: #f5f7fa;
-  font-weight: 500;
+  padding: 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
 }
 
 :deep(.el-table__body td) {
+  text-align: center;
   padding: 12px 0;
+  font-size: 14px;
+  color: #606266;
+  border-bottom: 1px solid #ebeef5;
+}
+
+:deep(.el-table__body tr:hover > td) {
+  background-color: #f5f7fa;
+}
+
+/* 确保选择框居中 */
+:deep(.el-table__row .el-checkbox__inner) {
+  margin: 0 auto;
+  display: block;
+}
+
+/* 操作按钮样式 */
+:deep(.el-table .el-button--small) {
+  padding: 6px 12px;
+  font-size: 13px;
 }
 </style>
