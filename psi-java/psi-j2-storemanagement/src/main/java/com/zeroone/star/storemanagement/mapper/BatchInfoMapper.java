@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.j2.store.BatchDetailDTO;
 import com.zeroone.star.project.query.j2.store.BatchDetailQuery;
 import com.zeroone.star.storemanagement.entity.BatchInfoDO;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -28,4 +29,6 @@ public interface BatchInfoMapper extends BaseMapper<BatchInfoDO> {
      */
     Page<BatchDetailDTO> getBatchDetail(Page<BatchDetailDTO> page, @Param("batchDetailQuery") BatchDetailQuery batchDetailQuery);
 
+    @Delete("delete from is_batch_info where info = #{info}")
+    void deleteByInfo(String info);
 }

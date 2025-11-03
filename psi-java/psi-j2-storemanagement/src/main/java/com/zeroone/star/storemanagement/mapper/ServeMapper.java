@@ -5,8 +5,8 @@ import org.apache.ibatis.annotations.*;
 
 @Mapper
 public interface ServeMapper {
-    @Select("select id,goods,attr,nums from is_serve where goods = #{goods}")
-    ServeDO getByGoods(String goods);
+    @Select("select id,goods,attr,nums from is_serve where goods = #{goods} and attr = #{attr}")
+    ServeDO getByGoodsAndAttr(String goods,String attr);
 
     @Insert("insert into is_serve (id, goods, attr, nums) values(#{id},#{goods},#{attr},#{nums})")
     void insert(ServeDO serveDO);

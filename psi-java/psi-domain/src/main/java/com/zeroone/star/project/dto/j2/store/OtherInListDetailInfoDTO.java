@@ -45,9 +45,6 @@ public class OtherInListDetailInfoDTO{
     @ApiModelProperty(value = "数量", example = "1.0000")
     private BigDecimal nums;
 
-    @ApiModelProperty(value = "序列号", example = "1")
-    private List<String> serial;
-
     @ApiModelProperty(value = "总成本", example = "1.0000")
     private BigDecimal total;
 

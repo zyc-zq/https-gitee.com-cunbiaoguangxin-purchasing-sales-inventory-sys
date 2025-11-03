@@ -9,11 +9,7 @@ import java.util.List;
 
 public interface RoomMapper extends BaseMapper<RoomDO> {
 
-    @Select("select max(id) from room")
-    Integer getMaxId();
-
-    @Select("select id, warehouse, goods, attr, nums from is_room where goods = #{goods}")
-    RoomDO getByGoods(String goods);
+    RoomDO getRoom(String warehouse, String goods,String  attr);
 
     @Insert("insert into is_room(id,warehouse, goods, attr, nums) values(#{id},#{warehouse}, #{goods}, #{attr}, #{nums})")
     int insert(RoomDO roomDO);

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zeroone.star.storemanagement.mapper.RoomMapper">
+
+    <select id="getRoom" resultType="com.zeroone.star.storemanagement.entity.RoomDO">
+        select id,warehouse,goods,attr,nums from is_room
+            <where>
+            <if test="warehouse != null">
+                and warehouse = #{warehouse}
+            </if>
+            <if test="goods != null">
+                and goods = #{goods}
+            </if>
+            <if test="attr != null">
+                and attr = #{attr}
+            </if>
+            </where>
+    </select>
+</mapper>

@@ -29,8 +29,6 @@ public class EntryInfoDO {
 
     private BigDecimal nums;
 
-    private List<String> serial;
-
     private BigDecimal total;
 
     private String data;
