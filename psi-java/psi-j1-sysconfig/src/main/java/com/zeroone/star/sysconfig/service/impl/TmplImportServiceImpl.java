@@ -1,8 +1,12 @@
 package com.zeroone.star.sysconfig.service.impl;
 
+import com.alibaba.cloud.commons.lang.StringUtils;
 import com.alibaba.nacos.shaded.org.checkerframework.checker.units.qual.A;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
 import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.TemplateAddDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.TemplateUpdateDTO;
 import com.zeroone.star.project.query.j1.sysconfig.TempImportQuery;
@@ -162,18 +166,44 @@ public class TmplImportServiceImpl extends ServiceImpl<TmplImportMapper, TmplImp
     /*
      * 获取模板列表（条件+分页）
      * @param Query
-     * @auther nuochezi2cc
+     * @author nuochezi2cc
      * @return
      */
     @Override
-    public List<TempImportVO> queryTemplateList(TempImportQuery Query) {
-        return tmplImportMapper.selectTemplateList(Query);
+    public PageDTO<TempImportVO> queryTemplateList(TempImportQuery query){
+        Page<TmplImport> mpPage = new Page<>(query.getPageIndex(), query.getPageSize());
+
+        QueryWrapper<TmplImport> wrapper = new QueryWrapper<>();
+        wrapper.like(StringUtils.isNotBlank(query.getTemplateName()), "name", query.getTemplateName());
+        wrapper.eq(StringUtils.isNotBlank(query.getTemplateCode()), "code", query.getTemplateCode());
+        wrapper.eq(StringUtils.isNotBlank(query.getSaveType()), "save_type", query.getSaveType());
+        wrapper.eq(query.getStatus() != null, "status", query.getStatus());
+        wrapper.orderByDesc("id");
+        Page<TmplImport> pageResult = tmplImportMapper.selectPage(mpPage, wrapper);
+
+        return PageDTO.create(pageResult, this::entityToVO);
+    }
+
+    /*
+     * 字段映射
+     * @param entity
+     * @author nuochezi2cc
+     */
+    private TempImportVO entityToVO(TmplImport entity) {
+        TempImportVO vo = new TempImportVO();
+        vo.setId(entity.getId());
+        vo.setTemplateName(entity.getName());
+        vo.setTemplateCode(entity.getCode());
+        vo.setSaveType(entity.getSaveType());
+        vo.setRemark(entity.getRemark());
+        vo.setStatus(entity.getStatus());
+        return vo;
     }
 
     /*
      * 获取指定模板详情
      * @param id
-     * @auther nuochezi2cc
+     * @author nuochezi2cc
      * @return
      */
     @Override

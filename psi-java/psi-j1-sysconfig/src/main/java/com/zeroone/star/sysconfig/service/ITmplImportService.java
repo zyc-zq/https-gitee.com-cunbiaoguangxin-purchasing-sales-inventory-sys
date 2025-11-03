@@ -7,6 +7,7 @@ import com.zeroone.star.project.vo.j1.sysconfig.TempImportDownloadVO;
 import com.zeroone.star.project.vo.j1.sysconfig.TempImportVO;
 import com.zeroone.star.sysconfig.entity.TmplImport;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zeroone.star.project.dto.PageDTO;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ public interface ITmplImportService extends IService<TmplImport> {
 
      int updateTemplate(TemplateUpdateDTO templateUpdateDTO);
 
-     List<TempImportVO> queryTemplateList(TempImportQuery Query);
+    PageDTO<TempImportVO> queryTemplateList(TempImportQuery query);
 
     TempImportDownloadVO getDownloadInfoById(String id);
 }

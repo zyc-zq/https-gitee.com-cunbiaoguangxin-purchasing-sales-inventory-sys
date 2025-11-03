@@ -21,7 +21,6 @@ import java.util.List;
 @Mapper
 public interface TmplImportMapper extends BaseMapper<TmplImport> {
 
-    List<TempImportVO> selectTemplateList(@Param("query") TempImportQuery Query);
 
     TempImportDownloadVO selectDownloadInfoById(@Param("id") String id);
 }
