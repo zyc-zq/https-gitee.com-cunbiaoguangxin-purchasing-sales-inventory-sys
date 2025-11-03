@@ -4,5 +4,5 @@ spring:
   application:
     name: ${sn.supportinfo}
 fastdfs:
-  tracker-servers: 14.103.206.66:22122
-  nginx-servers: 14.103.206.66:8888
+  tracker-servers: 101.37.69.164:22122
+  nginx-servers: 101.37.69.164:8888
