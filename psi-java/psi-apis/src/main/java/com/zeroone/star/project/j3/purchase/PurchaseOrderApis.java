@@ -63,7 +63,7 @@ public interface PurchaseOrderApis {
 
     /**
      * 获取生成采购单数据
-     * @param ids
+     * @param id
      * @return
      */
     JsonVO<PurchaseNoteGenerateDataDTO> generatePurchaseData(@NotNull(message = "采购单生成数据不能为空") String id);

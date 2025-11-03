@@ -76,6 +76,12 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @Resource
     private IBuyService buyService;
 
+    /**
+     * 获取采购订单列表(条件+分页)
+     * @Author 待兼唐怀瑟
+     * @param query
+     * @return
+     */
     @GetMapping("/list")
     @ApiOperation("获取采购订单列表(条件+分页)")
     @Override
@@ -83,6 +89,12 @@ public class PurchaseOrderController implements PurchaseOrderApis {
         return JsonVO.success(borService.listPurchaseOrders(query));
     }
 
+    /**
+     * 获取指定采购订单详情
+     * @Author 待兼唐怀瑟
+     * @param id
+     * @return
+     */
     @GetMapping("/detail")
     @ApiOperation("获取指定采购订单详情")
     @Override
@@ -90,6 +102,12 @@ public class PurchaseOrderController implements PurchaseOrderApis {
         return JsonVO.success(borService.getPurchaseOrderDetail(id));
     }
 
+    /**
+     * 获取生成采购单数据
+     * @Author 待兼唐怀瑟
+     * @param id
+     * @return
+     */
     @GetMapping("/generate-purchaseData")
     @ApiOperation("获取生成采购单数据")
     @Override
@@ -98,7 +116,8 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     }
 
     /**
-     * 返回审核结果
+     * 审核/反审核(支持批量)
+     * @Author 待兼唐怀瑟
      * @param dto
      * @return
      */
