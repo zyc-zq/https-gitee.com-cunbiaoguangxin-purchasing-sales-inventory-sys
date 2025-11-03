@@ -1,5 +1,6 @@
 package com.zeroone.star.purchase.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zeroone.star.project.dto.j3.purchase.CheckOutReturnGoodsDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
@@ -10,8 +11,7 @@ import com.zeroone.star.purchase.service.IBreService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import javax.validation.constraints.NotBlank;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * <p>
@@ -25,8 +25,9 @@ import javax.validation.constraints.NotBlank;
 @RequiredArgsConstructor
 public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBreService {
     private final BreMapper breMapper;
+
     /**
-     * 更新 bre
+     * 更新 bre 表
      */
     public void updateBreDo(PurchaseUpdateDTO purchaseUpdateDTO) {
         BreDO breDO = new BreDO();
@@ -39,6 +40,9 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         this.update(breDO, new LambdaQueryWrapper<BreDO>().eq(BreDO::getId, id));
     }
 
+    /**
+     * 将DTO转换成DO
+     */
     private void copy(PurchaseUpdateDTO purchaseUpdateDTO, BreDO breDO) {
         breDO.setSupplier(purchaseUpdateDTO.getSupplier());
         breDO.setNumber(purchaseUpdateDTO.getNumber());
@@ -53,22 +57,32 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         breDO.setData(purchaseUpdateDTO.getData());
     }
 
+    /**
+     * 审核和反审核的实现类
+     */
     @Override
+    @Transactional
     public JsonVO<Integer> checkOut(CheckOutReturnGoodsDTO checkOutReturnGoodsDTO) {
-        @NotBlank String[] pids = checkOutReturnGoodsDTO.getPids();
-        if (checkOutReturnGoodsDTO.getType() == 0){
-            for (@NotBlank String pid : pids) {
+        String[] pids = checkOutReturnGoodsDTO.getPids();
+        /*将所有订单审核*/
+        if (checkOutReturnGoodsDTO.getType() == 0) {
+            for (String pid : pids) {
                 try {
-                    breMapper.checkOut(pid);
+                    if (StrUtil.isNotBlank(pid)) {
+                        breMapper.checkOut(pid);
+                    }
                 } catch (Exception e) {
                     throw new RuntimeException("核对失败");
                 }
             }
         }
-
+        /*将所有订单反审核*/
         if (checkOutReturnGoodsDTO.getType() == 1) {
-            for (@NotBlank String pid : pids) {
+            for (String pid : pids) {
                 try {
+                    if (StrUtil.isNotBlank(pid)) {
+                        breMapper.checkOut(pid);
+                    }
                     breMapper.notCheckOut(pid);
                 } catch (Exception e) {
                     throw new RuntimeException("反核对失败");

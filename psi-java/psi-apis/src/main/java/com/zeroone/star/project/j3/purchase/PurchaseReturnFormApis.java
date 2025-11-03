@@ -25,9 +25,9 @@ public interface PurchaseReturnFormApis {
     /**
      * 删除采购退货单接口
      * @param pid 需要删除的订单 id
-     * @return 删除状态 0表示失败 1表示成功
+     * @return 删除状态 若删除失败 会返回第一个pid
      * */
-    JsonVO<Integer> deletePurchaseReturnForm(@NotEmpty(message = "采购退货单ID列表不能为空") List<String> pid);
+    JsonVO<String> deletePurchaseReturnForm(@NotEmpty(message = "采购退货单ID列表不能为空") List<String> pid);
 
     /**
      * 更新采购退货单接口

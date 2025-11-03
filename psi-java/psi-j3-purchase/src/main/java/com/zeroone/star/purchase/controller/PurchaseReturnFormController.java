@@ -39,14 +39,12 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
 
     /**
      * 删除采购退货单接口
-     *
      * @param pid 需要删除的订单 id
-     * @return 删除状态 0表示失败 1表示成功
-     *
+     * @return 删除状态 @return 删除状态 若删除失败 会返回第一个pid
      */
     @DeleteMapping("/delete")
     @ApiOperation(value = "删除采购退货单 (支持批量)")
-    public JsonVO<Integer> deletePurchaseReturnForm(@NotBlank @RequestBody List<String> pid) {
+    public JsonVO<String> deletePurchaseReturnForm( @RequestBody List<String> pid) {
         return breInfoService.deletePurchaseReturnForm(pid);
     }
 
