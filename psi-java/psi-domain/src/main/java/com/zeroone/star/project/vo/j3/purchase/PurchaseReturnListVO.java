@@ -83,7 +83,7 @@ public class PurchaseReturnListVO implements Serializable {
      * 核销金额 ：bre_bill表
      */
     @ApiModelProperty(value = "核销金额",example = "100")
-    private BigDecimal writeoffAmount;
+    private BigDecimal writeOffAmount;
 
     /**
      * 单据费用
@@ -152,34 +152,5 @@ public class PurchaseReturnListVO implements Serializable {
     @ApiModelProperty(value = "备注信息",example = "小米供应")
     private String data;
 
-//    /**
-//     * 总单据金额
-//     */
-//    @ApiModelProperty(value = "总单据金额",example = "100")
-//    private BigDecimal totalAmount;
-//
-//    /**
-//     * 总实际金额
-//     */
-//    @ApiModelProperty(value = "总实际金额",example = "1000")
-//    private BigDecimal totalActualAmount;
-//
-//    /**
-//     * 总单据收款
-//     */
-//    @ApiModelProperty(value = "总单据收款",example = "1000")
-//    private BigDecimal totalMoney;
-//
-//    /**
-//     * 总核销金额
-//     */
-//    @ApiModelProperty(value = "总核销金额",example = "10000")
-//    private BigDecimal totalWriteoffAmount;
-//
-//    /**
-//     * 总单据费用
-//     */
-//    @ApiModelProperty(value = "总单据费用",example = "10000")
-//    private BigDecimal totalCost;
 
 }

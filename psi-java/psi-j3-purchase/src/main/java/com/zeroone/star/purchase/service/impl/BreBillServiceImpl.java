@@ -72,7 +72,7 @@ public class BreBillServiceImpl extends ServiceImpl<BreBillMapper, BreBillDO> im
 
             // 4.2设置核销金额
             BigDecimal writeoff = writeoffMap.get(breDO.getSource());
-            purchaseReturnListVO.setWriteoffAmount(writeoff);
+            purchaseReturnListVO.setWriteOffAmount(writeoff);
 
             return purchaseReturnListVO;
         }).collect(Collectors.toList());
