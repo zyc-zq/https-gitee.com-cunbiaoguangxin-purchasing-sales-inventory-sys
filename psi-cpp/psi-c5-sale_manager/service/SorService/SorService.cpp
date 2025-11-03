@@ -4,6 +4,7 @@
 #include "dao/SorInfoDAO/SorInfoDAO.h"
 #include "../../Macros.h"
 #include "NacosClient.h"
+#include "id/UuidFacade.h"
 #include "TransactionManager.h"
 
 
