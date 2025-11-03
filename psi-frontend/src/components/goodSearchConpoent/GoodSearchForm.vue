@@ -1617,4 +1617,7 @@ function handleAccountDialogClosed() {
 .full-width-select {
   width: 200px;
 }
+.closeBtn {
+  margin: 0;
+}
 </style>
