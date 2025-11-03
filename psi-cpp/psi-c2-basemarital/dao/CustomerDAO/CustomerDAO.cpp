@@ -237,3 +237,20 @@ std::list<CustomerDO> CustomerDAO::selectWithPage(const CustomerQuery::Wrapper& 
 	// 执行查询
 	return sqlSession->executeQuery<CustomerDO>(sql, CustomerMapper(), params);
 }
+
+//c2-快乐五香蛋
+std::list<CustomerDO> CustomerDAO::execExport(const CustomerQuery::Wrapper& query)
+{
+	SqlParams params;
+	//属性 "客户积分" 没找到对应//
+	string sql = "SELECT id,name,py,number,frame,user,category,grade,bank,account,tax,data,contacts,balance,more FROM customer ";
+	// 构建查询条件
+	sql += queryConditionBuilder(query, params);
+	// 构建排序语句
+	// sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
+	// 构建分页条件
+	sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
+
+	// 执行查询
+	return sqlSession->executeQuery<CustomerDO>(sql, CustomerMapper(), params);
+}

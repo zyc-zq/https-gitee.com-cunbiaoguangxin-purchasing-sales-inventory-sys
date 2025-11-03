@@ -355,7 +355,6 @@ StringJsonVO::Wrapper SupplierController::executeImport(std::shared_ptr<Incoming
 			jvo->fail(str);
 			return jvo;
 		}
-
 		// 14. 备注
 		if (i < data.size() && !data[i].empty())
 		{

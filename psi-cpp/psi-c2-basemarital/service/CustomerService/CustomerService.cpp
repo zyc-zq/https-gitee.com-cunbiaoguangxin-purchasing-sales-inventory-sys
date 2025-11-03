@@ -2,7 +2,7 @@
 #include "dao/CustomerDAO/CustomerDAO.h"
 #include "CustomerService.h"
 #include "id/UuidFacade.h"
-
+#include <string>
 std::shared_ptr<CustomerAddResponseVO> CustomerService::addCustomer(const CustomerDTO::Wrapper& dto)
 {
 	CustomerDO _do;
@@ -104,6 +104,36 @@ CustomerListPageDTO::Wrapper CustomerService::listAll(const CustomerQuery::Wrapp
 	return pages;
 }
 
+//c2-快乐五香蛋
+CusFileAddFormFileDTO::Wrapper CustomerService::execExport(const CustomerQuery::Wrapper& query)
+{
+	// 构建返回对象
+	auto pages = CusFileAddFormFileDTO::createShared();
+	pages->pageIndex = query->pageIndex;
+	pages->pageSize = query->pageSize;
+
+	// 查询数据总条数
+	CustomerDAO dao;
+	uint64_t count = dao.count(query);
+	if (count <= 0)
+	{
+		return pages;
+	}
+
+	// 分页查询数据
+	pages->total = count;
+	pages->calcPages();
+	list<CustomerDO> result = dao.execExport(query);
+	// 将DO转换成DTO
+	for (CustomerDO& sub : result)
+	{
+		auto dto = CustomerAddDTO::createShared();
+		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub, number, Number, name, Name, category, Category, grade,Grade,bank,Bank,account,Account,tax,Tax,frame, Frame, data, Data_, balance,Balance,user,User,contacts,Contacts);
+		pages->addData(dto);
+	}
+	return pages;
+}
+
 //c2-快乐五香蛋，将解析后的导入文件插入数据库
 bool CustomerService::Import(const std::vector<std::vector<std::string>>& datas)
 {
@@ -129,6 +159,11 @@ bool CustomerService::Import(const std::vector<std::vector<std::string>>& datas)
 			CustomerDo.setAccount(datas[i][j++]);
 			CustomerDo.setTax(datas[i][j++]);
 			CustomerDo.setData_(datas[i][j++]);
+			string contactsPeople = datas[i][j++]; string contactsNumber = datas[i][j++];
+			string Address = datas[i][j++]; string Remark = datas[i][j];
+			//[{"联系人员":"某经理", "联系号码" : "00000000000", "联系地址" : "某某市", "备注信息" : "批量导入"}]
+			string json = "[{\"contactsPeople\":\"" + contactsPeople + "\",\"contactsNumber\":\"" + contactsNumber + "\",\"contactsNumber\":\"" + Address + "\",\"Remark\":\"" + Remark + "\"}]";
+			CustomerDo.setContacts(json);
 			CustomerDo.setPy("NULL");
 			CustomerDo.setUser("NULL");
 

@@ -50,6 +50,5 @@ class CustomerQuery : public PageQuery
 };
 
 
-
 #include OATPP_CODEGEN_END(DTO)
 #endif // !_CUSTOMER_QUERY

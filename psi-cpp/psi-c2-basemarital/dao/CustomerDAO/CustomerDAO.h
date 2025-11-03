@@ -66,6 +66,15 @@ public:
 	 * @return 客户表中数据构成的列表
 	 */
 	std::list<CustomerDO> selectWithPage(const CustomerQuery::Wrapper& query);
+
+	/**
+	 * 分页按id查询数据
+	 * @c2快乐五香蛋
+	 * @param query 查询对象
+	 * @return 客户表中数据构成的列表
+	 */
+	std::list<CustomerDO> CustomerDAO::execExport(const CustomerQuery::Wrapper& query);
+
 };
 
 

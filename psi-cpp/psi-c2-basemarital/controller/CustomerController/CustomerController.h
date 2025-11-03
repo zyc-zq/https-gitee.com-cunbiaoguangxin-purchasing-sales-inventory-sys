@@ -77,15 +77,15 @@ public:
 
 	// 定义导出文件接口描述@快乐五香蛋
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("cus.DownloadCusFile.summary"), exportFile, CustomerQuery, Void, API_TAG);
-	// 定义导出文件接口@快乐五香蛋
+	// 定义导出文件接口,导出客户@快乐五香蛋
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/cus/cusManager/DownloadCusFile", exportFile, QUERIES(QueryParams, queryParams),
-		API_HANDLER_QUERY_PARAM(userQuery, CustomerQuery, queryParams); return execExportSample(userQuery););
+		API_HANDLER_QUERY_PARAM(userQuery, CustomerQuery, queryParams); return execExportCus(userQuery););
 
 
 private: //定义导入数据函数@快乐五香蛋
 	StringJsonVO::Wrapper importcus(std::shared_ptr<IncomingRequest> request);
 	//演示导出数据@快乐五香蛋
-	std::shared_ptr<OutgoingResponse> execExportSample(const CustomerQuery::Wrapper& query);
+	std::shared_ptr<OutgoingResponse> execExportCus(const CustomerQuery::Wrapper& query);
 	// 查询所有客户接口端点
 	CustomerListPageJsonVO::Wrapper executeQueryAll(const CustomerQuery::Wrapper& query);
 	//修改

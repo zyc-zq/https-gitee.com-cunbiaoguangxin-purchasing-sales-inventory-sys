@@ -80,7 +80,7 @@ class CustomerListDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, contact_person, ZH_WORDS_GETTER("cus.field.contact_person"));
 	// 联系电话
 	API_DTO_FIELD_DEFAULT(String, telephone, ZH_WORDS_GETTER("cus.field.telephone"));
-
+	
 	// 应收款余额
 	API_DTO_FIELD_DEFAULT(String, balance, ZH_WORDS_GETTER("cus.field.balance"));
 	// 所属组织
@@ -127,14 +127,20 @@ class CustomerAddDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, tax, ZH_WORDS_GETTER("cus.field.tax"));
 	//备注信息
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("cus.field.data"));
-	//联系人员
-	API_DTO_FIELD_DEFAULT(String, contactname, ZH_WORDS_GETTER("cus.field.contactname"));
-	//联系号码
-	API_DTO_FIELD_DEFAULT(String, tel, ZH_WORDS_GETTER("cus.field.tel"));
-	//联系地址
-	API_DTO_FIELD_DEFAULT(String, add, ZH_WORDS_GETTER("cus.field.add"));
-	//备注信息
-	API_DTO_FIELD_DEFAULT(String, peopledata, ZH_WORDS_GETTER("cus.field.peopledata"));
+	//联系资料
+	API_DTO_FIELD_DEFAULT(String, contacts, ZH_WORDS_GETTER("cus.field.contact"));
+	//应收款余额
+	API_DTO_FIELD_DEFAULT(Float64, balance, ZH_WORDS_GETTER("cus.field.balance"));
+	// 所属用户
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("cus.field.user"));
+};
+
+/**
+ * 客户列表分页数据传输模型
+ */
+class CusFileAddFormFileDTO : public PageDTO<CustomerAddDTO::Wrapper>
+{
+	DTO_INIT(CusFileAddFormFileDTO, PageDTO<CustomerAddDTO::Wrapper>);
 };
 
 

@@ -21,7 +21,6 @@
 #define _PAGE_QUERY_
 #include "oatpp/core/macro/codegen.hpp"
 #include "oatpp/core/Types.hpp"
-
 #include OATPP_CODEGEN_BEGIN(DTO)
 /**
  * 分页查询对象父类，后续分页查询对象可以继承它

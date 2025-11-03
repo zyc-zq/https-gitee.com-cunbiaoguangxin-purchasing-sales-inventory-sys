@@ -57,5 +57,5 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(WarehouseController);
 	ROUTER_SIMPLE_BIND(FundsController);
 
-	ROUTER_SIMPLE_BIND(CustomerController);
+	ROUTER_SIMPLE_BIND(CustomerController); //c2-快乐五香蛋
 }

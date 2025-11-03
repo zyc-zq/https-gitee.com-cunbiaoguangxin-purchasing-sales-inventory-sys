@@ -29,7 +29,7 @@ SamplePageDTO::Wrapper SampleService::listAll(const SampleQuery::Wrapper& query)
 	pages->pageIndex = query->pageIndex;
 	pages->pageSize = query->pageSize;
 
-	// 查询数据总条数
+	// 查询数据总条数 
 	SampleDAO dao;
 	uint64_t count = dao.count(query);
 	if (count <= 0)

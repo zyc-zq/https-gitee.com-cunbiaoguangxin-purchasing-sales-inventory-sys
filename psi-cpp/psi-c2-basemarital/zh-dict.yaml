@@ -90,6 +90,8 @@ cus:
   contacts: 联系资料
   balance: 应收款余额
   more: 扩展信息
+  address: 联系地址
+  tax: 纳税号码
   
 
 good:

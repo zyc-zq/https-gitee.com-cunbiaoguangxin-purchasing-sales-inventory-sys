@@ -2,7 +2,11 @@
 #include "CustomerController.h"
 #include "service/CustomerService/CustomerService.h"
 #include "ExcelComponent.h"
-
+#include "SimpleDateTimeFormat.h"
+// FastDFS需要导入的头
+#include "ServerInfo.h" 
+#include "NacosClient.h"
+#include "FastDfsClient.h"
 
 StringJsonVO::Wrapper CustomerController::executeModifyCustomer(const CustomerModifyDTO::Wrapper& dto) {
 	CustomerService cs;
@@ -75,9 +79,69 @@ StringJsonVO::Wrapper CustomerController::importcus(std::shared_ptr<IncomingRequ
 	
 }
 
-std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse>  CustomerController::execExportSample(const CustomerQuery::Wrapper& query)
+std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse>  CustomerController::execExportCus(const CustomerQuery::Wrapper& query)
 {
-	return {};
+	//定义一个service
+	CustomerService service;
+	//查询数据
+	auto result = service.execExport(query);
+	//将数据写入到Excel中
+	auto buff = ExcelComponent().writeVectorToBuff("NodCloud",
+		[result](ExcelComponent* ex) {
+			//写入表头
+			ex->addHeader({
+				 ZH_WORDS_GETTER("cus.field.name"),
+				 ZH_WORDS_GETTER("cus.field.number"),
+				 ZH_WORDS_GETTER("cus.field.category"),
+				 ZH_WORDS_GETTER("cus.field.grade"),
+				 ZH_WORDS_GETTER("cus.field.bank"),
+				 ZH_WORDS_GETTER("cus.field.account"),
+				 ZH_WORDS_GETTER("cus.field.tax"),
+				 ZH_WORDS_GETTER("cus.field.balance"),
+				 ZH_WORDS_GETTER("cus.field.frame"),
+				 ZH_WORDS_GETTER("cus.field.user"),
+				 ZH_WORDS_GETTER("cus.field.data"),
+				 ZH_WORDS_GETTER("cus.field.contacts")
+
+				});
+			//写入数据
+			int row = 2;
+			int col = 1;
+			for (auto item : *(result->rows.get())) {
+				col = 1;
+				ex->setCellValue(row, col++, item->name);
+				ex->setCellValue(row, col++, item->number);
+				ex->setCellValue(row, col++, item->category);
+				ex->setCellValue(row, col++, item->grade);
+				ex->setCellValue(row, col++, item->bank);
+				ex->setCellValue(row, col++, item->account);
+				ex->setCellValue(row, col++, item->tax);
+				ex->setCellValue(row, col++, std::to_string(item->balance));
+				ex->setCellValue(row, col++, item->frame);
+				ex->setCellValue(row, col++, item->user);
+				ex->setCellValue(row, col++, item->data);
+				ex->setCellValue(row++, col++, item->contacts);
+
+			}
+		});
+	//组装
+	const char* charData = reinterpret_cast<const char*>(buff.data());
+	auto fstring = String(charData, buff.size());
+
+	//将报表上传到fastdfs
+	ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
+	string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
+	//打印文件上传成功后的下载地址
+	string downloadUrl = urlPrefix + filepath;
+	OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
+
+	auto response = createResponse(Status::CODE_200, fstring);
+
+	std::string filename = "rp-customer-" + SimpleDateTimeFormat::format() + ".xlsx";
+	response->putHeader("Content-Disposition", "attachment; filename=" + filename);
+	response->putHeader(Header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spredsheetml.sheet");
+
+	return response;
 }
 
 
