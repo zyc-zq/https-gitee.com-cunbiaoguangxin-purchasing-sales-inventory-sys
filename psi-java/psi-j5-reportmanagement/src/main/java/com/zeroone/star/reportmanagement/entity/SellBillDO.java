@@ -1,4 +1,4 @@
-package com.zeroone.star.reportmanagement.entity;
+package com.zeroone.star.reportmanagement.entity.salesreport;
 
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;

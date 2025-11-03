@@ -18,7 +18,7 @@ public class WarehouseDO {
      * 唯一id
      */
     @TableId(value = "id")
-    private String id;
+    private Integer id;
     /**
      * 仓库名称
      */
