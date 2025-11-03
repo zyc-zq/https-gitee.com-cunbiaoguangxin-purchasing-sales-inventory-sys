@@ -48,6 +48,8 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
     @Resource
     private BatchMapper batchMapper;
     @Resource
+    private BatchInfoMapper batchInfoMapper;
+    @Resource
     private LogMapper logMapper;
     @Resource
     private SummaryMapper summaryMapper;
@@ -64,14 +66,13 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
     @Override
     @Transactional
     public void examine(List<Integer> ids) {
-        //测试表业务版本1
-        for (Integer extryId : ids) {
+        //测试表业务版本2
+        List<ExtryDO> extryDOS = otherOutMapper.selectBatchIds(ids);
+        for (ExtryDO extryDO : extryDOS) {
             //1.取出出库单ID
+            Integer extryId = extryDO.getId();
             //2.判断该出库单是否已经审核
             boolean flag = true;
-            QueryWrapper<ExtryDO> extryDOQueryWrapper = new QueryWrapper<>();
-            extryDOQueryWrapper.eq("id", extryId);
-            ExtryDO extryDO = otherOutMapper.selectOne(extryDOQueryWrapper);
             if (extryDO.getExamine() == 0) {
                 //3.执行审核
                 //4.根据Id查询该出库单每一个商品的类型，常规商品需要查询库存
@@ -124,6 +125,17 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                             if (!batchMatch) {
                                 throw new RuntimeException("批次信息不匹配!");
                             }
+                            //批次审核完毕，减少批次库存，创建批次信息
+                            batchDO.setNums(batchDO.getNums().subtract(extryInfoDO.getNums()));
+                            batchMapper.updateById(batchDO);
+                            BatchInfoDO batchInfoDO = new BatchInfoDO();
+                            batchInfoDO.setPid(batchDO.getId());
+                            batchInfoDO.setType("extry");
+                            batchInfoDO.setCls(extryInfoDO.getPid());
+                            batchInfoDO.setInfo(extryInfoDO.getId());
+                            batchInfoDO.setDirection(0);
+                            batchInfoDO.setNums(extryInfoDO.getNums());
+                            batchInfoMapper.insert(batchInfoDO);
                         }
                         //6.常规商品出库后减少对应仓库中该商品库存
                         RoomDO roomDO = roomMapper.selectOne(new QueryWrapper<RoomDO>().eq("warehouse", extryInfoDO.getWarehouse())
@@ -220,6 +232,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                 }
                 for (ExtryInfoDO extryInfoDO : extryInfoDOList) {
                     GoodsDO goodsDO = goodsMapper.selectById(extryInfoDO.getGoods());
+                    // 0=商品类型，返还仓储库存，如果是批次产品，返还批次库存
                     if (goodsDO.getType() == 0) {
                         RoomDO roomDO = roomMapper.selectOne(new QueryWrapper<RoomDO>().eq("warehouse", extryInfoDO.getWarehouse())
                                 .eq("goods", extryInfoDO.getGoods())
@@ -232,6 +245,19 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                         roomInfoMapper.deleteById(roomInfoDO);
                         SummaryDO summaryDO = summaryMapper.selectOne(new QueryWrapper<SummaryDO>().eq("id", extryInfoDO.getId()));
                         summaryMapper.deleteById(summaryDO);
+                        if (extryInfoDO.getBatch() != null && !extryInfoDO.getBatch().isEmpty()) {
+                            QueryWrapper<BatchDO> batchDOQueryWrapper = new QueryWrapper<>();
+                            batchDOQueryWrapper.eq("warehouse", extryInfoDO.getWarehouse()).eq("number", extryInfoDO.getBatch());
+                            BatchDO batchDO = batchMapper.selectOne(batchDOQueryWrapper);
+                            batchDO.setNums(batchDO.getNums().add(extryInfoDO.getNums()));
+                            batchMapper.updateById(batchDO);
+                            batchInfoMapper.delete(new QueryWrapper<BatchInfoDO>().eq("pid",batchDO.getId())
+                                    .eq("type", "extry")
+                                    .eq("info", extryInfoDO.getId())
+                                    .eq("direction", 0)
+                                    .eq("`class`",extryInfoDO.getPid())
+                            );
+                        }
                     } else {
                         ServeDO serveDO = serveMapper.selectOne(new QueryWrapper<ServeDO>().eq("goods", extryInfoDO.getGoods()));
                         serveDO.setNums(serveDO.getNums().subtract(extryInfoDO.getNums()));
@@ -247,7 +273,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
             RecordDO recordDO = new RecordDO();
             recordDO.setType("extry");
             recordDO.setSource(extryId);
-            recordDO.setTime(extryDO.getTime());
+            recordDO.setTime((int)System.currentTimeMillis());
          /*   try {
                 recordDO.setUser(userHolder.getCurrentUser().getId());
             } catch (Exception e) {
@@ -258,7 +284,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
             recordMapper.insert(recordDO);
 
             LogDO logDO = new LogDO();
-            logDO.setTime(extryDO.getTime());
+            logDO.setTime((int)System.currentTimeMillis());
            /* try {
                 logDO.setUser(userHolder.getCurrentUser().getId());
             } catch (Exception e) {
@@ -283,7 +309,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                 RecordDO recordDO = new RecordDO();
                 recordDO.setType("extry");
                 recordDO.setSource(extryId);
-                recordDO.setTime(extryDO.getTime());
+                recordDO.setTime((int)System.currentTimeMillis());
                /* try {
                     recordDO.setUser(userHolder.getCurrentUser().getId());
                 } catch (Exception e) {
@@ -294,7 +320,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                 recordMapper.insert(recordDO);
 
                 LogDO logDO = new LogDO();
-                logDO.setTime(extryDO.getTime());
+                logDO.setTime((int)System.currentTimeMillis());
              /*   try {
                     recordDO.setUser(userHolder.getCurrentUser().getId());
                 } catch (Exception e) {
