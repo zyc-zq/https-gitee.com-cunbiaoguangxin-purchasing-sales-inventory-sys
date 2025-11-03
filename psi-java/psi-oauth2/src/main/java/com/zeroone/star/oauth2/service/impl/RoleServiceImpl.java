@@ -35,27 +35,6 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
 
     @Override
     public List<Role> listRoleByMenuPath(String path) {
-        List<Role> roles = roleMapper.selectList(null);
-        for (Role role : roles) {
-            System.out.println(role.getRoot());
-        }
-        return roles;//.stream()
-//                .filter(role -> {
-//                    try {
-//                        JSONArray rootArray = new JSONArray(role.getRoot());
-//                        for (int i = 0; i < rootArray.size(); i++) {
-//                            JSONObject moduleObj = rootArray.getJSONObject(i);
-//                            if (path.contains("/" + moduleObj.getStr("module") + "/")) {
-//                                return true;
-//                            }
-//                        }
-//                    } catch (Exception e) {
-//                        log.error("解析角色权限失败: roleId={}", role.getId(), e);
-//                    }
-//                    return false;
-//                })
-//                .collect(Collectors.toList());
-
-//        return baseMapper.selectByMenuPath(path);
+        return roleMapper.selectList(null);
     }
 }
