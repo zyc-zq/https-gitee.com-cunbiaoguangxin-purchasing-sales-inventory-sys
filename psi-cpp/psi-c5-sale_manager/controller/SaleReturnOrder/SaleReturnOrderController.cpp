@@ -141,7 +141,7 @@ BatchOperationVO::Wrapper SaleReturnOrderController::executeCheck(const SreCheck
 	// 校验输入参数
 	if (!dto || !dto->ids || dto->ids->size() == 0) {
 		result->code = 400;
-		result->message = "参数无效：ID列表为空";
+		result->message = ZH_WORDS_GETTER("saleReturnOrder.checkOrder.false");
 		result->successCount = 0;
 		result->failureCount = 0;
 		return result;
@@ -184,7 +184,7 @@ BatchOperationVO::Wrapper SaleReturnOrderController::executeCheck(const SreCheck
 	
 	// 设置返回结果
 	result->code = 200;
-	result->message = dto->checkStatus ? "核对操作完成" : "反核对操作完成";
+	result->message = dto->checkStatus ? ZH_WORDS_GETTER("saleReturnOrder.checkOrder.check") : ZH_WORDS_GETTER("saleReturnOrder.checkOrder.uncheck");
 	result->successCount = successCount;
 	result->failureCount = failureCount;
 	result->failureIds = failedIds;
