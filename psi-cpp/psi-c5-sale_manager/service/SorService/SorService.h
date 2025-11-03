@@ -1,11 +1,9 @@
 #pragma once
 
-
 #include"domain/query/SaleOrderListQuery.h"
 #include"domain/dto/SaleOrderListDTO.h""
 #include"domain/dto/SellDTO.h"
 #include"domain/vo/SaleOrderListVO.h"
-
 
 class SorService
 {
@@ -45,5 +43,6 @@ public:
 
     //获取文件服务器地址
     std::string getDfsServerAddrssUrl();
+
 };
 

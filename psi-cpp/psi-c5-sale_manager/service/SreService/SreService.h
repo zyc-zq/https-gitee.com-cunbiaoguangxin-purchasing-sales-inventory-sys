@@ -14,6 +14,8 @@
 #include "domain/do/SreDO.h"
 //Query
 #include "domain/query/SaleReturnOrderQuery.h"
+// 松 额外引入的头文件
+#include "domain/vo/BaseJsonVO.h"
 
 class SreService {
 public:
@@ -24,4 +26,15 @@ public:
 	SreDetailDTO::Wrapper getDetail(const SreDetailQuery::Wrapper& query);
 	////3.新增销售退货单
 	std::string addList(const SreAddDTO::Wrapper& dto);
+
+	//松 额外加的函数
+	// 接口1：修改销售退货单
+	StringJsonVO::Wrapper update(const SreUpdateDTO::Wrapper& dto);
+
+	// 接口2：查询简单报表数据（DO→DTO转换）
+	std::vector<SreExportSimpleDTO::Wrapper> querySimpleList(const SreExportSimpleQuery::Wrapper& query);
+
+	// 接口3：查询详细报表数据（主表+明细表 DO→DTO转换）
+	std::vector<SreExportDetailDTO::Wrapper> queryDetailList(const SreExportDetailQuery::Wrapper& query);
+
 };

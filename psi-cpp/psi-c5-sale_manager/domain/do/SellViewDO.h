@@ -6,8 +6,7 @@
 #include "domain/query/SellQuery.h"  
 #include "domain/do/SellInfoDO.h"
 #include"SellDo.h"
-#include"SellInfoDO.h"
-//   这里为了避免未定义问题实现了SellDO和SellInfoDO，将下面两个类删除再#include你们实现的就行，替换时最后面有注意事项
+
 class SellViewDO : public SellDO, public SellInfoDO {
 public:
 

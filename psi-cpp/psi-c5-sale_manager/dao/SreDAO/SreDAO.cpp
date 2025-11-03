@@ -223,4 +223,140 @@ bool SreDAO::insert(const PtrSreDO& sreDO) {
 		return false;
 	}
 	return false;
+
+}
+
+// 松额外实现的方法1 ————导出简单报表
+std::vector<PtrSreDO> SreDAO::querySimpleList(
+	const std::string& startDate,
+	const std::string& endDate
+) {
+	SqlParams params;
+	std::string sql = R"(
+        SELECT frame, customer, time, number, total, actual, money, cost, people, examine, nucleus, cse, invoice, `check`, `user`, data 
+        FROM `sre` 
+        WHERE 1=1
+    )";
+
+	// 拼接时间范围条件
+	if (!startDate.empty()) {
+		sql += " AND `time` >= ?";
+		SQLPARAMS_PUSH(params, "dt", std::string, startDate);
+	}
+	if (!endDate.empty()) {
+		sql += " AND `time` <= ?";
+		SQLPARAMS_PUSH(params, "dt", std::string, endDate);
+	}
+
+	//// 执行查询：模板参数指定为SreDO::PtrSreDO，Mapper为SreMapper
+	//auto result = sqlSession->executeQuery<PtrSreDO>(sql, SreMapper(), params);
+	//return result;
+	// 执行查询，获取list结果
+	auto listResult = sqlSession->executeQuery<PtrSreDO>(sql, SreSimpleReportMapper(), params);
+
+	//避免空指针——————————————————10.30下午添加
+	if (listResult.empty()) {
+		return {}; // 空结果直接返回空vector
+	}
+
+	// 将list转换为vector
+	std::vector<PtrSreDO> vectorResult;
+	vectorResult.reserve(listResult.size()); // 预分配内存提升效率
+	for (auto& item : listResult) {
+		vectorResult.push_back(item);
+	}
+
+	return vectorResult;
+}
+
+// 松额外实现的方法2 ————导出详细报表
+std::vector<PtrSreDetailDO> SreDAO::queryDetailList(
+	const std::string& orderNoLike,
+	const std::string& customer
+	//int examineStatus
+) {
+
+	//// 打印传入参数
+	//std::cout << "传入 orderNoLike: " << orderNoLike << std::endl;
+	//std::cout << "传入 customer: " << customer << std::endl;
+
+	std::vector<PtrSreDetailDO> resultList;
+
+	// 步骤1：查询主表列表（复用主表查询逻辑，只取关键字段）
+	SqlParams mainParams;
+	std::string mainSql = R"(
+    SELECT 
+        s.`id`, s.`customer`, s.`time`, s.`number`, s.`total`, s.`examine`, s.`data`,
+        s.`cost`, s.`actual`, s.`nucleus`, s.`account`, s.`invoice`, s.`people`, s.`logistics`
+    FROM `sre` s
+    WHERE 1=1
+    )";
+	if (!orderNoLike.empty()) {
+		mainSql += " AND `id` LIKE CONCAT('%', ?, '%')";
+		SQLPARAMS_PUSH(mainParams, "s", std::string, orderNoLike);
+	}
+	if (!customer.empty()) {
+		mainSql += " AND `customer` = ?";
+		SQLPARAMS_PUSH(mainParams, "s", std::string, customer);
+	}
+
+	auto mainDOList = sqlSession->executeQuery<PtrSreDO>(mainSql, SreDetailReportMapper(), mainParams);
+
+
+	// ========== 步骤2：对每个主表，查询对应的明细表 ==========
+	for (const auto& mainDO : mainDOList) {
+		if (!mainDO) continue; // 忽略空对象
+
+		auto detail = std::make_shared<SreDetailDO>();
+		detail->mainDO = mainDO; // 关联主表数据
+
+		// 查询明细表：sre_info WHERE pid = 主表ID
+		SqlParams itemParams;
+		std::string itemSql = R"(
+        SELECT 
+            si.*, 
+            g.`name` AS goodsName,  -- 关联goods表获取商品名称
+            g.`spec` AS spec       -- 关联goods表获取商品规格
+        FROM `sre_info` si
+        LEFT JOIN `goods` g ON si.`goods` = g.`id`  -- 关联条件：sre_info.goods = goods.id
+        WHERE `pid` = ?
+        )";
+		SQLPARAMS_PUSH(itemParams, "s", std::string, mainDO->getId());
+
+		// 执行明细表查询，映射到 PtrSreInfoDO 列表
+		auto itemDOList = sqlSession->executeQuery<PtrSreInfoDO>(itemSql, SreInfoMapper(), itemParams);
+
+		// 将明细表数据转换为 vector 并赋值
+		detail->itemDOList.assign(itemDOList.begin(), itemDOList.end());
+
+		resultList.push_back(detail);
+	}
+
+	return resultList;
+}
+
+// 松额外实现的方法3 ————修改退货单数据
+bool SreDAO::update(const PtrSreDO& sreDO) {
+	if (!sreDO || sreDO->getId().empty()) return false;
+
+	// 打印各字段长度
+	SqlParams params;
+	std::string sql = R"(
+        UPDATE `sre`
+        SET `customer`=?, `time`=?, `data`=?, `logistics`=?, `file`=?, `more`=?, `examine`=?
+        WHERE `id`=?
+    )";
+
+	// 按字段顺序绑定参数（使用智能指针的getter方法）
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getCustomer());
+	SQLPARAMS_PUSH(params, "dt", std::string, sreDO->getTime());
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getData());
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getLogistics());
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getFile());
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getMore());
+	SQLPARAMS_PUSH(params, "i", int, static_cast<int>(sreDO->getExamine())); // examine是tinyint，转int
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getId());
+
+	return sqlSession->executeUpdate(sql, params) > 0;
+
 }

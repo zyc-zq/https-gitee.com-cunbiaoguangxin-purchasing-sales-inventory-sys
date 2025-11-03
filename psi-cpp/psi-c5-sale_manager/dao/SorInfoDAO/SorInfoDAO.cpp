@@ -58,10 +58,13 @@ bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 
 }
 
+
+
 int64_t SorInfoDAO::count()
 {
 	return 0;
 }
+
 
 int SorInfoDAO::deleteSorInfoByID(const string& id)
 {
@@ -154,6 +157,7 @@ int SorInfoDAO::updateSorInfo(const SorInfoDO& soiDO)
 		return 0;
 	}
 }
+
 
 std::list<PtrSorInfoDO> SorInfoDAO::selectByOrderId(string id) {
 	string sql = "select id,pid,goods,attr,unit,warehouse,price,nums,discount,dsc,total,`data` "

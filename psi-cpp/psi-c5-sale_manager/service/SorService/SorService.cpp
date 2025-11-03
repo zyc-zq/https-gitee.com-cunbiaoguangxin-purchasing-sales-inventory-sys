@@ -74,6 +74,7 @@ PO_by_saleJsonVO::Wrapper SorService::getPurchaseGenerateData(const PurchaseGene
 	return res;
 }
 
+
 //分页查询销售订单列表（条件+分页）
 SaleOrderListPageDTO::Wrapper SorService::listAll(const SaleOrderListQuery::Wrapper& query) {
 	auto page = SaleOrderListPageDTO::createShared();
@@ -158,5 +159,4 @@ std::string SorService::saveData(const SaleOrderAddDTO::Wrapper& dto) {
 //#endif
 //	return "http://" + YamlHelper().getString(&_thirdServerConfig, "fastdfs.nginx-servers") + "/";
 //}
-
 

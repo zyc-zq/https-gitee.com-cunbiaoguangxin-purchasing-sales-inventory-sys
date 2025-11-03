@@ -47,6 +47,13 @@ public:
     MYSQL_SYNTHESIZE(double, tpt, Tpt);
     // 附加数据
     MYSQL_SYNTHESIZE(string, data, Data);
+    // 退货标记
+    MYSQL_SYNTHESIZE(int, retreat, Retreat);
+    //// 生产日期
+    //MYSQL_SYNTHESIZE(string, mfd, Mfd); // ————新加生产日期
+    // 8. 商品信息扩展（报表场景需用）
+    MYSQL_SYNTHESIZE(string, goodsName, GoodsName);               // 商品名称
+    MYSQL_SYNTHESIZE(string, spec, Spec);               // 商品规格
 
 public:
     SreInfoDO() : BaseDO("sre_info")
@@ -70,6 +77,10 @@ public:
         MYSQL_ADD_FIELD_NULLABLE("tat", "d", tat, true);
         MYSQL_ADD_FIELD_NULLABLE("tpt", "d", tpt, true);
         MYSQL_ADD_FIELD_NULLABLE("data", "s", this->data, true); // data修改为this->data 
+        MYSQL_ADD_FIELD_NULLABLE("retreat", "i", retreat, true);
+        //MYSQL_ADD_FIELD_NULLABLE("mfd", "s", mfd, false);
+        MYSQL_ADD_FIELD_NULLABLE("goodsName", "s", goodsName, false);
+        MYSQL_ADD_FIELD_NULLABLE("spec", "s", spec, false);
     }
 };
 

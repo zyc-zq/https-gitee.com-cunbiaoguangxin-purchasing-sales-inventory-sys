@@ -47,7 +47,6 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("tpt", "d", tpt, false);
 		MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
 		MYSQL_ADD_FIELD_NULLABLE("handle", "d", handle, true);
-
 	}
 };
 typedef std::shared_ptr<SorInfoDO> PtrSorInfoDO;

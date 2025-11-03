@@ -8,6 +8,18 @@
 #include "SreMapper.h"
 #include "domain/query/SaleReturnOrderQuery.h"  // 查询参数头文件
 
+
+//松 按照自己逻辑额外引入的DO类
+#include "domain/do/SreInfoDO.h"
+// 主表+明细表关联数据结构（使用智能指针）
+struct SreDetailDO {
+    PtrSreDO mainDO;                      // 销售退货单主表智能指针
+    std::vector<PtrSreInfoDO> itemDOList; // 销售退货单明细表智能指针列表
+};
+// 定义智能指针类型 PtrSreDetail（便于在 DAO 方法中使用）
+using PtrSreDetailDO = std::shared_ptr<SreDetailDO>;
+
+
 class SreDAO : public BaseDAO
 {
     //根据query构建sql语句用于筛选符合条件的商品
@@ -30,8 +42,9 @@ public:
     // 5. 新增销售退货单
     bool insert(const PtrSreDO& sreDO);
 
-    // 6. 更新销售退货单
-    bool update(const SreViewDO& sreDO);
+    //// 6. 更新销售退货单
+    //bool update(const SreViewDO& sreDO);
+
 
     // 7. 按ID删除销售退货单
     bool deleteById(const std::string& id);
@@ -44,6 +57,24 @@ public:
 
     // 10. 按审核状态查询
     std::list<SreViewDO> selectByExamine(char examine);
+
+    // 松 按照自己的逻辑 额外添加的三个方法
+    // 1. 查询简单报表数据（主表）
+    std::vector<PtrSreDO> querySimpleList(
+        const std::string& startDate,
+        const std::string& endDate
+    );
+
+    // 2. 查询详细报表数据
+    std::vector<PtrSreDetailDO> queryDetailList(
+        const std::string& orderNoLike,
+        const std::string& customer
+        //int examineStatus
+    );
+
+    // 3. 更新销售退货单
+    bool update(const std::shared_ptr<SreDO>& sreDO);
+
 };
 
 #endif // !_SRE_DAO_

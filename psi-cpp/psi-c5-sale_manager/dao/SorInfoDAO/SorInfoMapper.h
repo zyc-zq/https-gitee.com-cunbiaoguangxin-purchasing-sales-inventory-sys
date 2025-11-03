@@ -10,6 +10,7 @@
 /*
 	销售订单详情表匹配映射
 */
+
 class SorInfoMapper : public Mapper<PtrSorInfoDO>
 {
 public:
@@ -32,7 +33,7 @@ public:
 		data->setTpt(res->getDouble("tpt"));
 		data->setData(res->getString("data"));
 		data->setHandle(res->getDouble("handle"));
-		
+	
 		return data;
 
 	}
@@ -41,6 +42,7 @@ public:
 /*
 	创建智能指针对象
 */
+
 class PtrSorInfoMapper : public Mapper<PtrSorInfoDO>
 {
 public:

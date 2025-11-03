@@ -7,7 +7,6 @@
 #include "domain/query/SaleOrderListQuery.h" // ²éÑ¯²ÎÊý
 
 
-
 class SorDAO : public BaseDAO {
 public:
 	uint64_t count(const SaleOrderListQuery::Wrapper& query);

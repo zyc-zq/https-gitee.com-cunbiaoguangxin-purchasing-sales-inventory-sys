@@ -6,6 +6,9 @@
 #include "dao/SrebillDAO/SrebillDAO.h"
 #include "id/UuidFacade.h"
 #include <regex>
+#include "./dao/SreDAO/SreDAO.h"       // SreDAO
+#include "domain/do/SreDO.h"     // 销售退货单主表DO
+#include "domain/do/SreInfoDO.h" // 销售退货单明细表DO
 
 SrePageDTO::Wrapper SreService::listAll(const SreListQuery::Wrapper& query) {
 	//构建返回对象
@@ -174,4 +177,168 @@ std::string SreService::addList(const SreAddDTO::Wrapper& dto) {
 		return "";
 	}
 	return sreDO->getId();
+}
+
+//松 额外实现的方法1 ————更新退货单
+StringJsonVO::Wrapper SreService::update(const SreUpdateDTO::Wrapper& dto) {
+	auto resp = StringJsonVO::createShared();
+	try {
+
+		// 1. 校验必填字段 `id`（无值则直接返回错误）
+		if (!dto->id || dto->id->empty()) {
+			resp->code = 400;
+			resp->message = "退货单ID不能为空";
+			resp->data = "fail";
+			return resp;
+		}
+		std::string id = dto->id->c_str(); // 提取原生字符串
+
+
+		// 1. DTO → DO 转换
+		auto sreDO = std::make_shared<SreDO>();
+		sreDO->setId(dto->id);
+		if (dto->customer)      sreDO->setCustomer(dto->customer.getValue(""));
+		if (dto->time)          sreDO->setTime(dto->time.getValue(""));
+		if (dto->data)          sreDO->setData(dto->data.getValue(""));
+		if (dto->logistics)     sreDO->setLogistics(dto->logistics.getValue(""));
+		if (dto->file)          sreDO->setFile(dto->file.getValue(""));
+		if (dto->more)          sreDO->setMore(dto->more.getValue(""));
+		char examineVal = dto->examine ? static_cast<char>(dto->examine.getValue(0)) : 0;
+		sreDO->setExamine(examineVal);
+
+		// 2. 调用DAO执行修改
+		SreDAO dao;
+		bool isSuccess = dao.update(sreDO);
+
+		// 3. 构造响应VO
+		resp->code = 200;
+		resp->message = isSuccess ? "销售退货单修改成功" : "销售退货单修改失败";
+		resp->data = isSuccess ? "success" : "fail";
+	}
+	catch (const std::exception& e) {
+		resp->code = 500;
+		resp->message = "系统异常：" + std::string(e.what());
+		resp->data = "";
+	}
+	return resp;
+}
+
+//松 额外实现的方法2 ————导出简单报表
+std::vector<SreExportSimpleDTO::Wrapper> SreService::querySimpleList(const SreExportSimpleQuery::Wrapper& query) {
+
+	//类型转换报的空指针错误处理
+	std::string startDate = query->startDate ? query->startDate->c_str() : "";
+	std::string endDate = query->endDate ? query->endDate->c_str() : "";
+
+	// 1. 调用DAO查询主表数据
+	SreDAO dao;
+
+	auto sreDOList = dao.querySimpleList(
+		startDate,
+		endDate
+	);
+
+	// 2. DO → DTO 转换
+	std::vector<SreExportSimpleDTO::Wrapper> dtoList;
+	for (const auto& doItem : sreDOList) {
+		auto dto = SreExportSimpleDTO::createShared();
+		dto->frame = doItem->getFrame();
+		dto->customer = doItem->getCustomer();
+		dto->time = doItem->getTime();
+		dto->number = doItem->getNumber();
+		dto->total = doItem->getTotal();
+		dto->actual = doItem->getActual();
+		dto->money = doItem->getMoney();
+		dto->cost = doItem->getCost();
+		dto->people = doItem->getPeople();
+		dto->examine = static_cast<oatpp::Int8>(doItem->getExamine()); // char→Int8
+		dto->nucleus = static_cast<oatpp::Int8>(doItem->getNucleus());
+		dto->cse = static_cast<oatpp::Int8>(doItem->getCse());
+		dto->invoice = static_cast<oatpp::Int8>(doItem->getInvoice());
+		dto->check = static_cast<oatpp::Int8>(doItem->getCheck());
+		dto->user = doItem->getUser();
+		dto->data = doItem->getData();
+		dtoList.push_back(dto);
+	}
+	return dtoList;
+}
+
+//松 额外实现的方法3————导出详细报表
+std::vector<SreExportDetailDTO::Wrapper> SreService::queryDetailList(const SreExportDetailQuery::Wrapper& query) {
+	// 1. 提取查询参数（处理 oatpp 包装类型 → 原生类型）
+	std::string orderNoLike = query->orderNoLike ? query->orderNoLike->c_str() : "";
+	std::string customer = query->customer ? query->customer->c_str() : "";
+	//int examineStatus = query->examineStatus ? query->examineStatus.getValue(-1) : -1;
+
+	// 1. 调用DAO查询主表+明细表关联数据
+	SreDAO dao;
+	auto detailDOList = dao.queryDetailList(
+		orderNoLike,
+		customer
+		//examineStatus
+	);
+
+	//// ========== 控制台打印：验证 DAO 返回的 DO 列表 ==========
+	//std::cout << "DAO 返回的 detailDOList 大小: " << detailDOList.size() << std::endl;
+	//if (!detailDOList.empty()) {
+	//    auto firstDO = detailDOList[0];
+	//    if (firstDO && firstDO->mainDO) {
+	//        std::cout << "第一个 DO 的主表 ID: " << firstDO->mainDO->getId() << std::endl;
+	//        std::cout << "第一个 DO 的明细数量: " << firstDO->itemDOList.size() << std::endl;
+	//    }
+	//    else {
+	//        std::cout << "第一个 DO 或其 mainDO 为空" << std::endl;
+	//    }
+	//}
+	//else {
+	//    std::cout << "DAO 返回的 detailDOList 为空" << std::endl;
+	//    return {}; // 直接返回空，避免后续转换
+	//}
+	// 2. DO → DTO 转换（主表+商品明细）
+
+	std::vector<SreExportDetailDTO::Wrapper> dtoList;
+	for (const auto& detailDO : detailDOList) {
+		if (!detailDO || !detailDO->mainDO) continue;
+
+		auto dto = SreExportDetailDTO::createShared();
+		// 主表信息转换
+		dto->customer = detailDO->mainDO->getCustomer();
+		dto->billDate = detailDO->mainDO->getTime();
+		dto->billNo = detailDO->mainDO->getNumber();
+		dto->billAmount = detailDO->mainDO->getTotal();
+		dto->billCost = detailDO->mainDO->getCost();
+		dto->actualAmount = detailDO->mainDO->getActual();
+		dto->writeOffAmount = static_cast<oatpp::Float64>(detailDO->mainDO->getNucleus());
+		dto->settlementAccount = detailDO->mainDO->getAccount();
+		dto->invoiceInfo = static_cast<oatpp::Int32>(detailDO->mainDO->getInvoice());
+		dto->relatedPerson = detailDO->mainDO->getPeople();
+		dto->logisticsInfo = detailDO->mainDO->getLogistics();
+		dto->remark = detailDO->mainDO->getData();
+
+		// 商品明细转换
+		auto items = oatpp::data::mapping::type::Vector<SreDetailItemDTO::Wrapper>::createShared();
+		for (const auto& itemDO : detailDO->itemDOList) {
+			if (!itemDO) continue;
+			auto itemDTO = SreDetailItemDTO::createShared();
+			itemDTO->goodsName = itemDO->getGoodsName();
+			itemDTO->spec = itemDO->getSpec();
+			itemDTO->attr = itemDO->getAttr();
+			itemDTO->unit = itemDO->getUnit();
+			itemDTO->warehouse = itemDO->getWarehouse();
+			itemDTO->price = itemDO->getPrice();
+			itemDTO->nums = itemDO->getNums();
+			itemDTO->discountRate = itemDO->getDiscount();
+			itemDTO->discountAmount = itemDO->getDsc();
+			itemDTO->amount = itemDO->getTotal();
+			itemDTO->taxRate = itemDO->getTax();
+			itemDTO->taxAmount = itemDO->getTat();
+			itemDTO->taxIncludedAmount = itemDO->getTpt();
+			itemDTO->remark = itemDO->getData();
+			items->push_back(itemDTO);
+		}
+		dto->items = items;
+
+		dtoList.push_back(dto);
+	}
+	return dtoList;
 }
