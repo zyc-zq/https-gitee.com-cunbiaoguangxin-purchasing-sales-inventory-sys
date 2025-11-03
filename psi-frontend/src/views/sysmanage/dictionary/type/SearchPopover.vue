@@ -1,61 +1,39 @@
-<!--
- * @Author: f1-duanhong 1271736670@qq.com
- * @Date: 2025-10-24 13:30:12
- * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-24 17:25:19
- * @FilePath: \psi-frontend\src\views\sysmanage\dictionary\SearchPopover.vue
- * @Description: 系统配置-字典管理-搜索弹出框组件
--->
 <template>
-  <el-popover
-    ref="searchPopover"
-    popper-class="searchPopover"
-    placement="bottom-start"
-    trigger="click"
-  >
-    <template #reference>
-      <el-button>
-        <el-icon><MoreFilled /></el-icon>
-      </el-button>
-    </template>
-    <el-form class="searchFrom" ref="searchFrom" inline>
-      <el-form-item>
-        <el-input
-          placeholder="请输入字典名称"
-          v-model="searchForm.name"
-          clearable
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-input
-          placeholder="请输入字典类型名称"
-          v-model="searchForm.type_name"
-          clearable
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-input
-          placeholder="请输入字典值"
-          v-model="searchForm.value"
-          clearable
-        />
-      </el-form-item>
-      <el-divider></el-divider>
-      <el-button class="searchBtn" @click="handleSearch">
-        <el-icon><Search /></el-icon>
-      </el-button>
-    </el-form>
-  </el-popover>
+  <GoodSearchForm v-model="searchForm" :config="searchConfig" @search="handleSearch" />
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { ref, reactive, watch } from 'vue'
+import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
+import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
 
-// 定义接口
+// 定义字典搜索表单接口
 export interface SearchForm {
-  name: string
-  type_name: string
-  value: string
+  /**
+   * 字典类型编码
+   */
+  code?: string
+  /**
+   * 字典类型id
+   */
+  id?: string
+  /**
+   * 字典类型名称
+   */
+  name?: string
+  /**
+   * 查询页码
+   */
+  pageIndex?: number
+  /**
+   * 查询条数
+   */
+  pageSize?: number
+  /**
+   * 字典类型备注
+   */
+  remark?: string
+  [property: string]: any
 }
 
 // 定义组件属性
@@ -67,33 +45,104 @@ interface Props {
 interface Emits {
   (e: 'update:modelValue', value: SearchForm): void
   (e: 'search'): void
-  (e: 'reset'): void
 }
 
 // 组件属性和事件
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-// 本地搜索表单数据
-const searchForm = ref<SearchForm>({ ...props.modelValue })
+// 使用自定义字段的搜索表单
+const searchForm = ref<SearchFormData>({
+  dictCode: props.modelValue.code || '',
+  dictName: props.modelValue.name || '',
+  dictRemark: props.modelValue.remark || ''
+  // 注意：id、pageIndex、pageSize 通常不用于搜索表单，而是用于API请求参数
+})
 
-// 只监听父组件到子组件的单向数据流
-watch(() => props.modelValue, (newValue) => {
-  searchForm.value = { ...newValue }
-}, { deep: true })
+// 搜索配置：使用自定义字段
+const searchConfig = reactive<GoodSearchConfig>({
+  inline: false, // 使用 popover 模式
+  // 隐藏所有默认字段
+  showGoods: false,
+  showNumber: false,
+  showRemark: false,
+  showSupplier: false,
+  showCustomer: false,
+  showWarehouse: false,
+  showAccount: false,
+  showPeople: false,
+  showUser: false,
+  showBillDate: false,
+  showArrivalDate: false,
+  showExamine: false,
+  showState: false,
+  // 使用自定义字段
+  customFields: [
+    {
+      key: 'name',
+      type: 'input',
+      label: '请输入字典类型名称'
+    },
+    {
+      key: 'code',
+      type: 'input',
+      label: '请输入字典类型编码'
+    },
+    {
+      key: 'id',
+      type: 'input',
+      label: '请输入字典类型id'
+    },
+    {
+      key: 'remark',
+      type: 'input',
+      label: '请输入字典类型备注'
+    }
+  ]
+})
 
 // 搜索方法
 const handleSearch = (): void => {
-  // 搜索时一次性提交数据
-  emit('update:modelValue', { ...searchForm.value })
+  const dictionaryForm: SearchForm = {
+    code: searchForm.value.dictCode || '',
+    name: searchForm.value.dictName || '',
+    remark: searchForm.value.dictRemark || ''
+  }
+
+  emit('update:modelValue', dictionaryForm)
   emit('search')
 }
 
+// 监听父组件的值变化
+watch(
+  () => props.modelValue,
+  (newValue) => {
+    searchForm.value.dictCode = newValue.code || ''
+    searchForm.value.dictName = newValue.name || ''
+    searchForm.value.dictRemark = newValue.remark || ''
+  },
+  { deep: true }
+)
+
 // 暴露方法给父组件
 defineExpose({
-  getFormData: () => ({ ...searchForm.value }),
+  getFormData: () => {
+    return {
+      code: searchForm.value.dictCode || '',
+      name: searchForm.value.dictName || '',
+      remark: searchForm.value.dictRemark || ''
+    }
+  },
   setFormData: (data: Partial<SearchForm>) => {
-    searchForm.value = { ...searchForm.value, ...data }
+    if (data.code !== undefined) searchForm.value.dictCode = data.code
+    if (data.name !== undefined) searchForm.value.dictName = data.name
+    if (data.remark !== undefined) searchForm.value.dictRemark = data.remark
+  },
+  // 额外提供重置方法
+  resetForm: () => {
+    searchForm.value.dictCode = ''
+    searchForm.value.dictName = ''
+    searchForm.value.dictRemark = ''
   }
 })
 </script>
