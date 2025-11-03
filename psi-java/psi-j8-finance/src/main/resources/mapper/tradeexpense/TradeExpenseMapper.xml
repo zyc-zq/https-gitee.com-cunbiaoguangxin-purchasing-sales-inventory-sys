@@ -8,7 +8,14 @@
         ir.source as clazz,
         ir.`type` AS documentType,
         f.name AS organization,
-        COALESCE(s.customer, b2.supplier, sr.customer, br.supplier, oi.supplier, oo.customer) AS partnerUnit,
+        COALESCE(
+        c1.name,
+        c2.name,
+        c3.name,
+        sp1.name,
+        sp2.name,
+        sp3.name
+        ) AS partnerUnit,
         FROM_UNIXTIME(COALESCE(s.time, b2.time, sr.time, br.time, tr.time, oi.time, oo.time), '%Y-%m-%d') AS documentDate,
         COALESCE(s.number, b2.number, sr.number, br.number, tr.number, oi.number, oo.number) AS documentNumber,
         COALESCE(sb.type, b2b.type, srb.type, brb.type) AS expenseType,
@@ -52,6 +59,12 @@
             OR (oi.frame IS NOT NULL AND f.id = oi.frame)
             OR (oo.frame IS NOT NULL AND f.id = oo.frame)
         )
+        LEFT JOIN customer c1 ON c1.id = s.customer
+        LEFT JOIN customer c2 ON c2.id = sr.customer
+        LEFT JOIN customer c3 ON c3.id = oo.customer
+        LEFT JOIN supplier sp1 ON sp1.id = b2.supplier
+        LEFT JOIN supplier sp2 ON sp2.id = br.supplier
+        LEFT JOIN supplier sp3 ON sp3.id = oi.supplier
         <where>
             <!-- 按供应商过滤（单值）- 适用于采购单、采购退货单、其它入库单 -->
             <if test="query.supplierId != null">
