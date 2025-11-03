@@ -4,9 +4,6 @@ import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.components.easyexcel.ExcelReadListener;
-import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
-import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
-import com.zeroone.star.project.dto.ExtendPageDTO;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.codemanage.*;
 
@@ -15,7 +12,6 @@ import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeDeta
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeImgQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.ResultStatus;
 import com.zeroone.star.project.vo.j7.sysargs.supportinfo.codemanage.CodeVO;
 import com.zeroone.star.supportinfo.entity.Code;
 import com.zeroone.star.supportinfo.service.ICodeService;
@@ -25,13 +21,11 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.SneakyThrows;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MultipartFile;
-import springfox.documentation.spring.web.json.Json;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -116,7 +110,7 @@ public class CodeController implements CodeApis {
 
 
     @GetMapping("/getCodeList")
-    @ApiOperation(value = "获取条码列表")
+    @ApiOperation(value = "获取条码列表（条件+分页）")
     @Override
     public JsonVO<PageDTO<CodeListDTO>> getCodeList(@Validated CodeFormQuery query) {
         try {

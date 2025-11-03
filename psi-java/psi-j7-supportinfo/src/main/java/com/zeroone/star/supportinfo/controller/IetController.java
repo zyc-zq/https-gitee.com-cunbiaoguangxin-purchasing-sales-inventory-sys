@@ -50,7 +50,7 @@ public class IetController implements InandExApis {
      * @return
      */
     @GetMapping("/queryByType")
-    @ApiOperation(value = "获取指定类别名称列表（条件）")
+    @ApiOperation(value = "获取收支类别名称列表（条件）")
     @Override
     public JsonVO<List<IetNameDTO>> listInandexName(
             @Min(value = 0, message = "类型必须为0（收入）或1（支出）")
@@ -127,7 +127,7 @@ public class IetController implements InandExApis {
      */
 
     @PutMapping("/updateIet")
-    @ApiOperation("更新收支类别")
+    @ApiOperation("修改指定类别")
     @Override
     public JsonVO<String> updateInandex(@Validated @RequestBody IetUpdateDTO ietUpdateDTO) {
 
@@ -149,7 +149,7 @@ public class IetController implements InandExApis {
      * @return
      */
     @DeleteMapping("/deleteIet")
-    @ApiOperation("删除收支类别")
+    @ApiOperation("删除指定类别")
     @Override
     public JsonVO<String> deleteInandex(@ApiParam(value = "收支类别id",example = "1",required = true)
             @RequestParam String id) {

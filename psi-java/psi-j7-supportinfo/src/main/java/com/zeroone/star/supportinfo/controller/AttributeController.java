@@ -40,7 +40,7 @@ public class AttributeController implements AttributeApis {
     @PostMapping
     @ApiOperation("添加辅助属性")
     @Override
-    public JsonVO<String> addSupportAttri(@RequestBody AddAttributeDTO addAttributeDTO) {
+    public JsonVO<String> addSupportAttri(@Validated @RequestBody AddAttributeDTO addAttributeDTO) {
 
        return JsonVO.success(service.saveAttribute(addAttributeDTO));
     }
@@ -57,9 +57,9 @@ public class AttributeController implements AttributeApis {
     }
 
     @PutMapping
-    @ApiOperation("修改辅助属性")
+    @ApiOperation("修改指定属性")
     @Override
-    public JsonVO<String> modifySupportAttri(@RequestBody UpdateAttributeDTO updateAttributeDTO) {
+    public JsonVO<String> modifySupportAttri(@Validated @RequestBody UpdateAttributeDTO updateAttributeDTO) {
         if (service.updateSupportAttri(updateAttributeDTO)) {
             return JsonVO.success(updateAttributeDTO.getId());
         }
@@ -68,7 +68,7 @@ public class AttributeController implements AttributeApis {
 
 
     @GetMapping("/record")
-    @ApiOperation("获取辅助属性列表")
+    @ApiOperation("获取辅助属性列表（条件+分页）")
     @Override
     public JsonVO<PageDTO<AttributeDTO>> querySupportAttri(@Validated AttributeQuery query) {
         return JsonVO.success(service.listSupportAttri(query));
@@ -81,7 +81,7 @@ public class AttributeController implements AttributeApis {
         return JsonVO.success(service.getSupportAttriDetail(id));
     }
     @GetMapping("/select")
-    @ApiOperation("获取属性名与属性内容列表")
+    @ApiOperation("获取属性名与属性内容列表（分页）")
     @Override
     public JsonVO<PageDTO<AttributeDetailDTO>> querySupportAttriList(@Validated PageQuery query) {
         return JsonVO.success(service.listSupportAttriList(query));

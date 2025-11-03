@@ -9,6 +9,7 @@ import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.Categ
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.goodscategory.CategoryUpdateQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.supportinfo.exception.ResourceNotFoundException;
 import com.zeroone.star.supportinfo.service.ICategoryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -39,27 +40,38 @@ public class CategoryController implements GoodsCateApis {
     ICategoryService categoryService;
 
     @GetMapping("/query-tree")
-    @ApiOperation(value = "查询商品类型树")
+    @ApiOperation(value = "获取商品类别名称树")
     @ApiImplicitParam(name = "id",value = "查询商品树的根节点ID",required = true,example = "0")
     @Override
     public JsonVO<CategoryTreeNodeDTO> queryNameTree(@RequestParam("id") String id) {
-        CategoryTreeNodeDTO root=categoryService.getNameTree(id);
-        System.out.println(root);
+        CategoryTreeNodeDTO root= null;
+        try {
+            root = categoryService.getNameTree(id);
+        } catch (ResourceNotFoundException e) {
+            return JsonVO.fail(null);
+        }
         return JsonVO.success(root);
     }
 
     @GetMapping("/query-by-id")
-    @ApiOperation(value = "获取商品类别详情")
+    @ApiOperation(value = "获取指定类别详情")
     @ApiImplicitParam(name = "id",value = "查询单个商品id",required = true,example = "1")
     @Override
     public JsonVO<CategoryDTO> queryById(@RequestParam("id") String id){
-        return  JsonVO.success(categoryService.getById(id));
+        CategoryDTO res=null;
+        try {
+               res=categoryService.getById(id);
+
+        } catch (ResourceNotFoundException e) {
+          return JsonVO.fail(null);
+        }
+        return JsonVO.success(res);
     }
 
 
     //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品类别
     @GetMapping("/query-all")
-    @ApiOperation(value = "获取商品类别列表")
+    @ApiOperation(value = "获取商品类别列表（条件）")
     @Override
     public JsonVO<PageDTO<CategoryDTO>> queryAll(@Validated CategoryQuery condition) {
         return JsonVO.success(categoryService.listAll(condition));
@@ -82,7 +94,7 @@ public class CategoryController implements GoodsCateApis {
         }
     }
     @PutMapping("/update")
-    @ApiOperation("更新商品类别")
+    @ApiOperation("修改商品类别")
     @Override
     public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO categoryDTO) {
         CategoryUpdateQuery query=new CategoryUpdateQuery();

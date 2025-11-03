@@ -47,7 +47,7 @@ public class AllotController implements AllotApis {
     @Resource
     private IAllotExportImportService allotExportImportService;
     @PostMapping("/import")
-    @ApiOperation(value = "导入转账报表")
+    @ApiOperation(value = "导入数据")
     public JsonVO<Object> importAllot(@ApiParam(value = "上传的文件", required = true) @RequestPart("file") MultipartFile  file) {
         if (file.isEmpty()) {
             return JsonVO.fail("请选择文件");
@@ -61,7 +61,7 @@ public class AllotController implements AllotApis {
     }
 
     @GetMapping("/export/detail")
-    @ApiOperation(value = "导出转账单详情报表")
+    @ApiOperation(value = "导出详细报表")
     public ResponseEntity<byte[]> exportAllotDetail(@Validated @NotNull @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
         byte[] bytes = null;
         try {
@@ -81,7 +81,7 @@ public class AllotController implements AllotApis {
 
 
     @GetMapping("/export")
-    @ApiOperation(value = "导出简略转账单报表")
+    @ApiOperation(value = "导出简单报表")
     public ResponseEntity<byte[]> exportAllot(@Validated @NotNull @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
         byte[] bytes = null;
         try {
@@ -132,7 +132,7 @@ public class AllotController implements AllotApis {
     }
 
     @DeleteMapping("/deleteAllots")
-    @ApiOperation("批量删除")
+    @ApiOperation("删除转账单（支持批量）")
     @Override
     public JsonVO<List<String>> deleteallots(@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@Validated @NotNull(message = "id不能为空")@RequestBody List<String> ids) {
         if(allotService.removeAllots(ids)) {
@@ -141,7 +141,7 @@ public class AllotController implements AllotApis {
         return JsonVO.fail(ids);
     }
 
-    @ApiOperation("批量审核/反审核")
+    @ApiOperation("审核/反审核（支持批量）")
     @PutMapping("/examineAllots")
     @Override
     public JsonVO<List<String>> examine(@Validated AllotExamineQuery query, @ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@Validated @NotNull(message = "id不能为空")@RequestBody List<String> ids) {

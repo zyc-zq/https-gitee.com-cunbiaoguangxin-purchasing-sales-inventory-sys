@@ -53,7 +53,7 @@ public class AnnexController implements AttachApis {
     private String fileServerUrl;
 
     @GetMapping("/list")
-    @ApiOperation(value = "分页条件查询附件列表")
+    @ApiOperation(value = "获取附件列表（条件+分页）")
     @Override
     public JsonVO<PageDTO<AnnexDTO>> listByPage(@Validated AnnexQuery query) {
         return JsonVO.success(annexService.listByPage(query));

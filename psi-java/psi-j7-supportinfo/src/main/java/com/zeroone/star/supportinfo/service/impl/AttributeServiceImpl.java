@@ -106,7 +106,6 @@ public class AttributeServiceImpl extends ServiceImpl<AttributeMapper, Attribute
     public String saveAttribute(AddAttributeDTO addAttributeDTO) {
         // 插入辅助属性[基础]表
         Attribute attribute = new Attribute();
-        attribute.setId(addAttributeDTO.getId());
         attribute.setName(addAttributeDTO.getName());
         attribute.setSort(addAttributeDTO.getSort());
         attribute.setData(addAttributeDTO.getData());

@@ -37,7 +37,6 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
     public CategoryDTO getById(String id) {
         Category category=baseMapper.selectById(id);
         if(category==null){
-
             throw new ResourceNotFoundException("查询失败：ID为"+ category.getId()+"的类别不存在");
         }
         return ms.categoryToCategoryDto(category);
