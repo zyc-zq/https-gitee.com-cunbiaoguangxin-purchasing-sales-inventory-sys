@@ -258,6 +258,10 @@ procurement_tracking:
     nmy: 未入库金额
   warehouse:
     name: 仓库
+  status:
+    completed: 已入库
+    partial: 部分入库
+    pending: 未入库
 sales_summary_report:
   tags:
     t1: 销售订单汇总表查询接口
