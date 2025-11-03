@@ -8,7 +8,6 @@ import com.zeroone.star.project.j8.finance.TradeInvoiceApis;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.List;
-
-import static jdk.nashorn.internal.runtime.regexp.joni.Config.log;
 
 /**
  * 购销发票controller
@@ -44,11 +40,21 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      */
     @Resource
     IInvoiceSummaryViewService service;
+/*
+    @Resource
+    IInvoiceSummaryViewService service;
     @GetMapping("/list/invoice")
     @ApiOperation("获取全部发票列表")
     public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
         //TODO 获取发票列表逻辑
-        return   JsonVO.success(service.getTradeInvoice(tradeInvoiceQuery));
+        return  null;// JsonVO.success(service.getTradeInvoice(tradeInvoiceQuery));
+    }
+*/
+    @GetMapping("/list/invoice")
+    @ApiOperation("获取全部发票列表")
+    @Override
+    public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
+        return null;
     }
 
     /**
@@ -94,14 +100,14 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @param query@return
      */
     @GetMapping("/list/report")
-    @ApiOperation("获取发票列表")
+    @ApiOperation("条件查询获取发票列表")
     public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query) {
 
-            // 1. 调用Service层方法执行查询（需注入对应的Service实例）
-            PageDTO<PurchaseSaleInvoiceDTO> pageResult = service.listPurchaseSaleInvoices(query);
+          //  // 1. 调用Service层方法执行查询（需注入对应的Service实例）
+          PageDTO<PurchaseSaleInvoiceDTO> pageResult = service.listPurchaseSaleInvoices(query);
 
-            // 2. 封装成功响应（假设JsonVO有静态方法success()处理成功场景）
-            return JsonVO.success(pageResult);
+            //2. 封装成功响应（假设JsonVO有静态方法success()处理成功场景）
+         return JsonVO.success(pageResult);
 
     }
 

@@ -31,15 +31,7 @@ public class StockBalanceSummaryServiceImpl extends ServiceImpl<StockBalanceSumm
     MsSampleMapper ms;
     @Override
     public PageDTO<ProductStockDTO> getProductStocksByCondition(ProductStockBalanceQuery queryDTO) {
-        /*// 构建分页查询对象
-        Page<StockBalanceSummary> page = new Page<>(queryDTO.getPageIndex(), queryDTO.getPageSize());
-        // 构建查询条件对象
-        QueryWrapper<StockBalanceSummary> queryWrapper = new QueryWrapper<>();
-       // queryWrapper.orderBy(true, false, "IFNULL(`update_time`,`create_time`)");
-       // queryWrapper.orderBy(true, false, "id");
-        // 分页查询
-        Page<StockBalanceSummary> pageRes = baseMapper.selectPage(page, queryWrapper);
-        return PageDTO.create(pageRes, ms::toDTO);*/
+
         // 1. 构建分页参数（从queryDTO获取pageNum、pageSize，继承自PageQuery）
         Page<StockBalanceSummary> page = new Page<>(queryDTO.getPageIndex(), queryDTO.getPageSize());
 
@@ -64,59 +56,18 @@ public class StockBalanceSummaryServiceImpl extends ServiceImpl<StockBalanceSumm
         // 3. 调用DAO层查询：分页查询数据
         Page<StockBalanceSummary> pageRes = baseMapper.selectPage(page, queryWrapper);
 
-       /* // 4. 转换实体：StockBalanceSummary（数据库实体）→ ProductStockDTO（前端DTO）
-        List<ProductStockDTO> dtoList = resultPage.getRecords().stream()
-                .map(entity -> {
-                    ProductStockDTO dto = new ProductStockDTO();
-                    BeanUtils.copyProperties(entity, dto); // 复制相同字段
-                    // 若有特殊字段（如枚举转换、计算字段），需手动赋值
-                    // 例：dto.setTalCost(entity.getUnitCost() * entity.getQuantity());
-                    return dto;
-                })
-                .collect(Collectors.toList());*/
-        return PageDTO.create(pageRes, ms::toDTO);
+        // 4. 转换实体：StockBalanceSummary（数据库实体）→ ProductStockDTO（前端DTO）
 
-        // 5. 封装分页DTO：返回总条数、当前页数据
-    /*    return new PageDTO<>(
-                resultPage.getTotal(), // 总记录数
-                resultPage.getCurrent(), // 当前页码
-                resultPage.getSize(), // 每页条数
-                dtoList // 当前页数据
-        );*/
+       return PageDTO.create(pageRes, ms::toDTO);
+
+
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+  /*  @Override
+    public List<ProductStockDTO> getProductStocks() {
+        return null;
+    }
+*/
 
 
 

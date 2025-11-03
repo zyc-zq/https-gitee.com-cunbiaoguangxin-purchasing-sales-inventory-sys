@@ -2,6 +2,7 @@ package com.zeroone.star.project.j8.report;
 
 import com.zeroone.star.project.dto.PageDTO;
 
+import com.zeroone.star.project.dto.j8.report.ProductStockBalanceDTO;
 import com.zeroone.star.project.dto.j8.report.ProductStockDTO;
 import com.zeroone.star.project.query.j8.report.ProductStockBalanceQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -28,7 +29,7 @@ public interface StockBalanceReportApis {
      * @return 产品库存分页数据传输对象
      * autor:冯烨
      */
-    JsonVO<PageDTO<ProductStockDTO>> getProductStocksByCondition(ProductStockBalanceQuery queryDTO);
+    JsonVO<PageDTO<ProductStockBalanceDTO>> getProductStocksByCondition(ProductStockBalanceQuery queryDTO);
 
 
     /**

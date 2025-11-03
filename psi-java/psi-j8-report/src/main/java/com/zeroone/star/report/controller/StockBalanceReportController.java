@@ -3,11 +3,13 @@ package com.zeroone.star.report.controller;
 import cn.hutool.core.date.DateTime;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j8.report.ProductStockBalanceDTO;
 import com.zeroone.star.project.dto.j8.report.ProductStockDTO;
 import com.zeroone.star.project.j8.report.StockBalanceReportApis;
 import com.zeroone.star.project.query.j8.report.ProductStockBalanceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.report.entity.StockBalanceSummary;
+import com.zeroone.star.report.service.IProductStockBalanceViewService;
 import com.zeroone.star.report.service.IStockBalanceSummaryService;
 import com.zeroone.star.report.service.impl.MsSampleMapper;
 import io.swagger.annotations.Api;
@@ -41,6 +43,9 @@ public class StockBalanceReportController implements StockBalanceReportApis {
     @Resource
     IStockBalanceSummaryService service;
     @Resource
+    IProductStockBalanceViewService service1;
+
+    @Resource
     MsSampleMapper ms;
     @Resource
     EasyExcelComponent excel;
@@ -51,8 +56,8 @@ public class StockBalanceReportController implements StockBalanceReportApis {
      */
     @ApiOperation("查询库存余额")
     @GetMapping("select")
-    public JsonVO<PageDTO<ProductStockDTO>> getProductStocksByCondition(ProductStockBalanceQuery queryDTO) {
-      return   JsonVO.success(service.getProductStocksByCondition(queryDTO));
+    public JsonVO<PageDTO<ProductStockBalanceDTO>> getProductStocksByCondition(ProductStockBalanceQuery queryDTO) {
+      return   JsonVO.success(service1.getProductStocksByCondition(queryDTO));
     }
 
    /* @ApiOperation("导出csv格式")
