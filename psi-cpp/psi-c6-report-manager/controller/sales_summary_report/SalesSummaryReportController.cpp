@@ -11,23 +11,23 @@
 
 //如果参数合法，返回分页查询的vo，否则返回上传参数异常
 SalesSummaryReportPageVO::Wrapper SalesSummaryReportController::execQuerySSR(const SalesSummaryReportQuery::Wrapper& query){
+	auto jvo = SalesSummaryReportPageVO::createShared();
+	// 参数校验
+	// 非空校验
+	int i = query->according;
+	std::cout << "查询的according字段为" << i << std::endl;
+	if (i < 0 || i>3)
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		return jvo;
+	}
 
 	// 定义一个Service
 	SalesSummaryReportService service;
 	// 查询数据
 	auto result = service.listAll(query);
 	// 响应结果
-	auto jvo = SalesSummaryReportPageVO::createShared();
 
-	// 参数校验
-	// 非空校验
-	int i = query->according;
-	//std::cout << "查询的according字段为" << i << std::endl;
-	if (i < 0 || i>3)
-	{
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		return jvo;
-	}
 	//std::cout << "通过参数校验" << std::endl;
 	jvo->success(result);
 	return jvo;
