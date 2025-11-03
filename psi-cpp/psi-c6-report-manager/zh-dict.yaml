@@ -298,7 +298,7 @@ sales_summary_report:
     user: 用户
     start_date: 开始日期
     end_date: 结束日期
-    related: 关联人员
+    people: 关联人员
     according: 按什么关键字查询（商品、客户、用户、人员）
   sor:
     frame: 所属组织
