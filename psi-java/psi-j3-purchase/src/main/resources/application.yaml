@@ -16,3 +16,11 @@ spring:
 #        serviceName: ${sn.login}
 #        namespaceId: ${nacos.namespace}
 #        location: /v2/api-docs?group=login
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+
+seata:
+  enabled: false
