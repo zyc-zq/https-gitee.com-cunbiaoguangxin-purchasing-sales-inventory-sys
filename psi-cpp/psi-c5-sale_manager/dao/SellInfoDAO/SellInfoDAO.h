@@ -36,5 +36,5 @@ private:
 	// Description: 查询条件构建器，根据SampleQuery对象动态构建查询条件相关参数
 	//************************************
 public:
-	std::list<SellInfoDO> selectBySource(const std::string& source);
+	std::list<SellInfoDO> selectByPid(const std::string& pid);
 };

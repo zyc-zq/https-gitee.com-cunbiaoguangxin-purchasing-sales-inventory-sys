@@ -20,14 +20,14 @@
 #include "SellInfoDAO.h"
 #include "SellInfoMapper.h"
 
-std::list<SellInfoDO> SellInfoDAO::selectBySource(const std::string& source)
+std::list<SellInfoDO> SellInfoDAO::selectByPid(const std::string& pid)
 {
     // 构建查询SQL
-    std::string sql = "SELECT * FROM `sell` WHERE `source` = ?";
+    std::string sql = "SELECT * FROM `sell_info` WHERE `pid` = ?";
 
     // 设置参数
     SqlParams params;
-    SQLPARAMS_PUSH(params, "s", std::string, source);
+    SQLPARAMS_PUSH(params, "s", std::string, pid);
 
     // 执行查询
     //auto resultSet = sqlSession->executeQuery(sql, params);

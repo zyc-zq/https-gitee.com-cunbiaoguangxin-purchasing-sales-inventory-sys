@@ -72,7 +72,7 @@ public:
         MYSQL_ADD_FIELD("people", "s", people);
         MYSQL_ADD_FIELD("logistics", "s", logistics);
         MYSQL_ADD_FIELD("file", "s", file);
-        MYSQL_ADD_FIELD("data", "s", data);
+        MYSQL_ADD_FIELD("data", "s", this->data);
         MYSQL_ADD_FIELD("more", "s", more);
         MYSQL_ADD_FIELD_NULLABLE("examine", "ui", examine, false);
         MYSQL_ADD_FIELD_NULLABLE("nucleus", "ui", nucleus, false);

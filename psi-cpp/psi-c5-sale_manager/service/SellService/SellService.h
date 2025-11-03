@@ -26,7 +26,7 @@ public:
     // É¾³ıÏúÊÛµ¥
     bool removeById(const std::string& id);
 
-    SellGenerateReturnDTO getSellGenerateReturn(const oatpp::String& number);
+    SellGenerateReturnDTO::Wrapper getSellGenerateReturn(const oatpp::String& number);
 
 private:
     SellDAO sellDAO;

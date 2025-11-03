@@ -28,6 +28,7 @@ std::list<SellDO> SellDAO::selectByNumber(const std::string& number)
     // 设置参数
     SqlParams params;
     SQLPARAMS_PUSH(params, "s", std::string, number);
+    OATPP_LOGD("SELL", sql.c_str());
 
     // 执行查询
     //auto resultSet = sqlSession->executeQuery(sql, params);

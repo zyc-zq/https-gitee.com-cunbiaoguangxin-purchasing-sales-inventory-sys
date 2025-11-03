@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "SellController.h"
+#include"service/SellService/SellService.h"
 
 StringJsonVO::Wrapper SellController::execImportSell(const std::shared_ptr<IncomingRequest>& request)
 {
@@ -40,9 +41,9 @@ std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SellController::
 
     return {};
 }
-//Ωÿ÷π
 
-SellGenerateReturnDTO::Wrapper SellController::execSellGenerateReturn(const oatpp::String& code)
+SellGenerateReturnDTO::Wrapper SellController::execSellGenerateReturn(const oatpp::String& number)
 {
-    return SellGenerateReturnDTO::Wrapper();
+    SellService service;
+    return service.getSellGenerateReturn(number);
 }
