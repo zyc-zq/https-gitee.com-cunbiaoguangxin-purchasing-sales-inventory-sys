@@ -83,7 +83,7 @@ public class AnnexController implements AttachApis {
     @SneakyThrows
     @PutMapping("/update")
     @ApiOperation("修改附件")
-    public JsonVO<String> updateAnnex(@RequestBody AnnexDTO annexDTO) {
+    public JsonVO<String> updateAnnex(@Validated @RequestBody AnnexDTO annexDTO) {
         if(annexService.update(annexDTO)){
             return JsonVO.success(annexDTO.getId());
         }else return JsonVO.fail("修改失败");
@@ -95,7 +95,7 @@ public class AnnexController implements AttachApis {
     @ApiOperation("删除附件")
     public JsonVO<String> deleteAnnex(@PathVariable
                                       @ApiParam(value = "附件ID", required = true, example = "123456")
-                                        @Validated @NotBlank(message = "附件id不能为空")
+                                          @Validated @NotBlank(message = "附件id不能为空")
                                       String id) {
         Annex annex = annexService.getById(id);
         if (annex == null) return JsonVO.fail("删除失败");

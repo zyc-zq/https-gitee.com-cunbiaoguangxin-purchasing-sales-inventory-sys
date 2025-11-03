@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
@@ -15,6 +16,7 @@ public class AnnexDTO {
      * 唯一标识
      */
     @ApiModelProperty(value = "文件唯一标识", example = "f888f8a0-7d2b-4c1a-9e3f-2d1c3e4b5a6f")
+    @NotBlank(message = "附件id不能为空")
     private String id;
 
     /**

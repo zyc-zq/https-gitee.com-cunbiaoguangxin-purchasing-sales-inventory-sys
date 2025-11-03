@@ -89,12 +89,7 @@ public class IetServiceImpl extends ServiceImpl<IetMapper, Iet> implements IIetS
 
     @Override
     public String insertIet(IetAddDTO ietAddDto) {
-        // 校验必填项
-        if (ietAddDto.getName() == null || ietAddDto.getType() == null) {
-            throw new IllegalArgumentException("名称和类型为必填项");
-        }
-
-        // 检查名称是否重复（同一类型下不允许重名）
+        // 业务校验
         QueryWrapper<Iet> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("name", ietAddDto.getName())
                 .eq("type", ietAddDto.getType());
@@ -111,18 +106,11 @@ public class IetServiceImpl extends ServiceImpl<IetMapper, Iet> implements IIetS
 
     @Override
     public String  updateIet(IetUpdateDTO updateDTO) {
-        // 1. 校验 ID 是否存在（更新必须有 ID）
-        if (updateDTO.getId() == null) {
-            throw new IllegalArgumentException("更新失败：ID 不能为空");
-        }
-
-        // 2. 检查原记录是否存在
         Iet existingIet = this.getById(updateDTO.getId());
         if (existingIet == null) {
             throw new ResourceNotFoundException("更新失败：ID为" + updateDTO.getId() + "的收支类别不存在");
         }
 
-        // 3. 检查名称是否重复（排除当前记录自身）
         if (updateDTO.getName() != null) {
             QueryWrapper<Iet> queryWrapper = new QueryWrapper<>();
             queryWrapper.eq("name", updateDTO.getName())
@@ -133,22 +121,17 @@ public class IetServiceImpl extends ServiceImpl<IetMapper, Iet> implements IIetS
                 throw new IllegalArgumentException("该类型下已存在同名的收支类别");
             }
         }
-        // 4. DTO 转换为实体
+
         Iet iet = new Iet();
         BeanUtils.copyProperties(updateDTO, iet);
-
-        // 5. 执行更新
         this.updateById(iet);
         return iet.getId();
     }
     @Override
     public String  deleteIet(String id) {
         // 阻挡空ID的删除请求
-        if (id == null || id.trim().isEmpty()) {
-            throw new IllegalArgumentException("删除失败：ID 不能为空");
-        }
         Iet iet = super.getById(id);
-        if (iet == null && id != null) {
+        if (iet == null) {
             throw new ResourceNotFoundException("查询失败：ID为" + id + "的收支类别不存在");
         }
         this.removeById(id);
