@@ -17,4 +17,14 @@
 <!--    <select id="selectByMenuPath" resultMap="BaseResultMap">-->
 <!--      select id,keyword from role where id in (select role_id from role_menu where menu_id=(select id from menu where link_url=#{path}))-->
 <!--    </select>-->
+
+    <select id="selectUrlByIds" resultType="java.lang.String">
+        SELECT url
+        FROM func_perm
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND is_enable = '1'
+    </select>
 </mapper>

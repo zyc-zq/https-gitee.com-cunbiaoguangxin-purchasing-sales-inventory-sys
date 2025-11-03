@@ -75,7 +75,7 @@ public class MenuManagerController implements MenuManagerApis {
      * @param dto 修改对象
      * @return
      */
-    @PutMapping("/modify-menu")
+    @PutMapping("/modify-menu/{id}")
     @ApiOperation(value = "修改指定菜单")
     @Override
     public JsonVO<String> modifyMenu(@RequestBody MenuUpdateDTO dto) {

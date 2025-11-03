@@ -22,9 +22,9 @@ public interface RoleMapper extends BaseMapper<Role> {
     List<Role> selectByUserId(int userId);
 
     /**
-     * 通过菜单路径获取对应的角色
-     * @param path 菜单路径
-     * @return 角色列表
+     * 通过role里root下fun里面的所有id，与func_perm里的url进行匹配
+     * @param ids 菜单路径
+     * @return 返回所有对应的url
      */
-//    List<Role> selectByMenuPath(String path);
+    List<String> selectUrlByIds(List<Integer> ids);
 }
