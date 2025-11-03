@@ -4,6 +4,8 @@ import cn.hutool.core.date.DateTime;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Data
 public class TradeExpenseDO {
     @ApiModelProperty(value = "is_record主键ID")
@@ -22,7 +24,7 @@ public class TradeExpenseDO {
 
     /** 单据时间（可用作查询区间：开始时间 / 结束时间） */
     @ApiModelProperty(value = "单据时间（可用作查询区间：开始时间 / 结束时间）")
-    private DateTime documentDate;
+    private LocalDateTime documentDate;
 
     /** 单据编号 */
     @ApiModelProperty(value = "单据编号")

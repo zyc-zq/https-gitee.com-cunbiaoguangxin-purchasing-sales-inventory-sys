@@ -160,21 +160,21 @@
     <select id="queryTradeExpenseAll" resultType="com.zeroone.star.finance.entity.TradeExpenseDO">
         SELECT
         ir.id,
-        ir.source              AS clazz,
-        ir.type                AS documentType,
-        f.name                 AS organization,
-        s.customer             AS partnerUnit,
-        DATE_FORMAT(FROM_UNIXTIME(s.time), '%Y-%m-%d') AS documentDate,
-        s.number               AS documentNumber,
-        b.type                 AS expenseType,
+        ir.source AS clazz,
+        ir.type AS documentType,
+        f.name AS organization,
+        s.customer AS partnerUnit,
+        FROM_UNIXTIME(s.time) AS documentDate,
+        s.number AS documentNumber,
+        b.type AS expenseType,
         CASE s.cse
         WHEN 0 THEN '未结算'
         WHEN 1 THEN '部分结算'
         WHEN 2 THEN '已结算'
         WHEN 3 THEN '无需结算'
         ELSE '未知'
-        END                    AS settlementStatus,
-        s.total                AS amount,
+        END AS settlementStatus,
+        s.total AS amount,
         IFNULL(SUM(b.money), 0) AS settledAmount,
         s.total - IFNULL(SUM(b.money), 0) AS unsettledAmount,
         IFNULL(SUM(b.money), 0) AS settlementAmount
@@ -182,34 +182,8 @@
         LEFT JOIN is_sell s ON ir.source = s.source
         LEFT JOIN is_frame f ON s.frame = f.id
         LEFT JOIN is_sell_bill b ON s.id = b.pid
-        <where>
-            <if test="supplierId != null">
-                AND s.source = #{supplierId}
-            </if>
-            <if test="customerId != null">
-                AND s.customer = #{customerId}
-            </if>
-            <if test="documentNumber != null and documentNumber != ''">
-                AND s.number LIKE CONCAT('%', #{documentNumber}, '%')
-            </if>
-            <if test="expenseTypeId != null and expenseTypeId != ''">
-                AND b.type = #{expenseTypeId}
-            </if>
-            <if test="startDate != null">
-                AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &gt;= #{startDate}
-            </if>
-            <if test="endDate != null">
-                AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &lt;= #{endDate}
-            </if>
-            <if test="settlementStatus != null">
-                AND s.cse = #{settlementStatus}
-            </if>
-            <if test="documentType != null and documentType != ''">
-                AND ir.type = #{documentType}
-            </if>
-        </where>
         GROUP BY
-        s.id, f.name, s.customer, s.time, s.number, s.cse, s.total, b.type, ir.type,ir.id,ir.source
+        ir.id, ir.source, ir.type, s.id, f.name, s.customer, s.time, s.number, s.cse, s.total, b.type,ir.id,ir.source
         ORDER BY s.time DESC
     </select>
 </mapper>
