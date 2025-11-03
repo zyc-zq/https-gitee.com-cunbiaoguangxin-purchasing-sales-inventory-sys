@@ -18,5 +18,5 @@ public interface IBuyService extends IService<BuyDO> {
     /**
      * 生成采购单数据
      */
-    PurchaseNoteGenerateDataDTO generatePurchaseData(List<String> ids);
+    PurchaseNoteGenerateDataDTO generatePurchaseData(String id);
 }

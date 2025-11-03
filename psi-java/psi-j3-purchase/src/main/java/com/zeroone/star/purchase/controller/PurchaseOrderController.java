@@ -93,8 +93,8 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @GetMapping("/generate-purchaseData")
     @ApiOperation("获取生成采购单数据")
     @Override
-    public JsonVO<PurchaseNoteGenerateDataDTO> generatePurchaseData(@RequestParam @Validated List<String> ids) {
-        return JsonVO.success(buyService.generatePurchaseData(ids));
+    public JsonVO<PurchaseNoteGenerateDataDTO> generatePurchaseData(@RequestParam @Validated String id) {
+        return JsonVO.success(buyService.generatePurchaseData(id));
     }
 
     /**
