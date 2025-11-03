@@ -55,11 +55,11 @@
           placeholder="请选择仓库"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handleWarehouseInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handleWarehouseInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handleWarehouseInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -73,11 +73,11 @@
           placeholder="请选择资金账户"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handleAccountInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handleAccountInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handleAccountInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -258,6 +258,10 @@
             :multiple="field.multiple || false"
             :clearable="field.clearable !== false"
             class="full-width-select"
+            :teleported="false"
+            @click.stop
+            @visible-change="handleSelectVisibleChange"
+            @change="handleSelectChange"
           />
         </el-form-item>
       </template>
@@ -337,11 +341,11 @@
           placeholder="请选择仓库"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handleWarehouseInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handleWarehouseInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handleWarehouseInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -355,11 +359,11 @@
           placeholder="请选择资金账户"
           readonly
           clearable
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @focus="handleAccountInputFocus"
         >
           <template #suffix>
-            <el-icon @click.stop="handleAccountInputFocus" style="cursor: pointer;">
+            <el-icon @click.stop="handleAccountInputFocus" style="cursor: pointer">
               <Search />
             </el-icon>
           </template>
@@ -546,6 +550,10 @@
             :multiple="field.multiple || false"
             :clearable="field.clearable !== false"
             class="full-width-select"
+            :teleported="false"
+            @click.stop
+            @visible-change="handleSelectVisibleChange"
+            @change="handleSelectChange"
           />
         </el-form-item>
       </template>
@@ -557,9 +565,7 @@
         <el-icon><Search /></el-icon>
       </el-button>
       <!-- 关闭按钮 -->
-      <el-button class="closeBtn" @click.stop="handleClosePopover">
-        关闭
-      </el-button>
+      <el-button class="closeBtn" @click.stop="handleClosePopover"> 关闭 </el-button>
     </el-form>
 
     <!-- 触发按钮 -->
@@ -667,11 +673,11 @@
   </el-dialog>
 
   <!-- 仓库高级搜索弹窗 -->
-  <el-dialog 
+  <el-dialog
     :model-value="showWarehouseDialog"
     @update:model-value="handleWarehouseDialogUpdate"
-    title="仓库搜索" 
-    width="720px" 
+    title="仓库搜索"
+    width="720px"
     append-to-body
     :close-on-click-modal="false"
     :modal="true"
@@ -691,11 +697,11 @@
   </el-dialog>
 
   <!-- 资金账户高级搜索弹窗 -->
-  <el-dialog 
+  <el-dialog
     :model-value="showAccountDialog"
     @update:model-value="handleAccountDialogUpdate"
-    title="资金账户搜索" 
-    width="720px" 
+    title="资金账户搜索"
+    width="720px"
     append-to-body
     :close-on-click-modal="false"
     :modal="true"
@@ -1133,58 +1139,66 @@ watch(
 )
 
 // 监听仓库对话框状态，控制 popover 的显示
-watch(showWarehouseDialog, (newVal, oldVal) => {
-  if (newVal && !oldVal) {
-    // 仓库对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
-    popoverLocked.value = true
-    hasDialogOpen.value = true
-    // 确保 popover 保持可见
-    if (!props.config.inline) {
-      popoverVisible.value = true
-    }
-  } else if (!newVal && oldVal) {
-    // 仓库对话框关闭时，标记正在关闭
-    isClosingWarehouseDialog.value = true
-    
-    // 延迟解锁 popover 并恢复触发功能
-    setTimeout(() => {
-      popoverLocked.value = false
-      hasDialogOpen.value = false
-      isClosingWarehouseDialog.value = false
+watch(
+  showWarehouseDialog,
+  (newVal, oldVal) => {
+    if (newVal && !oldVal) {
+      // 仓库对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+      popoverLocked.value = true
+      hasDialogOpen.value = true
       // 确保 popover 保持可见
       if (!props.config.inline) {
         popoverVisible.value = true
       }
-    }, 200)
-  }
-}, { flush: 'sync' })
+    } else if (!newVal && oldVal) {
+      // 仓库对话框关闭时，标记正在关闭
+      isClosingWarehouseDialog.value = true
+
+      // 延迟解锁 popover 并恢复触发功能
+      setTimeout(() => {
+        popoverLocked.value = false
+        hasDialogOpen.value = false
+        isClosingWarehouseDialog.value = false
+        // 确保 popover 保持可见
+        if (!props.config.inline) {
+          popoverVisible.value = true
+        }
+      }, 200)
+    }
+  },
+  { flush: 'sync' }
+)
 
 // 监听账户对话框状态变化
-watch(showAccountDialog, (newVal, oldVal) => {
-  if (newVal && !oldVal) {
-    // 账户对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
-    popoverLocked.value = true
-    hasDialogOpen.value = true
-    // 确保 popover 保持可见
-    if (!props.config.inline) {
-      popoverVisible.value = true
-    }
-  } else if (!newVal && oldVal) {
-    // 账户对话框关闭时，标记正在关闭
-    isClosingAccountDialog.value = true
-    
-    // 延迟解锁 popover 并恢复触发功能
-    setTimeout(() => {
-      popoverLocked.value = false
-      hasDialogOpen.value = false
-      isClosingAccountDialog.value = false
+watch(
+  showAccountDialog,
+  (newVal, oldVal) => {
+    if (newVal && !oldVal) {
+      // 账户对话框打开时，立即锁定 popover 防止关闭，并禁用 popover 触发
+      popoverLocked.value = true
+      hasDialogOpen.value = true
       // 确保 popover 保持可见
       if (!props.config.inline) {
         popoverVisible.value = true
       }
-    }, 200)
-  }
-}, { flush: 'sync' })
+    } else if (!newVal && oldVal) {
+      // 账户对话框关闭时，标记正在关闭
+      isClosingAccountDialog.value = true
+
+      // 延迟解锁 popover 并恢复触发功能
+      setTimeout(() => {
+        popoverLocked.value = false
+        hasDialogOpen.value = false
+        isClosingAccountDialog.value = false
+        // 确保 popover 保持可见
+        if (!props.config.inline) {
+          popoverVisible.value = true
+        }
+      }, 200)
+    }
+  },
+  { flush: 'sync' }
+)
 
 // 初始化
 onMounted(() => {
