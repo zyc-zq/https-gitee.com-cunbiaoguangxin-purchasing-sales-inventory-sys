@@ -1,5 +1,5 @@
-#include"dao/procurement_ranking_report/ProcurementRankingReportDAO.h"
-#include"dao/procurement_ranking_report/ProcurementRankingReportMapper.h"
+#include "dao/procurement_ranking_report/ProcurementRankingReportDAO.h"
+#include "dao/procurement_ranking_report/ProcurementRankingReportMapper.h"
 #include "stdafx.h"
 
 std::string ProcurementRankingDAO::parseGoodsIds()
@@ -43,29 +43,33 @@ std::string ProcurementRankingDAO::queryConditionBuilder(const ProcurementRankin
 {
 	stringstream sqlCondition;
 	sqlCondition << " WHERE";
-	if (query->name)
+	if (!query->name->empty())
 	{
-		sqlCondition << " name LIKE ?";
+		sqlCondition << " (name LIKE ?";
 		SQLPARAMS_PUSH(params, "s", std::string, "%" + query->name.getValue("") + "%");
 		sqlCondition << " OR py LIKE ?";
 		SQLPARAMS_PUSH(params, "s", std::string, "%" + query->name.getValue("") + "%");
+		sqlCondition << ")";
+		//std::cout<<"输出名称为" << query->name.get()->c_str() << std::endl;
 	}
-	if (query->number)
+	if (!query->number->empty())
 	{
-		if (query->name) {
-			sqlCondition << " OR number LIKE ?";
+		if (!query->name->empty()) {
+			sqlCondition << " AND number LIKE ?";
 		} else {
 			sqlCondition << " number LIKE ?";
 		}
 		SQLPARAMS_PUSH(params, "s", std::string, "%" + query->number.getValue("") + "%");
 	}
-	if (!(query->name || query->number))
+	if (query->name->empty() && query->number->empty())
 	{
+		//std::cout << "123123123123123ws you father" << std::endl;
 		sqlCondition << " 1=1";
 	}
+	//std::cout << sqlCondition.str();
 	return sqlCondition.str();
-}	
-			
+}
+
 std::string ProcurementRankingDAO::queryConditionBuilder_2(const ProcurementRankingQuery::Wrapper& query, SqlParams& params)
 {
 	stringstream sqlCondition;
@@ -87,10 +91,14 @@ uint64_t ProcurementRankingDAO::count(const ProcurementRankingQuery::Wrapper& qu
 {
 	SqlParams params;
 	stringstream sql;
-	//先获取商品ID列表
+	//首先获取商品ID列表
 	selectGoodsData(query);
 
 	std::string goodsIds = parseGoodsIds();
+	if (goodsIds.empty()) {
+		// 如果没有商品ID，返回0避免SQL语法错误
+		return 0;
+	}
 
 	sql << "	 SELECT count(*) as count\
 		FROM(\
@@ -113,7 +121,7 @@ uint64_t ProcurementRankingDAO::count(const ProcurementRankingQuery::Wrapper& qu
 			) as f\
 			GROUP BY goods, attr\
 		) as nodcloud";
-	
+
 	//std::cout << sql.str()<<std::endl;
 	/*测试数据*/
 	//rankingGoodsIds.push_back( "G001");
@@ -123,15 +131,15 @@ uint64_t ProcurementRankingDAO::count(const ProcurementRankingQuery::Wrapper& qu
 	//isGoodsSelected = true;
 	// 排名数据查询
 	//selectRankingData(query);
-	// 明细数据查询
+	// 详细数据查询
 	//selectDetailData(query);
-	// 成本数据查询
+	// 详细数据查询
 	//detailIdsByType["buy"].emplace_back("BI006");
 	//detailIdsByType["buy"].emplace_back("BI001");
 	//detailIdsByType["bre"].emplace_back("RI001");
 	//detailIdsByType["bre"].emplace_back("RI006");
 	//selectCostData("bre");
-	// 总数据查询
+	// 详细数据查询
 	//auto data = selectWithPage(query);
 	//for (auto f : data)
 	//{
@@ -147,12 +155,12 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 {
 	std::list<PtrProcurementRankingViewDO>data;
 	//1.查询商品信息
-	selectGoodsData(query);
+	if(rankingGoodsIds.empty())	selectGoodsData(query);
 	//2.查询排名信息
 	auto rankingData=selectRankingData(query);
-	//3.再次查询商品信息(根据排名商品)
+	//3.再次查询商品信息(补全缺失商品)
 	auto goodsData= selectGoodsData(query);
-	//4.查询明细数据
+	//4.查询详细数据
 	auto detailData = selectDetailData(query);
 	//5.查询buy成本
 	auto buyCostData = selectCostData("buy");
@@ -164,16 +172,16 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 		// 创建视图对象
 		PtrProcurementRankingViewDO viewDO = std::make_shared<ProcurementRankingViewDO>();
 
-		// 设置基础商品信息
+		// 获取商品ID和属性
 		std::string goodsId = it->getGoods();
 		std::string attr = it->getAttr();
 		double nums = it->getNums();
 
-		// 设置基础属性值
+		// 设置基础属性
 		viewDO->setAttr(attr);
 		viewDO->setNums(nums);
 
-		// 查找对应的商品信息
+		// 查找商品数据
 		auto goodsIt = std::find_if(goodsData.begin(), goodsData.end(),
 			[&goodsId](const PtrGoodsDataDO& goods) {
 				return goods->getId() == goodsId;
@@ -186,7 +194,7 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 			viewDO->setUnit((*goodsIt)->getUnit());
 		}
 
-		// 查找对应的详情信息，分别buy和bre
+		// 查找buy和bre的详细数据
 		auto buyDetailIt = std::find_if(detailData.begin(), detailData.end(),
 			[&goodsId, &attr](const PtrDetailDataDO& detail) {
 				return detail->getGoods() == goodsId && detail->getAttr() == attr && detail->getType() == "buy";
@@ -197,7 +205,7 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 				return detail->getGoods() == goodsId && detail->getAttr() == attr && detail->getType() == "bre";
 			});
 
-		// 净额计算：采购额 - 退货额
+		// 计算折扣额、税额、价税合计
 		double dsc = 0.0, tat = 0.0, tpt = 0.0;
 
 		if (buyDetailIt != detailData.end()) {
@@ -216,7 +224,7 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 		viewDO->setTat(tat);
 		viewDO->setTpt(tpt);
 
-		// 查找成本信息，分别buy和bre	 总成本 = 采购成本 - 退货成本
+		// 计算总成本 = 采购成本 - 退货成本
 
 		double totalCost = 0.0;
 
@@ -227,7 +235,7 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 
 		//for (auto f : buyCostData)
 		//{
-		//	
+		//
 		//		std::cout << std::endl << " " <<f->getGoods() << std::endl;
 		//}
 
@@ -258,10 +266,8 @@ std::list<PtrProcurementRankingViewDO> ProcurementRankingDAO::selectWithPage(con
 				});
 		}
 
-		// 设置成本信息
 		viewDO->setBct(totalCost);
 
-		// 计算单位成本
 		if (nums > 0) {
 			double unitCost = std::abs(totalCost / nums);
 			viewDO->setUct(unitCost);
@@ -283,16 +289,12 @@ std::list<PtrGoodsDataDO> ProcurementRankingDAO::selectGoodsData(const Procureme
 	sql = "SELECT id,name,number,spec,unit FROM goods";
 	if (!isGoodsSelected)
 	{
-		//拼接查询条件
 		sql += queryConditionBuilder(query, params);
-		//std::cout << sql << std::endl;//调试信息
+		//std::cout << sql << std::endl;//???????
 		data = sqlSession->executeQuery<PtrGoodsDataDO>(sql, PtrGoodsDataMapper(), params);
-		//调试信息
 		//std::cout << sql<<std::endl;
-		//商品id加入缓存
 		for (auto it = data.begin(); it != data.end(); it++)
 		{
-			//调试信息
 			//std::cout << it->get()->getId() << " " << it->get()->getName() << " " << it->get()->getNumber() << " " << it->get()->getSpec() << std::endl;
 			rankingGoodsIds.emplace_back(it->get()->getId());
 		}
@@ -300,19 +302,14 @@ std::list<PtrGoodsDataDO> ProcurementRankingDAO::selectGoodsData(const Procureme
 	}
 	else
 	{
-		//没有条件
 		if (rankingGoodsIds.empty())
 		{
 			return data;
 		}
-		//数据已经注意(在内部查询数据的时候替换为指定商品ID)
-		//重新拼接成查询字符串
 		std::string sqlCondition = parseGoodsIds();
-		//std::cout << sqlCondition << std::endl; //调试信息
+		//std::cout << sqlCondition << std::endl; //???????
 		sql += " WHERE id IN"+sqlCondition;
-		//执行查询
 		data = sqlSession->executeQuery<PtrGoodsDataDO>(sql, PtrGoodsDataMapper(), params);
-		//调试信息(最新版本删除)
 		//std::cout << sql;
 		//for (auto it = data.begin(); it != data.end(); it++)
 		//{
@@ -327,8 +324,11 @@ std::list<PtrRankingDataDO> ProcurementRankingDAO::selectRankingData(const Procu
 {
 	std::stringstream sql;
 	SqlParams params;
-	//查询排名前先查询商品信息，从而更新缓存
+	//??????????????????????????????
 	std::string goodsIds = parseGoodsIds();
+	if (goodsIds.empty()) {
+		return std::list<PtrRankingDataDO>();
+	}
 	sql << "SELECT goods,attr,SUM(nums) as nums FROM(\
 		SELECT goods, attr, SUM(nums) as nums\
 		FROM buy_info info\
@@ -345,11 +345,9 @@ std::list<PtrRankingDataDO> ProcurementRankingDAO::selectRankingData(const Procu
 		GROUP BY goods, attr\
 		ORDER BY nums DESC";
 	sql <<" LIMIT " << (std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize));
-	//执行查询
 	std::list<PtrRankingDataDO> data= sqlSession->executeQuery<PtrRankingDataDO>(sql.str(), PtrRankingDataMapper(), params);
 	auto it = data.begin();
 
-	//更新商品ID缓存
 	rankingGoodsIds.clear();
 	for (it=data.begin(); it!=data.end(); it++)
 	{
@@ -363,6 +361,10 @@ std::list<PtrDetailDataDO> ProcurementRankingDAO::selectDetailData(const Procure
 	std::stringstream sql;
 	SqlParams params;
 	std::string goodsIds = parseGoodsIds();
+	if (goodsIds.empty()) {
+
+		return std::list<PtrDetailDataDO>();
+	}
 	sql << "SELECT * FROM(\
 		SELECT 'buy' as type, goods, attr, GROUP_CONCAT(info.id) as id, SUM(dsc) as dsc, SUM(tat) as tat, SUM(tpt) as tpt\
 		FROM buy_info info\
@@ -377,7 +379,7 @@ std::list<PtrDetailDataDO> ProcurementRankingDAO::selectDetailData(const Procure
 	sql << "  GROUP BY goods,attr\
 		)as details";
 	auto data=  sqlSession->executeQuery<PtrDetailDataDO>(sql.str(), PtrDetailDataMapper(), params);
-	//加入缓存
+
 	for (auto it : data)
 	{
 		if (it->getType() == "buy")
@@ -395,10 +397,14 @@ std::list<PtrDetailDataDO> ProcurementRankingDAO::selectDetailData(const Procure
 std::list<PtrCostDataDO> ProcurementRankingDAO::selectCostData(const std::string& type)
 {
 	std::stringstream sql;
+	std::string detailIds = parseDetailIds(type);
+	if (detailIds.empty()) {
+		return std::list<PtrCostDataDO>();
+	}
 	sql << " SELECT type,info,goods,attr,nums,bct\
 		FROM summary\
 		WHERE type = "<<"'"<<type<<"'"<<"\
-		AND info IN" << parseDetailIds(type);
+		AND info IN" << detailIds;
 	//std::cout << sql.str();
 	return sqlSession->executeQuery<PtrCostDataDO>(sql.str(), PtrCostDataMapper());
 }

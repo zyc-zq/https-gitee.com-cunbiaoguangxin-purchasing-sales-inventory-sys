@@ -10,7 +10,7 @@ class ProcurementOrderTrackingQuery : public PageQuery
     DTO_INIT(ProcurementOrderTrackingQuery, PageQuery);
 
     // 供应商
-    API_DTO_FIELD(Int32, supplier, ZH_WORDS_GETTER("procurement_tracking.query.supplier"), false, 0);
+    API_DTO_FIELD(String, supplier, ZH_WORDS_GETTER("procurement_tracking.query.supplier"), false, "");
     // 商品名称
     API_DTO_FIELD(String, goods, ZH_WORDS_GETTER("procurement_tracking.query.goods"), false, "");
 

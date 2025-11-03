@@ -103,6 +103,8 @@ class CostDataDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, info, Info);
 	// 商品ID
 	MYSQL_SYNTHESIZE(string, goods, Goods);
+	// 商品属性
+	MYSQL_SYNTHESIZE(string,attr,Attr);
 	// 数量
 	MYSQL_SYNTHESIZE(int, nums, Nums);
 	// 基础成本
