@@ -17,7 +17,7 @@ public class SwapInfoDO {
     private String id;
 
     private String pid;
-    @TableId(type = IdType.NONE)
+
     private String goods;
 
     private String attr;
