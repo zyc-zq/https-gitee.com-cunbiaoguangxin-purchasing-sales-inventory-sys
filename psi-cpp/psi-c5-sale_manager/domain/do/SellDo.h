@@ -83,12 +83,4 @@ public:
     }
 };
 
-/**
- * 销售单视图对象（SellViewDO）
- * 可在视图中添加扩展字段（如商品名列表等）
- */
-class SellViewDO : public SellDO {
-
-};
-
 typedef std::shared_ptr<SellDO> PtrSellDO;

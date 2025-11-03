@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _update_Simple_Detail_DAO_
-#define _update_Simple_Detail_DAO_
+#ifndef _SELL_DAO_
+#define _SELL_DAO_
 #include "BaseDAO.h"
 #include "../../domain/do/SellDO.h"
 #include "../../domain/query/SellQuery.h"
@@ -27,4 +27,4 @@ public:
 	// 分页查询数据
 	std::list<SellDO> selectWithPage(const SellListQuery::Wrapper& query);
 };
-#endif;
+#endif;//SELL_DAO
