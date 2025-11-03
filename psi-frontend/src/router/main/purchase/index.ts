@@ -48,7 +48,7 @@ const routes = [
     meta: {
       label: '采购退货单报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/purchase/return/PurchaseReturnForm.vue')
   }
 ]
 
