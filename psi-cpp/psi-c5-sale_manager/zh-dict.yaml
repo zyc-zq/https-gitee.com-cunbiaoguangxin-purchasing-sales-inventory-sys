@@ -117,7 +117,7 @@ saleReturnOrder:
   money: 单据付款(实付金额)排序方式(空:不排序|0:降序|1:升序)
   cost: 单据费用排序方式(空:不排序|0:降序|1:升序)
  checkOrder:
-  false: 参数无效：ID列表为空
+  false: 参数无效:ID列表为空
   check: 核对完成
   uncheck: 反核对完成
 #销售单部分
