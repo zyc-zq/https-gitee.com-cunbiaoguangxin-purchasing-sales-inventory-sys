@@ -6,7 +6,6 @@ import lombok.Data;
 
 import javax.validation.constraints.*;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -61,7 +60,7 @@ public class PurchaseUpdateDTO {
     @ApiModelProperty(value = "物流信息")
     private String logistics;
 
-//    @Pattern(regexp = "^(https?|ftp)://[^\\s/$.?#].[^\\s]*$", message = "附件URL格式不正确")
+    @Pattern(regexp = "^(https?|ftp)://[^\\s/$.?#].[^\\s]*$", message = "附件URL格式不正确")
     @ApiModelProperty(value = "单据附件")
     private String file;
 
