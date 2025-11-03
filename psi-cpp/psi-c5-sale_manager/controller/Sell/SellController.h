@@ -11,6 +11,7 @@
 #include "domain/dto/SellDTO.h"
 #include "domain/query/SellQuery.h"
 #include "domain/vo/SellVO.h"
+#include "../../service/SellService/SellService.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -30,7 +31,7 @@ public://定义接口
 	ENDPOINT(API_M_POST, "/api/sales-note/batch-delete", batchDelete,
 		BODY_DTO(SalenoteDeleteDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		// 调用模拟执行函数，并用 API_HANDLER_RESP_VO 包装返回
-		API_HANDLER_RESP_VO(mockBatchDelete(dto));
+		API_HANDLER_RESP_VO(executeBatchDelete(dto));
 	}
 
 	// 批量审核销订单
@@ -56,7 +57,7 @@ public://定义接口
 		BODY_DTO(SalenoteAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_RESP_VO(mockBatchUnapprove(dto));
 	}
-
+/*
 	// 定义导入数据接口描述
 	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("summary.sell.import"), importSell, SellimportDTO::Wrapper, StringJsonVO::Wrapper, API_TAG_SELL);
 	// 定义导入数据处理端点
@@ -147,12 +148,10 @@ public://定义接口
 	//获取生成销售退货单数据,根据单据编号返回
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.modifySellGenerateReturn"), modifySellGenerateReturn, SellGenerateReturnDTO::Wrapper, API_TAG_SELL);
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySellGenerateReturn/{code}", modifySellGenerateReturn, PATH(String, code), execSellGenerateReturn(code));
-
+	*/
 private://定义接口执行函数
 	// 模拟执行函数（返回 VO）
-	SalenoteDeleteResultVO::Wrapper mockBatchDelete(const SalenoteDeleteDTO::Wrapper& dto) {
-		return std::make_shared<SalenoteDeleteResultVO>();
-	}
+	SalenoteDeleteJsonVO::Wrapper executeBatchDelete(const SalenoteDeleteDTO::Wrapper& dto);
 
 	SalenoteAuditResultVO::Wrapper mockBatchApprove(const SalenoteAuditDTO::Wrapper& dto) {
 		return std::make_shared<SalenoteAuditResultVO>();
@@ -161,7 +160,7 @@ private://定义接口执行函数
 	SalenoteAuditResultVO::Wrapper mockBatchUnapprove(const SalenoteAuditDTO::Wrapper& dto) {
 		return std::make_shared<SalenoteAuditResultVO>();
 	}
-
+/*
 	// 导入数据
 	StringJsonVO::Wrapper execImportSell(const std::shared_ptr<IncomingRequest>& request);
 	SellListJsonVO::Wrapper execSellQueryList(const SellListQuery::Wrapper& query);
@@ -174,6 +173,7 @@ private://定义接口执行函数
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executequerymore(const SellListQuery::Wrapper& query);
 	
 	SellGenerateReturnDTO::Wrapper execSellGenerateReturn(const oatpp::String& code);
+	*/
 };
 
 #undef API_TAG_SELL

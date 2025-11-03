@@ -28,7 +28,7 @@ StringJsonVO::Wrapper SaleOrderController::executeAddSaleOrder(const SaleOrderAd
 	return {};
 }
 
-SorDeleteResultVO::Wrapper SaleOrderController::mockBatchDelete(const SorDeleteDTO::Wrapper& dto) {
+/*SorDeleteResultVO::Wrapper SaleOrderController::mockBatchDelete(const SorDeleteDTO::Wrapper& dto) {
     auto result = SorDeleteResultVO::createShared();
     result->successCount = 0;
     result->failureCount = 0;
@@ -77,7 +77,39 @@ SorAuditResultVO::Wrapper SaleOrderController::mockBatchUnapprove(const SorAudit
     SorService service;
     return service.batchUnapprove(dto);
 }
+*/
+SorDeleteJsonVO::Wrapper SaleOrderController::executeBatchDelete(const SorDeleteDTO::Wrapper& dto)
+{
+    auto jvo = SorDeleteJsonVO::createShared();
 
+    SorService service;
+    auto result = service.batchDelete(dto);
+
+    jvo->success(result);
+    return jvo;
+}
+
+SorAuditJsonVO::Wrapper SaleOrderController::executeBatchApprove(const SorAuditDTO::Wrapper& dto)
+{
+    auto jvo = SorAuditJsonVO::createShared();
+
+    SorService service;
+    auto result = service.batchApprove(dto);
+
+    jvo->success(result);
+    return jvo;
+}
+
+SorAuditJsonVO::Wrapper SaleOrderController::executeBatchUnapprove(const SorAuditDTO::Wrapper& dto)
+{
+    auto jvo = SorAuditJsonVO::createShared();
+
+    SorService service;
+    auto result = service.batchUnapprove(dto);
+
+    jvo->success(result);
+    return jvo;
+}
 StringJsonVO::Wrapper SaleOrderController::executeUpdateSor(const SorUpdateDTO::Wrapper& dto)
 {
     auto jvo = StringJsonVO::createShared();

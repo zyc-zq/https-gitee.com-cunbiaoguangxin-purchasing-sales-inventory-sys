@@ -28,8 +28,14 @@ public:
 
     // 修改销售订单
     bool updateData(const SorUpdateDTO::Wrapper& dto);
+
+
+    // 批量删除销售订单（支持批量）
+    SorDeleteResultVO::Wrapper batchDelete(const SorDeleteDTO::Wrapper& dto);
+
     // 批量审核  
     SorAuditResultVO::Wrapper batchApprove(const SorAuditDTO::Wrapper& dto);
+
     // 批量反审核  
     SorAuditResultVO::Wrapper batchUnapprove(const SorAuditDTO::Wrapper& dto);
 

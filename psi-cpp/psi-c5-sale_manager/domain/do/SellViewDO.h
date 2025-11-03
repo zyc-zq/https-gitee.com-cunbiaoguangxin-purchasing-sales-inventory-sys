@@ -68,7 +68,7 @@ public:
         MYSQL_ADD_FIELD("people", "s", people);
         MYSQL_ADD_FIELD("logistics", "s", logistics);
         MYSQL_ADD_FIELD("file", "s", file);
-        MYSQL_ADD_FIELD("data", "s", data);
+        MYSQL_ADD_FIELD("data", "s", this->data);
         MYSQL_ADD_FIELD("more", "s", more);
         MYSQL_ADD_FIELD("examine", "i", examine);
         MYSQL_ADD_FIELD("nucleus", "i", nucleus);
@@ -136,7 +136,7 @@ public:
         MYSQL_ADD_FIELD("tax", "d", tax);        // 税率
         MYSQL_ADD_FIELD("tat", "d", tat);        // 税额
         MYSQL_ADD_FIELD("tpt", "d", tpt);        // 价税合计
-        MYSQL_ADD_FIELD("data", "s", data);      // 备注
+        MYSQL_ADD_FIELD("data", "s", this->data);      // 备注
     }
 };
 // 注意事项：：注意这里的智能指针类型名称为  PtrSellInfoDO 和 PtrSellDO，如果名字有冲突，请自行修改

@@ -33,6 +33,8 @@ class SorDeleteResultVO : public oatpp::DTO {
     DTO_INIT(SorDeleteResultVO, DTO);
     DTO_FIELD(Int32, successCount);
     DTO_FIELD(Int32, failureCount);
+    // 删除失败的订单ID列表
+    DTO_FIELD(List<String>, failedOrderIds) = {};
 };
 
 // 批量审核/反审核销售订单返回结果
@@ -44,6 +46,8 @@ class SorAuditResultVO : public oatpp::DTO {
 
     // 失败的订单数量
     DTO_FIELD(Int32, failureCount);
+    // 失败的订单ID列表
+    DTO_FIELD(List<String>, failedOrderIds) = {};
    
 
 };

@@ -7,6 +7,7 @@
 #include "dao/SellDAO/SellDAO.h"
 #include "domain/query/SellQuery.h"
 #include "domain/dto/SellDTO.h"
+#include "domain/vo/SellVO.h"
 
 class SellService
 {
@@ -24,7 +25,7 @@ public:
     bool update(const PtrSellDO& sellDO);
 
     // É¾³ýÏúÊÛµ¥
-    bool removeById(const std::string& id);
+    SalenoteDeleteResultVO::Wrapper batchDelete(const SalenoteDeleteDTO::Wrapper& dto);
 
 private:
     SellDAO sellDAO;
