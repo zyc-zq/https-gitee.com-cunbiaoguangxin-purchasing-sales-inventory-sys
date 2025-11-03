@@ -1,6 +1,7 @@
 package com.zeroone.star.finance.service.impl.tradeexpense;
 
 import cn.hutool.core.date.DateTime;
+import com.zeroone.star.finance.entity.TradeExpenseDO;
 import com.zeroone.star.finance.mapper.tradeexpense.TradeExpenseMapper;
 import com.zeroone.star.finance.service.tradeexpense.TradeExpenseService;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
@@ -47,11 +48,11 @@ public class TradeExpenseServiceImpl implements TradeExpenseService {
     @SneakyThrows
     public ResponseEntity<byte[]> exportBillExcel() {
         //处理数据
-        tradeExpenseMapper.queryTradeExpenseAll();
+        List<TradeExpenseDO> TradeExpenseDOs=tradeExpenseMapper.queryTradeExpenseAll();
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         // 生成Excel
-        excel.export("用户信息", out, User.class, users);
+        excel.export("用户信息", out, TradeExpenseDO.class, TradeExpenseDOs);
         // 响应给前端
         HttpHeaders headers = new HttpHeaders();
         String filename = "rep-" + DateTime.now().toString("yyyyMMddHHmmss") + ".xlsx";

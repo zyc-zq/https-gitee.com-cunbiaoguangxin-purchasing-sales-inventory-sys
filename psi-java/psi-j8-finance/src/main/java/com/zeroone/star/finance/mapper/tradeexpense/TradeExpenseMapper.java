@@ -21,7 +21,7 @@ public interface TradeExpenseMapper{
 
     List<OceInfoDTO> getSettles(@Param("ids") List<Integer> ids);
 
-    PageDTO<TradeExpenseResponseDTO> queryTradeExpenseAll(TradeExpenseQuery query);
+    List<TradeExpenseDO> queryTradeExpenseAll();
 
 
 }
