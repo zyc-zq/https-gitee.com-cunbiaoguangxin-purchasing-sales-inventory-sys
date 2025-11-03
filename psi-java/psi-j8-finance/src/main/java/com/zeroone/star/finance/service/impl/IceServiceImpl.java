@@ -1,18 +1,34 @@
 package com.zeroone.star.finance.service.impl;
 
+import com.alibaba.cloud.commons.lang.StringUtils;
+import com.alibaba.nacos.client.naming.utils.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.Ice;
+import com.zeroone.star.finance.entity.IceBill;
+import com.zeroone.star.finance.entity.IceInfo;
+import com.zeroone.star.finance.entity.Iet;
 import com.zeroone.star.finance.mapper.IceMapper;
+import com.zeroone.star.finance.service.IIceBillService;
+import com.zeroone.star.finance.service.IIceInfoService;
 import com.zeroone.star.finance.service.IIceService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherincome.*;
 import com.zeroone.star.project.query.j8.finance.otherincome.OtherIncomeQuery;
+import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.ResultStatus;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -24,8 +40,13 @@ import java.util.stream.Collectors;
  * @since 2025-10-24
  */
 @Service
+
 public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceService {
 
+    @Autowired
+    private IIceInfoService iceInfoService;
+    @Autowired
+    private IIceBillService iceBillService;
 
     @Override
     public PageDTO<OtherIncomeDTO> listIncomeOrders(OtherIncomeQuery query) {
@@ -81,16 +102,109 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public String addIncomeOrder(AddOtherIncomeDTO dto) {
-        Ice incomeOrder = new Ice();
+
+
+        BigDecimal total = dto.getTotal();
+        BigDecimal actual = dto.getActual();
+        BigDecimal money = dto.getMoney();
+
+        // 业务规则：单据金额 >= 实际金额 >= 实收金额
+        if (total.compareTo(actual) < 0) {
+            throw new IllegalArgumentException("单据金额不能小于实际金额");
+        }
+        if (actual.compareTo(money) < 0) {
+            throw new IllegalArgumentException("实际金额不能小于实收金额");
+        }
+
+        if (baseMapper.checkFrame(dto.getFrame()) == 0) {
+            throw new IllegalArgumentException("所属组织不存在，请检查参数");
+        }
+        if (baseMapper.checkAccount(dto.getAccount()) == 0) {
+            throw new IllegalArgumentException("结算账户不存在，请检查参数");
+        }
+        if (baseMapper.checkUser(dto.getUser()) == 0) {
+            throw new IllegalArgumentException("制单人不存在，请检查参数");
+        }
+        if (StringUtils.isNotBlank(dto.getCustomer()) && baseMapper.checkCustomer(dto.getCustomer()) == 0) {
+            throw new IllegalArgumentException("客户不存在，请检查参数");
+        }
+        if (StringUtils.isNotBlank(dto.getPeople()) && baseMapper.checkPeople(dto.getPeople()) == 0) {
+            throw new IllegalArgumentException("关联人员不存在，请检查参数");
+        }
+
+
+
         //转化为实体
+        Ice incomeOrder = new Ice();
         BeanUtils.copyProperties(dto, incomeOrder);
         incomeOrder.setExamine(0);
-        incomeOrder.setNucleus(0);
-        incomeOrder.setUser("null");
+        if (money.compareTo(BigDecimal.ZERO) <= 0) {
+            incomeOrder.setNucleus(0); // 未核销
+        } else if (money.compareTo(actual) < 0) {
+            incomeOrder.setNucleus(1); // 部分核销
+        } else { // money >= actual
+            incomeOrder.setNucleus(2); // 已核销
+        }
 
-        //保存
-        this.save(incomeOrder);
+        baseMapper.insert(incomeOrder);
+        String primaryId = incomeOrder.getId();
+
+        List<AddOtherIncomeInfoDTO> infoDTOs = dto.getInfo();
+        if(!CollectionUtils.isEmpty(infoDTOs)){
+            List<String> ietIds = infoDTOs.stream().map(AddOtherIncomeInfoDTO::getIet).distinct().collect(Collectors.toList());
+            // 一次性查询所有 Iet 对象，并放入 Map
+            Map<String, Iet> ietMap = baseMapper.selectIncomeExpendTypeByIds(ietIds).stream()
+                    .collect(Collectors.toMap(Iet::getId, Function.identity()));
+
+
+            List<IceInfo> iceInfoList = infoDTOs.stream().map(infoDTO -> {
+                if (!ietMap.containsKey(infoDTO.getIet())) {
+                    throw new IllegalArgumentException("明细中包含无效的收支类型ID：" + infoDTO.getIet());
+                }
+                IceInfo iceInfo = new IceInfo();
+                BeanUtils.copyProperties(infoDTO, iceInfo);
+                iceInfo.setPid(primaryId);
+                iceInfo.setIetData(ietMap.get(infoDTO.getIet()));
+                return iceInfo;
+            }).collect(Collectors.toList());
+
+            BigDecimal detailsTotal = iceInfoList.stream()
+                    .map(IceInfo::getMoney)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            if (incomeOrder.getTotal().compareTo(detailsTotal) != 0) {
+                throw new IllegalArgumentException("单据总金额[" + incomeOrder.getTotal() + "]与所有明细金额之和[" + detailsTotal + "]不一致");
+            }
+            incomeOrder.setIceInfos(iceInfoList);
+            iceInfoService.saveBatch(iceInfoList);
+        }
+
+
+
+
+
+        List<AddOtherIncomeBillDTO> billDTOs = dto.getBill();
+        if (!CollectionUtils.isEmpty(billDTOs)) {
+            List<IceBill> iceBillList = billDTOs.stream().map(billDTO -> {
+                IceBill iceBill = new IceBill();
+                BeanUtils.copyProperties(billDTO, iceBill);
+                iceBill.setPid(primaryId);
+                return iceBill;
+            }).collect(Collectors.toList());
+            incomeOrder.setIceBills(iceBillList);
+            iceBillService.saveBatch(iceBillList);
+        }
+
+
+
+
+
+
+
+
+
+
 
         return incomeOrder.getId();
     }

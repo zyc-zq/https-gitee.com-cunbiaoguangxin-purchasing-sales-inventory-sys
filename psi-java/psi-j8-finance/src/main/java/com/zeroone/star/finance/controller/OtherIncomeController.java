@@ -16,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -83,11 +84,16 @@ public class OtherIncomeController implements OtherIncomeApis {
      */
     @PostMapping("/add")
     @ApiOperation("新增收入单")
-    public JsonVO<String> addIncome(@RequestBody AddOtherIncomeDTO dto) {
+    public JsonVO<String> addIncome(@Validated @RequestBody AddOtherIncomeDTO dto) {
         // TODO: 注入Service，并调用其方法实现新增逻辑，并返回新记录的ID
         // 例如: String newId = service.createIncome(dto);
         //       return JsonVO.success(newId);
-        String id = incomeOrderService.addIncomeOrder(dto);
+        String id;
+        try {
+            id = incomeOrderService.addIncomeOrder(dto);
+        }catch (IllegalArgumentException  e){
+            return JsonVO.fail(e.getMessage());
+        }
         return JsonVO.success(id);
     }
 

@@ -2,6 +2,13 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.finance.mapper.IceMapper">
 
+    <select id="selectIncomeExpendTypeByIds" resultType="com.zeroone.star.finance.entity.Iet">
+        SELECT id, name, type, sort, data FROM iet
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
     <select id = "selectIncomeExpendTypeById" resultType="com.zeroone.star.finance.entity.Iet">
         SELECT id ,name ,type,sort,data
         FROM
@@ -191,5 +198,27 @@
         <!-- 默认按单据时间倒序排列 -->
         ORDER BY i.`time` DESC
     </select>
+
+    <insert id="insertIce" parameterType="com.zeroone.star.finance.entity.Ice">
+        INSERT INTO zo_psi.ice (id, frame, customer, `time`, `number`, total, actual, money, account, people, `file`, `data`, more, examine, nucleus, `user`)
+        VALUES
+            (#{id}, #{frame}, #{customer}, #{time}, #{number}, #{total}, #{actual}, #{money}, #{account}, #{people}, #{file}, #{data}, #{more}, #{examine}, #{nucleus}, #{user})
+    </insert>
+    <insert id="batchBillInsert">
+        INSERT INTO zo_psi.ice_bill (id, pid, `type`, source, `time`, money)
+        VALUES
+        <foreach collection="billList" item="bill" separator=",">
+            (#{bill.id}, #{bill.pid}, #{bill.type}, #{bill.source}, #{bill.time}, #{bill.money})
+        </foreach>
+    </insert>
+    <insert id="batchInfoInsert">
+        INSERT INTO ice_info (id, pid, iet, money, `data`)
+        VALUES
+        <foreach collection="infoList" item="info" separator=",">
+            (#{info.id}, #{info.pid}, #{info.iet}, #{info.money}, #{info.data})
+        </foreach>
+    </insert>
+
+
 
 </mapper>
