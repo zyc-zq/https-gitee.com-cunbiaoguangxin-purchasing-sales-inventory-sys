@@ -6,8 +6,7 @@
 
 #include"../../GlobalInclude.h"
 #include"../../query/Role/RoleQuery.h"
-#include OATPP_CODEGEN_BEGIN(DTO)
-
+#include <alibabacloud/core/Signer.h>
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 // 定义一个添加角色信息的数据传输模型
@@ -16,7 +15,7 @@ class RoleAddDTO : public  oatpp::DTO
     DTO_INIT(RoleAddDTO, DTO);
 
     // 角色名称
-    API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("role.field.name"));
+    API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("role.field.name"), true);
     // 角色备注
     API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("role.field.data"));
     //角色功能权限
