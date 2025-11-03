@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "SaleOrderController.h"
+#include "../../service/SorService/SorService.h"
 
 SaleOrderListPageJsonVO::Wrapper SaleOrderController::executeQueryAllSaleOrder(const SaleOrderListQuery::Wrapper& query) {
 
@@ -11,14 +12,29 @@ SaleOrderDetailJsonVO::Wrapper SaleOrderController::executeQuerySaleOrderDetail(
 	return {};
 }
 
-StringJsonVO::Wrapper SaleOrderController::executeAddSO(const addSO_by_saleDTO::Wrapper& dto)
+SO_by_saleJsonVO::Wrapper SaleOrderController::executeAddSO(const SellGenerateDTO::Wrapper& dto)
 {
-	return {};
+    /*
+        因为销售订单需要审核后才能生成销售单，所以DTO在销售订单层面一定是合法的
+        所以销售单安全检查只需要处理与销售订单不一致的部分
+        
+        但是生成的销售单并不是真的销售单，只是响应给前端的一个“语法糖”，所以不能调用DO
+        
+    */
+    SorService sr;
+ 
+    auto data = sr.getSellGenerateData(dto);
+    
+    return data;
 }
 
-StringJsonVO::Wrapper SaleOrderController::executeAddPO(const addPO_by_saleDTO::Wrapper& dto)
+PO_by_saleJsonVO::Wrapper SaleOrderController::executeAddPO(const PurchaseGenerateDTO::Wrapper& dto)
 {
-	return {};
+    SorService sr;
+
+    auto data = sr.getPurchaseGenerateData(dto);
+
+    return data;
 }
 
 StringJsonVO::Wrapper SaleOrderController::executeAddSaleOrder(const SaleOrderAddDTO::Wrapper& dto) {

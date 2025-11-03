@@ -3,8 +3,6 @@
 //销售退货单
 #ifndef _SALERETURNORDERVO_H_
 #define _SALERETURNORDERVO_H_
-#include "oatpp/core/macro/codegen.hpp"
-
 
 #include "../GlobalInclude.h"
 #include "../dto/SaleReturnOrderDTO.h"
@@ -12,25 +10,14 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 // 获取销售退货单列表（条件+分页）
-class SreListJsonVO : public JsonVO<Object<SreListDTO>> {
+class SreListJsonVO : public JsonVO<SrePageDTO::Wrapper> {
 
-	DTO_INIT(SreListJsonVO, JsonVO <Object<SreListDTO>>);
-};
-
-
-// 获取单条商品信息
-class SingleInfoJsonVO : public JsonVO<Object<SingleInfoDTO>> {
-
-	DTO_INIT(SingleInfoJsonVO, JsonVO<Object<SingleInfoDTO>>);
+	DTO_INIT(SreListJsonVO, JsonVO <SrePageDTO::Wrapper>);
 };
 
 // 获取指定销售退货单详情
-class SreDetailJsonVO : public SreListJsonVO {
-
-	DTO_INIT(SreDetailJsonVO, SreListJsonVO);
-
-	//退货单商品信息
-    API_DTO_FIELD_REQUIRE(List<Object<SingleInfoJsonVO>>, infos, ZH_WORDS_GETTER("saleReturnOrder.field.outgoods"), false);
+class SreDetailJsonVO : public JsonVO<SreDetailDTO::Wrapper> {
+    DTO_INIT(SreDetailJsonVO, JsonVO<SreDetailDTO::Wrapper>);
 };
 
 // 获取指定销售退货单详情

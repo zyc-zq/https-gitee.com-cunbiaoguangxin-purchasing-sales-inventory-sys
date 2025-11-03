@@ -40,6 +40,19 @@ class SreListQuery : public PageQuery {
 	API_DTO_FIELD_REQUIRE(Int8, check, ZH_WORDS_GETTER("saleReturnOrder.field.check"), false);
 	//备注信息
 	API_DTO_FIELD_REQUIRE(String, data, ZH_WORDS_GETTER("saleReturnOrder.field.data"), false);
+	//查询结果的排序
+	//时间排序方式(空:不排序|0:降序|1:升序)
+	API_DTO_FIELD_REQUIRE(Boolean, timeSortOrder, ZH_WORDS_GETTER("saleReturnOrder.sortOrder.time"), false);
+	//单据编号排序方式(空:不排序|0:降序|1:升序)
+	API_DTO_FIELD_REQUIRE(Boolean, numberSortOrder, ZH_WORDS_GETTER("saleReturnOrder.sortOrder.number"), false);
+	//单据金额排序方式(空:不排序|0:降序|1:升序)
+	API_DTO_FIELD_REQUIRE(Boolean, totalSortOrder, ZH_WORDS_GETTER("saleReturnOrder.sortOrder.total"), false);
+	//实际金额排序方式(空:不排序|0:降序|1:升序)
+	API_DTO_FIELD_REQUIRE(Boolean, actualSortOrder, ZH_WORDS_GETTER("saleReturnOrder.sortOrder.actual"), false);
+	//单据付款(实付金额)排序方式(空:不排序|0:降序|1:升序)
+	API_DTO_FIELD_REQUIRE(Boolean, moneySortOrder, ZH_WORDS_GETTER("saleReturnOrder.sortOrder.money"), false);
+	//单据费用排序方式(空:不排序|0:降序|1:升序)
+	API_DTO_FIELD_REQUIRE(Boolean, costSortOrder, ZH_WORDS_GETTER("saleReturnOrder.sortOrder.cost"), false);
 };
 
 // 获取退货单详情
@@ -55,9 +68,9 @@ class SreDetailQuery : public oatpp::DTO {
 class UpdateSreQuery : public PageQuery {
 	DTO_INIT(UpdateSreQuery, PageQuery)
 
-		// 这里放置您之前在 SreQuery 中自己负责的代码部分
-		// 例如：
-		DTO_FIELD(String, orderNo) = "";               // 退货单号（模糊查询）
+	// 这里放置您之前在 SreQuery 中自己负责的代码部分
+	// 例如：
+	DTO_FIELD(String, orderNo) = "";               // 退货单号（模糊查询）
 	DTO_FIELD(String, customerName) = "";          // 客户名称（模糊查询）
 	DTO_FIELD(String, productName) = "";           // 产品名称（模糊查询）
 

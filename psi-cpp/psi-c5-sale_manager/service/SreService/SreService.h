@@ -1,21 +1,38 @@
-#ifndef _SRE_SERVICE_H_
-#define _SRE_SERVICE_H_
+#pragma once
+/*
+ * 销售退货单主表 Service（仅声明，不含实现）
+ */
 
-#include "domain/dto/SaleReturnOrderDTO.h"           // 对应修改退货单的DTO
-#include "domain/query/SaleReturnOrderQuery.h"       // 对应导出查询的Query
-#include "domain/vo/SaleReturnOrderVO.h"             // 对应响应VO
+#include "domain/GlobalInclude.h"
+#include "oatpp/core/Types.hpp"
+
+ // DTO
+#include "domain/dto/SaleReturnOrderDTO.h"                               
+// DAO
+#include "dao/SreDAO/SreDAO.h"        
+//DO
+#include "domain/do/SreDO.h"
+//Query
+#include "domain/query/SaleReturnOrderQuery.h"
+// 松 额外引入的头文件
 #include "domain/vo/BaseJsonVO.h"
-
 class SreService {
 public:
-    // 接口1：修改销售退货单
-    StringJsonVO::Wrapper update(const SreUpdateDTO::Wrapper& dto);
+	//月庄负责的 接口
+	//1.分页查询所有数据
+	SrePageDTO::Wrapper listAll(const SreListQuery::Wrapper& query);
+	//2.查询数据详情
+	SreDetailDTO::Wrapper getDetail(const SreDetailQuery::Wrapper& query);
+	////3.新增销售退货单
+	std::string addList(const SreAddDTO::Wrapper& dto);
 
-    // 接口2：查询简单报表数据（DO→DTO转换）
-    std::vector<SreExportSimpleDTO::Wrapper> querySimpleList(const SreExportSimpleQuery::Wrapper& query);
+	//松 额外加的函数
+	// 接口1：修改销售退货单
+	StringJsonVO::Wrapper update(const SreUpdateDTO::Wrapper& dto);
 
-    // 接口3：查询详细报表数据（主表+明细表 DO→DTO转换）
-    std::vector<SreExportDetailDTO::Wrapper> queryDetailList(const SreExportDetailQuery::Wrapper& query);
+	// 接口2：查询简单报表数据（DO→DTO转换）
+	std::vector<SreExportSimpleDTO::Wrapper> querySimpleList(const SreExportSimpleQuery::Wrapper& query);
+
+	// 接口3：查询详细报表数据（主表+明细表 DO→DTO转换）
+	std::vector<SreExportDetailDTO::Wrapper> queryDetailList(const SreExportDetailQuery::Wrapper& query);
 };
-
-#endif // !_SRE_SERVICE_H_

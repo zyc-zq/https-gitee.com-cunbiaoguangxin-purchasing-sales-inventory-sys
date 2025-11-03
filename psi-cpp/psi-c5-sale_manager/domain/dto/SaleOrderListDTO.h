@@ -80,21 +80,58 @@ class SaleOrderDetailDTO : public SaleOrderAddDTO {
 };
 
 /*
-	销售订单新增数据传输模型
+	通过现有销售订单生成销售单的模型
 */
-class addSO_by_saleDTO : public oatpp::DTO
+class SellGenerateDTO : public oatpp::DTO
 {
-	DTO_INIT(addSO_by_saleDTO, DTO);
+	DTO_INIT(SellGenerateDTO, DTO);
+	/*
+		这个功能并不需要完整的销售订单，因为生成的也不是完整销售单
+		输入的是销售订单详情表数据（在前端展示的数据）
+	*/
+	// PID
+	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("SorInfo.field.pid"));
+	// 所属商品
+	API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("SorInfo.field.goods"));
+	// 单位
+	API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("SorInfo.field.unit"));
+	// 仓库
+	API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("SorInfo.field.warehouse"));
+	// 单价
+	API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("SorInfo.field.price"));
+	// 数量
+	API_DTO_FIELD_DEFAULT(Float64, nums, ZH_WORDS_GETTER("SorInfo.field.nums"));
+	// 金额
+	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("SorInfo.field.total"));
+	//
+	
 };
 
 /*
 	通过现有销售订单生成采购订单的模型
 */
-class addPO_by_saleDTO : public oatpp::DTO
+class PurchaseGenerateDTO : public oatpp::DTO
 {
-	DTO_INIT(addPO_by_saleDTO, DTO);
+	DTO_INIT(PurchaseGenerateDTO, DTO);
 
-	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("PO.field.name"));
+	/*
+		这个功能并不需要完整的销售订单，因为生成的也不是完整销售单
+		输入的是销售订单详情表数据（在前端展示的数据）
+	*/
+	// PID
+	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("SorInfo.field.pid"));
+	// 所属商品
+	API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("SorInfo.field.goods"));
+	// 单位
+	API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("SorInfo.field.unit"));
+	// 仓库
+	API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("SorInfo.field.warehouse"));
+	// 单价
+	API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("SorInfo.field.price"));
+	// 数量
+	API_DTO_FIELD_DEFAULT(Float64, nums, ZH_WORDS_GETTER("SorInfo.field.nums"));
+	// 金额
+	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("SorInfo.field.total"));
 };
 
 // 删除销售订单（支持批量）
