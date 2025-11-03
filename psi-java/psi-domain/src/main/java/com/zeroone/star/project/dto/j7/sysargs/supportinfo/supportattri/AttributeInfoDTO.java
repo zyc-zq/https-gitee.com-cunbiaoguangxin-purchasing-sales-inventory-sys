@@ -17,10 +17,7 @@ import lombok.*;
 @AllArgsConstructor
 @ApiModel("属性内容")
 public class AttributeInfoDTO {
-    @ApiModelProperty(value = "ID", example = "1")
-    private String id;
     @ApiModelProperty(value = "属性名称", example = "纯白色")
     private String name;
-
 
 }

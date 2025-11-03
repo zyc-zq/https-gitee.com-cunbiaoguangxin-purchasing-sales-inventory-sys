@@ -57,7 +57,7 @@ public class AttributeServiceImpl extends ServiceImpl<AttributeMapper, Attribute
         }
         // 获取属性内容对象同时转为DTO
         List<AttributeInfoDTO> contentDTOs = baseMapper.selectContentByPid(attribute.getId()).stream()
-                .map(content -> new AttributeInfoDTO(content.getId(), content.getName()))
+                .map(content -> new AttributeInfoDTO(content.getName()))
                 .collect(Collectors.toList());
         AttributeDetailDTO attributeDetailDTO = new AttributeDetailDTO();
         attributeDetailDTO.setId(attribute.getId());
@@ -88,7 +88,7 @@ public class AttributeServiceImpl extends ServiceImpl<AttributeMapper, Attribute
                     // 查询当前属性的所有子属性内容
                     List<AttributeInfo> contents = baseMapper.selectContentByPid(attr.getId());
                     List<AttributeInfoDTO> contentDTOs = contents.stream()
-                            .map(content -> new AttributeInfoDTO(content.getId(), content.getName()))
+                            .map(content -> new AttributeInfoDTO(content.getName()))
                             .collect(Collectors.toList());
                     dto.setContent(contentDTOs);
                     return dto;
