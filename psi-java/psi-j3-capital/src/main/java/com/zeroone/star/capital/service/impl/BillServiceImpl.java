@@ -162,7 +162,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     time = imy.getTime();
                     String pid = imy.getId();
                     ImyBillDO imyBillDO = imyBillMapper.selectOne(
-                            new QueryWrapper<ImyBillDO>().eq("pid", pid)
+                            new QueryWrapper<ImyBillDO>().eq("pid", pid).eq("source", billInfoDO.getId())
                     );
                     if (imyBillDO != null && imyBillDO.getMoney() != null) {
                         amount = imyBillDO.getMoney();
@@ -175,7 +175,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     time = omy.getTime();
                     String pid = omy.getId();
                     OmyBillDO omyBillDO = omyBillMapper.selectOne(
-                            new QueryWrapper<OmyBillDO>().eq("pid", pid)
+                            new QueryWrapper<OmyBillDO>().eq("pid", pid).eq("source", billInfoDO.getId())
                     );
                     if (omyBillDO != null && omyBillDO.getMoney() != null) {
                         amount = omyBillDO.getMoney();
@@ -188,7 +188,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     time = sell.getTime();
                     String pid = sell.getId();
                     SellBillDO sellBillDO = sellBillMapper.selectOne(
-                            new QueryWrapper<SellBillDO>().eq("pid", pid)
+                            new QueryWrapper<SellBillDO>().eq("pid", pid).eq("source", billInfoDO.getId())
                     );
                     if (sellBillDO != null && sellBillDO.getMoney() != null) {
                         amount = sellBillDO.getMoney();
@@ -201,7 +201,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     time = sre.getTime();
                     String pid = sre.getId();
                     SreBillDO sreBillDO = sreBillMapper.selectOne(
-                            new QueryWrapper<SreBillDO>().eq("pid", pid)
+                            new QueryWrapper<SreBillDO>().eq("pid", pid).eq("source", billInfoDO.getId())
                     );
                     if (sreBillDO != null && sreBillDO.getMoney() != null) {
                         amount = sreBillDO.getMoney();
@@ -214,7 +214,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     time = ice.getTime();
                     String pid = ice.getId();
                     IceBillDO iceBillDO = iceBillMapper.selectOne(
-                            new QueryWrapper<IceBillDO>().eq("pid", pid)
+                            new QueryWrapper<IceBillDO>().eq("pid", pid).eq("source", billInfoDO.getId())
                     );
                     if (iceBillDO != null && iceBillDO.getMoney() != null) {
                         amount = iceBillDO.getMoney();
@@ -227,7 +227,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     time = buy.getTime();
                     String pid = buy.getId();
                     BuyBillDO buyBillDO = buyBillMapper.selectOne(
-                            new QueryWrapper<BuyBillDO>().eq("pid", pid)
+                            new QueryWrapper<BuyBillDO>().eq("pid", pid).eq("source", billInfoDO.getId())
                     );
                     if (buyBillDO != null && buyBillDO.getMoney() != null) {
                         amount = buyBillDO.getMoney();
@@ -240,7 +240,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     time = bre.getTime();
                     String pid = bre.getId();
                     BreBillDO breBillDO = breBillMapper.selectOne(
-                            new QueryWrapper<BreBillDO>().eq("pid", pid)
+                            new QueryWrapper<BreBillDO>().eq("pid", pid).eq("source", billInfoDO.getId())
                     );
                     if (breBillDO != null && breBillDO.getMoney() != null) {
                         amount = breBillDO.getMoney();
@@ -253,7 +253,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     time = oce.getTime();
                     String pid = oce.getId();
                     OceBillDO oceBillDO = oceBillMapper.selectOne(
-                            new QueryWrapper<OceBillDO>().eq("pid", pid)
+                            new QueryWrapper<OceBillDO>().eq("pid", pid).eq("source", billInfoDO.getId())
                     );
                     if (oceBillDO != null && oceBillDO.getMoney() != null) {
                         amount = oceBillDO.getMoney();
@@ -298,18 +298,18 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
         BillDO billDO = new BillDO();
         BeanUtil.copyProperties(vsAddDTO, billDO);
         // 获取制单人
-        try {
-            UserDTO currentUser = userHolder.getCurrentUser();
-            System.out.println(currentUser);
-            billDO.setUser(currentUser.getUsername());
-        } catch (Exception e) {
-            log.warn("获取当前用户失败{}", e);
-            return VerificationSheetAddVO.builder()
-                    .msg("获取当前用户失败")
-                    .id(null)
-                    .build();
-        }
-        //billDO.setUser("admin");
+//        try {
+//            UserDTO currentUser = userHolder.getCurrentUser();
+//            System.out.println(currentUser);
+//            billDO.setUser(currentUser.getUsername());
+//        } catch (Exception e) {
+//            log.warn("获取当前用户失败{}", e);
+//            return VerificationSheetAddVO.builder()
+//                    .msg("获取当前用户失败")
+//                    .id(null)
+//                    .build();
+//        }
+        billDO.setUser("admin");
         // 1.2 添加到核销单主表
         billMapper.insert(billDO);
         // 1.3 获取核销单id
