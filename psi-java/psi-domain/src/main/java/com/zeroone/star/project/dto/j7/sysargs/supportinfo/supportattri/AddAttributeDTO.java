@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 
@@ -18,7 +19,6 @@ import java.util.List;
 @ApiModel("添加辅助属性参数")
 public class AddAttributeDTO {
 
-
     @ApiModelProperty(value="属性",example="颜色")
     @NotBlank(message = "属性名不能为空")
     private  String name;
@@ -27,9 +27,7 @@ public class AddAttributeDTO {
     private  Integer sort;
     @ApiModelProperty(value="备注属性",example="服饰颜色")
     private  String data;
-
-    @NotBlank(message = "属性内容不能为空")
-    @ApiModelProperty(value = "属性内容", example = "[\n" +
+    @ApiModelProperty(value = "属性内容", required = true, example = "[\n" +
             "    {\n" +
             "      \"name\": \"经典黑\"\n" +
             "    },\n" +
@@ -37,5 +35,6 @@ public class AddAttributeDTO {
             "      \"name\": \"经典白\"\n" +
             "    }\n" +
             "  ]")
+    @NotEmpty(message =  "属性内容不能为空")
     private List<AttributeInfoDTO> content;
 }

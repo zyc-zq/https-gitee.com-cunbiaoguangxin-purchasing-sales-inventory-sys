@@ -41,8 +41,13 @@ public class AttributeController implements AttributeApis {
     @ApiOperation("添加辅助属性")
     @Override
     public JsonVO<String> addSupportAttri(@Validated @RequestBody AddAttributeDTO addAttributeDTO) {
-
-       return JsonVO.success(service.saveAttribute(addAttributeDTO));
+        String res=null;
+        try {
+            res=service.saveAttribute(addAttributeDTO);
+        } catch (RuntimeException e) {
+            return JsonVO.fail(e.getMessage());
+        }
+        return JsonVO.success(res);
     }
 
     @DeleteMapping
@@ -57,13 +62,16 @@ public class AttributeController implements AttributeApis {
     }
 
     @PutMapping
-    @ApiOperation("修改指定属性")
+    @ApiOperation("修改辅助属性")
     @Override
     public JsonVO<String> modifySupportAttri(@Validated @RequestBody UpdateAttributeDTO updateAttributeDTO) {
-        if (service.updateSupportAttri(updateAttributeDTO)) {
-            return JsonVO.success(updateAttributeDTO.getId());
+            boolean res=false;
+        try {
+            res=service.updateSupportAttri(updateAttributeDTO);
+        } catch (RuntimeException e) {
+           return JsonVO.fail(e.getMessage());
         }
-        return JsonVO.fail("修改失败");
+        return JsonVO.success(updateAttributeDTO.getId());
     }
 
 
