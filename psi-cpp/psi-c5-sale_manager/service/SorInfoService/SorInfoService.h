@@ -1,19 +1,21 @@
 #pragma once
 
-#ifndef  _SORINFO_SERVICE_
-#define _SORINFO_SERVICE_
+
+#ifndef _SORINFOSERVICE_H_
+#define _SORINFOSERVICE_H_
 
 #include "domain/query/SorInfoQuery.h"
 #include "domain/dto/SorInfoDTO.h"
-/*
-	订单详情逻辑类
-*/
-class SorInfoService
-{
-private:
-	inline string getDfsServerAddrssUrl();
-public:
+#include "domain/dto/SaleOrderListDTO.h"
+#include "domain/query/SaleOrderListQuery.h"
 
+class SorInfoService {
+public:
+	SaleOrderDetailDTO::Wrapper getSaleOrderDetail(const oatpp::String& id);
+
+	//获取文件服务器地址
+	std::string getDfsServerAddrssUrl();
 };
 
-#endif // ! _SORINFO_SERVICE_
+#endif
+

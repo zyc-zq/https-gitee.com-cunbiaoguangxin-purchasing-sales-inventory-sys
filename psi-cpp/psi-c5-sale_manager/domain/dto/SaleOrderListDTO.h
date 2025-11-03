@@ -4,8 +4,30 @@
 #define _SALEORDERLISTDTO_H_
 
 #include "../GlobalInclude.h"
-
+#include "GoodsDTO.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
+
+//商品与销售订单详情的联表类型
+class SaleInfoGoodsDTO : public oatpp::DTO {
+	DTO_INIT(SaleInfoGoodsDTO, DTO);
+	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.field.name"));
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("goods.field.number"));
+	API_DTO_FIELD_DEFAULT(String, spec, ZH_WORDS_GETTER("goods.field.spec"));
+
+	API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("saleOrder.field.goods"));
+	API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("saleOrder.field.attr"));
+	API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("saleOrder.field.unit"));
+	API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("saleOrder.field.warehouse"));
+	API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("saleOrder.field.price"));
+	API_DTO_FIELD_DEFAULT(Int32, nums, ZH_WORDS_GETTER("saleOrder.field.nums"));
+	API_DTO_FIELD_DEFAULT(Float64, discount, ZH_WORDS_GETTER("saleOrder.field.discount"));
+	API_DTO_FIELD_DEFAULT(Float64, dsc, ZH_WORDS_GETTER("saleOrder.field.dsc"));
+	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("saleOrder.field.total"));
+	API_DTO_FIELD_DEFAULT(Float64, tat, ZH_WORDS_GETTER("saleOrder.field.tat"));
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("saleOrder.field.data"));
+	//没有出库数量
+};
+
 
 //销售订单列表数据传输模型
 class SaleOrderListDTO : public oatpp::DTO {
@@ -19,27 +41,25 @@ class SaleOrderListDTO : public oatpp::DTO {
 	//
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("saleOrder.field.number"));
 	//
-	API_DTO_FIELD_DEFAULT(String, total, ZH_WORDS_GETTER("saleOrder.field.total"));
+	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("saleOrder.field.total"));
 	//
 	API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("saleOrder.field.actual"));
 	//
-	API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("saleOrder.field.people"));
-	//
 	API_DTO_FIELD_DEFAULT(String, arrival, ZH_WORDS_GETTER("saleOrder.field.arrival"));
 	//
-	API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("saleOrder.field.logistics"));
+	API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("saleOrder.field.people"));
 	//
-	API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("saleOrder.field.file"));
-	//
-	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("saleOrder.field.data"));
-	//
-	API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("saleOrder.field.more"));
+	//API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("saleOrder.field.file"));
 	//
 	API_DTO_FIELD_DEFAULT(Int8, examine, ZH_WORDS_GETTER("saleOrder.field.examine"));
 	//
 	API_DTO_FIELD_DEFAULT(Int8, state, ZH_WORDS_GETTER("saleOrder.field.state"));
 	//
 	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("saleOrder.field.user"));
+    //
+    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("saleOrder.field.data"));
+	//
+	API_DTO_FIELD_DEFAULT(String, fileUrl, ZH_WORDS_GETTER("salOrder.field.file"));
 };
 
 //销售订单列表分页数据传输模型
@@ -51,32 +71,47 @@ class SaleOrderListPageDTO : public PageDTO< SaleOrderListDTO::Wrapper>{
 class SaleOrderAddDTO : public oatpp::DTO {
 	DTO_INIT(SaleOrderAddDTO, DTO);
 	//
-	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("saleOrder.field.frame"), true);
+	API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("saleOrder.field.customer"));
 	//
-	API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("saleOrder.field.customer"), true);
+	API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("saleOrder.field.time"));
 	//
-	API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("saleOrder.field.time"), true);
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("saleOrder.field.number"));
 	//
-	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("saleOrder.field.number"), true);
+	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("saleOrder.field.total"));
 	//
-	API_DTO_FIELD_DEFAULT(String, total, ZH_WORDS_GETTER("saleOrder.field.total"), true);
+	API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("saleOrder.field.actual"));
 	//
-	API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("saleOrder.field.actual"), true);
+	API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("saleOrder.field.people"));
 	//
-	API_DTO_FIELD_DEFAULT(String, arrival, ZH_WORDS_GETTER("saleOrder.field.arrival"), true);
+	API_DTO_FIELD_DEFAULT(String, arrival, ZH_WORDS_GETTER("saleOrder.field.arrival"));
 	//
-	API_DTO_FIELD_DEFAULT(Int8, examine, ZH_WORDS_GETTER("saleOrder.field.examine"), true);
+	API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("saleOrder.field.logistics"));
 	//
-	API_DTO_FIELD_DEFAULT(Int8, state, ZH_WORDS_GETTER("saleOrder.field.state"), true);
-	//
-	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("saleOrder.field.user"), true);
+	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("saleOrder.field.data"));
+
+	API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("saleOrder.field.examine"));
+
+	API_DTO_FIELD_DEFAULT(Int32, state, ZH_WORDS_GETTER("saleOrder.field.state"));
+
+	API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("saleOrder.field.user"));
+	//销售订单详情与商品联表字段
+	API_DTO_FIELD_DEFAULT(oatpp::List<SaleInfoGoodsDTO::Wrapper>, goodses, ZH_WORDS_GETTER("saleOrder.field.goodses"));
 };
 
+
 //销售订单详情数据传输模型
-class SaleOrderDetailDTO : public SaleOrderAddDTO {
-	DTO_INIT(SaleOrderDetailDTO, SaleOrderAddDTO);
-	//
+class SaleOrderDetailDTO : public SaleOrderListDTO {
+	DTO_INIT(SaleOrderDetailDTO, SaleOrderListDTO);
+	//销售订单字段
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("saleOrder.field.id"));
+	//销售订单详情与商品联表字段
+	API_DTO_FIELD_DEFAULT(oatpp::List<SaleInfoGoodsDTO::Wrapper>, goodses, ZH_WORDS_GETTER("saleOrder.field.goodses"));
+	//
+	
+public:
+	SaleOrderDetailDTO() {
+		goodses = {};
+	}
 };
 
 /*

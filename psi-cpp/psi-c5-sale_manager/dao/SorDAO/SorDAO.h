@@ -6,8 +6,21 @@
 #include "SorMapper.h"  // ”≥…‰
 #include "domain/query/SaleOrderListQuery.h" // ≤È—Ø≤Œ ˝
 
+
+
 class SorDAO : public BaseDAO {
 public:
+	uint64_t count(const SaleOrderListQuery::Wrapper& query);
+
+	std::list<PtrSorDO> selectAll(const SaleOrderListQuery::Wrapper& query);
+
+	PtrSorDO selectById(const string& id);
+
+	std::string queryConditionBuilder(const SaleOrderListQuery::Wrapper& query, SqlParams& params);
+
+	std::string queryOrderBuilder(const SaleOrderListQuery::Wrapper& query, SqlParams& params);
+
+	//std::list<PtrSorDO> selectWithPage(const SaleOrderListQuery::Wrapper& query);
 
 };
 

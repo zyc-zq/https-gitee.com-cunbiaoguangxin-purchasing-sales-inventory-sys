@@ -58,22 +58,10 @@ bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 
 }
 
-//PtrSor_infoDO SorInfoDAO::querySorInfoByID(const string& id)
-//{
-//	const std::string sql = "SELECT * FROM sor_info WHERE id = ?";
-//	return sqlSession->executeQueryOne<PtrSor_infoDO>(sql, PtrSorInfoMapper(), "%s", id);
-//}
-
 int64_t SorInfoDAO::count()
 {
 	return 0;
 }
-
-//std::list<PtrSor_infoDO> SorInfoDAO::selectAll(const SorInfoQuery::Wrapper& query)
-//{
-//	string sql = "select * from sor_info ORDER BY id ASC;";
-//	return sqlSession->executeQuery<PtrSor_infoDO>(sql, PtrSorInfoMapper());
-//}
 
 int SorInfoDAO::deleteSorInfoByID(const string& id)
 {
@@ -165,6 +153,15 @@ int SorInfoDAO::updateSorInfo(const SorInfoDO& soiDO)
 		std::cerr << "Error updating SorInfo with ID " << id << ": " << e.what() << std::endl;
 		return 0;
 	}
+}
+
+std::list<PtrSorInfoDO> SorInfoDAO::selectByOrderId(string id) {
+	string sql = "select id,pid,goods,attr,unit,warehouse,price,nums,discount,dsc,total,`data` "
+		"FROM sor_info "
+		"WHERE pid = ?";
+	SqlParams params;
+	SQLPARAMS_PUSH(params, "s", std::string, id);
+	return sqlSession->executeQuery<PtrSorInfoDO>(sql, SorInfoByPidMapper(), params);
 }
 
 

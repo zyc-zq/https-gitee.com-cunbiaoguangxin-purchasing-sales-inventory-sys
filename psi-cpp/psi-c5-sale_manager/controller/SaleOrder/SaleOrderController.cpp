@@ -1,15 +1,30 @@
 #include "stdafx.h"
 #include "SaleOrderController.h"
-#include "../../service/SorService/SorService.h"
+#include "service/SorService/SorService.h"
+#include "service/SorInfoService/SorInfoService.h"
 
+
+//获取销售订单列表
 SaleOrderListPageJsonVO::Wrapper SaleOrderController::executeQueryAllSaleOrder(const SaleOrderListQuery::Wrapper& query) {
-
-	return {};
+    SorService sors;
+    auto vo = SaleOrderListPageJsonVO::createShared();
+    //这里不用查询是因为查询不到也是正常情况，返回空列表即可
+    vo->success(sors.listAll(query));
+	return vo;
 }
 
+//获取销售订单详情
 SaleOrderDetailJsonVO::Wrapper SaleOrderController::executeQuerySaleOrderDetail(const String& id) {
-
-	return {};
+    SorInfoService soris;
+    auto vo = SaleOrderDetailJsonVO::createShared();
+    auto data = soris.getSaleOrderDetail(id);
+    if (data) {
+        vo->success(data);
+    }
+    else {
+        vo->fail({});
+    }
+	return vo;
 }
 
 SO_by_saleJsonVO::Wrapper SaleOrderController::executeAddSO(const SellGenerateDTO::Wrapper& dto)
@@ -38,8 +53,17 @@ PO_by_saleJsonVO::Wrapper SaleOrderController::executeAddPO(const PurchaseGenera
 }
 
 StringJsonVO::Wrapper SaleOrderController::executeAddSaleOrder(const SaleOrderAddDTO::Wrapper& dto) {
-	
-	return {};
+    SorService sors;
+    auto vo = StringJsonVO::createShared();
+    auto id = sors.saveData(dto);
+    if (id == "") {
+        cout << "false" << endl;
+        vo->fail({});
+    }
+    else {
+        vo->success(id);
+    }
+	return vo;
 }
 
 SorDeleteResultVO::Wrapper SaleOrderController::mockBatchDelete(const SorDeleteDTO::Wrapper& dto) {
