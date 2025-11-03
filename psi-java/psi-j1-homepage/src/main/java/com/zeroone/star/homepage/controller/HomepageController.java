@@ -3,10 +3,13 @@ package com.zeroone.star.homepage.controller;
 
 
 import com.zeroone.star.homepage.service.*;
+
 import com.zeroone.star.homepage.service.impl.OftenServiceImpl;
 import com.zeroone.star.homepage.service.impl.SellInfoServiceImpl;
 import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
 import com.zeroone.star.project.dto.j1.homepage.*;
+
+
 import com.zeroone.star.project.dto.ImyOfJson;
 import com.zeroone.star.project.dto.SreOfJson;
 import com.zeroone.star.project.dto.j1.homepage.ImyCountsDTO;
@@ -22,6 +25,7 @@ import com.zeroone.star.project.dto.j1.homepage.CommonMenuDTO;
 import com.zeroone.star.project.dto.j1.homepage.DataStatisticsDTO;
 import com.zeroone.star.project.vo.ResultStatus;
 import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
+
 import com.zeroone.star.project.vo.j1.homepage.OmyTotalVo;
 import com.zeroone.star.project.vo.j1.homepage.WareHouseRoomVo;
 import com.zeroone.star.project.vo.j1.homepage.BalanceVO;
@@ -42,6 +46,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -50,10 +55,21 @@ import java.util.List;
 public class HomepageController implements HomepageApis {
     @Resource
     IOmyService iOmyService;
+
     @Resource
     ISellService sellService;
     @Resource
     IBreService breService;
+    @Resource
+    IAccountService accountService;
+    @Resource
+    ICustomerService customerService;
+    @Resource
+    IGoodsService goodsService;
+    @Resource
+    ISupplierService supplierService;
+
+
     @GetMapping("/data-overview-omy")
     @Override
     @ApiOperation(value = "付款单",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期,最多查询最近1年数据")
@@ -200,17 +216,6 @@ public class HomepageController implements HomepageApis {
         return JsonVO.success(salesDailyTotalResponseDTO);
     }
 
-    /**
-     * 资产数据
-     * @author Duuuuuu
-     * @return 响应的数据
-     */
-    @GetMapping("/query-balance/sum")
-    @ApiOperation("资产数据")
-    @Override
-    public JsonVO<ListVO<BalanceVO>> queryBalanceSum() {
-        return null;
-    }
 
     /**
      * 获取 数据概览 采购退货单统计表 数据
@@ -248,7 +253,7 @@ public class HomepageController implements HomepageApis {
     }
 
 
-    /*
+    /**
      * 资金数据
      * @author Duuuuuu
      * @return 响应的数据
@@ -257,7 +262,24 @@ public class HomepageController implements HomepageApis {
     @Override
     @ApiOperation("资金数据")
     public JsonVO<ListVO<AccountBalanceVO>> queryAccountBalance() {
-        return null;
+        ListVO<AccountBalanceVO> vo =accountService.queryAccountBalance();
+        return JsonVO.success(vo);
     }
-
+    /**
+     * 资产数据
+     * @author Duuuuuu
+     * @return 响应的数据
+     */
+    @GetMapping("/query-balance/sum")
+    @ApiOperation("资产数据")
+    @Override
+    public JsonVO<ListVO<BalanceVO>> queryBalanceSum() {
+        BalanceVO accountBalanceVO = accountService.queryBalance();
+        BalanceVO customerBalanceVO = customerService.queryBalance();
+        BalanceVO supplierBalanceVO = supplierService.queryBalance();
+        BalanceVO goodsBalanceVO = goodsService.queryBalance();
+        ListVO<BalanceVO> listVO = new ListVO<>();
+        listVO.setList(Arrays.asList(accountBalanceVO,customerBalanceVO,supplierBalanceVO,goodsBalanceVO));
+        return JsonVO.success(listVO);
+    }
 }
