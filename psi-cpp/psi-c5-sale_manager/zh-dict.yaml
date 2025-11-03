@@ -146,6 +146,7 @@ sell:
   total: 单据金额
   actual: 实际金额
   people: 关联人员
+  money: 实收金额
   cost: 单据费用
   account: 结算账户
   logistics: 物流信息

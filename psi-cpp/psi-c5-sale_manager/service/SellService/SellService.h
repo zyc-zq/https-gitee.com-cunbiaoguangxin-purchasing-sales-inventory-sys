@@ -21,13 +21,16 @@ public:
     bool create(const PtrSellDO& sellDO);
 
     // 更新销售单
-    bool update(const PtrSellDO& sellDO);
+    SellUpdatePageDTO::Wrapper listAll(const  SellListQuery::Wrapper& query);
+    bool updateData(const SellUpdateDTO::Wrapper& dto);
 
     // 删除销售单
     bool removeById(const std::string& id);
 
 private:
-    SellDAO sellDAO;
+    updateSimpleDetailDAO sellDAO;
 };
 
 #endif // _SELL_SERVICE_H_
+SellUpdatePageDTO::Wrapper listAll(const  SellListQuery::Wrapper& query);
+bool updateData(const SellUpdateDTO::Wrapper& dto);
