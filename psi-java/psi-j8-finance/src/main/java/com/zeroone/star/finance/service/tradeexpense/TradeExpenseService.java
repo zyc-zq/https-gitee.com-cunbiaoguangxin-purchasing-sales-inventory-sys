@@ -11,11 +11,11 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 
 public interface TradeExpenseService {
+    PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query);
 
     PageDTO<TradeExpenseReportDTO> queryTradeExpenseReportPage(BillQuery query);
 
     List<OceInfoDTO> getSettles(List<Integer> ids);
 
     ResponseEntity<byte[]> exportBillExcel();
-
 }
