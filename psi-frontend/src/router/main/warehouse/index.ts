@@ -32,7 +32,7 @@ const routes = [
     meta: {
       label: '其他入库单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/warehouse/inbound/OtherInbound.vue')
   },
   {
     path: '/other-outbound',
@@ -40,7 +40,7 @@ const routes = [
     meta: {
       label: '其他出库单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/warehouse/outbound/OtherOutbound.vue')
   },
   {
     path: '/transfer-order',
@@ -48,23 +48,23 @@ const routes = [
     meta: {
       label: '调拨单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/warehouse/transfer/TransferOrder.vue')
   },
   {
-    path: '/transfer-order-report',
-    name: 'TransferOrderReport',
-    meta: {
-      label: '调拨单报表'
+      path: '/transfer-order-report',
+      name: 'TransferOrderReport',
+      meta: {
+        label: '调拨单报表'
+      },
+      component: () => import('@/views/warehouse/transfer/TransferOrderReport.vue')
     },
-    component: () => import('@/views/status/404.vue')
-  },
   {
     path: '/other-inbound-report',
     name: 'OtherInboundReport',
     meta: {
       label: '其他入库单报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/warehouse/inbound/OtherInboundReport.vue')
   },
   {
     path: '/other-outbound-report',
@@ -72,7 +72,7 @@ const routes = [
     meta: {
       label: '其他出库单报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/warehouse/outbound/OtherOutboundReport.vue')
   },
   // 单据管理子菜单
   {
