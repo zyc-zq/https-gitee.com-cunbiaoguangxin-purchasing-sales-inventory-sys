@@ -24,6 +24,6 @@ public class AuditRequestDTO {
     private Integer type;
 
     @ApiModelProperty(value = "审核ID列表", required = true)
-    @NotNull(message = "审核ID列表不能为空")
+    @NotEmpty(message = "审核ID列表不能为空")
     private List<Long> ids;
 }
