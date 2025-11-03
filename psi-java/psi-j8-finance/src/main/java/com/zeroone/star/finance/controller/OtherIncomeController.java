@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import java.util.stream.Collectors;
+import java.math.BigDecimal;
 
 /**
  * 其它收入单的Controller层
@@ -281,83 +282,123 @@ public class OtherIncomeController implements OtherIncomeApis {
         try {
             log.info("export/simple: 开始导出简单报表, body keys={}", body != null ? body.keySet() : null);
             
-            // 解析请求参数中的iceIds和billIds
-            List<String> iceIds = new java.util.ArrayList<>();
-            List<String> billIds = new java.util.ArrayList<>();
+            // 解析请求参数中的iceIds
+            List<String> iceIds = parseIdList(body, "iceIds");
             
-            // 解析iceIds
-            Object iceIdsObj = body != null ? body.get("iceIds") : null;
-            if (iceIdsObj instanceof List) {
-                @SuppressWarnings("unchecked")
-                List<Object> iceIdList = (List<Object>) iceIdsObj;
-                for (Object id : iceIdList) {
-                    if (id != null) {
-                        iceIds.add(id.toString().trim());
-                    }
-                }
-            } else if (iceIdsObj instanceof String) {
-                String iceIdStr = iceIdsObj.toString().trim();
-                if (!iceIdStr.isEmpty()) {
-                    iceIds.add(iceIdStr);
-                }
-            }
-            
-            // 解析billIds
-            Object billIdsObj = body != null ? body.get("billIds") : null;
-            if (billIdsObj instanceof List) {
-                @SuppressWarnings("unchecked")
-                List<Object> billIdList = (List<Object>) billIdsObj;
-                for (Object id : billIdList) {
-                    if (id != null) {
-                        billIds.add(id.toString().trim());
-                    }
-                }
-            } else if (billIdsObj instanceof String) {
-                String billIdStr = billIdsObj.toString().trim();
-                if (!billIdStr.isEmpty()) {
-                    billIds.add(billIdStr);
-                }
-            }
-            
-            // 参数校验：至少需要提供一种ID
-            if (iceIds.isEmpty() && billIds.isEmpty()) {
-                log.warn("export/simple: 未提供有效的iceIds或billIds");
+            // 参数校验
+            if (iceIds.isEmpty()) {
+                log.warn("export/simple: 未提供有效的iceIds");
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
             }
             
-            log.info("export/simple: iceIds={} count={}, billIds={} count={}", 
-                iceIds, iceIds.size(), billIds, billIds.size());
+            log.info("export/simple: iceIds={} count={}", iceIds, iceIds.size());
             
-            // 构建查询条件
+            // 构建查询条件：根据id字段查询
             QueryWrapper<Otherincomeexportsimplereportview> queryWrapper = new QueryWrapper<>();
-            
-            // 如果提供了iceIds，添加id字段的in条件
-            if (!iceIds.isEmpty() && !billIds.isEmpty()) {
-                // 两个条件都提供，使用or连接
-                queryWrapper.and(wrapper -> {
-                    wrapper.in("id", iceIds).or().in("bill_id", billIds);
-                });
-            } else if (!iceIds.isEmpty()) {
-                // 只提供iceIds
-                queryWrapper.in("id", iceIds);
-            } else if (!billIds.isEmpty()) {
-                // 只提供billIds，使用数据库字段名bill_id
-                queryWrapper.in("bill_id", billIds);
-            }
+            queryWrapper.in("id", iceIds);
             
             // 执行查询
             List<Otherincomeexportsimplereportview> viewList = iOtherincomeexportsimplereportviewService.list(queryWrapper);
             
             // 如果查询结果为空，返回404错误
             if (viewList == null || viewList.isEmpty()) {
-                log.warn("export/simple: 未找到对应的单据数据, iceIds={}, billIds={}", iceIds, billIds);
+                log.warn("export/simple: 未找到对应的单据数据, iceIds={}", iceIds);
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             }
             
-            log.info("export/simple: 查询到{}条数据", viewList.size());
+            log.info("export/simple: 查询到{}条原始数据", viewList.size());
+            
+            // 按id分组，并对bill_money进行求和
+            // 使用Java Stream进行分组聚合
+            Map<String, List<Otherincomeexportsimplereportview>> groupedByIceId = viewList.stream()
+                .collect(Collectors.groupingBy(Otherincomeexportsimplereportview::getId));
+            
+            log.info("export/simple: 分组后共{}个不同的iceId", groupedByIceId.size());
+            
+            // 对每个分组进行聚合：bill_money求和，其他字段取第一行
+            List<Otherincomeexportsimplereportview> aggregatedList = new ArrayList<>();
+            for (Map.Entry<String, List<Otherincomeexportsimplereportview>> entry : groupedByIceId.entrySet()) {
+                List<Otherincomeexportsimplereportview> groupList = entry.getValue();
+                if (groupList.isEmpty()) {
+                    continue;
+                }
+                
+                // 取第一行作为基础数据（其他字段都一样，取任意一行即可）
+                Otherincomeexportsimplereportview first = groupList.get(0);
+                
+                // 创建聚合后的对象
+                Otherincomeexportsimplereportview aggregated = new Otherincomeexportsimplereportview();
+                aggregated.setId(first.getId());
+                aggregated.setFrame(first.getFrame());
+                aggregated.setCustomer(first.getCustomer());
+                aggregated.setTime(first.getTime());
+                aggregated.setNumber(first.getNumber());
+                aggregated.setTotal(first.getTotal());
+                aggregated.setActual(first.getActual());
+                aggregated.setMoney(first.getMoney());
+                aggregated.setAccount(first.getAccount());
+                aggregated.setPeople(first.getPeople());
+                aggregated.setData(first.getData());
+                aggregated.setExamine(first.getExamine());
+                aggregated.setNucleus(first.getNucleus());
+                aggregated.setUser(first.getUser());
+                aggregated.setBillId(first.getBillId());
+                
+                // 对bill_money进行求和
+                BigDecimal sumBillMoney = groupList.stream()
+                    .map(view -> view.getBillMoney() != null ? view.getBillMoney() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                aggregated.setBillMoney(sumBillMoney);
+                
+                aggregatedList.add(aggregated);
+                
+                log.debug("export/simple: iceId={}, 原始{}条记录, bill_money求和={}", 
+                    entry.getKey(), groupList.size(), sumBillMoney);
+            }
+            
+            log.info("export/simple: 聚合后共{}条数据", aggregatedList.size());
             
             // 转换为DTO对象
-            List<OtherIncomeExportSimpleReportDTO> dtoList = convertToSimpleDTO(viewList);
+            List<OtherIncomeExportSimpleReportDTO> dtoList = convertToSimpleDTO(aggregatedList);
+            
+            // 计算汇总数据：总数、总单据金额、总实际金额、总单据收款、总核销金额
+            int totalCount = dtoList.size();
+            BigDecimal sumTotal = dtoList.stream()
+                .map(dto -> dto.getTotal() != null ? dto.getTotal() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal sumActual = dtoList.stream()
+                .map(dto -> dto.getActual() != null ? dto.getActual() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal sumMoney = dtoList.stream()
+                .map(dto -> dto.getMoney() != null ? dto.getMoney() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal sumBillMoney = dtoList.stream()
+                .map(dto -> dto.getBillMoney() != null ? dto.getBillMoney() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
+            // 创建汇总行（添加到列表末尾）
+            // 汇总信息连续显示在每一列中，不留空列
+            OtherIncomeExportSimpleReportDTO summaryRow = new OtherIncomeExportSimpleReportDTO();
+            summaryRow.setFrame("合计");  // 所属组织列
+            summaryRow.setCustomer("总数：" + totalCount);  // 客户列
+            summaryRow.setTime(null);  // 单据时间列留空
+            summaryRow.setNumber(null);  // 单据编号列留空
+            summaryRow.setTotal(sumTotal);  // 单据金额列
+            summaryRow.setActual(sumActual);  // 实际金额列
+            summaryRow.setMoney(sumMoney);  // 单据收款列
+            summaryRow.setBillMoney(sumBillMoney);  // 核销金额列
+            summaryRow.setAccount(null);  // 结算账户列留空
+            summaryRow.setPeople(null);  // 关联人员列留空
+            summaryRow.setExamine(null);  // 审核状态列留空
+            summaryRow.setNucleus(null);  // 核销状态列留空
+            summaryRow.setUser(null);  // 制单人列留空
+            summaryRow.setData(null);  // 备注信息列留空
+            
+            // 将汇总行添加到列表末尾
+            dtoList.add(summaryRow);
+            
+            log.info("export/simple: 汇总数据 - 总数: {}, 总单据金额: {}, 总实际金额: {}, 总单据收款: {}, 总核销金额: {}", 
+                totalCount, sumTotal, sumActual, sumMoney, sumBillMoney);
             
             // 定义输出流
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -368,7 +409,7 @@ public class OtherIncomeController implements OtherIncomeApis {
             // 设置响应头
             HttpHeaders headers = new HttpHeaders();
             // 生成文件名：包含数量和时间戳
-            String filename = "其他收入单简单报表-批量(" + viewList.size() + "条)-" 
+            String filename = "其他收入单简单报表-批量(" + aggregatedList.size() + "条)-" 
                 + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".xlsx";
             // 使用UTF-8编码处理中文文件名，兼容不同浏览器（RFC 5987格式）
             try {
@@ -397,7 +438,7 @@ public class OtherIncomeController implements OtherIncomeApis {
     /**
      * 9.导出其他收入单详细报表Excel
      *
-     * @param body 请求体，包含iceIds、billIds、infoIds数组，例如：{"iceIds": ["ice001"], "billIds": ["bill001"], "infoIds": ["info001"]}
+     * @param body 请求体，包含iceIds数组，例如：{"iceIds": ["ice001", "ice002"]}
      * @param request HTTP请求对象
      * @return ZIP文件流（包含多个Excel文件）
      */
@@ -407,104 +448,117 @@ public class OtherIncomeController implements OtherIncomeApis {
         try {
             log.info("export/detail: 开始导出详细报表, body keys={}", body != null ? body.keySet() : null);
             
-            // 解析请求参数中的iceIds、billIds、infoIds
+            // 解析请求参数中的iceIds
             List<String> iceIds = parseIdList(body, "iceIds");
-            List<String> billIds = parseIdList(body, "billIds");
-            List<String> infoIds = parseIdList(body, "infoIds");
             
-            // 参数校验：至少需要提供一种ID
-            if (iceIds.isEmpty() && billIds.isEmpty() && infoIds.isEmpty()) {
-                log.warn("export/detail: 未提供有效的iceIds、billIds或infoIds");
+            // 参数校验
+            if (iceIds.isEmpty()) {
+                log.warn("export/detail: 未提供有效的iceIds");
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
             }
             
-            // 获取最大数组长度，确定要导出多少组
-            int maxLength = Math.max(Math.max(iceIds.size(), billIds.size()), infoIds.size());
+            log.info("export/detail: iceIds={} count={}", iceIds, iceIds.size());
             
-            if (maxLength == 0) {
-                log.warn("export/detail: 所有ID列表都为空");
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            // 构建查询条件：根据ice_id字段查询
+            QueryWrapper<Otherincomeexportdetailreportview> queryWrapper = new QueryWrapper<>();
+            queryWrapper.in("ice_id", iceIds);
+            
+            // 执行查询
+            List<Otherincomeexportdetailreportview> viewList = iOtherincomeexportdetailreportviewService.list(queryWrapper);
+            
+            // 如果查询结果为空，返回404错误
+            if (viewList == null || viewList.isEmpty()) {
+                log.warn("export/detail: 未找到对应的单据数据, iceIds={}", iceIds);
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             }
             
-            log.info("export/detail: iceIds={} count={}, billIds={} count={}, infoIds={} count={}, 将导出{}组数据", 
-                iceIds, iceIds.size(), billIds, billIds.size(), infoIds, infoIds.size(), maxLength);
+            log.info("export/detail: 查询到{}条原始数据", viewList.size());
+            
+            // 按iceId分组，并对bill_money和money进行求和
+            Map<String, List<Otherincomeexportdetailreportview>> groupedByIceId = viewList.stream()
+                .collect(Collectors.groupingBy(Otherincomeexportdetailreportview::getIceId));
+            
+            log.info("export/detail: 分组后共{}个不同的iceId", groupedByIceId.size());
             
             // 创建ZIP输出流
             ByteArrayOutputStream zipOut = new ByteArrayOutputStream();
             ZipOutputStream zos = new ZipOutputStream(zipOut);
             
-            // 遍历每一组数据
-            for (int i = 0; i < maxLength; i++) {
-                String iceId = i < iceIds.size() ? iceIds.get(i) : null;
-                String billId = i < billIds.size() ? billIds.get(i) : null;
-                String infoId = i < infoIds.size() ? infoIds.get(i) : null;
+            // 遍历每个iceId分组，生成对应的Excel文件
+            int fileIndex = 1;
+            for (Map.Entry<String, List<Otherincomeexportdetailreportview>> entry : groupedByIceId.entrySet()) {
+                String iceId = entry.getKey();
+                List<Otherincomeexportdetailreportview> groupList = entry.getValue();
                 
-                // 构建查询条件（同一组数据使用AND连接，所有ID必须同时满足）
-                QueryWrapper<Otherincomeexportdetailreportview> queryWrapper = new QueryWrapper<>();
-                
-                boolean hasCondition = false;
-                
-                // 添加查询条件（使用AND连接，同一组数据的多个ID必须同时满足）
-                // 例如：第1组数据 ice001 + bill001 + info001 必须同时匹配
-                if (iceId != null && !iceId.trim().isEmpty()) {
-                    queryWrapper.eq("ice_id", iceId.trim());
-                    hasCondition = true;
-                }
-                
-                if (billId != null && !billId.trim().isEmpty()) {
-                    queryWrapper.eq("ice_bill_id", billId.trim());
-                    hasCondition = true;
-                }
-                
-                if (infoId != null && !infoId.trim().isEmpty()) {
-                    queryWrapper.eq("ice_info_id", infoId.trim());
-                    hasCondition = true;
-                }
-                
-                if (!hasCondition) {
-                    log.warn("export/detail: 第{}组数据所有ID都为空，跳过", i + 1);
+                if (groupList.isEmpty()) {
                     continue;
                 }
                 
-                // 执行查询
-                List<Otherincomeexportdetailreportview> viewList = iOtherincomeexportdetailreportviewService.list(queryWrapper);
+                log.info("export/detail: 处理iceId={}, 原始{}条记录", iceId, groupList.size());
                 
-                if (viewList == null || viewList.isEmpty()) {
-                    log.warn("export/detail: 第{}组数据未找到对应的单据数据, iceId={}, billId={}, infoId={}", 
-                        i + 1, iceId, billId, infoId);
-                    continue;
-                }
+                // 对每个分组进行聚合：bill_money和money求和，其他字段取第一行
+                List<Otherincomeexportdetailreportview> aggregatedList = new ArrayList<>();
+                Otherincomeexportdetailreportview first = groupList.get(0);
                 
-                log.info("export/detail: 第{}组数据查询到{}条记录", i + 1, viewList.size());
+                // 创建聚合后的对象
+                Otherincomeexportdetailreportview aggregated = new Otherincomeexportdetailreportview();
+                aggregated.setIceId(first.getIceId());
+                aggregated.setCustomer(first.getCustomer());
+                aggregated.setTime(first.getTime());
+                aggregated.setNumber(first.getNumber());
+                aggregated.setData(first.getData());
+                aggregated.setTotal(first.getTotal());
+                aggregated.setAccount(first.getAccount());
+                aggregated.setPeople(first.getPeople());
+                aggregated.setIceInfoId(first.getIceInfoId());
+                aggregated.setIceBillId(first.getIceBillId());
+                
+                // 对money和bill_money进行求和
+                BigDecimal sumMoney = groupList.stream()
+                    .map(view -> view.getMoney() != null ? view.getMoney() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                aggregated.setMoney(sumMoney);
+                
+                BigDecimal sumBillMoney = groupList.stream()
+                    .map(view -> view.getBillMoney() != null ? view.getBillMoney() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                aggregated.setBillMoney(sumBillMoney);
+                
+                aggregatedList.add(aggregated);
+                
+                log.debug("export/detail: iceId={}, money求和={}, bill_money求和={}", 
+                    iceId, sumMoney, sumBillMoney);
                 
                 // 转换为DTO对象
-                List<OtherIncomeExportDetailedReportDTO> dtoList = convertToDetailDTO(viewList);
+                List<OtherIncomeExportDetailedReportDTO> dtoList = convertToDetailDTO(aggregatedList);
                 
                 // 生成Excel文件到内存
                 ByteArrayOutputStream excelOut = new ByteArrayOutputStream();
                 excel.export("其他收入单详细报表", excelOut, OtherIncomeExportDetailedReportDTO.class, dtoList);
                 
                 // 生成Excel文件名
-                String excelFileName = String.format("其他收入单详细报表-第%d组-%s.xlsx", 
-                    i + 1, 
+                String excelFileName = String.format("其他收入单详细报表-%s-%s.xlsx", 
+                    iceId,
                     java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
                 
                 // 将Excel文件添加到ZIP中
-                ZipEntry entry = new ZipEntry(excelFileName);
-                zos.putNextEntry(entry);
+                ZipEntry zipEntry = new ZipEntry(excelFileName);
+                zos.putNextEntry(zipEntry);
                 zos.write(excelOut.toByteArray());
                 zos.closeEntry();
                 excelOut.close();
+                
+                fileIndex++;
             }
             
             // 关闭ZIP输出流
             zos.close();
             
-            log.info("export/detail: 成功生成ZIP文件，包含{}个Excel文件", maxLength);
+            log.info("export/detail: 成功生成ZIP文件，包含{}个Excel文件", groupedByIceId.size());
             
             // 设置响应头
             HttpHeaders headers = new HttpHeaders();
-            String filename = "其他收入单详细报表-批量(" + maxLength + "组)-" 
+            String filename = "其他收入单详细报表-批量(" + groupedByIceId.size() + "组)-" 
                 + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".zip";
             
             // 使用UTF-8编码处理中文文件名
