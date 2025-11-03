@@ -18,14 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class SalesRankingTableController implements SalesRankingTableApi {
 
     @GetMapping()
-    @ApiOperation(value = "销售排行报表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
     public JsonVO<PageDTO<SalesRankingTableDTO>> listSalesRankingTableDTO(SalesRankingTableQury query) {
         return null;
     }
 
     @GetMapping(value = "/export",produces = "application/octet-stream")
-    @ApiOperation(value = "导出销售排行报表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportListSalesRankingTableToExcel(SalesRankingTableQury query) {
         return null;

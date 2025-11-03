@@ -50,7 +50,7 @@ public class ProcurementDetailFormController implements ProcurementDetailReportA
     private ProcurementDetailFormService procurementDetailFormService;
 
     @GetMapping("/query")
-    @ApiOperation("查询采购明细表")
+    @ApiOperation("获取报表（条件+分页）")
     @Override
     public JsonVO<PageDTO<ProcurementDetailFromDTO>> listProcurementDetailForm(ProcurementDetailFormQuery query){
         if (query.getStartTime() != null && query.getEndTime() != null){
