@@ -175,3 +175,39 @@ bool SellDAO::importData(const PayloadDTO& payload, const SellImportDTO::Wrapper
 
     return sqlSession->executeUpdate(sql) != 0;
 }
+
+bool SellDAO::approveById(const std::string& id) {
+    if (id.empty()) return false;
+    try {
+        SqlParams params;
+        std::string sql = "UPDATE sell SET examine = 1 WHERE id = ?";
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+        int n = sqlSession->executeUpdate(sql, params);
+        return n > 0;
+    }
+    catch (...) { return false; }
+}
+
+bool SellDAO::unapproveById(const std::string& id) {
+    if (id.empty()) return false;
+    try {
+        SqlParams params;
+        std::string sql = "UPDATE sell SET examine = 0 WHERE id = ?";
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+        int n = sqlSession->executeUpdate(sql, params);
+        return n > 0;
+    }
+    catch (...) { return false; }
+}
+
+bool SellDAO::isOrderApproved(const std::string& id) {
+    if (id.empty()) return false;
+    try {
+        SqlParams params;
+        std::string sql = "SELECT COUNT(*) FROM sell WHERE id = ? AND examine = 1";
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+        int c = sqlSession->executeQueryNumerical(sql, params);
+        return c > 0;
+    }
+    catch (...) { return false; }
+}

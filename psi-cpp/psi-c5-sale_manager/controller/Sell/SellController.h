@@ -33,28 +33,28 @@ public://定义接口
 		API_HANDLER_RESP_VO(mockBatchDelete(dto));
 	}
 
-	// 批量审核销订单
-	ENDPOINT_INFO(batchApprove) {
+	// 批量审核
+	ENDPOINT_INFO(sellBatchApprove) {
 		API_DEF_ADD_AUTH();
-		info->summary = ZH_WORDS_GETTER("summary.sell.review");
+		info->summary = ZH_WORDS_GETTER("summary.sell.review");   // 可在 zh-dict.yaml 增加该键
 		info->addTag(API_TAG_SELL);
-		info->addResponse<Object<SalenoteAuditResultVO>>(Status::CODE_200, "application/json");
+		info->addResponse<Object<SellAuditResultVO>>(Status::CODE_200, "application/json");
 	}
-	ENDPOINT(API_M_POST, "/sell/batch-approve", batchApprove,
-		BODY_DTO(SalenoteAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
-		API_HANDLER_RESP_VO(mockBatchApprove(dto));
+	ENDPOINT(API_M_POST, "/api/sell/batch-approve", sellBatchApprove,
+		BODY_DTO(SellAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+		API_HANDLER_RESP_VO(executeBatchApprove(dto));
 	}
 
-	// 批量反审核销售单
-	ENDPOINT_INFO(batchUnapprove) {
+	// 批量反审核
+	ENDPOINT_INFO(sellBatchUnapprove) {
 		API_DEF_ADD_AUTH();
-		info->summary = ZH_WORDS_GETTER("summary.sell.counterreview");
+		info->summary = ZH_WORDS_GETTER("summary.sell.counterreview"); // 同上，建议在字典里补
 		info->addTag(API_TAG_SELL);
-		info->addResponse<Object<SalenoteAuditResultVO>>(Status::CODE_200, "application/json");
+		info->addResponse<Object<SellAuditResultVO>>(Status::CODE_200, "application/json");
 	}
-	ENDPOINT(API_M_POST, "sell/batch-unapprove", batchUnapprove,
-		BODY_DTO(SalenoteAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
-		API_HANDLER_RESP_VO(mockBatchUnapprove(dto));
+	ENDPOINT(API_M_POST, "/api/sell/batch-unapprove", sellBatchUnapprove,
+		BODY_DTO(SellAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+		API_HANDLER_RESP_VO(executeBatchUnapprove(dto));
 	}
 
 	//导入数据（前端解析表格后发给后端）
@@ -158,13 +158,9 @@ private://定义接口执行函数
 		return std::make_shared<SalenoteDeleteResultVO>();
 	}
 
-	SalenoteAuditResultVO::Wrapper mockBatchApprove(const SalenoteAuditDTO::Wrapper& dto) {
-		return std::make_shared<SalenoteAuditResultVO>();
-	}
+	SellAuditJsonVO::Wrapper executeBatchApprove(const SellAuditDTO::Wrapper& dto);
 
-	SalenoteAuditResultVO::Wrapper mockBatchUnapprove(const SalenoteAuditDTO::Wrapper& dto) {
-		return std::make_shared<SalenoteAuditResultVO>();
-	}
+	SellAuditJsonVO::Wrapper executeBatchUnapprove(const SellAuditDTO::Wrapper& dto);
 
 	// 导入数据
 	Boolean execSellImport(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto);

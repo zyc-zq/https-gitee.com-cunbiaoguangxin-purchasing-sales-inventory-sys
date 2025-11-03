@@ -29,8 +29,13 @@ public:
     // 7. 按ID删除销售单
     bool deleteById(const std::string& id);
 
-    //
+    // 8.导入数据
     bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto, std::string& sell_uuid);
+
+    // 9.审核/反审核
+    bool approveById(const std::string& id);    // examine = 1
+    bool unapproveById(const std::string& id);  // examine = 0
+    bool isOrderApproved(const std::string& id);
 };
 
 

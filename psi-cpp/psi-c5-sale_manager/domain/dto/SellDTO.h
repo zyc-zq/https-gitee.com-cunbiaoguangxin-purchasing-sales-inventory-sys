@@ -176,20 +176,10 @@ class SalenoteDeleteDTO :public oatpp::DTO {
 };
 
 // 审核/反审核（支持批量）
-class SalenoteAuditDTO :public oatpp::DTO {
-    DTO_INIT(SalenoteAuditDTO, DTO);
-    // 订单ID列表
-    DTO_FIELD(List<String>, orderIds);
-    DTO_FIELD_INFO(orderIds) {
-        //    info->description = "要审核/反审核的订单ID列表";
-        info->required = true;
-    }
-
-    // 审核备注（可选）
-    DTO_FIELD(String, SalenoteauditRemark);
-    DTO_FIELD_INFO(SalenoteauditRemark) {
-        //    info->description = "审核备注信息";
-    }
+// 批量审核/反审核（销售单）
+class SellAuditDTO : public oatpp::DTO {
+    DTO_INIT(SellAuditDTO, DTO);
+    DTO_FIELD(List<String>, orderIds); // 必填：ID 列表
 };
 
 //导入数据

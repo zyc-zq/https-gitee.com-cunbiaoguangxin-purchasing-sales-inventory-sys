@@ -47,3 +47,19 @@ SellGenerateReturnDTO::Wrapper SellController::execSellGenerateReturn(const oatp
 {
     return SellGenerateReturnDTO::Wrapper();
 }
+
+SellAuditJsonVO::Wrapper SellController::executeBatchApprove(const SellAuditDTO::Wrapper& dto) {
+    auto jvo = SellAuditJsonVO::createShared();
+    SellService service;
+    auto result = service.batchApprove(dto);
+    jvo->success(result);
+    return jvo;
+}
+
+SellAuditJsonVO::Wrapper SellController::executeBatchUnapprove(const SellAuditDTO::Wrapper& dto) {
+    auto jvo = SellAuditJsonVO::createShared();
+    SellService service;
+    auto result = service.batchUnapprove(dto);
+    jvo->success(result);
+    return jvo;
+}

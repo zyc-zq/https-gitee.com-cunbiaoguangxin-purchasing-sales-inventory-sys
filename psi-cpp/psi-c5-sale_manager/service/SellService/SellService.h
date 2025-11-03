@@ -7,6 +7,7 @@
 #include "dao/SellDAO/SellDAO.h"
 #include "domain/query/SellQuery.h"
 #include "domain/dto/SellDTO.h"
+#include"domain/vo/SellVO.h"
 
 class SellService
 {
@@ -29,6 +30,8 @@ public:
     //导入数据
     bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto);
 
+    SellAuditResultVO::Wrapper batchApprove(const SellAuditDTO::Wrapper& dto);
+    SellAuditResultVO::Wrapper batchUnapprove(const SellAuditDTO::Wrapper& dto);
 private:
     SellDAO sellDAO;
 };

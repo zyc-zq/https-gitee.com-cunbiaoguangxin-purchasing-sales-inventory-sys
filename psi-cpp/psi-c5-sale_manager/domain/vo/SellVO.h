@@ -1,99 +1,100 @@
- #pragma once
+#pragma once
 
-//���۵�
+//销售单
 #ifndef _SELLVO_H_
 #define _SELLVO_H_
 
 #include "../GlobalInclude.h"
 #include "../dto/SellDTO.h"
+#include "domain/vo/BaseJsonVO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-// ��ȡ���۵��б�������+��ҳ��
+// 获取销售单列表（条件+分页）
 class SellListJsonVO : public JsonVO<Object<SellListDTO>>
 {
 
     DTO_INIT(SellListJsonVO, JsonVO<Object<SellListDTO>>);
 };
 
-// ��ȡ������Ʒ��Ϣ�������۵����������
+// 获取单条商品信息（与销售单详情关联）
 class SellSingleInfoJsonVO : public JsonVO<Object<SellSingleInfoDTO>>
 {
 
     DTO_INIT(SellSingleInfoJsonVO, JsonVO<Object<SellSingleInfoDTO>>);
 };
 
-// ��ȡָ�����۵�����
+// 获取指定销售单详情
 class SellDetailJsonVO : public SellListJsonVO
 {
 
     DTO_INIT(SellDetailJsonVO, SellListJsonVO);
 
-    // ���۵���Ʒ��Ϣ
+    // 销售单商品信息
     API_DTO_FIELD_REQUIRE(List<Object<SellSingleInfoJsonVO>>, infos, ZH_WORDS_GETTER("sell.field.infos"), false);
 };
 
-// �������۵��󷵻���Ϣ
+// 新增销售单后返回信息
 class SellAddJsonVO : public StringJsonVO
 {
 
     DTO_INIT(SellAddJsonVO, StringJsonVO);
 
-    // ���۵� id
+    // 销售单 id
     API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.listid"), false);
 };
 
-// ����ɾ�����۵����ؽ��
+// 批量删除销售单返回结果
 class SalenoteDeleteResultVO : public oatpp::DTO {
     DTO_INIT(SalenoteDeleteResultVO, DTO);
 
-    // �ɹ�ɾ���Ķ�������
-    DTO_FIELD(Int32, successCount) = 2;
+    // 成功删除的订单数量
+    DTO_FIELD(Int32, successCount) = 0;
     DTO_FIELD_INFO(successCount) {
-        //info->description = "�ɹ�ɾ���Ķ�������";
+        //info->description = "成功删除的订单数量";
     }
 
-    // ɾ��ʧ�ܵĶ�������
+    // 删除失败的订单数量
     DTO_FIELD(Int32, failureCount) = 0;
     DTO_FIELD_INFO(failureCount) {
-        //info->description = "ɾ��ʧ�ܵĶ�������";
+        //info->description = "删除失败的订单数量";
     }
 
-    // ɾ��ʧ�ܵĶ���ID�б�
+    // 删除失败的订单ID列表
     DTO_FIELD(List<String>, failedOrderIds) = {};
     DTO_FIELD_INFO(failedOrderIds) {
-        //info->description = "ɾ��ʧ�ܵĶ���ID�б�";
+        //info->description = "删除失败的订单ID列表";
     }
 };
 
-// �������/��������۵����ؽ��
-class SalenoteAuditResultVO : public oatpp::DTO {
-    DTO_INIT(SalenoteAuditResultVO, DTO);
+// 批量审核/反审核销售单返回结果
+class SellAuditResultVO : public oatpp::DTO {
+    DTO_INIT(SellAuditResultVO, DTO);
 
-    // �ɹ����/����˵Ķ�������
+    // 成功审核/反审核的订单数量
     DTO_FIELD(Int32, successCount) = 2;
     DTO_FIELD_INFO(successCount) {
-        //info->description = "�ɹ������Ķ�������";
+        //info->description = "成功处理的订单数量";
     }
 
-    // ʧ�ܵĶ�������
+    // 失败的订单数量
     DTO_FIELD(Int32, failureCount) = 0;
     DTO_FIELD_INFO(failureCount) {
-        //info->description = "����ʧ�ܵĶ�������";
+        //info->description = "处理失败的订单数量";
     }
 
-    // ʧ�ܵĶ���ID�б�
+    // 失败的订单ID列表
     DTO_FIELD(List<String>, failedOrderIds) = {};
     DTO_FIELD_INFO(failedOrderIds) {
-        //info->description = "����ʧ�ܵĶ���ID�б�";
+        //info->description = "处理失败的订单ID列表";
     }
 };
 class SalenoteDeleteJsonVO : public JsonVO<SalenoteDeleteResultVO::Wrapper> {
     DTO_INIT(SalenoteDeleteJsonVO, JsonVO<SalenoteDeleteResultVO::Wrapper>);
 };
 
-class SalenoteAuditJsonVO : public JsonVO<SalenoteAuditResultVO::Wrapper> {
-    DTO_INIT(SalenoteAuditJsonVO, JsonVO<SalenoteAuditResultVO::Wrapper>);
+class SellAuditJsonVO : public JsonVO<SellAuditResultVO::Wrapper> {
+    DTO_INIT(SellAuditJsonVO, JsonVO<SellAuditResultVO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)
