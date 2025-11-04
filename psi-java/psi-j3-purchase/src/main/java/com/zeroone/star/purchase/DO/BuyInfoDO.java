@@ -11,6 +11,7 @@ import lombok.Data;
 import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -73,7 +74,7 @@ public class BuyInfoDO implements Serializable {
 
     @ApiModelProperty(value = "生产日期")
     @TableField("mfd")
-    private LocalDateTime mfd;
+    private LocalDate mfd;
 
     @ApiModelProperty(value = "单价", required = true)
     @NotNull(message = "单价不能为空")
