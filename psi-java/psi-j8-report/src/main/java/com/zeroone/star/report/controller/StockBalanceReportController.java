@@ -74,8 +74,11 @@ public class StockBalanceReportController implements StockBalanceReportApis {
 
         // 1. 获取数据（可复用Excel导出的数据查询逻辑，支持查询条件）
         // 从数据库获取真实数据
-        List<ProductStockDTO> productStockList = service.getProductStocks();
+       // List<ProductStockDTO> productStockList = service.getProductStocks();
 
+            PageDTO<ProductStockBalanceDTO> pageDTO = service1.getProductStocksByCondition(queryDTO);
+            List<ProductStockBalanceDTO> productStockList = pageDTO.getRows(); // 假设用getRecords()获取列表
+           // List<ProductStockBalanceDTO> productStockList = service1.getProductStocksByCondition(queryDTO);
         // 2. 构建CSV内容
         StringBuilder csvContent = new StringBuilder();
 
@@ -83,7 +86,7 @@ public class StockBalanceReportController implements StockBalanceReportApis {
         csvContent.append("产品名称,编号,规格型号,单位,仓库名称,库存成本,库存数量,库存总成本,汇总成本,汇总数量,汇总总成本\n"); // 修改：移除末尾多余的逗号
 
         // 4. 添加数据行（处理特殊字符）
-        for (ProductStockDTO dto : productStockList) {
+        for (ProductStockBalanceDTO dto : productStockList) {
             csvContent.append(escapeCsvField(dto.getProductName())).append(",")
                     .append(escapeCsvField(dto.getProductCode())).append(",")
                     .append(escapeCsvField(dto.getSpecification())).append(",")
@@ -145,17 +148,21 @@ public class StockBalanceReportController implements StockBalanceReportApis {
     @SneakyThrows
   //  @GetMapping("export/excel")
     @GetMapping(value = "export/excel", produces = "application/octet-stream")
-    public ResponseEntity<byte[]> exportProductStocksToExcel() {
+    public ResponseEntity<byte[]> exportProductStocksToExcel(ProductStockBalanceQuery queryDTO) {
 
         // 从数据库获取真实数据
-        List<ProductStockDTO> productStockList = service.getProductStocks();
+        // List<ProductStockDTO> productStockList = service.getProductStocks();
+
+        PageDTO<ProductStockBalanceDTO> pageDTO = service1.getProductStocksByCondition(queryDTO);
+        List<ProductStockBalanceDTO> productStockList = pageDTO.getRows();
+
 
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
 
         // 生成Excel
-        excel.export("库存余额报表", out, ProductStockDTO.class, productStockList);
+        excel.export("库存余额报表", out, ProductStockBalanceDTO.class, productStockList);
         // 响应给前端
         HttpHeaders headers = new HttpHeaders();
         String filename = "rep-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";

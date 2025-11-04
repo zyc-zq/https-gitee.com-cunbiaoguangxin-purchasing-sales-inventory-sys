@@ -47,5 +47,5 @@ public interface StockBalanceReportApis {
      * @return 包含 Excel 数据的响应视图对象
      * autor:冯烨
      */
-    ResponseEntity<byte[]> exportProductStocksToExcel();
+    ResponseEntity<byte[]> exportProductStocksToExcel(ProductStockBalanceQuery queryDTO);
 }
