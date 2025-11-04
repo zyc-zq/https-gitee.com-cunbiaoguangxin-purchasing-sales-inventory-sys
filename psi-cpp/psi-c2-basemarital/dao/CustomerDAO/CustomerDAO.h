@@ -73,7 +73,7 @@ public:
 	 * @param query 查询对象
 	 * @return 客户表中数据构成的列表
 	 */
-	std::list<CustomerDO> CustomerDAO::execExport(const CustomerQuery::Wrapper& query);
+	std::list<CustomerDO> execExport(const CustomerQuery::Wrapper& query);
 
 };
 

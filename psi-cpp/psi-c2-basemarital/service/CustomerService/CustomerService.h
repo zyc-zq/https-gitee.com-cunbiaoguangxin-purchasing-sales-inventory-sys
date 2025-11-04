@@ -58,13 +58,13 @@ public:
 	* @param datas excel表格的数据
 	* @return 响应结果
 	 */
-	bool CustomerService::Import(const std::vector<std::vector<std::string>>& datas);
+	bool Import(const std::vector<std::vector<std::string>>& datas);
 	/**
 	* 导出客户文件@c2-快乐五香蛋
 	* @param query 客户id
 	* @return 响应结果
 	 */
-	CusFileAddFormFileDTO::Wrapper CustomerService::execExport(const CustomerQuery::Wrapper& query);
+	CusFileAddFormFileDTO::Wrapper execExport(const CustomerQuery::Wrapper& query);
 };
 
 
