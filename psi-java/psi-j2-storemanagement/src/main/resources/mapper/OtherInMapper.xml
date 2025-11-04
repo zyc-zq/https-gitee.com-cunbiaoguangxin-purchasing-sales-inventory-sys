@@ -10,11 +10,11 @@
     <update id="update">
         update entry set supplier=#{supplier},frame=#{frame},time=#{time},number=#{number},
         type=#{type},total=#{total},cost=#{cost},people=#{people},logistics=#{logistics},file=#{file},
-        data=#{data},more=#{more},examine=#{examine},cse=#{cse},`check`=#{check},user=#{user}
+        data=#{data},examine=#{examine},cse=#{cse},`check`=#{check},user=#{user}
         where id=#{id}
     </update>
     <update id="updateExamine">
-        update entry set examine=#{status} where id in
+        update is_entry set examine=#{status} where id in
         <foreach item="item" collection="ids" separator="," open="(" close=")">
             #{item}
         </foreach>
@@ -25,6 +25,11 @@
             #{item}
         </foreach>
     </update>
+
+    <delete id="deleteById">
+        DELETE FROM is_entry WHERE id = #{id};
+    </delete>
+
     <select id="getExamineByIds" resultType="java.lang.Integer">
         select examine from entry where id in
         <foreach item="item" collection="ids" separator="," open="(" close=")">

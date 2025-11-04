@@ -18,7 +18,7 @@ import java.util.List;
 @Data
 @TableName(value = "entry")
 public class EntryDO {
-        @TableId(type = IdType.ASSIGN_ID)
+//        @TableId(type = IdType.ASSIGN_ID)
         private String id;
 
         private String supplier;

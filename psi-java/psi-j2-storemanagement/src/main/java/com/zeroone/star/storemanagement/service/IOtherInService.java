@@ -24,7 +24,7 @@ public interface IOtherInService extends IService<EntryDO> {
 
     JsonVO<String> saveOtherInList(OtherInListAddDTO dto);
 
-    List<String> removeOtherInList(List<String> ids);
+    List<String> removeOtherInList(List<Integer> ids);
 
     JsonVO<PageDTO<OtherInListDTO>> getOtherInList(OtherInQuery query);
 

@@ -6,18 +6,18 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+
 
 /**
  * @BelongsProject: psi-java
  * @BelongsPackage: com.zeroone.star.project.dto.j2.store
  * @Author: 高
  * @CreateTime: 2025-10-18 10:46
- * @Description: 商品库存详情数据对象
+ * @Description: 库存详情数据导出Excel对象
  * @Version: 1.0
  */
 @Data
-@ApiModel("商品库存详情数据对象")
+@ApiModel("库存详情数据导出Excel对象")
 public class InventoryDetailExcelDTO {
 
     @ExcelProperty(value = "所属组织", index = 0)
@@ -26,7 +26,7 @@ public class InventoryDetailExcelDTO {
 
     @ExcelProperty(value = "操作时间", index = 1)
     @ApiModelProperty(value = "操作时间", example = "2025-10-15")
-    private long time;
+    private String time;
 
     @ExcelProperty(value = "单据类型", index = 2)
     @ApiModelProperty(value = "单据类型", example = "采购单")

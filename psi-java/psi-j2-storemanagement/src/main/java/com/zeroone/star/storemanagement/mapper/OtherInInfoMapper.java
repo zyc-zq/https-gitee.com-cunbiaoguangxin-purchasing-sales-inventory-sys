@@ -23,7 +23,5 @@ public interface OtherInInfoMapper extends BaseMapper<EntryInfoDO> {
 
     void insertBatch(List<EntryInfoDO> entryInfoList);
 
-    @Select("select max(id) from entry_info")
-    Integer getMaxId();
-
+    void insertByOne(EntryInfoDO entryInfoDO);
 }

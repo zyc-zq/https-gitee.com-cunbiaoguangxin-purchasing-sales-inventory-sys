@@ -3,6 +3,7 @@ package com.zeroone.star.storemanagement.convertor;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zeroone.star.project.dto.j2.store.*;
+import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.storemanagement.entity.EntryDO;
 import com.zeroone.star.storemanagement.entity.EntryInfoDO;
 import org.mapstruct.*;
@@ -12,6 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import com.zeroone.star.storemanagement.entity.EntryInfoDO;
 import com.zeroone.star.storemanagement.entity.ExtryInfoDO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -51,6 +53,11 @@ public interface MsEntryMapper {
     @Mapping(target = "file", source = "file", qualifiedByName = "fileToJson")
     @Mapping(target = "logistics", source = "logistics", qualifiedByName = "logisticsToJson")
     EntryDO otherInListDetailDtoToEntry(OtherInListDetailDTO dto);
+
+
+    EntryInfoDO addDtoToEntryInfo(OtherInListAddDTO dto);
+
+    EntryInfoDO addDetailDtoToEntryInfo(OtherInListDetailInfoDTO detail);
     EntryDO entryDtoToEntry(OtherInListDTO dto);
 
     /**
