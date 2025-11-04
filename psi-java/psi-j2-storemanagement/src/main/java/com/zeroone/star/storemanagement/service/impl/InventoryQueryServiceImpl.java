@@ -437,7 +437,7 @@ public class InventoryQueryServiceImpl implements IInventoryQueryService {
         log.info("库存列表数据已导出");
         LogDO logDO = new LogDO();
         // TODO 获取当前用户 开发表改类型
-        logDO.setUser(String.valueOf(1));
+        logDO.setUser(userHolder.getCurrentUser().getUsername());
         logDO.setTime(LocalDateTime.now());
         logDO.setInfo("导出库存列表");
         logDO.setId(String.valueOf(snowflake.nextId() % 100000000));
@@ -504,7 +504,7 @@ public class InventoryQueryServiceImpl implements IInventoryQueryService {
         log.info("库存详情数据已导出");
         LogDO logDO = new LogDO();
         // TODO 获取当前用户 开发表改类型
-        logDO.setUser(String.valueOf(1));
+        logDO.setUser(userHolder.getCurrentUser().getUsername());
         logDO.setTime(LocalDateTime.now());
         logDO.setInfo("导出库存详情");
         logDO.setId(String.valueOf(snowflake.nextId() % 100000000));

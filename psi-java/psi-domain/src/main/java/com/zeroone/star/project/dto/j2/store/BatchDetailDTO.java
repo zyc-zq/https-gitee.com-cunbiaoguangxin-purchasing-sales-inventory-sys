@@ -7,8 +7,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Data
 @ApiModel("批次查询详情数据对象")
@@ -26,8 +24,8 @@ public class BatchDetailDTO {
 
     @ExcelProperty(value = "操作时间", index = 2, converter = LocalDateConverter.class)
     @ColumnWidth(20)
-    @ApiModelProperty(value = "操作时间(毫秒时间戳)", example = "2025-10-13")
-    private LocalDate time;
+    @ApiModelProperty(value = "操作时间", example = "2025-10-13")
+    private String time;
 
     @ExcelProperty(value = "单据类型", index = 3)
     @ColumnWidth(20)
@@ -46,6 +44,6 @@ public class BatchDetailDTO {
 
     @ExcelProperty(value = "操作数量", index = 6)
     @ColumnWidth(20)
-    @ApiModelProperty(value = "操作数量", example = "1")
+    @ApiModelProperty(value = "操作数量", example = "1.0000")
     private BigDecimal nums;
 }
