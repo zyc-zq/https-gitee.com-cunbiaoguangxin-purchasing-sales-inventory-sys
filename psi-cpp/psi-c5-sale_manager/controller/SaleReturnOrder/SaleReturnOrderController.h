@@ -179,16 +179,6 @@ public:// 2.定义查询接口
 	return executeExportSreDetail(userQuery);
 		);
 
-	// 审核/反审核销售退货单描述
-	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("summary.saleReturnOrder.review"),
-		auditSre,
-		BatchOperationVO::Wrapper,
-		API_TAG_SALE_RETURN
-	);
-	// 审核/反审核销售退货单端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sre/audit", auditSre, BODY_DTO(SreAuditDTO::Wrapper, dto), executeAudit(dto));
-
 	// 核对/反核对销售退货单描述
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("summary.saleReturnOrder.check"),
@@ -199,15 +189,44 @@ public:// 2.定义查询接口
 	// 核对/反核对销售退货单端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sre/check", checkSre, BODY_DTO(SreCheckDTO::Wrapper, dto), executeCheck(dto));
 
+	// 批量审核销售退货单描述
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("summary.saleReturnOrder.review"),
+		batchApprove,
+		BatchOperationVO::Wrapper,
+		API_TAG_SALE_RETURN
+	);
+	// 批量审核销售退货单端点
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sre/batch-approve", batchApprove,
+		BODY_DTO(SaleReturnAuditDTO::Wrapper, dto),
+		executeBatchApprove(dto)
+	);
+
+	// 批量反审核销售退货单描述  
+	API_DEF_ENDPOINT_INFO_AUTH(
+		ZH_WORDS_GETTER("summary.saleReturnOrder.counterreview"),
+		batchUnapprove,
+		BatchOperationVO::Wrapper,
+		API_TAG_SALE_RETURN
+	);
+	// 批量反审核销售退货单端点  
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sre/batch-unapprove", batchUnapprove,
+		BODY_DTO(SaleReturnAuditDTO::Wrapper, dto),
+		executeBatchUnapprove(dto)
+	);
+
 	// 导入销售退货单数据描述
 	API_DEF_ENDPOINT_INFO_AUTH(
 		ZH_WORDS_GETTER("summary.saleReturnOrder.import"),
 		importSre,
-		ImportResponseVO::Wrapper,
+		ImportResultDTO::Wrapper,
 		API_TAG_SALE_RETURN
 	);
 	// 导入销售退货单数据端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sre/import", importSre, BODY_DTO(SreImportDTO::Wrapper, dto), executeImport(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sre/import", importSre,
+		BODY_DTO(SaleReturnBatchImportDTO::Wrapper, dto),
+		executeImport(dto)
+	);
 
 	// 删除销售退货单
     //描述
@@ -241,9 +260,14 @@ private://3.定义接口执行函数
 
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportSreDetail(const  SreExportDetailQuery::Wrapper& query);
 
-	BatchOperationVO::Wrapper executeAudit(const SreAuditDTO::Wrapper& dto);
+	//jinyang
+	BatchOperationVO::Wrapper executeBatchApprove(const SaleReturnAuditDTO::Wrapper& dto);
+
+	BatchOperationVO::Wrapper executeBatchUnapprove(const SaleReturnAuditDTO::Wrapper& dto);
+
+	ImportResultDTO::Wrapper executeImport(const SaleReturnBatchImportDTO::Wrapper& dto);
+
 	BatchOperationVO::Wrapper executeCheck(const SreCheckDTO::Wrapper& dto);
-	ImportResponseVO::Wrapper executeImport(const SreImportDTO::Wrapper& dto);
 
 	DelSaleReturnResultVO::Wrapper DelSaleReturn(const DelSaleReturnDTO::Wrapper& dto);
 };

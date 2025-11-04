@@ -17,6 +17,9 @@
 // 松 额外引入的头文件
 #include "domain/vo/BaseJsonVO.h"
 
+//jinyang
+#include<domain/vo/SaleReturnOrderVO.h>
+
 class SreService {
 public:
 	//月庄负责的 接口
@@ -39,5 +42,15 @@ public:
 	bool removeById(const std::string& id);
 	//5.核对/反核对销售退货单
 	bool checkById(const std::string& id, bool checkStatus);
+
+	//jinyang
+	//批量导入退货单数据
+	ImportResultDTO::Wrapper importData(const SaleReturnBatchImportDTO::Wrapper& dto);
+
+	// 批量审核  
+	BatchOperationVO::Wrapper batchApprove(const SaleReturnAuditDTO::Wrapper& dto);
+
+	// 批量反审核  
+	BatchOperationVO::Wrapper batchUnapprove(const SaleReturnAuditDTO::Wrapper& dto);
 
 };

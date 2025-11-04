@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "SreDAO.h"
 #include "SreMapper.h"
+
 //转化数字为排序方式(0：降序1:升序)
 #define SORT_ORDER(x) ((x == 1)?"ASC":"DESC")
 
@@ -389,4 +390,114 @@ bool SreDAO::updateCheckStatus(const std::string& id, int checkStatus) {
 		return false;
 	}
 	return false;
+}
+
+//jinyang
+
+// 审核DAO
+bool SreDAO::approveById(const std::string& id) {
+	if (id.empty()) return false;
+
+	SqlParams params;
+	std::string sql = "UPDATE `sre` SET `examine` = 1 WHERE `id` = ? AND `examine` = 0";
+	SQLPARAMS_PUSH(params, "s", std::string, id);
+
+	return sqlSession->executeUpdate(sql, params) > 0;
+}
+
+//反审核DAO
+bool SreDAO::unapproveById(const std::string& id) {
+	if (id.empty()) return false;
+
+	SqlParams params;
+	std::string sql = "UPDATE `sre` SET `examine` = 0 WHERE `id` = ? AND `examine` = 1";
+	SQLPARAMS_PUSH(params, "s", std::string, id);
+
+	return sqlSession->executeUpdate(sql, params) > 0;
+}
+
+//数据导入DAO
+
+bool SreDAO::importData(const PayloadDTO& payload, const oatpp::Object<SaleReturnOrderImportDTO>& dto, std::string& sre_uuid) {
+	UuidFacade uf;
+	sre_uuid = uf.genUuid();
+
+	// 构建SQL语句 - 只使用SreReturnOrderImportDTO中实际存在的字段
+	std::string insertSreSQL = "INSERT INTO `sre` ( \
+        `id`, `source`, `frame`, `customer`, `time`, `number`, \
+        `total`, `actual`, `money`, `cost`, `account`, \
+        `people`, `logistics`, `file`, `data`, `more`, \
+        `examine`, `nucleus`, `cse`, `invoice`, `check`, `user` \
+        ) VALUES( '" + sre_uuid + "',";
+
+	// source字段 - 在DTO中不存在，设为NULL
+	insertSreSQL += "NULL,";
+
+	// frame字段 - 在DTO中不存在，使用默认值'0'
+	insertSreSQL += "'0',";
+
+	// customer字段 - 必填
+	insertSreSQL += "'" + *dto->customer + "','";
+
+	// time字段 - 必填
+	insertSreSQL += *dto->time + "','";
+
+	// number字段 - 必填
+	insertSreSQL += *dto->number + "',";
+
+	// total字段
+	insertSreSQL += std::to_string(dto->total) + ",";
+
+	// actual字段
+	insertSreSQL += std::to_string(dto->actual) + ",";
+
+	// money字段
+	insertSreSQL += std::to_string(dto->money) + ",";
+
+	// cost字段 - 在DTO中不存在，使用默认值0.0000
+	insertSreSQL += "0.0000,";
+
+	// account字段 - 在DTO中不存在，设为NULL
+	insertSreSQL += "NULL,";
+
+	// people字段
+	if (dto->people) {
+		insertSreSQL += "'" + *dto->people + "',";
+	}
+	else {
+		insertSreSQL += "NULL,";
+	}
+
+	// logistics字段
+	if (dto->logistics) {
+		insertSreSQL += "'" + *dto->logistics + "',";
+	}
+	else {
+		insertSreSQL += "NULL,";
+	}
+
+	// file字段 - 在DTO中不存在，设为NULL
+	insertSreSQL += "NULL,";
+
+	// data字段
+	if (dto->remark) {
+		insertSreSQL += "'" + *dto->remark + "',";
+	}
+	else {
+		insertSreSQL += "NULL,";
+	}
+
+	// more字段 - 在DTO中不存在，设为NULL
+	insertSreSQL += "NULL,";
+
+	// 状态字段和用户
+	insertSreSQL += "0,0,0,0,0,'";
+	insertSreSQL += payload.getUsername() + "')";
+
+	// 执行SQL
+	if (sqlSession->executeUpdate(insertSreSQL) == 0) {
+		return false;
+	}
+
+	return true;
 }

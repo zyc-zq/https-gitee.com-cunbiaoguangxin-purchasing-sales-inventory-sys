@@ -7,6 +7,9 @@
 #include "SreMapper.h"
 #include "domain/query/SaleReturnOrderQuery.h"  // 查询参数头文件
 
+//jinyang
+#include "domain/dto/SaleReturnOrderDTO.h"
+
 
 //松 按照自己逻辑额外引入的DO类
 #include "domain/do/SreInfoDO.h"
@@ -77,6 +80,15 @@ public:
     // 3. 更新销售退货单
     bool update(const std::shared_ptr<SreDO>& sreDO);
 
+
+    // 审核退货单
+    bool approveById(const std::string& id);
+
+    // 反审核退货单  
+    bool unapproveById(const std::string& id);
+
+    // 导入销售退货单数据
+    bool importData(const PayloadDTO& payload, const SaleReturnOrderImportDTO::Wrapper& dto, std::string& sre_uuid);
 };
 
 #endif // !_SRE_DAO_

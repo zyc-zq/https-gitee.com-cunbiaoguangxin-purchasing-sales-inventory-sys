@@ -362,13 +362,24 @@ std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SaleReturnOrderC
     return response;
 }
 
-ImportResponseVO::Wrapper SaleReturnOrderController::executeImport(const SreImportDTO::Wrapper& dto) {
-    return {};
+//jinyang
+ImportResultDTO::Wrapper SaleReturnOrderController::executeImport(const SaleReturnBatchImportDTO::Wrapper& dto) {
+    SreService service;
+    return service.importData(dto);
 }
 
-BatchOperationVO::Wrapper SaleReturnOrderController::executeAudit(const SreAuditDTO::Wrapper& dto) {
-    return {};
+//批量审核销售退货单
+BatchOperationVO::Wrapper SaleReturnOrderController::executeBatchApprove(const SaleReturnAuditDTO::Wrapper& dto) {
+    SreService service;
+    return service.batchApprove(dto);
 }
+
+//批量反审核销售退货单
+BatchOperationVO::Wrapper SaleReturnOrderController::executeBatchUnapprove(const SaleReturnAuditDTO::Wrapper& dto) {
+    SreService service;
+    return service.batchUnapprove(dto);
+}
+
 
 //销售退货单的核对/反核对
 BatchOperationVO::Wrapper SaleReturnOrderController::executeCheck(const SreCheckDTO::Wrapper& dto) {

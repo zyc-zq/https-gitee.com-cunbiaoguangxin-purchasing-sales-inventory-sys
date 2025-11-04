@@ -254,25 +254,6 @@ class SreExportDetailDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("saleReturnOrder.field.data"));               // 备注信息
 	API_DTO_FIELD_DEFAULT(Vector<SreDetailItemDTO::Wrapper>, items, ZH_WORDS_GETTER("saleReturnOrder.field.items")); // 明细列表
 };
-// 导入数据DTO
-class SreImportDTO : public oatpp::DTO {
-	DTO_INIT(SreImportDTO, DTO);
-	// 文件路径
-	API_DTO_FIELD_DEFAULT(String, filePath, ZH_WORDS_GETTER("Sre.field.filePath"));
-	// 文件名
-	API_DTO_FIELD_DEFAULT(String, fileName, ZH_WORDS_GETTER("Sre.field.fileName"));
-};
-
-// 审核/反审核DTO
-class SreAuditDTO : public oatpp::DTO {
-	DTO_INIT(SreAuditDTO, DTO);
-	// 退货单ID列表
-	API_DTO_FIELD_DEFAULT(Vector<String>, ids, ZH_WORDS_GETTER("Sre.field.ids"));
-	// 审核状态：true-审核 false-反审核
-	API_DTO_FIELD_DEFAULT(Boolean, auditStatus, ZH_WORDS_GETTER("Sre.field.auditStatus"));
-	// 审核备注
-	API_DTO_FIELD_DEFAULT(String, auditRemark, ZH_WORDS_GETTER("Sre.field.auditRemark"));
-};
 
 // 核对/反核对DTO
 class SreCheckDTO : public oatpp::DTO {
@@ -283,6 +264,111 @@ class SreCheckDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(Boolean, checkStatus, ZH_WORDS_GETTER("Sre.field.checkStatus"));
 	// 核对备注
 	API_DTO_FIELD_DEFAULT(String, checkRemark, ZH_WORDS_GETTER("Sre.field.checkRemark"));
+};
+
+
+//jinyang
+// 导入数据DTO
+class SaleReturnDataImportDTO : public oatpp::DTO {
+	DTO_INIT(SaleReturnDataImportDTO, DTO);
+	// 文件路径
+	API_DTO_FIELD_DEFAULT(String, filePath, ZH_WORDS_GETTER("SaleReturn.field.filePath"));
+	// 文件名
+	API_DTO_FIELD_DEFAULT(String, fileName, ZH_WORDS_GETTER("SaleReturn.field.fileName"));
+};
+
+// 审核/反审核DTO
+class SaleReturnAuditDTO : public oatpp::DTO {
+	DTO_INIT(SaleReturnAuditDTO, DTO);
+	// 退货单ID列表
+	API_DTO_FIELD_DEFAULT(Vector<String>, ids, ZH_WORDS_GETTER("SaleReturn.field.ids"));
+	// 审核状态：true-审核 false-反审核
+	API_DTO_FIELD_DEFAULT(Boolean, auditStatus, ZH_WORDS_GETTER("SaleReturn.field.auditStatus"));
+	// 审核备注
+	API_DTO_FIELD_DEFAULT(String, auditRemark, ZH_WORDS_GETTER("SaleReturn.field.auditRemark"));
+};
+
+//jinyang
+
+// ============ 数据导入相关 DTO ============
+
+// 导入单个退货商品DTO
+class SaleReturnItemImportDTO : public oatpp::DTO {
+	DTO_INIT(SaleReturnItemImportDTO, DTO);
+	// 商品名称/编号
+	API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("goods.field.goods"));
+	// 辅助属性
+	API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("goods.field.attr"));
+	// 单位
+	API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("goods.field.unit"));
+	// 仓库
+	API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("goods.field.warehouse"));
+	// 单价
+	API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("goods.field.price"));
+	// 数量
+	API_DTO_FIELD_DEFAULT(Float64, nums, ZH_WORDS_GETTER("goods.field.nums"));
+	// 金额
+	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("saleReturnOrder.field.total"));
+	// 备注
+	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("saleReturnOrder.field.data"));
+};
+
+// 导入单个退货单DTO
+class SaleReturnOrderImportDTO : public oatpp::DTO {
+	DTO_INIT(SaleReturnOrderImportDTO, DTO);
+	// 单据编号
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("saleReturnOrder.field.number"));
+	// 客户
+	API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("saleReturnOrder.field.customer"));
+	// 单据时间
+	API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("saleReturnOrder.field.time"));
+	// 单据金额
+	API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("saleReturnOrder.field.total"));
+	// 实际金额
+	API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("saleReturnOrder.field.actual"));
+	// 实付金额
+	API_DTO_FIELD_DEFAULT(Float64, money, ZH_WORDS_GETTER("saleReturnOrder.field.money"));
+	// 备注信息
+	API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("saleReturnOrder.field.data"));
+	// 物流信息
+	API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("saleReturnOrder.field.logistics"));
+	// 关联人员
+	API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("saleReturnOrder.field.people"));
+	// 商品明细列表
+	API_DTO_FIELD_DEFAULT(List<Object<SaleReturnItemImportDTO>>, items, ZH_WORDS_GETTER("saleReturnOrder.field.items"));
+};
+
+// 批量导入DTO
+class SaleReturnBatchImportDTO : public oatpp::DTO {
+	DTO_INIT(SaleReturnBatchImportDTO, DTO);
+	// 导入数据列表
+	API_DTO_FIELD_DEFAULT(List<Object<SaleReturnOrderImportDTO>>, importData, ZH_WORDS_GETTER("import.field.data"));
+	// 操作人
+	API_DTO_FIELD_DEFAULT(String, username, ZH_WORDS_GETTER("import.field.username"));
+};
+
+// 导入错误信息DTO
+class ImportErrorDTO : public oatpp::DTO {
+	DTO_INIT(ImportErrorDTO, DTO);
+	// 行号
+	API_DTO_FIELD_DEFAULT(Int32, rowIndex, ZH_WORDS_GETTER("import.field.rowIndex"));
+	// 单号
+	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("saleReturnOrder.field.number"));
+	// 错误信息
+	API_DTO_FIELD_DEFAULT(String, message, ZH_WORDS_GETTER("import.field.message"));
+};
+
+// 导入结果DTO
+class ImportResultDTO : public oatpp::DTO {
+	DTO_INIT(ImportResultDTO, DTO);
+	// 总条数
+	API_DTO_FIELD_DEFAULT(Int32, totalCount, ZH_WORDS_GETTER("import.field.totalCount"));
+	// 成功条数
+	API_DTO_FIELD_DEFAULT(Int32, successCount, ZH_WORDS_GETTER("import.field.successCount"));
+	// 失败条数
+	API_DTO_FIELD_DEFAULT(Int32, failCount, ZH_WORDS_GETTER("import.field.failCount"));
+	// 错误详情
+	API_DTO_FIELD_DEFAULT(List<Object<ImportErrorDTO>>, errors, ZH_WORDS_GETTER("import.field.errors"));
 };
 
 // 删除销售退货单 DTO
