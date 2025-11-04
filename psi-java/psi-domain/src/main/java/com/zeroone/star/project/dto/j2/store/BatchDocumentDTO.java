@@ -1,17 +1,13 @@
 package com.zeroone.star.project.dto.j2.store;
 
-
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.annotations.Api;
+
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @ApiModel("批次详细对象")
@@ -46,6 +42,4 @@ public class BatchDocumentDTO {
     @ApiModelProperty(value = "批次号",hidden = true)
     @JsonIgnore
     private String batchNumber;
-
-
 }

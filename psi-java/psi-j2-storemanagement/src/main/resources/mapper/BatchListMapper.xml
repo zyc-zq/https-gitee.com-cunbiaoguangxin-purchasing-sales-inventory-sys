@@ -55,9 +55,6 @@
                     #{categoryId}
                 </foreach>
             </if>
-            <if test="query.goodsCategoryId != null and query.goodsCategoryId != '' and query.goodsCategoryIds == null">
-                AND g.category = #{query.goodsCategoryId}
-            </if>
             <if test="query.goodsBrand != null and query.goodsBrand != ''">
                 AND g.brand LIKE CONCAT('%', #{query.goodsBrand}, '%')
             </if>
@@ -81,6 +78,23 @@
                 )
             </if>
 
+            <!-- SQL层面过滤 - 只查询在batch表有记录的商品 -->
+            AND EXISTS (
+                SELECT 1 FROM is_batch b
+                WHERE b.goods = g.id
+                <!-- 应用仓库条件到batch表 -->
+                <if test="query.warehouseIds != null and query.warehouseIds.size() > 0">
+                    AND b.warehouse IN
+                    <foreach collection="query.warehouseIds" item="warehouseId" open="(" separator="," close=")">
+                        #{warehouseId}
+                    </foreach>
+                </if>
+                <!-- 如果没有选择仓库，也要确保商品在至少一个仓库有batch记录 -->
+                <if test="query.warehouseIds == null or query.warehouseIds.size() == 0">
+                    AND b.warehouse IS NOT NULL  <!-- 确保有仓库关联 -->
+                </if>
+            )
+
             <!-- 只查询启用批次的商品 -->
             AND g.batch = 1
         </where>
@@ -91,9 +105,9 @@
     <!-- 查询商品属性库存信息 -->
     <select id="selectGoodsAttrStock" resultType="com.zeroone.star.project.dto.j2.store.BatchAttrDTO">
         SELECT
-        r.goods as goodsId,
-        r.attr as attrName,
-        SUM(r.nums) as attrStock
+            r.goods as goodsId,
+            r.attr as attrName,
+            SUM(r.nums) as attrStock
         FROM is_room r
         WHERE r.goods IN
         <foreach collection="goodsIds" item="goodsId" open="(" separator="," close=")">
@@ -113,13 +127,13 @@
     <!-- 批量查询批次详情信息 -->
     <select id="selectBatchDocumentsByGoodsIds" resultType="com.zeroone.star.project.dto.j2.store.BatchDocumentDTO">
         SELECT
-        b.id as batchId,
-        b.goods as goodsId,
-        r.attr as attrName,
-        b.number as batchNumber,
-        DATE(FROM_UNIXTIME(b.time)) as productDate,
-        w.name as warehouseName,
-        b.nums
+            b.id as batchId,
+            b.goods as goodsId,
+            r.attr as attrName,
+            b.number as batchNumber,
+            DATE(FROM_UNIXTIME(b.time)) as productDate,
+            w.name as warehouseName,
+            b.nums
         FROM is_batch b
         LEFT JOIN is_warehouse w ON b.warehouse = w.id
         LEFT JOIN is_room r ON b.room = r.id
@@ -149,5 +163,27 @@
         </if>
         ORDER BY b.goods, r.attr, b.number, b.warehouse
     </select>
-
+    <!-- 查询商品在各仓库的库存汇总 -->
+    <select id="selectGoodsWarehouseStock" resultType="com.zeroone.star.project.dto.j2.store.WarehouseStockDTO">
+        SELECT
+            r.goods as goodsId,
+            r.warehouse as warehouseId,
+            w.name as warehouseName,
+            SUM(r.nums) as stockNum
+        FROM is_room r
+        LEFT JOIN is_warehouse w ON r.warehouse = w.id
+        WHERE r.goods IN
+        <foreach collection="goodsIds" item="goodsId" open="(" separator="," close=")">
+            #{goodsId}
+        </foreach>
+        <!-- 仓库条件 -->
+        <if test="query.warehouseIds != null and query.warehouseIds.size() > 0">
+            AND r.warehouse IN
+            <foreach collection="query.warehouseIds" item="warehouseId" open="(" separator="," close=")">
+                #{warehouseId}
+            </foreach>
+        </if>
+        GROUP BY r.goods, r.warehouse, w.name
+        ORDER BY r.goods, r.warehouse
+    </select>
 </mapper>

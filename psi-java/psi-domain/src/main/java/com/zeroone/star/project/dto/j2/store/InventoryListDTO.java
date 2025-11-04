@@ -20,7 +20,6 @@ import java.util.List;
 @Data
 @ApiModel("库存列表对象")
 public class InventoryListDTO {
-    // ================= 商品基础信息 =================
     @ApiModelProperty(value = "商品ID", example = "1")
     private String id;
 

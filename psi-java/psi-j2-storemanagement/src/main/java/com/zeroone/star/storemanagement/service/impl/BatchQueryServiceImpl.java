@@ -50,7 +50,6 @@ public class BatchQueryServiceImpl implements IBatchQueryService {
 
     @Override
     public PageDTO<BatchListDTO> listBatch(BatchQuery query) {
-        try {
             // 处理分类递归查询
             if (query.getGoodsCategoryId() != null && !query.getGoodsCategoryId().isEmpty()) {
                 Set<String> allCategoryIds = getCategoryTreeIds(query.getGoodsCategoryId());
@@ -60,7 +59,7 @@ public class BatchQueryServiceImpl implements IBatchQueryService {
             // 创建分页对象
             Page<BatchListDTO> page = new Page<>(query.getPageIndex(), query.getPageSize());
 
-            // 1. 查询商品基本信息（第一层）
+            // 1. 查询商品基本信息
             Page<BatchListDTO> goodsPage = batchListMapper.selectBatchGoodsList(page, query);
             List<BatchListDTO> goodsList = goodsPage.getRecords();
 
@@ -68,26 +67,11 @@ public class BatchQueryServiceImpl implements IBatchQueryService {
                 return PageDTO.create(goodsPage);
             }
 
-            // 注意：不管是不是预警批次，都过滤没有库存记录的商品
-            goodsList = goodsList.stream()
-                    .filter(goods -> goods.getTotalStock().compareTo(BigDecimal.ZERO) > 0)
-                    .collect(Collectors.toList());
-
-            // 如果过滤后没有商品，直接返回空结果
-            if (goodsList.isEmpty()) {
-                goodsPage.setRecords(new ArrayList<>());
-                goodsPage.setTotal(0);
-                return PageDTO.create(goodsPage);
-            }
-
-            // 更新分页对象的记录
-            goodsPage.setRecords(goodsList);
-            goodsPage.setTotal(goodsList.size());
-
             // 提取商品ID列表和商品信息
             List<String> goodsIds = goodsList.stream()
                     .map(BatchListDTO::getId)
                     .collect(Collectors.toList());
+
 
             Map<String, BigDecimal> goodsStockMap = goodsList.stream()
                     .collect(Collectors.toMap(BatchListDTO::getId, BatchListDTO::getStock));
@@ -95,15 +79,20 @@ public class BatchQueryServiceImpl implements IBatchQueryService {
             Map<String, Integer> goodsProtectMap = goodsList.stream()
                     .collect(Collectors.toMap(BatchListDTO::getId, BatchListDTO::getProtect));
 
-            // 2. 查询商品属性信息
+            // 2. 查询商品在各仓库的库存汇总
+            List<WarehouseStockDTO> warehouseStocks = batchListMapper.selectGoodsWarehouseStock(goodsIds, query);
+            Map<String, List<WarehouseStockDTO>> goodsWarehouseMap = warehouseStocks.stream()
+                    .collect(Collectors.groupingBy(WarehouseStockDTO::getGoodsId));
+
+            // 3. 查询商品属性信息
             List<BatchAttrDTO> attrStocks = batchListMapper.selectGoodsAttrStock(goodsIds, query);
             Map<String, List<BatchAttrDTO>> goodsAttrMap = attrStocks.stream()
                     .collect(Collectors.groupingBy(BatchAttrDTO::getGoodsId));
 
-            // 3. 查询批次详情信息
+            // 4. 查询批次详情信息
             List<BatchDocumentDTO> allBatchDocuments = batchListMapper.selectBatchDocumentsByGoodsIds(goodsIds, query);
 
-            // 4. 设置预警状态和过期日期
+            // 5. 设置预警状态和过期日期
             for (BatchDocumentDTO document : allBatchDocuments) {
                 BigDecimal stockThreshold = goodsStockMap.get(document.getGoodsId());
                 document.setIsWarning(document.getNums().compareTo(stockThreshold) <= 0);
@@ -116,7 +105,7 @@ public class BatchQueryServiceImpl implements IBatchQueryService {
                 }
             }
 
-            // 5. 按商品ID、属性名称、批次号进行分组
+            // 6. 按商品ID、属性名称、批次号进行分组
             Map<String, Map<String, Map<String, List<BatchDocumentDTO>>>> batchGroupMap = allBatchDocuments.stream()
                     .collect(Collectors.groupingBy(
                             BatchDocumentDTO::getGoodsId,
@@ -132,10 +121,15 @@ public class BatchQueryServiceImpl implements IBatchQueryService {
                             )
                     ));
 
-            // 6. 组装数据
+
+            //7. 组装数据
             for (BatchListDTO goods : goodsList) {
                 String goodsId = goods.getId();
                 BigDecimal stockThreshold = goods.getStock();
+
+                // 设置商品在各仓库的库存汇总
+                List<WarehouseStockDTO> goodsWarehouses = goodsWarehouseMap.getOrDefault(goodsId, new ArrayList<>());
+                goods.setGoodsWarehouses(goodsWarehouses);
 
                 // 判断商品是否有属性
                 List<BatchAttrDTO> attrs = goodsAttrMap.get(goodsId);
@@ -162,7 +156,7 @@ public class BatchQueryServiceImpl implements IBatchQueryService {
                         attrBatches.add(attrDTO);
                     }
 
-                    goods.setAttrBatches(attrBatches);
+                    goods.setAttrBatches(attrBatches);// 直接设置attrBatches
                     goods.setNoAttrBatches(new ArrayList<>());
                 } else {
                     // 无属性商品：直接显示批次
@@ -171,22 +165,14 @@ public class BatchQueryServiceImpl implements IBatchQueryService {
 
                     List<BatchNumberDTO> batchNumbers = buildBatchNumbers(noAttrBatchMap, stockThreshold, query);
 
-                    // 只有当有批次数据时才设置
-                    if (!batchNumbers.isEmpty()) {
-                        goods.setNoAttrBatches(batchNumbers);
-                    } else {
-                        goods.setNoAttrBatches(new ArrayList<>());
-                    }
+                    goods.setNoAttrBatches(batchNumbers); // 直接设置noAttrBatches
                     goods.setAttrBatches(new ArrayList<>());
                 }
             }
 
             return PageDTO.create(goodsPage);
 
-        } catch (Exception e) {
-            log.error("查询批次列表失败", e);
-            throw new RuntimeException("查询批次列表失败", e);
-        }
+
     }
 
     /**
@@ -213,6 +199,8 @@ public class BatchQueryServiceImpl implements IBatchQueryService {
             }
         }
     }
+
+
 
     private List<BatchNumberDTO> buildBatchNumbers(Map<String, List<BatchDocumentDTO>> batchMap, BigDecimal stockThreshold, BatchQuery query) {
         List<BatchNumberDTO> batchNumbers = new ArrayList<>();
