@@ -26,7 +26,6 @@ public:
 	SreDetailDTO::Wrapper getDetail(const SreDetailQuery::Wrapper& query);
 	////3.新增销售退货单
 	std::string addList(const SreAddDTO::Wrapper& dto);
-
 	//松 额外加的函数
 	// 接口1：修改销售退货单
 	StringJsonVO::Wrapper update(const SreUpdateDTO::Wrapper& dto);
@@ -36,5 +35,9 @@ public:
 
 	// 接口3：查询详细报表数据（主表+明细表 DO→DTO转换）
 	std::vector<SreExportDetailDTO::Wrapper> queryDetailList(const SreExportDetailQuery::Wrapper& query);
+	//4.删除销售退货单
+	bool removeById(const std::string& id);
+	//5.核对/反核对销售退货单
+	bool checkById(const std::string& id, bool checkStatus);
 
 };

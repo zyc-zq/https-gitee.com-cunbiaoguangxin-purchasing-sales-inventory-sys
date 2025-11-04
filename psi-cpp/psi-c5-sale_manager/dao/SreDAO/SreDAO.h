@@ -1,4 +1,3 @@
-
 #pragma once
 #ifndef _SRE_DAO_
 #define _SRE_DAO_
@@ -47,15 +46,18 @@ public:
 
 
     // 7. 按ID删除销售退货单
-    bool deleteById(const std::string& id);
+    bool delById(const std::string& id);
 
-    // 8. 按退货单号查询
+    // 8. 更新销售退货单核对状态
+    bool updateCheckStatus(const std::string& id, int checkStatus);
+
+    // 9. 按销售退货单号查询
     std::list<SreViewDO> selectByNumber(const std::string& number);
 
-    // 9. 按客户查询
+    // 10. 按客户查询
     std::list<SreViewDO> selectByCustomer(const std::string& customerId);
 
-    // 10. 按审核状态查询
+    // 11. 按审核状态查询
     std::list<SreViewDO> selectByExamine(char examine);
 
     // 松 按照自己的逻辑 额外添加的三个方法

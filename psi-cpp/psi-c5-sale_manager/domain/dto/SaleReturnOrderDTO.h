@@ -274,6 +274,17 @@ class SreAuditDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(String, auditRemark, ZH_WORDS_GETTER("Sre.field.auditRemark"));
 };
 
+// 核对/反核对DTO
+class SreCheckDTO : public oatpp::DTO {
+	DTO_INIT(SreCheckDTO, DTO);
+	// 退货单ID列表
+	API_DTO_FIELD_DEFAULT(Vector<String>, ids, ZH_WORDS_GETTER("Sre.field.ids"));
+	// 核对状态（true-核对 false-反核对）
+	API_DTO_FIELD_DEFAULT(Boolean, checkStatus, ZH_WORDS_GETTER("Sre.field.checkStatus"));
+	// 核对备注
+	API_DTO_FIELD_DEFAULT(String, checkRemark, ZH_WORDS_GETTER("Sre.field.checkRemark"));
+};
+
 // 删除销售退货单 DTO
 class DelSaleReturnDTO : public oatpp::DTO {
 	DTO_INIT(DelSaleReturnDTO, DTO);

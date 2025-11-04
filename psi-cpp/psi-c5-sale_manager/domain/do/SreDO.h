@@ -84,5 +84,4 @@ class SreViewDO : public SreDO {
 };
 
 typedef std::shared_ptr<SreDO> PtrSreDO;
-
 typedef std::shared_ptr<SreViewDO> PtrSreViewDO;

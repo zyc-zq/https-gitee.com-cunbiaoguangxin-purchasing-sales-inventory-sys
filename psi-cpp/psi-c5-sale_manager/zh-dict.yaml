@@ -24,6 +24,9 @@ summary:
   exportsimple: 导出简单报表
   exportdetail: 导出详细报表
   counterreview: 反审核（支持批量）
+  check: 核对/反核对（支持批量）
+ 
+
 
 
 
@@ -39,6 +42,8 @@ summary:
   exportsimple: 导出简单报表
   exportdetail: 导出详细报表
   counterreview: 反审核（支持批量）
+  check: 核对/反核对（支持批量）
+  
 
 
 
@@ -133,6 +138,10 @@ saleReturnOrder:
   actual: 实际金额排序方式(空:不排序|0:降序|1:升序)
   money: 单据付款(实付金额)排序方式(空:不排序|0:降序|1:升序)
   cost: 单据费用排序方式(空:不排序|0:降序|1:升序)
+ checkOrder:
+  false: 参数无效:ID列表为空
+  check: 核对完成
+  uncheck: 反核对完成
 #销售单部分
 sell:
  tag: 销售单

@@ -360,3 +360,33 @@ bool SreDAO::update(const PtrSreDO& sreDO) {
 	return sqlSession->executeUpdate(sql, params) > 0;
 
 }
+
+
+bool SreDAO::delById(const std::string& id) {
+	try {
+		std::string sql = "DELETE FROM sre WHERE `id`=?";
+		SqlParams params;
+		SQLPARAMS_PUSH(params, "s", std::string, id);
+		return sqlSession->executeUpdate(sql, params) > 0;
+	}
+	catch (std::exception& e) {
+		std::cerr << "SreDAO::delById error " << e.what() << std::endl;
+		return false;
+	}
+	return false;
+}
+
+bool SreDAO::updateCheckStatus(const std::string& id, int checkStatus) {
+	try {
+		std::string sql = "UPDATE sre SET `check`=? WHERE `id`=?";
+		SqlParams params;
+		SQLPARAMS_PUSH(params, "i", int, checkStatus);
+		SQLPARAMS_PUSH(params, "s", std::string, id);
+		return sqlSession->executeUpdate(sql, params) > 0;
+	}
+	catch (std::exception& e) {
+		std::cerr << "SreDAO::updateCheckStatus error " << e.what() << std::endl;
+		return false;
+	}
+	return false;
+}

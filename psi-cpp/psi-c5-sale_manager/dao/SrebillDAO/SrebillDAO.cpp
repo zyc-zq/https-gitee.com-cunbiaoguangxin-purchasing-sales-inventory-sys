@@ -23,7 +23,7 @@ bool SrebillDAO::removeById(const string& id) {
 
 bool SrebillDAO::removeByPid(const string& pid) {
     string sql = "DELETE FROM `sre_bill` WHERE `pid`=?";
-    return sqlSession->executeUpdate(sql, "%s", pid) == 1;
+    return sqlSession->executeUpdate(sql, "%s", pid) >= 0;
 }
 
 //PtSrebillDO SrebillDAO::selectById(const string& id) {

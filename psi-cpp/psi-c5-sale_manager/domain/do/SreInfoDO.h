@@ -30,7 +30,7 @@ public:
     // 单价
     MYSQL_SYNTHESIZE(double, price, Price);
     // 数量
-    MYSQL_SYNTHESIZE(double, nums, Nums);// runs代表数量！！！！！！改为nums
+    MYSQL_SYNTHESIZE(double, nums, Nums);  
     // 序列号
     MYSQL_SYNTHESIZE(string, serial, Serial);
     // 折扣率
@@ -68,7 +68,7 @@ public:
         MYSQL_ADD_FIELD_NULLABLE("batch", "s", batch, true);
         MYSQL_ADD_FIELD_NULLABLE("mfd", "dt", mfd, true);
         MYSQL_ADD_FIELD_NULLABLE("price", "d", price, false);
-        MYSQL_ADD_FIELD_NULLABLE("nums", "d", nums, false); // runs代表数量！！！！！！改为nums
+        MYSQL_ADD_FIELD_NULLABLE("nums", "d", nums, false);    
         MYSQL_ADD_FIELD_NULLABLE("serial", "s", serial, true);
         MYSQL_ADD_FIELD_NULLABLE("discount", "d", discount, true);
         MYSQL_ADD_FIELD_NULLABLE("dsc", "s", dsc, true);
