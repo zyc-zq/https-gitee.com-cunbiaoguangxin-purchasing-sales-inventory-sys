@@ -17,12 +17,12 @@ import javax.validation.constraints.NotNull;
 @ApiModel("供应商添加对象")
 public class SupplierAddDTO {
 
-    @ApiModelProperty(value = "供应商名称", required = true)
+    @ApiModelProperty(value = "供应商名称", example = "01星球", required = true)
     @NotBlank(message = "供应商名称不能为空")
     private String name;
 
-    @NotNull(message = "供应商编号不能为空")
-    @ApiModelProperty(value = "供应商编号", required = true)
+    @NotBlank(message = "供应商编号不能为空")
+    @ApiModelProperty(value = "供应商编号", example = "1", required = true)
     private String number;
 
     @ApiModelProperty(value = "所属组织", example = "1")
@@ -35,21 +35,21 @@ public class SupplierAddDTO {
     private String category;
 
     @NotNull(message = "增值税税率不能为空")
-    @ApiModelProperty(value = "增值税税率", required = true)
+    @ApiModelProperty(value = "增值税税率", example = "0", required = true)
     private Double rate;
 
-    @ApiModelProperty(value = "开户银行")
+    @ApiModelProperty(value = "开户银行", example = "")
     private String bank;
 
-    @ApiModelProperty(value = "银行账号")
+    @ApiModelProperty(value = "银行账号", example = "")
     private String account;
 
-    @ApiModelProperty(value = "纳税号码")
+    @ApiModelProperty(value = "纳税号码", example = "")
     private String tax;
 
-    @ApiModelProperty(value = "备注")
+    @ApiModelProperty(value = "备注", example = "")
     private String data;
 
-    @ApiModelProperty(value = "联系资料")
+    @ApiModelProperty(value = "联系资料", example = "[]")
     private String contacts;
 }

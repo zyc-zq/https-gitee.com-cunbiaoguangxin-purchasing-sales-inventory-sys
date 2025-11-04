@@ -6,6 +6,7 @@ import com.zeroone.star.basic_information.entity.Supplier;
 import com.zeroone.star.basic_information.mapper.SupplierMapper;
 import com.zeroone.star.basic_information.service.ISupplierService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.basic_information.service.util.PinyinUtils;
 import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
 import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
 import com.zeroone.star.project.dto.j6.basic_information.supplier_management.*;
@@ -38,6 +39,29 @@ public class SupplierServiceImpl extends ServiceImpl<SupplierMapper, Supplier> i
     @Value("${fastdfs.nginx-servers}")
     private String fileServerUrl;
 
+    @Resource
+    private PinyinUtils pinyinUtils;
+
+    @Override
+    public boolean save(Supplier entity) {
+        // 保存前自动设置拼音
+        if (entity.getName() != null) {
+            entity.setPy(pinyinUtils.getPinyinInitials(entity.getName()));
+        }
+        return super.save(entity);
+    }
+
+    @Override
+    public boolean updateById(Supplier entity) {
+        // 更新时如果名称变更，更新拼音
+        if (entity.getName() != null) {
+            Supplier existing = baseMapper.selectById(entity.getId());
+            if (existing != null && !entity.getName().equals(existing.getName())) {
+                entity.setPy(pinyinUtils.getPinyinInitials(entity.getName()));
+            }
+        }
+        return super.updateById(entity);
+    }
 
     @Override
     public SupplierDTO getById(Integer id) {
