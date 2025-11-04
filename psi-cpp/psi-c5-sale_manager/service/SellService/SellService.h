@@ -7,33 +7,33 @@
 #include "dao/SellDAO/SellDAO.h"
 #include "domain/query/SellQuery.h"
 #include "domain/dto/SellDTO.h"
-#include"domain/vo/SellVO.h"
+#include "domain/vo/SellVO.h"
 
 class SellService
 {
 public:
-    // åˆ†é¡µæŸ¥è¯¢é”€å”®å•ä¸»è¡¨
+    // ·ÖÒ³²éÑ¯ÏúÊÛµ¥Ö÷±í
     std::list<PtrSellDO> queryWithPage(const SellListQuery::Wrapper& query);
 
-    // æŒ‰IDæŸ¥è¯¢é”€å”®å•
+    // °´ID²éÑ¯ÏúÊÛµ¥
     PtrSellDO queryById(const std::string& id);
 
-    // æ–°å¢žé”€å”®å•ï¼ˆè¿”å›žæ˜¯å¦æˆåŠŸï¼‰
+    // ÐÂÔöÏúÊÛµ¥£¨·µ»ØÊÇ·ñ³É¹¦£©
     bool create(const PtrSellDO& sellDO);
 
-    // æ›´æ–°é”€å”®å•
-    bool update(const PtrSellDO& sellDO);
+    // ¸üÐÂÏúÊÛµ¥
+    SellUpdatePageDTO::Wrapper listAll(const  SellListQuery::Wrapper& query);
+    bool updateData(const SellUpdateDTO::Wrapper& dto);
 
-    // åˆ é™¤é”€å”®å•
-    bool removeById(const std::string& id);
+    // É¾³ýÏúÊÛµ¥
+    SalenoteDeleteResultVO::Wrapper batchDelete(const SalenoteDeleteDTO::Wrapper& dto);
 
-    //å¯¼å…¥æ•°æ®
-    bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto);
+    SellGenerateReturnDTO::Wrapper getSellGenerateReturn(const oatpp::String& number);
 
-    SellAuditResultVO::Wrapper batchApprove(const SellAuditDTO::Wrapper& dto);
-    SellAuditResultVO::Wrapper batchUnapprove(const SellAuditDTO::Wrapper& dto);
 private:
     SellDAO sellDAO;
 };
 
 #endif // _SELL_SERVICE_H_
+SellUpdatePageDTO::Wrapper listAll(const  SellListQuery::Wrapper& query);
+bool updateData(const SellUpdateDTO::Wrapper& dto);

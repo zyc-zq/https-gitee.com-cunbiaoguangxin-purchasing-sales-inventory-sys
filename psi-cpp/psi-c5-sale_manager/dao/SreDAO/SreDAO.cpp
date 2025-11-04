@@ -1,219 +1,362 @@
-
+#include "stdafx.h"
 #include "SreDAO.h"
+#include "SreMapper.h"
+//转化数字为排序方式(0：降序1:升序)
+#define SORT_ORDER(x) ((x == 1)?"ASC":"DESC")
 
 std::string SreDAO::queryConditionBuilder(const SreListQuery::Wrapper& query, SqlParams& params) {
-    std::stringstream sqlCondition;
-    sqlCondition << " WHERE 1=1";
+	stringstream sqlCondition;
+	//根据编号内联详情表得到商品编号，根据商品编号内联商品表得到商品名称
+	if (query->name) {
+		sqlCondition << R"(
+		INNER JOIN (SELECT pid,goods FROM sre_info) inf ON sre.id=inf.pid
+		INNER JOIN (SELECT id,name FROM goods) g ON inf.goods=g.id
+	)";
+	}
 
-    // 拼接退货单编号条件
-    if (query->number) {
-        sqlCondition << " AND `number` LIKE CONCAT('%',?,'%')";
-        SQLPARAMS_PUSH(params, "s", std::string, query->number.getValue(""));
-    }
+	//构建WHRER用于筛选
+	sqlCondition << " WHERE 1=1 ";
+	if (query->name) {
+		sqlCondition << " AND g.`name` LIKE CONCAT('%',?,'%')";
+		SQLPARAMS_PUSH(params, "s", std::string, query->name.getValue(""));
+	}
+	if (query->number) {
+		sqlCondition << " AND sre.number LIKE CONCAT('%',?,'%')";
+		SQLPARAMS_PUSH(params, "s", std::string, query->number.getValue(""));
+	}
+	if (query->customer) {
+		sqlCondition << " AND sre.customer=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue(""));
+	}
+	if (query->people) {
+		sqlCondition << " AND sre.people=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->people.getValue(""));
+	}
+	if (query->begintime) {
+		sqlCondition << " AND sre.time >= ?";
+		SQLPARAMS_PUSH(params, "dt", std::string, query->begintime.getValue(""));
+	}
+	if (query->endtime) {
+		sqlCondition << " AND sre.time <= ?";
+		SQLPARAMS_PUSH(params, "dt", std::string, query->endtime.getValue(""));
+	}
+	if (query->user) {
+		sqlCondition << " AND sre.user=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+	}
+	if (query->examine) {
+		sqlCondition << " AND examine=?";
+		SQLPARAMS_PUSH(params, "i", int32_t, query->examine.getValue(0));
+	}
+	if (query->nucleus) {
+		sqlCondition << " AND nucleus=?";
+		SQLPARAMS_PUSH(params, "i", int32_t, query->nucleus.getValue(0));
+	}
+	if (query->cse) {
+		sqlCondition << " AND cse=?";
+		SQLPARAMS_PUSH(params, "i", int32_t, query->cse.getValue(0));
+	}
+	if (query->invoice) {
+		sqlCondition << " AND invoice=?";
+		SQLPARAMS_PUSH(params, "i", int32_t, query->invoice.getValue(0));
+	}
+	if (query->check) {
+		sqlCondition << " AND check=?";
+		SQLPARAMS_PUSH(params, "i", int32_t, query->check.getValue(0));
+	}
+	if (query->data) {
+		sqlCondition << " AND `data` LIKE CONCAT('%',?,'%')";
+		SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+	}
+	return sqlCondition.str();
+}
 
-    // 拼接客户条件
-    if (query->customer) {
-        sqlCondition << " AND `customer`=?";
-        SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue(""));
-    }
-
-    // 拼接关联人员条件
-    if (query->people) {
-        sqlCondition << " AND `people`=?";
-        SQLPARAMS_PUSH(params, "s", std::string, query->people.getValue(""));
-    }
-
-    // 拼接开始时间条件
-    if (query->begintime) {
-        sqlCondition << " AND `time` >= ?";
-        SQLPARAMS_PUSH(params, "dt", std::string, query->begintime.getValue(""));
-    }
-
-    // 拼接结束时间条件
-    if (query->endtime) {
-        sqlCondition << " AND `time` <= ?";
-        SQLPARAMS_PUSH(params, "dt", std::string, query->endtime.getValue(""));
-    }
-
-    // 拼接制单人条件
-    if (query->user) {
-        sqlCondition << " AND `user`=?";
-        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
-    }
-
-    // 拼接审核状态条件（Int8转char）
-    if (query->examine) {
-        sqlCondition << " AND `examine`=?";
-        SQLPARAMS_PUSH(params, "c", char, static_cast<char>(query->examine.getValue(0)));
-    }
-
-    // 拼接核销状态条件（Int8转char）
-    if (query->nucleus) {
-        sqlCondition << " AND `nucleus`=?";
-        SQLPARAMS_PUSH(params, "c", char, static_cast<char>(query->nucleus.getValue(0)));
-    }
-
-    // 拼接费用状态条件（Int8转char）
-    if (query->cse) {
-        sqlCondition << " AND `cse`=?";
-        SQLPARAMS_PUSH(params, "c", char, static_cast<char>(query->cse.getValue(0)));
-    }
-
-    // 拼接发票状态条件（Int8转char）
-    if (query->invoice) {
-        sqlCondition << " AND `invoice`=?";
-        SQLPARAMS_PUSH(params, "c", char, static_cast<char>(query->invoice.getValue(0)));
-    }
-
-    // 拼接核对状态条件（Int8转char）
-    if (query->check) {
-        sqlCondition << " AND `check`=?";
-        SQLPARAMS_PUSH(params, "c", char, static_cast<char>(query->check.getValue(0)));
-    }
-
-    // 拼接备注信息条件
-    if (query->data) {
-        sqlCondition << " AND `data` LIKE CONCAT('%',?,'%')";
-        SQLPARAMS_PUSH(params, "s", std::string, query->data.getValue(""));
-    }
-
-    return sqlCondition.str();
+std::string SreDAO::queryOrderBuilder(const SreListQuery::Wrapper& query, SqlParams& params) {
+	stringstream sqlOrder;
+	sqlOrder << " ORDER BY ";
+	if (query->timeSortOrder.get()) {
+		sqlOrder << " time " << SORT_ORDER(query->timeSortOrder.getValue(false));
+	}
+	else if (query->numberSortOrder.get()) {
+		sqlOrder << " number " << SORT_ORDER(query->numberSortOrder.getValue(false));
+	}
+	else if (query->totalSortOrder.get()) {
+		sqlOrder << " total " << SORT_ORDER(query->totalSortOrder.getValue(false));
+	}
+	else if (query->actualSortOrder.get()) {
+		sqlOrder << " actual " << SORT_ORDER(query->actualSortOrder.getValue(false));
+	}
+	else if (query->moneySortOrder.get()) {
+		sqlOrder << " sre_money " << SORT_ORDER(query->moneySortOrder.getValue(false));
+	}
+	else if (query->costSortOrder.get()) {
+		sqlOrder << " cost " << SORT_ORDER(query->costSortOrder.getValue(false));
+	}
+	else {
+		sqlOrder << " NULL";
+	}
+	return sqlOrder.str();
 }
 
 uint64_t SreDAO::count(const SreListQuery::Wrapper& query) {
-    SqlParams params;
-    std::string sql = "SELECT COUNT(*) FROM `sre` ";
-    sql += queryConditionBuilder(query, params);
-    return sqlSession->executeQueryNumerical(sql, params);
+	SqlParams params;
+	std::string sql = "SELECT COUNT(*) FROM sre";
+	sql += queryConditionBuilder(query,params);
+	return sqlSession->executeQueryNumerical(sql,params);
 }
 
-//std::list<PtrSreDO> SreDAO::selectWithPage(const SreListQuery::Wrapper& query) {
-//    SqlParams params;
-//    std::string sql = "SELECT * FROM `sre` ";
-//    sql += queryConditionBuilder(query, params);
-//
-//    // 构建排序语句
-//    sql += " ORDER BY `time` DESC, `id` DESC ";
-//
-//    // 分页逻辑：页码从1开始，offset = (页码-1)*页大小
-//    int offset = (query->pageIndex - 1) * query->pageSize;
-//    sql += " LIMIT ?, ?";
-//    SQLPARAMS_PUSH(params, "i", int, offset);
-//    SQLPARAMS_PUSH(params, "i", int, query->pageSize);
-//
-//    // 调用模板化的 executeQuery，通过 SreMapper 映射数据
-//    /*auto result = sqlSession->executeQuery<PtrSreDO>(sql, SreMapper(), params);
-//    return result;*/
-//}
-//
-//PtrSreDO SreDAO::selectById(const std::string& id) {
-//    if (id.empty()) return nullptr;
-//
-//    SqlParams params;
-//    std::string sql = "SELECT * FROM `sre` WHERE `id`=?";
-//    SQLPARAMS_PUSH(params, "s", std::string, id);
-//
-//    // 调用 executeQueryOne（查询单条数据）
-//    /*return sqlSession->executeQueryOne<PtrSreDO>(sql, SreMapper(), params);*/
-//}
-//
-////bool SreDAO::insert(const PtrSreDO& sreDO) {
-////    if (!sreDO) return false;
-////
-////    SqlParams params;
-////    std::string sql = "INSERT INTO `sre` (`id`, `source`, `frame`, `customer`, `time`, `number`, `total`, `actual`, `money`, `cost`, `account`, `people`, `logistics`, `file`, `data`, `more`, `examine`, `nucleus`, `cse`, `invoice`, `check`, `user`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-////
-////    // 通过公共getter方法获取字段值
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getId());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getSource());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getFrame());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getCustomer());
-////    SQLPARAMS_PUSH(params, "dt", std::string, sreDO->getTime());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getNumber());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getTotal());
-////    SQLPARAMS_PUSH(params, "d", double, sreDO->getActual());
-////    SQLPARAMS_PUSH(params, "d", double, sreDO->getMoney());
-////    SQLPARAMS_PUSH(params, "d", double, sreDO->getCost());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getAccount());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getPeople());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getLogistics());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getFile());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getData());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getMore());
-////    SQLPARAMS_PUSH(params, "c", char, sreDO->getExamine());
-////    SQLPARAMS_PUSH(params, "c", char, sreDO->getNucleus());
-////    SQLPARAMS_PUSH(params, "c", char, sreDO->getCse());
-////    SQLPARAMS_PUSH(params, "c", char, sreDO->getInvoice());
-////    SQLPARAMS_PUSH(params, "c", char, sreDO->getCheck());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getUser());
-////
-////    return sqlSession->executeUpdate(sql, params) > 0;
-////}
-////
-////bool SreDAO::update(const PtrSreDO& sreDO) {
-////    if (!sreDO || sreDO->getId().empty()) return false;
-////
-////    SqlParams params;
-////    std::string sql = "UPDATE `sre` SET `source`=?, `frame`=?, `customer`=?, `time`=?, `number`=?, `total`=?, `actual`=?, `money`=?, `cost`=?, `account`=?, `people`=?, `logistics`=?, `file`=?, `data`=?, `more`=?, `examine`=?, `nucleus`=?, `cse`=?, `invoice`=?, `check`=?, `user`=? WHERE `id`=?";
-////
-////    // 通过公共getter方法获取字段值
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getSource());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getFrame());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getCustomer());
-////    SQLPARAMS_PUSH(params, "dt", std::string, sreDO->getTime());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getNumber());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getTotal());
-////    SQLPARAMS_PUSH(params, "d", double, sreDO->getActual());
-////    SQLPARAMS_PUSH(params, "d", double, sreDO->getMoney());
-////    SQLPARAMS_PUSH(params, "d", double, sreDO->getCost());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getAccount());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getPeople());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getLogistics());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getFile());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getData());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getMore());
-////    SQLPARAMS_PUSH(params, "c", char, sreDO->getExamine());
-////    SQLPARAMS_PUSH(params, "c", char, sreDO->getNucleus());
-////    SQLPARAMS_PUSH(params, "c", char, sreDO->getCse());
-////    SQLPARAMS_PUSH(params, "c", char, sreDO->getInvoice());
-////    SQLPARAMS_PUSH(params, "c", char, sreDO->getCheck());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getUser());
-////    SQLPARAMS_PUSH(params, "s", std::string, sreDO->getId()); // WHERE条件绑定id
-////
-////    return sqlSession->executeUpdate(sql, params) > 0;
-////}
-//
-//bool SreDAO::deleteById(const std::string& id) {
-//    if (id.empty()) return false;
-//
-//    SqlParams params;
-//    std::string sql = "DELETE FROM `sre` WHERE `id`=?";
-//    SQLPARAMS_PUSH(params, "s", std::string, id);
-//    return sqlSession->executeUpdate(sql, params) > 0;
-//}
-//
-//std::list<PtrSreDO> SreDAO::selectByNumber(const std::string& number) {
-//    if (number.empty()) return {};
-//
-//    SqlParams params;
-//    std::string sql = "SELECT * FROM `sre` WHERE `number` LIKE CONCAT('%',?,'%') ORDER BY `time` DESC";
-//    SQLPARAMS_PUSH(params, "s", std::string, number);
-//    /*return sqlSession->executeQuery<PtrSreDO>(sql, SreMapper(), params);*/
-//}
-//
-//std::list<PtrSreDO> SreDAO::selectByCustomer(const std::string& customerId) {
-//    if (customerId.empty()) return {};
-//
-//    SqlParams params;
-//    std::string sql = "SELECT * FROM `sre` WHERE `customer`=? ORDER BY `time` DESC";
-//    SQLPARAMS_PUSH(params, "s", std::string, customerId);
-//    /*return sqlSession->executeQuery<PtrSreDO>(sql, SreMapper(), params);*/
-//}
-//
-//std::list<PtrSreDO> SreDAO::selectByExamine(char examine) {
-//    SqlParams params;
-//    std::string sql = "SELECT * FROM `sre` WHERE `examine`=? ORDER BY `time` DESC";
-//    SQLPARAMS_PUSH(params, "c", char, examine);
-//    /*return sqlSession->executeQuery<PtrSreDO>(sql, SreMapper(), params);*/
-//}
+uint64_t SreDAO::countById(const SreDetailQuery::Wrapper& query) {
+	SqlParams params;
+	std::string sql = "SELECT COUNT(*) FROM sre WHERE id=?";
+	SQLPARAMS_PUSH(params, "s", std::string, query->id.getValue(""));
+	return sqlSession->executeQueryNumerical(sql, params);
+}
 
+std::list<SreViewDO> SreDAO::selectWithPage(const SreListQuery::Wrapper& query) {
+	SqlParams params;
+	//获取基础信息
+	std::string sql = R"(
+	SELECT 
+	sre.id `id`,
+	sre.frame frame,
+	sre.customer customer,
+	sre.time `time`,
+	sre.number `number`,
+	sre.total total,
+	sre.actual actual,
+	sre.money sre_money,
+	bill.money bill_money,
+	sre.cost cost,
+	sre.people people,
+	sre.examine examine,
+	sre.nucleus nucleus,
+	sre.cse cse,
+	sre.invoice invoice,
+	sre.check `check`,
+	sre.user `user`,
+	sre.data `data`
+	FROM sre
+	INNER JOIN 
+	(SELECT pid,money FROM sre_bill) bill 
+	ON bill.pid=sre.id
+	)";
+	//构建查询条件
+	sql += queryConditionBuilder(query, params);
+	//构建排序语句
+	sql += queryOrderBuilder(query, params);
+	//构建分页条件
+	sql += " LIMIT " + std::to_string(query->pageSize) + " OFFSET " + std::to_string((query->pageIndex - 1) * query->pageSize);
+	return sqlSession->executeQuery<SreViewDO>(sql, SreMapper(), params);
+}
+
+std::list<SreViewDO> SreDAO::selectById(const SreDetailQuery::Wrapper& query) {
+	SqlParams params;
+	//获取基础信息
+	std::string sql = R"(
+	SELECT 
+	sre.id `id`,
+	sre.frame frame,
+	sre.customer customer,
+	sre.time `time`,
+	sre.number `number`,
+	sre.total total,
+	sre.actual actual,
+	sre.money sre_money,
+	bill.money bill_money,
+	sre.cost cost,
+	sre.people people,
+	sre.examine examine,
+	sre.nucleus nucleus,
+	sre.cse cse,
+	sre.invoice invoice,
+	sre.check `check`,
+	sre.user `user`,
+	sre.data `data`
+	FROM sre
+	INNER JOIN 
+	(SELECT pid,money FROM sre_bill) bill 
+	ON bill.pid=sre.id
+	WHERE sre.id=?
+	)";
+	return sqlSession->executeQuery<SreViewDO>(sql, SreMapper(), "%s", query->id.getValue(""));
+}
+
+bool SreDAO::insert(const PtrSreDO& sreDO) {
+	try {
+		//共插入22个字段
+		std::string sql = R"(
+			INSERT INTO sre
+			(`id`,`source`,`frame`,`customer`,`time`,`number`,`total`,`actual`,`money`,`cost`,`account`,`people`,`logistics`,`file`,`data`,`more`,`user`,`examine`,`nucleus`,`cse`,`invoice`,`check`)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)			 
+		)";
+		//注意:params的顺序要和insert的顺序完全一致
+		SqlParams params;
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getId());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getSource());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getFrame());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getCustomer());
+		SQLPARAMS_PUSH(params, "dt", std::string, sreDO->getTime());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getNumber());
+		SQLPARAMS_PUSH(params, "d", double, sreDO->getTotal());
+		SQLPARAMS_PUSH(params, "d", double, sreDO->getActual());
+		SQLPARAMS_PUSH(params, "d", double, sreDO->getMoney());
+		SQLPARAMS_PUSH(params, "d", double, sreDO->getCost());
+
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getAccount());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getPeople());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getLogistics());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getFile());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getData());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getMore());
+		SQLPARAMS_PUSH(params, "s", std::string, sreDO->getUser());
+
+		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getExamine());
+		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getNucleus());
+		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getCse());
+		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getInvoice());
+		SQLPARAMS_PUSH(params, "i", uint32_t, sreDO->getCheck());
+		
+		return sqlSession->executeUpdate(sql, params) > 0;
+	}
+	catch (std::exception& e) {
+		std::cerr << "SreDAO::insert error " << e.what() << std::endl;
+		return false;
+	}
+	return false;
+
+}
+
+// 松额外实现的方法1 ————导出简单报表
+std::vector<PtrSreDO> SreDAO::querySimpleList(
+	const std::string& startDate,
+	const std::string& endDate
+) {
+	SqlParams params;
+	std::string sql = R"(
+        SELECT frame, customer, time, number, total, actual, money, cost, people, examine, nucleus, cse, invoice, `check`, `user`, data 
+        FROM `sre` 
+        WHERE 1=1
+    )";
+
+	// 拼接时间范围条件
+	if (!startDate.empty()) {
+		sql += " AND `time` >= ?";
+		SQLPARAMS_PUSH(params, "dt", std::string, startDate);
+	}
+	if (!endDate.empty()) {
+		sql += " AND `time` <= ?";
+		SQLPARAMS_PUSH(params, "dt", std::string, endDate);
+	}
+
+	//// 执行查询：模板参数指定为SreDO::PtrSreDO，Mapper为SreMapper
+	//auto result = sqlSession->executeQuery<PtrSreDO>(sql, SreMapper(), params);
+	//return result;
+	// 执行查询，获取list结果
+	auto listResult = sqlSession->executeQuery<PtrSreDO>(sql, SreSimpleReportMapper(), params);
+
+	//避免空指针——————————————————10.30下午添加
+	if (listResult.empty()) {
+		return {}; // 空结果直接返回空vector
+	}
+
+	// 将list转换为vector
+	std::vector<PtrSreDO> vectorResult;
+	vectorResult.reserve(listResult.size()); // 预分配内存提升效率
+	for (auto& item : listResult) {
+		vectorResult.push_back(item);
+	}
+
+	return vectorResult;
+}
+
+// 松额外实现的方法2 ————导出详细报表
+std::vector<PtrSreDetailDO> SreDAO::queryDetailList(
+	const std::string& orderNoLike,
+	const std::string& customer
+	//int examineStatus
+) {
+
+	//// 打印传入参数
+	//std::cout << "传入 orderNoLike: " << orderNoLike << std::endl;
+	//std::cout << "传入 customer: " << customer << std::endl;
+
+	std::vector<PtrSreDetailDO> resultList;
+
+	// 步骤1：查询主表列表（复用主表查询逻辑，只取关键字段）
+	SqlParams mainParams;
+	std::string mainSql = R"(
+    SELECT 
+        s.`id`, s.`customer`, s.`time`, s.`number`, s.`total`, s.`examine`, s.`data`,
+        s.`cost`, s.`actual`, s.`nucleus`, s.`account`, s.`invoice`, s.`people`, s.`logistics`
+    FROM `sre` s
+    WHERE 1=1
+    )";
+	if (!orderNoLike.empty()) {
+		mainSql += " AND `id` LIKE CONCAT('%', ?, '%')";
+		SQLPARAMS_PUSH(mainParams, "s", std::string, orderNoLike);
+	}
+	if (!customer.empty()) {
+		mainSql += " AND `customer` = ?";
+		SQLPARAMS_PUSH(mainParams, "s", std::string, customer);
+	}
+
+	auto mainDOList = sqlSession->executeQuery<PtrSreDO>(mainSql, SreDetailReportMapper(), mainParams);
+
+
+	// ========== 步骤2：对每个主表，查询对应的明细表 ==========
+	for (const auto& mainDO : mainDOList) {
+		if (!mainDO) continue; // 忽略空对象
+
+		auto detail = std::make_shared<SreDetailDO>();
+		detail->mainDO = mainDO; // 关联主表数据
+
+		// 查询明细表：sre_info WHERE pid = 主表ID
+		SqlParams itemParams;
+		std::string itemSql = R"(
+        SELECT 
+            si.*, 
+            g.`name` AS goodsName,  -- 关联goods表获取商品名称
+            g.`spec` AS spec       -- 关联goods表获取商品规格
+        FROM `sre_info` si
+        LEFT JOIN `goods` g ON si.`goods` = g.`id`  -- 关联条件：sre_info.goods = goods.id
+        WHERE `pid` = ?
+        )";
+		SQLPARAMS_PUSH(itemParams, "s", std::string, mainDO->getId());
+
+		// 执行明细表查询，映射到 PtrSreInfoDO 列表
+		auto itemDOList = sqlSession->executeQuery<PtrSreInfoDO>(itemSql, SreInfoMapper(), itemParams);
+
+		// 将明细表数据转换为 vector 并赋值
+		detail->itemDOList.assign(itemDOList.begin(), itemDOList.end());
+
+		resultList.push_back(detail);
+	}
+
+	return resultList;
+}
+
+// 松额外实现的方法3 ————修改退货单数据
+bool SreDAO::update(const PtrSreDO& sreDO) {
+	if (!sreDO || sreDO->getId().empty()) return false;
+
+	// 打印各字段长度
+	SqlParams params;
+	std::string sql = R"(
+        UPDATE `sre`
+        SET `customer`=?, `time`=?, `data`=?, `logistics`=?, `file`=?, `more`=?, `examine`=?
+        WHERE `id`=?
+    )";
+
+	// 按字段顺序绑定参数（使用智能指针的getter方法）
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getCustomer());
+	SQLPARAMS_PUSH(params, "dt", std::string, sreDO->getTime());
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getData());
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getLogistics());
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getFile());
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getMore());
+	SQLPARAMS_PUSH(params, "i", int, static_cast<int>(sreDO->getExamine())); // examine是tinyint，转int
+	SQLPARAMS_PUSH(params, "s", std::string, sreDO->getId());
+
+	return sqlSession->executeUpdate(sql, params) > 0;
+
+}

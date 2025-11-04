@@ -1,6 +1,6 @@
 #pragma once
 
-//é”€å”®å•
+//ÏúÊÛµ¥
 
 #ifndef _SELLDTO_H_
 #define _SELLDTO_H_
@@ -9,292 +9,382 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-// è·å–é”€å”®å•åˆ—è¡¨ï¼ˆæ¡ä»¶ + åˆ†é¡µï¼‰
+// »ñÈ¡ÏúÊÛµ¥ÁĞ±í£¨Ìõ¼ş + ·ÖÒ³£©
 class SellListDTO : public oatpp::DTO
 {
 
     DTO_INIT(SellListDTO, DTO);
 
-    // é”€å”®å•id
+    // ÏúÊÛµ¥id
     API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.listid"), true);
-    // å…³è”å•æ®|SOURCE
+    // ¹ØÁªµ¥¾İ|SOURCE
     API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sell.field.source"));
-    // æ‰€å±ç»„ç»‡
+    // ËùÊô×éÖ¯
     API_DTO_FIELD_REQUIRE(String, frame, ZH_WORDS_GETTER("sell.field.frame"), true);
-    // å®¢æˆ·
+    // ¿Í»§
     API_DTO_FIELD_REQUIRE(String, customer, ZH_WORDS_GETTER("sell.field.customer"), true);
-    // å•æ®æ—¶é—´
+    // µ¥¾İÊ±¼ä
     API_DTO_FIELD_REQUIRE(String, time, ZH_WORDS_GETTER("sell.field.time"), true);
-    // å•æ®ç¼–å·
+    // µ¥¾İ±àºÅ
     API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("sell.field.number"), true);
-    // å•æ®é‡‘é¢
+    // µ¥¾İ½ğ¶î
     API_DTO_FIELD_REQUIRE(String, total, ZH_WORDS_GETTER("sell.field.total"), true);
-    // å®é™…é‡‘é¢
+    // Êµ¼Ê½ğ¶î
     API_DTO_FIELD_REQUIRE(Float64, actual, ZH_WORDS_GETTER("sell.field.actual"), true);
-    // å®æ”¶é‡‘é¢
+    // ÊµÊÕ½ğ¶î
     API_DTO_FIELD_REQUIRE(Float64, money, ZH_WORDS_GETTER("sell.field.money"), true);
-    // å•æ®è´¹ç”¨
+    // µ¥¾İ·ÑÓÃ
     API_DTO_FIELD_REQUIRE(Float64, cost, ZH_WORDS_GETTER("sell.field.cost"), true);
-    // ç»“ç®—è´¦æˆ·
+    // ½áËãÕË»§
     API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("sell.field.account"));
-    // å…³è”äººå‘˜
+    // ¹ØÁªÈËÔ±
     API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sell.field.people"));
-    // ç‰©æµä¿¡æ¯
+    // ÎïÁ÷ĞÅÏ¢
     API_DTO_FIELD_REQUIRE(String, logistics, ZH_WORDS_GETTER("sell.field.logistics"), false);
-    // å•æ®é™„ä»¶
+    // µ¥¾İ¸½¼ş
     API_DTO_FIELD_REQUIRE(String, file, ZH_WORDS_GETTER("sell.field.file"), false);
-    // å¤‡æ³¨ä¿¡æ¯
+    // ±¸×¢ĞÅÏ¢
     API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sell.field.data"));
-    // æ‰©å±•ä¿¡æ¯
+    // À©Õ¹ĞÅÏ¢
     API_DTO_FIELD_REQUIRE(String, more, ZH_WORDS_GETTER("sell.field.more"), false);
-    // å®¡æ ¸çŠ¶æ€[0:æœªå®¡æ ¸|1:å·²å®¡æ ¸]
+    // ÉóºË×´Ì¬[0:Î´ÉóºË|1:ÒÑÉóºË]
     API_DTO_FIELD_REQUIRE(Int32, examine, ZH_WORDS_GETTER("sell.field.examine"), true);
-    // æ ¸é”€çŠ¶æ€[0:æœªæ ¸é”€|1:éƒ¨åˆ†æ ¸é”€|2:å·²æ ¸é”€]
+    // ºËÏú×´Ì¬[0:Î´ºËÏú|1:²¿·ÖºËÏú|2:ÒÑºËÏú]
     API_DTO_FIELD_REQUIRE(Int32, nucleus, ZH_WORDS_GETTER("sell.field.nucleus"), true);
-    // è´¹ç”¨çŠ¶æ€[0:æœªç»“ç®—|1:éƒ¨åˆ†ç»“ç®—|2:å·²ç»“ç®—|3:æ— éœ€ç»“ç®—]
+    // ·ÑÓÃ×´Ì¬[0:Î´½áËã|1:²¿·Ö½áËã|2:ÒÑ½áËã|3:ÎŞĞè½áËã]
     API_DTO_FIELD_REQUIRE(Int32, cse, ZH_WORDS_GETTER("sell.field.cse"), true);
-    // å‘ç¥¨çŠ¶æ€[0:æœªå¼€ç¥¨|1:éƒ¨åˆ†å¼€ç¥¨|2:å·²å¼€ç¥¨|3:æ— éœ€å¼€ç¥¨]
+    // ·¢Æ±×´Ì¬[0:Î´¿ªÆ±|1:²¿·Ö¿ªÆ±|2:ÒÑ¿ªÆ±|3:ÎŞĞè¿ªÆ±]
     API_DTO_FIELD_REQUIRE(Int32, invoice, ZH_WORDS_GETTER("sell.field.invoice"), true);
-    // æ ¸å¯¹çŠ¶æ€[0:æœªæ ¸å¯¹|1:å·²æ ¸å¯¹]
+    // ºË¶Ô×´Ì¬[0:Î´ºË¶Ô|1:ÒÑºË¶Ô]
     API_DTO_FIELD_REQUIRE(Int32, check, ZH_WORDS_GETTER("sell.field.check"), true);
-    // åˆ¶å•äºº
+    // ÖÆµ¥ÈË
     API_DTO_FIELD_REQUIRE(String, user, ZH_WORDS_GETTER("sell.field.user"), true);
 };
 
-// å•é¡¹é”€å”®ä¿¡æ¯ï¼ˆå‰ç«¯ä¼ å…¥ï¼‰
+// µ¥ÏîÏúÊÛĞÅÏ¢£¨Ç°¶Ë´«Èë£©
 class OneSingleInfoDTO : public oatpp::DTO
 {
 
     DTO_INIT(OneSingleInfoDTO, DTO);
 
-    // å•†å“åç§°
+    // ÉÌÆ·Ãû³Æ
     API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("goods.field.name"));
-    // å•†å“ç¼–å·
+    // ÉÌÆ·±àºÅ
     API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("goods.field.id"));
-    // è§„æ ¼å‹å·
+    // ¹æ¸ñĞÍºÅ
     API_DTO_FIELD_DEFAULT(String, type, ZH_WORDS_GETTER("goods.field.type"));
-    // è¾…åŠ©å±æ€§
+    // ¸¨ÖúÊôĞÔ
     API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("goods.field.attr"));
-    // å•ä½
+    // µ¥Î»
     API_DTO_FIELD_REQUIRE(String, unit, ZH_WORDS_GETTER("goods.field.unit"), true);
-    // ä»“åº“
+    // ²Ö¿â
     API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("goods.field.warehouse"));
-    // å•ä»·
+    // µ¥¼Û
     API_DTO_FIELD_REQUIRE(Float64, price, ZH_WORDS_GETTER("goods.field.price"), true);
-    // æ•°é‡
+    // ÊıÁ¿
     API_DTO_FIELD_REQUIRE(Float64, nums, ZH_WORDS_GETTER("goods.field.nums"), true);
-    // æŠ˜æ‰£ç‡
+    // ÕÛ¿ÛÂÊ
     API_DTO_FIELD_REQUIRE(Float64, discount, ZH_WORDS_GETTER("goods.field.discount"), true);
-    // æŠ˜æ‰£é¢
+    // ÕÛ¿Û¶î
     API_DTO_FIELD_REQUIRE(Float64, dsc, ZH_WORDS_GETTER("goods.field.dsc"), true);
-    // é‡‘é¢
+    // ½ğ¶î
     API_DTO_FIELD_REQUIRE(Float64, total, ZH_WORDS_GETTER("sell.field.total"), true);
-    // å¤‡æ³¨ä¿¡æ¯
+    // ±¸×¢ĞÅÏ¢
     API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sell.field.data"));
 };
 
-// å•é¡¹é”€å”®ä¿¡æ¯ï¼ˆæ•°æ®åº“ä¼ å‡ºï¼‰
+// µ¥ÏîÏúÊÛĞÅÏ¢£¨Êı¾İ¿â´«³ö£©
 class SellSingleInfoDTO : public oatpp::DTO
 {
 
     DTO_INIT(SellSingleInfoDTO, DTO);
 
-    // å•æ¡å•†å“ä¿¡æ¯id
+    // µ¥ÌõÉÌÆ·ĞÅÏ¢id
     API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.singleid"), true);
-    // æ‰€å±é”€å”®å•çš„id
+    // ËùÊôÏúÊÛµ¥µÄid
     API_DTO_FIELD_REQUIRE(String, pid, ZH_WORDS_GETTER("sell.field.listid"), true);
-    // æ‰€å±å•†å“
+    // ËùÊôÉÌÆ·
     API_DTO_FIELD_REQUIRE(String, goods, ZH_WORDS_GETTER("goods.field.goods"), true);
-    // è¾…åŠ©å±æ€§
+    // ¸¨ÖúÊôĞÔ
     API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("goods.field.attr"));
-    // å•ä½
+    // µ¥Î»
     API_DTO_FIELD_REQUIRE(String, unit, ZH_WORDS_GETTER("goods.field.unit"), true);
-    // ä»“åº“
+    // ²Ö¿â
     API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("goods.field.warehouse"));
-    // å•ä»·
+    // µ¥¼Û
     API_DTO_FIELD_REQUIRE(Float64, price, ZH_WORDS_GETTER("goods.field.price"), true);
-    // æ•°é‡
+    // ÊıÁ¿
     API_DTO_FIELD_REQUIRE(Float64, nums, ZH_WORDS_GETTER("goods.field.nums"), true);
-    // æŠ˜æ‰£ç‡
+    // ÕÛ¿ÛÂÊ
     API_DTO_FIELD_REQUIRE(Float64, discount, ZH_WORDS_GETTER("goods.field.discount"), true);
-    // æŠ˜æ‰£é¢
+    // ÕÛ¿Û¶î
     API_DTO_FIELD_REQUIRE(Float64, dsc, ZH_WORDS_GETTER("goods.field.dsc"), true);
-    // é‡‘é¢
+    // ½ğ¶î
     API_DTO_FIELD_REQUIRE(Float64, total, ZH_WORDS_GETTER("sell.field.total"), true);
-    // ç¨ç‡
+    // Ë°ÂÊ
     API_DTO_FIELD_REQUIRE(Float64, tax, ZH_WORDS_GETTER("sell.field.tax"), true);
-    // ç¨é¢
+    // Ë°¶î
     API_DTO_FIELD_REQUIRE(Float64, tat, ZH_WORDS_GETTER("sell.field.tat"), true);
-    // ä»·ç¨åˆè®¡
+    // ¼ÛË°ºÏ¼Æ
     API_DTO_FIELD_REQUIRE(Float64, tpt, ZH_WORDS_GETTER("sell.field.tpt"), true);
-    // å¤‡æ³¨ä¿¡æ¯
+    // ±¸×¢ĞÅÏ¢
     API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sell.field.data"));
-    // å‡ºåº“æ•°é‡
+    // ³ö¿âÊıÁ¿
     API_DTO_FIELD_DEFAULT(Float64, handle, ZH_WORDS_GETTER("sell.field.handle"));
 };
 
-// è·å–æŒ‡å®šé”€å”®å•è¯¦æƒ…
+// »ñÈ¡Ö¸¶¨ÏúÊÛµ¥ÏêÇé
 class SellDetailDTO : public SellListDTO
 {
 
     DTO_INIT(SellDetailDTO, SellListDTO);
 
-    // é”€å”®å•å•†å“ä¿¡æ¯
+    // ÏúÊÛµ¥ÉÌÆ·ĞÅÏ¢
     API_DTO_FIELD_REQUIRE(List<Object<SellSingleInfoDTO>>, sellinfos, ZH_WORDS_GETTER("sell.field.sellinfos"), true);
 };
 
-// è·å–ç”Ÿæˆé”€å”®é€€è´§å•æ•°æ®
-class SellGenerateReturnDTO : public SellListDTO
-{
+//// »ñÈ¡Éú³ÉÏúÊÛÍË»õµ¥Êı¾İ //
+//class SellGenerateReturnDTO : public SellListDTO
+//{
+//
+//    DTO_INIT(SellGenerateReturnDTO, SellListDTO);
+//
+//    // ÏúÊÛµ¥ÉÌÆ·ĞÅÏ¢
+//    API_DTO_FIELD_REQUIRE(List<Object<SellSingleInfoDTO>>, infos, ZH_WORDS_GETTER("sell.field.infos"), true);
+//};
 
-    DTO_INIT(SellGenerateReturnDTO, SellListDTO);
-
-    // é”€å”®å•å•†å“ä¿¡æ¯
-    API_DTO_FIELD_REQUIRE(List<Object<SellSingleInfoDTO>>, infos, ZH_WORDS_GETTER("sell.field.infos"), true);
-};
-
-// æ–°å¢é”€å”®å•
+// ĞÂÔöÏúÊÛµ¥
 class SellCreateDTO : public SellListDTO
 {
 
     DTO_INIT(SellCreateDTO, SellListDTO);
 
-    // é”€å”®å•å•†å“ä¿¡æ¯
+    // ÏúÊÛµ¥ÉÌÆ·ĞÅÏ¢
     API_DTO_FIELD_REQUIRE(List<Object<OneSingleInfoDTO>>, infos, ZH_WORDS_GETTER("sell.field.infos"), true);
 };
 
-// åˆ é™¤é”€å”®å•ï¼ˆæ”¯æŒæ‰¹é‡ï¼‰
+// É¾³ıÏúÊÛµ¥£¨Ö§³ÖÅúÁ¿£©
 class SalenoteDeleteDTO :public oatpp::DTO {
     DTO_INIT(SalenoteDeleteDTO, DTO);
 
-    // è®¢å•IDåˆ—è¡¨
+    // ¶©µ¥IDÁĞ±í
+    DTO_FIELD(List<String>, orderIds);
+};
+
+// ÉóºË/·´ÉóºË£¨Ö§³ÖÅúÁ¿£©
+class SalenoteAuditDTO :public oatpp::DTO {
+    DTO_INIT(SalenoteAuditDTO, DTO);
+    // ¶©µ¥IDÁĞ±í
     DTO_FIELD(List<String>, orderIds);
     DTO_FIELD_INFO(orderIds) {
-        //	info->description = "è¦åˆ é™¤çš„è®¢å•IDåˆ—è¡¨";
+        //    info->description = "ÒªÉóºË/·´ÉóºËµÄ¶©µ¥IDÁĞ±í";
         info->required = true;
+    }
+
+    // ÉóºË±¸×¢£¨¿ÉÑ¡£©
+    DTO_FIELD(String, SalenoteauditRemark);
+    DTO_FIELD_INFO(SalenoteauditRemark) {
+        //    info->description = "ÉóºË±¸×¢ĞÅÏ¢";
     }
 };
 
-// å®¡æ ¸/åå®¡æ ¸ï¼ˆæ”¯æŒæ‰¹é‡ï¼‰
-// æ‰¹é‡å®¡æ ¸/åå®¡æ ¸ï¼ˆé”€å”®å•ï¼‰
-class SellAuditDTO : public oatpp::DTO {
-    DTO_INIT(SellAuditDTO, DTO);
-    DTO_FIELD(List<String>, orderIds); // å¿…å¡«ï¼šID åˆ—è¡¨
+//µ¼ÈëÊı¾İ
+class SellimportDTO : public oatpp::DTO
+{
+    DTO_INIT(SellimportDTO, DTO);
+    // ÉÌÆ·Ãû³Æ
+    API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("sell.field.name"), true);
+    // ÉÌÆ·id
+    API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.py"), true);
 };
 
-//å¯¼å…¥æ•°æ®
-class SellImportDTO : public oatpp::DTO {
-    DTO_INIT(SellImportDTO, DTO);
-
-    API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sell.fileld.frame"), true);
-    API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("sell.fileld.customer"), true);
-    API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("sell.fileld.time"), true);
-    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("sell.fileld.number"), true);
-    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sell.fileld.total"), false);
-    API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("sell.fileld.actual"), true);
-    API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sell.fileld.people"), false);
-    API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("sell.fileld.logistics"), false);
-    API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("sell.fileld.file"), false);
-    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sell.fileld.data"), false);
-    API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("sell.fileld.more"), false);
-    API_DTO_FIELD_DEFAULT(Int8, examine, ZH_WORDS_GETTER("sell.fileld.examine"), true);
-    API_DTO_FIELD_DEFAULT(Int8, nucleus, ZH_WORDS_GETTER("sell.fileld.nucleus"), false);
-    API_DTO_FIELD_DEFAULT(Int8, cse, ZH_WORDS_GETTER("sell.fileld.cse"), false);
-    API_DTO_FIELD_DEFAULT(Int8, invoice, ZH_WORDS_GETTER("sell.fileld.invoice"), false);
-    API_DTO_FIELD_DEFAULT(Int8, check, ZH_WORDS_GETTER("sell.fileld.check"), false);
-    API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sell.fileld.user"), true);
-    // å¦‚æœ‰åˆ°è´§æ—¥æœŸ/æ¥æºç­‰é¢å¤–å­—æ®µï¼Œå¯æŒ‰ä½ çš„è¡¨ç»“æ„è¡¥å……
-};
-
-
-// ä¿®æ”¹é”€å”®å•
+// ĞŞ¸ÄÏúÊÛµ¥
 class SellUpdateDTO :public oatpp::DTO
 {
     DTO_INIT(SellUpdateDTO, oatpp::DTO);
-    // é”€å”®å•id
-    API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.fileld.id"), true);
-    // å…³è”å•æ®|SOURCE
+    // ÏúÊÛµ¥id
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("sell.fileld.id"));
+    // ¹ØÁªµ¥¾İ|SOURCE
     API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sell.fileld.source"));
-    // æ‰€å±ç»„ç»‡
-    API_DTO_FIELD_REQUIRE(String, frame, ZH_WORDS_GETTER("sell.fileld.frame"), true);
-    // å®¢æˆ·
-    API_DTO_FIELD_REQUIRE(String, customer, ZH_WORDS_GETTER("sell.fileld.customer"), true);
-    // å•æ®æ—¶é—´
-    API_DTO_FIELD_REQUIRE(String, time, ZH_WORDS_GETTER("sell.fileld.time"), true);
-    // å•æ®ç¼–å·
-    API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("sell.fileld.number"), true);
-    // å•æ®é‡‘é¢
-    API_DTO_FIELD_REQUIRE(String, total, ZH_WORDS_GETTER("sell.fileld.total"), true);
-    // å®é™…é‡‘é¢
-    API_DTO_FIELD_REQUIRE(Float64, actual, ZH_WORDS_GETTER("sell.fileld.actual"), true);
-    // å®æ”¶é‡‘é¢
-    //API_DTO_FIELD_REQUIRE(Float64, money, ZH_WORDS_GETTER("summary.sell.fileld.money"), true);æ²¡æœ‰å¯¹åº”å­—å…¸
-    // å•æ®è´¹ç”¨
-    API_DTO_FIELD_REQUIRE(Float64, cost, ZH_WORDS_GETTER("sell.fileld.cost"), true);
-    // ç»“ç®—è´¦æˆ·
+    // ËùÊô×éÖ¯
+    API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sell.fileld.frame"));
+    // ¿Í»§
+    API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("sell.fileld.customer"));
+    // µ¥¾İÊ±¼ä
+    API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("sell.fileld.time"));
+    // µ¥¾İ±àºÅ
+    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("sell.fileld.number"));
+    // µ¥¾İ½ğ¶î
+    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sell.fileld.total"));
+    // Êµ¼Ê½ğ¶î
+    API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("sell.fileld.actual"));
+    // ÊµÊÕ½ğ¶î
+    API_DTO_FIELD_DEFAULT(Float64, money, ZH_WORDS_GETTER("sell.fileld.money"));
+    // µ¥¾İ·ÑÓÃ
+    API_DTO_FIELD_DEFAULT(Float64, cost, ZH_WORDS_GETTER("sell.fileld.cost"));
+    // ½áËãÕË»§
     API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("sell.fileld.account"));
-    // å…³è”äººå‘˜
+    // ¹ØÁªÈËÔ±
     API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sell.fileld.people"));
-    // ç‰©æµä¿¡æ¯
-    API_DTO_FIELD_REQUIRE(String, logistics, ZH_WORDS_GETTER("sell.fileld.logistics"), false);
-    // å•æ®é™„ä»¶
-    API_DTO_FIELD_REQUIRE(String, file, ZH_WORDS_GETTER("sell.fileld.file"), false);
-    // å¤‡æ³¨ä¿¡æ¯
+    // ÎïÁ÷ĞÅÏ¢
+    API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("sell.fileld.logistics"));
+    // µ¥¾İ¸½¼ş
+    API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("sell.fileld.file"));
+    // ±¸×¢ĞÅÏ¢
     API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sell.fileld.data"));
-    // æ‰©å±•ä¿¡æ¯
-    API_DTO_FIELD_REQUIRE(String, more, ZH_WORDS_GETTER("sell.fileld.more"), false);
-    // å®¡æ ¸çŠ¶æ€[0:æœªå®¡æ ¸|1:å·²å®¡æ ¸]
-    API_DTO_FIELD_REQUIRE(Int32, examine, ZH_WORDS_GETTER("sell.fileld.examine"), true);
-    // æ ¸é”€çŠ¶æ€[0:æœªæ ¸é”€|1:éƒ¨åˆ†æ ¸é”€|2:å·²æ ¸é”€]
-    API_DTO_FIELD_REQUIRE(Int32, nucleus, ZH_WORDS_GETTER("sell.fileld.nucleus"), true);
-    // è´¹ç”¨çŠ¶æ€[0:æœªç»“ç®—|1:éƒ¨åˆ†ç»“ç®—|2:å·²ç»“ç®—|3:æ— éœ€ç»“ç®—]
-    API_DTO_FIELD_REQUIRE(Int32, cse, ZH_WORDS_GETTER("sell.fileld.cse"), true);
-    // å‘ç¥¨çŠ¶æ€[0:æœªå¼€ç¥¨|1:éƒ¨åˆ†å¼€ç¥¨|2:å·²å¼€ç¥¨|3:æ— éœ€å¼€ç¥¨]
-    API_DTO_FIELD_REQUIRE(Int32, invoice, ZH_WORDS_GETTER("sell.fileld.invoice"), true);
-    // æ ¸å¯¹çŠ¶æ€[0:æœªæ ¸å¯¹|1:å·²æ ¸å¯¹]
-    API_DTO_FIELD_REQUIRE(Int32, check, ZH_WORDS_GETTER("sell.fileld.check"), true);
-    // åˆ¶å•äºº
-    API_DTO_FIELD_REQUIRE(String, user, ZH_WORDS_GETTER("sell.fileld.user"), true);
+    // À©Õ¹ĞÅÏ¢
+    API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("sell.fileld.more"));
+    // ÉóºË×´Ì¬[0:Î´ÉóºË|1:ÒÑÉóºË]
+    API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("sell.fileld.examine"));
+    // ºËÏú×´Ì¬[0:Î´ºËÏú|1:²¿·ÖºËÏú|2:ÒÑºËÏú]
+    API_DTO_FIELD_DEFAULT(Int32, nucleus, ZH_WORDS_GETTER("sell.fileld.nucleus"));
+    // ·ÑÓÃ×´Ì¬[0:Î´½áËã|1:²¿·Ö½áËã|2:ÒÑ½áËã|3:ÎŞĞè½áËã]
+    API_DTO_FIELD_DEFAULT(Int32, cse, ZH_WORDS_GETTER("sell.fileld.cse"));
+    // ·¢Æ±×´Ì¬[0:Î´¿ªÆ±|1:²¿·Ö¿ªÆ±|2:ÒÑ¿ªÆ±|3:ÎŞĞè¿ªÆ±]
+    API_DTO_FIELD_DEFAULT(Int32, invoice, ZH_WORDS_GETTER("sell.fileld.invoice"));
+    // ºË¶Ô×´Ì¬[0:Î´ºË¶Ô|1:ÒÑºË¶Ô]
+    API_DTO_FIELD_DEFAULT(Int32, check, ZH_WORDS_GETTER("sell.fileld.check"));
+    // ÖÆµ¥ÈË
+    API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sell.fileld.user"));
+    // ¹ØÁªÒ»¸öPayloadDTO¸ºÔØÊı¾İ¶ÔÏó
+    CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
+};
+class SellUpdatePageDTO : public PageDTO<SellUpdateDTO::Wrapper>
+{
+    DTO_INIT(SellUpdatePageDTO, PageDTO<SellUpdateDTO::Wrapper>);
+};
+// µ¼³ö¼òµ¥±¨±í
+class SellExportSimpleDTO : public  SellUpdatePageDTO {
+    DTO_INIT(SellExportSimpleDTO, SellUpdatePageDTO);
 };
 
-// å¯¼å‡ºç®€å•æŠ¥è¡¨
-class SellExportSimpleDTO : public  SellUpdateDTO {
-    DTO_INIT(SellExportSimpleDTO, SellUpdateDTO);
+// µ¼³öÏêÏ¸±¨±í
+class SellExportDetailDTO :public SellUpdatePageDTO {
+    DTO_INIT(SellExportDetailDTO, SellUpdatePageDTO);
 };
 
-// å¯¼å‡ºè¯¦ç»†æŠ¥è¡¨
-class SellExportDetailDTO :public SellUpdateDTO {
-    DTO_INIT(SellExportDetailDTO, SellUpdateDTO);
-    //é”€å”®æ–¹id
-    API_DTO_FIELD_DEFAULT(String, sellid, ZH_WORDS_GETTER("Sell.field.sellid"));
-};
-
-//// è·å–ç”Ÿæˆé”€å”®é€€è´§å•æ•°æ®
+//// »ñÈ¡Éú³ÉÏúÊÛÍË»õµ¥Êı¾İ
 //class SellGenerateReturnDTO : public oatpp::DTO {
 //
 //    DTO_INIT(SellGenerateReturnDTO, DTO)
-//    DTO_FIELD(Int32, source);                      // å…³è”å•æ®|SELL
-//    DTO_FIELD(Int32, frame);                       // æ‰€å±ç»„ç»‡
-//    DTO_FIELD(Int32, customer);                    // å®¢æˆ·
-//    DTO_FIELD(Int32, time);                        // å•æ®æ—¶é—´
-//    DTO_FIELD(String, number);                     // å•æ®ç¼–å·
-//    DTO_FIELD(Float64, total);                     // å•æ®é‡‘é¢
-//    DTO_FIELD(Float64, actual);                    // å®é™…é‡‘é¢
-//    DTO_FIELD(Float64, money);                     // å®ä»˜é‡‘é¢
-//    DTO_FIELD(Float64, cost);                      // å•æ®è´¹ç”¨
-//    DTO_FIELD(Int32, account);                     // ç»“ç®—è´¦æˆ·
-//    DTO_FIELD(Int32, people);                      // å…³è”äººå‘˜
-//    DTO_FIELD(String, logistics);                  // ç‰©æµä¿¡æ¯
-//    DTO_FIELD(String, file);                       // å•æ®é™„ä»¶
-//    DTO_FIELD(String, data);                       // å¤‡æ³¨ä¿¡æ¯
-//    DTO_FIELD(String, more);                       // æ‰©å±•ä¿¡æ¯
-//    DTO_FIELD(Int8, examine);                      // å®¡æ ¸çŠ¶æ€[0:æœªå®¡æ ¸|1:å·²å®¡æ ¸]
-//    DTO_FIELD(Int8, nucleus);                      // æ ¸é”€çŠ¶æ€[0:æœªæ ¸é”€|1:éƒ¨åˆ†æ ¸é”€|2:å·²æ ¸é”€]
-//    DTO_FIELD(Int8, cse);                          // è´¹ç”¨çŠ¶æ€[0:æœªç»“ç®—|1:éƒ¨åˆ†ç»“ç®—|2:å·²ç»“ç®—|3:æ— éœ€ç»“ç®—]
-//    DTO_FIELD(Int8, invoice);                      // å‘ç¥¨çŠ¶æ€[0:æœªå¼€ç¥¨|1:éƒ¨åˆ†å¼€ç¥¨|2:å·²å¼€ç¥¨|3:æ— éœ€å¼€å…·]
-//    DTO_FIELD(Int8, check);                        // æ ¸å¯¹çŠ¶æ€[0:æœªæ ¸å¯¹|1:å·²æ ¸å¯¹]
-//    DTO_FIELD(Int32, user);                        // åˆ¶å•äºº
+//    DTO_FIELD(Int32, source);                      // ¹ØÁªµ¥¾İ|SELL
+//    DTO_FIELD(Int32, frame);                       // ËùÊô×éÖ¯
+//    DTO_FIELD(Int32, customer);                    // ¿Í»§
+//    DTO_FIELD(Int32, time);                        // µ¥¾İÊ±¼ä
+//    DTO_FIELD(String, number);                     // µ¥¾İ±àºÅ
+//    DTO_FIELD(Float64, total);                     // µ¥¾İ½ğ¶î
+//    DTO_FIELD(Float64, actual);                    // Êµ¼Ê½ğ¶î
+//    DTO_FIELD(Float64, money);                     // Êµ¸¶½ğ¶î
+//    DTO_FIELD(Float64, cost);                      // µ¥¾İ·ÑÓÃ
+//    DTO_FIELD(Int32, account);                     // ½áËãÕË»§
+//    DTO_FIELD(Int32, people);                      // ¹ØÁªÈËÔ±
+//    DTO_FIELD(String, logistics);                  // ÎïÁ÷ĞÅÏ¢
+//    DTO_FIELD(String, file);                       // µ¥¾İ¸½¼ş
+//    DTO_FIELD(String, data);                       // ±¸×¢ĞÅÏ¢
+//    DTO_FIELD(String, more);                       // À©Õ¹ĞÅÏ¢
+//    DTO_FIELD(Int8, examine);                      // ÉóºË×´Ì¬[0:Î´ÉóºË|1:ÒÑÉóºË]
+//    DTO_FIELD(Int8, nucleus);                      // ºËÏú×´Ì¬[0:Î´ºËÏú|1:²¿·ÖºËÏú|2:ÒÑºËÏú]
+//    DTO_FIELD(Int8, cse);                          // ·ÑÓÃ×´Ì¬[0:Î´½áËã|1:²¿·Ö½áËã|2:ÒÑ½áËã|3:ÎŞĞè½áËã]
+//    DTO_FIELD(Int8, invoice);                      // ·¢Æ±×´Ì¬[0:Î´¿ªÆ±|1:²¿·Ö¿ªÆ±|2:ÒÑ¿ªÆ±|3:ÎŞĞè¿ª¾ß]
+//    DTO_FIELD(Int8, check);                        // ºË¶Ô×´Ì¬[0:Î´ºË¶Ô|1:ÒÑºË¶Ô]
+//    DTO_FIELD(Int32, user);                        // ÖÆµ¥ÈË
 //};
+// »ñÈ¡Éú³ÉÏúÊÛÍË»õµ¥Êı¾İ
+//class SellToSre : public oatpp::DTO {
+//    DTO_INIT(SellToSre, DTO)
+//
+//        API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("sre.field.id"), false);
+//    API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sre.field.source"), true); // ¹ØÁªÏúÊÛµ¥ ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sre.field.frame"), true); // ËùÊô×éÖ¯ ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("sre.field.customer"), true); // ¿Í»§ ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("sre.field.time"), true); // µ¥¾İÊ±¼ä ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("sre.field.number"), true); // µ¥¾İ±àºÅ ±ØÒª
+//    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sre.field.total"), true); // µ¥¾İ½ğ¶î ±ØÒª
+//    API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("sre.field.actual"), true); // Êµ¼Ê½ğ¶î ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sre.field.people"), false); // ¹ØÁªÈËÔ±
+//    API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("sre.field.logistics"), false); // ÎïÁ÷ĞÅÏ¢
+//    API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("sre.field.file"), false); // µ¥¾İ¸½¼ş
+//    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sre.field.data"), false); // ±¸×¢ĞÅÏ¢
+//    API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("sre.field.examine"), true); // ÉóºË×´Ì¬ ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sre.field.user"), true); // ÖÆµ¥ÈË ±ØÒª
+//    API_DTO_FIELD_DEFAULT(List<Object<SellToSreInfoDTO>>, items, ZH_WORDS_GETTER("sre.field.items"), true); // ÍË»õÃ÷Ï¸ ±ØÒª
+//};
+//
+//// ÏúÊÛÍË»õµ¥Ã÷Ï¸ DTO
+//class SellToSreInfoDTO : public oatpp::DTO {
+//    DTO_INIT(SellToSreInfoDTO, DTO)
+//
+//        API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sreInfo.field.source"), true); // ¹ØÁªÏúÊÛµ¥Ã÷Ï¸ ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("sreInfo.field.goods"), true); // ËùÊôÉÌÆ· ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("sreInfo.field.attr"), false); // ¸¨ÖúÊôĞÔ
+//    API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("sreInfo.field.unit"), true); // µ¥Î» ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("sreInfo.field.warehouse"), false); // ²Ö¿â
+//    API_DTO_FIELD_DEFAULT(String, batch, ZH_WORDS_GETTER("sreInfo.field.batch"), false); // Åú´ÎºÅ
+//    API_DTO_FIELD_DEFAULT(String, mfd, ZH_WORDS_GETTER("sreInfo.field.mfd"), false); // Éú²úÈÕÆÚ
+//    API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("sreInfo.field.price"), true); // µ¥¼Û ±ØÒª
+//    API_DTO_FIELD_DEFAULT(Float64, nums, ZH_WORDS_GETTER("sreInfo.field.nums"), true); // ÍË»õÊıÁ¿ ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, serial, ZH_WORDS_GETTER("sreInfo.field.serial"), false); // ĞòÁĞºÅ
+//    API_DTO_FIELD_DEFAULT(Float64, discount, ZH_WORDS_GETTER("sreInfo.field.discount"), false); // ÕÛ¿ÛÂÊ
+//    API_DTO_FIELD_DEFAULT(Float64, dsc, ZH_WORDS_GETTER("sreInfo.field.dsc"), false); // ÕÛ¿Û¶î
+//    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sreInfo.field.total"), true); // ½ğ¶î ±ØÒª
+//    API_DTO_FIELD_DEFAULT(Float64, tax, ZH_WORDS_GETTER("sreInfo.field.tax"), false); // Ë°ÂÊ
+//    API_DTO_FIELD_DEFAULT(Float64, tat, ZH_WORDS_GETTER("sreInfo.field.tat"), false); // Ë°¶î
+//    API_DTO_FIELD_DEFAULT(Float64, tpt, ZH_WORDS_GETTER("sreInfo.field.tpt"), true); // ¼ÛË°ºÏ¼Æ ±ØÒª
+//    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sreInfo.field.data"), false); // ±¸×¢ĞÅÏ¢
+//};
+// 
+class SellToSreInfoDTO : public oatpp::DTO {
+    DTO_INIT(SellToSreInfoDTO, DTO)
+
+        API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sreInfo.field.source"), false); // ¹ØÁªÏêÇé|SELL
+    API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("sreInfo.field.goods"), true); // ËùÊôÉÌÆ· ±ØÒª
+    API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("sreInfo.field.attr"), false); // ¸¨ÖúÊôĞÔ
+    API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("sreInfo.field.unit"), true); // µ¥Î» ±ØÒª
+    API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("sreInfo.field.warehouse"), false); // ²Ö¿â
+    API_DTO_FIELD_DEFAULT(String, batch, ZH_WORDS_GETTER("sreInfo.field.batch"), false); // Åú´ÎºÅ
+    API_DTO_FIELD_DEFAULT(String, mfd, ZH_WORDS_GETTER("sreInfo.field.mfd"), false); // Éú²úÈÕÆÚ
+    API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("sreInfo.field.price"), true); // µ¥¼Û ±ØÒª
+    API_DTO_FIELD_DEFAULT(Float64, nums, ZH_WORDS_GETTER("sreInfo.field.nums"), true); // ÊıÁ¿ ±ØÒª
+    API_DTO_FIELD_DEFAULT(String, serial, ZH_WORDS_GETTER("sreInfo.field.serial"), false); // ĞòÁĞºÅ
+    API_DTO_FIELD_DEFAULT(Float64, discount, ZH_WORDS_GETTER("sreInfo.field.discount"), false); // ÕÛ¿ÛÂÊ
+    API_DTO_FIELD_DEFAULT(Float64, dsc, ZH_WORDS_GETTER("sreInfo.field.dsc"), false); // ÕÛ¿Û¶î
+    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sreInfo.field.total"), true); // ½ğ¶î ±ØÒª
+    API_DTO_FIELD_DEFAULT(Float64, tax, ZH_WORDS_GETTER("sreInfo.field.tax"), false); // Ë°ÂÊ
+    API_DTO_FIELD_DEFAULT(Float64, tat, ZH_WORDS_GETTER("sreInfo.field.tat"), false); // Ë°¶î
+    API_DTO_FIELD_DEFAULT(Float64, tpt, ZH_WORDS_GETTER("sreInfo.field.tpt"), true); // ¼ÛË°ºÏ¼Æ ±ØÒª
+    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sreInfo.field.data"), false); // ±¸×¢ĞÅÏ¢
+};
+
+// »ñÈ¡Éú³ÉÏúÊÛÍË»õµ¥Êı¾İ
+class SellGenerateReturnDTO : public oatpp::DTO {
+    DTO_INIT(SellGenerateReturnDTO, DTO)
+
+    API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sre.field.source"), false); // ¹ØÁªµ¥¾İ|SELL
+    API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sre.field.frame"), true); // ËùÊô×éÖ¯ ±ØÒª
+    API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("sre.field.customer"), true); // ¿Í»§ ±ØÒª
+    API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("sre.field.time"), true); // µ¥¾İÊ±¼ä ±ØÒª
+    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("sre.field.number"), true); // µ¥¾İ±àºÅ ±ØÒª
+    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sre.field.total"), true); // µ¥¾İ½ğ¶î ±ØÒª
+    API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("sre.field.actual"), true); // Êµ¼Ê½ğ¶î ±ØÒª
+    API_DTO_FIELD_DEFAULT(Float64, money, ZH_WORDS_GETTER("sre.field.money"), true); // Ö§¸¶½ğ¶î ±ØÒª
+    API_DTO_FIELD_DEFAULT(Float64, cost, ZH_WORDS_GETTER("sre.field.cost"), false); // µ¥¾İ·ÑÓÃ
+    API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("sre.field.account"), false); // ½áËãÕË»§
+    API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sre.field.people"), false); // ¹ØÁªÈËÔ±
+    API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("sre.field.logistics"), false); // ÎïÁ÷ĞÅÏ¢
+    API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("sre.field.file"), false); // µ¥¾İ¸½¼ş
+    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sre.field.data"), false); // ±¸×¢ĞÅÏ¢
+    API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("sre.field.more"), false); // À©Õ¹ĞÅÏ¢
+    API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("sre.field.examine"), true); // ÉóºË×´Ì¬ ±ØÒª
+    API_DTO_FIELD_DEFAULT(Int32, nucleus, ZH_WORDS_GETTER("sre.field.nucleus"), true); // ºËÏú×´Ì¬ ±ØÒª
+    API_DTO_FIELD_DEFAULT(Int32, cse, ZH_WORDS_GETTER("sre.field.cse"), true); // ·ÑÓÃ×´Ì¬ ±ØÒª
+    API_DTO_FIELD_DEFAULT(Int32, invoice, ZH_WORDS_GETTER("sre.field.invoice"), true); // ·¢Æ±×´Ì¬ ±ØÒª
+    API_DTO_FIELD_DEFAULT(Int32, check, ZH_WORDS_GETTER("sre.field.check"), true); // ºË¶Ô×´Ì¬ ±ØÒª
+    API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sre.field.user"), true); // ÖÆµ¥ÈË ±ØÒª
+    API_DTO_FIELD_DEFAULT(List<Object<SellToSreInfoDTO>>, items, ZH_WORDS_GETTER("sre.field.items"), true); // ÍË»õÃ÷Ï¸ ±ØÒª
+};
+
+// ÏúÊÛÍË»õµ¥Ã÷Ï¸ DTO
+
 
 #include OATPP_CODEGEN_END(DTO)
 
