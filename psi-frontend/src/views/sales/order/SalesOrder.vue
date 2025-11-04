@@ -9,11 +9,42 @@
           <!-- 客户 -->
           <div class="form-item">
             <label class="form-label">客户</label>
-            <CustomerSelect
+            <el-input
               v-model="headerForm.customer"
               placeholder="请选择客户"
-              input-class="customer-select"
-            />
+              readonly
+              clearable
+              class="customer-select"
+              style="cursor: pointer"
+              @focus="showCustomerDialog = true"
+              @clear="handleClearCustomer"
+            >
+              <template #suffix>
+                <el-icon @click.stop="showCustomerDialog = true" style="cursor: pointer">
+                  <ArrowDown />
+                </el-icon>
+              </template>
+            </el-input>
+
+            <!-- 客户搜索对话框 -->
+            <el-dialog
+              v-model="showCustomerDialog"
+              title="客户搜索"
+              width="720px"
+              append-to-body
+              :close-on-click-modal="false"
+              :modal="true"
+              destroy-on-close
+            >
+              <div @click.stop @mousedown.stop @mouseup.stop>
+                <Customer @search="handleCustomerSearch" />
+              </div>
+              <template #footer>
+                <div @click.stop @mousedown.stop @mouseup.stop>
+                  <el-button @click="showCustomerDialog = false">关闭</el-button>
+                </div>
+              </template>
+            </el-dialog>
           </div>
 
           <!-- 单据日期 -->
@@ -343,7 +374,8 @@ import Price from '@/components/ag-Grid/Price.vue'
 
 import { nextTick } from 'vue'
 import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
-import CustomerSelect from '@/components/goodSearchConpoent/CustomerSelect.vue'
+import Customer from '@/components/goodSearchConpoent/Customer.vue'
+import { ArrowDown } from '@element-plus/icons-vue'
 
 // 当前选中的行索引
 const currentWarehouseIndex = ref<number | null>(null)
@@ -378,7 +410,24 @@ function handleBatchWarehouseSelect(selected: any) {
   ElMessage.success(`已批量设置仓库：${selectedName}`)
 }
 
-// 客户选项（已移除，改用 CustomerSelect 组件）
+// 客户选择对话框
+const showCustomerDialog = ref(false)
+
+// 处理客户搜索
+function handleCustomerSearch(params: any) {
+  if (params && typeof params === 'object') {
+    const name = params.name || params.customerName || ''
+    headerForm.customer = name || ''
+    form.supplier = name || null
+  }
+  showCustomerDialog.value = false
+}
+
+// 清除客户
+function handleClearCustomer() {
+  headerForm.customer = ''
+  form.supplier = null
+}
 
 /** 计算 el 内（纯文本）的光标位置 */
 function getCaretPosition(el: HTMLElement): number {

@@ -9,41 +9,70 @@
     <!-- 顶部工具栏 -->
     <div class="toolbar">
       <div class="left">
-        <!-- 方形三点按钮 -->
-        <el-popover
-          placement="bottom-start"
-          trigger="click"
-          popper-class="supplier-pop"
-          width="800"
-        >
-          <template #reference>
-            <el-button plain class="square-btn">
-              <el-icon><MoreFilled /></el-icon>
-            </el-button>
-          </template>
-          <!-- 供应商搜索组件 -->
-          <Supplier @search="handleSupplierSearch" />
-        </el-popover>
+        <!-- 供应商 -->
+        <div class="form-item">
+          <label class="form-label">供应商</label>
+          <el-input
+            v-model="supplierModel.name"
+            placeholder="请选择供应商"
+            readonly
+            clearable
+            class="supplier-input"
+            style="cursor: pointer"
+            @focus="showSupplierDialog = true"
+            @clear="handleClearSupplier"
+          >
+            <template #suffix>
+              <el-icon @click.stop="showSupplierDialog = true" style="cursor: pointer">
+                <ArrowDown />
+              </el-icon>
+            </template>
+          </el-input>
+
+          <!-- 供应商搜索对话框 -->
+          <el-dialog
+            v-model="showSupplierDialog"
+            title="供应商搜索"
+            width="720px"
+            append-to-body
+            :close-on-click-modal="false"
+            :modal="true"
+            destroy-on-close
+          >
+            <div @click.stop @mousedown.stop @mouseup.stop>
+              <Supplier @search="handleSupplierSearch" />
+            </div>
+            <template #footer>
+              <div @click.stop @mousedown.stop @mouseup.stop>
+                <el-button @click="showSupplierDialog = false">关闭</el-button>
+              </div>
+            </template>
+          </el-dialog>
+        </div>
 
         <!-- 单据日期 -->
-        <el-form-item label="单据日期" class="compact-item">
+        <div class="form-item">
+          <label class="form-label">单据日期</label>
           <el-date-picker
             v-model="header.documentDate"
             type="date"
+            placeholder="2025-10-26"
+            format="YYYY-MM-DD"
             value-format="YYYY-MM-DD"
-            placeholder="选择日期"
-            style="width: 200px"
+            class="date-input"
           />
-        </el-form-item>
+        </div>
 
         <!-- 单据编号 -->
-        <el-form-item label="单据编号" class="compact-item">
+        <div class="form-item">
+          <label class="form-label">单据编号</label>
           <el-input
             v-model="header.documentNumber"
-            placeholder="请输入单据编号"
-            style="width: 240px"
+            placeholder="CGDD2510262244385"
+            clearable
+            class="number-input"
           />
-        </el-form-item>
+        </div>
       </div>
 
       <div class="right">
@@ -56,8 +85,7 @@
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="generateTo('purchase')">采购入库单</el-dropdown-item>
-                <el-dropdown-item @click="generateTo('purchaseOrder')">采购订单</el-dropdown-item>
+                <el-dropdown-item @click="generateTo('purchaseOrder')">采购单</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -336,10 +364,9 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onMounted } from 'vue'
-import { MoreFilled, ArrowDown } from '@element-plus/icons-vue'
+import { ArrowDown, Setting, Edit, Delete, Refresh } from '@element-plus/icons-vue'
 import Supplier from '@/components/goodSearchConpoent/Supplier.vue'
 import OperationPopTable from '@/components/operationpoptable/OperationPopTable.vue'
-import { Setting, Edit, Delete, Refresh } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { nextTick } from 'vue'
 import DocumentForm from '@/components/documentform/DocumentForm.vue'
@@ -363,11 +390,30 @@ const innerVisible = computed({
 })
 
 /* 供应商组件 */
-const supplierModel = ref({})
+const supplierModel = reactive({
+  name: ''
+})
 const header = reactive({
   documentDate: '',
   documentNumber: ''
 })
+
+// 供应商选择对话框
+const showSupplierDialog = ref(false)
+
+// 处理供应商搜索
+function handleSupplierSearch(params: any) {
+  if (params && typeof params === 'object') {
+    const name = params.name || params.supplierName || ''
+    supplierModel.name = name || ''
+  }
+  showSupplierDialog.value = false
+}
+
+// 清除供应商
+function handleClearSupplier() {
+  supplierModel.name = ''
+}
 
 /* 底部表单 */
 const footer = reactive({
@@ -427,15 +473,6 @@ const batchWarehouseVisible = ref(false)
 const showProductPopup = ref(false)
 const currentRowIndex = ref<number | null>(null)
 
-/** 供应商搜索回调 */
-function handleSupplierSearch(selected: any) {
-  if (selected && typeof selected === 'object') {
-    const name = selected.name || selected.supplierName || ''
-    supplierModel.value = { name, ...selected }
-    ElMessage.success(`已选择供应商：${name}`)
-  }
-}
-
 /** 切换某行的弹层显示状态 */
 function toggleRowPopover(index: number) {
   // 先关闭其他行的弹层
@@ -473,7 +510,7 @@ const toggleApprove = () => {
 }
 
 /* 生成下拉：携带数据并跳转 */
-function generateTo(type: 'purchase' | 'purchaseOrder') {
+function generateTo(type: 'purchaseOrder') {
   // 有效商品行（过滤掉空行）
   const validRows = tableData.value.filter((r) => r.productName)
 
@@ -481,7 +518,7 @@ function generateTo(type: 'purchase' | 'purchaseOrder') {
   const payload = {
     from: 'purchase-book-detail',
     header: { ...header },
-    supplier: supplierModel.value,
+    supplier: { name: supplierModel.name },
     tableData: validRows,
     footer: { ...footer },
     isApproved: isApproved.value,
@@ -491,23 +528,12 @@ function generateTo(type: 'purchase' | 'purchaseOrder') {
   // 存到 sessionStorage，让目标页读取
   sessionStorage.setItem('PB_DETAIL_TRANSFER', JSON.stringify(payload))
 
-  // 构造路由目标
-  let targetRoute = {}
-  if (type === 'purchase') {
-    targetRoute = {
-      path: '/purchase-order', // 采购入库单路由
-      query: {
-        from: 'purchase-booking',
-        dataTransfer: 'true'
-      }
-    }
-  } else {
-    targetRoute = {
-      path: '/purchase-booking', // 采购订单路由
-      query: {
-        from: 'purchase-booking',
-        dataTransfer: 'true'
-      }
+  // 构造路由目标：跳转到采购单页面
+  const targetRoute = {
+    path: '/purchase-order', // 采购单路由
+    query: {
+      from: 'purchase-booking',
+      dataTransfer: 'true'
     }
   }
 
@@ -519,11 +545,9 @@ function generateTo(type: 'purchase' | 'purchaseOrder') {
     .then(() => {
       console.log('✅ 路由跳转成功')
       if (validRows.length === 0) {
-        ElMessage.info('正在跳转（无商品数据）')
+        ElMessage.info('正在跳转到采购单页面（无商品数据）')
       } else {
-        ElMessage.success(
-          `正在跳转到${type === 'purchase' ? '采购入库单' : '采购订单'}页面，共 ${validRows.length} 条数据`
-        )
+        ElMessage.success(`正在跳转到采购单页面，共 ${validRows.length} 条数据`)
       }
     })
     .catch((error: any) => {
@@ -797,7 +821,7 @@ const totalSum = computed(() => {
 const save = () => {
   emit('save', {
     header,
-    supplier: supplierModel.value,
+    supplier: { name: supplierModel.name },
     tableData: tableData.value,
     footer,
     isApproved: isApproved.value
@@ -892,14 +916,45 @@ const save = () => {
 }
 .toolbar .left {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1;
 }
-.square-btn {
-  width: 36px;
-  height: 30px;
-  border: 1px solid #dcdfe6;
+
+/* 单个表单项 */
+.form-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
+
+/* 表单标签 */
+.form-label {
+  font-size: 13px;
+  color: #606266;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 供应商输入框 */
+.supplier-input {
+  width: 240px;
+}
+
+.supplier-input :deep(.el-input__inner) {
+  cursor: pointer;
+}
+
+/* 单据日期 */
+.date-input {
+  width: 160px;
+}
+
+/* 单据编号 */
+.number-input {
+  width: 180px;
+}
+
 .ml8 {
   margin-left: 8px;
 }

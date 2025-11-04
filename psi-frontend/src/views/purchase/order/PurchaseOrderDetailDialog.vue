@@ -56,7 +56,6 @@
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="generateTo('purchase')">采购入库单</el-dropdown-item>
                 <el-dropdown-item @click="generateTo('purchaseReturn')">采购退货单</el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -394,14 +393,14 @@ const toggleCheck = () => {
 }
 
 /* 生成到其他单据 */
-const generateTo = (type: 'purchase' | 'purchaseReturn') => {
+const generateTo = (type: 'purchaseReturn') => {
   // 有效商品行（过滤掉空行）
   const validRows = tableData.value.filter((r) => r.productName)
 
   // 打包要传递的数据
   const payload = {
     from: 'purchase-order-detail',
-    businessType: type === 'purchase' ? 'purchase-warehouse' : 'purchase-return',
+    businessType: 'purchase-return',
     header: { ...header },
     supplier: supplierModel.value,
     tableData: validRows,
@@ -413,23 +412,12 @@ const generateTo = (type: 'purchase' | 'purchaseReturn') => {
   // 存到 sessionStorage，让目标页读取
   sessionStorage.setItem('PO_DETAIL_TRANSFER', JSON.stringify(payload))
 
-  // 构造路由目标
-  let targetRoute = {}
-  if (type === 'purchase') {
-    targetRoute = {
-      path: '/purchase-order', // 采购入库单路由（实际上是采购单页面，可能需要确认实际路由）
-      query: {
-        from: 'purchase-order-detail',
-        dataTransfer: 'true'
-      }
-    }
-  } else {
-    targetRoute = {
-      path: '/purchase-return', // 采购退货单路由
-      query: {
-        from: 'purchase-order-detail',
-        dataTransfer: 'true'
-      }
+  // 构造路由目标：跳转到采购退货单页面
+  const targetRoute = {
+    path: '/purchase-return', // 采购退货单路由
+    query: {
+      from: 'purchase-order-detail',
+      dataTransfer: 'true'
     }
   }
 
@@ -441,13 +429,9 @@ const generateTo = (type: 'purchase' | 'purchaseReturn') => {
     .then(() => {
       console.log('✅ 路由跳转成功')
       if (validRows.length === 0) {
-        ElMessage.info(
-          `正在跳转到${type === 'purchase' ? '采购入库单' : '采购退货单'}页面（无商品数据）`
-        )
+        ElMessage.info('正在跳转到采购退货单页面（无商品数据）')
       } else {
-        ElMessage.success(
-          `正在跳转到${type === 'purchase' ? '采购入库单' : '采购退货单'}页面，共 ${validRows.length} 条数据`
-        )
+        ElMessage.success(`正在跳转到采购退货单页面，共 ${validRows.length} 条数据`)
       }
     })
     .catch((error: any) => {

@@ -9,11 +9,42 @@
           <!-- 供应商 -->
           <div class="form-item">
             <label class="form-label">供应商</label>
-            <SupplierSelect
+            <el-input
               v-model="headerForm.supplier"
               placeholder="请选择供应商"
-              input-class="supplier-input"
-            />
+              readonly
+              clearable
+              class="supplier-input"
+              style="cursor: pointer"
+              @focus="showSupplierDialog = true"
+              @clear="handleClearSupplier"
+            >
+              <template #suffix>
+                <el-icon @click.stop="showSupplierDialog = true" style="cursor: pointer">
+                  <ArrowDown />
+                </el-icon>
+              </template>
+            </el-input>
+
+            <!-- 供应商搜索对话框 -->
+            <el-dialog
+              v-model="showSupplierDialog"
+              title="供应商搜索"
+              width="720px"
+              append-to-body
+              :close-on-click-modal="false"
+              :modal="true"
+              destroy-on-close
+            >
+              <div @click.stop @mousedown.stop @mouseup.stop>
+                <Supplier @search="handleSupplierSearch" />
+              </div>
+              <template #footer>
+                <div @click.stop @mousedown.stop @mouseup.stop>
+                  <el-button @click="showSupplierDialog = false">关闭</el-button>
+                </div>
+              </template>
+            </el-dialog>
           </div>
 
           <!-- 单据日期 -->
@@ -360,7 +391,25 @@ import Price from '@/components/ag-Grid/Price.vue'
 
 import { nextTick } from 'vue'
 import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
-import SupplierSelect from '@/components/goodSearchConpoent/SupplierSelect.vue'
+import Supplier from '@/components/goodSearchConpoent/Supplier.vue'
+import { ArrowDown } from '@element-plus/icons-vue'
+
+// 供应商选择对话框
+const showSupplierDialog = ref(false)
+
+// 处理供应商搜索
+function handleSupplierSearch(params: any) {
+  if (params && typeof params === 'object') {
+    const name = params.name || params.supplierName || ''
+    headerForm.supplier = name || ''
+  }
+  showSupplierDialog.value = false
+}
+
+// 清除供应商
+function handleClearSupplier() {
+  headerForm.supplier = ''
+}
 
 /** 计算 el 内（纯文本）的光标位置 */
 function getCaretPosition(el: HTMLElement): number {

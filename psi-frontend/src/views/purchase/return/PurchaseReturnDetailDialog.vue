@@ -9,41 +9,70 @@
     <!-- 顶部工具栏 -->
     <div class="toolbar">
       <div class="left">
-        <!-- 方形三点按钮 -->
-        <el-popover
-          placement="bottom-start"
-          trigger="click"
-          popper-class="supplier-pop"
-          width="800"
-        >
-          <template #reference>
-            <el-button plain class="square-btn">
-              <el-icon><MoreFilled /></el-icon>
-            </el-button>
-          </template>
-          <!-- 供应商搜索组件 -->
-          <Supplier v-model="supplierModel" />
-        </el-popover>
+        <!-- 供应商 -->
+        <div class="form-item">
+          <label class="form-label">供应商</label>
+          <el-input
+            v-model="supplierModel.name"
+            placeholder="请选择供应商"
+            readonly
+            clearable
+            class="supplier-input"
+            style="cursor: pointer"
+            @focus="showSupplierDialog = true"
+            @clear="handleClearSupplier"
+          >
+            <template #suffix>
+              <el-icon @click.stop="showSupplierDialog = true" style="cursor: pointer">
+                <ArrowDown />
+              </el-icon>
+            </template>
+          </el-input>
+
+          <!-- 供应商搜索对话框 -->
+          <el-dialog
+            v-model="showSupplierDialog"
+            title="供应商搜索"
+            width="720px"
+            append-to-body
+            :close-on-click-modal="false"
+            :modal="true"
+            destroy-on-close
+          >
+            <div @click.stop @mousedown.stop @mouseup.stop>
+              <Supplier @search="handleSupplierSearch" />
+            </div>
+            <template #footer>
+              <div @click.stop @mousedown.stop @mouseup.stop>
+                <el-button @click="showSupplierDialog = false">关闭</el-button>
+              </div>
+            </template>
+          </el-dialog>
+        </div>
 
         <!-- 单据日期 -->
-        <el-form-item label="单据日期" class="compact-item">
+        <div class="form-item">
+          <label class="form-label">单据日期</label>
           <el-date-picker
             v-model="header.documentDate"
             type="date"
+            placeholder="2025-10-26"
+            format="YYYY-MM-DD"
             value-format="YYYY-MM-DD"
-            placeholder="选择日期"
-            style="width: 200px"
+            class="date-input"
           />
-        </el-form-item>
+        </div>
 
         <!-- 单据编号 -->
-        <el-form-item label="单据编号" class="compact-item">
+        <div class="form-item">
+          <label class="form-label">单据编号</label>
           <el-input
             v-model="header.documentNumber"
-            placeholder="请输入单据编号"
-            style="width: 240px"
+            placeholder="CGDD2510262244385"
+            clearable
+            class="number-input"
           />
-        </el-form-item>
+        </div>
       </div>
 
       <div class="right">
@@ -319,10 +348,9 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
-import { MoreFilled } from '@element-plus/icons-vue'
 import Supplier from '@/components/goodSearchConpoent/Supplier.vue'
 import OperationPopTable from '@/components/operationpoptable/OperationPopTable.vue'
-import { Setting, Edit, Delete, Refresh } from '@element-plus/icons-vue'
+import { ArrowDown, Setting, Edit, Delete, Refresh } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import DocumentForm from '@/components/documentform/DocumentForm.vue'
 import { useRouter } from 'vue-router'
@@ -349,11 +377,30 @@ const innerVisible = computed({
 })
 
 /* 供应商组件 */
-const supplierModel = ref({})
+const supplierModel = reactive({
+  name: ''
+})
 const header = reactive({
   documentDate: '',
   documentNumber: ''
 })
+
+// 供应商选择对话框
+const showSupplierDialog = ref(false)
+
+// 处理供应商搜索
+function handleSupplierSearch(params: any) {
+  if (params && typeof params === 'object') {
+    const name = params.name || params.supplierName || ''
+    supplierModel.name = name || ''
+  }
+  showSupplierDialog.value = false
+}
+
+// 清除供应商
+function handleClearSupplier() {
+  supplierModel.name = ''
+}
 
 /* 审核状态 */
 const isApproved = ref(true)
@@ -371,7 +418,7 @@ const toggleCheck = () => {
 const handleSave = () => {
   emit('save', {
     header,
-    supplier: supplierModel.value,
+    supplier: { name: supplierModel.name },
     tableData: tableData.value,
     footer,
     isApproved: isApproved.value
@@ -731,14 +778,45 @@ const formatNumber = (n: number | undefined | null) => {
 }
 .toolbar .left {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1;
 }
-.square-btn {
-  width: 36px;
-  height: 30px;
-  border: 1px solid #dcdfe6;
+
+/* 单个表单项 */
+.form-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
+
+/* 表单标签 */
+.form-label {
+  font-size: 13px;
+  color: #606266;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 供应商输入框 */
+.supplier-input {
+  width: 240px;
+}
+
+.supplier-input :deep(.el-input__inner) {
+  cursor: pointer;
+}
+
+/* 单据日期 */
+.date-input {
+  width: 160px;
+}
+
+/* 单据编号 */
+.number-input {
+  width: 180px;
+}
+
 .ml8 {
   margin-left: 8px;
 }
