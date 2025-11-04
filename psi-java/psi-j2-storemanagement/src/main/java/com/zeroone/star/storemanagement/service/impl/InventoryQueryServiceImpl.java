@@ -1,19 +1,21 @@
 package com.zeroone.star.storemanagement.service.impl;
 
-
 import cn.hutool.core.date.DateTime;
+import cn.hutool.core.lang.Snowflake;
+import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import java.math.BigDecimal;
-import java.util.ArrayList;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
 import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j2.store.*;
+import com.zeroone.star.project.dto.j2.store.InventoryListExcelDTO;
 import com.zeroone.star.project.query.j2.store.InventoryDetailQuery;
 import com.zeroone.star.project.query.j2.store.InventoryQuery;
+import com.zeroone.star.storemanagement.entity.LogDO;
 import com.zeroone.star.storemanagement.mapper.InventoryDetailMapper;
 import com.zeroone.star.storemanagement.mapper.InventoryMapper;
+import com.zeroone.star.storemanagement.mapper.LogMapper;
 import com.zeroone.star.storemanagement.service.IInventoryQueryService;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -25,11 +27,19 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
+import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.time.LocalDateTime;
 import java.util.*;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.stream.Collectors;
+import org.springframework.beans.BeanUtils;
+
 @Service
 @Slf4j
-public class InventoryQueryServiceImpl  implements IInventoryQueryService {
+public class InventoryQueryServiceImpl implements IInventoryQueryService {
 
     @Resource
     private InventoryMapper inventoryMapper;
@@ -44,9 +54,15 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
     private EasyExcelComponent excel;
     @Resource
     UserHolder userHolder;
+    @Resource
+    LogMapper logMapper;
+
+    //雪花算法
+    private final Snowflake snowflake = IdUtil.getSnowflake();
 
     /**
      * 获取库存列表数据（分页）
+     *
      * @param query 查询条件对象，包含商品ID、仓库ID、辅助属性ID、时间范围、库存数量范围、库存状态等过滤条件以及分页参数
      * @return PageDTO<InventoryListDTO> 分页后的库存列表数据，每条记录包含商品ID、商品名称、仓库ID、仓库名称、辅助属性ID、辅助属性名称、库存数量、库存状态等字段
      */
@@ -97,6 +113,7 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
         findChildCategoriesRecursive(categoryId, result);
         return result;
     }
+
     /**
      * 具体的递归方法
      */
@@ -195,8 +212,9 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
 
     /**
      * 根据库存状态过滤
-     * @param goodsList 商品列表
-     * @param stockState 库存状态
+     *
+     * @param goodsList            商品列表
+     * @param stockState           库存状态
      * @param selectedWarehouseIds 选中的仓库ID列表
      */
     private void filterByStockState(List<InventoryListDTO> goodsList, Integer stockState, List<String> selectedWarehouseIds) {
@@ -288,6 +306,7 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
                 .filter(stock -> selectedWarehouseIds.contains(stock.getWarehouseId()))
                 .anyMatch(stock -> stock.getStockNum().compareTo(goods.getStock()) <= 0);
     }
+
     /**
      * 过滤非零库存
      */
@@ -328,9 +347,9 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
     }
 
 
-
     /**
      * 获取库存详情数据（分页）
+     *
      * @param query 详情查询条件对象，包含商品ID、仓库ID、辅助属性ID、时间范围、库存数量范围、库存状态等过滤条件以及分页参数
      * @return PageDTO<InventoryDetailDTO> 分页后的库存详情数据，每条记录包含商品ID、商品名称、仓库ID、仓库名称、辅助属性ID、辅助属性名称、库存数量、库存状态等字段
      */
@@ -350,6 +369,7 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
 
     /**
      * 导出库存列表数据Excel
+     *
      * @param query
      * @return
      */
@@ -359,37 +379,83 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        // TODO 获取库存列表数据
-//        List<InventoryListDTO> inventoryListDTOS = inventoryMapper.getInventroyList();
-        List<InventoryListDTO> inventoryListDTOS = null;
+        // 设置查询参数以获取所有数据（不分页）
+        InventoryQuery allDataQuery = new InventoryQuery();
+        // 复制原始查询条件
+        BeanUtils.copyProperties(query, allDataQuery);
+        // 设置分页参数为获取全部数据
+        allDataQuery.setPageIndex(1);
+        allDataQuery.setPageSize(Integer.MAX_VALUE);
+        List<InventoryListDTO> inventoryListDTOS = getInventoryList(allDataQuery).getRows();
 
+        // 将数据转换为导出DTO列表
+        List<InventoryListExcelDTO> exportList = new ArrayList<>();
+        for (InventoryListDTO inventory : inventoryListDTOS) {
+            List<WarehouseStockDTO> warehouses = inventory.getGoodsWarehouses();
+            
+            // 如果没有仓库数据，创建一条基本记录
+            if (warehouses == null || warehouses.isEmpty()) {
+                InventoryListExcelDTO exportDTO = new InventoryListExcelDTO();
+                BeanUtils.copyProperties(inventory, exportDTO);
+                exportDTO.setWarehouseName("无仓库数据");
+                exportDTO.setStockNum(BigDecimal.ZERO);
+                exportList.add(exportDTO);
+            } else {
+                // 为每个仓库创建一条记录
+                for (WarehouseStockDTO warehouse : warehouses) {
+                    InventoryListExcelDTO exportDTO = new InventoryListExcelDTO();
+                    BeanUtils.copyProperties(inventory, exportDTO);
+                    BeanUtils.copyProperties(warehouse, exportDTO);
+                    exportDTO.setWarehouseName(warehouse.getWarehouseName());
+                    exportDTO.setStockNum(warehouse.getStockNum());
+                    exportList.add(exportDTO);
+                }
+            }
+        }
+        
         // 生成Excel
-        excel.export("库存列表",out,InventoryListDTO.class,inventoryListDTOS);
+        excel.export("库存列表", out, InventoryListExcelDTO.class, exportList);
 
         // 响应给前端
         HttpHeaders headers = new HttpHeaders();
         String filename = "库存列表" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+        try {
+            // 对文件名进行URL编码，确保中文能正确显示
+            filename = URLEncoder.encode(filename, "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            // 编码失败时使用默认文件名
+            filename = "inventory_detail_" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+        }
         headers.setContentDispositionFormData("attachment", filename);
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
         ResponseEntity<byte[]> res = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.CREATED);
         out.close();
 
+        log.info("库存列表数据已导出");
+        LogDO logDO = new LogDO();
+        // TODO 获取当前用户 开发表改类型
+        logDO.setUser(String.valueOf(1));
+        logDO.setTime(LocalDateTime.now());
+        logDO.setInfo("导出库存列表");
+        logDO.setId(String.valueOf(snowflake.nextId() % 100000000));
+        logMapper.insert(logDO);
         return res;
     }
 
     /**
      * 导出库存详情数据Excel
+     *
      * @param id
      * @return
      */
     @SneakyThrows
     @Override
-    public ResponseEntity<byte[]> getDetailExport(String id) {
+    public ResponseEntity<byte[]> getDetailExport(String id, List<String> warehouseId) {
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         // 获取库存详情数据
-        List<InventoryDetailExcelDTO> inventoryDetailDTOS = inventoryDetailMapper.getDetailList(id);
+        List<InventoryDetailExcelDTO> inventoryDetailDTOS = inventoryDetailMapper.getDetailList(id, warehouseId);
 
         // 处理数据并设置默认值
         if (inventoryDetailDTOS != null) {
@@ -421,10 +487,25 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
         // 响应给前端
         HttpHeaders headers = new HttpHeaders();
         String filename = "库存详情" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+        try {
+            // 对文件名进行URL编码，确保中文能正确显示
+            filename = URLEncoder.encode(filename, "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            // 编码失败时使用默认文件名
+            filename = "inventory_detail_" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+        }
         headers.setContentDispositionFormData("attachment", filename);
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
         ResponseEntity<byte[]> res = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.CREATED);
         out.close();
+        log.info("库存详情数据已导出");
+        LogDO logDO = new LogDO();
+        // TODO 获取当前用户 开发表改类型
+        logDO.setUser(String.valueOf(1));
+        logDO.setTime(LocalDateTime.now());
+        logDO.setInfo("导出库存详情");
+        logDO.setId(String.valueOf(snowflake.nextId() % 100000000));
+        logMapper.insert(logDO);
         return res;
     }
 }
