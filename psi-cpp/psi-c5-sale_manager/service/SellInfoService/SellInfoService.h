@@ -4,8 +4,8 @@
 #define _SELL_INFO_SERVICE_H_
 
 #include "stdafx.h"
-#include "domain/do/SellViewDO.h" // สนำร PtrSellInfoDO
-
+#include "domain/do/SellViewDO.h" 
+#include "domain/do/SellInfoDO.h"
 class SellInfoService
 {
 public:
@@ -14,6 +14,8 @@ public:
     bool update(const PtrSellInfoDO& /*infoDO*/);
     bool removeById(const std::string& /*id*/);
     PtrSellInfoDO queryById(const std::string& /*id*/);
+    PtrSellInfoDO queryByPid(const std::string& pid);
+
 };
 
 #endif // _SELL_INFO_SERVICE_H_

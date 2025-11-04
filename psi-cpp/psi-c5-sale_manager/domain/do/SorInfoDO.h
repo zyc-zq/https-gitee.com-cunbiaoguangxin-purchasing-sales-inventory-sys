@@ -16,16 +16,16 @@ class SorInfoDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, attr, Attr);
 	MYSQL_SYNTHESIZE(string, unit, Unit);
 	MYSQL_SYNTHESIZE(string, warehouse, Warehouse);
-	MYSQL_SYNTHESIZE(int, price, Price);
+	MYSQL_SYNTHESIZE(double, price, Price);
 	MYSQL_SYNTHESIZE(int, nums, Nums);
-	MYSQL_SYNTHESIZE(int, discount, Discount);
-	MYSQL_SYNTHESIZE(int, dsc, Dsc);
-	MYSQL_SYNTHESIZE(int, total, Total);
-	MYSQL_SYNTHESIZE(int, tax, Tax);
-	MYSQL_SYNTHESIZE(int, tat, Tat);
-	MYSQL_SYNTHESIZE(int, tpt, Tpt);
+	MYSQL_SYNTHESIZE(double, discount, Discount);
+	MYSQL_SYNTHESIZE(double, dsc, Dsc);
+	MYSQL_SYNTHESIZE(double, total, Total);
+	MYSQL_SYNTHESIZE(double, tax, Tax);
+	MYSQL_SYNTHESIZE(double, tat, Tat);
+	MYSQL_SYNTHESIZE(double, tpt, Tpt);
 	MYSQL_SYNTHESIZE(string, data, Data);
-	MYSQL_SYNTHESIZE(int, handle, Handle);
+	MYSQL_SYNTHESIZE(double, handle, Handle);
 	// 商品信息扩展，用于报表显示
 	MYSQL_SYNTHESIZE(string, goodsName, GoodsName);
 	MYSQL_SYNTHESIZE(string, spec, Spec);
@@ -34,7 +34,7 @@ public:
 	SorInfoDO() :BaseDO("sor_info")
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
-		MYSQL_ADD_FIELD_PK("pid", "s", pid);
+MYSQL_ADD_FIELD_PK("pid", "s", pid);
 		MYSQL_ADD_FIELD_PK("goods", "s", goods);
 		MYSQL_ADD_FIELD_PK("attr", "s", attr);
 		MYSQL_ADD_FIELD_PK("unit", "s", unit);
@@ -50,9 +50,8 @@ public:
 		MYSQL_ADD_FIELD_PK("data", "s", data);
 		MYSQL_ADD_FIELD_PK("handle", "i", handle);
 		MYSQL_ADD_FIELD_PK("goodsName", "s", goodsName);
-		MYSQL_ADD_FIELD_PK("spec", "s", spec);
-	}
+		MYSQL_ADD_FIELD_PK("spec", "s", spec);	}
 };
-typedef std::shared_ptr<SorInfoDO> PtrSor_infoDO;
+typedef std::shared_ptr<SorInfoDO> PtrSorInfoDO;
 
-#endif // !_SOR_DO_
+#endif 

@@ -143,15 +143,15 @@ class SellDetailDTO : public SellListDTO
     API_DTO_FIELD_REQUIRE(List<Object<SellSingleInfoDTO>>, sellinfos, ZH_WORDS_GETTER("sell.field.sellinfos"), true);
 };
 
-// 获取生成销售退货单数据
-class SellGenerateReturnDTO : public SellListDTO
-{
-
-    DTO_INIT(SellGenerateReturnDTO, SellListDTO);
-
-    // 销售单商品信息
-    API_DTO_FIELD_REQUIRE(List<Object<SellSingleInfoDTO>>, infos, ZH_WORDS_GETTER("sell.field.infos"), true);
-};
+//// 获取生成销售退货单数据 //
+//class SellGenerateReturnDTO : public SellListDTO
+//{
+//
+//    DTO_INIT(SellGenerateReturnDTO, SellListDTO);
+//
+//    // 销售单商品信息
+//    API_DTO_FIELD_REQUIRE(List<Object<SellSingleInfoDTO>>, infos, ZH_WORDS_GETTER("sell.field.infos"), true);
+//};
 
 // 新增销售单
 class SellCreateDTO : public SellListDTO
@@ -169,99 +169,101 @@ class SalenoteDeleteDTO :public oatpp::DTO {
 
     // 订单ID列表
     DTO_FIELD(List<String>, orderIds);
-    DTO_FIELD_INFO(orderIds) {
-        //	info->description = "要删除的订单ID列表";
-        info->required = true;
-    }
 };
 
-// 审核/反审核（支持批量）
-class SalenoteAuditDTO :public oatpp::DTO {
-    DTO_INIT(SalenoteAuditDTO, DTO);
-    // 订单ID列表
-    DTO_FIELD(List<String>, orderIds);
-    DTO_FIELD_INFO(orderIds) {
-        //    info->description = "要审核/反审核的订单ID列表";
-        info->required = true;
-    }
-
-    // 审核备注（可选）
-    DTO_FIELD(String, SalenoteauditRemark);
-    DTO_FIELD_INFO(SalenoteauditRemark) {
-        //    info->description = "审核备注信息";
-    }
+// 批量审核/反审核（销售单）
+class SellAuditDTO : public oatpp::DTO {
+    DTO_INIT(SellAuditDTO, DTO);
+    DTO_FIELD(List<String>, orderIds); // 必填：ID 列表
 };
 
 //导入数据
-class SellimportDTO : public oatpp::DTO
-{
-    DTO_INIT(SellimportDTO, DTO);
-    // 商品名称
-    API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("sell.field.name"), true);
-    // 商品id
-    API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.py"), true);
+class SellImportDTO : public oatpp::DTO {
+    DTO_INIT(SellImportDTO, DTO);
+
+    API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sell.fileld.frame"), true);
+    API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("sell.fileld.customer"), true);
+    API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("sell.fileld.time"), true);
+    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("sell.fileld.number"), true);
+    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sell.fileld.total"), false);
+    API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("sell.fileld.actual"), true);
+    API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sell.fileld.people"), false);
+    API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("sell.fileld.logistics"), false);
+    API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("sell.fileld.file"), false);
+    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sell.fileld.data"), false);
+    API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("sell.fileld.more"), false);
+    API_DTO_FIELD_DEFAULT(Int8, examine, ZH_WORDS_GETTER("sell.fileld.examine"), true);
+    API_DTO_FIELD_DEFAULT(Int8, nucleus, ZH_WORDS_GETTER("sell.fileld.nucleus"), false);
+    API_DTO_FIELD_DEFAULT(Int8, cse, ZH_WORDS_GETTER("sell.fileld.cse"), false);
+    API_DTO_FIELD_DEFAULT(Int8, invoice, ZH_WORDS_GETTER("sell.fileld.invoice"), false);
+    API_DTO_FIELD_DEFAULT(Int8, check, ZH_WORDS_GETTER("sell.fileld.check"), false);
+    API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sell.fileld.user"), true);
 };
+
 
 // 修改销售单
 class SellUpdateDTO :public oatpp::DTO
 {
     DTO_INIT(SellUpdateDTO, oatpp::DTO);
     // 销售单id
-    API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.fileld.id"), true);
+    API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("sell.fileld.id"));
     // 关联单据|SOURCE
     API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sell.fileld.source"));
     // 所属组织
-    API_DTO_FIELD_REQUIRE(String, frame, ZH_WORDS_GETTER("sell.fileld.frame"), true);
+    API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sell.fileld.frame"));
     // 客户
-    API_DTO_FIELD_REQUIRE(String, customer, ZH_WORDS_GETTER("sell.fileld.customer"), true);
+    API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("sell.fileld.customer"));
     // 单据时间
-    API_DTO_FIELD_REQUIRE(String, time, ZH_WORDS_GETTER("sell.fileld.time"), true);
+    API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("sell.fileld.time"));
     // 单据编号
-    API_DTO_FIELD_REQUIRE(String, number, ZH_WORDS_GETTER("sell.fileld.number"), true);
+    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("sell.fileld.number"));
     // 单据金额
-    API_DTO_FIELD_REQUIRE(String, total, ZH_WORDS_GETTER("sell.fileld.total"), true);
+    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sell.fileld.total"));
     // 实际金额
-    API_DTO_FIELD_REQUIRE(Float64, actual, ZH_WORDS_GETTER("sell.fileld.actual"), true);
+    API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("sell.fileld.actual"));
     // 实收金额
-    //API_DTO_FIELD_REQUIRE(Float64, money, ZH_WORDS_GETTER("summary.sell.fileld.money"), true);没有对应字典
+    API_DTO_FIELD_DEFAULT(Float64, money, ZH_WORDS_GETTER("sell.fileld.money"));
     // 单据费用
-    API_DTO_FIELD_REQUIRE(Float64, cost, ZH_WORDS_GETTER("sell.fileld.cost"), true);
+    API_DTO_FIELD_DEFAULT(Float64, cost, ZH_WORDS_GETTER("sell.fileld.cost"));
     // 结算账户
     API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("sell.fileld.account"));
     // 关联人员
     API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sell.fileld.people"));
     // 物流信息
-    API_DTO_FIELD_REQUIRE(String, logistics, ZH_WORDS_GETTER("sell.fileld.logistics"), false);
+    API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("sell.fileld.logistics"));
     // 单据附件
-    API_DTO_FIELD_REQUIRE(String, file, ZH_WORDS_GETTER("sell.fileld.file"), false);
+    API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("sell.fileld.file"));
     // 备注信息
     API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sell.fileld.data"));
     // 扩展信息
-    API_DTO_FIELD_REQUIRE(String, more, ZH_WORDS_GETTER("sell.fileld.more"), false);
+    API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("sell.fileld.more"));
     // 审核状态[0:未审核|1:已审核]
-    API_DTO_FIELD_REQUIRE(Int32, examine, ZH_WORDS_GETTER("sell.fileld.examine"), true);
+    API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("sell.fileld.examine"));
     // 核销状态[0:未核销|1:部分核销|2:已核销]
-    API_DTO_FIELD_REQUIRE(Int32, nucleus, ZH_WORDS_GETTER("sell.fileld.nucleus"), true);
+    API_DTO_FIELD_DEFAULT(Int32, nucleus, ZH_WORDS_GETTER("sell.fileld.nucleus"));
     // 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
-    API_DTO_FIELD_REQUIRE(Int32, cse, ZH_WORDS_GETTER("sell.fileld.cse"), true);
+    API_DTO_FIELD_DEFAULT(Int32, cse, ZH_WORDS_GETTER("sell.fileld.cse"));
     // 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开票]
-    API_DTO_FIELD_REQUIRE(Int32, invoice, ZH_WORDS_GETTER("sell.fileld.invoice"), true);
+    API_DTO_FIELD_DEFAULT(Int32, invoice, ZH_WORDS_GETTER("sell.fileld.invoice"));
     // 核对状态[0:未核对|1:已核对]
-    API_DTO_FIELD_REQUIRE(Int32, check, ZH_WORDS_GETTER("sell.fileld.check"), true);
+    API_DTO_FIELD_DEFAULT(Int32, check, ZH_WORDS_GETTER("sell.fileld.check"));
     // 制单人
-    API_DTO_FIELD_REQUIRE(String, user, ZH_WORDS_GETTER("sell.fileld.user"), true);
+    API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sell.fileld.user"));
+    // 关联一个PayloadDTO负载数据对象
+    CC_SYNTHESIZE(const PayloadDTO*, _payload, Payload);
 };
-
+class SellUpdatePageDTO : public PageDTO<SellUpdateDTO::Wrapper>
+{
+    DTO_INIT(SellUpdatePageDTO, PageDTO<SellUpdateDTO::Wrapper>);
+};
 // 导出简单报表
-class SellExportSimpleDTO : public  SellUpdateDTO {
-    DTO_INIT(SellExportSimpleDTO, SellUpdateDTO);
+class SellExportSimpleDTO : public  SellUpdatePageDTO {
+    DTO_INIT(SellExportSimpleDTO, SellUpdatePageDTO);
 };
 
 // 导出详细报表
-class SellExportDetailDTO :public SellUpdateDTO {
-    DTO_INIT(SellExportDetailDTO, SellUpdateDTO);
-    //销售方id
-    API_DTO_FIELD_DEFAULT(String, sellid, ZH_WORDS_GETTER("Sell.field.sellid"));
+class SellExportDetailDTO :public SellUpdatePageDTO {
+    DTO_INIT(SellExportDetailDTO, SellUpdatePageDTO);
 };
 
 //// 获取生成销售退货单数据
@@ -290,6 +292,102 @@ class SellExportDetailDTO :public SellUpdateDTO {
 //    DTO_FIELD(Int8, check);                        // 核对状态[0:未核对|1:已核对]
 //    DTO_FIELD(Int32, user);                        // 制单人
 //};
+// 获取生成销售退货单数据
+//class SellToSre : public oatpp::DTO {
+//    DTO_INIT(SellToSre, DTO)
+//
+//        API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("sre.field.id"), false);
+//    API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sre.field.source"), true); // 关联销售单 必要
+//    API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sre.field.frame"), true); // 所属组织 必要
+//    API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("sre.field.customer"), true); // 客户 必要
+//    API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("sre.field.time"), true); // 单据时间 必要
+//    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("sre.field.number"), true); // 单据编号 必要
+//    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sre.field.total"), true); // 单据金额 必要
+//    API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("sre.field.actual"), true); // 实际金额 必要
+//    API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sre.field.people"), false); // 关联人员
+//    API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("sre.field.logistics"), false); // 物流信息
+//    API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("sre.field.file"), false); // 单据附件
+//    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sre.field.data"), false); // 备注信息
+//    API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("sre.field.examine"), true); // 审核状态 必要
+//    API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sre.field.user"), true); // 制单人 必要
+//    API_DTO_FIELD_DEFAULT(List<Object<SellToSreInfoDTO>>, items, ZH_WORDS_GETTER("sre.field.items"), true); // 退货明细 必要
+//};
+//
+//// 销售退货单明细 DTO
+//class SellToSreInfoDTO : public oatpp::DTO {
+//    DTO_INIT(SellToSreInfoDTO, DTO)
+//
+//        API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sreInfo.field.source"), true); // 关联销售单明细 必要
+//    API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("sreInfo.field.goods"), true); // 所属商品 必要
+//    API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("sreInfo.field.attr"), false); // 辅助属性
+//    API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("sreInfo.field.unit"), true); // 单位 必要
+//    API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("sreInfo.field.warehouse"), false); // 仓库
+//    API_DTO_FIELD_DEFAULT(String, batch, ZH_WORDS_GETTER("sreInfo.field.batch"), false); // 批次号
+//    API_DTO_FIELD_DEFAULT(String, mfd, ZH_WORDS_GETTER("sreInfo.field.mfd"), false); // 生产日期
+//    API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("sreInfo.field.price"), true); // 单价 必要
+//    API_DTO_FIELD_DEFAULT(Float64, nums, ZH_WORDS_GETTER("sreInfo.field.nums"), true); // 退货数量 必要
+//    API_DTO_FIELD_DEFAULT(String, serial, ZH_WORDS_GETTER("sreInfo.field.serial"), false); // 序列号
+//    API_DTO_FIELD_DEFAULT(Float64, discount, ZH_WORDS_GETTER("sreInfo.field.discount"), false); // 折扣率
+//    API_DTO_FIELD_DEFAULT(Float64, dsc, ZH_WORDS_GETTER("sreInfo.field.dsc"), false); // 折扣额
+//    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sreInfo.field.total"), true); // 金额 必要
+//    API_DTO_FIELD_DEFAULT(Float64, tax, ZH_WORDS_GETTER("sreInfo.field.tax"), false); // 税率
+//    API_DTO_FIELD_DEFAULT(Float64, tat, ZH_WORDS_GETTER("sreInfo.field.tat"), false); // 税额
+//    API_DTO_FIELD_DEFAULT(Float64, tpt, ZH_WORDS_GETTER("sreInfo.field.tpt"), true); // 价税合计 必要
+//    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sreInfo.field.data"), false); // 备注信息
+//};
+// 
+class SellToSreInfoDTO : public oatpp::DTO {
+    DTO_INIT(SellToSreInfoDTO, DTO)
+
+        API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sreInfo.field.source"), false); // 关联详情|SELL
+    API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("sreInfo.field.goods"), true); // 所属商品 必要
+    API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("sreInfo.field.attr"), false); // 辅助属性
+    API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("sreInfo.field.unit"), true); // 单位 必要
+    API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("sreInfo.field.warehouse"), false); // 仓库
+    API_DTO_FIELD_DEFAULT(String, batch, ZH_WORDS_GETTER("sreInfo.field.batch"), false); // 批次号
+    API_DTO_FIELD_DEFAULT(String, mfd, ZH_WORDS_GETTER("sreInfo.field.mfd"), false); // 生产日期
+    API_DTO_FIELD_DEFAULT(Float64, price, ZH_WORDS_GETTER("sreInfo.field.price"), true); // 单价 必要
+    API_DTO_FIELD_DEFAULT(Float64, nums, ZH_WORDS_GETTER("sreInfo.field.nums"), true); // 数量 必要
+    API_DTO_FIELD_DEFAULT(String, serial, ZH_WORDS_GETTER("sreInfo.field.serial"), false); // 序列号
+    API_DTO_FIELD_DEFAULT(Float64, discount, ZH_WORDS_GETTER("sreInfo.field.discount"), false); // 折扣率
+    API_DTO_FIELD_DEFAULT(Float64, dsc, ZH_WORDS_GETTER("sreInfo.field.dsc"), false); // 折扣额
+    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sreInfo.field.total"), true); // 金额 必要
+    API_DTO_FIELD_DEFAULT(Float64, tax, ZH_WORDS_GETTER("sreInfo.field.tax"), false); // 税率
+    API_DTO_FIELD_DEFAULT(Float64, tat, ZH_WORDS_GETTER("sreInfo.field.tat"), false); // 税额
+    API_DTO_FIELD_DEFAULT(Float64, tpt, ZH_WORDS_GETTER("sreInfo.field.tpt"), true); // 价税合计 必要
+    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sreInfo.field.data"), false); // 备注信息
+};
+
+// 获取生成销售退货单数据
+class SellGenerateReturnDTO : public oatpp::DTO {
+    DTO_INIT(SellGenerateReturnDTO, DTO)
+
+    API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sre.field.source"), false); // 关联单据|SELL
+    API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sre.field.frame"), true); // 所属组织 必要
+    API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("sre.field.customer"), true); // 客户 必要
+    API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("sre.field.time"), true); // 单据时间 必要
+    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("sre.field.number"), true); // 单据编号 必要
+    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sre.field.total"), true); // 单据金额 必要
+    API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("sre.field.actual"), true); // 实际金额 必要
+    API_DTO_FIELD_DEFAULT(Float64, money, ZH_WORDS_GETTER("sre.field.money"), true); // 支付金额 必要
+    API_DTO_FIELD_DEFAULT(Float64, cost, ZH_WORDS_GETTER("sre.field.cost"), false); // 单据费用
+    API_DTO_FIELD_DEFAULT(String, account, ZH_WORDS_GETTER("sre.field.account"), false); // 结算账户
+    API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sre.field.people"), false); // 关联人员
+    API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("sre.field.logistics"), false); // 物流信息
+    API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("sre.field.file"), false); // 单据附件
+    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sre.field.data"), false); // 备注信息
+    API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("sre.field.more"), false); // 扩展信息
+    API_DTO_FIELD_DEFAULT(Int32, examine, ZH_WORDS_GETTER("sre.field.examine"), true); // 审核状态 必要
+    API_DTO_FIELD_DEFAULT(Int32, nucleus, ZH_WORDS_GETTER("sre.field.nucleus"), true); // 核销状态 必要
+    API_DTO_FIELD_DEFAULT(Int32, cse, ZH_WORDS_GETTER("sre.field.cse"), true); // 费用状态 必要
+    API_DTO_FIELD_DEFAULT(Int32, invoice, ZH_WORDS_GETTER("sre.field.invoice"), true); // 发票状态 必要
+    API_DTO_FIELD_DEFAULT(Int32, check, ZH_WORDS_GETTER("sre.field.check"), true); // 核对状态 必要
+    API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sre.field.user"), true); // 制单人 必要
+    API_DTO_FIELD_DEFAULT(List<Object<SellToSreInfoDTO>>, items, ZH_WORDS_GETTER("sre.field.items"), true); // 退货明细 必要
+};
+
+// 销售退货单明细 DTO
+
 
 #include OATPP_CODEGEN_END(DTO)
 

@@ -1,4 +1,3 @@
-# 接口描述部分
 summary:
  saleOrder:
   queryall: 获取销售订单列表
@@ -25,6 +24,9 @@ summary:
   exportsimple: 导出简单报表
   exportdetail: 导出详细报表
   counterreview: 反审核（支持批量）
+  check: 核对/反核对（支持批量）
+ 
+
 
 
 
@@ -40,6 +42,8 @@ summary:
   exportsimple: 导出简单报表
   exportdetail: 导出详细报表
   counterreview: 反审核（支持批量）
+  check: 核对/反核对（支持批量）
+  
 
 
 
@@ -67,6 +71,29 @@ saleOrder:
   price: 单价
   amount: 数量
   extraInfo: 备注信息
+
+
+# 销售订单详情部分
+SorInfo:
+ tag: 销售订单详情
+ field:
+  id: ID
+  pid: 所属ID
+  goods: 所属商品
+  attr: 辅助属性
+  unit: 单位
+  warehouse: 仓库 
+  price: 单价
+  nums: 数量
+  discount: 折扣率
+  dsc: 折扣额
+  total: 金额
+  tax: 税率
+  tat: 税额
+  tpt: 价税合计
+  data: 备注信息
+  handle: 出库数量
+  
 
 #退货单部分
 saleReturnOrder:
@@ -103,7 +130,19 @@ saleReturnOrder:
   begintime: 开始检索的时间
   endtime: 结束检索的时间
   items: 商品明细列表
-
+  ingoods: 传入的单条商品信息
+  outgoods: 传出的单条商品信息
+ sortOrder:
+  time: 时间排序方式(空:不排序|0:降序|1:升序)
+  number: 单据编号排序方式(空:不排序|0:降序|1:升序)
+  total: 单据金额排序方式(空:不排序|0:降序|1:升序)
+  actual: 实际金额排序方式(空:不排序|0:降序|1:升序)
+  money: 单据付款(实付金额)排序方式(空:不排序|0:降序|1:升序)
+  cost: 单据费用排序方式(空:不排序|0:降序|1:升序)
+ checkOrder:
+  false: 参数无效:ID列表为空
+  check: 核对完成
+  uncheck: 反核对完成
 #销售单部分
 sell:
  tag: 销售单
@@ -117,6 +156,7 @@ sell:
   total: 单据金额
   actual: 实际金额
   people: 关联人员
+  money: 实收金额
   cost: 单据费用
   account: 结算账户
   logistics: 物流信息
@@ -129,6 +169,31 @@ sell:
   invoice: 发票状态[0:未开票|1:部分开票|2:已开票|3:无需开具]
   check: 核对状态[0:未核对|1:已核对]
   user: 制单人
+
+# 采购订单部分
+bor:
+ tag: 采购订单
+ field:
+  id: ID
+  source: 关联单据
+  frame: 所属组织
+  supplier: 供应商
+  time: 单据时间
+  number: 单据编号
+  total: 单据金额
+  actual: 实际金额
+  people: 关联人员
+  arrival: 到货时间
+  logistics: 物流信息
+  file: 单据附件
+  data: 备注信息
+  more: 扩展信息
+  examine: 审核状态[0:未审核|1:已审核]
+  state: 入库状态[0:未入库|1:部分入库|2:已入库|3:关闭]
+  user: 制单人
+
+
+
 #商品部分
 goods:
  field:

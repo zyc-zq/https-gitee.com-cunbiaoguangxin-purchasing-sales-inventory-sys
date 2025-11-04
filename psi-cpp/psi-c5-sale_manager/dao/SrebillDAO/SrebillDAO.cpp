@@ -4,10 +4,10 @@
 
 
 
-uint64_t SrebillDAO::insert(const PtSrebillDO& dto) {
+uint64_t SrebillDAO::insert(const PtSrebillDO& billDO) {
     string sql = "INSERT INTO `sre_bill` (`id`,`pid`,`type`,`source`,`time`,`money`) VALUES (?, ?, ?, ?, ?, ?)";
-    return sqlSession->executeInsert(sql, "%s%s%s%s%dt%d", dto->getId(), dto->getPid(), dto->getType(),
-        dto->getSource(), dto->getTime(), dto->getMoney());
+    return sqlSession->executeInsert(sql, "%s%s%s%s%dt%d", billDO->getId(), billDO->getPid(), billDO->getType(),
+        billDO->getSource(), billDO->getTime(), billDO->getMoney());
 }
 
 bool SrebillDAO::update(const PtSrebillDO& dto) {
@@ -23,7 +23,7 @@ bool SrebillDAO::removeById(const string& id) {
 
 bool SrebillDAO::removeByPid(const string& pid) {
     string sql = "DELETE FROM `sre_bill` WHERE `pid`=?";
-    return sqlSession->executeUpdate(sql, "%s", pid) == 1;
+    return sqlSession->executeUpdate(sql, "%s", pid) >= 0;
 }
 
 //PtSrebillDO SrebillDAO::selectById(const string& id) {

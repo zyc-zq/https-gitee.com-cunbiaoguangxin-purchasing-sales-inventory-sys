@@ -11,6 +11,7 @@
 #include "domain/dto/SellDTO.h"
 #include "domain/query/SellQuery.h"
 #include "domain/vo/SellVO.h"
+#include "../../service/SellService/SellService.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -30,37 +31,42 @@ public://定义接口
 	ENDPOINT(API_M_POST, "/api/sales-note/batch-delete", batchDelete,
 		BODY_DTO(SalenoteDeleteDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		// 调用模拟执行函数，并用 API_HANDLER_RESP_VO 包装返回
-		API_HANDLER_RESP_VO(mockBatchDelete(dto));
+		API_HANDLER_RESP_VO(executeBatchDelete(dto));
 	}
 
-	// 批量审核销订单
-	ENDPOINT_INFO(batchApprove) {
+	// 批量审核
+	ENDPOINT_INFO(sellBatchApprove) {
 		API_DEF_ADD_AUTH();
-		info->summary = ZH_WORDS_GETTER("summary.sell.review");
+		info->summary = ZH_WORDS_GETTER("summary.sell.review");   // 可在 zh-dict.yaml 增加该键
 		info->addTag(API_TAG_SELL);
-		info->addResponse<Object<SalenoteAuditResultVO>>(Status::CODE_200, "application/json");
+		info->addResponse<Object<SellAuditResultVO>>(Status::CODE_200, "application/json");
 	}
-	ENDPOINT(API_M_POST, "/sell/batch-approve", batchApprove,
-		BODY_DTO(SalenoteAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
-		API_HANDLER_RESP_VO(mockBatchApprove(dto));
+	ENDPOINT(API_M_POST, "/api/sell/batch-approve", sellBatchApprove,
+		BODY_DTO(SellAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+		API_HANDLER_RESP_VO(executeBatchApprove(dto));
 	}
 
-	// 批量反审核销售单
-	ENDPOINT_INFO(batchUnapprove) {
+	// 批量反审核
+	ENDPOINT_INFO(sellBatchUnapprove) {
 		API_DEF_ADD_AUTH();
-		info->summary = ZH_WORDS_GETTER("summary.sell.counterreview");
+		info->summary = ZH_WORDS_GETTER("summary.sell.counterreview"); // 同上，建议在字典里补
 		info->addTag(API_TAG_SELL);
-		info->addResponse<Object<SalenoteAuditResultVO>>(Status::CODE_200, "application/json");
+		info->addResponse<Object<SellAuditResultVO>>(Status::CODE_200, "application/json");
 	}
-	ENDPOINT(API_M_POST, "sell/batch-unapprove", batchUnapprove,
-		BODY_DTO(SalenoteAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
-		API_HANDLER_RESP_VO(mockBatchUnapprove(dto));
+	ENDPOINT(API_M_POST, "/api/sell/batch-unapprove", sellBatchUnapprove,
+		BODY_DTO(SellAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
+		API_HANDLER_RESP_VO(executeBatchUnapprove(dto));
 	}
 
-	// 定义导入数据接口描述
-	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("summary.sell.import"), importSell, SellimportDTO::Wrapper, StringJsonVO::Wrapper, API_TAG_SELL);
-	// 定义导入数据处理端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sell/import", importSell, REQUEST(shared_ptr<IncomingRequest>, request), execImportSell(request));
+
+	// 导入数据（前端解析表格后发给后端）
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.import"),
+		modifySellImport, Boolean, API_TAG_SELL);
+
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sell/modifySellImport",
+		modifySellImport,
+		BODY_DTO(SellImportDTO::Wrapper, dto),
+		execSellImport(authObject->getPayload(), dto));
 
 	//接口描述部分3个
 	ENDPOINT_INFO(querySellList)
@@ -126,16 +132,14 @@ public://定义接口
 
 
 	//模块2--慵懒的汪负责
-
 	//修改销售单描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.modify"), modifySell, StringJsonVO::Wrapper, API_TAG_SELL);
 	//修改销售单端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/Sell/modify", modifySell, BODY_DTO(SellUpdateDTO::Wrapper, dto), executeModify(dto));
-
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/Sell/modify", modifySell, BODY_DTO(SellUpdateDTO::Wrapper, dto), executeModify(dto, authObject->getPayload()));
 	//导出简单报表描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("summary.sell.exportsimple"), exportsample, SellListQuery, Void, API_TAG_SELL);//2.要导出为excel 3.dto要根据原型图来.
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("summary.sell.exportsimple"), exportsample, SellListQuery, Void, API_TAG_SELL);
 	//导出简单报表端点
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/sell/simple", exportsample, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/simple", exportsample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerysimple(userQuery););
 
 	//导出详细报表描述
@@ -143,37 +147,31 @@ public://定义接口
 	//导出详细报表端点
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/Detial", querymore, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerymore(userQuery););
-
+	
 	//获取生成销售退货单数据,根据单据编号返回
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.modifySellGenerateReturn"), modifySellGenerateReturn, SellGenerateReturnDTO::Wrapper, API_TAG_SELL);
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySellGenerateReturn/{code}", modifySellGenerateReturn, PATH(String, code), execSellGenerateReturn(code));
-
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySellGenerateReturn/{number}", modifySellGenerateReturn, PATH(String, number), execSellGenerateReturn(number));
 private://定义接口执行函数
 	// 模拟执行函数（返回 VO）
-	SalenoteDeleteResultVO::Wrapper mockBatchDelete(const SalenoteDeleteDTO::Wrapper& dto) {
-		return std::make_shared<SalenoteDeleteResultVO>();
-	}
+	SalenoteDeleteJsonVO::Wrapper executeBatchDelete(const SalenoteDeleteDTO::Wrapper& dto);
 
-	SalenoteAuditResultVO::Wrapper mockBatchApprove(const SalenoteAuditDTO::Wrapper& dto) {
-		return std::make_shared<SalenoteAuditResultVO>();
-	}
-
-	SalenoteAuditResultVO::Wrapper mockBatchUnapprove(const SalenoteAuditDTO::Wrapper& dto) {
-		return std::make_shared<SalenoteAuditResultVO>();
-	}
+	
 
 	// 导入数据
-	StringJsonVO::Wrapper execImportSell(const std::shared_ptr<IncomingRequest>& request);
+	Boolean execSellImport(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto);
 	SellListJsonVO::Wrapper execSellQueryList(const SellListQuery::Wrapper& query);
 	SellDetailJsonVO::Wrapper execSellQueryDetail(const SellDetailQuery::Wrapper& query);
 	SellAddJsonVO::Wrapper execSellAddList(const SellCreateDTO::Wrapper& dto);
 
 	//模块2--慵懒的汪负责
-	StringJsonVO::Wrapper executeModify(const SellUpdateDTO::Wrapper& dto);
-	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executequerysimple(const SellListQuery::Wrapper& query);
-	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executequerymore(const SellListQuery::Wrapper& query);
+	StringJsonVO::Wrapper executeModify(const SellUpdateDTO::Wrapper& dto, const PayloadDTO& payload);
+	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> executequerysimple(const SellListQuery::Wrapper& query);
+	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> executequerymore(const SellListQuery::Wrapper& query);
 	
 	SellGenerateReturnDTO::Wrapper execSellGenerateReturn(const oatpp::String& code);
+
+	SellAuditJsonVO::Wrapper executeBatchApprove(const SellAuditDTO::Wrapper& dto);
+	SellAuditJsonVO::Wrapper executeBatchUnapprove(const SellAuditDTO::Wrapper& dto);
 };
 
 #undef API_TAG_SELL

@@ -1,32 +1,64 @@
 #pragma once
+/*
+ Copyright Zero One Star. All rights reserved.
+
+ @Author: awei
+ @Date: 2022/10/25 14:23:49
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+	  https://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+*/
+
 #ifndef _SELL_DAO_
 #define _SELL_DAO_
 
-#include "BaseDAO.h"                  // ÏîÄ¿»ù´¡DAOÀà
-#include "domain/do/SellViewDO.h"    // ÏúÊÛµ¥Ö÷±íDO    ¡ª¡ª¡ª¡ª¡ª¡ªÕâÀïÕûºÏÊ±»»³É#include "domain/do/SellDO.h" 
-#include "SellMapper.h"
-class SellDAO : public BaseDAO {
+#include "BaseDAO.h"
+#include "../../domain/do/SellDO.h"
+#include "../../domain/query/SellQuery.h"
+#include"id/UuidFacade.h"
+#include"domain/dto/SellDTO.h"
+/**
+ * ç¤ºä¾‹è¡¨æ•°æ®åº“æ“ä½œå®ç°
+ */
+class SellDAO : public BaseDAO
+{
+private:
 public:
-    // 1. Ìõ¼ş¹¹½¨Æ÷£ºÆ´½ÓÏúÊÛµ¥ÁĞ±íµÄ²éÑ¯Ìõ¼ş
-    std::string queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
+	//æ ¹æ®è®¢å•ç¼–å·è·å–Sell
+	std::list<SellDO> selectByNumber(const std::string& number);
+private:
+	//************************************
+	// Method:      queryConditionBuilder
+	// FullName:    SampleDAO::queryConditionBuilder
+	// Access:      private 
+	// Returns:     std::string è¿”å›æ¡ä»¶SQLè¯­å¥ï¼Œå³WHEREéƒ¨åˆ†çš„è¯­å¥
+	// Parameter:   const SampleQuery::Wrapper& query æŸ¥è¯¢æ•°æ®å¯¹è±¡
+	// Parameter:   SqlParams& params å­˜æ”¾æŸ¥è¯¢æ•°æ®çš„å‚æ•°å¯¹è±¡
+	// Description: æŸ¥è¯¢æ¡ä»¶æ„å»ºå™¨ï¼Œæ ¹æ®SampleQueryå¯¹è±¡åŠ¨æ€æ„å»ºæŸ¥è¯¢æ¡ä»¶ç›¸å…³å‚æ•°
+	//************************************
+	inline std::string queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
+public:
+	// ç»Ÿè®¡æ•°æ®æ¡æ•°
+	uint64_t count(const SellListQuery::Wrapper& query);
+	// åˆ†é¡µæŸ¥è¯¢æ•°æ®
+	std::list<SellDO> selectWithPage(const SellListQuery::Wrapper& query);
+	// æŒ‰IDåˆ é™¤é”€å”®å•
+   bool deleteById(const std::string& id);
+   //å¯¼å…¥æ•°æ®
+   bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto, std::string& sell_uuid);
 
-    // 2. Í³¼Æ·ûºÏÌõ¼şµÄÏúÊÛµ¥ÊıÁ¿
-    uint64_t count(const SellListQuery::Wrapper& query);
-
-    // 3. ·ÖÒ³²éÑ¯ÏúÊÛµ¥ÁĞ±í
-    std::list<PtrSellDO> selectWithPage(const SellListQuery::Wrapper& query);
-
-    // 4. °´ID²éÑ¯ÏúÊÛµ¥ÏêÇé
-    PtrSellDO selectById(const std::string& id);
-
-    // 5. ĞÂÔöÏúÊÛµ¥
-    bool insert(const PtrSellDO& sellDO);
-
-    // 6. ¸üĞÂÏúÊÛµ¥
-    bool update(const PtrSellDO& sellDO);
-
-    // 7. °´IDÉ¾³ıÏúÊÛµ¥
-    bool deleteById(const std::string& id);
+   bool approveById(const std::string& id);    // examine = 1
+   bool unapproveById(const std::string& id);  // examine = 0
+   bool isOrderApproved(const std::string& id);
 };
 
-#endif // !_SELL_DAO_
+#endif;//SELL_DAO

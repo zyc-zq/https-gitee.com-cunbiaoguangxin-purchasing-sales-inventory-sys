@@ -3,8 +3,6 @@
 #include "SorInfoMapper.h"
 
 
-
-
 bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 {
 	string id = soiDO.getId();
@@ -13,16 +11,16 @@ bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 	string attr = soiDO.getAttr();
 	string unit = soiDO.getUnit();
 	string warehouse = soiDO.getWarehouse();
-	int price = soiDO.getPrice();
-	int nums = soiDO.getNums();
-	int discount = soiDO.getDiscount();
-	int dsc = soiDO.getDsc();
-	int total = soiDO.getTotal();
-	int tax = soiDO.getTax();
-	int tat = soiDO.getTat();
-	int tpt = soiDO.getTpt();
+	double price = soiDO.getPrice();
+	double nums = soiDO.getNums();
+	double discount = soiDO.getDiscount();
+	double dsc = soiDO.getDsc();
+	double total = soiDO.getTotal();
+	double tax = soiDO.getTax();
+	double tat = soiDO.getTat();
+	double tpt = soiDO.getTpt();
 	string data = soiDO.getData();
-	int handle = soiDO.getHandle();
+	double handle = soiDO.getHandle();
 
 	if (id.empty() || pid.empty() || goods.empty())
 		return false;
@@ -31,7 +29,7 @@ bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 		"INSERT INTO `sor_info` (`id`,`pid`,`goods`,`attr`,\
 								`unit`,`warehouse`,`price`,`nums`,\
 								`discouce`,`dsc`,`total`,`tax`,`tat`,`tpt`,`data`,`handle`)\
-		VALUE ('%s','%s','%s','%s','%s','%s','%i','%i','%i','%i','%i','%i','%i','%s','%i',)";
+		VALUE ('%s','%s','%s','%s','%s','%s','%d','%d','%d','%d','%d','%d','%d','%s','%d',)";
 	snprintf
 	(
 		sqlBuffer,
@@ -60,22 +58,13 @@ bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
 
 }
 
-//PtrSor_infoDO SorInfoDAO::querySorInfoByID(const string& id)
-//{
-//	const std::string sql = "SELECT * FROM sor_info WHERE id = ?";
-//	return sqlSession->executeQueryOne<PtrSor_infoDO>(sql, PtrSorInfoMapper(), "%s", id);
-//}
+
 
 int64_t SorInfoDAO::count()
 {
 	return 0;
 }
 
-//std::list<PtrSor_infoDO> SorInfoDAO::selectAll(const SorInfoQuery::Wrapper& query)
-//{
-//	string sql = "select * from sor_info ORDER BY id ASC;";
-//	return sqlSession->executeQuery<PtrSor_infoDO>(sql, PtrSorInfoMapper());
-//}
 
 int SorInfoDAO::deleteSorInfoByID(const string& id)
 {
@@ -119,16 +108,16 @@ int SorInfoDAO::updateSorInfo(const SorInfoDO& soiDO)
 		string attr = soiDO.getAttr();
 		string unit = soiDO.getUnit();
 		string warehouse = soiDO.getWarehouse();
-		int price = soiDO.getPrice();
-		int nums = soiDO.getNums();
-		int discount = soiDO.getDiscount();
-		int dsc = soiDO.getDsc();
-		int total = soiDO.getTotal();
-		int tax = soiDO.getTax();
-		int tat = soiDO.getTat();
-		int tpt = soiDO.getTpt();
+		double price = soiDO.getPrice();
+		double nums = soiDO.getNums();
+		double discount = soiDO.getDiscount();
+		double dsc = soiDO.getDsc();
+		double total = soiDO.getTotal();
+		double tax = soiDO.getTax();
+		double tat = soiDO.getTat();
+		double tpt = soiDO.getTpt();
 		string data = soiDO.getData();
-		int handle = soiDO.getHandle();
+		double handle = soiDO.getHandle();
 
 		char sqlBuffer[1024] = { 0 };
 		string sqlTemplate = "UPDATE UPDATE sor_info \
@@ -167,6 +156,43 @@ int SorInfoDAO::updateSorInfo(const SorInfoDO& soiDO)
 		std::cerr << "Error updating SorInfo with ID " << id << ": " << e.what() << std::endl;
 		return 0;
 	}
+}
+
+bool SorInfoDAO::importData(const PayloadDTO& payload, const SorImportDTO::Wrapper& dto,const std::string &sor_uuid)
+{
+	UuidFacade uf;
+	for (auto& item : (*dto->items)) {
+		std::string insertSorInfoSQL = "INSERT INTO `sor_info` (\
+        `id`, `pid`, `goods`, `attr`, `unit`, `warehouse`, `price`, `nums`,\
+        `discount`, `dsc`, `total`, `tax`, `tat`, `tpt`, `data`\
+        ) VALUES( '" + uf.genUuid() + "','" + sor_uuid + "','" + item->goods + "'," + \
+			(item->attr->empty() ? "NULL" : "'" + item->attr + "'") + "," + \
+			(item->unit->empty() ? "NULL" : "'" + item->unit + "'") + ",'" + \
+			item->warehouse + "'," + std::to_string(item->price) + "," + \
+			std::to_string(item->nums) + "," + std::to_string(item->discount) + "," + \
+			std::to_string(item->dsc ? item->dsc : 0.0000) + "," + \
+			std::to_string(item->total ? item->total : 0.0000) + "," + \
+			std::to_string(item->tax) + "," + \
+			std::to_string(item->tat ? item->tat : 0.0000) + "," + \
+			std::to_string(item->tpt ? item->tpt : 0.0000) + "," + \
+			(item->data->empty() ? "NULL" : "'" + item->data + "'") + ")";
+		if (sqlSession->executeUpdate(insertSorInfoSQL) == 0) {
+			//sqlSession->rollbackTransaction();
+			return false;
+		}
+		//cout << "item get\n";
+	}
+	return true;
+}
+
+
+std::list<PtrSorInfoDO> SorInfoDAO::selectByOrderId(string id) {
+	string sql = "select id,pid,goods,attr,unit,warehouse,price,nums,discount,dsc,total,`data` "
+		"FROM sor_info "
+		"WHERE pid = ?";
+	SqlParams params;
+	SQLPARAMS_PUSH(params, "s", std::string, id);
+	return sqlSession->executeQuery<PtrSorInfoDO>(sql, SorInfoByPidMapper(), params);
 }
 
 

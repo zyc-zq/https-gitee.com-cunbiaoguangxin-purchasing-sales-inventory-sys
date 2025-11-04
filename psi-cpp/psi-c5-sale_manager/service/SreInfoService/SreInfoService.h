@@ -15,8 +15,11 @@
 
 // DAO
 #include "dao/SreInfoDAO/SreInfoDAO.h"                        
+#include "domain/query/SaleReturnOrderQuery.h"
 
 class SreInfoService {
 public:
+	//把符合条件的DO转为DTO
+	oatpp::List<SreSingleInfoDTO::Wrapper> getSreInfosByid(const SreDetailQuery::Wrapper& query);
 
 };

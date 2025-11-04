@@ -14,63 +14,66 @@ class SaleOrderDetailJsonVO :public JsonVO<SaleOrderDetailDTO::Wrapper> {
 };
 
 /*
-	å°†ç”Ÿæˆçš„é”€å”®å•å“åº”ç»™å®¢æˆ·ç«¯çš„JSONå¯¹è±¡
+	½«Éú³ÉµÄÏúÊÛµ¥ÏìÓ¦¸ø¿Í»§¶ËµÄJSON¶ÔÏó
 */
-class SO_by_saleJsonVO : public JsonVO<addSO_by_saleDTO::Wrapper> {
-	DTO_INIT(SO_by_saleJsonVO, JsonVO<addSO_by_saleDTO::Wrapper>);
+class SO_by_saleJsonVO : public JsonVO<SellGenerateDTO::Wrapper> {
+	DTO_INIT(SO_by_saleJsonVO, JsonVO<SellGenerateDTO::Wrapper>);
+
+    DTO_FIELD(String, pid);
+    DTO_FIELD(String, goods);
+    DTO_FIELD(String, unit);
+    DTO_FIELD(String, warehouse);
+    DTO_FIELD(Float64, price);
+    DTO_FIELD(Float64, nums);
+    DTO_FIELD(Float64, total);
+    DTO_FIELD(Float64, tax);
+    DTO_FIELD(Float64, tat);
+    DTO_FIELD(Float64, tpt);
+
+
 };
 
 /*
-	å°†ç”Ÿæˆçš„é”€å”®å•å“åº”ç»™å®¢æˆ·ç«¯çš„JSONå¯¹è±¡
+	½«Éú³ÉµÄ²É¹º¶©µ¥ÏìÓ¦¸ø¿Í»§¶ËµÄJSON¶ÔÏó
 */
-class PO_by_saleJsonVO : public JsonVO<addPO_by_saleDTO::Wrapper> {
-	DTO_INIT(PO_by_saleJsonVO, JsonVO<addPO_by_saleDTO::Wrapper>);
+class PO_by_saleJsonVO : public JsonVO<PurchaseGenerateDTO::Wrapper> {
+	DTO_INIT(PO_by_saleJsonVO, JsonVO<PurchaseGenerateDTO::Wrapper>);
+
+    DTO_FIELD(String, pid);
+    DTO_FIELD(String, goods);
+    DTO_FIELD(String, unit);
+    DTO_FIELD(String, warehouse);
+    DTO_FIELD(Float64, price);
+    DTO_FIELD(Float64, nums);
+    DTO_FIELD(Float64, total);
+    DTO_FIELD(Float64, tax);
+    DTO_FIELD(Float64, tat);
+    DTO_FIELD(Float64, tpt);
 };
 
-// æ‰¹é‡åˆ é™¤é”€å”®è®¢å•è¿”å›ç»“æœ
+// ÅúÁ¿É¾³ıÏúÊÛ¶©µ¥·µ»Ø½á¹û
 class SorDeleteResultVO : public oatpp::DTO {
+    
     DTO_INIT(SorDeleteResultVO, DTO);
-
-    // æˆåŠŸåˆ é™¤çš„è®¢å•æ•°é‡
-    DTO_FIELD(Int32, successCount) = 2;
-    DTO_FIELD_INFO(successCount) {
-        //info->description = "æˆåŠŸåˆ é™¤çš„è®¢å•æ•°é‡";
-    }
-
-    // åˆ é™¤å¤±è´¥çš„è®¢å•æ•°é‡
-    DTO_FIELD(Int32, failureCount) = 0;
-    DTO_FIELD_INFO(failureCount) {
-        //info->description = "åˆ é™¤å¤±è´¥çš„è®¢å•æ•°é‡";
-    }
-
-    // åˆ é™¤å¤±è´¥çš„è®¢å•IDåˆ—è¡¨
+    DTO_FIELD(Int32, successCount);
+    DTO_FIELD(Int32, failureCount);
+    // É¾³ıÊ§°ÜµÄ¶©µ¥IDÁĞ±í
     DTO_FIELD(List<String>, failedOrderIds) = {};
-    DTO_FIELD_INFO(failedOrderIds) {
-        //info->description = "åˆ é™¤å¤±è´¥çš„è®¢å•IDåˆ—è¡¨";
-    }
 };
 
-// æ‰¹é‡å®¡æ ¸/åå®¡æ ¸é”€å”®è®¢å•è¿”å›ç»“æœ
+// ÅúÁ¿ÉóºË/·´ÉóºËÏúÊÛ¶©µ¥·µ»Ø½á¹û
 class SorAuditResultVO : public oatpp::DTO {
     DTO_INIT(SorAuditResultVO, DTO);
 
-    // æˆåŠŸå®¡æ ¸/åå®¡æ ¸çš„è®¢å•æ•°é‡
-    DTO_FIELD(Int32, successCount) = 2;
-    DTO_FIELD_INFO(successCount) {
-        //info->description = "æˆåŠŸå¤„ç†çš„è®¢å•æ•°é‡";
-    }
+    // ³É¹¦ÉóºË/·´ÉóºËµÄ¶©µ¥ÊıÁ¿
+    DTO_FIELD(Int32, successCount);
 
-    // å¤±è´¥çš„è®¢å•æ•°é‡
-    DTO_FIELD(Int32, failureCount) = 0;
-    DTO_FIELD_INFO(failureCount) {
-        //info->description = "å¤„ç†å¤±è´¥çš„è®¢å•æ•°é‡";
-    }
-
-    // å¤±è´¥çš„è®¢å•IDåˆ—è¡¨
+    // Ê§°ÜµÄ¶©µ¥ÊıÁ¿
+    DTO_FIELD(Int32, failureCount);
+    // Ê§°ÜµÄ¶©µ¥IDÁĞ±í
     DTO_FIELD(List<String>, failedOrderIds) = {};
-    DTO_FIELD_INFO(failedOrderIds) {
-        //info->description = "å¤„ç†å¤±è´¥çš„è®¢å•IDåˆ—è¡¨";
-    }
+   
+
 };
 class SorDeleteJsonVO : public JsonVO<SorDeleteResultVO::Wrapper> {
     DTO_INIT(SorDeleteJsonVO, JsonVO<SorDeleteResultVO::Wrapper>);
