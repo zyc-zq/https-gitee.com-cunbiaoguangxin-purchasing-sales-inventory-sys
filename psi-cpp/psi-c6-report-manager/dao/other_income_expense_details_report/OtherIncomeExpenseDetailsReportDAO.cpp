@@ -155,7 +155,7 @@ std::list<OtherIncomeExpenseDetailsReportViewDO> OtherIncomeExpenseDetailsReport
         "main.type, "
         "main.frame, "
         "main.contact_unit, "
-        "DATE_FORMAT(main.time, '%Y-%m-%d'), "
+        "DATE_FORMAT(main.time, '%Y-%m-%d %H:%i:%s'), "
         "main.number, "
         "main.iet, "            //直接使用main子查询已关联的iet，无需额外关联
         "main.ice_total, "
