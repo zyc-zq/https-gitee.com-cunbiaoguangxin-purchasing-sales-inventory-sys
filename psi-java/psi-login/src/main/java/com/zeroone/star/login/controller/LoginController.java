@@ -28,6 +28,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -51,6 +52,7 @@ import java.util.concurrent.TimeUnit;
 @RestController
 @RequestMapping("login")
 @Api(tags = "login")
+@RefreshScope
 public class LoginController implements LoginApis {
     @Resource
     OauthService oAuthService;
