@@ -25,8 +25,8 @@ public class BatchDetailDTO {
 
     @ExcelProperty(value = "操作时间", index = 2)
     @ColumnWidth(20)
-    @ApiModelProperty(value = "操作时间(毫秒时间戳)", example = "2025-10-13")
-    private LocalDate time;
+    @ApiModelProperty(value = "操作时间", example = "2025-10-13")
+    private String time;
 
     @ExcelProperty(value = "单据类型", index = 3)
     @ColumnWidth(15)
@@ -45,6 +45,6 @@ public class BatchDetailDTO {
 
     @ExcelProperty(value = "操作数量", index = 6)
     @ColumnWidth(12)
-    @ApiModelProperty(value = "操作数量", example = "1")
+    @ApiModelProperty(value = "操作数量", example = "1.0000")
     private BigDecimal nums;
 }
