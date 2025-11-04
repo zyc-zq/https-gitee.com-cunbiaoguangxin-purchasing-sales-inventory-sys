@@ -17,7 +17,7 @@ public class InventoryVerifyDTO  implements Serializable {
     @ApiModelProperty(value = "商品id", example = "g001")
     private String goodId;
 
-    @ApiModelProperty(value = "商品属性Id", example = "1,2,3,4")
+    @ApiModelProperty(value = "商品属性Id", example = "1")
     private String attrId;
 
     @ApiModelProperty(value = "仓库Id", example = "1号仓库")
