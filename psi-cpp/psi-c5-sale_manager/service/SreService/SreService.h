@@ -43,7 +43,6 @@ public:
 	//5.核对/反核对销售退货单
 	bool checkById(const std::string& id, bool checkStatus);
 
-	//jinyang
 	//批量导入退货单数据
 	ImportResultDTO::Wrapper importData(const SaleReturnBatchImportDTO::Wrapper& dto);
 
@@ -52,5 +51,4 @@ public:
 
 	// 批量反审核  
 	BatchOperationVO::Wrapper batchUnapprove(const SaleReturnAuditDTO::Wrapper& dto);
-
 };

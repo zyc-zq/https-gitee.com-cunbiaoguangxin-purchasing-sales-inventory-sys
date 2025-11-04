@@ -362,7 +362,7 @@ std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SaleReturnOrderC
     return response;
 }
 
-//jinyang
+//批量导入数据
 ImportResultDTO::Wrapper SaleReturnOrderController::executeImport(const SaleReturnBatchImportDTO::Wrapper& dto) {
     SreService service;
     return service.importData(dto);

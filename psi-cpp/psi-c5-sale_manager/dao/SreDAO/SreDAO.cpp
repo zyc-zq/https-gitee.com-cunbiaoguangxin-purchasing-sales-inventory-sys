@@ -392,7 +392,6 @@ bool SreDAO::updateCheckStatus(const std::string& id, int checkStatus) {
 	return false;
 }
 
-//jinyang
 
 // 审核DAO
 bool SreDAO::approveById(const std::string& id) {
@@ -417,7 +416,6 @@ bool SreDAO::unapproveById(const std::string& id) {
 }
 
 //数据导入DAO
-
 bool SreDAO::importData(const PayloadDTO& payload, const oatpp::Object<SaleReturnOrderImportDTO>& dto, std::string& sre_uuid) {
 	UuidFacade uf;
 	sre_uuid = uf.genUuid();

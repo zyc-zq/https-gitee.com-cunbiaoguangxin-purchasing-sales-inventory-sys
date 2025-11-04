@@ -260,11 +260,13 @@ private://3.定义接口执行函数
 
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportSreDetail(const  SreExportDetailQuery::Wrapper& query);
 
-	//jinyang
+	//审核
 	BatchOperationVO::Wrapper executeBatchApprove(const SaleReturnAuditDTO::Wrapper& dto);
 
+	//反审核
 	BatchOperationVO::Wrapper executeBatchUnapprove(const SaleReturnAuditDTO::Wrapper& dto);
 
+	//数据导入
 	ImportResultDTO::Wrapper executeImport(const SaleReturnBatchImportDTO::Wrapper& dto);
 
 	BatchOperationVO::Wrapper executeCheck(const SreCheckDTO::Wrapper& dto);
