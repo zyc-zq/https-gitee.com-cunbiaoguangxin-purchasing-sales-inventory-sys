@@ -299,17 +299,17 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
         BillDO billDO = new BillDO();
         BeanUtil.copyProperties(vsAddDTO, billDO);
         // 获取制单人
-        try {
-            UserDTO currentUser = userHolder.getCurrentUser();
-            System.out.println(currentUser);
-            billDO.setUser(currentUser.getUsername());
-        } catch (Exception e) {
-            log.warn("获取当前用户失败{}", e);
-            return VerificationSheetAddVO.builder()
-                    .msg("获取当前用户失败")
-                    .id(null)
-                    .build();
-        }
+//        try {
+//            UserDTO currentUser = userHolder.getCurrentUser();
+//            System.out.println(currentUser);
+//            billDO.setUser(currentUser.getUsername());
+//        } catch (Exception e) {
+//            log.warn("获取当前用户失败{}", e);
+//            return VerificationSheetAddVO.builder()
+//                    .msg("获取当前用户失败")
+//                    .id(null)
+//                    .build();
+//        }
         billDO.setUser("admin");
         // 1.2 添加到核销单主表
         billMapper.insert(billDO);
@@ -438,59 +438,218 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
      */
     @Override
     public VerificationSheetModifyVO updateVS(VerificationSheetModifyDTO vsModifyDTO, String token) {
-        // 1. 修改核销单主表
+        // 1. 更新主表
         BillDO billDO = new BillDO();
         BeanUtil.copyProperties(vsModifyDTO, billDO);
-        // 获取制单人id
-        try {
-            UserDTO currentUser = userHolder.getCurrentUser();
-            billDO.setUser(currentUser.getUsername());
-        } catch (Exception e) {
-            log.warn("获取当前用户失败", e);
-            return VerificationSheetModifyVO.builder()
-                    .msg("获取当前用户失败")
-                    .id(null)
-                    .build();
-        }
-        //billDO.setUser("admin");
+
+//        try {
+//            UserDTO currentUser = userHolder.getCurrentUser();
+//            billDO.setUser(currentUser.getUsername());
+//        } catch (Exception e) {
+//            log.warn("获取当前用户失败", e);
+//            return VerificationSheetModifyVO.builder()
+//                    .msg("获取当前用户失败")
+//                    .id(null)
+//                    .build();
+//        }
+        billDO.setUser("admin");
+
         int i = billMapper.updateById(billDO);
-        if(i == 0){
+        if (i == 0) {
             return VerificationSheetModifyVO.builder()
                     .msg("主表更新失败：id=" + billDO.getId())
                     .id(null)
                     .build();
         }
+
         String billId = billDO.getId();
 
-        // 2. 遍历详情列表：根据id判断是否更新或新增
-        for(VerificationSheetModifyDetailDTO detail: vsModifyDTO.getDetail()) {
-            // 2.1构建billInfoDO
+        // ===============================
+        // 2. 删除旧的明细和关联单据
+        // ===============================
+        List<BillInfoDO> oldDetails = billInfoMapper.selectList(
+                new QueryWrapper<BillInfoDO>().eq("pid", billId)
+        );
+
+        for (BillInfoDO old : oldDetails) {
+            String mold = old.getMold();
+
+            // 删除对应 *_bill 表中的记录（根据 source = billInfo.id）
+            BaseMapper billMapper = (BaseMapper) billMapperMap.get(mold);
+            if (billMapper != null) {
+                billMapper.delete(new QueryWrapper<>().eq("source", old.getId()));
+            }
+        }
+
+        // 删除 bill_info 记录
+        billInfoMapper.delete(new QueryWrapper<BillInfoDO>().eq("pid", billId));
+        log.info("删除核销单 [{}] 旧的明细记录 {} 条", billId, oldDetails.size());
+
+        // ===============================
+        // 3. 重新插入新的明细与关联单据
+        // ===============================
+        for (VerificationSheetModifyDetailDTO detail : vsModifyDTO.getDetail()) {
+            // 插入新的 bill_info
             BillInfoDO billInfoDO = new BillInfoDO();
             billInfoDO.setBill(detail.getBill());
             billInfoDO.setMold(detail.getMold());
             billInfoDO.setMoney(detail.getMoney());
             billInfoDO.setPid(billId);
             billInfoDO.setSource(detail.getSource());
+            billInfoMapper.insert(billInfoDO);
 
-            BillInfoDO existing = billInfoMapper.selectById(detail.getId());
-            if (existing != null) {
-                // 更新
-                billInfoDO.setId(detail.getId());
-                billInfoMapper.updateById(billInfoDO);
-            } else {
-                // 新增
-                billInfoDO.setId(null);
-                billInfoMapper.insert(billInfoDO);
+            // 插入新的关联单据（根据 mold）
+            String mold = detail.getMold();
+            switch (mold) {
+                case "imy": {
+                    ImyBillDO imyBillDO = new ImyBillDO();
+                    imyBillDO.setPid(detail.getSource());
+                    imyBillDO.setType(detail.getBill());
+                    imyBillDO.setSource(billInfoDO.getId());
+                    imyBillDO.setTime(detail.getTime());
+                    imyBillDO.setMoney(detail.getMoney());
+                    imyBillMapper.insert(imyBillDO);
+                    break;
+                }
+                case "omy": {
+                    OmyBillDO omyBillDO = new OmyBillDO();
+                    omyBillDO.setPid(detail.getSource());
+                    omyBillDO.setType(detail.getBill());
+                    omyBillDO.setSource(billInfoDO.getId());
+                    omyBillDO.setTime(detail.getTime());
+                    omyBillDO.setMoney(detail.getMoney());
+                    omyBillMapper.insert(omyBillDO);
+                    break;
+                }
+                case "sell": {
+                    SellBillDO sellBillDO = new SellBillDO();
+                    sellBillDO.setPid(detail.getSource());
+                    sellBillDO.setType(detail.getBill());
+                    sellBillDO.setSource(billInfoDO.getId());
+                    sellBillDO.setTime(detail.getTime());
+                    sellBillDO.setMoney(detail.getMoney());
+                    sellBillMapper.insert(sellBillDO);
+                    break;
+                }
+                case "sre": {
+                    SreBillDO sreBillDO = new SreBillDO();
+                    sreBillDO.setPid(detail.getSource());
+                    sreBillDO.setType(detail.getBill());
+                    sreBillDO.setSource(billInfoDO.getId());
+                    sreBillDO.setTime(detail.getTime());
+                    sreBillDO.setMoney(detail.getMoney());
+                    sreBillMapper.insert(sreBillDO);
+                    break;
+                }
+                case "ice": {
+                    IceBillDO iceBillDO = new IceBillDO();
+                    iceBillDO.setPid(detail.getSource());
+                    iceBillDO.setType(detail.getBill());
+                    iceBillDO.setSource(billInfoDO.getId());
+                    iceBillDO.setTime(detail.getTime());
+                    iceBillDO.setMoney(detail.getMoney());
+                    iceBillMapper.insert(iceBillDO);
+                    break;
+                }
+                case "buy": {
+                    BuyBillDO buyBillDO = new BuyBillDO();
+                    buyBillDO.setPid(detail.getSource());
+                    buyBillDO.setType(detail.getBill());
+                    buyBillDO.setSource(billInfoDO.getId());
+                    buyBillDO.setTime(detail.getTime());
+                    buyBillDO.setMoney(detail.getMoney());
+                    buyBillMapper.insert(buyBillDO);
+                    break;
+                }
+                case "bre": {
+                    BreBillDO breBillDO = new BreBillDO();
+                    breBillDO.setPid(detail.getSource());
+                    breBillDO.setType(detail.getBill());
+                    breBillDO.setSource(billInfoDO.getId());
+                    breBillDO.setTime(detail.getTime());
+                    breBillDO.setMoney(detail.getMoney());
+                    breBillMapper.insert(breBillDO);
+                    break;
+                }
+                case "oce": {
+                    OceBillDO oceBillDO = new OceBillDO();
+                    oceBillDO.setPid(detail.getSource());
+                    oceBillDO.setType(detail.getBill());
+                    oceBillDO.setSource(billInfoDO.getId());
+                    oceBillDO.setTime(detail.getTime());
+                    oceBillDO.setMoney(detail.getMoney());
+                    oceBillMapper.insert(oceBillDO);
+                    break;
+                }
+                default:
+                    throw new IllegalArgumentException("不支持的单据类型：" + mold);
             }
-
-            // 3. 同步更新/新增关联单据
-            syncRelatedBill(detail, billInfoDO);
         }
+
+        // ===============================
+        // 4. 返回
+        // ===============================
         return VerificationSheetModifyVO.builder()
                 .msg("success")
                 .id(billId)
                 .build();
     }
+
+//    @Override
+//    public VerificationSheetModifyVO updateVS(VerificationSheetModifyDTO vsModifyDTO, String token) {
+//        // 1. 修改核销单主表
+//        BillDO billDO = new BillDO();
+//        BeanUtil.copyProperties(vsModifyDTO, billDO);
+//        // 获取制单人id
+//        try {
+//            UserDTO currentUser = userHolder.getCurrentUser();
+//            billDO.setUser(currentUser.getUsername());
+//        } catch (Exception e) {
+//            log.warn("获取当前用户失败", e);
+//            return VerificationSheetModifyVO.builder()
+//                    .msg("获取当前用户失败")
+//                    .id(null)
+//                    .build();
+//        }
+//        //billDO.setUser("admin");
+//        int i = billMapper.updateById(billDO);
+//        if(i == 0){
+//            return VerificationSheetModifyVO.builder()
+//                    .msg("主表更新失败：id=" + billDO.getId())
+//                    .id(null)
+//                    .build();
+//        }
+//        String billId = billDO.getId();
+//
+//        // 2. 遍历详情列表：根据id判断是否更新或新增
+//        for(VerificationSheetModifyDetailDTO detail: vsModifyDTO.getDetail()) {
+//            // 2.1构建billInfoDO
+//            BillInfoDO billInfoDO = new BillInfoDO();
+//            billInfoDO.setBill(detail.getBill());
+//            billInfoDO.setMold(detail.getMold());
+//            billInfoDO.setMoney(detail.getMoney());
+//            billInfoDO.setPid(billId);
+//            billInfoDO.setSource(detail.getSource());
+//
+//            BillInfoDO existing = billInfoMapper.selectById(detail.getId());
+//            if (existing != null) {
+//                // 更新
+//                billInfoDO.setId(detail.getId());
+//                billInfoMapper.updateById(billInfoDO);
+//            } else {
+//                // 新增
+//                billInfoDO.setId(null);
+//                billInfoMapper.insert(billInfoDO);
+//            }
+//
+//            // 3. 同步更新/新增关联单据
+//            syncRelatedBill(detail, billInfoDO);
+//        }
+//        return VerificationSheetModifyVO.builder()
+//                .msg("success")
+//                .id(billId)
+//                .build();
+//    }
 
     /**
      * 根据单据类型和id查询单据信息
