@@ -1,5 +1,7 @@
 package com.zeroone.star.storemanagement.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
@@ -8,6 +10,7 @@ import lombok.Data;
  * @description 人员
  */
 @Data
+@TableName(value = "people")
 public class PeopleDO {
 
     private String id;
@@ -24,6 +27,7 @@ public class PeopleDO {
 
     private Integer sex;
 
+    @TableField(value = "`add`")
     private String add;
 
     private String card;

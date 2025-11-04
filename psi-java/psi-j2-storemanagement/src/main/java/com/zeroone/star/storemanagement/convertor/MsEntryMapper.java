@@ -1,5 +1,7 @@
 package com.zeroone.star.storemanagement.convertor;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.storemanagement.entity.EntryDO;
 import com.zeroone.star.storemanagement.entity.EntryInfoDO;
@@ -57,12 +59,13 @@ public interface MsEntryMapper {
      */
     @Mapping(source = "total1", target = "total")
     @Mapping(source = "data1", target = "data")
-    @Mapping(target = "type", ignore = true)
     @Mapping(target = "time", ignore = true)
+    @Mapping(target = "type", ignore = true)
+    @Mapping(target = "people", ignore = true)
+    @Mapping(target = "logistics", ignore = true)
     EntryDO otherInImportExcelDTOToEntryDO(OtherInImportExcelDTO otherInImportExcelDTO);
-
     /**
-     * OtherInImportExcelDTO  --> EntryDO 的before方法
+     * OtherInImportExcelDTO  --> EntryDO 的before方法，填充type和logistics
      */
     @BeforeMapping
     default void otherInImportExcelDTOToEntryDOBefore(OtherInImportExcelDTO source, @MappingTarget EntryDO target){
@@ -75,10 +78,12 @@ public interface MsEntryMapper {
         else{
             target.setType(-1);
         }
-        DateTimeFormatter inputFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        LocalDate localDate = LocalDate.parse(source.getTime(), inputFmt);
-        LocalDateTime localDateTime = localDate.atTime(0, 0, 0);
-        target.setTime(localDateTime);
+
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.put("key", "auto");
+        jsonObject.put("name", "自动识别");
+        jsonObject.put("number", source.getLogistics());
+        target.setLogistics(jsonObject.toJSONString());
     }
 
 
@@ -87,20 +92,9 @@ public interface MsEntryMapper {
      */
     @Mapping(source = "total2", target = "total")
     @Mapping(source = "data2", target = "data")
+    @Mapping(target = "warehouse", ignore = true)
     @Mapping(target = "mfd", ignore = true)
     EntryInfoDO otherInImportExcelDTOToEntryInfoDO(OtherInImportExcelDTO otherInImportExcelDTO);
-    /**
-     * OtherInImportExcelDTO --> EntryInfoDO 的After方法
-     */
-    @AfterMapping
-    default void otherInImportExcelDTOToEntryInfoDOAfter(OtherInImportExcelDTO source, @MappingTarget EntryInfoDO target){
-        if(source.getMfd() != null) {
-            target.setMfd(LocalDate.parse(source.getMfd()));
-        }
-        else {
-            target.setMfd(null);
-        }
-    }
     /**
      * OtherInImportExcelDTO --> EntryInfoDO 的List方法
      */

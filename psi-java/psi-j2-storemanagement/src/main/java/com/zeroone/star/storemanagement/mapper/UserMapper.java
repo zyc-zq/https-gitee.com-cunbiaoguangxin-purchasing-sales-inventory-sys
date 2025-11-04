@@ -1,7 +1,7 @@
 package com.zeroone.star.storemanagement.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zeroone.star.project.components.user.UserDTO;
+import com.zeroone.star.storemanagement.entity.UserDO;
 
-public interface UserMapper extends BaseMapper<UserDTO> {
+public interface UserMapper extends BaseMapper<UserDO> {
 }

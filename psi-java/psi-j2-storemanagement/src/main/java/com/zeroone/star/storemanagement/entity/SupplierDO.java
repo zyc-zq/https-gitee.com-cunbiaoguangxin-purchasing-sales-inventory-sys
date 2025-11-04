@@ -1,5 +1,6 @@
 package com.zeroone.star.storemanagement.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
  * @description 供应商
  */
 @Data
+@TableName(value = "supplier")
 public class SupplierDO {
 
     private String id;

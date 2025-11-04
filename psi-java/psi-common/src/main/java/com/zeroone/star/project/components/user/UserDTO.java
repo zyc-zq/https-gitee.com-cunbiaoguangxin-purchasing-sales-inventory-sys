@@ -1,5 +1,6 @@
 package com.zeroone.star.project.components.user;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Builder;
 import lombok.Data;
 

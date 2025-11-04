@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
 @ApiModel("其他入库单导入表")
 public class OtherInImportExcelDTO {
 
-    @ApiModelProperty(value = "供应商", example = "供应商1")
+    @ApiModelProperty(value = "供应商", example = "中创集团")
     private String supplier;
 
     @ApiModelProperty(value = "单据日期", example = "2020-01-01")
@@ -34,8 +34,8 @@ public class OtherInImportExcelDTO {
     @ApiModelProperty(value = "单据类型", example = "其他入库单")
     private String type;
 
-    @ApiModelProperty(value = "单据成本", example = "12345678")
-    private BigDecimal total1;
+    @ApiModelProperty(value = "单据成本", example = "123")
+    private String total1;
 
     @ApiModelProperty(value = "关联人员", example = "张三")
     private String people;
