@@ -9,7 +9,7 @@ bool  SellService::updateData(const SellUpdateDTO::Wrapper& dto) {
 	if (dto->id) selldata.setId(dto->id.getValue({})); if (dto->source) selldata.setSource(dto->source.getValue({})); if (dto->frame) selldata.setFrame(dto->frame.getValue({})); if (dto->customer) selldata.setCustomer(dto->customer.getValue({})); if (dto->time) selldata.setTime(dto->time.getValue({})); if (dto->number) selldata.setNumber(dto->number.getValue({})); if (dto->total) selldata.setTotal(dto->total.getValue({})); if (dto->actual) selldata.setActual(dto->actual.getValue({})); if (dto->money) selldata.setMoney(dto->money.getValue({})); if (dto->cost) selldata.setCost(dto->cost.getValue({})); if (dto->account) selldata.setAccount(dto->account.getValue({})); if (dto->people) selldata.setPeople(dto->people.getValue({})); if (dto->logistics) selldata.setLogistics(dto->logistics.getValue({})); if (dto->file) selldata.setFile(dto->file.getValue({}));;
 	if (dto->data) selldata.setData(dto->data.getValue({})); if (dto->more) selldata.setMore(dto->more.getValue({})); if (dto->examine) selldata.setExamine(dto->examine.getValue({})); if (dto->nucleus) selldata.setNucleus(dto->nucleus.getValue({})); if (dto->cse) selldata.setCse(dto->cse.getValue({})); if (dto->invoice) selldata.setInvoice(dto->invoice.getValue({})); if (dto->check) selldata.setCheck(dto->check.getValue({})); if (dto->user) selldata.setUser(dto->user.getValue({}));;
 	// 执行数据修改
-	updateSimpleDetailDAO dao;
+	SellDAO dao;
 	return dao.update(selldata) == 1;
 }
 SellUpdatePageDTO::Wrapper SellService::listAll(const  SellListQuery::Wrapper& query) {
@@ -17,7 +17,7 @@ SellUpdatePageDTO::Wrapper SellService::listAll(const  SellListQuery::Wrapper& q
 	auto pages = SellUpdatePageDTO::createShared();
 
 	// 查询数据总条数
-	updateSimpleDetailDAO dao;
+	SellDAO dao;
 	uint64_t count = dao.count(query);
 	if (count <= 0)
 	{

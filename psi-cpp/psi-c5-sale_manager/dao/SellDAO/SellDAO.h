@@ -10,7 +10,7 @@
 /**
  * 示例表数据库操作实现
  */
-class updateSimpleDetailDAO : public BaseDAO
+class SellDAO : public BaseDAO
 {
 private:
 	//************************************

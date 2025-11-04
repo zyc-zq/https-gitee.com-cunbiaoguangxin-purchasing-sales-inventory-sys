@@ -28,7 +28,7 @@ public:
     bool removeById(const std::string& id);
 
 private:
-    updateSimpleDetailDAO sellDAO;
+    SellDAO sellDAO;
 };
 
 #endif // _SELL_SERVICE_H_
