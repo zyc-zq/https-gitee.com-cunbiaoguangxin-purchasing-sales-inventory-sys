@@ -34,10 +34,6 @@ private:
 public:
 	//根据订单编号获取Sell
 	std::list<SellDO> selectByNumber(const std::string& number);
-};
-
-class updateSimpleDetailDAO : public BaseDAO
-{
 private:
 	//************************************
 	// Method:      queryConditionBuilder
