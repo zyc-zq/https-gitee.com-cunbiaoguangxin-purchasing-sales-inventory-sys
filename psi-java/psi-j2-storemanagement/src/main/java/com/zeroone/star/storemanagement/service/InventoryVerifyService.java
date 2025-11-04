@@ -6,6 +6,8 @@ import com.zeroone.star.project.dto.j2.store.OtherInListInfoDTO;
 import com.zeroone.star.project.dto.j2.store.OtherOutListInfoDTO;
 import org.springframework.http.ResponseEntity;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 
 public interface InventoryVerifyService {
@@ -29,5 +31,5 @@ public interface InventoryVerifyService {
      * @param inventoryVerifyList
      * @return
      */
-    ResponseEntity<byte[]> exportInventoryVerifyExcel();
+    ByteArrayOutputStream exportInventoryVerifyExcel() throws IOException;
 }

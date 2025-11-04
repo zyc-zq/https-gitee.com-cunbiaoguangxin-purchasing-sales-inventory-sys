@@ -14,8 +14,8 @@
         g.unit,
         g.code,
         g.`data` as remark
-        FROM goods g
-        LEFT JOIN category c ON g.category = c.id
+        FROM is_goods g
+        LEFT JOIN is_category c ON g.category = c.id
         GROUP BY g.id, g.name, g.number, g.spec, g.brand, g.unit, g.code, g.data, g.threshold,
         c.name
         ORDER BY g.id DESC

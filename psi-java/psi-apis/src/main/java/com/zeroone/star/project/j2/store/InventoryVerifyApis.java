@@ -9,6 +9,7 @@ import com.zeroone.star.project.query.j2.store.InventoryVerifyQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -40,6 +41,6 @@ public interface InventoryVerifyApis {
      * @param
      * @return 库存盘点单excel
      */
-    JsonVO<ResponseEntity<byte[]>> exportInventoryVerifyExcel();
+    ResponseEntity<byte[]> exportInventoryVerifyExcel() throws IOException;
 
 }
