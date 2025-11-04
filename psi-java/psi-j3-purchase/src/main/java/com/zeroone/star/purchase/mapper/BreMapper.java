@@ -22,4 +22,5 @@ public interface BreMapper extends BaseMapper<BreDO> {
 
     @Update("update bre set `check` = 0 where id = #{id}")
     void notCheckOut(@Param("id") String id);
+
 }

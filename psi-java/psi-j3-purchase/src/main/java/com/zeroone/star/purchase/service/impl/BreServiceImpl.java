@@ -10,6 +10,7 @@ import com.zeroone.star.purchase.mapper.BreMapper;
 import com.zeroone.star.purchase.service.IBreService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,28 +34,11 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         BreDO breDO = new BreDO();
         String id = purchaseUpdateDTO.getPid();
         try {
-            copy(purchaseUpdateDTO, breDO);
+            BeanUtils.copyProperties(purchaseUpdateDTO, breDO);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
         this.update(breDO, new LambdaQueryWrapper<BreDO>().eq(BreDO::getId, id));
-    }
-
-    /**
-     * 将DTO转换成DO
-     */
-    private void copy(PurchaseUpdateDTO purchaseUpdateDTO, BreDO breDO) {
-        breDO.setSupplier(purchaseUpdateDTO.getSupplier());
-        breDO.setNumber(purchaseUpdateDTO.getNumber());
-        breDO.setTotal(purchaseUpdateDTO.getTotal_money());
-        breDO.setActual(purchaseUpdateDTO.getActual());
-        breDO.setMoney(purchaseUpdateDTO.getMoney());
-        breDO.setCost(purchaseUpdateDTO.getCost());
-        breDO.setAccount(purchaseUpdateDTO.getAccount());
-        breDO.setPeople(purchaseUpdateDTO.getPeople());
-        breDO.setLogistics(purchaseUpdateDTO.getLogistics());
-        breDO.setFile(purchaseUpdateDTO.getFile());
-        breDO.setData(purchaseUpdateDTO.getData());
     }
 
     /**

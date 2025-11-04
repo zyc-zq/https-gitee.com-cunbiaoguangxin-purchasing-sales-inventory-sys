@@ -1,6 +1,5 @@
 package com.zeroone.star.purchase.service.impl;
 
-import com.alibaba.cloud.commons.lang.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnItemsDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
@@ -20,8 +19,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * <p>
@@ -50,7 +47,7 @@ public class BreInfoServiceImpl extends ServiceImpl<BreInfoMapper, BreInfoDO> im
         ArrayList<BreInfoDO> updateList = new ArrayList<>();
         returnItems.forEach(item -> {
             try {
-                BreInfoDO copy = copy(item);
+                BreInfoDO copy = toBreInfoDo(item);
                 updateList.add(copy);
             } catch (Exception e) {
                 throw new RuntimeException("参数封装出现异常" + e.getMessage());
@@ -72,7 +69,7 @@ public class BreInfoServiceImpl extends ServiceImpl<BreInfoMapper, BreInfoDO> im
     /**
      * 此方法用于将DTO转DO
      */
-    private BreInfoDO copy(PurchaseReturnItemsDTO purchaseReturnItemsDTO) {
+    private BreInfoDO toBreInfoDo(PurchaseReturnItemsDTO purchaseReturnItemsDTO) {
         BreInfoDO breInfoDO = new BreInfoDO();
         breInfoDO.setPid(purchaseReturnItemsDTO.getPid());
         breInfoDO.setGoods(purchaseReturnItemsDTO.getGoods());
