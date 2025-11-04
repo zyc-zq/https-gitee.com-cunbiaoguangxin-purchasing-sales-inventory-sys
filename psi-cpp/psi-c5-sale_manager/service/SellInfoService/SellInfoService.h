@@ -4,7 +4,6 @@
 #define _SELL_INFO_SERVICE_H_
 
 #include "stdafx.h"
-#include "domain/do/SellViewDO.h" 
 #include "domain/do/SellInfoDO.h"
 class SellInfoService
 {

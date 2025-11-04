@@ -20,6 +20,37 @@
 #include "SellInfoDAO.h"
 #include "SellInfoMapper.h"
 
+uint64_t SellInfoDAO::count(const std::string &pid) {
+	string sql = "SELECT COUNT(*) FROM sell_info WHERE pid = ?";
+	return sqlSession->executeQueryNumerical(sql, "%s", pid);
+}
+
+std::list<PtrSellInfoViewDO> SellInfoDAO::select(const std::string& pid) {
+	string sql = R"(
+	SELECT 
+		g.name goods_name,
+		g.number goods_number,
+		g.spec goods_spec,
+		inf.attr `attr`,
+		inf.unit `unit`,
+		inf.warehouse warehouse,
+		inf.batch batch,
+		inf.mfd mfd,
+		inf.price price,
+		inf.nums `nums`,
+		inf.discount discount,
+		inf.dsc dsc,
+		inf.nums * inf.price total,
+		inf.data `data`,
+		inf.retreat `retreat`
+	FROM sell_info inf
+	INNER JOIN (SELECT id,name,number,spec FROM goods) g
+	ON g.id = inf.goods
+	WHERE inf.pid=?
+	)";
+	return sqlSession->executeQuery<PtrSellInfoViewDO>(sql, PtrSellInfoViewMapper(), "%s", pid);
+}
+
 std::list<SellInfoDO> SellInfoDAO::selectByPid(const std::string& pid)
 {
     // ππΩ®≤È—ØSQL

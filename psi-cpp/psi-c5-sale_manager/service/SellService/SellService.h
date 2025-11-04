@@ -9,17 +9,18 @@
 #include "domain/dto/SellDTO.h"
 #include "domain/vo/SellVO.h"
 
+
 class SellService
 {
 public:
     // 分页查询销售单主表
-    std::list<PtrSellDO> queryWithPage(const SellListQuery::Wrapper& query);
+    SellPageDTO::Wrapper queryWithPage(const SellListQuery::Wrapper& query);
 
     // 按ID查询销售单
-    PtrSellDO queryById(const std::string& id);
+    SellDetailDTO::Wrapper queryById(const std::string& id);
 
     // 新增销售单（返回是否成功）
-    bool create(const PtrSellDO& sellDO);
+    std::string create(const SellCreateDTO::Wrapper& dto);
 
     // 更新销售单
     SellUpdatePageDTO::Wrapper listAll(const  SellListQuery::Wrapper& query);
@@ -30,6 +31,10 @@ public:
 
     SellGenerateReturnDTO::Wrapper getSellGenerateReturn(const oatpp::String& number);
 
+    bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto);
+
+    SellAuditResultVO::Wrapper batchApprove(const SellAuditDTO::Wrapper& dto);
+    SellAuditResultVO::Wrapper batchUnapprove(const SellAuditDTO::Wrapper& dto);
 private:
     SellDAO sellDAO;
 };

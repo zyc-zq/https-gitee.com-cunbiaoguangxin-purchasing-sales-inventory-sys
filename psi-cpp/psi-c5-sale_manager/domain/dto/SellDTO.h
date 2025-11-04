@@ -137,7 +137,6 @@ class SellCreateDTO : public SellListDTO {
     API_DTO_FIELD_REQUIRE(List<SellSingleInfoDTO::Wrapper>, sellinfos, ZH_WORDS_GETTER("sell.field.sellinfos"), true);
 };
 
-
 // 删除销售单（支持批量）
 class SalenoteDeleteDTO :public oatpp::DTO {
     DTO_INIT(SalenoteDeleteDTO, DTO);
@@ -146,32 +145,35 @@ class SalenoteDeleteDTO :public oatpp::DTO {
     DTO_FIELD(List<String>, orderIds);
 };
 
-// 审核/反审核（支持批量）
-class SalenoteAuditDTO :public oatpp::DTO {
-    DTO_INIT(SalenoteAuditDTO, DTO);
-    // 订单ID列表
-    DTO_FIELD(List<String>, orderIds);
-    DTO_FIELD_INFO(orderIds) {
-        //    info->description = "要审核/反审核的订单ID列表";
-        info->required = true;
-    }
-
-    // 审核备注（可选）
-    DTO_FIELD(String, SalenoteauditRemark);
-    DTO_FIELD_INFO(SalenoteauditRemark) {
-        //    info->description = "审核备注信息";
-    }
+// 批量审核/反审核（销售单）
+class SellAuditDTO : public oatpp::DTO {
+    DTO_INIT(SellAuditDTO, DTO);
+    DTO_FIELD(List<String>, orderIds); // 必填：ID 列表
 };
 
 //导入数据
-class SellimportDTO : public oatpp::DTO
-{
-    DTO_INIT(SellimportDTO, DTO);
-    // 商品名称
-    API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("sell.field.name"), true);
-    // 商品id
-    API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.py"), true);
+class SellImportDTO : public oatpp::DTO {
+    DTO_INIT(SellImportDTO, DTO);
+
+    API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sell.fileld.frame"), true);
+    API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("sell.fileld.customer"), true);
+    API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("sell.fileld.time"), true);
+    API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("sell.fileld.number"), true);
+    API_DTO_FIELD_DEFAULT(Float64, total, ZH_WORDS_GETTER("sell.fileld.total"), false);
+    API_DTO_FIELD_DEFAULT(Float64, actual, ZH_WORDS_GETTER("sell.fileld.actual"), true);
+    API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("sell.fileld.people"), false);
+    API_DTO_FIELD_DEFAULT(String, logistics, ZH_WORDS_GETTER("sell.fileld.logistics"), false);
+    API_DTO_FIELD_DEFAULT(String, file, ZH_WORDS_GETTER("sell.fileld.file"), false);
+    API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sell.fileld.data"), false);
+    API_DTO_FIELD_DEFAULT(String, more, ZH_WORDS_GETTER("sell.fileld.more"), false);
+    API_DTO_FIELD_DEFAULT(Int8, examine, ZH_WORDS_GETTER("sell.fileld.examine"), true);
+    API_DTO_FIELD_DEFAULT(Int8, nucleus, ZH_WORDS_GETTER("sell.fileld.nucleus"), false);
+    API_DTO_FIELD_DEFAULT(Int8, cse, ZH_WORDS_GETTER("sell.fileld.cse"), false);
+    API_DTO_FIELD_DEFAULT(Int8, invoice, ZH_WORDS_GETTER("sell.fileld.invoice"), false);
+    API_DTO_FIELD_DEFAULT(Int8, check, ZH_WORDS_GETTER("sell.fileld.check"), false);
+    API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("sell.fileld.user"), true);
 };
+
 
 // 修改销售单
 class SellUpdateDTO :public oatpp::DTO
@@ -334,7 +336,7 @@ class SellToSreInfoDTO : public oatpp::DTO {
 class SellGenerateReturnDTO : public oatpp::DTO {
     DTO_INIT(SellGenerateReturnDTO, DTO)
 
-    API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sre.field.source"), false); // 关联单据|SELL
+        API_DTO_FIELD_DEFAULT(String, source, ZH_WORDS_GETTER("sre.field.source"), false); // 关联单据|SELL
     API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("sre.field.frame"), true); // 所属组织 必要
     API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("sre.field.customer"), true); // 客户 必要
     API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("sre.field.time"), true); // 单据时间 必要

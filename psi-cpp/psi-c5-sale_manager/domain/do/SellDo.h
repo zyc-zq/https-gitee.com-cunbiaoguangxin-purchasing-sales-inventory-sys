@@ -80,4 +80,5 @@ class SellViewDO : public SellDO {
     MYSQL_SYNTHESIZE(double, writeOffMoney, WriteOffMoney);
 };
 
+typedef shared_ptr<SellDO> PtrSellDO;
 typedef shared_ptr<SellViewDO> PtrSellViewDO;

@@ -36,6 +36,10 @@ private:
 	// Description: 查询条件构建器，根据SampleQuery对象动态构建查询条件相关参数
 	//************************************
 public:
+	uint64_t count(const std::string& pid);
+
+	std::list<PtrSellInfoViewDO> select(const std::string& id);
+
 	std::list<SellInfoDO> selectByPid(const std::string& pid);
 
 	PtrSellInfoDO selectSellInfoById(const string& id);

@@ -111,3 +111,26 @@ public:
 		return data;
 	}
 };
+
+class PtrSellInfoViewMapper : public Mapper<PtrSellInfoViewDO> {
+public:
+    PtrSellInfoViewDO mapper(ResultSet* res) const override {
+        auto info = make_shared<SellInfoViewDO>();
+        info->setGoodsName(res->getString("goods_name"));
+        info->setGoodsNumber(res->getString("goods_number"));
+        info->setGoodsSpec(res->getString("goods_spec"));
+        info->setAttr(res->getString("attr"));
+        info->setUnit(res->getString("unit"));
+        info->setWarehouse(res->getString("warehouse"));
+        info->setBatch(res->getString("batch"));
+        info->setMfd(res->getString("mfd"));
+        info->setPrice(res->getDouble("price"));
+        info->setNums(res->getDouble("nums"));
+        info->setDiscount(res->getDouble("discount"));
+        info->setDsc(res->getDouble("dsc"));
+        info->setTotal(res->getDouble("total"));
+        info->setData(res->getString("data"));
+        info->setRetreat(res->getDouble("retreat"));
+        return info;
+    }
+};

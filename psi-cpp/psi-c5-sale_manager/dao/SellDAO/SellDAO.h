@@ -23,6 +23,7 @@
 
 #include "BaseDAO.h"
 #include "../../domain/do/SellDO.h"
+#include "../../domain/dto/SellDTO.h"
 #include "../../domain/query/SellQuery.h"
 #include"id/UuidFacade.h"
 /**
@@ -44,7 +45,9 @@ private:
 	// Parameter:   SqlParams& params 存放查询数据的参数对象
 	// Description: 查询条件构建器，根据SampleQuery对象动态构建查询条件相关参数
 	//************************************
-	inline std::string queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
+	 // 条件构建器：拼接销售单列表的查询条件
+	std::string queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
+
 	std::string queryOrderBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
 public:
 	// 统计符合条件的销售单数量
@@ -58,7 +61,13 @@ public:
 	PtrSellViewDO selectById(const std::string& id);
 
 	// 按ID删除销售单
-   bool deleteById(const std::string& id);
+	bool deleteById(const std::string& id);
+	//导入数据
+	bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto, std::string& sell_uuid);
+
+	bool approveById(const std::string& id);    // examine = 1
+	bool unapproveById(const std::string& id);  // examine = 0
+	bool isOrderApproved(const std::string& id);
 };
 
 #endif;//SELL_DAO
