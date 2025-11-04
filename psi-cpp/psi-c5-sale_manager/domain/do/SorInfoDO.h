@@ -34,7 +34,7 @@ public:
 	SorInfoDO() :BaseDO("sor_info")
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
-MYSQL_ADD_FIELD_PK("pid", "s", pid);
+		MYSQL_ADD_FIELD_PK("pid", "s", pid);
 		MYSQL_ADD_FIELD_PK("goods", "s", goods);
 		MYSQL_ADD_FIELD_PK("attr", "s", attr);
 		MYSQL_ADD_FIELD_PK("unit", "s", unit);
@@ -47,7 +47,7 @@ MYSQL_ADD_FIELD_PK("pid", "s", pid);
 		MYSQL_ADD_FIELD_PK("tax", "i", tax);
 		MYSQL_ADD_FIELD_PK("tat", "i", tat);
 		MYSQL_ADD_FIELD_PK("tpt", "i", tpt);
-		MYSQL_ADD_FIELD_PK("data", "s", data);
+		MYSQL_ADD_FIELD_PK("data", "s", this->data);
 		MYSQL_ADD_FIELD_PK("handle", "i", handle);
 		MYSQL_ADD_FIELD_PK("goodsName", "s", goodsName);
 		MYSQL_ADD_FIELD_PK("spec", "s", spec);	}

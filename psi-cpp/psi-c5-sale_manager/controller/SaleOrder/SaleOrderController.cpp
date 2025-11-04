@@ -1,7 +1,6 @@
 #include "stdafx.h"
 #include "SaleOrderController.h"
 #include "service/SorInfoService/SorInfoService.h"
-#include  "../../service/SorService/SorService.h"
 
 #include "service/SorService/SorService.h"
 #include "ExcelComponent.h"      // 项目Excel报表生成工具
@@ -198,12 +197,12 @@ std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SaleOrderControl
 			ex->setCellValue(row, col++, dto->frame);
 			ex->setCellValue(row, col++, dto->customer);
 			ex->setCellValue(row, col++, dto->time);
-			ex->setCellValue(row, col++, dto->total);
-			ex->setCellValue(row, col++, dto->actual);
+			ex->setCellValue(row, col++, std::to_string(dto->total));
+			ex->setCellValue(row, col++, std::to_string(dto->actual));
 			ex->setCellValue(row, col++, dto->arrival);
 			ex->setCellValue(row, col++, dto->people);
-			ex->setCellValue(row, col++, dto->examine);
-			ex->setCellValue(row, col++, dto->state);
+			ex->setCellValue(row, col++, std::to_string(dto->examine));
+			ex->setCellValue(row, col++, std::to_string(dto->state));
 			ex->setCellValue(row, col++, dto->user);
 			ex->setRowProperties(row++);
 		}

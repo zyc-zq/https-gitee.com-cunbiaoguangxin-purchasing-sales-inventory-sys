@@ -29,8 +29,6 @@ class SO_by_saleJsonVO : public JsonVO<SellGenerateDTO::Wrapper> {
     DTO_FIELD(Float64, tax);
     DTO_FIELD(Float64, tat);
     DTO_FIELD(Float64, tpt);
-
-
 };
 
 /*

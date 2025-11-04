@@ -292,7 +292,9 @@ bool SorDAO::isOrderApproved(const std::string& id)
     catch (...) {
         return false;
     }
-}bool SorDAO::SorUpdate(const PtrSorDO& sorDO)
+}
+
+bool SorDAO::SorUpdate(const PtrSorDO& sorDO)
 {
 	if(!sorDO || sorDO->getId().empty()) {
 		return false;
@@ -317,7 +319,7 @@ bool SorDAO::isOrderApproved(const std::string& id)
 	SQLPARAMS_PUSH(params, "s", std::string, sorDO->getData());
 	SQLPARAMS_PUSH(params, "s", std::string, sorDO->getLogistics());
 	SQLPARAMS_PUSH(params, "s", std::string, sorDO->getPeople());
-	SQLPARAMS_PUSH(params, "s", std::string, sorDO->getActual());
+	SQLPARAMS_PUSH(params, "s", double, sorDO->getActual());
 	SQLPARAMS_PUSH(params, "s", std::string, sorDO->getArrival());
 	SQLPARAMS_PUSH(params, "s", std::string, sorDO->getFile());
 	SQLPARAMS_PUSH(params, "s", std::string, sorDO->getId());
@@ -368,7 +370,6 @@ std::vector<PtrSorDO> SorDAO::querySimpleReport(const std::string& startDate, co
 
 std::vector<PtrSorDetailDO> SorDAO::queryDetailReport(const std::string& orderNoLike)
 {
-
 	std::vector<PtrSorDetailDO> detailList;
 
 	SqlParams mainParams;
@@ -417,8 +418,8 @@ std::vector<PtrSorDetailDO> SorDAO::queryDetailReport(const std::string& orderNo
 		WHERE si.pid = ?
 		)";
 		SQLPARAMS_PUSH(infoParams, "s", std::string, mainDO->getId());
-		auto infoListResult = sqlSession->executeQuery<PtrSor_infoDO>(infoSql, SorInfoMapper(), infoParams);
-		detailDO->sorInfoList = std::vector<PtrSor_infoDO>(infoListResult.begin(), infoListResult.end());
+		auto infoListResult = sqlSession->executeQuery<PtrSorInfoDO>(infoSql, SorInfoDAOMapper(), infoParams);
+		detailDO->sorInfoList = std::vector<PtrSorInfoDO>(infoListResult.begin(), infoListResult.end());
 		detailList.push_back(detailDO);
 	}
 

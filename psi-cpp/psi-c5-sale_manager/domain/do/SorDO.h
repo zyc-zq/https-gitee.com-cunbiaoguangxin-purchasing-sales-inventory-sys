@@ -23,6 +23,7 @@ class SorDO : public BaseDO {
 	MYSQL_SYNTHESIZE(int, examine, Examine);
 	MYSQL_SYNTHESIZE(int, state, State);
 	MYSQL_SYNTHESIZE(string, user, User);
+	CC_SYNTHESIZE(PtrAnnexDO, annex, Annex);
 	SorDO() : BaseDO("sor") {
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD_NULLABLE("frame", "s", frame, false);
@@ -39,7 +40,7 @@ class SorDO : public BaseDO {
 		MYSQL_ADD_FIELD_NULLABLE("examine", "i", examine, false);
 		MYSQL_ADD_FIELD_NULLABLE("state", "i", state, false);
 		MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
-
+		MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
 		MYSQL_ADD_FIELD_PK("file", "s", file);
 	}
 };

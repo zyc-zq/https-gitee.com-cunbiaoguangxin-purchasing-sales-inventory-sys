@@ -1,6 +1,4 @@
-
 #include "stdafx.h"
-#include "SorService.h"
 #include "SorService.h"
 #include"dao/SorDAO/SorDAO.h"
 #include"dao/SorInfoDAO/SorInfoDAO.h"
@@ -327,9 +325,7 @@ bool SorService::updateSaleOrder(const SorUpdateDTO::Wrapper& dto)
 	if(dto->people && !dto->people->empty()) {
 		sorDO->setPeople(dto->people->c_str());
 	}
-	if(dto->actual && !dto->actual->empty()) {
-		sorDO->setActual(dto->actual->c_str());
-	}
+	sorDO->setActual(dto->actual);
 	if(dto->arrival && !dto->arrival->empty()) {
 		sorDO->setArrival(dto->arrival->c_str());
 	}

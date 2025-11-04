@@ -6,11 +6,11 @@
 #include "SorMapper.h"  // ”≥…‰
 #include "domain/query/SaleOrderListQuery.h" // ≤È—Ø≤Œ ˝
 #include"domain/dto/SaleOrderListDTO.h"
-#include"domain/do/SorDO.h"
+#include "domain/do/SorInfoDO.h"
 
 struct SorDetailDO {
 	PtrSorDO sor;
-	std::vector<PtrSor_infoDO> sorInfoList;
+	std::vector<PtrSorInfoDO> sorInfoList;
 };
 
 using PtrSorDetailDO = std::shared_ptr<SorDetailDO>;
