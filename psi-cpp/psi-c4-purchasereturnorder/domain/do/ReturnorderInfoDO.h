@@ -12,6 +12,13 @@ class BreInfoDo : public BaseDO
     // 所属ID
     MYSQL_SYNTHESIZE(string, pid, Pid);
 
+
+    // 商品名称
+    MYSQL_SYNTHESIZE(string, name, Name);
+
+    // 规格型号
+    MYSQL_SYNTHESIZE(string, spec, Spec);
+
     // 关联详情|BUY
     MYSQL_SYNTHESIZE(string, source, Source);
 
@@ -68,6 +75,8 @@ public:
     {
         MYSQL_ADD_FIELD("id", "s", id);
         MYSQL_ADD_FIELD("pid", "s", pid);
+        MYSQL_ADD_FIELD("name", "s", name);
+        MYSQL_ADD_FIELD("spec", "s", spec);
         MYSQL_ADD_FIELD("source", "s", source);
         MYSQL_ADD_FIELD("goods", "s", goods);
         MYSQL_ADD_FIELD("attr", "s", attr);

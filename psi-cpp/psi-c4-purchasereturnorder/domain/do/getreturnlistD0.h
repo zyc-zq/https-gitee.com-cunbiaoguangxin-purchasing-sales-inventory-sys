@@ -27,6 +27,8 @@ class BreDO : public BaseDO
 	MYSQL_SYNTHESIZE(double, actual, Actual);
 	// 实收金额
 	MYSQL_SYNTHESIZE(double, money, Money);
+	// 核销金额
+	MYSQL_SYNTHESIZE(double, money1, Money1);
 	// 单据费用
 	MYSQL_SYNTHESIZE(double, cost, Cost);
 	// 结算账户
@@ -68,6 +70,9 @@ public:
 		MYSQL_ADD_FIELD("total", "d", total);
 		MYSQL_ADD_FIELD("actual", "d", actual);
 		MYSQL_ADD_FIELD("money", "d", money);
+		//加入核销金额字段
+		MYSQL_ADD_FIELD("money", "d", money1);
+
 		MYSQL_ADD_FIELD("cost", "d", cost);
 		MYSQL_ADD_FIELD("account", "s", account);
 		MYSQL_ADD_FIELD("people", "s", people);

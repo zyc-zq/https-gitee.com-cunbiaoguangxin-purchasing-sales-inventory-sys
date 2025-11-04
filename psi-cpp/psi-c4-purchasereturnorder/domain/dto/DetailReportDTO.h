@@ -17,8 +17,8 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 */
-#ifndef _EXREPORTDEDTO_H_
-#define _EXREPORTDEDTO_H_
+#ifndef _DETAILREPORT_DTO_H_
+#define _DETAILREPORT_DTO_H_
 
 #include "../GlobalInclude.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
@@ -30,13 +30,13 @@ class DetailReportDTO : public oatpp::DTO
 {
     DTO_INIT(DetailReportDTO, DTO);
     // 商品名称   是否多表一起查？？？
-    DTO_FIELD(String, goodsName);
-    DTO_FIELD_INFO(goodsName) {
+    DTO_FIELD(String, name);
+    DTO_FIELD_INFO(name) {
         info->description = ZH_WORDS_GETTER("bre_info.goods");
     }
 
     // 规格型号
-    DTO_FIELD(Int32, spec);
+    DTO_FIELD(String, spec);
     DTO_FIELD_INFO(spec) {
         info->description = ZH_WORDS_GETTER("bre_info.spec");
     }
@@ -54,7 +54,7 @@ class DetailReportDTO : public oatpp::DTO
     }
 
     // 仓库
-    DTO_FIELD(Int32, warehouse);
+    DTO_FIELD(String, warehouse);
     DTO_FIELD_INFO(warehouse) {
         info->description = ZH_WORDS_GETTER("bre_info.warehouse");
     }

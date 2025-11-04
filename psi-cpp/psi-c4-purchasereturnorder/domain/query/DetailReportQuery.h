@@ -1,7 +1,7 @@
 #pragma once
 
-#ifndef _ExReportDe_QUERY_
-#define _ExReportDe_QUERY_
+#ifndef _DETAILREPORT_QUERY_
+#define _DETAILREPORT_QUERY_
 
 #include "../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
@@ -11,19 +11,19 @@
 /**
  * 示例分页查询对象
  */
-class ExReportDeQuery : public PageQuery
+class DetailReportQuery : public PageQuery
 {
-    DTO_INIT(ExReportDeQuery, PageQuery);
+    DTO_INIT(DetailReportQuery, PageQuery);
     // 商品名称   是否多表一起查？？？
-    DTO_FIELD(String, goodsName);
-    DTO_FIELD_INFO(goodsName) {
-        info->description = ZH_WORDS_GETTER("bre_info.goods");
+    DTO_FIELD(String, name);
+    DTO_FIELD_INFO(name) {
+        info->description = ZH_WORDS_GETTER("goods.name");
     }
 
     // 规格型号
-    DTO_FIELD(Int32, spec);
+    DTO_FIELD(String, spec);
     DTO_FIELD_INFO(spec) {
-        info->description = ZH_WORDS_GETTER("bre_info.spec");
+        info->description = ZH_WORDS_GETTER("goods.spec");
     }
 
     // 辅助属性
@@ -39,7 +39,7 @@ class ExReportDeQuery : public PageQuery
     }
 
     // 仓库
-    DTO_FIELD(Int32, warehouse);
+    DTO_FIELD(String, warehouse);
     DTO_FIELD_INFO(warehouse) {
         info->description = ZH_WORDS_GETTER("bre_info.warehouse");
     }
@@ -51,7 +51,7 @@ class ExReportDeQuery : public PageQuery
     }
 
     // 数量
-    DTO_FIELD(Int32, nums);
+    DTO_FIELD(Float64, nums);
     DTO_FIELD_INFO(nums) {
         info->description = ZH_WORDS_GETTER("bre_info.nums");
     }
@@ -63,13 +63,13 @@ class ExReportDeQuery : public PageQuery
     }
 
     // 折扣额
-    DTO_FIELD(Int32, dsc);
+    DTO_FIELD(Float64, dsc);
     DTO_FIELD_INFO(dsc) {
         info->description = ZH_WORDS_GETTER("bre_info.dsc");
     }
 
     // 金额
-    DTO_FIELD(Int32, total);
+    DTO_FIELD(Float64, total);
     DTO_FIELD_INFO(total) {
         info->description = ZH_WORDS_GETTER("bre_info.total");
     }
@@ -81,13 +81,13 @@ class ExReportDeQuery : public PageQuery
     }
 
     // 税额
-    DTO_FIELD(Int32, tat);
+    DTO_FIELD(Float64, tat);
     DTO_FIELD_INFO(tat) {
         info->description = ZH_WORDS_GETTER("bre_info.tat");
     }
 
     // 价税合计
-    DTO_FIELD(Int32, tpt);
+    DTO_FIELD(Float64, tpt);
     DTO_FIELD_INFO(tpt) {
         info->description = ZH_WORDS_GETTER("bre_info.tpt");
     }

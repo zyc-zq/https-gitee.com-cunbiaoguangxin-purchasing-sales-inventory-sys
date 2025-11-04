@@ -1,15 +1,15 @@
 #pragma once
 #pragma once
 
-#ifndef _EXREPORTDE_CONTROLLER_H_
-#define _EXREPORTDE_CONTROLLER_H_
+#ifndef _EXPORTDETAILREPORT_CONTROLLER__H_
+#define _EXPORTDETAILREPORT_CONTROLLER__H_
 
 #include "domain/vo/BaseJsonVO.h"
 #include "ApiHelper.h"
 #include "ServerInfo.h"
-#include "../domain/vo/DetailReportVO.h"
-#include "../domain/DTO/DetailReportDTO.h"
-#include "../domain/query/DetailReportQuery.h"
+#include "domain/vo/DetailReportVO.h"
+#include "domain/DTO/DetailReportDTO.h"
+#include "domain/query/DetailReportQuery.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 #define API_TAG ZH_WORDS_GETTER("file.DeEx")
@@ -23,13 +23,13 @@ class ExportDetailReportController : public oatpp::web::server::api::ApiControll
 public:
 
 	// 3.1 定义导出接口描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("file.DeEx"), exportSample, ExReportDeQuery, Void, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("file.DeEx"), exportSample, DetailReportQuery, Void, API_TAG);
 	// 3.2 定义导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/reportDe/export", exportSample, QUERIES(QueryParams, queryParams),
-		API_HANDLER_QUERY_PARAM(userQuery, ExReportDeQuery, queryParams); return execExportDe(userQuery););
+		API_HANDLER_QUERY_PARAM(userQuery, DetailReportQuery, queryParams); return execExportDe(userQuery););
 private:
 	// 3.3 演示导出数据
-	std::shared_ptr<OutgoingResponse> execExportDe(const ExReportDeQuery::Wrapper& query);
+	std::shared_ptr<OutgoingResponse> execExportDe(const DetailReportQuery::Wrapper& query);
 
 
 
