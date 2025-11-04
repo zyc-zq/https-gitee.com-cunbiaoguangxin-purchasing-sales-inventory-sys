@@ -4,7 +4,7 @@
 #include"domain/dto/SaleOrderListDTO.h""
 #include"domain/dto/SellDTO.h"
 #include"domain/vo/SaleOrderListVO.h"
-
+#include"../../dao/SorDAO/SorDAO.h"
 class SorService
 {
 public:
@@ -24,16 +24,23 @@ public:
     std::string saveData(const SaleOrderAddDTO::Wrapper& dto);
 
     // 删除销售订单（支持批量）
-    bool removeData(const SorDeleteDTO::Wrapper& ids);
+    bool deleteById(const oatpp::String& id);
 
     // 修改销售订单
     bool updateData(const SorUpdateDTO::Wrapper& dto);
 
-    // 审核/反审核（支持批量）
-    bool auditData(const SorAuditDTO::Wrapper& dto);
+
+    // 批量删除销售订单（支持批量）
+    SorDeleteResultVO::Wrapper batchDelete(const SorDeleteDTO::Wrapper& dto);
+
+    // 批量审核  
+    SorAuditResultVO::Wrapper batchApprove(const SorAuditDTO::Wrapper& dto);
+
+    // 批量反审核  
+    SorAuditResultVO::Wrapper batchUnapprove(const SorAuditDTO::Wrapper& dto);
 
     // 导入数据
-    bool importData(const SorImportDTO::Wrapper& dto);
+    bool importData(const PayloadDTO& payload, const SorImportDTO::Wrapper& dto);
 
     // 导出简单报表
     SorExportSimpleDTO::Wrapper exportSimpleReport(const oatpp::String& query);

@@ -1,4 +1,4 @@
- #pragma once
+#pragma once
 
 //销售单
 #ifndef _SELLVO_H_
@@ -6,9 +6,10 @@
 
 #include "../GlobalInclude.h"
 #include "../dto/SellDTO.h"
+#include "domain/vo/BaseJsonVO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
-
+ 
 // 获取销售单列表（条件+分页）
 class SellListJsonVO : public JsonVO<Object<SellListDTO>>
 {
@@ -48,7 +49,7 @@ class SalenoteDeleteResultVO : public oatpp::DTO {
     DTO_INIT(SalenoteDeleteResultVO, DTO);
 
     // 成功删除的订单数量
-    DTO_FIELD(Int32, successCount) = 2;
+    DTO_FIELD(Int32, successCount) = 0;
     DTO_FIELD_INFO(successCount) {
         //info->description = "成功删除的订单数量";
     }

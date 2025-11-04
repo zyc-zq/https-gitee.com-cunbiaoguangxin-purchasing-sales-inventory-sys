@@ -11,6 +11,7 @@
 #include "domain/dto/SaleOrderListDTO.h"
 #include "domain/query/SaleOrderListQuery.h"
 #include "domain/vo/SaleOrderListVO.h"
+#include"service/SorService/SorService.h"
 #include "domain/vo/SellVO.h"
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -106,7 +107,7 @@ public:
 	ENDPOINT(API_M_POST, "/api/sor/batch-delete", batchDelete,
 		BODY_DTO(SorDeleteDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		// 调用模拟执行函数，并用 API_HANDLER_RESP_VO 包装返回
-		API_HANDLER_RESP_VO(mockBatchDelete(dto));
+		API_HANDLER_RESP_VO(executeBatchDelete(dto));
 	}
 
 	// 批量审核销售订单
@@ -118,7 +119,7 @@ public:
 	}
 	ENDPOINT(API_M_POST, "/api/sor/batch-approve", batchApprove,
 		BODY_DTO(SorAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
-		API_HANDLER_RESP_VO(mockBatchApprove(dto));
+		API_HANDLER_RESP_VO(executeBatchApprove(dto));
 	}
 
 	// 批量反审核销售订单
@@ -130,7 +131,7 @@ public:
 	}
 	ENDPOINT(API_M_POST, "/api/sor/batch-unapprove", batchUnapprove,
 		BODY_DTO(SorAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
-		API_HANDLER_RESP_VO(mockBatchUnapprove(dto));
+		API_HANDLER_RESP_VO(executeBatchUnapprove(dto));
 	}
 
 	// 修改销售订单描述
@@ -181,7 +182,7 @@ public:
 
 	//导入数据，前端解析表格后发给后端
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.import"), modifySorImport, Boolean, API_TAG_SALE_ORDER);
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sor/modifySorImport", modifySorImport, BODY_DTO(SorImportDTO::Wrapper, dto), execSorImport(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sor/modifySorImport", modifySorImport, BODY_DTO(SorImportDTO::Wrapper, dto), execSorImport(authObject->getPayload(), dto));
 
 private:
 	//获取销售订单列表（条件+分页）执行函数
@@ -195,15 +196,18 @@ private:
 	//新增销售订单执行函数
 	StringJsonVO::Wrapper executeAddSaleOrder(const SaleOrderAddDTO::Wrapper& dto);
 	// 删除销售订单（支持批量）
-	SorDeleteResultVO::Wrapper mockBatchDelete(const SorDeleteDTO::Wrapper& dto);
-	//审核（支持批量）
-	SorAuditResultVO::Wrapper mockBatchApprove(const SorAuditDTO::Wrapper& dto);
-	///反审核（支持批量）
-	SorAuditResultVO::Wrapper mockBatchUnapprove(const SorAuditDTO::Wrapper& dto);
+	SorDeleteJsonVO::Wrapper executeBatchDelete(const SorDeleteDTO::Wrapper& dto);
+
+	// 审核（支持批量）
+	SorAuditJsonVO::Wrapper executeBatchApprove(const SorAuditDTO::Wrapper& dto);
+
+	// 反审核（支持批量）
+	SorAuditJsonVO::Wrapper executeBatchUnapprove(const SorAuditDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeUpdateSor(const SorUpdateDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeExportSimple(const SorExportSimpleDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeExportDetail(const SorExportDetailDTO::Wrapper& dto);
-	Boolean execSorImport(const SorImportDTO::Wrapper& dto);
+	//导入
+	Boolean execSorImport(const PayloadDTO& payload,const SorImportDTO::Wrapper& dto);
 };
 
 #undef API_TAG_SALE_ORDER

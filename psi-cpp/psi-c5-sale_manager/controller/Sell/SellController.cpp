@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "SellController.h"
+#include"service/SellService/SellService.h"
 #include "../../service/SellService/SellService.h"
 #include "../ApiDeclarativeServicesHelper.h"
 #include "ExcelComponent.h"
@@ -183,9 +184,21 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> SellCo
 	// 影响成功结果
 	return response;
 }
-//截止
 
-SellGenerateReturnDTO::Wrapper SellController::execSellGenerateReturn(const oatpp::String& code)
+SellGenerateReturnDTO::Wrapper SellController::execSellGenerateReturn(const oatpp::String& number)
 {
-    return SellGenerateReturnDTO::Wrapper();
+	SellService service;
+	return service.getSellGenerateReturn(number);
+
 }
+SalenoteDeleteJsonVO::Wrapper SellController::executeBatchDelete(const SalenoteDeleteDTO::Wrapper& dto)
+{
+    auto jvo = SalenoteDeleteJsonVO::createShared();
+
+    SellService service;
+    auto result = service.batchDelete(dto);
+
+    jvo->success(result);
+    return jvo;
+}
+

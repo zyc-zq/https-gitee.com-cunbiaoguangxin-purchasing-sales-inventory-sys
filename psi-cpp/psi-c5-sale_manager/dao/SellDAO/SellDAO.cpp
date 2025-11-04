@@ -1,9 +1,24 @@
-
 #include "stdafx.h"
 #include "SellDAO.h"
 #include "SellMapper.h"
 
-std::string  updateSimpleDetailDAO::queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params) {
+std::list<SellDO> SellDAO::selectByNumber(const std::string& number)
+{
+    // 构建查询SQL
+    std::string sql = "SELECT * FROM `sell` WHERE `number` = ?";
+
+    // 设置参数
+    SqlParams params;
+    SQLPARAMS_PUSH(params, "s", std::string, number);
+    OATPP_LOGD("SELL", sql.c_str());
+
+    // 执行查询
+    //auto resultSet = sqlSession->executeQuery(sql, params);
+    SellMapper mapper;
+    return sqlSession->executeQuery<SellDO>(sql, mapper,params);
+}
+
+std::string  SellDAO::queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params) {
 
 	stringstream sqlCondition;
 	sqlCondition << " WHERE 1=1";
@@ -82,7 +97,7 @@ std::string  updateSimpleDetailDAO::queryConditionBuilder(const SellListQuery::W
 	return sqlCondition.str();
 
 }
-uint64_t updateSimpleDetailDAO::count(const SellListQuery::Wrapper& query)
+uint64_t SellDAO::count(const SellListQuery::Wrapper& query)
 {
 	SqlParams params;
 	string sql = "SELECT COUNT(*) FROM sell ";
@@ -91,7 +106,7 @@ uint64_t updateSimpleDetailDAO::count(const SellListQuery::Wrapper& query)
 	// 执行查询
 	return sqlSession->executeQueryNumerical(sql, params);
 }
-std::list<SellDO> updateSimpleDetailDAO::selectWithPage(const SellListQuery::Wrapper& query) {
+std::list<SellDO> SellDAO::selectWithPage(const SellListQuery::Wrapper& query) {
 	SqlParams params;
 
 	string sql = "SELECT `id`,`time`,`number`,`total`,`frame`,`customer`,`user`,`actual`,`money`,`cost`,`examine`,`nucleus`,`cse`,`invoice`,`check` FROM sell ";
@@ -105,3 +120,12 @@ std::list<SellDO> updateSimpleDetailDAO::selectWithPage(const SellListQuery::Wra
 	return sqlSession->executeQuery<SellDO>(sql, SellMapper(), params);
 
 }
+bool SellDAO::deleteById(const std::string& id) {
+    if (id.empty()) return false;
+
+    SqlParams params;
+    std::string sql = "DELETE FROM `sell` WHERE `id`=?";
+    SQLPARAMS_PUSH(params, "s", std::string, id);
+    return sqlSession->executeUpdate(sql, params) > 0;
+}
+

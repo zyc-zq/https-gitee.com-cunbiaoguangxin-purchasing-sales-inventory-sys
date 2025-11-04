@@ -1,11 +1,62 @@
 #include "stdafx.h"
 #include "SorDAO.h"
+#include"id/UuidFacade.h"
 //Í·ÎÄ¼þ
 #include "domain/do/SorInfoDO.h"
 #include "dao/SorDAO/SorMapper.h"
 #include "dao/SorInfoDAO/SorInfoMapper.h"
 //×ª»¯Êý×ÖÎªÅÅÐò·½Ê½(0£º½µÐò1:ÉýÐò)
 #define SORT_ORDER(x) ((x == 1)?"ASC":"DESC")
+
+bool SorDAO::importData(const PayloadDTO& payload,const SorImportDTO::Wrapper& dto,std::string& sor_uuid) {
+    //SorDO Do;
+
+    UuidFacade uf;
+    //uf.genUuid();
+    //stringstream sqlCondition;
+    //SqlParams params;
+    //string sql = "INSERT INTO `sor` ( \
+    //    `id`, `customer`, `time`, `number`, `total`, `actual`,\
+    //    `people`, `arrival`, `logistics`, `file`, `data`,\
+    //    `examine`, `state`, `user` \
+    //    ) VALUES( ?,?,?,?,COALESCE(? , ?),?,\
+    //    ?,NULLIF(? , ''),?,?,?\
+    //    0,0,?";
+    //SQLPARAMS_PUSH(params, "s", std::string, uf.genUuid());
+    //SQLPARAMS_PUSH(params, "s", std::string, dto->customer);
+    //SQLPARAMS_PUSH(params, "s", std::string, dto->time);
+    //SQLPARAMS_PUSH(params, "s", std::string, dto->number);
+    //SQLPARAMS_PUSH(params, "d", double, dto->total);
+    //SQLPARAMS_PUSH(params, "d", double, dto->actual);
+    //SQLPARAMS_PUSH(params, "d", double, dto->actual);
+    //SQLPARAMS_PUSH(params, "s", std::string, dto->people);
+    //SQLPARAMS_PUSH(params, "s", std::string, dto->arrival);
+    //SQLPARAMS_PUSH(params, "s", std::string, dto->logistics);
+    //SQLPARAMS_PUSH(params, "s", std::string, dto->file);
+    //SQLPARAMS_PUSH(params, "s", std::string, dto->data);
+    //SQLPARAMS_PUSH(params, "s", std::string, payload.getUsername());
+    sor_uuid = uf.genUuid();
+
+    std::string insertSorSQL = "INSERT INTO `sor` ( \
+        `id`, `customer`, `time`, `number`, `total`, `actual`,\
+        `people`, `arrival`, `logistics`, `file`, `data`,\
+        `examine`, `state`, `user` \
+        ) VALUES( '" + sor_uuid + "','" + dto->customer + "','" + dto->time + "','" + dto->number + "'," + \
+        (dto->total ? std::to_string(dto->total) : std::to_string(dto->actual)) + "," + \
+        std::to_string(dto->actual) + ",'" + dto->people + "'," +\
+        (dto->arrival->empty() ? "NOW()" : "'" + dto->arrival + "'") + ",'" + \
+        dto->logistics + "','" + dto->file + "','" + dto->data + "',0,0,'" +\
+        payload.getUsername() + "')";
+    //cout << insertSorSQL << '\n';
+    if (sqlSession->executeUpdate(insertSorSQL) == 0) {
+        //sqlSession->rollbackTransaction();
+        return false;
+    }
+    //cout << "sor get\n";
+
+    return true;
+}
+
 
 std::string SorDAO::queryConditionBuilder(const SaleOrderListQuery::Wrapper& query, SqlParams& params) {
 	stringstream sqlCondition;
@@ -16,7 +67,6 @@ std::string SorDAO::queryConditionBuilder(const SaleOrderListQuery::Wrapper& que
 		INNER JOIN (SELECT id,name FROM goods) g ON inf.goods=g.id
 	)";
 	}
-
 	//¹¹½¨WHRERÓÃÓÚÉ¸Ñ¡
 	sqlCondition << " WHERE 1=1 ";
 	if (query->name) {
@@ -72,8 +122,8 @@ std::string SorDAO::queryConditionBuilder(const SaleOrderListQuery::Wrapper& que
 		SQLPARAMS_PUSH(params, "s", std::string, query->data.getValue(""));
 	}
 	return sqlCondition.str();
+  
 }
-
 std::string SorDAO::queryOrderBuilder(const SaleOrderListQuery::Wrapper& query, SqlParams& params) {
 	stringstream sqlOrder;
 	sqlOrder << " ORDER BY ";
@@ -156,3 +206,90 @@ PtrSorDO SorDAO::selectById(const string& id) {
 	return sqlSession->executeQueryOne<PtrSorDO>(sql, SorSimpleMapper(), params);
 }
 
+bool SorDAO::deleteById(const std::string& id)
+{
+    if (id.empty()) {
+        std::cerr << "SorDAO: id is empty string" << std::endl;
+        return false;
+    }
+        std::cout << "SorDAO: Executing delete for id: '" << id << "'" << std::endl;
+
+        SqlParams params;
+        std::string sql = "DELETE FROM sor WHERE id = ?";
+
+        // ä½¿ç”¨ SQLPARAMS_PUSH å®å®‰å…¨åœ°æ·»åŠ å‚æ•°
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+
+        // æ­£ç¡®çš„è°ƒç”¨æ–¹å¼?
+        int affectedRows = sqlSession->executeUpdate(sql, params);
+
+        std::cout << "SorDAO: Affected rows: " << affectedRows << std::endl;
+        return affectedRows > 0;
+    }
+
+
+bool SorDAO::approveById(const std::string& id)
+{
+    if (id.empty()) {
+        return false;
+    }
+
+    try {
+        SqlParams params;
+        // ä½¿ç”¨ examine å­—æ®µè¡¨ç¤ºå®¡æ ¸çŠ¶æ€ï¼Œ0=æœªå®¡æ ¸ï¼Œ1=å·²å®¡æ ?
+        std::string sql = "UPDATE sor SET examine = 1 WHERE id = ?";
+
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+
+        int affectedRows = sqlSession->executeUpdate(sql, params);
+        return affectedRows > 0;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "SorDAO: Approve error: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+
+bool SorDAO::unapproveById(const std::string& id)
+{
+    if (id.empty()) {
+        return false;
+    }
+
+    try {
+        SqlParams params;
+        // åå®¡æ ¸ï¼šå°?examine å­—æ®µæ”¹å›ž 0ï¼ˆæœªå®¡æ ¸ï¼?
+        std::string sql = "UPDATE sor SET examine = 0 WHERE id = ?";
+
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+
+        int affectedRows = sqlSession->executeUpdate(sql, params);
+        return affectedRows > 0;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "SorDAO: Unapprove error: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool SorDAO::isOrderApproved(const std::string& id)
+{
+    if (id.empty()) {
+        return false;
+    }
+
+    try {
+        SqlParams params;
+        // æ£€æŸ¥è®¢å•æ˜¯å¦å­˜åœ¨ä¸”å·²å®¡æ ?(examine = 1)
+        std::string sql = "SELECT COUNT(*) FROM sor WHERE id = ? AND examine = 1";
+
+        SQLPARAMS_PUSH(params, "s", std::string, id);
+
+        int count = sqlSession->executeQueryNumerical(sql, params);
+        return count > 0;
+    }
+    catch (...) {
+        return false;
+    }
+}
