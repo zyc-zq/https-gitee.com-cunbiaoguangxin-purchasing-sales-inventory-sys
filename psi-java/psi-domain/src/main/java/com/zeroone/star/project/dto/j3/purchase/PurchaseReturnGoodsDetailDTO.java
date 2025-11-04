@@ -1,13 +1,16 @@
 package com.zeroone.star.project.dto.j3.purchase;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.validation.constraints.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * @Author xiaoliu
@@ -101,8 +104,10 @@ public class PurchaseReturnGoodsDetailDTO {
     /**
      * 生产日期
      */
-    @ApiModelProperty(value = "生产日期",example = "2025-10-30")
-    private String mfd;
+    @ApiModelProperty(value = "生产日期", example = "2025-10-30")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
+    private LocalDate mfd;
 
     /**
      * 单价

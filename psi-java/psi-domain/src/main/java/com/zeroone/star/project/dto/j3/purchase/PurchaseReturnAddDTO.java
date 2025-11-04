@@ -1,14 +1,17 @@
 package com.zeroone.star.project.dto.j3.purchase;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -37,8 +40,11 @@ public class PurchaseReturnAddDTO {
      /**
      * 单据日期
      */
-    @ApiModelProperty(value = "单据时间",example = "2025-10-19T14:30:00")
+    @ApiModelProperty(value = "单据时间",example = "2025-10-19 00:00:00")
     @NotNull(message = "单据时间不能为空")
+    // 将日期字符串转换为 LocalDateTime
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime time;
 
     /**

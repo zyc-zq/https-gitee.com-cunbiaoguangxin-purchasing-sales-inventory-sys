@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -99,7 +100,7 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         // 1.保存主表
         BreDO breDO = new BreDO();
         BeanUtils.copyProperties(purchaseReturnAddDTO, breDO);
-        // 2.设置默认业务字段
+        // 1.2设置默认业务字段
         breDO.setExamine(0);   // 审核状态
         breDO.setNucleus(0);   // 核销状态
         breDO.setCse(0);       // 费用状态
@@ -107,12 +108,22 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         breDO.setCheckStatus(0);     // 核对状态
         breDO.setSource("BUY"); // 来源
         breDO.setFrame("默认组织");   // 组织结构
-        // 2.1获取当前登录用户
+        // 1.3获取当前登录用户
         UserHolder userHolder = new UserHolder();
         try {
             // TODO 测试阶段，采用模拟数据
             //UserDTO currentUser = userHolder.getCurrentUser();
             breDO.setCreateUser("xiaoliu"); // 制单人（当前登录用户）
+
+            // 1.4 判断单据编号是否已存在
+            Long count = this.lambdaQuery()
+                    .eq(BreDO::getNumber, breDO.getNumber())
+                    .count();
+            if(count > 0){
+                throw new RuntimeException("新增采购退货单失败，采购退货单已存在！！");
+            }
+
+            // 1.5保存数据到bre表
             this.save(breDO);
 
             // 3.处理明细
@@ -177,7 +188,7 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
                 // 关联人员
                 .eq(people != null, "people", people)
                 // 制单人
-                .eq(createUser != null, "user", createUser)
+                .eq(createUser != null, "`user`", createUser)
                 // 审核状态
                 .eq(examine != null, "examine", examine)
                 // 核销状态
@@ -187,7 +198,7 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
                 // 发票状态
                 .eq(invoice != null, "invoice", invoice)
                 // 核对状态
-                .eq(checkStatus != null, "check", checkStatus)
+                .eq(checkStatus != null, "`check`", checkStatus)
                 // 备注模糊查询
                 .like(StringUtils.isNotBlank(data), "data", data);
 

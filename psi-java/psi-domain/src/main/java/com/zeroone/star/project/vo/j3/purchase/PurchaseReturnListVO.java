@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
@@ -52,7 +53,8 @@ public class PurchaseReturnListVO implements Serializable {
      * 单据时间
      */
     @TableField(fill = FieldFill.INSERT)
-    @ApiModelProperty(value = "单据时间",example = "2025-10-30")
+    @ApiModelProperty(value = "单据时间",example = "2025-10-30 14:30:00")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime time;
 
     /**
@@ -96,18 +98,6 @@ public class PurchaseReturnListVO implements Serializable {
      */
     @ApiModelProperty(value = "关联人员",example = "张三")
     private String people;
-
-//    /**
-//     * 单据附件
-//     */
-//    @ApiModelProperty(value = "单据附件",example = "http://www.file.word")
-//    private String file;
-
-//    /**
-//     * 扩展信息
-//     */
-//    @ApiModelProperty(value = "扩展信息",example = "扩展信息")
-//    private String more;
 
     /**
      * 审核状态[0:未审核|1:已审核]
