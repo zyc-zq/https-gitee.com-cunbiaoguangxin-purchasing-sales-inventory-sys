@@ -189,3 +189,14 @@ SellGenerateReturnDTO::Wrapper SellController::execSellGenerateReturn(const oatp
 {
     return SellGenerateReturnDTO::Wrapper();
 }
+
+SalenoteDeleteJsonVO::Wrapper SellController::executeBatchDelete(const SalenoteDeleteDTO::Wrapper& dto)
+{
+    auto jvo = SalenoteDeleteJsonVO::createShared();
+
+    SellService service;
+    auto result = service.batchDelete(dto);
+
+    jvo->success(result);
+    return jvo;
+}

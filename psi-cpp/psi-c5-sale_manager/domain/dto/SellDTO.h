@@ -169,10 +169,6 @@ class SalenoteDeleteDTO :public oatpp::DTO {
 
     // 订单ID列表
     DTO_FIELD(List<String>, orderIds);
-    DTO_FIELD_INFO(orderIds) {
-        //	info->description = "要删除的订单ID列表";
-        info->required = true;
-    }
 };
 
 // 审核/反审核（支持批量）

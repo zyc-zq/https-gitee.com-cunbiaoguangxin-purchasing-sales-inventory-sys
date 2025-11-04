@@ -9,6 +9,7 @@
 
 class SorDAO : public BaseDAO {
 public:
+
 	uint64_t count(const SaleOrderListQuery::Wrapper& query);
 
 	std::list<PtrSorDO> selectAll(const SaleOrderListQuery::Wrapper& query);
@@ -21,6 +22,11 @@ public:
 
 	//std::list<PtrSorDO> selectWithPage(const SaleOrderListQuery::Wrapper& query);
 
+
+	bool deleteById(const std::string& id);
+	bool approveById(const std::string& id);
+	bool unapproveById(const std::string& id);
+	bool isOrderApproved(const std::string& id);  // ºÏ≤È «∑Ò“—…Û∫À
 };
 
 #endif

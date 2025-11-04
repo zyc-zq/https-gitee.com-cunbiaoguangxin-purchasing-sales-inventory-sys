@@ -36,11 +36,12 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("people", "s", people, true);
 		MYSQL_ADD_FIELD_NULLABLE("arrival", "s", arrival, false);
 		MYSQL_ADD_FIELD_NULLABLE("logistics", "s", logistics, true);
-		MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
+		MYSQL_ADD_FIELD_NULLABLE("data", "s", this->data, true);
 		MYSQL_ADD_FIELD_NULLABLE("more", "s", more, true);
 		MYSQL_ADD_FIELD_NULLABLE("examine", "i", examine, false);
 		MYSQL_ADD_FIELD_NULLABLE("state", "i", state, false);
 		MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
+
 	}
 };
 

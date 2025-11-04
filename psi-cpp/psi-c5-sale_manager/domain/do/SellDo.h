@@ -2,19 +2,20 @@
 #include "DoInclude.h"
 
 /**
- * 销售单数据对象（SellDO）
+
+ * ���۵����ݶ���SellDO��
  *
  * 对应数据库表：sell
  * 用于封装销售单的基础信息
  */
 class SellDO : public BaseDO {
-    // 字段定义（与数据库字段一一对应）
+    // 字段定义（与数据库字段一一对应�?
 
     // 销售单ID（主键）
     MYSQL_SYNTHESIZE(std::string, id, Id);
     // 关联单据
     MYSQL_SYNTHESIZE(std::string, source, Source);
-    // 所属组织
+    // 所属组�?
     MYSQL_SYNTHESIZE(std::string, frame, Frame);
     // 客户
     MYSQL_SYNTHESIZE(std::string, customer, Customer);
@@ -38,21 +39,22 @@ class SellDO : public BaseDO {
     MYSQL_SYNTHESIZE(std::string, logistics, Logistics);
     // 单据附件
     MYSQL_SYNTHESIZE(std::string, file, File);
-    // 备注信息
+
+    // ��ע��Ϣ
     MYSQL_SYNTHESIZE(std::string, data1, Data);
-    // 扩展信息
+    // ��չ��Ϣ
     MYSQL_SYNTHESIZE(std::string, more, More);
-    // 审核状态（0:未审核 | 1:已审核）
+    // ���״̬��0:δ��� | 1:����ˣ�
     MYSQL_SYNTHESIZE(int, examine, Examine);
-    // 核销状态（0：未核销|1：部分核销|2：已核销）
+    // ����״̬��0��δ����|1�����ֺ���|2���Ѻ�����
     MYSQL_SYNTHESIZE(int, nucleus, Nucleus);
-    // 费用状态（0：未结算|1：部分结算|2：已结算|3：无需结算）
+    // 费用状态（0：未结算|1：部分结算|2：已结算|3：无需结算�?
     MYSQL_SYNTHESIZE(int, cse, Cse);
     // 发票状态（0：未开发票|1：部分开票|2：已开票|3：无需开具）
     MYSQL_SYNTHESIZE(int, invoice, Invoice);
-    // 核对状态（0：未核对|1：已核对）
+    // 核对状态（0：未核对|1：已核对�?
     MYSQL_SYNTHESIZE(int, check, Check);
-    // 制单人
+    // 制单�?
     MYSQL_SYNTHESIZE(std::string, user, User);
 
 public:
