@@ -90,7 +90,6 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
     @Resource
     private MsEntryMapper msEntryMapper;
 
-
     @Resource
     SummaryMapper summaryMapper;
 
@@ -456,7 +455,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
 
         // 遍历所有详情项并插入
         for (OtherInListDetailInfoDTO detail : dto.getOtherInListDetailInfoDTOList()) {
-            EntryInfoDO entryInfoDO = ms.addDetailDtoToEntryInfo(detail); // 使用详情DTO转换
+            EntryInfoDO entryInfoDO = msEntryMapper.addDetailDtoToEntryInfo(detail); // 使用详情DTO转换
             entryInfoDO.setPid(entryId);
 
             // 调试输出
