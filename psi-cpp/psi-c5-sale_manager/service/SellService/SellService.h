@@ -30,7 +30,7 @@ public:
     SellGenerateReturnDTO::Wrapper getSellGenerateReturn(const oatpp::String& number);
 
 private:
-    updateSimpleDetailDAO sellDAO;
+    SellDAO sellDAO;
 };
 
 #endif // _SELL_SERVICE_H_

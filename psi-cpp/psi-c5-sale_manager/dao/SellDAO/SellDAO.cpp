@@ -2,7 +2,6 @@
 #include "SellDAO.h"
 #include "SellMapper.h"
 
-
 std::list<SellDO> SellDAO::selectByNumber(const std::string& number)
 {
     // 构建查询SQL
@@ -19,7 +18,7 @@ std::list<SellDO> SellDAO::selectByNumber(const std::string& number)
     return sqlSession->executeQuery<SellDO>(sql, mapper,params);
 }
 
-std::string  updateSimpleDetailDAO::queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params) {
+std::string  SellDAO::queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params) {
 
 	stringstream sqlCondition;
 	sqlCondition << " WHERE 1=1";
@@ -98,7 +97,7 @@ std::string  updateSimpleDetailDAO::queryConditionBuilder(const SellListQuery::W
 	return sqlCondition.str();
 
 }
-uint64_t updateSimpleDetailDAO::count(const SellListQuery::Wrapper& query)
+uint64_t SellDAO::count(const SellListQuery::Wrapper& query)
 {
 	SqlParams params;
 	string sql = "SELECT COUNT(*) FROM sell ";
@@ -107,7 +106,7 @@ uint64_t updateSimpleDetailDAO::count(const SellListQuery::Wrapper& query)
 	// 执行查询
 	return sqlSession->executeQueryNumerical(sql, params);
 }
-std::list<SellDO> updateSimpleDetailDAO::selectWithPage(const SellListQuery::Wrapper& query) {
+std::list<SellDO> SellDAO::selectWithPage(const SellListQuery::Wrapper& query) {
 	SqlParams params;
 
 	string sql = "SELECT `id`,`time`,`number`,`total`,`frame`,`customer`,`user`,`actual`,`money`,`cost`,`examine`,`nucleus`,`cse`,`invoice`,`check` FROM sell ";
