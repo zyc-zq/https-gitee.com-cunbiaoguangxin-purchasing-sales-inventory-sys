@@ -62,7 +62,7 @@ public class UserHolder {
         return UserDTO.builder()
                 .id(Convert.toStr(userJsonObject.get("id")))
                 .username(userJsonObject.getStr("user_name"))
-                .isEnabled(Convert.toByte(1))
+                //.isEnabled(Convert.toByte(1))
                 .roles(Convert.toList(String.class, userJsonObject.get("authorities")))
                 .build();
     }

@@ -14,6 +14,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
 
@@ -33,14 +34,14 @@ public class BreInfoServiceImpl extends ServiceImpl<BreInfoMapper, BreInfoDO> im
      *
      * @Author：xiaoliu
      */
-    @Autowired
+    @Resource
     private BreInfoMapper breInfoMapper;
 
     /**
      * 注入IBreService
      * @Author：xiaoliu
      */
-    @Autowired
+    @Resource
     private IBreService iBreService;
 
     /**

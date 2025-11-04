@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -44,22 +45,25 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
      * @author xiaoliu
      * 注入IGoodsService
      */
-    @Autowired
+    @Resource
     private IGoodsService iGoodsService;
 
     /**
      * @author xiaoliu
      * 注入IGoodsService
      */
-    @Autowired
+    @Resource
     private IBreInfoService iBreInfoService;
 
     /**
      * @author xiaoliu
      * 注入IGoodsService
      */
-    @Autowired
+    @Resource
     private IBreBillService iBreBillService;
+
+    @Resource
+    UserHolder userHolder;
 
     /**
      * @author xiaoliu
@@ -107,13 +111,13 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         breDO.setInvoice(0);   // 发票状态
         breDO.setCheckStatus(0);     // 核对状态
         breDO.setSource("BUY"); // 来源
-        breDO.setFrame("默认组织");   // 组织结构
         // 1.3获取当前登录用户
-        UserHolder userHolder = new UserHolder();
         try {
-            // TODO 测试阶段，采用模拟数据
-            //UserDTO currentUser = userHolder.getCurrentUser();
-            breDO.setCreateUser("xiaoliu"); // 制单人（当前登录用户）
+            UserDTO currentUser = userHolder.getCurrentUser();
+            // 设置制单人（当前登录用户）
+            breDO.setCreateUser(currentUser.getUsername());
+            // 设置所属组织
+            breDO.setFrame(currentUser.getFrameName());
 
             // 1.4 判断单据编号是否已存在
             Long count = this.lambdaQuery()
