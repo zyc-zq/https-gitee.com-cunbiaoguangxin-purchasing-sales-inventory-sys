@@ -55,10 +55,10 @@ public interface MsEntryMapper {
     EntryDO otherInListDetailDtoToEntry(OtherInListDetailDTO dto);
 
 
-    EntryInfoDO addDtoToEntryInfo(OtherInListAddDTO dto);
+//    EntryInfoDO addDtoToEntryInfo(OtherInListAddDTO dto);
 
     EntryInfoDO addDetailDtoToEntryInfo(OtherInListDetailInfoDTO detail);
-    EntryDO entryDtoToEntry(OtherInListDTO dto);
+//    EntryDO entryDtoToEntry(OtherInListDTO dto);
 
     /**
      * OtherInImportExcelDTO  --> EntryDO
