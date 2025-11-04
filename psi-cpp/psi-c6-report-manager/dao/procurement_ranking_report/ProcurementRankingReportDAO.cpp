@@ -73,16 +73,16 @@ std::string ProcurementRankingDAO::queryConditionBuilder(const ProcurementRankin
 std::string ProcurementRankingDAO::queryConditionBuilder_2(const ProcurementRankingQuery::Wrapper& query, SqlParams& params)
 {
 	stringstream sqlCondition;
-
+	sqlCondition<< " AND class.examine = 1 ";
 	if (query->startTime)
 	{
 		sqlCondition << " AND class.time>=?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")+" 00:00:00");
 	}
 	if (query->endTime)
 	{
 		sqlCondition << " AND class.time<=?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")+" 23:59:59");
 	}
 	return sqlCondition.str();
 }
@@ -147,6 +147,7 @@ uint64_t ProcurementRankingDAO::count(const ProcurementRankingQuery::Wrapper& qu
 		//std::cout << f.get()->getName() << " " << f.get()->getAttr() << " " << f.get()->getNumber() << " " << f.get()->getSpec() << " " << f.get()->getUnit() << " " << f.get()->getNums() << " " << f.get()->getDsc() << " " << f.get()->getTat() << " " << f.get()->getTpt() << " " << f.get()->getUct() << " " << f.get()->getBct();
 	//}
 	//---------------------------------------//
+	//std::cout << sql.str() << std::endl;
 	return sqlSession->executeQueryNumerical(sql.str(), params);
 
 }
@@ -324,7 +325,6 @@ std::list<PtrRankingDataDO> ProcurementRankingDAO::selectRankingData(const Procu
 {
 	std::stringstream sql;
 	SqlParams params;
-	//??????????????????????????????
 	std::string goodsIds = parseGoodsIds();
 	if (goodsIds.empty()) {
 		return std::list<PtrRankingDataDO>();
@@ -353,6 +353,7 @@ std::list<PtrRankingDataDO> ProcurementRankingDAO::selectRankingData(const Procu
 	{
 		rankingGoodsIds.emplace_back(it->get()->getGoods());
 	}
+	//std::cout<<std::endl<<"I am ranking" << sql.str()<<std::endl;
 	return data;
 }
 
