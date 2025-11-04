@@ -88,7 +88,7 @@
                     <!-- Docker 远程管理地址 -->
                     <dockerHost>https://8.148.155.107:2376</dockerHost>
                     <!-- CA 证书位置 -->
-                    <certPath>E:\\docker-ca</certPath>
+                    <certPath>/home/docker-ca</certPath>
                     <images>
                         <image>
                             <!-- Docker 镜像名称定义 -->
