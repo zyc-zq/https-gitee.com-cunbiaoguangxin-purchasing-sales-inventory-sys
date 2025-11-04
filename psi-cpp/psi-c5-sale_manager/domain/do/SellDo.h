@@ -2,61 +2,61 @@
 #include "DoInclude.h"
 
 /**
- * 销售单数据对象（SellDO）
+ * 閿€鍞崟鏁版嵁瀵硅薄锛圫ellDO锛?
  *
- * 对应数据库表：sell
- * 用于封装销售单的基础信息
+ * 瀵瑰簲鏁版嵁搴撹〃锛歴ell
+ * 鐢ㄤ簬灏佽閿€鍞崟鐨勫熀纭€淇℃伅
  */
 class SellDO : public BaseDO {
-    // 字段定义（与数据库字段一一对应）
+    // 瀛楁瀹氫箟锛堜笌鏁版嵁搴撳瓧娈典竴涓€瀵瑰簲锛?
 
-    // 销售单ID（主键）
+    // 閿€鍞崟ID锛堜富閿級
     MYSQL_SYNTHESIZE(std::string, id, Id);
-    // 关联单据
+    // 鍏宠仈鍗曟嵁
     MYSQL_SYNTHESIZE(std::string, source, Source);
-    // 所属组织
+    // 鎵€灞炵粍缁?
     MYSQL_SYNTHESIZE(std::string, frame, Frame);
-    // 客户
+    // 瀹㈡埛
     MYSQL_SYNTHESIZE(std::string, customer, Customer);
-    // 单据时间
+    // 鍗曟嵁鏃堕棿
     MYSQL_SYNTHESIZE(std::string, time, Time);
-    // 单据编号
+    // 鍗曟嵁缂栧彿
     MYSQL_SYNTHESIZE(std::string, number, Number);
-    // 单据金额
+    // 鍗曟嵁閲戦
     MYSQL_SYNTHESIZE(double, total, Total);
-    // 实际金额
+    // 瀹為檯閲戦
     MYSQL_SYNTHESIZE(double, actual, Actual);
-    // 实收金额
+    // 瀹炴敹閲戦
     MYSQL_SYNTHESIZE(double, money, Money);
-    // 单据费用
+    // 鍗曟嵁璐圭敤
     MYSQL_SYNTHESIZE(double, cost, Cost);
-    // 结算账户
+    // 缁撶畻璐︽埛
     MYSQL_SYNTHESIZE(std::string, account, Account);
-    // 关联人员
+    // 鍏宠仈浜哄憳
     MYSQL_SYNTHESIZE(std::string, people, People);
-    // 物流信息
+    // 鐗╂祦淇℃伅
     MYSQL_SYNTHESIZE(std::string, logistics, Logistics);
-    // 单据附件
+    // 鍗曟嵁闄勪欢
     MYSQL_SYNTHESIZE(std::string, file, File);
-    // 备注信息
-    MYSQL_SYNTHESIZE(std::string, data1, Data);
-    // 扩展信息
+    // 澶囨敞淇℃伅
+    MYSQL_SYNTHESIZE(std::string, data, Data);
+    // 鎵╁睍淇℃伅
     MYSQL_SYNTHESIZE(std::string, more, More);
-    // 审核状态（0:未审核 | 1:已审核）
+    // 瀹℃牳鐘舵€侊紙0:鏈鏍?| 1:宸插鏍革級
     MYSQL_SYNTHESIZE(int, examine, Examine);
-    // 核销状态（0：未核销|1：部分核销|2：已核销）
+    // 鏍搁攢鐘舵€侊紙0锛氭湭鏍搁攢|1锛氶儴鍒嗘牳閿€|2锛氬凡鏍搁攢锛?
     MYSQL_SYNTHESIZE(int, nucleus, Nucleus);
-    // 费用状态（0：未结算|1：部分结算|2：已结算|3：无需结算）
+    // 璐圭敤鐘舵€侊紙0锛氭湭缁撶畻|1锛氶儴鍒嗙粨绠梶2锛氬凡缁撶畻|3锛氭棤闇€缁撶畻锛?
     MYSQL_SYNTHESIZE(int, cse, Cse);
-    // 发票状态（0：未开发票|1：部分开票|2：已开票|3：无需开具）
+    // 鍙戠エ鐘舵€侊紙0锛氭湭寮€鍙戠エ|1锛氶儴鍒嗗紑绁▅2锛氬凡寮€绁▅3锛氭棤闇€寮€鍏凤級
     MYSQL_SYNTHESIZE(int, invoice, Invoice);
-    // 核对状态（0：未核对|1：已核对）
+    // 鏍稿鐘舵€侊紙0锛氭湭鏍稿|1锛氬凡鏍稿锛?
     MYSQL_SYNTHESIZE(int, check, Check);
-    // 制单人
+    // 鍒跺崟浜?
     MYSQL_SYNTHESIZE(std::string, user, User);
 
 public:
-    // 构造函数，绑定表名 sell
+    // 鏋勯€犲嚱鏁帮紝缁戝畾琛ㄥ悕 sell
     SellDO() : BaseDO("sell") {
         MYSQL_ADD_FIELD_PK("id", "s", id);
         MYSQL_ADD_FIELD("source", "s", source);
@@ -84,7 +84,7 @@ public:
 };
 
 class SaleOrderViewDO : public SellDO {
-    // ��Ʒ���Ƽ��ϣ�ǰ��չʾ�ã�
+    // 商品名称集合（前端展示用）
     MYSQL_SYNTHESIZE(std::vector<std::string>, goodsNames, GoodsNames);
 };
 

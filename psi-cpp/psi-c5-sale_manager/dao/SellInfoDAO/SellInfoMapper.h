@@ -96,7 +96,7 @@ public:
 		data->setUnit(resultSet->getString("unit"));
 		data->setWarehouse(resultSet->getString("warehouse"));
 		data->setBatch(resultSet->getString("batch"));
-		data->setMfd(resultSet->getInt("mfd"));
+		data->setMfd(resultSet->getString("mfd"));
 		data->setPrice(resultSet->getDouble("price"));
 		data->setNums(resultSet->getDouble("nums"));
 		data->setSerial(resultSet->getString("serial"));

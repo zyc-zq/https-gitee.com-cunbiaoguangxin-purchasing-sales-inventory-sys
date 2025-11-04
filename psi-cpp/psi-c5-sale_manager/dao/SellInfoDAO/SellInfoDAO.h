@@ -42,4 +42,3 @@ public:
 
 	PtrSellInfoDO selectSellInfoByPid(const string& pid);
 };
-#endif

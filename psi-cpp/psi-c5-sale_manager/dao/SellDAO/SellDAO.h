@@ -17,9 +17,6 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 */
-#include "BaseDAO.h"
-#include "../../domain/do/SellDO.h"
-#include"id/UuidFacade.h"
 
 #ifndef _SELL_DAO_
 #define _SELL_DAO_
@@ -27,6 +24,7 @@
 #include "BaseDAO.h"
 #include "../../domain/do/SellDO.h"
 #include "../../domain/query/SellQuery.h"
+#include"id/UuidFacade.h"
 /**
  * 示例表数据库操作实现
  */
