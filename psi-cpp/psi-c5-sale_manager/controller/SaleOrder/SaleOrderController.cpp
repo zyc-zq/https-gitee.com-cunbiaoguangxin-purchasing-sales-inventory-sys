@@ -171,7 +171,8 @@ StringJsonVO::Wrapper SaleOrderController::executeExportDetail(const SorExportDe
     return jvo;
 }
 
-Boolean SaleOrderController::execSorImport(const SorImportDTO::Wrapper& dto)
+Boolean SaleOrderController::execSorImport(const PayloadDTO& payload,const SorImportDTO::Wrapper& dto)
 {
-    return Boolean();
+    SorService service;
+    return Boolean(service.importData(payload,dto));
 }

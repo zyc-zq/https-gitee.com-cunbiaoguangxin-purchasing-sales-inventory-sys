@@ -28,6 +28,8 @@ public:
     // É¾³ıÏúÊÛµ¥
     SalenoteDeleteResultVO::Wrapper batchDelete(const SalenoteDeleteDTO::Wrapper& dto);
 
+    SellGenerateReturnDTO::Wrapper getSellGenerateReturn(const oatpp::String& number);
+
 private:
     SellDAO sellDAO;
 };

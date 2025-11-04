@@ -1,7 +1,22 @@
-
 #include "stdafx.h"
 #include "SellDAO.h"
 #include "SellMapper.h"
+
+std::list<SellDO> SellDAO::selectByNumber(const std::string& number)
+{
+    // 构建查询SQL
+    std::string sql = "SELECT * FROM `sell` WHERE `number` = ?";
+
+    // 设置参数
+    SqlParams params;
+    SQLPARAMS_PUSH(params, "s", std::string, number);
+    OATPP_LOGD("SELL", sql.c_str());
+
+    // 执行查询
+    //auto resultSet = sqlSession->executeQuery(sql, params);
+    SellMapper mapper;
+    return sqlSession->executeQuery<SellDO>(sql, mapper,params);
+}
 
 std::string  SellDAO::queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params) {
 
@@ -113,3 +128,4 @@ bool SellDAO::deleteById(const std::string& id) {
     SQLPARAMS_PUSH(params, "s", std::string, id);
     return sqlSession->executeUpdate(sql, params) > 0;
 }
+

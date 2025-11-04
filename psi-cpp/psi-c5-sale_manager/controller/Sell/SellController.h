@@ -145,8 +145,7 @@ public://定义接口
 	
 	//获取生成销售退货单数据,根据单据编号返回
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.modifySellGenerateReturn"), modifySellGenerateReturn, SellGenerateReturnDTO::Wrapper, API_TAG_SELL);
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySellGenerateReturn/{code}", modifySellGenerateReturn, PATH(String, code), execSellGenerateReturn(code));
-	
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySellGenerateReturn/{number}", modifySellGenerateReturn, PATH(String, number), execSellGenerateReturn(number));
 private://定义接口执行函数
 	// 模拟执行函数（返回 VO）
 	SalenoteDeleteJsonVO::Wrapper executeBatchDelete(const SalenoteDeleteDTO::Wrapper& dto);

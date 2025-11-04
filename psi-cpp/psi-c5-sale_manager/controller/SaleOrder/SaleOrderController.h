@@ -11,6 +11,7 @@
 #include "domain/dto/SaleOrderListDTO.h"
 #include "domain/query/SaleOrderListQuery.h"
 #include "domain/vo/SaleOrderListVO.h"
+#include"service/SorService/SorService.h"
 #include "domain/vo/SellVO.h"
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -181,7 +182,7 @@ public:
 
 	//导入数据，前端解析表格后发给后端
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.import"), modifySorImport, Boolean, API_TAG_SALE_ORDER);
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sor/modifySorImport", modifySorImport, BODY_DTO(SorImportDTO::Wrapper, dto), execSorImport(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sor/modifySorImport", modifySorImport, BODY_DTO(SorImportDTO::Wrapper, dto), execSorImport(authObject->getPayload(), dto));
 
 private:
 	//获取销售订单列表（条件+分页）执行函数
@@ -205,7 +206,8 @@ private:
 	StringJsonVO::Wrapper executeUpdateSor(const SorUpdateDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeExportSimple(const SorExportSimpleDTO::Wrapper& dto);
 	StringJsonVO::Wrapper executeExportDetail(const SorExportDetailDTO::Wrapper& dto);
-	Boolean execSorImport(const SorImportDTO::Wrapper& dto);
+	//导入
+	Boolean execSorImport(const PayloadDTO& payload,const SorImportDTO::Wrapper& dto);
 };
 
 #undef API_TAG_SALE_ORDER

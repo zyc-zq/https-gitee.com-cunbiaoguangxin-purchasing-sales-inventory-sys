@@ -1,18 +1,29 @@
 #include "stdafx.h"
 #include "SorService.h"
+#include"dao/SorDAO/SorDAO.h"
+#include"dao/SorInfoDAO/SorInfoDAO.h"
 #include "service/SellInfoService/SellInfoService.h"	//销售单详情查询
 #include "service/BorInfoService/BorInfoService.h"		//采购订单详情查询
 #include "domain/do/SellInfoDO.h"
 #include "domain/do/BorInfoDO.h"
-#include "dao/SorDAO/SorDAO.h"
-#include "dao/SorInfoDAO/SorInfoDAO.h"
 #include "../../Macros.h"
 #include "NacosClient.h"
 #include "id/UuidFacade.h"
 #include "TransactionManager.h"
 
 
+
 typedef oatpp::data::mapping::type::String String;
+
+bool SorService::importData(const PayloadDTO& payload, const SorImportDTO::Wrapper& dto)
+{
+	SorDAO sordao;
+	SorInfoDAO sorinfodao;
+	std::string sor_uuid;
+	return sordao.importData(payload,dto,sor_uuid)&&sorinfodao.importData(payload,dto,sor_uuid);
+}
+
+
 
 
 SO_by_saleJsonVO::Wrapper SorService::getSellGenerateData(const SellGenerateDTO::Wrapper& create)
