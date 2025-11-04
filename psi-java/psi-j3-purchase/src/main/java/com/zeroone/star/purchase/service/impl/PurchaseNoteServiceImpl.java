@@ -4,14 +4,8 @@ import cn.hutool.core.lang.UUID;
 import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.j3.purchase.*;
-import com.zeroone.star.purchase.DO.BuyDO;
-import com.zeroone.star.purchase.DO.BuyInfoDO;
-import com.zeroone.star.purchase.DO.LogDO;
-import com.zeroone.star.purchase.DO.RecordDO;
-import com.zeroone.star.purchase.mapper.BuyInfoMapper;
-import com.zeroone.star.purchase.mapper.BuyMapper;
-import com.zeroone.star.purchase.mapper.LogMapper;
-import com.zeroone.star.purchase.mapper.RecordMapper;
+import com.zeroone.star.purchase.DO.*;
+import com.zeroone.star.purchase.mapper.*;
 import com.zeroone.star.purchase.service.PurchaseNoteService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -30,10 +24,6 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBorDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuilInfoDTO;
 import com.zeroone.star.project.dto.j3.purchase.GoodsDataDTO;
 import com.zeroone.star.project.dto.j3.purchase.WarehouseDataDTO;
-import com.zeroone.star.purchase.DO.GoodsDO;
-import com.zeroone.star.purchase.DO.WarehouseDO;
-import com.zeroone.star.purchase.mapper.GoodsMapper;
-import com.zeroone.star.purchase.mapper.WarehouseMapper;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
@@ -69,6 +59,16 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
     @Resource
     private UserHolder userHolder;
 
+
+    @Autowired
+    private UserMapper userMapper;
+
+    /**
+     * 新增采购单
+     * @param purchaseNoteAddDTO 采购单数据
+     * @return 是否成功
+     * @author TWTW
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String addPurchaseNote(PurchaseNoteAddDTO purchaseNoteAddDTO) {
@@ -111,17 +111,33 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 转换采购单主表DTO为DO
+     * @param buyDTO 采购单主表DTO
+     * @return 采购单主表DO
+     * @author TWTW
      */
     private BuyDO convertToBuyDO(PurchaseNoteBuyDTO buyDTO) {
         BuyDO buyDO = new BuyDO();
 
         try {
-            // 用户ID 组织机构 通过负载信息获取
+            // 1. 获取当前用户ID（从userHolder获取）
             UserDTO currentUser = userHolder.getCurrentUser();
-            buyDO.setFrame(String.valueOf(currentUser.getFrame()));
-            buyDO.setUser(currentUser.getId());
+            String userId = String.valueOf(currentUser.getId()); // 确保ID是String类型（匹配UserDO的id字段）
+
+            // 2. 根据userId查询UserDO，获取frame信息
+            UserDO userDO = userMapper.selectById(userId);
+            if (userDO == null) {
+                throw new RuntimeException("用户不存在，userId: " + userId); // 明确异常信息
+            }
+
+            // 3. 设置frame和userId到buyDO
+            buyDO.setFrame(userDO.getFrame()); // 从数据库查询的UserDO中获取frame
+            buyDO.setUser(userId);
+
+        } catch (RuntimeException e) {
+            // 保留原有运行时异常抛出（或根据业务调整异常类型）
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("获取用户组织信息失败", e); // 增强异常提示
         }
 
         // 字段映射
@@ -154,6 +170,11 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 转换采购单明细DTO列表为DO列表
+     * @param infoDTOList 采购单明细DTO列表
+     *                    采购单ID
+     *                    采购单来源
+     * @return 采购单明细DO列表
+     * @author TWTW
      */
     private List<BuyInfoDO> convertToBuyInfoDOList(List<PurchaseNoteInfoDTO> infoDTOList, String pid, String source) {
         List<BuyInfoDO> buyInfoDOList = new ArrayList<>();
@@ -192,6 +213,10 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
     /**
      * 将日期字符串（如"2025-10-30"或"2025-10-30 12:34:56"）转换为LocalDateTime
      * 支持格式：yyyy-MM-dd、yyyy-MM-dd HH:mm:ss、yyyy-MM-dd'T'HH:mm:ss
+     * @param dateStr 日期字符串
+     *                默认处理为yyyy-MM-dd HH:mm:ss
+     * @return LocalDateTime
+     * @author TWTW
      */
     private LocalDateTime convertDateStringToLocalDateTime(String dateStr) {
         // 处理空字符串或null，返回当前时间
@@ -226,6 +251,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 插入操作记录到 record 表
+     * @param buyDO 采购单DO
+     * @author TWTW
      */
     private void insertRecord(BuyDO buyDO) {
         RecordDO recordDO = new RecordDO();
@@ -248,6 +275,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 插入操作日志到 log 表
+     * @param buyDO 采购单DO
+     * @author TWTW
      */
     private void insertLog(BuyDO buyDO) {
         LogDO logDO = new LogDO();
@@ -267,11 +296,19 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
     }
     /**
      * 生成32位ID
+     * @return 32位ID
+     * @author TWTW
      */
     private String generate32Id() {
         return UUID.randomUUID().toString().replace("-", "").substring(0, 32);
     }
 
+    /**
+     * 删除采购单（支持批量）
+     * @param ids 采购单ID列表
+     * @return 删除结果
+     * @author TWTW
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String deletePurchase(List<String> ids) {
@@ -306,6 +343,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 检查采购单状态
+     * @param ids 采购单ID列表
+     * @author TWTW
      */
     private void checkPurchaseStatus(List<String> ids) {
         // 查询所有采购单的状态
@@ -380,6 +419,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 删除采购单明细
+     * @param ids 采购单ID列表
+     * @author TWTW
      */
     private void deletePurchaseDetails(List<String> ids) {
         // 构建查询条件：pid在ids列表中
@@ -401,6 +442,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 删除采购单主表
+     * @param ids 采购单ID列表
+     * @author TWTW
      */
     private void deletePurchaseMains(List<String> ids) {
         int deleteCount = buyMapper.deleteBatchIds(ids);
@@ -414,6 +457,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 删除相关记录
+     * @param ids 采购单ID列表
+     * @author TWTW
      */
     private void deleteRelatedRecords(List<String> ids) {
         // 将Integer ID列表转换为String列表，用于record表查询
@@ -431,6 +476,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 记录删除操作日志
+     * @param ids 采购单ID列表
+     * @author TWTW
      */
     private void logDeleteOperation(List<String> ids) {
         // 这里可以记录删除操作的日志
@@ -445,6 +492,12 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
         logMapper.insert(logDO);
     }
 
+    /**
+     * 获取生成采购退货单数据
+     * @param id 采购单ID
+     * @return 采购退货单数据
+     * @author TWTW
+     */
     @Override
     public PurchaseNoteBuildDTO getBuildBreData(String id) {
         if (StringUtils.isBlank(id)) {
@@ -479,6 +532,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 构建采购单核心信息
+     * @param buyDO 采购单DO对象
+     * @author TWTW
      */
     private PurchaseNoteBorDTO buildPurchaseNoteBorDTO(BuyDO buyDO) {
         PurchaseNoteBorDTO borDTO = new PurchaseNoteBorDTO();
@@ -497,6 +552,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 构建采购单明细列表
+     * @param pid 采购单ID
+     * @author TWTW
      */
     private List<PurchaseNoteBuilInfoDTO> buildPurchaseNoteBuilInfoDTOList(String pid) {
         // 查询采购单明细
@@ -556,6 +613,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 获取商品信息
+     * @param goodsId 商品ID
+     * @author TWTW
      */
     private GoodsDataDTO getGoodsData(String goodsId) {
         GoodsDO goodsDO = goodsMapper.selectById(goodsId);
@@ -595,6 +654,8 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
 
     /**
      * 获取仓库信息
+     * @param warehouseId 仓库ID
+     * @author TWTW
      */
     private WarehouseDataDTO getWarehouseData(String warehouseId) {
         QueryWrapper<WarehouseDO> queryWrapper = new QueryWrapper<>();
