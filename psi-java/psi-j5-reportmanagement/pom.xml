@@ -78,15 +78,15 @@
                     <!-- 数据库连接信息配置 -->
                     <dbConfig>
                         <!-- 数据库主机地址 -->
-                        <host>192.168.236.135</host>
+                        <host>60.205.249.31</host>
                         <!-- 数据库端口 -->
                         <port>3306</port>
                         <!-- 数据库名称 -->
-                        <dbname>dky_psi_test</dbname>
+                        <dbname>zo_psi</dbname>
                         <!-- 数据库用户名 -->
                         <username>root</username>
                         <!-- 数据库密码 -->
-                        <password>1234</password>
+                        <password>123456</password>
                     </dbConfig>
                     <!-- 生成代码输出根目录 -->
                     <outDir>${project.basedir}/src/main/java</outDir>
@@ -97,9 +97,9 @@
                 <artifactId>docker-maven-plugin</artifactId>
                 <configuration>
                     <!-- Docker 远程管理地址-->
-                    <dockerHost>https://120.27.203.221:2375</dockerHost>
+                    <dockerHost>https://60.205.249.31:2375</dockerHost>
                     <!-- CA 证书位置 -->
-                    <certPath>E:\JavaProject\docker-ca</certPath>
+                    <certPath>E:\workspace\docker-ca</certPath>
                     <!-- 镜像设置 -->
                     <images>
                         <image>
@@ -117,7 +117,7 @@
                                 <namingStrategy>alias</namingStrategy>
                                 <!-- 端口映射 -->
                                 <ports>
-                                    <port>17000:17000</port>
+                                    <port>10900:10900</port>
                                 </ports>
                                 <!-- 数据卷 -->
                                 <volumes>
@@ -132,7 +132,7 @@
                                     <JAVA_OPTS>-Xms256m -Xmx256m</JAVA_OPTS>
                                     <!-- 启动替换参数 -->
                                     <SPRING_ARGS>
-                                        --spring.profiles.active=test --spring.cloud.nacos.discovery.ip=120.27.203.221
+                                        --spring.profiles.active=test --spring.cloud.nacos.discovery.ip=60.205.249.31
                                     </SPRING_ARGS>
                                 </env>
                             </run>
