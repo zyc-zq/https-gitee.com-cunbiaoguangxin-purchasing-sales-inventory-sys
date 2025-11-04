@@ -156,3 +156,9 @@ goods:
   protect: 保质期
   threshold: 预警阀值
   more: 扩展信息
+  warehouse: 仓库
+  nums: 数量
+  handle: 出库数量
+  discount: 折扣率
+  dsc: 折扣额
+  total: 金额

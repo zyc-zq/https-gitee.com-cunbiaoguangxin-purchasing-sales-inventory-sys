@@ -6,7 +6,6 @@
 #include "DoInclude.h"
 
 class SorDO : public BaseDO {
-public:
 	MYSQL_SYNTHESIZE(string, id, Id);
 	MYSQL_SYNTHESIZE(string, frame, Frame);
 	MYSQL_SYNTHESIZE(string, customer, Customer);
@@ -22,7 +21,8 @@ public:
 	MYSQL_SYNTHESIZE(string, examine, Examine);
 	MYSQL_SYNTHESIZE(string, state, State);
 	MYSQL_SYNTHESIZE(string, user, User);
-private:
+	MYSQL_SYNTHESIZE(string, file, File);
+public:
 	SorDO() : BaseDO("sor") {
 		MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD_PK("frame", "s", frame);
@@ -39,6 +39,7 @@ private:
 		MYSQL_ADD_FIELD_PK("examine", "s", examine);
 		MYSQL_ADD_FIELD_PK("state", "s", state);
 		MYSQL_ADD_FIELD_PK("user", "s", user);
+		MYSQL_ADD_FIELD_PK("file", "s", file);
 	}
 };
 

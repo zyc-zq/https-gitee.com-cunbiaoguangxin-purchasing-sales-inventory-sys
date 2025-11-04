@@ -6,9 +6,18 @@
 #include "SorMapper.h"  // ”≥…‰
 #include "domain/query/SaleOrderListQuery.h" // ≤È—Ø≤Œ ˝
 
+struct SorDetailDO {
+	PtrSorDO sor;
+	std::vector<PtrSor_infoDO> sorInfoList;
+};
+
+using PtrSorDetailDO = std::shared_ptr<SorDetailDO>;
+
 class SorDAO : public BaseDAO {
 public:
-
+	bool SorUpdate(const PtrSorDO& sorDO);
+	std::vector<PtrSorDO> querySimpleReport(const std::string& startDate, const std::string& endDate);
+	std::vector<PtrSorDetailDO> queryDetailReport(const std::string& orderNoLike);
 };
 
 #endif

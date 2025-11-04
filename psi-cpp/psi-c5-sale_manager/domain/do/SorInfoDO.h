@@ -26,7 +26,9 @@ class SorInfoDO : public BaseDO
 	MYSQL_SYNTHESIZE(int, tpt, Tpt);
 	MYSQL_SYNTHESIZE(string, data, Data);
 	MYSQL_SYNTHESIZE(int, handle, Handle);
-
+	// 商品信息扩展，用于报表显示
+	MYSQL_SYNTHESIZE(string, goodsName, GoodsName);
+	MYSQL_SYNTHESIZE(string, spec, Spec);
 
 public:
 	SorInfoDO() :BaseDO("sor_info")
@@ -47,7 +49,8 @@ public:
 		MYSQL_ADD_FIELD_PK("tpt", "i", tpt);
 		MYSQL_ADD_FIELD_PK("data", "s", data);
 		MYSQL_ADD_FIELD_PK("handle", "i", handle);
-
+		MYSQL_ADD_FIELD_PK("goodsName", "s", goodsName);
+		MYSQL_ADD_FIELD_PK("spec", "s", spec);
 	}
 };
 typedef std::shared_ptr<SorInfoDO> PtrSor_infoDO;
