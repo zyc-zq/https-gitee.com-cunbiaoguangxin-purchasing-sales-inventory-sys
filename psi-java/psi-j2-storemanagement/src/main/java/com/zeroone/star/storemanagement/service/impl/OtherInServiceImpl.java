@@ -263,9 +263,9 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     RoomDO roomDO = roomMapper.getByGoods(entryInfoDO.getGoods());
                     if (roomDO == null) {
                         roomDO = new RoomDO();
-                        roomDO.setId(String.valueOf(snowflake.nextId()%100000000));
-                        roomDO.setWarehouse(entryInfoDO.getWarehouse());
-                        roomDO.setGoods(entryInfoDO.getGoods());
+                        roomDO.setId(Integer.parseInt(String.valueOf(snowflake.nextId()%100000000)));
+                        roomDO.setWarehouse(Integer.parseInt(entryInfoDO.getWarehouse()));
+                        roomDO.setGoods(Integer.parseInt(entryInfoDO.getGoods()));
                         roomDO.setAttr(entryInfoDO.getAttr());
                         roomDO.setNums(entryInfoDO.getNums());
                         roomMapper.insert(roomDO);
@@ -276,7 +276,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     //8.插入库存详细信息
                     RoomInfoDO roomInfoDO = new RoomInfoDO();
                     roomInfoDO.setId(String.valueOf(snowflake.nextId()%100000000));
-                    roomInfoDO.setPid(roomDO.getId());
+                    roomInfoDO.setPid(String.valueOf(roomDO.getId()));
                     roomInfoDO.setType("entry");
                     roomInfoDO.setCls(entryInfoDO.getPid());
                     roomInfoDO.setInfo(entryInfoDO.getId());
@@ -290,9 +290,9 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     BeanUtils.copyProperties(roomInfoDO, summaryDO);
                     summaryDO.setId(String.valueOf(snowflake.nextId()%100000000));
                     summaryDO.setPid(summaryDO.getId());
-                    summaryDO.setGoods(roomDO.getGoods());
+                    summaryDO.setGoods(String.valueOf(roomDO.getGoods()));
                     summaryDO.setAttr(roomDO.getAttr());
-                    summaryDO.setWarehouse(roomDO.getWarehouse());
+                    summaryDO.setWarehouse(String.valueOf(roomDO.getWarehouse()));
                     summaryDO.setBatch(entryInfoDO.getBatch());
                     summaryDO.setMfd(entryInfoDO.getMfd());
                     summaryDO.setUct(summaryDO.getPrice());
