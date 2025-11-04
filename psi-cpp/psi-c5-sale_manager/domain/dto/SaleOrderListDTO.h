@@ -139,6 +139,15 @@ class SorUpdateDTO : public oatpp::DTO {
 	API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("saleOrder.field.people"));
 	API_DTO_FIELD_DEFAULT(String, actual, ZH_WORDS_GETTER("saleOrder.field.actual"));
 	API_DTO_FIELD_DEFAULT(String, arrival, ZH_WORDS_GETTER("saleOrder.field.arrival"));
+	API_DTO_FIELD_REQUIRE(
+		Int32, price, ZH_WORDS_GETTER("saleOrder.field.price"), false
+	);
+	API_DTO_FIELD_REQUIRE(
+		Int32, amount, ZH_WORDS_GETTER("saleOrder.field.amount"), false
+	);
+	API_DTO_FIELD_REQUIRE(
+		String, extraInformation, ZH_WORDS_GETTER("saleOrder.field.extraInfo"), false
+	);
 };
 
 // 简单报表的查询DTO
@@ -149,8 +158,6 @@ class SorExportSimpleQuery : public oatpp::DTO {
 };
 
 // 导出简单报表（可选，有时直接用文件流）
-class SorExportSimpleDTO : public oatpp::DTO {
-	DTO_INIT(SorExportSimpleDTO, DTO);
 	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("saleOrder.field.frame"));
 	API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("saleOrder.field.customer"));
 	API_DTO_FIELD_DEFAULT(String, time, ZH_WORDS_GETTER("saleOrder.field.time"));

@@ -147,11 +147,10 @@ public:
 		BODY_DTO(SorUpdateDTO::Wrapper, dto),
 		executeUpdateSor(dto)
 	);
-
-		// 导出简单报表描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("summary.saleOrder.exportsimple"),
 		exportSimpleReport,
+		StringJsonVO::Wrapper,
 		SorExportSimpleQuery,
 		ListJsonVO<SorExportSimpleQuery::Wrapper>::Wrapper,
 		API_TAG_SALE_ORDER
@@ -161,6 +160,8 @@ public:
 		API_M_GET,
 		"/sor/export/simple",
 		exportSimpleReport,
+		BODY_DTO(SorExportSimpleDTO::Wrapper, dto),
+		executeExportSimple(dto)
 		QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(usrQuery, SorExportSimpleQuery, queryParams);
 		return executeExportSimple(usrQuery);
@@ -169,6 +170,7 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("summary.saleOrder.exportdetail"),
 		exportDetailReport,
+		StringJsonVO::Wrapper,
 		SorExportDetailQuery,
 		ListJsonVO<SorExportDetailQuery::Wrapper>::Wrapper,
 		API_TAG_SALE_ORDER
@@ -178,6 +180,9 @@ public:
 		API_M_GET,
 		"/sor/export/detail",
 		exportDetailReport,
+		BODY_DTO(SorExportDetailDTO::Wrapper, dto),
+		executeExportDetail(dto)
+	);
 		QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(usrQuery, SorExportDetailQuery, queryParams);
 	return executeExportDetail(usrQuery);
@@ -206,7 +211,7 @@ private:
 	SorAuditResultVO::Wrapper mockBatchUnapprove(const SorAuditDTO::Wrapper& dto);
 	// 修改销售订单执行函数
 	StringJsonVO::Wrapper executeUpdateSor(const SorUpdateDTO::Wrapper& dto);
-	// 导出简单报表执行函数
+// 导出简单报表执行函数
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportSimple(const SorExportSimpleQuery::Wrapper& query);
 	// 导出详细报表执行函数
 	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportDetail(const SorExportDetailQuery::Wrapper& query);

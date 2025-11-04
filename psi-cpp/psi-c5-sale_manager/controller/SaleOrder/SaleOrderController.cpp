@@ -48,6 +48,7 @@ SorAuditResultVO::Wrapper SaleOrderController::mockBatchUnapprove(const SorAudit
 
 StringJsonVO::Wrapper SaleOrderController::executeUpdateSor(const SorUpdateDTO::Wrapper& dto)
 {
+<<<<<<< .mine
 	auto jvo = StringJsonVO::createShared();
 	try {
 		SorService service;
@@ -63,10 +64,31 @@ StringJsonVO::Wrapper SaleOrderController::executeUpdateSor(const SorUpdateDTO::
 		return jvo;
 	}
 	return jvo;
-}
+=======
+    
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+>>>>>>> .theirs
+}
+<<<<<<< .mine
 std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SaleOrderController::executeExportSimple(const SorExportSimpleQuery::Wrapper& query)
+=======
+SorExportJsonVO::Wrapper SaleOrderController::executeExportSimple(const String docuId)
+>>>>>>> .theirs
 {
+<<<<<<< .mine
 	SorService service;
 	auto dtoList = service.querySimpleReport(query);
 
@@ -117,10 +139,69 @@ std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SaleOrderControl
 	response->putHeader(Header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
 	return response;
+=======
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+>>>>>>> .theirs
 }
 
+
+<<<<<<< .mine
 std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SaleOrderController::executeExportDetail(const SorExportDetailQuery::Wrapper& query)
+=======
+SorExportJsonVO::Wrapper SaleOrderController::executeExportDetail(const String docuId)
+>>>>>>> .theirs
 {
+
+<<<<<<< .mine
 	SorService service;
 	auto dtoList = service.queryDetailReport(query);
 
@@ -197,6 +278,84 @@ std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SaleOrderControl
 	response->putHeader("Content-Disposition", "attachment; filename=" + filename);
 	response->putHeader(Header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 	return response;
+=======
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+>>>>>>> .theirs
 }
 
 Boolean SaleOrderController::execSorImport(const SorImportDTO::Wrapper& dto)

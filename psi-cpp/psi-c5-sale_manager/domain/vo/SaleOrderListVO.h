@@ -14,62 +14,62 @@ class SaleOrderDetailJsonVO :public JsonVO<SaleOrderDetailDTO::Wrapper> {
 };
 
 /*
-	�����ɵ����۵���Ӧ���ͻ��˵�JSON����
+	将生成的销售单响应给客户端的JSON对象
 */
 class SO_by_saleJsonVO : public JsonVO<addSO_by_saleDTO::Wrapper> {
 	DTO_INIT(SO_by_saleJsonVO, JsonVO<addSO_by_saleDTO::Wrapper>);
 };
 
 /*
-	�����ɵ����۵���Ӧ���ͻ��˵�JSON����
+	将生成的销售单响应给客户端的JSON对象
 */
 class PO_by_saleJsonVO : public JsonVO<addPO_by_saleDTO::Wrapper> {
 	DTO_INIT(PO_by_saleJsonVO, JsonVO<addPO_by_saleDTO::Wrapper>);
 };
 
-// ����ɾ�����۶������ؽ��
+// 批量删除销售订单返回结果
 class SorDeleteResultVO : public oatpp::DTO {
     DTO_INIT(SorDeleteResultVO, DTO);
 
-    // �ɹ�ɾ���Ķ�������
+    // 成功删除的订单数量
     DTO_FIELD(Int32, successCount) = 2;
     DTO_FIELD_INFO(successCount) {
-        //info->description = "�ɹ�ɾ���Ķ�������";
+        //info->description = "成功删除的订单数量";
     }
 
-    // ɾ��ʧ�ܵĶ�������
+    // 删除失败的订单数量
     DTO_FIELD(Int32, failureCount) = 0;
     DTO_FIELD_INFO(failureCount) {
-        //info->description = "ɾ��ʧ�ܵĶ�������";
+        //info->description = "删除失败的订单数量";
     }
 
-    // ɾ��ʧ�ܵĶ���ID�б�
+    // 删除失败的订单ID列表
     DTO_FIELD(List<String>, failedOrderIds) = {};
     DTO_FIELD_INFO(failedOrderIds) {
-        //info->description = "ɾ��ʧ�ܵĶ���ID�б�";
+        //info->description = "删除失败的订单ID列表";
     }
 };
 
-// �������/��������۶������ؽ��
+// 批量审核/反审核销售订单返回结果
 class SorAuditResultVO : public oatpp::DTO {
     DTO_INIT(SorAuditResultVO, DTO);
 
-    // �ɹ����/����˵Ķ�������
+    // 成功审核/反审核的订单数量
     DTO_FIELD(Int32, successCount) = 2;
     DTO_FIELD_INFO(successCount) {
-        //info->description = "�ɹ������Ķ�������";
+        //info->description = "成功处理的订单数量";
     }
 
-    // ʧ�ܵĶ�������
+    // 失败的订单数量
     DTO_FIELD(Int32, failureCount) = 0;
     DTO_FIELD_INFO(failureCount) {
-        //info->description = "����ʧ�ܵĶ�������";
+        //info->description = "处理失败的订单数量";
     }
 
-    // ʧ�ܵĶ���ID�б�
+    // 失败的订单ID列表
     DTO_FIELD(List<String>, failedOrderIds) = {};
     DTO_FIELD_INFO(failedOrderIds) {
-        //info->description = "����ʧ�ܵĶ���ID�б�";
+        //info->description = "处理失败的订单ID列表";
     }
 };
 class SorDeleteJsonVO : public JsonVO<SorDeleteResultVO::Wrapper> {
@@ -78,6 +78,10 @@ class SorDeleteJsonVO : public JsonVO<SorDeleteResultVO::Wrapper> {
 
 class SorAuditJsonVO : public JsonVO<SorAuditResultVO::Wrapper> {
     DTO_INIT(SorAuditJsonVO, JsonVO<SorAuditResultVO::Wrapper>);
+};
+
+class SorExportJsonVO : public JsonVO<SorExportDTO::Wrapper> {
+    DTO_INIT(SorExportJsonVO, JsonVO<SorExportDTO::Wrapper>);
 };
 
 #include OATPP_CODEGEN_END(DTO)
