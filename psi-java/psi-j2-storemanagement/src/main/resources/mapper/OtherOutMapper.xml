@@ -1,7 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.storemanagement.mapper.OtherOutMapper">
+    <resultMap id="ExtryDOMap" type="com.zeroone.star.storemanagement.entity.ExtryDO">
+        <id column="id" property="id"/>
+        <result column="frame" property="frame"/>
+        <result column="customer" property="customer"/>
+        <result column="type" property="type"/>
 
+        <!-- 关键修改：指定 typeHandler -->
+        <result column="time" property="time"
+                typeHandler="com.zeroone.star.storemanagement.handler.UnixTimestampTypeHandler"/>
+
+        <result column="number" property="number"/>
+        <result column="total" property="total"/>
+        <result column="cost" property="cost"/>
+        <result column="people" property="people"/>
+        <result column="examine" property="examine"/>
+        <result column="cse" property="cse"/>
+        <result column="check" property="check"/>
+        <result column="user" property="user"/>
+        <result column="data" property="data"/>
+    </resultMap>
     <select id="selectMainIds" parameterType="java.util.List" resultType="com.zeroone.star.storemanagement.entity.ExtryDO">
         SELECT
         e.id,
@@ -21,12 +40,12 @@
         e.cse,
         e.check,
         e.user
-        FROM extry e WHERE id IN
+        FROM is_extry e WHERE id IN
         <foreach collection="ids" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
     </select>
-    <insert id="insert">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         insert into is_extry(customer,frame,time,number,type,total,cost,people,logistics,file,data,examine,cse,`check`,`user`)
         values(#{customer},#{frame},UNIX_TIMESTAMP(#{time}),#{number},#{type},#{total},#{cost},#{people},#{logistics},#{file},#{data},#{examine},#{cse},#{check},#{user})
     </insert>
@@ -48,7 +67,7 @@
         <result column="user" property="user"/>
         <result column="data" property="data"/>
     </resultMap>
-    <select id="selectOtherOutListPage" resultMap="OtherOutListDTOMap">
+    <select id="selectOtherOutListPage" resultMap="ExtryDOMap">
         SELECT DISTINCT
         e.id,
         e.frame,
@@ -64,11 +83,11 @@
         e.check,
         e.user,
         e.data
-        FROM extry e
-        LEFT JOIN customer s ON e.customer = s.id
-        LEFT JOIN people p ON e.people = p.id
-        LEFT JOIN extry_info ei ON e.id = ei.pid
-        LEFT JOIN goods g ON ei.goods = g.id
+        FROM is_extry e
+        LEFT JOIN is_customer s ON e.customer = s.id
+        LEFT JOIN is_people p ON e.people = p.id
+        LEFT JOIN is_extry_info ei ON e.id = ei.pid
+        LEFT JOIN is_goods g ON ei.goods = g.id
         WHERE 1=1
         <!-- 商品名称查询 -->
         <if test="query.name != null and query.name != ''">
@@ -125,7 +144,7 @@
         ORDER BY e.time DESC
     </select>
     <insert id="insertBatch" parameterType="com.zeroone.star.storemanagement.entity.ExtryDO">
-        INSERT INTO extry (
+        INSERT INTO is_extry (
             id,customer, frame, time, number, type,
             total, cost, people, logistics, file,
             data, more, examine, cse, `check`,

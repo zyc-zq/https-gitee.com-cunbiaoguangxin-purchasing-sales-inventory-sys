@@ -8,7 +8,8 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.project.query.j2.store.OtherOutQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.storemanagement.convertor.MsEntryMapper;
+import com.zeroone.star.storemanagement.convertor.ExtryConverter;
+import com.zeroone.star.storemanagement.convertor.MsExtryMapper;
 import com.zeroone.star.storemanagement.entity.*;
 import com.zeroone.star.storemanagement.mapper.*;
 import com.zeroone.star.storemanagement.service.IOtherOutService;
@@ -42,8 +43,10 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
     private CostMapper costMapper;
     @Resource
     private BatchMapper batchMapper;
+    @Resource
+    ExtryConverter extryConverter;
     @Autowired
-    MsEntryMapper ms;
+    MsExtryMapper ms;
     @Override
     public void examine(List<Integer> ids) {
         //1.取出出库单ID
@@ -185,52 +188,36 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
     }
 
     @Override
-    public JsonVO<String> addOtherOutList(OtherOutListDTO otherOutListDTO) {
-
+    public JsonVO<String> addOtherOutList(OtherOutListDTO dto) {
+        if (!checkPermission()) {
+            return JsonVO.fail("用户无操作权限");
+        }
         // 更新出库单
-        ExtryDO extry = new ExtryDO();
-        BeanUtils.copyProperties(otherOutListDTO, extry);
-        extry.setTime(LocalDateTime.now());
+        ExtryDO extryDO = ms.addDtoToExtry(dto);
+        otherOutMapper.insert(extryDO);
 
-        otherOutMapper.insertBatch(extry);
-        // 获取出库单详情列表
-        List<OtherOutListInfoDTO> otherOutListInfoDTOList = otherOutListDTO.getOtherOutListInfoDTOList();
-        //判断是否为空
-        if (otherOutListInfoDTOList == null || otherOutListInfoDTOList.isEmpty()) {
-            throw new RuntimeException("出库单详情列表不能为空");
+        String extryId = extryDO.getId();
+        System.out.println("生成的主表ID: " + extryId);
+
+        // 检查是否有详情数据
+        if (dto.getOtherOutListInfoDTOList() == null || dto.getOtherOutListInfoDTOList().isEmpty()) {
+            return JsonVO.fail("出库单详情不能为空");
         }
-        //插入新的入库单详情数据
-        Integer maxId = costMapper.getMaxId();
-        maxId = maxId == null ? 0 : maxId;
-        List<ExtryInfoDO> extryInfoList = new ArrayList<>();
-        for (OtherOutListInfoDTO otherOutListInfoDTO : otherOutListInfoDTOList) {
-            ExtryInfoDO extryInfo = new ExtryInfoDO();
-            BeanUtils.copyProperties(otherOutListInfoDTO, extryInfo);
-            extryInfo.setPid(otherOutListDTO.getId());
-            extryInfo.setId((++maxId).toString());
-            extryInfoList.add(extryInfo);
+
+        // 遍历所有详情项并插入
+        for (OtherOutListInfoDTO detail : dto.getOtherOutListInfoDTOList()) {
+            ExtryInfoDO extryInfoDO = ms.addDetailDtoToExtryInfo(detail); // 使用详情DTO转换
+            extryInfoDO.setPid(extryId);
+
+            // 调试输出
+            System.out.println("插入详情: goods=" + extryInfoDO.getGoods() +
+                    ", nums=" + extryInfoDO.getNums() +
+                    ", price=" + extryInfoDO.getPrice());
+
+            otherOutInfoMapper.insertByOne(extryInfoDO);
         }
-        otherOutInfoMapper.insertBatch(extryInfoList);
 
-
-        List<CostDTO>costDTOList = otherOutListDTO.getCostDTOList();
-        //插入新的花费单据数据
-        maxId = costMapper.getMaxId();
-        maxId = maxId == null ? 0 : maxId;
-        List<CostDO> costList = new ArrayList<>();
-        for (CostDTO costDTO : costDTOList) {
-            CostDO cost = new CostDO();
-            BeanUtils.copyProperties(costDTO, cost);
-            cost.setCls(otherOutListDTO.getId());
-            cost.setType("extry");
-            cost.setTime(extry.getTime());
-            cost.setSettle(BigDecimal.valueOf(0.0000));
-            cost.setState(0);
-            cost.setId((++maxId).toString());
-            costList.add(cost);
-        }
-            costMapper.insertBatch(costList);
-
+        logOperation(String.valueOf(extryDO.getId()), "新增入库单");
         return JsonVO.success("添加成功");
     }
 
@@ -255,19 +242,19 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
 
     @Override
     public JsonVO<PageDTO<OtherOutListDTO>> listOtherOut(OtherOutQuery query) {
-        // 1. 计算分页参数
-        // 2. 执行查询
-        // 2. 创建MyBatis-Plus分页对象（pageIndex从1开始）
-        Page<OtherOutListDTO> page = new Page<>(query.getPageIndex(), query.getPageSize());
+        // 创建分页对象
+        Page<ExtryDO> doPage = new Page<>(query.getPageIndex(), query.getPageSize());
 
-        // 3. 执行分页查询
-        Page<OtherOutListDTO> result = otherOutMapper.selectOtherOutListPage(page, query);
-
-
+        // 调用mapper进行分页查询
+        Page<ExtryDO> doResult = otherOutMapper.selectOtherOutListPage(doPage, query);
+        // 使用MapStruct 转换器进行批量转换
+        List<OtherOutListDTO> dtoList = extryConverter.toDTOList(doResult.getRecords());
+        // 构建返回的分页数据对象
         PageDTO<OtherOutListDTO> pageDTO = new PageDTO<>();
-        pageDTO.setPageSize(result.getSize());
-        pageDTO.setTotal(result.getTotal());
-        pageDTO.setPages(result.getPages());
+        pageDTO.setPageSize(doResult.getSize());
+        pageDTO.setTotal(doResult.getTotal());
+        pageDTO.setRows(dtoList);
+        log.info("查询其他入库单列表成功, 共{}条记录", doResult.getTotal());
         return JsonVO.success(pageDTO);
     }
 

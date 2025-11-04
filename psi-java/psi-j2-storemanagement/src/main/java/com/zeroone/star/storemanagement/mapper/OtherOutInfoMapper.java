@@ -1,6 +1,7 @@
 package com.zeroone.star.storemanagement.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zeroone.star.storemanagement.entity.EntryInfoDO;
 import com.zeroone.star.storemanagement.entity.ExtryDO;
 import com.zeroone.star.storemanagement.entity.ExtryInfoDO;
 import org.apache.ibatis.annotations.Mapper;
@@ -13,5 +14,6 @@ public interface OtherOutInfoMapper extends BaseMapper<ExtryInfoDO> {
 
     List<ExtryInfoDO> selectByMainIds(@Param("mainIds") List<String> mainIds);
     void insertBatch(List<ExtryInfoDO> extryInfoList);
+    void insertByOne(ExtryInfoDO extryInfoDO);
 
 }

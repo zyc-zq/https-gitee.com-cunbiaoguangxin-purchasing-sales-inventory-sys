@@ -16,7 +16,7 @@
         serial,
         total,
         data
-        FROM extry_info
+        FROM is_extry_info
         <where>
             <if test="mainIds != null and mainIds.size() > 0">
                 id IN
@@ -28,7 +28,7 @@
     </select>
 
     <insert id="insertBatch" parameterType="com.zeroone.star.storemanagement.entity.ExtryInfoDO">
-        INSERT INTO extry_info (
+        INSERT INTO is_extry_info (
             id,pid,goods, attr, unit, warehouse,
             batch, mfd, price, nums, serial,
             total, data
@@ -55,4 +55,10 @@
             #{item}
         </foreach>
     </select>
+    <insert id="insertByOne" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO is_extry_info
+        (pid, goods, attr, unit, warehouse, batch, mfd, price, nums, total, data, serial)
+        VALUES (#{pid}, #{goods}, #{attr}, #{unit}, #{warehouse}, #{batch}, UNIX_TIMESTAMP(#{mfd}), #{price}, #{nums},
+                #{total}, #{data}, '1')
+    </insert>
 </mapper>

@@ -21,5 +21,5 @@ public interface OtherOutMapper extends BaseMapper<ExtryDO> {
 
     void insertBatch(ExtryDO extry);
 
-    Page<OtherOutListDTO> selectOtherOutListPage(Page<OtherOutListDTO> page,@Param("query") OtherOutQuery query);
+    Page<ExtryDO> selectOtherOutListPage(Page<ExtryDO> page,@Param("query") OtherOutQuery query);
 }
