@@ -1,17 +1,19 @@
 package com.zeroone.star.storemanagement.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.j2.store.BatchAttrDTO;
 import com.zeroone.star.project.dto.j2.store.BatchDocumentDTO;
 import com.zeroone.star.project.dto.j2.store.BatchListDTO;
 import com.zeroone.star.project.dto.j2.store.WarehouseStockDTO;
 import com.zeroone.star.project.query.j2.store.BatchQuery;
+import com.zeroone.star.storemanagement.entity.BatchDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 @Mapper
-public interface BatchListMapper {
+public interface BatchListMapper extends BaseMapper<BatchDO> {
 
     /**
      * 分页查询批次商品列表
