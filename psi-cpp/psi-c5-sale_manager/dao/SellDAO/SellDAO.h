@@ -25,33 +25,40 @@
 #include "../../domain/do/SellDO.h"
 #include "../../domain/query/SellQuery.h"
 #include"id/UuidFacade.h"
+#include"domain/dto/SellDTO.h"
 /**
- * Ê¾Àı±íÊı¾İ¿â²Ù×÷ÊµÏÖ
+ * ç¤ºä¾‹è¡¨æ•°æ®åº“æ“ä½œå®ç°
  */
 class SellDAO : public BaseDAO
 {
 private:
 public:
-	//¸ù¾İ¶©µ¥±àºÅ»ñÈ¡Sell
+	//æ ¹æ®è®¢å•ç¼–å·è·å–Sell
 	std::list<SellDO> selectByNumber(const std::string& number);
 private:
 	//************************************
 	// Method:      queryConditionBuilder
 	// FullName:    SampleDAO::queryConditionBuilder
 	// Access:      private 
-	// Returns:     std::string ·µ»ØÌõ¼şSQLÓï¾ä£¬¼´WHERE²¿·ÖµÄÓï¾ä
-	// Parameter:   const SampleQuery::Wrapper& query ²éÑ¯Êı¾İ¶ÔÏó
-	// Parameter:   SqlParams& params ´æ·Å²éÑ¯Êı¾İµÄ²ÎÊı¶ÔÏó
-	// Description: ²éÑ¯Ìõ¼ş¹¹½¨Æ÷£¬¸ù¾İSampleQuery¶ÔÏó¶¯Ì¬¹¹½¨²éÑ¯Ìõ¼şÏà¹Ø²ÎÊı
+	// Returns:     std::string è¿”å›æ¡ä»¶SQLè¯­å¥ï¼Œå³WHEREéƒ¨åˆ†çš„è¯­å¥
+	// Parameter:   const SampleQuery::Wrapper& query æŸ¥è¯¢æ•°æ®å¯¹è±¡
+	// Parameter:   SqlParams& params å­˜æ”¾æŸ¥è¯¢æ•°æ®çš„å‚æ•°å¯¹è±¡
+	// Description: æŸ¥è¯¢æ¡ä»¶æ„å»ºå™¨ï¼Œæ ¹æ®SampleQueryå¯¹è±¡åŠ¨æ€æ„å»ºæŸ¥è¯¢æ¡ä»¶ç›¸å…³å‚æ•°
 	//************************************
 	inline std::string queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
 public:
-	// Í³¼ÆÊı¾İÌõÊı
+	// ç»Ÿè®¡æ•°æ®æ¡æ•°
 	uint64_t count(const SellListQuery::Wrapper& query);
-	// ·ÖÒ³²éÑ¯Êı¾İ
+	// åˆ†é¡µæŸ¥è¯¢æ•°æ®
 	std::list<SellDO> selectWithPage(const SellListQuery::Wrapper& query);
-	// 7. °´IDÉ¾³ıÏúÊÛµ¥
+	// æŒ‰IDåˆ é™¤é”€å”®å•
    bool deleteById(const std::string& id);
+   //å¯¼å…¥æ•°æ®
+   bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto, std::string& sell_uuid);
+
+   bool approveById(const std::string& id);    // examine = 1
+   bool unapproveById(const std::string& id);  // examine = 0
+   bool isOrderApproved(const std::string& id);
 };
 
 #endif;//SELL_DAO

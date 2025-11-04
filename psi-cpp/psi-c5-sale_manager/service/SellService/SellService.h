@@ -30,6 +30,11 @@ public:
 
     SellGenerateReturnDTO::Wrapper getSellGenerateReturn(const oatpp::String& number);
 
+    bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto);
+
+    SellAuditResultVO::Wrapper batchApprove(const SellAuditDTO::Wrapper& dto);
+    SellAuditResultVO::Wrapper batchUnapprove(const SellAuditDTO::Wrapper& dto);
+
 private:
     SellDAO sellDAO;
 };

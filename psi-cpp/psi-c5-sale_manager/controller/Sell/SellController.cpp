@@ -11,9 +11,9 @@
 #include "ServerInfo.h"
 #include "NacosClient.h"
 #include "FastDfsClient.h"
-StringJsonVO::Wrapper SellController::execImportSell(const std::shared_ptr<IncomingRequest>& request)
-{
-	return {};
+Boolean SellController::execSellImport(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto) {
+	SellService service;
+	return Boolean(service.importData(payload, dto));
 }
 
 // 查询销售单列表
@@ -191,14 +191,24 @@ SellGenerateReturnDTO::Wrapper SellController::execSellGenerateReturn(const oatp
 	return service.getSellGenerateReturn(number);
 
 }
-SalenoteDeleteJsonVO::Wrapper SellController::executeBatchDelete(const SalenoteDeleteDTO::Wrapper& dto)
-{
-    auto jvo = SalenoteDeleteJsonVO::createShared();
 
-    SellService service;
-    auto result = service.batchDelete(dto);
-
-    jvo->success(result);
-    return jvo;
+SellAuditJsonVO::Wrapper SellController::executeBatchApprove(const SellAuditDTO::Wrapper& dto) {
+	auto jvo = SellAuditJsonVO::createShared();
+	SellService service;
+	auto result = service.batchApprove(dto);
+	jvo->success(result);
+	return jvo;
 }
 
+SellAuditJsonVO::Wrapper SellController::executeBatchUnapprove(const SellAuditDTO::Wrapper& dto) {
+	auto jvo = SellAuditJsonVO::createShared();
+	SellService service;
+	auto result = service.batchUnapprove(dto);
+	jvo->success(result);
+	return jvo;
+}
+
+SalenoteDeleteJsonVO::Wrapper
+SellController::executeBatchDelete(const SalenoteDeleteDTO::Wrapper& dto) {
+	return {};
+}

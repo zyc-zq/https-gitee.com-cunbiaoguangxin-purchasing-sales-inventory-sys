@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "SellDAO.h"
 #include "SellMapper.h"
+#include "id/UuidFacade.h"
 
 std::list<SellDO> SellDAO::selectByNumber(const std::string& number)
 {
@@ -129,3 +130,65 @@ bool SellDAO::deleteById(const std::string& id) {
     return sqlSession->executeUpdate(sql, params) > 0;
 }
 
+bool SellDAO::importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto, std::string& sell_uuid) {
+	::UuidFacade uf;
+	sell_uuid = uf.genUuid();
+
+	std::string sql =
+		"INSERT INTO `sell` ("
+		"`id`,`frame`,`customer`,`time`,`number`,`total`,`actual`,`people`,"
+		"`cost`,`account`,`logistics`,`file`,`data`,`more`,`examine`,`nucleus`,"
+		"`cse`,`invoice`,`check`,`user`"
+		") VALUES ('" + sell_uuid + "','" + dto->frame + "','" + dto->customer + "','" + dto->time + "','" + dto->number + "'," +
+		(dto->total ? std::to_string(dto->total) : std::to_string(dto->actual)) + "," +
+		std::to_string(dto->actual) + ",'" + (dto->people ? std::string(dto->people) : "") + "'," +
+		// cost/account 可为空时按你的表结构处理，这里给 NULL
+		"NULL,NULL,'" + (dto->logistics ? std::string(dto->logistics) : "") + "','" +
+		(dto->file ? std::string(dto->file) : "") + "','" +
+		(dto->data ? std::string(dto->data) : "") + "','" +
+		(dto->more ? std::string(dto->more) : "") + "'," +
+		std::to_string(dto->examine ? int(*dto->examine) : 0) + "," +
+		std::to_string(dto->nucleus ? int(*dto->nucleus) : 0) + "," +
+		std::to_string(dto->cse ? int(*dto->cse) : 0) + "," +
+		std::to_string(dto->invoice ? int(*dto->invoice) : 0) + "," +
+		std::to_string(dto->check ? int(*dto->check) : 0) + ",'" +
+		payload.getUsername() + "')";
+
+	return sqlSession->executeUpdate(sql) != 0;
+}
+
+bool SellDAO::approveById(const std::string& id) {
+	if (id.empty()) return false;
+	try {
+		SqlParams params;
+		std::string sql = "UPDATE sell SET examine = 1 WHERE id = ?";
+		SQLPARAMS_PUSH(params, "s", std::string, id);
+		int n = sqlSession->executeUpdate(sql, params);
+		return n > 0;
+	}
+	catch (...) { return false; }
+}
+
+bool SellDAO::unapproveById(const std::string& id) {
+	if (id.empty()) return false;
+	try {
+		SqlParams params;
+		std::string sql = "UPDATE sell SET examine = 0 WHERE id = ?";
+		SQLPARAMS_PUSH(params, "s", std::string, id);
+		int n = sqlSession->executeUpdate(sql, params);
+		return n > 0;
+	}
+	catch (...) { return false; }
+}
+
+bool SellDAO::isOrderApproved(const std::string& id) {
+	if (id.empty()) return false;
+	try {
+		SqlParams params;
+		std::string sql = "SELECT COUNT(*) FROM sell WHERE id = ? AND examine = 1";
+		SQLPARAMS_PUSH(params, "s", std::string, id);
+		int c = sqlSession->executeQueryNumerical(sql, params);
+		return c > 0;
+	}
+	catch (...) { return false; }
+}
