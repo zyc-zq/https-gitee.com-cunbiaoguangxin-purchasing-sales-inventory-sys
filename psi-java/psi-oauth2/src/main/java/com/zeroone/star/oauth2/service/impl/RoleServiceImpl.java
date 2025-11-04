@@ -29,7 +29,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
     private RoleMapper roleMapper;
 
     @Override
-    public List<Role> listRoleByUserId(int userId) {
+    public List<Role> listRoleByUserId(String userId) {
         return baseMapper.selectByUserId(userId);
     }
 
