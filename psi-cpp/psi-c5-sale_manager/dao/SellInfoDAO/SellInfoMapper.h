@@ -61,32 +61,53 @@ public:
  * 示例表字段匹配映射-创建智能指针对象
  */
 class PtrSellInfoMapper : public Mapper<PtrSellInfoDO>
+
 {
 public:
 	PtrSellInfoDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<SellInfoDO>();
         // 按照表中字段顺序依次赋值
-        data->setId(resultSet->getString(1));           
-        data->setPid(resultSet->getString(2));          
-        data->setSource(resultSet->getString(3));       
-        data->setGoods(resultSet->getString(4));        
-        data->setAttr(resultSet->getString(5));         
-        data->setUnit(resultSet->getString(6));         
-        data->setWarehouse(resultSet->getString(7));    
-        data->setBatch(resultSet->getString(8));        
-        data->setMfd(resultSet->getString(9));          
-        data->setPrice(resultSet->getDouble(10));       
-        data->setNums(resultSet->getDouble(11));        
-        data->setSerial(resultSet->getString(12));      
-        data->setDiscount(resultSet->getDouble(13));    
-        data->setDsc(resultSet->getDouble(14));         
-        data->setTotal(resultSet->getDouble(15));       
-        data->setTax(resultSet->getDouble(16));         
-        data->setTat(resultSet->getDouble(17));         
-        data->setTpt(resultSet->getDouble(18));         
-        data->setData(resultSet->getString(19));        
-        data->setRetreat(resultSet->getDouble(20));     
+        //data->setId(resultSet->getString(1));           
+        //data->setPid(resultSet->getString(2));          
+        //data->setSource(resultSet->getString(3));       
+        //data->setGoods(resultSet->getString(4));        
+        //data->setAttr(resultSet->getString(5));         
+        //data->setUnit(resultSet->getString(6));         
+        //data->setWarehouse(resultSet->getString(7));    
+        //data->setBatch(resultSet->getString(8));        
+        //data->setMfd(resultSet->getString(9));          
+        //data->setPrice(resultSet->getDouble(10));       
+        //data->setNums(resultSet->getDouble(11));        
+        //data->setSerial(resultSet->getString(12));      
+        //data->setDiscount(resultSet->getDouble(13));    
+        //data->setDsc(resultSet->getDouble(14));         
+        //data->setTotal(resultSet->getDouble(15));       
+        //data->setTax(resultSet->getDouble(16));         
+        //data->setTat(resultSet->getDouble(17));         
+        //data->setTpt(resultSet->getDouble(18));         
+        //data->setData(resultSet->getString(19));        
+        //data->setRetreat(resultSet->getDouble(20));    
+		data->setId(resultSet->getString("id"));
+		data->setPid(resultSet->getString("pid"));
+		data->setSource(resultSet->getString("source"));
+		data->setGoods(resultSet->getString("goods"));
+		data->setAttr(resultSet->getString("attr"));
+		data->setUnit(resultSet->getString("unit"));
+		data->setWarehouse(resultSet->getString("warehouse"));
+		data->setBatch(resultSet->getString("batch"));
+		data->setMfd(resultSet->getInt("mfd"));
+		data->setPrice(resultSet->getDouble("price"));
+		data->setNums(resultSet->getDouble("nums"));
+		data->setSerial(resultSet->getString("serial"));
+		data->setDiscount(resultSet->getDouble("discount"));
+		data->setDsc(resultSet->getDouble("dsc"));
+		data->setTotal(resultSet->getDouble("total"));
+		data->setTax(resultSet->getDouble("tax"));
+		data->setTat(resultSet->getDouble("tat"));
+		data->setTpt(resultSet->getDouble("tpt"));
+		data->setData(resultSet->getString("data"));
+		data->setRetreat(resultSet->getDouble("retreat"));
 		return data;
 	}
 };

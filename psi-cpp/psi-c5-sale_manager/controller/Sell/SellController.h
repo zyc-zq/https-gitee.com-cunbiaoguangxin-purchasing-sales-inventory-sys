@@ -126,16 +126,14 @@ public://定义接口
 
 
 	//模块2--慵懒的汪负责
-
 	//修改销售单描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.modify"), modifySell, StringJsonVO::Wrapper, API_TAG_SELL);
 	//修改销售单端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/Sell/modify", modifySell, BODY_DTO(SellUpdateDTO::Wrapper, dto), executeModify(dto));
-
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/Sell/modify", modifySell, BODY_DTO(SellUpdateDTO::Wrapper, dto), executeModify(dto, authObject->getPayload()));
 	//导出简单报表描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("summary.sell.exportsimple"), exportsample, SellListQuery, Void, API_TAG_SELL);//2.要导出为excel 3.dto要根据原型图来.
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("summary.sell.exportsimple"), exportsample, SellListQuery, Void, API_TAG_SELL);
 	//导出简单报表端点
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/sell/simple", exportsample, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/simple", exportsample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerysimple(userQuery););
 
 	//导出详细报表描述
@@ -143,7 +141,7 @@ public://定义接口
 	//导出详细报表端点
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/Detial", querymore, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerymore(userQuery););
-
+	
 	//获取生成销售退货单数据,根据单据编号返回
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.modifySellGenerateReturn"), modifySellGenerateReturn, SellGenerateReturnDTO::Wrapper, API_TAG_SELL);
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySellGenerateReturn/{number}", modifySellGenerateReturn, PATH(String, number), execSellGenerateReturn(number));
@@ -169,9 +167,9 @@ private://定义接口执行函数
 	SellAddJsonVO::Wrapper execSellAddList(const SellCreateDTO::Wrapper& dto);
 
 	//模块2--慵懒的汪负责
-	StringJsonVO::Wrapper executeModify(const SellUpdateDTO::Wrapper& dto);
-	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executequerysimple(const SellListQuery::Wrapper& query);
-	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executequerymore(const SellListQuery::Wrapper& query);
+	StringJsonVO::Wrapper executeModify(const SellUpdateDTO::Wrapper& dto, const PayloadDTO& payload);
+	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> executequerysimple(const SellListQuery::Wrapper& query);
+	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> executequerymore(const SellListQuery::Wrapper& query);
 	
 	SellGenerateReturnDTO::Wrapper execSellGenerateReturn(const oatpp::String& code);
 };

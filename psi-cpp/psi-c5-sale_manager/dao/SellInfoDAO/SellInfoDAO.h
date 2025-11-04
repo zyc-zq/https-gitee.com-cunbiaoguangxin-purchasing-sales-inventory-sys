@@ -37,4 +37,9 @@ private:
 	//************************************
 public:
 	std::list<SellInfoDO> selectByPid(const std::string& pid);
+
+	PtrSellInfoDO selectSellInfoById(const string& id);
+
+	PtrSellInfoDO selectSellInfoByPid(const string& pid);
 };
+#endif

@@ -8,10 +8,20 @@
 #include"domain/dto/SaleOrderListDTO.h"
 #include"domain/do/SorDO.h"
 
+
 class SorDAO : public BaseDAO {
 public:
 	//导入数据
 	bool importData(const PayloadDTO& payload,const SorImportDTO::Wrapper& dto, std::string& sor_uuid);
+	uint64_t count(const SaleOrderListQuery::Wrapper& query);
+
+	std::list<PtrSorDO> selectAll(const SaleOrderListQuery::Wrapper& query);
+
+	PtrSorDO selectById(const string& id);
+
+	std::string queryConditionBuilder(const SaleOrderListQuery::Wrapper& query, SqlParams& params);
+
+	std::string queryOrderBuilder(const SaleOrderListQuery::Wrapper& query, SqlParams& params);
 };
 
 #endif

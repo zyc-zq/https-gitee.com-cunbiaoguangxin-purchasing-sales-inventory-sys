@@ -1,8 +1,11 @@
 #pragma once
 
+#ifndef _SELLINFODO_H_
+#define _SELLINFODO_H_
+
 #include "DoInclude.h"
 
-class SellInfoDO : public BaseDO
+class SellInfoDO: public BaseDO
 {
 public:
     // Ö÷¼ü×Ö¶Î
@@ -69,3 +72,5 @@ public:
 };
 
 typedef std::shared_ptr<SellInfoDO> PtrSellInfoDO;
+
+#endif // !_SELLINFODO_H_

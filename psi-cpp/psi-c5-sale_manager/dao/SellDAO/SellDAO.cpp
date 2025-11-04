@@ -1,24 +1,7 @@
-/*
- Copyright Zero One Star. All rights reserved.
-
- @Author: awei
- @Date: 2022/10/25 14:26:52
-
- Licensed under the Apache License, Version 2.0 (the "License");
- you may not use this file except in compliance with the License.
- You may obtain a copy of the License at
-
-	  https://www.apache.org/licenses/LICENSE-2.0
-
- Unless required by applicable law or agreed to in writing, software
- distributed under the License is distributed on an "AS IS" BASIS,
- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- See the License for the specific language governing permissions and
- limitations under the License.
-*/
 #include "stdafx.h"
 #include "SellDAO.h"
 #include "SellMapper.h"
+
 
 std::list<SellDO> SellDAO::selectByNumber(const std::string& number)
 {
@@ -34,4 +17,107 @@ std::list<SellDO> SellDAO::selectByNumber(const std::string& number)
     //auto resultSet = sqlSession->executeQuery(sql, params);
     SellMapper mapper;
     return sqlSession->executeQuery<SellDO>(sql, mapper,params);
+}
+
+std::string  updateSimpleDetailDAO::queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params) {
+
+	stringstream sqlCondition;
+	sqlCondition << " WHERE 1=1";
+	if (query->time) {
+
+		sqlCondition << " and `time`=?";
+		SQLPARAMS_PUSH(params, "dt", std::string, query->time.getValue(""));
+	}
+	if (query->number) {
+
+		sqlCondition << " and `number`=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->number.getValue(""));
+	}
+	if (query->total) {
+
+		sqlCondition << " and `total`=?";
+		SQLPARAMS_PUSH(params, "d", double, query->total.getValue(0.0000));
+	}
+	if (query->frame) {
+
+		sqlCondition << " and `frame`=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->frame.getValue(""));
+	}
+	if (query->customer) {
+
+		sqlCondition << " and `customer`=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue(""));
+	}
+	if (query->user) {
+
+		sqlCondition << " and `user`=?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+	}
+	if (query->actual) {
+
+		sqlCondition << " and `actual`=?";
+		SQLPARAMS_PUSH(params, "d", double, query->actual.getValue(0.0000));
+	}
+	if (query->money) {
+
+		sqlCondition << " and `money`=?";
+		SQLPARAMS_PUSH(params, "d", double, query->money.getValue(0.0000));
+	}
+	if (query->cost) {
+
+		sqlCondition << " and `cost`=?";
+		SQLPARAMS_PUSH(params, "d", double, query->cost.getValue(0.0000));
+	}
+	if (query->examine) {
+
+		sqlCondition << " and `examine`=?";
+		SQLPARAMS_PUSH(params, "ui", int, query->examine.getValue(0));
+	}
+	if (query->nucleus) {
+
+		sqlCondition << " and `nucleus`=?";
+		SQLPARAMS_PUSH(params, "ui", int, query->nucleus.getValue(0));
+	}
+	if (query->cse) {
+
+		sqlCondition << " and `cse`=?";
+		SQLPARAMS_PUSH(params, "ui", int, query->cse.getValue(0));
+	}
+
+	if (query->invoice) {
+
+		sqlCondition << " and `invoice`=?";
+		SQLPARAMS_PUSH(params, "ui", int, query->invoice.getValue(0));
+	}
+	if (query->check) {
+
+		sqlCondition << " and `check`=?";
+		SQLPARAMS_PUSH(params, "ui", int, query->check.getValue(0));
+	}
+
+	return sqlCondition.str();
+
+}
+uint64_t updateSimpleDetailDAO::count(const SellListQuery::Wrapper& query)
+{
+	SqlParams params;
+	string sql = "SELECT COUNT(*) FROM sell ";
+	// 构建查询条件
+	sql += queryConditionBuilder(query, params);
+	// 执行查询
+	return sqlSession->executeQueryNumerical(sql, params);
+}
+std::list<SellDO> updateSimpleDetailDAO::selectWithPage(const SellListQuery::Wrapper& query) {
+	SqlParams params;
+
+	string sql = "SELECT `id`,`time`,`number`,`total`,`frame`,`customer`,`user`,`actual`,`money`,`cost`,`examine`,`nucleus`,`cse`,`invoice`,`check` FROM sell ";
+	// 构建查询条件;
+	sql += queryConditionBuilder(query, params);
+	// 构建排序语句
+	sql += " ORDER BY IFNULL(`time`, `number`) DESC, `id` DESC ";
+	// 构建分页条件
+	sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
+	// 执行查询
+	return sqlSession->executeQuery<SellDO>(sql, SellMapper(), params);
+
 }

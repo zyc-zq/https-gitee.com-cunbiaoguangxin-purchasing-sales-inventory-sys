@@ -2,72 +2,72 @@
 #include "DoInclude.h"
 
 /**
- * ÏúÊÛµ¥Êı¾İ¶ÔÏó£¨SaleOrderDO£©
+ * é”€å”®å•æ•°æ®å¯¹è±¡ï¼ˆSellDOï¼‰
  *
- * ¶ÔÓ¦Êı¾İ¿â±í£ºsell
- * ÓÃÓÚ·â×°ÏúÊÛµ¥µÄ»ù´¡ĞÅÏ¢
+ * å¯¹åº”æ•°æ®åº“è¡¨ï¼šsell
+ * ç”¨äºå°è£…é”€å”®å•çš„åŸºç¡€ä¿¡æ¯
  */
 class SellDO : public BaseDO {
-    // ×Ö¶Î¶¨Òå£¨ÓëÊı¾İ¿â×Ö¶ÎÒ»Ò»¶ÔÓ¦£©
+    // å­—æ®µå®šä¹‰ï¼ˆä¸æ•°æ®åº“å­—æ®µä¸€ä¸€å¯¹åº”ï¼‰
 
-    // ÏúÊÛµ¥ID£¨Ö÷¼ü£©
+    // é”€å”®å•IDï¼ˆä¸»é”®ï¼‰
     MYSQL_SYNTHESIZE(std::string, id, Id);
-    // ¹ØÁªµ¥¾İ
+    // å…³è”å•æ®
     MYSQL_SYNTHESIZE(std::string, source, Source);
-    // ËùÊô×éÖ¯
+    // æ‰€å±ç»„ç»‡
     MYSQL_SYNTHESIZE(std::string, frame, Frame);
-    // ¿Í»§
+    // å®¢æˆ·
     MYSQL_SYNTHESIZE(std::string, customer, Customer);
-    // µ¥¾İÊ±¼ä
+    // å•æ®æ—¶é—´
     MYSQL_SYNTHESIZE(std::string, time, Time);
-    // µ¥¾İ±àºÅ
+    // å•æ®ç¼–å·
     MYSQL_SYNTHESIZE(std::string, number, Number);
-    // µ¥¾İ½ğ¶î
+    // å•æ®é‡‘é¢
     MYSQL_SYNTHESIZE(double, total, Total);
-    // Êµ¼Ê½ğ¶î
+    // å®é™…é‡‘é¢
     MYSQL_SYNTHESIZE(double, actual, Actual);
-    // ÊµÊÕ½ğ¶î
+    // å®æ”¶é‡‘é¢
     MYSQL_SYNTHESIZE(double, money, Money);
-    // µ¥¾İ·ÑÓÃ
+    // å•æ®è´¹ç”¨
     MYSQL_SYNTHESIZE(double, cost, Cost);
-    // ½áËãÕË»§
+    // ç»“ç®—è´¦æˆ·
     MYSQL_SYNTHESIZE(std::string, account, Account);
-    // ¹ØÁªÈËÔ±
+    // å…³è”äººå‘˜
     MYSQL_SYNTHESIZE(std::string, people, People);
-    // ÎïÁ÷ĞÅÏ¢
+    // ç‰©æµä¿¡æ¯
     MYSQL_SYNTHESIZE(std::string, logistics, Logistics);
-    // µ¥¾İ¸½¼ş
+    // å•æ®é™„ä»¶
     MYSQL_SYNTHESIZE(std::string, file, File);
-    // ±¸×¢ĞÅÏ¢
-    MYSQL_SYNTHESIZE(std::string, data, Data);
-    // À©Õ¹ĞÅÏ¢
+    // å¤‡æ³¨ä¿¡æ¯
+    MYSQL_SYNTHESIZE(std::string, data1, Data);
+    // æ‰©å±•ä¿¡æ¯
     MYSQL_SYNTHESIZE(std::string, more, More);
-    // ÉóºË×´Ì¬£¨0:Î´ÉóºË | 1:ÒÑÉóºË£©
-    MYSQL_SYNTHESIZE(char, examine, Examine);
-    // ºËÏú×´Ì¬£¨0£ºÎ´ºËÏú|1£º²¿·ÖºËÏú|2£ºÒÑºËÏú£©
+    // å®¡æ ¸çŠ¶æ€ï¼ˆ0:æœªå®¡æ ¸ | 1:å·²å®¡æ ¸ï¼‰
+    MYSQL_SYNTHESIZE(int, examine, Examine);
+    // æ ¸é”€çŠ¶æ€ï¼ˆ0ï¼šæœªæ ¸é”€|1ï¼šéƒ¨åˆ†æ ¸é”€|2ï¼šå·²æ ¸é”€ï¼‰
     MYSQL_SYNTHESIZE(int, nucleus, Nucleus);
-    // ·ÑÓÃ×´Ì¬£¨0£ºÎ´½áËã|1£º²¿·Ö½áËã|2£ºÒÑ½áËã|3£ºÎŞĞè½áËã£©
+    // è´¹ç”¨çŠ¶æ€ï¼ˆ0ï¼šæœªç»“ç®—|1ï¼šéƒ¨åˆ†ç»“ç®—|2ï¼šå·²ç»“ç®—|3ï¼šæ— éœ€ç»“ç®—ï¼‰
     MYSQL_SYNTHESIZE(int, cse, Cse);
-    // ·¢Æ±×´Ì¬£¨0£ºÎ´¿ª·¢Æ±|1£º²¿·Ö¿ªÆ±|2£ºÒÑ¿ªÆ±|3£ºÎŞĞè¿ª¾ß£©
+    // å‘ç¥¨çŠ¶æ€ï¼ˆ0ï¼šæœªå¼€å‘ç¥¨|1ï¼šéƒ¨åˆ†å¼€ç¥¨|2ï¼šå·²å¼€ç¥¨|3ï¼šæ— éœ€å¼€å…·ï¼‰
     MYSQL_SYNTHESIZE(int, invoice, Invoice);
-    // ºË¶Ô×´Ì¬£¨0£ºÎ´ºË¶Ô|1£ºÒÑºË¶Ô£©
+    // æ ¸å¯¹çŠ¶æ€ï¼ˆ0ï¼šæœªæ ¸å¯¹|1ï¼šå·²æ ¸å¯¹ï¼‰
     MYSQL_SYNTHESIZE(int, check, Check);
-    // ÖÆµ¥ÈË
+    // åˆ¶å•äºº
     MYSQL_SYNTHESIZE(std::string, user, User);
 
 public:
-    // ¹¹Ôìº¯Êı£¬°ó¶¨±íÃû sell
+    // æ„é€ å‡½æ•°ï¼Œç»‘å®šè¡¨å sell
     SellDO() : BaseDO("sell") {
         MYSQL_ADD_FIELD_PK("id", "s", id);
         MYSQL_ADD_FIELD("source", "s", source);
         MYSQL_ADD_FIELD_NULLABLE("frame", "s", frame, false);
         MYSQL_ADD_FIELD_NULLABLE("customer", "s", customer, false);
-        MYSQL_ADD_FIELD_NULLABLE("time", "dt", time, false);
-        MYSQL_ADD_FIELD_NULLABLE("number", "s", number, false);
+        MYSQL_ADD_FIELD_NULLABLE("`time`", "dt", time, false);
+        MYSQL_ADD_FIELD_NULLABLE("`number`", "s", number, false);
         MYSQL_ADD_FIELD_NULLABLE("total", "d", total, false);
         MYSQL_ADD_FIELD_NULLABLE("actual", "d", actual, false);
-        MYSQL_ADD_FIELD("money", "d", money);
-        MYSQL_ADD_FIELD("cost", "d", cost);
+        MYSQL_ADD_FIELD_NULLABLE("money", "d", money, false);
+        MYSQL_ADD_FIELD_NULLABLE("cost", "d", cost, false);
         MYSQL_ADD_FIELD("account", "s", account);
         MYSQL_ADD_FIELD("people", "s", people);
         MYSQL_ADD_FIELD("logistics", "s", logistics);
@@ -78,15 +78,11 @@ public:
         MYSQL_ADD_FIELD_NULLABLE("nucleus", "ui", nucleus, false);
         MYSQL_ADD_FIELD_NULLABLE("cse", "ui", cse, false);
         MYSQL_ADD_FIELD_NULLABLE("invoice", "ui", invoice, false);
-        MYSQL_ADD_FIELD_NULLABLE("check", "ui", check, false);
-        MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
+        MYSQL_ADD_FIELD_NULLABLE("`check`", "ui", check, false);
+        MYSQL_ADD_FIELD_NULLABLE("`user`", "s", user, false);
     }
 };
 
-/**
- * ÏúÊÛµ¥ÊÓÍ¼¶ÔÏó£¨SaleOrderViewDO£©
- * ¿ÉÔÚÊÓÍ¼ÖĞÌí¼ÓÀ©Õ¹×Ö¶Î£¨ÈçÉÌÆ·ÃûÁĞ±íµÈ£©
- */
 class SaleOrderViewDO : public SellDO {
     // ÉÌÆ·Ãû³Æ¼¯ºÏ£¨Ç°¶ËÕ¹Ê¾ÓÃ£©
     MYSQL_SYNTHESIZE(std::vector<std::string>, goodsNames, GoodsNames);

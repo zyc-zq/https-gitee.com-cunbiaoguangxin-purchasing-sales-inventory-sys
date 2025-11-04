@@ -2,6 +2,8 @@
 
 #include"domain/query/SaleOrderListQuery.h"
 #include"domain/dto/SaleOrderListDTO.h""
+#include"domain/dto/SellDTO.h"
+#include"domain/vo/SaleOrderListVO.h"
 
 class SorService
 {
@@ -13,13 +15,13 @@ public:
     SaleOrderDetailDTO::Wrapper getById(std::string id);
 
     // 获取生成销售单数据
-    //SellGenerateDTO::Wrapper getSellGenerateData(const SellGenerateQuery::Wrapper& query);
+    SO_by_saleJsonVO::Wrapper getSellGenerateData(const SellGenerateDTO::Wrapper& create);
 
     // 获取生成采购订单数据
-    //PurchaseGenerateDTO::Wrapper getPurchaseGenerateData(const PurchaseGenerateQuery::Wrapper& query);
+    PO_by_saleJsonVO::Wrapper getPurchaseGenerateData(const PurchaseGenerateDTO::Wrapper& query);
 
     // 新增销售订单???
-    bool saveData(const SaleOrderAddDTO::Wrapper& dto);
+    std::string saveData(const SaleOrderAddDTO::Wrapper& dto);
 
     // 删除销售订单（支持批量）
     bool removeData(const SorDeleteDTO::Wrapper& ids);
@@ -38,6 +40,9 @@ public:
 
     // 导出详细报表
     SorExportDetailDTO::Wrapper exportDetailReport(const oatpp::String& query);
+
+    //获取文件服务器地址
+    std::string getDfsServerAddrssUrl();
 
 };
 
