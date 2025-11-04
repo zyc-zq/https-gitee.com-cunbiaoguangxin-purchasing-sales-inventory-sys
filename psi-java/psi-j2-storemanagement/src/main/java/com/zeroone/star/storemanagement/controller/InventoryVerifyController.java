@@ -1,10 +1,7 @@
 package com.zeroone.star.storemanagement.controller;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j2.store.BatchListDTO;
-import com.zeroone.star.project.dto.j2.store.InventoryVerifyListDTO;
-import com.zeroone.star.project.dto.j2.store.OtherInListInfoDTO;
-import com.zeroone.star.project.dto.j2.store.OtherOutListInfoDTO;
+import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.project.j2.store.InventoryVerifyApis;
 import com.zeroone.star.project.query.j2.store.InventoryVerifyQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -17,9 +14,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -46,17 +41,17 @@ public class InventoryVerifyController implements InventoryVerifyApis {
     @Autowired
     InventoryVerifyService inventoryVerifyService;
 
-    @GetMapping("/inventoryPlus")
+    @PostMapping ("/inventoryPlus")
     @ApiOperation(value = "获取盘盈单数据")
     @Override
-    public JsonVO<PageDTO<OtherInListInfoDTO>> getInventoryPlus(InventoryVerifyListDTO inventoryVerifyList) {
+    public JsonVO<PageDTO<OtherInListInfoDTO>> getInventoryPlus(@RequestBody List<InventoryVerifyDTO> inventoryVerifyList) {
         return JsonVO.success(inventoryVerifyService.getInventoryPlus(inventoryVerifyList));
     }
 
-    @GetMapping("/inventoryReduce")
+    @PostMapping("/inventoryReduce")
     @ApiOperation(value = "获取盘亏单数据")
     @Override
-    public JsonVO<PageDTO<OtherOutListInfoDTO>> getInventoryReduce(InventoryVerifyListDTO inventoryVerifyList) {
+    public JsonVO<PageDTO<OtherOutListInfoDTO>> getInventoryReduce(@RequestBody List<InventoryVerifyDTO> inventoryVerifyList) {
         return JsonVO.success(inventoryVerifyService.getInventoryReduce(inventoryVerifyList));
     }
 
@@ -72,8 +67,8 @@ public class InventoryVerifyController implements InventoryVerifyApis {
             byte[] excelBytes = outputStream.toByteArray();
 
             // 生成文件名，包含时间戳避免重复
-            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-            String fileName = URLEncoder.encode("库存盘点单" + timestamp + ".xlsx", "UTF-8");
+           // String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+            String fileName = URLEncoder.encode("库存盘点单" + ".xlsx", "UTF-8");
 
             // 设置响应头
             HttpHeaders headers = new HttpHeaders();
