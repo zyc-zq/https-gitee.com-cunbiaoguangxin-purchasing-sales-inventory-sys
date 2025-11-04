@@ -16,25 +16,27 @@ import org.apache.poi.hpsf.Decimal;
 @ApiModel("销售单表数据对象")
 public class SalesQuery extends PageQuery {
 
-    @ApiModelProperty(value = "客户")
+    @ApiModelProperty(value = "客户" ,example = "CUST001")
     private String customer;
-    @ApiModelProperty(value = "单据编号", example = "100001")
+    @ApiModelProperty(value = "单据编号", example = "SALE202510001")
     private String number;
-    @ApiModelProperty(value = "单据时间",example = "2025-10-01")
-    private String time;
-    @ApiModelProperty(value = "制单人",example = "管理员")
+    @ApiModelProperty(value = "单据开始时间",example = "2025-10-01")
+    private String beginTime;
+    @ApiModelProperty(value = "单据结束时间",example = "2025-10-01")
+    private String leftTime;
+    @ApiModelProperty(value = "制单人",example = "USER001")
     private String user;
-    @ApiModelProperty(value = "关联人员",example = "管理员")
+    @ApiModelProperty(value = "关联人员",example = "EMP001")
     private String people;
     @ApiModelProperty(value = "单据类型",example = "销售单")
     private String type;
-    @ApiModelProperty(value = "所属组织",example = "工厂")
+    //@ApiModelProperty(value = "所属组织",example = "工厂")
     private String frame;
-    @ApiModelProperty(value = "核销状态",example = "1")
+    //@ApiModelProperty(value = "核销状态",example = "1")
     private Integer nucleus;
     @ApiModelProperty(value = "明细" , example = "隐藏明细",required = true)
     private String data;
-    @ApiModelProperty(value = "备注信息" , example = "暂无")
+    //@ApiModelProperty(value = "备注信息" , example = "暂无")
     private String dataB;
 
 }
