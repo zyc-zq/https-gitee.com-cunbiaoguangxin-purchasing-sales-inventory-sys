@@ -60,7 +60,7 @@
                 AND sell.user = #{query.userId}
             </if>
             <if test="query.peopleId != null">
-                AND sell.people = #{peopleId}
+                AND sell.people = #{query.peopleId}
             </if>
         </where>
         <choose>
