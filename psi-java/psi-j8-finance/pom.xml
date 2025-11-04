@@ -105,7 +105,7 @@
                                 <namingStrategy>alias</namingStrategy>
                                 <!-- 端口映射 -->
                                 <ports>
-                                    <port>9999:9999</port>
+                                    <port>9888:9888</port>
                                 </ports>
                                 <!-- 数据卷 -->
                                 <volumes>
