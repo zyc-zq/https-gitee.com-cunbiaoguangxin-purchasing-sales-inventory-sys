@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Import;
  */
 @EnableDiscoveryClient
 @SpringBootApplication
-@MapperScan("com.zeroone.star.reportmanagement.mapper")
 @Import(MybatisPlusConfig.class)
+@MapperScan("com.zeroone.star.reportmanagement.mapper")
 public class ReportManagementApplication {
 
     public static void main(String[] args) {
