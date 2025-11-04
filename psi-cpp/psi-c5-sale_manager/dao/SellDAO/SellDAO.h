@@ -28,6 +28,8 @@ public:
 	uint64_t count(const SellListQuery::Wrapper& query);
 	// 分页查询数据
 	std::list<SellDO> selectWithPage(const SellListQuery::Wrapper& query);
+	// 7. 按ID删除销售单
+   bool deleteById(const std::string& id);
 };
 
 #endif;//SELL_DAO

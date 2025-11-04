@@ -105,3 +105,11 @@ std::list<SellDO> SellDAO::selectWithPage(const SellListQuery::Wrapper& query) {
 	return sqlSession->executeQuery<SellDO>(sql, SellMapper(), params);
 
 }
+bool SellDAO::deleteById(const std::string& id) {
+    if (id.empty()) return false;
+
+    SqlParams params;
+    std::string sql = "DELETE FROM `sell` WHERE `id`=?";
+    SQLPARAMS_PUSH(params, "s", std::string, id);
+    return sqlSession->executeUpdate(sql, params) > 0;
+}
