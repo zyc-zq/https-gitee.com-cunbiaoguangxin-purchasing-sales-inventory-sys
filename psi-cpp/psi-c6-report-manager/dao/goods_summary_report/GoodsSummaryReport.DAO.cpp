@@ -2,12 +2,14 @@
 #include "stdafx.h"
 #include "GoodsSummaryReportMapper.h"
 /*
-@author: WEI¬◊
+@author: WEI‰º¶
 @date: 2025/10/26
 */
 
 std::list<PtrGoodSummaryReportViewDO> GoodsSummaryReportDAO::selectWithPage(const GoodsSummaryReportQuery::Wrapper& query) {
 	stringstream sql;
+	SqlParams params;
+
 	sql << R"(
 		SELECT
 			goods.name,
@@ -16,120 +18,74 @@ std::list<PtrGoodSummaryReportViewDO> GoodsSummaryReportDAO::selectWithPage(cons
 			goods.spec,
 			goods.unit,
 
-			-- ª„◊‹
+			-- Ê±áÊÄª
 			IFNULL(buy_info.uns, 0) + IFNULL(sre_info.uns, 0) + IFNULL(entry_info.uns, 0) + IFNULL(swap_enter_info.uns, 0)
 			- IFNULL(bre_info.uns, 0) - IFNULL(sell_info.uns, 0) - IFNULL(extry_info.uns, 0) - IFNULL(swap_out_info.uns, 0) as sum_uns,
 			IFNULL(buy_info.bct, 0) + IFNULL(sre_info.bct, 0) + IFNULL(entry_info.bct, 0) + IFNULL(swap_enter_info.bct, 0)
 			- IFNULL(bre_info.bct, 0) - IFNULL(sell_info.bct, 0) - IFNULL(extry_info.bct, 0) - IFNULL(swap_out_info.bct, 0) as sum_bct,
 			0 as sum_uct,
 
-			-- ∆⁄≥ı ˝æ›£®Õ®π˝room_infoº∆À„∆⁄≥ıø‚¥Ê£©
+			-- ÊúüÂàùÊï∞ÊçÆÔºàÈÄöËøároom_infoËÆ°ÁÆóÊúüÂàùÂ∫ìÂ≠òÔºâ
 			IFNULL(room_state.uct, 0) as state_uct,
 			IFNULL(room_state.uns, 0) as state_uns,
 			IFNULL(room_state.bct, 0) as state_bct,
 
-			-- ≤…π∫µ• ˝æ›
+			-- ÈááË¥≠ÂçïÊï∞ÊçÆ
 			IFNULL(buy_info.uct, 0) as buy_uct,
 			IFNULL(buy_info.uns, 0) as buy_uns,
 			IFNULL(buy_info.bct, 0) as buy_bct,
 
-			-- ≤…π∫ÕÀªıµ•æ›
+			-- ÈááË¥≠ÈÄÄË¥ßÂçïÊçÆ
 			IFNULL(bre_info.uct, 0) as bre_uct,
 			IFNULL(bre_info.uns, 0) as bre_uns,
 			IFNULL(bre_info.bct, 0) as bre_bct,
 
-			-- œ˙ €µ•æ›
+			-- ÈîÄÂîÆÂçïÊçÆ
 			IFNULL(sell_info.uct, 0) as sell_uct,
 			IFNULL(sell_info.uns, 0) as sell_uns,
 			IFNULL(sell_info.bct, 0) as sell_bct,
 
-			-- œ˙ €ÕÀªıµ•æ›
+			-- ÈîÄÂîÆÈÄÄË¥ßÂçïÊçÆ
 			IFNULL(sre_info.uct, 0) as sre_uct,
 			IFNULL(sre_info.uns, 0) as sre_uns,
 			IFNULL(sre_info.bct, 0) as sre_bct,
 
-			-- µ˜≤¶≥ˆ
+			-- Ë∞ÉÊã®Âá∫
 			IFNULL(swap_out_info.uct, 0) as swap_out_uct,
 			IFNULL(swap_out_info.uns, 0) as swap_out_uns,
 			IFNULL(swap_out_info.bct, 0) as swap_out_bct,
 
-			-- µ˜≤¶»Î
+			-- Ë∞ÉÊã®ÂÖ•
 			IFNULL(swap_enter_info.uct, 0) as swap_enter_uct,
 			IFNULL(swap_enter_info.uns, 0) as swap_enter_uns,
 			IFNULL(swap_enter_info.bct, 0) as swap_enter_bct,
 
-			-- ∆‰À¸»Î
+			-- ÂÖ∂ÂÆÉÂÖ•
 			IFNULL(entry_info.uct, 0) as entry_uct,
 			IFNULL(entry_info.uns, 0) as entry_uns,
 			IFNULL(entry_info.bct, 0) as entry_bct,
 
-			-- ∆‰À¸≥ˆ
+			-- ÂÖ∂ÂÆÉÂá∫
 			IFNULL(extry_info.uct, 0) as extry_uct,
 			IFNULL(extry_info.uns, 0) as extry_uns,
 			IFNULL(extry_info.bct, 0) as extry_bct
 		FROM goods
 		LEFT JOIN room ON goods.id = room.goods
-		LEFT JOIN warehouse ON room.warehouse = warehouse.id
-		LEFT JOIN (
-			SELECT goods, warehouse, IFNULL(SUM(price * nums) / NULLIF(SUM(nums), 0), 0) as uct, SUM(nums) as uns, SUM(price * nums) as bct
-			FROM buy_info
-			GROUP BY goods, warehouse
-		) buy_info ON goods.id = buy_info.goods AND room.warehouse = buy_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse, IFNULL(SUM(price * nums) / NULLIF(SUM(nums), 0), 0) as uct, SUM(nums) as uns, SUM(price * nums) as bct
-			FROM bre_info
-			GROUP BY goods, warehouse
-		) bre_info ON goods.id = bre_info.goods AND room.warehouse = bre_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse, IFNULL(SUM(price * nums) / NULLIF(SUM(nums), 0), 0) as uct, SUM(nums) as uns, SUM(price * nums) as bct
-			FROM sell_info
-			GROUP BY goods, warehouse
-		) sell_info ON goods.id = sell_info.goods AND room.warehouse = sell_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse, IFNULL(SUM(price * nums) / NULLIF(SUM(nums), 0), 0) as uct, SUM(nums) as uns, SUM(price * nums) as bct
-			FROM sre_info
-			GROUP BY goods, warehouse
-		) sre_info ON goods.id = sre_info.goods AND room.warehouse = sre_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse, IFNULL(SUM(price * nums) / NULLIF(SUM(nums), 0), 0) as uct, SUM(nums) as uns, SUM(price * nums) as bct
-			FROM swap_info
-			GROUP BY goods, warehouse
-		) swap_out_info ON goods.id = swap_out_info.goods AND room.warehouse = swap_out_info.warehouse
-		LEFT JOIN (
-			SELECT goods, storehouse as warehouse, IFNULL(SUM(price * nums) / NULLIF(SUM(nums), 0), 0) as uct, SUM(nums) as uns, SUM(price * nums) as bct
-			FROM swap_info
-			GROUP BY goods, storehouse
-		) swap_enter_info ON goods.id = swap_enter_info.goods AND room.warehouse = swap_enter_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse, IFNULL(SUM(price * nums) / NULLIF(SUM(nums), 0), 0) as uct, SUM(nums) as uns, SUM(price * nums) as bct
-			FROM entry_info
-			GROUP BY goods, warehouse
-		) entry_info ON goods.id = entry_info.goods AND room.warehouse = entry_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse, IFNULL(SUM(price * nums) / NULLIF(SUM(nums), 0), 0) as uct, SUM(nums) as uns, SUM(price * nums) as bct
-			FROM extry_info
-			GROUP BY goods, warehouse
-		) extry_info ON goods.id = extry_info.goods AND room.warehouse = extry_info.warehouse
-		LEFT JOIN (
-			SELECT room.goods, room.warehouse,
-				   IFNULL(SUM(CASE WHEN room_info.direction = 1 THEN room_info.price * room_info.nums ELSE 0 END) /
-						NULLIF(SUM(CASE WHEN room_info.direction = 1 THEN room_info.nums ELSE 0 END), 0), 0) as uct,
-				   SUM(CASE WHEN room_info.direction = 1 THEN room_info.nums ELSE 0 END) -
-				   SUM(CASE WHEN room_info.direction = 0 THEN room_info.nums ELSE 0 END) as uns,
-				   SUM(CASE WHEN room_info.direction = 1 THEN room_info.price * room_info.nums ELSE 0 END) -
-				   SUM(CASE WHEN room_info.direction = 0 THEN room_info.price * room_info.nums ELSE 0 END) as bct
-			FROM room_info
-			INNER JOIN room ON room_info.pid = room.id
-			{OPENING_BALANCE_TIME_CONDITION}
-			GROUP BY room.goods, room.warehouse
-		) room_state ON goods.id = room_state.goods AND room.warehouse = room_state.warehouse
-			)";
+		LEFT JOIN warehouse ON room.warehouse = warehouse.id )";
+	buildBusinessJoin(query, params, sql, "buy", "buy_info");
+	buildBusinessJoin(query, params, sql, "bre", "bre_info");
+	buildBusinessJoin(query, params, sql, "sell", "sell_info");
+	buildBusinessJoin(query, params, sql, "sre", "sre_info");
+	buildBusinessJoin(query, params, sql, "entry", "entry_info");
+	buildBusinessJoin(query, params, sql, "extry", "extry_info");
+	buildSwapJoin(query, params, sql);
+	buildRoomStateJoin(query, params, sql);
 
-	//ππΩ®≤È—ØÃıº˛
-	SqlParams params;
+	// Ê∑ªÂä†Êü•ËØ¢Êù°‰ª∂
 	string whereClause = queryConditionBuilder(query, params);
 	sql << whereClause;
-	// ÃÌº”∑÷“≥
+
+	// Ê∑ªÂä†ÂàÜÈ°µ
 	if (query->pageIndex && query->pageSize) {
 		int pageIndex = query->pageIndex.getValue(1);
 		int pageSize = query->pageSize.getValue(20);
@@ -140,34 +96,154 @@ std::list<PtrGoodSummaryReportViewDO> GoodsSummaryReportDAO::selectWithPage(cons
 		SQLPARAMS_PUSH(params, "i", int, pageSize);
 	}
 
-	// ÃÊªª∆⁄≥ı”‡∂Ó ±º‰Ãıº˛’ºŒª∑˚
-	string finalSql = sql.str();
-	string openingTimeCondition = buildOpeningBalanceTimeCondition(query, params);
-
-	// ÃÊªª’ºŒª∑˚
-	size_t pos = finalSql.find("{OPENING_BALANCE_TIME_CONDITION}");
-	if (pos != string::npos) {
-		finalSql.replace(pos, strlen("{OPENING_BALANCE_TIME_CONDITION}"), openingTimeCondition);
-	}
-
-
-
-	// ÷¥––≤È—ØΩ·π˚
-	return sqlSession->executeQuery<PtrGoodSummaryReportViewDO>(finalSql, GoodsSummaryReportMapper(), params);
+	cout << "=====sqlÊü•ËØ¢ËØ≠Âè•=====" << endl << sql.str() << endl << "====================" << endl;
+	// ÊâßË°åÊü•ËØ¢ÁªìÊûú
+	return sqlSession->executeQuery<PtrGoodSummaryReportViewDO>(sql.str(), GoodsSummaryReportMapper(), params);
 }
 
+
+
+//ÊûÑÂª∫‰∏öÂä°Êï∞ÊçÆÈìæÊé•
+void GoodsSummaryReportDAO::buildBusinessJoin(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params, stringstream& sqlCondition, const string& table, const
+	string& target) {
+	sqlCondition
+		<< "LEFT JOIN ("
+		<< "    SELECT"
+		<< "        info.goods,"
+		<< "        info.warehouse,"
+		<< "        IFNULL(SUM(info.price * info.nums) / NULLIF(SUM(info.nums), 0), 0) AS uct,"
+		<< "        SUM(info.nums) AS uns,"
+		<< "        SUM(info.price * info.nums) AS bct "
+		<< "    FROM " << table << "_info info "
+		<< "    INNER JOIN " << table << " main ON main.id = info.pid";
+
+	// Ê∑ªÂä†Êó∂Èó¥ËøáÊª§Êù°‰ª∂Âà∞Â≠êÊü•ËØ¢ÂÜÖÈÉ®
+	if (query->startTime && !query->startTime.getValue("").empty() ||
+		query->endTime && !query->endTime.getValue("").empty()) {
+		sqlCondition << " WHERE 1=1";
+		if (query->startTime && !query->startTime.getValue("").empty()) {
+			sqlCondition << " AND main.time >= ?";
+			SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+		}
+		if (query->endTime && !query->endTime.getValue("").empty()) {
+			sqlCondition << " AND main.time <= ?";
+			SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+		}
+	}
+
+	sqlCondition
+		<< "    GROUP BY info.goods, info.warehouse"
+		<< ") " << target << " ON goods.id = " << target << ".goods "
+		<< "    AND room.warehouse = " << target << ".warehouse ";
+}
+
+/*
+	ÊûÑÂª∫Ë∞ÉÊã®‰ø°ÊÅØÊï∞ÊçÆÈìæÊé•
+	ËÆøÈóÆÊï∞ÊçÆÂ∫ì‰∏≠swapÂíåswap_infoË°®
+*/
+void GoodsSummaryReportDAO::buildSwapJoin(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params, stringstream& sqlCondition) {
+	sqlCondition
+		<< "LEFT JOIN ("
+		<< "  SELECT "
+		<< "    goods, "
+		<< "    warehouse, "
+		<< "    IFNULL(SUM(price * nums) / NULLIF(SUM(nums), 0), 0) as uct, "
+		<< "    SUM(nums) as uns, "
+		<< "    SUM(price * nums) as bct "
+		<< "  FROM swap_info "
+		<< "  INNER JOIN swap ON swap.id = swap_info.pid ";
+	// Ê∑ªÂä†Êó∂Èó¥ËøáÊª§Êù°‰ª∂Âà∞Â≠êÊü•ËØ¢ÂÜÖÈÉ®
+	if (query->startTime && !query->startTime.getValue("").empty() ||
+		query->endTime && !query->endTime.getValue("").empty()) {
+		sqlCondition << " WHERE 1=1";
+		if (query->startTime && !query->startTime.getValue("").empty()) {
+			sqlCondition << " AND swap.time >= ?";
+			SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+		}
+		if (query->endTime && !query->endTime.getValue("").empty()) {
+			sqlCondition << " AND swap.time <= ?";
+			SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+		}
+	}
+	sqlCondition
+		<< "  GROUP BY swap_info.goods,swap_info.warehouse "
+		<< ") swap_out_info ON goods.id = swap_out_info.goods "
+		<< "  AND room.warehouse = swap_out_info.warehouse ";
+
+
+	sqlCondition
+		<< "LEFT JOIN ("
+		<< "  SELECT "
+		<< "    goods, "
+		<< "    storehouse as warehouse, "
+		<< "    IFNULL(SUM(price * nums) / NULLIF(SUM(nums), 0), 0) as uct, "
+		<< "    SUM(nums) as uns, "
+		<< "    SUM(price * nums) as bct "
+		<< "  FROM swap_info "
+		<< "  INNER JOIN swap ON swap.id = swap_info.pid ";
+	// Ê∑ªÂä†Êó∂Èó¥ËøáÊª§Êù°‰ª∂Âà∞Â≠êÊü•ËØ¢ÂÜÖÈÉ®
+	if (query->startTime && !query->startTime.getValue("").empty() ||
+		query->endTime && !query->endTime.getValue("").empty()) {
+		sqlCondition << " WHERE 1=1";
+		if (query->startTime && !query->startTime.getValue("").empty()) {
+			sqlCondition << " AND swap.time >= ?";
+			SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+		}
+		if (query->endTime && !query->endTime.getValue("").empty()) {
+			sqlCondition << " AND swap.time <= ?";
+			SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+		}
+	}
+	sqlCondition
+		<< "  GROUP BY swap_info.goods,swap_info.storehouse "
+		<< ") swap_enter_info ON goods.id = swap_enter_info.goods "
+		<< "  AND room.warehouse = swap_enter_info.warehouse ";
+}
+/*
+	ÊûÑÂª∫ÊúüÂàù‰ø°ÊÅØÊï∞ÊçÆÈìæÊé•
+	ÈÄöËøáËÆøÈóÆÊï∞ÊçÆÂ∫ì‰∏≠room,room_info‰ª•ÂèästartTimeÂèÇÊï∞Á°ÆËÆ§„ÄÇ
+*/
+void GoodsSummaryReportDAO::buildRoomStateJoin(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params, stringstream& sqlCondition) {
+	sqlCondition
+		<< "LEFT JOIN ( "
+		<< "  SELECT "
+		<< "    room.goods, room.warehouse, "
+		<< "    IFNULL(SUM(CASE WHEN room_info.direction = 1 THEN room_info.price * room_info.nums ELSE 0 END) /NULLIF(SUM(CASE WHEN room_info.direction = 1 THEN room_info.nums ELSE 0 END), 0), 0) as uct, "
+		<< "    SUM(CASE WHEN room_info.direction = 1 THEN room_info.nums ELSE 0 END) - SUM(CASE WHEN room_info.direction = 0 THEN room_info.nums ELSE 0 END) as uns, "
+		<< "    SUM(CASE WHEN room_info.direction = 1 THEN room_info.price * room_info.nums ELSE 0 END) - SUM(CASE WHEN room_info.direction = 0 THEN room_info.price * room_info.nums ELSE 0 END) as bct "
+		<< "  FROM room_info "
+		<< "  INNER JOIN room ON room_info.pid = room.id ";
+
+	//Â¶ÇÊûúÊúâÂàùÂßãÊó∂Èó¥ÂàôÊúüÂàùË°®Á§∫Ëµ∑ÂßãÊó∂Èó¥‰πãÂâçÁöÑ‰ªìÂ∫ìÊÉÖÂÜµÔºåÂê¶ÂàôÊúüÂàùÂàô‰∏∫0
+	if (query->startTime && !query->startTime.getValue("").empty()) {
+		sqlCondition << " WHERE room_info.time < ?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+	}
+	else {
+		sqlCondition << " WHERE 1=0 ";
+	}
+		
+	sqlCondition
+		<< "  GROUP BY room.goods, room.warehouse"
+		<< ") room_state ON goods.id = room_state.goods AND room.warehouse = room_state.warehouse ";
+}
+
+
+/*
+	Ê∑ªÂä†goods(ÂïÜÂìÅÂêçÔºâÔºåwarehouse(‰ªìÂ∫ìÂàóË°®)ÂèÇÊï∞Êù°‰ª∂
+*/
 std::string GoodsSummaryReportDAO::queryConditionBuilder(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params) {
 	stringstream sqlCondition;
 	sqlCondition << " WHERE 1=1";
 
-	// …Ã∆∑√˚≥∆…∏—°
+	// ÂïÜÂìÅÂêçÁß∞Á≠õÈÄâ
 	if (query->goods && !query->goods.getValue("").empty()) {
 		sqlCondition << " AND goods.name LIKE ?";
 		std::string goodsParam = "%" + query->goods.getValue("") + "%";
 		SQLPARAMS_PUSH(params, "s", std::string, goodsParam);
 	}
 
-	//// ≤÷ø‚…∏—°
+	//// ‰ªìÂ∫ìÁ≠õÈÄâ
 	//if (query->warehouse && !query->warehouse.get()->empty()) {
 	//	sqlCondition << " AND warehouse.name IN (";
 	//	auto warehouseList = query->warehouse.get();
@@ -179,178 +255,9 @@ std::string GoodsSummaryReportDAO::queryConditionBuilder(const GoodsSummaryRepor
 	//	sqlCondition << ")";
 	//}
 
-	// ÃÌº” ±º‰Ãıº˛
-	addBusinessTimeConditions(query, params, sqlCondition);
-
 	return sqlCondition.str();
 }
 
-// ÃÌº”“µŒÒ ˝æ› ±º‰Ãıº˛
-void GoodsSummaryReportDAO::addBusinessTimeConditions(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params, stringstream& sqlCondition) {
-	if (!query->startTime && !query->endTime) {
-		return; // √ª”– ±º‰Ãıº˛£¨÷±Ω”∑µªÿ
-	}
-
-	stringstream timeCondition;
-	timeCondition << " AND goods.id IN (";
-
-	// ππΩ®À˘”–“µŒÒ ˝æ›¡™∫œ≤È—Ø
-	timeCondition << "SELECT goods FROM (";
-
-	// ≤…π∫µ• (buy)
-	timeCondition << "SELECT DISTINCT bi.goods FROM buy_info bi INNER JOIN buy b ON bi.pid = b.id";
-	if (query->startTime && !query->startTime.getValue("").empty()) {
-		timeCondition << " WHERE b.time >= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
-	}
-	if (query->endTime && !query->endTime.getValue("").empty()) {
-		if (query->startTime && !query->startTime.getValue("").empty()) {
-			timeCondition << " AND b.time <= ?";
-		} else {
-			timeCondition << " WHERE b.time <= ?";
-		}
-		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
-	}
-
-	timeCondition << " UNION ";
-
-	// ≤…π∫ÕÀªıµ• (bre)
-	timeCondition << "SELECT DISTINCT bri.goods FROM bre_info bri INNER JOIN bre br ON bri.pid = br.id";
-	if (query->startTime && !query->startTime.getValue("").empty()) {
-		timeCondition << " WHERE br.time >= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
-	}
-	if (query->endTime && !query->endTime.getValue("").empty()) {
-		if (query->startTime && !query->startTime.getValue("").empty()) {
-			timeCondition << " AND br.time <= ?";
-		} else {
-			timeCondition << " WHERE br.time <= ?";
-		}
-		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
-	}
-
-	timeCondition << " UNION ";
-
-	// œ˙ €∂©µ• (sor)
-	timeCondition << "SELECT DISTINCT soi.goods FROM sor_info soi INNER JOIN sor so ON soi.pid = so.id";
-	if (query->startTime && !query->startTime.getValue("").empty()) {
-		timeCondition << " WHERE so.time >= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
-	}
-	if (query->endTime && !query->endTime.getValue("").empty()) {
-		if (query->startTime && !query->startTime.getValue("").empty()) {
-			timeCondition << " AND so.time <= ?";
-		} else {
-			timeCondition << " WHERE so.time <= ?";
-		}
-		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
-	}
-
-	timeCondition << " UNION ";
-
-	// œ˙ €µ• (sell)
-	timeCondition << "SELECT DISTINCT si.goods FROM sell_info si INNER JOIN sell se ON si.pid = se.id";
-	if (query->startTime && !query->startTime.getValue("").empty()) {
-		timeCondition << " WHERE se.time >= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
-	}
-	if (query->endTime && !query->endTime.getValue("").empty()) {
-		if (query->startTime && !query->startTime.getValue("").empty()) {
-			timeCondition << " AND se.time <= ?";
-		} else {
-			timeCondition << " WHERE se.time <= ?";
-		}
-		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
-	}
-
-	timeCondition << " UNION ";
-
-	// œ˙ €ÕÀªıµ• (sre)
-	timeCondition << "SELECT DISTINCT sri.goods FROM sre_info sri INNER JOIN sre sr ON sri.pid = sr.id";
-	if (query->startTime && !query->startTime.getValue("").empty()) {
-		timeCondition << " WHERE sr.time >= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
-	}
-	if (query->endTime && !query->endTime.getValue("").empty()) {
-		if (query->startTime && !query->startTime.getValue("").empty()) {
-			timeCondition << " AND sr.time <= ?";
-		} else {
-			timeCondition << " WHERE sr.time <= ?";
-		}
-		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
-	}
-
-	timeCondition << " UNION ";
-
-	// µ˜≤¶µ• (swap)
-	timeCondition << "SELECT DISTINCT swi.goods FROM swap_info swi INNER JOIN swap sw ON swi.pid = sw.id";
-	if (query->startTime && !query->startTime.getValue("").empty()) {
-		timeCondition << " WHERE sw.time >= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
-	}
-	if (query->endTime && !query->endTime.getValue("").empty()) {
-		if (query->startTime && !query->startTime.getValue("").empty()) {
-			timeCondition << " AND sw.time <= ?";
-		} else {
-			timeCondition << " WHERE sw.time <= ?";
-		}
-		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
-	}
-
-	timeCondition << " UNION ";
-
-	// ∆‰À¸»Îø‚µ• (entry)
-	timeCondition << "SELECT DISTINCT ei.goods FROM entry_info ei INNER JOIN entry en ON ei.pid = en.id";
-	if (query->startTime && !query->startTime.getValue("").empty()) {
-		timeCondition << " WHERE en.time >= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
-	}
-	if (query->endTime && !query->endTime.getValue("").empty()) {
-		if (query->startTime && !query->startTime.getValue("").empty()) {
-			timeCondition << " AND en.time <= ?";
-		} else {
-			timeCondition << " WHERE en.time <= ?";
-		}
-		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
-	}
-
-	timeCondition << " UNION ";
-
-	// ∆‰À¸≥ˆø‚µ• (extry)
-	timeCondition << "SELECT DISTINCT exi.goods FROM extry_info exi INNER JOIN extry ex ON exi.pid = ex.id";
-	if (query->startTime && !query->startTime.getValue("").empty()) {
-		timeCondition << " WHERE ex.time >= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
-	}
-	if (query->endTime && !query->endTime.getValue("").empty()) {
-		if (query->startTime && !query->startTime.getValue("").empty()) {
-			timeCondition << " AND ex.time <= ?";
-		} else {
-			timeCondition << " WHERE ex.time <= ?";
-		}
-		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
-	}
-
-	timeCondition << ") AS all_business_goods)";
-
-	sqlCondition << timeCondition.str();
-}
-
-// ππΩ®∆⁄≥ı”‡∂Ó ±º‰Ãıº˛£®‘› ±≤ª÷ß≥÷£©
-std::string GoodsSummaryReportDAO::buildOpeningBalanceTimeCondition(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params) {
-	stringstream condition;
-
-	// ∆⁄≥ı”‡∂Ó ±º‰Ãıº˛£∫room_info.time < startTime
-	// ◊¢“‚£∫»Áπ˚“™º∆À„∆⁄≥ı”‡∂Ó£¨±ÿ–Î÷∏∂®ø™ º ±º‰£¨∑Ò‘Ú∆⁄≥ı”‡∂ÓŒ™0
-	if (query->startTime && !query->startTime.getValue("").empty()) {
-		condition << " WHERE room_info.time < ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
-	} else {
-		condition << " WHERE 1=0"; // »Áπ˚√ª”–÷∏∂®ø™ º ±º‰£¨œ‘ æ∆⁄≥ı”‡∂ÓŒ™0
-	}
-
-	return condition.str();
-}
 
 uint64_t GoodsSummaryReportDAO::getCount(const GoodsSummaryReportQuery::Wrapper& query)
 {
@@ -360,58 +267,21 @@ uint64_t GoodsSummaryReportDAO::getCount(const GoodsSummaryReportQuery::Wrapper&
 		SELECT COUNT(*)
 		FROM goods
 		LEFT JOIN room ON goods.id = room.goods
-		LEFT JOIN warehouse ON room.warehouse = warehouse.id
-		LEFT JOIN (
-			SELECT goods, warehouse FROM buy_info GROUP BY goods, warehouse
-		) buy_info ON goods.id = buy_info.goods AND room.warehouse = buy_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse FROM bre_info GROUP BY goods, warehouse
-		) bre_info ON goods.id = bre_info.goods AND room.warehouse = bre_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse FROM sell_info GROUP BY goods, warehouse
-		) sell_info ON goods.id = sell_info.goods AND room.warehouse = sell_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse FROM sre_info GROUP BY goods, warehouse
-		) sre_info ON goods.id = sre_info.goods AND room.warehouse = sre_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse FROM swap_info GROUP BY goods, warehouse
-		) swap_out_info ON goods.id = swap_out_info.goods AND room.warehouse = swap_out_info.warehouse
-		LEFT JOIN (
-			SELECT goods, storehouse as warehouse FROM swap_info GROUP BY goods, storehouse
-		) swap_enter_info ON goods.id = swap_enter_info.goods AND room.warehouse = swap_enter_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse FROM entry_info GROUP BY goods, warehouse
-		) entry_info ON goods.id = entry_info.goods AND room.warehouse = entry_info.warehouse
-		LEFT JOIN (
-			SELECT goods, warehouse FROM extry_info GROUP BY goods, warehouse
-		) extry_info ON goods.id = extry_info.goods AND room.warehouse = extry_info.warehouse
-		LEFT JOIN (
-			SELECT room.goods, room.warehouse,
-				   IFNULL(SUM(CASE WHEN room_info.direction = 1 THEN room_info.price * room_info.nums ELSE 0 END) /
-						NULLIF(SUM(CASE WHEN room_info.direction = 1 THEN room_info.nums ELSE 0 END), 0), 0) as uct,
-				   SUM(CASE WHEN room_info.direction = 1 THEN room_info.nums ELSE 0 END) -
-				   SUM(CASE WHEN room_info.direction = 0 THEN room_info.nums ELSE 0 END) as uns,
-				   SUM(CASE WHEN room_info.direction = 1 THEN room_info.price * room_info.nums ELSE 0 END) -
-				   SUM(CASE WHEN room_info.direction = 0 THEN room_info.price * room_info.nums ELSE 0 END) as bct
-			FROM room_info
-			INNER JOIN room ON room_info.pid = room.id
-			{OPENING_BALANCE_TIME_CONDITION}
-			GROUP BY room.goods, room.warehouse
-		) room_state ON goods.id = room_state.goods AND room.warehouse = room_state.warehouse
-			)";
+		LEFT JOIN warehouse ON room.warehouse = warehouse.id )";
+	buildBusinessJoin(query, params, sql, "buy", "buy_info");
+	buildBusinessJoin(query, params, sql, "bre", "bre_info");
+	buildBusinessJoin(query, params, sql, "sell", "sell_info");
+	buildBusinessJoin(query, params, sql, "sre", "sre_info");
+	buildBusinessJoin(query, params, sql, "entry", "entry_info");
+	buildBusinessJoin(query, params, sql, "extry", "extry_info");
+	buildSwapJoin(query, params, sql);
+	buildRoomStateJoin(query, params, sql);
 
-	// ÃÌº”≤È—ØÃıº˛
-	sql << queryConditionBuilder(query, params);
+	// Ê∑ªÂä†Êü•ËØ¢Êù°‰ª∂
+	string whereClause = queryConditionBuilder(query, params);
+	sql << whereClause;
 
-	// ÃÊªª∆⁄≥ı”‡∂Ó ±º‰Ãıº˛’ºŒª∑˚
-	string finalCountSql = sql.str();
-	string openingTimeCondition = buildOpeningBalanceTimeCondition(query, params);
-
-	// ÃÊªª’ºŒª∑˚
-	size_t pos = finalCountSql.find("{OPENING_BALANCE_TIME_CONDITION}");
-	if (pos != string::npos) {
-		finalCountSql.replace(pos, strlen("{OPENING_BALANCE_TIME_CONDITION}"), openingTimeCondition);
-	}
-	// ∑µªÿ≤È—ØΩ·π˚
-	return sqlSession->executeQueryNumerical(finalCountSql, params);
+	cout << "=====sqlÊü•ËØ¢ËØ≠Âè•=====" << endl << sql.str() << endl << "====================" << endl;
+	// ËøîÂõûÊü•ËØ¢ÁªìÊûú
+	return sqlSession->executeQueryNumerical(sql.str(), params);
 }

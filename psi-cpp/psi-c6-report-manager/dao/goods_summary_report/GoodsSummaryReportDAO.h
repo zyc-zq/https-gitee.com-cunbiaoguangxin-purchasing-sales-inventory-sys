@@ -26,8 +26,10 @@ public:
 
 private:
 	std::string queryConditionBuilder(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params);
-	void addBusinessTimeConditions(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params, stringstream& sqlCondition);
-	std::string buildOpeningBalanceTimeCondition(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params);
+
+	void buildBusinessJoin(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params, stringstream& sqlCondition, const string& table, const string& target);
+	void buildSwapJoin(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params, stringstream& sqlCondition);
+	void buildRoomStateJoin(const GoodsSummaryReportQuery::Wrapper& query, SqlParams& params, stringstream& sqlCondition);
 };
 
 #endif // !_GOODS_SUMMARY_REPORT_DAO_H_ 
