@@ -29,7 +29,7 @@ import java.util.List;
  * 9. 导出详表（含明细字段）
  */
 @RestController
-@RequestMapping("/finance/otherincome")
+@RequestMapping("/finance/other-income")
 @Api(tags = "资金管理 - 其它收入单")
 public class OtherIncomeController implements OtherIncomeApis {
 

@@ -29,7 +29,7 @@ import java.util.List;
  * 5. 导出报表数据（Excel/CSV）
  */
 @RestController
-@RequestMapping("/finance/invoice")
+@RequestMapping("/finance/trade-invoice")
 @Api(tags = "资金管理 - 购销发票接口")
 public class TradeInvoiceController implements TradeInvoiceApis {
 
