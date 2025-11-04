@@ -37,4 +37,22 @@
             (#{item.id},#{item.pid}, #{item.goods}, #{item.attr}, #{item.unit}, #{item.warehouse}, #{item.batch}, #{item.mfd}, #{item.price}, #{item.nums}, #{item.serial}, #{item.total}, #{item.data})
         </foreach>
     </insert>
+    <select id="selectBatchIds" resultType="com.zeroone.star.storemanagement.entity.ExtryInfoDO">
+        select id,pid, goods, attr, unit, warehouse, batch, FROM_UNIXTIME(mfd/1000) as mfd, price, nums, total, data from is_extry_info where id in
+        <foreach item="item" collection="list" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </select>
+    <select id="getByIds" resultType="com.zeroone.star.storemanagement.entity.ExtryInfoDO">
+        select id,pid, goods, attr, unit, warehouse, batch, FROM_UNIXTIME(mfd/1000) as mfd, price, nums, total, data from is_extry_info where id in
+        <foreach item="item" collection="ids" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </select>
+    <select id="getByPids" resultType="com.zeroone.star.storemanagement.entity.ExtryInfoDO">
+        select id,pid, goods, attr, unit, warehouse, batch, FROM_UNIXTIME(mfd/1000) as mfd, price, nums, total, data from is_extry_info where pid in
+        <foreach item="item" collection="pids" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </select>
 </mapper>

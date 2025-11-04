@@ -26,6 +26,11 @@
             #{id}
         </foreach>
     </select>
+    <insert id="insert">
+        insert into is_extry(customer,frame,time,number,type,total,cost,people,logistics,file,data,examine,cse,`check`,`user`)
+        values(#{customer},#{frame},UNIX_TIMESTAMP(#{time}),#{number},#{type},#{total},#{cost},#{people},#{logistics},#{file},#{data},#{examine},#{cse},#{check},#{user})
+    </insert>
+
     <!-- 结果映射 -->
     <resultMap id="OtherOutListDTOMap" type="com.zeroone.star.project.dto.j2.store.OtherOutListDTO">
         <id column="id" property="id"/>
@@ -132,5 +137,25 @@
                      #{user}
                  )
     </insert>
+    <select id="getByIds" resultType="com.zeroone.star.storemanagement.entity.ExtryDO">
+        select id, customer, frame, FROM_UNIXTIME(time/1000) as time, number, type, total, cost, people, logistics, file, data, examine, cse, `check`, user
+        from is_extry where id in
+        <foreach item="item" collection="ids" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="selectById" resultType="com.zeroone.star.storemanagement.entity.ExtryDO">
+        select id, customer, frame, FROM_UNIXTIME(time/1000) as time, number, type, total, cost, people, logistics, file, data, examine, cse, `check`, `user`
+        from is_extry where id = #{id}
+    </select>
+
+    <select id="selectBatchIds" resultType="com.zeroone.star.storemanagement.entity.ExtryDO">
+        select id,customer, frame, FROM_UNIXTIME(time/1000) as time, number, type, total, cost, people, logistics, file, data, examine, cse, `check`, `user`
+        from is_extry where id in
+        <foreach item="item" collection="ids" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </select>
 
 </mapper>
