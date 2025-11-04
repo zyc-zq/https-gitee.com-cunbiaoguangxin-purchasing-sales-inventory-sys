@@ -21,9 +21,7 @@ import javax.annotation.Resource;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 
 /**
@@ -107,10 +105,10 @@ public class OtherOutController implements OtherOutApis {
     }
 
 
-    @PostMapping("/exportEasyExcel")
+    @GetMapping("/exportEasyExcel")
     @ApiOperation(value = "导出其他出库单数据Excel")
     @Override
-    public JsonVO<ResponseEntity<byte[]>> exportOrderListExcel(@RequestBody List<String> ids) {
+    public JsonVO<ResponseEntity<byte[]>> exportOrderListExcel(@RequestParam("ids") List<String> ids) {
         try {
             if(ids.isEmpty()) {
                 JsonVO<ResponseEntity<byte[]>> result = new JsonVO<>();
@@ -151,10 +149,10 @@ public class OtherOutController implements OtherOutApis {
     }
 
 
-    @PostMapping("/exportDetailExcel")
+    @GetMapping("/exportDetailExcel")
     @ApiOperation(value = "导出其他出库单详情数据Excel")
     @Override
-    public JsonVO<ResponseEntity<byte[]>> exportOrderDetailExcel(@RequestBody List<String> ids) {
+    public JsonVO<ResponseEntity<byte[]>> exportOrderDetailExcel(@RequestParam("ids") List<String> ids) {
         try {
             if(ids.isEmpty()) {
                 JsonVO<ResponseEntity<byte[]>> result = new JsonVO<>();

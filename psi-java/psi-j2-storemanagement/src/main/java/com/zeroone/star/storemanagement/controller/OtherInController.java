@@ -12,11 +12,13 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import io.swagger.models.auth.In;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -76,31 +78,33 @@ public class OtherInController implements OtherInApis {
     }
 
     @DeleteMapping("/delete")
-    @ApiOperation(value = "删除其他入库单（支持批量）")
-    @Override
-    public JsonVO<List<String>> removeOtherInList(List<String> ids) {
-        return JsonVO.success(otherInListService.removeOtherInList(ids));
+    @ApiOperation("删除其他入库单")
+    public JsonVO<List<String>> removeOtherInList(
+            @RequestParam("ids") Integer[] ids) {
+        // 将数组转换为 List
+        List<Integer> idList = Arrays.asList(ids);
+        return JsonVO.success(otherInListService.removeOtherInList(idList));
     }
 
     @PostMapping("/import")
     @ApiOperation(value = "导入数据")
     @Override
     public JsonVO<String> importExcel(@RequestBody MultipartFile file) {
-        return null;
+        return otherInListService.importExcel(file);
     }
 
-    @PostMapping("/exportEasyExcel")
+    @GetMapping(value = "/exportEasyExcel")
     @ApiOperation(value = "导出简单报表")
     @Override
-    public JsonVO<ResponseEntity<byte[]>> exportEasyExcel(@ApiParam(value = "例：\"1+2+4\"") String ids) {
-        return null;
+    public JsonVO<ResponseEntity<byte[]>> exportEasyExcel(@ApiParam(value = "例：\"1+2+4\"") @RequestParam String ids) {
+        return otherInListService.exportEasyExcel(ids);
     }
 
-    @PostMapping("/exportDetailExcel")
+    @GetMapping(value = "/exportDetailExcel")
     @ApiOperation(value = "导出详细报表")
     @Override
-    public JsonVO<ResponseEntity<byte[]>> exportDetailExcel(@ApiParam(value = "例：\"1+2+4\"") String ids) {
-        return null;
+    public JsonVO<ResponseEntity<byte[]>> exportDetailExcel(@ApiParam(value = "例：\"1+2+4\"") @RequestParam String ids) {
+        return otherInListService.exportDetailExcel(ids);
     }
 
     /**

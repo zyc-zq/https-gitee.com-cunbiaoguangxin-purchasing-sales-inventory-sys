@@ -1,5 +1,6 @@
 package com.zeroone.star.project.dto.j2.store;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -8,18 +9,12 @@ import lombok.Data;
 @ApiModel("商品类别")
 public class CategoryDataDTO {
 
+    @ExcelProperty(value = "商品类别id", index = 0)
     @ApiModelProperty(value = "商品类别id", example = "1")
     private String id;
 
-    @ApiModelProperty(value = "所属类别", example = "0")
-    private String pid;
-
+    @ExcelProperty(value = "类别名称", index = 1)
     @ApiModelProperty(value = "类别名称", example = "默认类别")
     private String name;
 
-    @ApiModelProperty(value = "类别排序", example = "1")
-    private Integer sort;
-
-    @ApiModelProperty(value = "备注信息", example = "")
-    private String data;
 }
