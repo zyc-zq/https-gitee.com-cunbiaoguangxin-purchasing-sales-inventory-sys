@@ -77,12 +77,12 @@ std::string ProcurementRankingDAO::queryConditionBuilder_2(const ProcurementRank
 	if (query->startTime)
 	{
 		sqlCondition << " AND class.time>=?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")+" 00:00:00");
 	}
 	if (query->endTime)
 	{
 		sqlCondition << " AND class.time<=?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+		SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")+" 23:59:59");
 	}
 	return sqlCondition.str();
 }
@@ -324,7 +324,6 @@ std::list<PtrRankingDataDO> ProcurementRankingDAO::selectRankingData(const Procu
 {
 	std::stringstream sql;
 	SqlParams params;
-	//??????????????????????????????
 	std::string goodsIds = parseGoodsIds();
 	if (goodsIds.empty()) {
 		return std::list<PtrRankingDataDO>();
@@ -353,6 +352,7 @@ std::list<PtrRankingDataDO> ProcurementRankingDAO::selectRankingData(const Procu
 	{
 		rankingGoodsIds.emplace_back(it->get()->getGoods());
 	}
+	//std::cout << sql.str();
 	return data;
 }
 
