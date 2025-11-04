@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.j2.store.BatchAttrDTO;
 import com.zeroone.star.project.dto.j2.store.BatchDocumentDTO;
 import com.zeroone.star.project.dto.j2.store.BatchListDTO;
+import com.zeroone.star.project.dto.j2.store.WarehouseStockDTO;
 import com.zeroone.star.project.query.j2.store.BatchQuery;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -31,6 +32,11 @@ public interface BatchListMapper {
      * 查询指定父分类下的所有子分类ID
      */
     List<String> selectChildCategoryIds(@Param("parentId") String parentId);
+
+    /**
+     * 查询商品在各仓库的库存汇总
+     */
+    List<WarehouseStockDTO> selectGoodsWarehouseStock(@Param("goodsIds") List<String> goodsIds, @Param("query") BatchQuery query);
 
 
 }

@@ -52,9 +52,6 @@
                     #{categoryId}
                 </foreach>
             </if>
-            <if test="query.goodsCategoryId != null and query.goodsCategoryId != '' and (query.goodsCategoryIds == null or query.goodsCategoryIds.size() == 0)">
-                AND g.category = #{query.goodsCategoryId}
-            </if>
             <if test="query.goodsBrand != null and query.goodsBrand != ''">
                 AND g.brand = #{query.goodsBrand}
             </if>
