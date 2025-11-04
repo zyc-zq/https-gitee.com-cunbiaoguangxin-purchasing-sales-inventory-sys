@@ -68,7 +68,7 @@ public class  OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> i
     @Override
     @Transactional
     public void examine(List<Integer> ids) {
-        //测试表业务版本2
+        //开发表业务版本1
         List<ExtryDO> extryDOS = otherOutMapper.selectBatchIds(ids);
         for (ExtryDO extryDO : extryDOS) {
             //1.取出出库单ID
