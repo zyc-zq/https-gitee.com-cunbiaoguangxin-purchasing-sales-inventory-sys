@@ -11,7 +11,7 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -37,10 +37,11 @@ public class VerificationSheetModifyDTO{
     /**
      * 单据日期
      */
-    @ApiModelProperty(value = "单据日期", required = true, example = "2022-01-01")
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @ApiModelProperty(value = "单据日期", required = true, example = "2022-01-01 00:00:00")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
     @NotNull(message = "单据日期不能为空")
-    private Date time;
+    private LocalDateTime time;
+
 
     /**
      * 单据编号

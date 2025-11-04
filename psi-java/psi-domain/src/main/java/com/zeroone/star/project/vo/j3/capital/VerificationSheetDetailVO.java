@@ -8,6 +8,7 @@ import lombok.Data;
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.NotBlank;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Data
@@ -29,10 +30,10 @@ public class VerificationSheetDetailVO {
     /**
      * 单据日期--bre的time字段
      */
-    @ApiModelProperty(value = "单据日期", example = "2022-01-01")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @NotBlank(message = "单据日期不能为空")
-    private Date time;
+    @ApiModelProperty(value = "单据日期", required = true, example = "2022-01-01 00:00:00")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
+    private LocalDateTime time;
+
 
     /**
      * 单据编号--对应的是BillInfo的source

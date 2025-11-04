@@ -34,6 +34,6 @@ public class BillInfoDO {
     @ApiModelProperty(value = "所属ID", example = "10001")
     private String pid;
 
-    @ApiModelProperty(value = "关联单据", example = "DOC20251024002")
+    @ApiModelProperty(value = "关联单据", example = "HXD20231201001")
     private String source;
 }

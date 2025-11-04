@@ -2,12 +2,14 @@ package com.zeroone.star.capital.DO;
 
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * @Author: 小王
@@ -57,7 +59,8 @@ public class BillDO {
     private String supplier;
 
     @ApiModelProperty(value = "单据时间", example = "2025-10-24")
-    private LocalDateTime time;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date time;
 
     @ApiModelProperty(value = "核销类型[0:预收冲应收|1:预付冲应付...]", example = "0")
     private Integer type;

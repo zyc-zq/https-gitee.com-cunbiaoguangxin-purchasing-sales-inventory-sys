@@ -10,6 +10,8 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -39,10 +41,10 @@ public class VerificationSheetVO {
     /**
      * 单据日期
      */
-    @ApiModelProperty(value = "单据日期", example = "2022-01-01")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @NotBlank(message = "单据日期不能为空")
-    private Date time;
+    @ApiModelProperty(value = "单据日期", required = true, example = "2022-01-01")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "Asia/Shanghai")
+    private LocalDate time;
+
 
     /**
      * 单据编号

@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * <p>
@@ -57,7 +59,7 @@ public class SellBillDO {
      * 单据时间
      */
     @NotNull(message = "单据时间不能为空")
-    private DateTime time;
+    private LocalDateTime time;
 
     /**
      * 核销金额

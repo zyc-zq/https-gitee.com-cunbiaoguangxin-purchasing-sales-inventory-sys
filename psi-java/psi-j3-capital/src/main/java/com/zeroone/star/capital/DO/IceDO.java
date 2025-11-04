@@ -1,13 +1,19 @@
 package com.zeroone.star.capital.DO;
 
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * IceDO 实体类，对应数据库表字段
  */
 @Getter
 @Setter
+@TableName("ice")
 public class IceDO {
     /**
      * 主键ID
@@ -27,7 +33,8 @@ public class IceDO {
     /**
      * 单据时间
      */
-    private java.sql.Timestamp time;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDateTime time;
 
     /**
      * 单据编号

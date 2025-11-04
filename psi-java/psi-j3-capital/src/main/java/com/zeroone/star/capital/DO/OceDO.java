@@ -1,10 +1,13 @@
 package com.zeroone.star.capital.DO;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * <p>
@@ -16,6 +19,7 @@ import java.sql.Timestamp;
  */
 @Getter
 @Setter
+@TableName("oce")
 public class OceDO {
     /**
      * 主键ID
@@ -35,7 +39,7 @@ public class OceDO {
     /**
      * 单据时间
      */
-    private Timestamp time;
+    private LocalDateTime time;
 
     /**
      * 单据编号

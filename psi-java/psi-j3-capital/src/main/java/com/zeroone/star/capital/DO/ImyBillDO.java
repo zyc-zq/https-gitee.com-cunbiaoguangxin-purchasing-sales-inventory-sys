@@ -6,6 +6,9 @@ import java.io.Serializable;
 
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
+import java.util.Date;
+
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,6 +25,7 @@ import org.hibernate.validator.constraints.Length;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@TableName("imy_bill")
 public class ImyBillDO implements Serializable {
 
     /**
@@ -46,7 +50,7 @@ public class ImyBillDO implements Serializable {
     @Length(max= 32,message="编码长度不能超过32")
     private String type;
     /**
-    * 关联单据
+    * 关联单据--关联到bill_info表
     */
     @NotBlank(message="[关联单据]不能为空")
     @ApiModelProperty("关联单据")
@@ -55,8 +59,8 @@ public class ImyBillDO implements Serializable {
     /**
     * 单据时间
     */
-    @NotNull(message="[单据时间]不能为空")
-    @ApiModelProperty("单据时间")
+    @NotNull(message="[单据日期]不能为空")
+    @ApiModelProperty("单据日期")
     private LocalDateTime time;
     /**
     * 核销金额

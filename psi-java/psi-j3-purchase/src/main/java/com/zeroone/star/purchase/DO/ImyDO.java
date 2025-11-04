@@ -5,11 +5,14 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * @Author 景旭
@@ -33,8 +36,9 @@ public class ImyDO {
     @TableField("customer")
     private String customer;
 
-    @ApiModelProperty(value = "单据时间")
+    @ApiModelProperty(value = "单据日期")
     @TableField("time")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDateTime time;
 
     @ApiModelProperty(value = "单据编号")

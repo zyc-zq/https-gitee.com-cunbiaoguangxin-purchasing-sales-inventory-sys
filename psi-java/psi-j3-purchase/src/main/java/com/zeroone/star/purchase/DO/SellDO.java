@@ -3,14 +3,18 @@ package com.zeroone.star.purchase.DO;
 
 import cn.hutool.core.date.DateTime;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Date;
 
 
 /**
@@ -54,7 +58,8 @@ public class SellDO {
      * 单据时间
      */
     @NotNull(message="单据时间为空")
-    private DateTime dateTime;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDateTime Time;
 
     /**
      * 单据编号
@@ -144,11 +149,13 @@ public class SellDO {
      * 核对状态
      */
     @NotNull(message="核对状态不能为空")
+    @TableField("`check`")
     private Integer check;
 
     /**
      * 制单人
      */
     @NotNull(message="制单人不能为空")
+    @TableField("`user`")
     private String user;
 }

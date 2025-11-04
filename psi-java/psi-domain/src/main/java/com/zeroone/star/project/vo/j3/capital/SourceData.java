@@ -7,26 +7,8 @@ import java.time.LocalDateTime;
 
 @Data
 public class SourceData{
-
-    private String id;
-
     /**
-     * 关联单据
-     */
-    private String source;
-
-    /**
-     * 所属组织
-     */
-    private String frame;
-
-    /**
-     * 供应商
-     */
-    private String supplier;
-
-    /**
-     * 单据时间
+     * 单据日期
      */
     private LocalDateTime time;
 

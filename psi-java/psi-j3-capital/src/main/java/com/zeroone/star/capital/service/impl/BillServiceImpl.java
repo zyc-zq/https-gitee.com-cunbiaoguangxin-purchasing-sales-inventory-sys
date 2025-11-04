@@ -32,6 +32,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 /**
  * <p>
@@ -154,7 +155,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
             BigDecimal total; // 单据金额
             BigDecimal amount = BigDecimal.ZERO; // 已核销金额
             BigDecimal anwo; // 未核销金额
-            Date time;
+            LocalDateTime time;
             switch (mold) {
                 case "imy": {
                     ImyDO imy = (ImyDO) data;
@@ -298,17 +299,17 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
         BillDO billDO = new BillDO();
         BeanUtil.copyProperties(vsAddDTO, billDO);
         // 获取制单人
-//        try {
-//            UserDTO currentUser = userHolder.getCurrentUser();
-//            System.out.println(currentUser);
-//            billDO.setUser(currentUser.getUsername());
-//        } catch (Exception e) {
-//            log.warn("获取当前用户失败{}", e);
-//            return VerificationSheetAddVO.builder()
-//                    .msg("获取当前用户失败")
-//                    .id(null)
-//                    .build();
-//        }
+        try {
+            UserDTO currentUser = userHolder.getCurrentUser();
+            System.out.println(currentUser);
+            billDO.setUser(currentUser.getUsername());
+        } catch (Exception e) {
+            log.warn("获取当前用户失败{}", e);
+            return VerificationSheetAddVO.builder()
+                    .msg("获取当前用户失败")
+                    .id(null)
+                    .build();
+        }
         billDO.setUser("admin");
         // 1.2 添加到核销单主表
         billMapper.insert(billDO);
@@ -514,7 +515,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
         String bill = (String) ReflectUtil.getFieldValue(detail, "bill");
         String source = (String) ReflectUtil.getFieldValue(detail, "source");
         BigDecimal money = (BigDecimal) ReflectUtil.getFieldValue(detail, "money");
-        Date time = (Date) ReflectUtil.getFieldValue(detail, "time");
+        LocalDateTime time = (LocalDateTime) ReflectUtil.getFieldValue(detail, "time");
 
         // 根据 mold 调用 upsert
         switch (mold) {

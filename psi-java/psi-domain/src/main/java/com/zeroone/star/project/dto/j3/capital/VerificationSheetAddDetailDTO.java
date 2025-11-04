@@ -7,7 +7,7 @@ import lombok.Data;
 
 import javax.validation.constraints.*;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @ApiModel("添加核销单详情DTO")
@@ -29,10 +29,11 @@ public class VerificationSheetAddDetailDTO {
     /**
      * 单据日期
      */
-    @ApiModelProperty(value = "单据日期", required = true, example = "2022-01-01")
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @ApiModelProperty(value = "单据日期", required = true, example = "2022-01-01 00:00:00")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
     @NotNull(message = "单据日期不能为空")
-    private Date time;
+    private LocalDateTime time;
+
 
     /**
      * 单据编号
