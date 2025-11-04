@@ -738,7 +738,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
 
         List<EntryInfoDO> entryInfoDOList = msEntryMapper.otherInImportExcelDTOListToEntryInfoDOList(dataList);
         for(int i=0; i<entryInfoDOList.size(); i++) {
-            EntryInfoDO entryInfoDO = entryInfoDOList.get(0);
+            EntryInfoDO entryInfoDO = entryInfoDOList.get(i);
             // 数据校验
             // 商品不在库中
             QueryWrapper<GoodsDO> wrapper3 = new QueryWrapper<>();
