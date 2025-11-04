@@ -56,7 +56,7 @@ public:
         MYSQL_ADD_FIELD("batch", "s", batch);                   // varchar -> "s"
         MYSQL_ADD_FIELD("mfd", "dt", mfd);                      // date -> "dt"
         MYSQL_ADD_FIELD("serial", "s", serial);                 // text -> "s"
-        MYSQL_ADD_FIELD("data", "s", data);                     // varchar -> "s"
+        MYSQL_ADD_FIELD("data", "s", this->data);                     // varchar -> "s"
 
         // ½ð¶îÏà¹Ø×Ö¶Î
         MYSQL_ADD_FIELD("price", "d", price);                   // decimal -> "d"
