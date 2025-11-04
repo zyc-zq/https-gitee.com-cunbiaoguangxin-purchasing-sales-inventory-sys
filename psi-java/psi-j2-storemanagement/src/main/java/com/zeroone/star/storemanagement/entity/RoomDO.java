@@ -9,11 +9,11 @@ import java.math.BigDecimal;
 @TableName("room")
 public class RoomDO {
 
-    private String id;
+    private int id;
 
-    private String warehouse;
+    private int warehouse;
 
-    private String goods;
+    private int goods;
 
     private String attr;
 
