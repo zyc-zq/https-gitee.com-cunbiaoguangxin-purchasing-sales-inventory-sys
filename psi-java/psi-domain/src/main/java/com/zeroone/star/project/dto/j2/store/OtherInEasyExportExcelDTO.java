@@ -13,7 +13,7 @@ public class OtherInEasyExportExcelDTO {
     private String frameCv;
 
     @ApiModelProperty(value = "供应商", example = "郑州东方公司")
-    private String supplier;
+    private String supplierCv;
 
     @ApiModelProperty(value = "单据类型", example = "其他入库表")
     private String typeCv;

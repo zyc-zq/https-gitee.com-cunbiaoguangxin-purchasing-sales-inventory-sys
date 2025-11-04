@@ -7,7 +7,6 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-@Builder
 @TableName(value = "user")
 public class UserDO {
     /**

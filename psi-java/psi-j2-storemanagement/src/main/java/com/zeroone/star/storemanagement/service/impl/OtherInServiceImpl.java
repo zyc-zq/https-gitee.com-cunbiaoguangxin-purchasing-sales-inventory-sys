@@ -33,11 +33,13 @@ import com.zeroone.star.storemanagement.mapper.OtherInMapper;
 import com.zeroone.star.storemanagement.service.IOtherInService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
@@ -122,6 +124,8 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
 
     //雪花算法
     private final Snowflake snowflake = IdUtil.getSnowflake();
+    @Autowired
+    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     @Override
     @Transactional
@@ -723,8 +727,8 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         try {
 //            String frameId = userHolder.getCurrentUser().getFrameId();
 //            String userId = userHolder.getCurrentUser().getId();
-            String frameId = "1";
-            String userId = "233";
+            String frameId = "F001";
+            String userId = "1";
             entryDO.setFrame(frameId);
             entryDO.setUser(userId);
         } catch (Exception e) {
@@ -784,30 +788,58 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
     @Override
     public JsonVO<ResponseEntity<byte[]>> exportEasyExcel(String ids) {
         List<String> idList = Arrays.asList(ids.split("\\+"));
+        if(idList.isEmpty()){
+            throw new RuntimeException("未传入有效id");
+        }
         List<EntryDO> entryDOList = this.lambdaQuery()
                 .in(EntryDO::getId, idList)
                 .list();
         List<OtherInEasyExportExcelDTO> otherInEasyExportExcelDTOList = msEntryMapper.entryDOListToOtherInEasyExportExcelDTOList(entryDOList);
-        Integer sumNum = entryDOList.size();
+        Integer sumNum = otherInEasyExportExcelDTOList.size();
         BigDecimal sumTotal = new BigDecimal(0);
         BigDecimal sumCost = new BigDecimal(0);
 
         for(int i=0; i<sumNum; i++){
+            //frame
             String frameCv = frameMapper.selectById(entryDOList.get(i).getFrame()).getName();
+            otherInEasyExportExcelDTOList.get(i).setFrameCv(frameCv);
+
+            // supplier
+            SupplierDO supplierDO = supplierMapper.selectById(entryDOList.get(i).getSupplier());
+            if(supplierDO == null){
+                supplierDO = new SupplierDO();
+            }
+            otherInEasyExportExcelDTOList.get(i).setSupplierCv(supplierDO.getName());
+
+            //type
             String typeCv = null;
             if(entryDOList.get(i).getType()==0) typeCv = "其他入库单";
             else if(entryDOList.get(i).getType()==1) typeCv = "盘盈单";
             else {
                 throw new RuntimeException("单据类型异常");
             }
+            otherInEasyExportExcelDTOList.get(i).setTypeCv(typeCv);
+
+            // time
             String timeCv = entryDOList.get(i).getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-            String peopleCv = peopleMapper.selectById(entryDOList.get(i).getPeople()).getName();
+            otherInEasyExportExcelDTOList.get(i).setTimeCv(timeCv);
+
+            // people
+            PeopleDO peopleDO = peopleMapper.selectById(entryDOList.get(i).getPeople());
+            if(peopleDO == null) peopleDO = new PeopleDO();
+            String peopleCv = peopleDO.getName();
+            otherInEasyExportExcelDTOList.get(i).setPeopleCv(peopleCv);
+
+            // examine
             String examineCv = null;
             if(entryDOList.get(i).getExamine() == 0) examineCv = "未审核";
             else if(entryDOList.get(i).getExamine() == 1) examineCv = "已审核";
             else {
                 throw new RuntimeException("审核状态异常");
             }
+            otherInEasyExportExcelDTOList.get(i).setExamineCv(examineCv);
+
+            // cse
             String cseCv = null;
             if(entryDOList.get(i).getCse() == 0) cseCv = "未结算";
             else if(entryDOList.get(i).getCse() == 1) cseCv = "部分结算";
@@ -816,26 +848,25 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             else {
                 throw new RuntimeException("费用状态异常");
             }
+            otherInEasyExportExcelDTOList.get(i).setCseCv(cseCv);
+
+            // check
             String checkCv = null;
             if(entryDOList.get(i).getCheck() == 0) checkCv = "未核对";
             else if(entryDOList.get(i).getCheck() == 1) checkCv = "已核对";
             else {
                 throw new RuntimeException("核对状态异常");
             }
-            UserDO userDO = userMapper.selectById(entryDOList.get(i).getUser());
-            String userCv = userDO!=null?userDO.getName():"";
-
-            otherInEasyExportExcelDTOList.get(i).setFrameCv(frameCv);
-            otherInEasyExportExcelDTOList.get(i).setTypeCv(typeCv);
-            otherInEasyExportExcelDTOList.get(i).setTimeCv(timeCv);
-            otherInEasyExportExcelDTOList.get(i).setPeopleCv(peopleCv);
-            otherInEasyExportExcelDTOList.get(i).setExamineCv(examineCv);
-            otherInEasyExportExcelDTOList.get(i).setCseCv(cseCv);
             otherInEasyExportExcelDTOList.get(i).setCheckCv(checkCv);
+
+            // user
+            UserDO userDO = userMapper.selectById(entryDOList.get(i).getUser());
+            if(userDO==null) userDO = new UserDO();
+            String userCv = userDO.getName();
             otherInEasyExportExcelDTOList.get(i).setUserCv(userCv);
 
-            sumTotal.add(entryDOList.get(i).getTotal());
-            sumCost.add(entryDOList.get(i).getCost());
+            sumTotal = sumTotal.add(entryDOList.get(i).getTotal());
+            sumCost = sumCost.add(entryDOList.get(i).getCost());
         }
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -867,19 +898,19 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
 
     @Override
     public JsonVO<ResponseEntity<byte[]>> exportDetailExcel(String ids) {
-        if(ids.isEmpty()){
-            throw new RuntimeException("未选择id");
-        }
         List<String> idList = Arrays.asList(ids.split("\\+"));
+        if(idList==null){
+            throw new RuntimeException("id传入异常");
+        }
         List<EntryDO> entryDOList = this.lambdaQuery()
                 .in(EntryDO::getId, idList)
                 .list();
+
         // 字节流
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         // 压缩包
         ZipOutputStream zos = new ZipOutputStream(baos);
         zos.setLevel(Deflater.BEST_COMPRESSION);
-
 
         // 遍历Entry表，生成zip
         for (EntryDO entryDO : entryDOList) {
@@ -891,6 +922,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     .map(entryInfoDO -> {
                         OtherInDetailExportExcelDTO otherInDetailExportExcel = msEntryMapper.entryInfoDOToOtherInDetailExportExcel(entryInfoDO);
                         GoodsDO goodsDO = goodsMapper.selectById(entryInfoDO.getGoods());
+                        if(goodsDO==null) goodsDO = new GoodsDO();
                         otherInDetailExportExcel.setGoodName(goodsDO.getName());
                         otherInDetailExportExcel.setSpec(goodsDO.getSpec());
                         return otherInDetailExportExcel;
@@ -915,15 +947,17 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             FillConfig build = FillConfig.builder().forceNewRow(true).build();
 
             SupplierDO supplierDO = supplierMapper.selectById(entryDO.getSupplier());
+            if(supplierDO==null) supplierDO = new SupplierDO();
             PeopleDO peopleDO = peopleMapper.selectById(entryDO.getPeople());
+            if(peopleDO==null) peopleDO = new PeopleDO();
 
-            map.put("supplier", supplierDO!=null? supplierDO.getName(): null);
+            map.put("supplier", supplierDO.getName());
             map.put("time", entryDO.getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
             map.put("number", entryDO.getNumber());
             map.put("type", entryDO.getType()==0? "其他入库单":"盘盈单");
             map.put("total1", entryDO.getTotal().toString());
             map.put("cost", entryDO.getCost().toString());
-            map.put("people", peopleDO!=null?peopleDO.getName(): null);
+            map.put("people", peopleDO.getName());
             map.put("logistics", JSON.parseObject(entryDO.getLogistics()).getString("number"));
             map.put("data1", entryDO.getData());
 
