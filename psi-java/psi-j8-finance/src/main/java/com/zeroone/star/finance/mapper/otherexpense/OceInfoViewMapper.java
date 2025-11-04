@@ -21,4 +21,7 @@ public interface OceInfoViewMapper {
 
     //查询某个其它支出单的所有详情
     List<OtherExpenseInfoViewDTO> selectAllByPid(String pid);
+
+    // 校验收支类别（iet）
+    int countIetById(@Param("id") String id);
 }

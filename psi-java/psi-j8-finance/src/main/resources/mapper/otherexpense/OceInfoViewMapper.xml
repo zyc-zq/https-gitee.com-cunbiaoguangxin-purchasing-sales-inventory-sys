@@ -44,4 +44,9 @@
         WHERE pid = #{pid}
     </select>
 
+    <!-- 校验iet -->
+    <select id="countIetById" resultType="int" parameterType="string">
+        SELECT COUNT(1) FROM iet WHERE id = #{id}
+    </select>
+
 </mapper>

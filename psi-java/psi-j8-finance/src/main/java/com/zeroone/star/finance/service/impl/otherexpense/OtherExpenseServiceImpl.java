@@ -270,13 +270,30 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
             throw new RuntimeException("用户不存在：" + otherExpense.getUser());
         }
 
-        // ===== 计算总金额 =====
+        // ===== 校验每个子表的 iet 是否存在 =====
+        for (OtherExpenseInfoViewDTO detail : otherExpenseInfoList) {
+            if (infoMapper.countIetById(detail.getIet()) == 0) {
+                throw new RuntimeException("收支类别不存在：" + detail.getIet());
+            }
+        }
+
+        // ===== 校验总金额与主表一致性 =====
         BigDecimal total = otherExpenseInfoList.stream()
                 .map(i -> i.getMoney() == null ? BigDecimal.ZERO : i.getMoney())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         otherExpense.setTotal(total);
 
-        // ===== 金额校验 =====
+        // ===== 主表和子表金额一致性校验 =====
+        if (otherExpense.getTotal().compareTo(total) != 0 ||
+                otherExpense.getActual().compareTo(total) != 0 ||
+                otherExpense.getMoney().compareTo(total) != 0) {
+            throw new RuntimeException("主表金额不一致：子表金额总和为 " + total +
+                    "，但 单据金额 =" + otherExpense.getTotal() +
+                    "，实际金额 =" + otherExpense.getActual() +
+                    "，实付金额 =" + otherExpense.getMoney());
+        }
+
+        // ===== 主表的金额校验 =====
         if (otherExpense.getActual().compareTo(total) > 0) {
             throw new RuntimeException("实际金额不能大于单据金额");
         }
@@ -339,13 +356,30 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
             throw new RuntimeException("用户不存在：" + otherExpense.getUser());
         }
 
+        // ===== 校验每个子表的 iet 是否存在 =====
+        for (OtherExpenseInfoViewDTO detail : otherExpenseInfoList) {
+            if (infoMapper.countIetById(detail.getIet()) == 0) {
+                throw new RuntimeException("收支类别不存在：" + detail.getIet());
+            }
+        }
+
         // ===== 重新计算总金额 =====
         BigDecimal total = otherExpenseInfoList.stream()
                 .map(i -> i.getMoney() == null ? BigDecimal.ZERO : i.getMoney())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         otherExpense.setTotal(total);
 
-        // ===== 金额校验 =====
+        // ===== 主表和子表金额一致性校验 =====
+        if (otherExpense.getTotal().compareTo(total) != 0 ||
+                otherExpense.getActual().compareTo(total) != 0 ||
+                otherExpense.getMoney().compareTo(total) != 0) {
+            throw new RuntimeException("主表金额不一致：子表金额总和为 " + total +
+                    "，但 单据金额 =" + otherExpense.getTotal() +
+                    "，实际金额 =" + otherExpense.getActual() +
+                    "，实付金额 =" + otherExpense.getMoney());
+        }
+
+        // ===== 主表的金额校验 =====
         if (otherExpense.getActual().compareTo(total) > 0) {
             throw new RuntimeException("实际金额不能大于单据金额");
         }
