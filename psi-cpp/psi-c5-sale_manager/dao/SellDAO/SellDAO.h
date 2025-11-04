@@ -27,42 +27,42 @@
 #include "../../domain/query/SellQuery.h"
 #include"id/UuidFacade.h"
 /**
- * Ê¾Àı±íÊı¾İ¿â²Ù×÷ÊµÏÖ
+ * ç¤ºä¾‹è¡¨æ•°æ®åº“æ“ä½œå®ç°
  */
 class SellDAO : public BaseDAO
 {
 private:
 public:
-	//¸ù¾İ¶©µ¥±àºÅ»ñÈ¡Sell
+	//æ ¹æ®è®¢å•ç¼–å·è·å–Sell
 	std::list<SellDO> selectByNumber(const std::string& number);
 private:
 	//************************************
 	// Method:      queryConditionBuilder
 	// FullName:    SampleDAO::queryConditionBuilder
 	// Access:      private 
-	// Returns:     std::string ·µ»ØÌõ¼şSQLÓï¾ä£¬¼´WHERE²¿·ÖµÄÓï¾ä
-	// Parameter:   const SampleQuery::Wrapper& query ²éÑ¯Êı¾İ¶ÔÏó
-	// Parameter:   SqlParams& params ´æ·Å²éÑ¯Êı¾İµÄ²ÎÊı¶ÔÏó
-	// Description: ²éÑ¯Ìõ¼ş¹¹½¨Æ÷£¬¸ù¾İSampleQuery¶ÔÏó¶¯Ì¬¹¹½¨²éÑ¯Ìõ¼şÏà¹Ø²ÎÊı
+	// Returns:     std::string è¿”å›æ¡ä»¶SQLè¯­å¥ï¼Œå³WHEREéƒ¨åˆ†çš„è¯­å¥
+	// Parameter:   const SampleQuery::Wrapper& query æŸ¥è¯¢æ•°æ®å¯¹è±¡
+	// Parameter:   SqlParams& params å­˜æ”¾æŸ¥è¯¢æ•°æ®çš„å‚æ•°å¯¹è±¡
+	// Description: æŸ¥è¯¢æ¡ä»¶æ„å»ºå™¨ï¼Œæ ¹æ®SampleQueryå¯¹è±¡åŠ¨æ€æ„å»ºæŸ¥è¯¢æ¡ä»¶ç›¸å…³å‚æ•°
 	//************************************
-	 // Ìõ¼ş¹¹½¨Æ÷£ºÆ´½ÓÏúÊÛµ¥ÁĞ±íµÄ²éÑ¯Ìõ¼ş
+	 // æ¡ä»¶æ„å»ºå™¨ï¼šæ‹¼æ¥é”€å”®å•åˆ—è¡¨çš„æŸ¥è¯¢æ¡ä»¶
 	std::string queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
 
 	std::string queryOrderBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
 public:
-	// Í³¼Æ·ûºÏÌõ¼şµÄÏúÊÛµ¥ÊıÁ¿
+	// ç»Ÿè®¡ç¬¦åˆæ¡ä»¶çš„é”€å”®å•æ•°é‡
 	uint64_t count(const SellListQuery::Wrapper& query);
 	uint64_t countById(const std::string& id);
 
-	// ·ÖÒ³²éÑ¯ÏúÊÛµ¥ÁĞ±í
+	// åˆ†é¡µæŸ¥è¯¢é”€å”®å•åˆ—è¡¨
 	std::list<PtrSellViewDO> selectWithPage(const SellListQuery::Wrapper& query);
 
-	// °´ID²éÑ¯ÏúÊÛµ¥ÏêÇé
+	// æŒ‰IDæŸ¥è¯¢é”€å”®å•è¯¦æƒ…
 	PtrSellViewDO selectById(const std::string& id);
 
-	// °´IDÉ¾³ıÏúÊÛµ¥
+	// æŒ‰IDåˆ é™¤é”€å”®å•
 	bool deleteById(const std::string& id);
-	//µ¼ÈëÊı¾İ
+	//å¯¼å…¥æ•°æ®
 	bool importData(const PayloadDTO& payload, const SellImportDTO::Wrapper& dto, std::string& sell_uuid);
 
 	bool approveById(const std::string& id);    // examine = 1
