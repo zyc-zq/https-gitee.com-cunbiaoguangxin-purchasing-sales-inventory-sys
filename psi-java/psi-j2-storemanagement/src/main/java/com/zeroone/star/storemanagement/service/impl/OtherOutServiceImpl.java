@@ -241,9 +241,9 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                         BigDecimal stock = roomDO.getNums();
                         roomDO.setNums(stock.add(extryInfoDO.getNums()));
                         roomMapper.updateById(roomDO);
-                        RoomInfoDO roomInfoDO = roomInfoMapper.selectOne(new QueryWrapper<RoomInfoDO>().eq("id", extryInfoDO.getId()));
+                        RoomInfoDO roomInfoDO = roomInfoMapper.selectOne(new QueryWrapper<RoomInfoDO>().eq("pid", roomDO.getId()).eq("info",extryInfoDO.getId()));
                         roomInfoMapper.deleteById(roomInfoDO);
-                        SummaryDO summaryDO = summaryMapper.selectOne(new QueryWrapper<SummaryDO>().eq("id", extryInfoDO.getId()));
+                        SummaryDO summaryDO = summaryMapper.selectOne(new QueryWrapper<SummaryDO>().eq("id", roomInfoDO.getId()));
                         summaryMapper.deleteById(summaryDO);
                         if (extryInfoDO.getBatch() != null && !extryInfoDO.getBatch().isEmpty()) {
                             QueryWrapper<BatchDO> batchDOQueryWrapper = new QueryWrapper<>();
@@ -262,7 +262,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
                         ServeDO serveDO = serveMapper.selectOne(new QueryWrapper<ServeDO>().eq("goods", extryInfoDO.getGoods()));
                         serveDO.setNums(serveDO.getNums().subtract(extryInfoDO.getNums()));
                         serveMapper.updateById(serveDO);
-                        ServeInfoDO serveInfoDO = serveInfoMapper.selectOne(new QueryWrapper<ServeInfoDO>().eq("id", extryInfoDO.getId()));
+                        ServeInfoDO serveInfoDO = serveInfoMapper.selectOne(new QueryWrapper<ServeInfoDO>().eq("info", extryInfoDO.getId()).eq("pid",serveDO.getId()));
                         serveInfoMapper.deleteById(serveInfoDO);
                     }
                 }
@@ -402,7 +402,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
         // 更新出库单
         ExtryDO extry = new ExtryDO();
         BeanUtils.copyProperties(otherOutListDTO, extry);
-        extry.setTime(LocalDateTime.now());
+        extry.setTime(1);
 
         otherOutMapper.insertBatch(extry);
         // 获取出库单详情列表
@@ -418,8 +418,8 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
         for (OtherOutListInfoDTO otherOutListInfoDTO : otherOutListInfoDTOList) {
             ExtryInfoDO extryInfo = new ExtryInfoDO();
             BeanUtils.copyProperties(otherOutListInfoDTO, extryInfo);
-            extryInfo.setPid(otherOutListDTO.getId());
-            extryInfo.setId((++maxId).toString());
+            extryInfo.setPid(1);
+            extryInfo.setId(1);
             extryInfoList.add(extryInfo);
         }
         otherOutInfoMapper.insertBatch(extryInfoList);
@@ -435,7 +435,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
             BeanUtils.copyProperties(costDTO, cost);
             cost.setCls(otherOutListDTO.getId());
             cost.setType("extry");
-            cost.setTime(extry.getTime());
+            cost.setTime(LocalDateTime.now());
             cost.setSettle(BigDecimal.valueOf(0.0000));
             cost.setState(0);
             cost.setId((++maxId).toString());
@@ -459,7 +459,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
         }
         ExtryInfoDO extryInfoDO = otherOutInfoMapper.selectById(id);
         // 3.查询入库单详细
-        OtherOutListInfoDTO dto = ms.extryInfoToOtherOutListInfoDTO(extryInfoDO);
+        OtherOutListInfoDTO dto = new OtherOutListInfoDTO();
         // 4.记录操作日志
         logOperation(dto.getId(), "查询出库单详细");
         return JsonVO.success(dto);
