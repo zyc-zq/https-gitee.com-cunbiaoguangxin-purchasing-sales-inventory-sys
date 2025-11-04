@@ -172,7 +172,7 @@ std::list<SalesOrderTrackingReportViewDO> SalesOrderTrackingReportDAO::selectWit
     // 1. 基础 SQL：关联表+完整字段（包含 DO 所需的所有字段，尤其是计算字段）
     std::string sql = "SELECT "
         "s.id, s.frame, s.customer, "
-        "DATE_FORMAT(s.time, '%Y-%m-%d') AS time, "  // 格式化时间为字符串
+        "DATE_FORMAT(s.time, '%Y-%m-%d %H:%i:%s') AS time, "  // 格式化时间为字符串
         "s.number, si.goods, si.attr, "
         "si.warehouse, si.unit, si.price, si.nums, "
         "si.total, s.state, "
