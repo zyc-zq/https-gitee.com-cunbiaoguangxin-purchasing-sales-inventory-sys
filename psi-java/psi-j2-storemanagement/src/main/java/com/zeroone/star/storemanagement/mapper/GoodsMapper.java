@@ -8,6 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 @Mapper
 public interface GoodsMapper extends BaseMapper<GoodsDO> {
-    @Select("select * from is_goods where id = #{id}")
+    @Select("select * from goods where id = #{id}")
     GoodsDO selectById(String id);
 }

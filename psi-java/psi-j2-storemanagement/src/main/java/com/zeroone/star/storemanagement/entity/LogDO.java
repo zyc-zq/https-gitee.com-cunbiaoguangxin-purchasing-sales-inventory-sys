@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @TableName("log")
 public class LogDO {
 
-    @TableId(value = "id",type = IdType.AUTO)
+    @TableId(value = "id",type = IdType.ASSIGN_ID)
     private String id;
 
     private LocalDateTime time;

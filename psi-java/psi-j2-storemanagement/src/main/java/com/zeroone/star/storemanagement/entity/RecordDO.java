@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @TableName("record")
 public class RecordDO {
 
-    @TableId(value = "id",type = IdType.AUTO)
+    @TableId(value = "id",type = IdType.ASSIGN_ID)
     private String id;
 
     private String type;

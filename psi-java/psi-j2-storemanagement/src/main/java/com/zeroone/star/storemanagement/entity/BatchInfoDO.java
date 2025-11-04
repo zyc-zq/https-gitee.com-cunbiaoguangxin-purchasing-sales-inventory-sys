@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @TableName("batch_info")
 public class BatchInfoDO {
 
-    @TableId(value = "id",type = IdType.AUTO)
+    @TableId(value = "id",type = IdType.ASSIGN_ID)
     private String id;
 
     private String pid;

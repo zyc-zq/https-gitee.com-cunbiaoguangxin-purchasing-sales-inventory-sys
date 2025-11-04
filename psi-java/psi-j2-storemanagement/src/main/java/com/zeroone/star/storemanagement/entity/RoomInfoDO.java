@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @TableName("room_info")
 public class RoomInfoDO {
 
-    @TableId(value = "id",type = IdType.AUTO)
+    @TableId(value = "id",type = IdType.ASSIGN_ID)
     private String id;
 
     private String pid;

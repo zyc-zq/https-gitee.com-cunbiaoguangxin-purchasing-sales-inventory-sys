@@ -9,15 +9,15 @@ import org.apache.ibatis.annotations.Select;
 
 @Mapper
 public interface ServeMapper extends BaseMapper<ServeDO> {
-    @Select("select id,goods,attr,nums from is_serve where goods = #{goods}")
+    @Select("select id,goods,attr,nums from serve where goods = #{goods}")
     ServeDO getByGoods(String goods);
 
-    @Insert("insert into is_serve (id, goods, attr, nums) values(#{id},#{goods},#{attr},#{nums})")
+    @Insert("insert into serve (id, goods, attr, nums) values(#{id},#{goods},#{attr},#{nums})")
     int insert(ServeDO serveDO);
 
     int updateById(ServeDO serveDO);
 
-    @Delete("delete from is_serve where id = #{id}")
+    @Delete("delete from serve where id = #{id}")
     void deleteById(String id);
 
 }

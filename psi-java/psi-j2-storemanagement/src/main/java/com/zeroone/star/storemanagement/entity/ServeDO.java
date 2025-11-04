@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 @TableName("serve")
 public class ServeDO {
 
-    @TableId(value = "id",type = IdType.AUTO)
+    @TableId(value = "id",type = IdType.ASSIGN_ID)
     private String id;
 
     private String goods;

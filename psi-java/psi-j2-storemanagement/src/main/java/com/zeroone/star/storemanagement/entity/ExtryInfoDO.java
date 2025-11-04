@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @TableName("extry_info")
 public class ExtryInfoDO {
 //其他出库单详情
-    @TableId(value = "id",type = IdType.AUTO)
+    @TableId(value = "id",type = IdType.ASSIGN_ID)
     private String id;
 
     private String pid;

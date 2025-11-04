@@ -100,7 +100,7 @@ public class  OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> i
                                         .eq("goods", goodsId)
                                         .eq("attr", extryInfoDO.getAttr())
                         );
-                        if (roomDOS == null) {
+                        if (roomDOS.size() == 0) {
                             throw new RuntimeException("仓储信息不存在!");
                         }
                         //初始化库存
@@ -273,6 +273,7 @@ public class  OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> i
             update().set("examine", extryDO.getExamine() == 0 ? 1 : 0).eq("id", extryId).update();
             //添加记录和日志
             RecordDO recordDO = new RecordDO();
+            recordDO.setId(String.valueOf(System.currentTimeMillis()));
             recordDO.setType("extry");
             recordDO.setSource(extryId);
             recordDO.setTime(LocalDateTime.now());
@@ -286,6 +287,7 @@ public class  OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> i
             recordMapper.insert(recordDO);
 
             LogDO logDO = new LogDO();
+            logDO.setId(String.valueOf(System.currentTimeMillis()));
             logDO.setTime(LocalDateTime.now());
            /* try {
                 logDO.setUser(userHolder.getCurrentUser().getId());
@@ -310,6 +312,7 @@ public class  OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> i
                 update().set("`check`", flag? 0:1).eq("id", extryId).update();
                 //添加记录和日志
                 RecordDO recordDO = new RecordDO();
+                recordDO.setId(String.valueOf(System.currentTimeMillis()));
                 recordDO.setType("extry");
                 recordDO.setSource(String.valueOf(extryId));
                 recordDO.setTime(LocalDateTime.now());
@@ -323,6 +326,7 @@ public class  OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> i
                 recordMapper.insert(recordDO);
 
                 LogDO logDO = new LogDO();
+                logDO.setId(String.valueOf(System.currentTimeMillis()));
                 logDO.setTime(LocalDateTime.now());
              /*   try {
                     recordDO.setUser(userHolder.getCurrentUser().getId());
