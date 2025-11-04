@@ -65,7 +65,7 @@ public:
         API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("per.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
     );
     // 获取客户详细信息接口端点
-    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/per/detail", queryOnePer, QUERY(String, id), executeQueryOne(id));
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/personnel/detail", queryOnePer, QUERY(String, id), executeQueryOne(id));
 
     // 定义删除指定人员（支持批量）接口描述
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("personnel.delete.summary"), removePeople, PersonnelDeleteJsonVO::Wrapper, API_TAG);
