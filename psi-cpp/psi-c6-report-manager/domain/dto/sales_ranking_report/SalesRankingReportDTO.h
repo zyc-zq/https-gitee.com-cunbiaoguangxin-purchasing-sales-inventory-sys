@@ -14,14 +14,14 @@ class SalesRankingReportDTO : public oatpp::DTO
 	DTO_INIT(SalesRankingReportDTO, DTO);
 
 	/**
-	 * å•†å“åç§°
+	 * ÉÌÆ·Ãû³Æ
 	 */
 	DTO_FIELD(String, name);
 	DTO_FIELD_INFO(name) {
 		info->description = ZH_WORDS_GETTER("sales_ranking_report.field.name");
 	}
 	/**
-	 * å•†å“ç¼–å·
+	 * ÉÌÆ·±àºÅ
 	 */
 	DTO_FIELD(String, number);
 	DTO_FIELD_INFO(number) {
@@ -29,7 +29,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 	}
 
 	/**
-	 * è§„æ ¼å‹å·
+	 * ¹æ¸ñĞÍºÅ
 	 */
 	DTO_FIELD(String, spec);
 	DTO_FIELD_INFO(spec) {
@@ -38,7 +38,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 
 
 	/**
-	 * å±æ€§
+	 * ÊôĞÔ
 	 */
 	DTO_FIELD(String, attr);
 	DTO_FIELD_INFO(attr) {
@@ -46,7 +46,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 	}
 
 	/**
-	 * å•ä½
+	 * µ¥Î»
 	 */
 	DTO_FIELD(String, unit);
 	DTO_FIELD_INFO(unit) {
@@ -54,7 +54,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 	}
 
 	/**
-	 * æ•°é‡
+	 * ÊıÁ¿
 	 */
 	DTO_FIELD(Float64, nums);
 	DTO_FIELD_INFO(nums) {
@@ -62,7 +62,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 	}
 
 	/**
-	 * æŠ˜æ‰£
+	 * ÕÛ¿Û
 	 */
 	DTO_FIELD(Float64, dsc);
 	DTO_FIELD_INFO(dsc) {
@@ -70,7 +70,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 	}
 
 	/**
-	 * æ€»é‡‘é¢
+	 * Ë°¶î
 	 */
 	DTO_FIELD(Float64, tat);
 	DTO_FIELD_INFO(tat) {
@@ -78,7 +78,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 	}
 
 	/**
-	 * æ€»åˆ©æ¶¦
+	 * ¼ÛË°×ÜºÍ
 	 */
 	DTO_FIELD(Float64, tpt);
 	DTO_FIELD_INFO(tpt) {
@@ -86,7 +86,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 	}
 
 	/**
-	 * æˆæœ¬æ€»é¢
+	 * ³É±¾×Ü¶î
 	 */
 	DTO_FIELD(Float64, bct);
 	DTO_FIELD_INFO(bct) {
@@ -94,7 +94,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 	}
 
 	/**
-	 * å•ä½æˆæœ¬
+	 * µ¥Î»³É±¾
 	 */
 	DTO_FIELD(Float64, uct);
 	DTO_FIELD_INFO(uct) {
@@ -102,7 +102,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 	}
 
 	/**
-	 * å•†å“åˆ©æ¶¦
+	 * ÉÌÆ·ÀûÈó
 	 */
 	DTO_FIELD(Float64, gpt);
 	DTO_FIELD_INFO(gpt) {
@@ -110,7 +110,7 @@ class SalesRankingReportDTO : public oatpp::DTO
 	}
 
 	/**
-	 * å•†å“åˆ©æ¶¦ç‡
+	 * ÉÌÆ·ÀûÈóÂÊ
 	 */
 	DTO_FIELD(String, gpr);
 	DTO_FIELD_INFO(gpr) {
