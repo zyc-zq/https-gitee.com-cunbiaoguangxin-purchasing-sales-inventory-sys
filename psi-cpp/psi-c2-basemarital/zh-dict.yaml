@@ -58,11 +58,11 @@ cus:
  ImportCusfile: 
   summary: 批量导入客户-快乐五香蛋
  DownloadTemFile:
-  summary: 下载导入模板-快乐五香蛋
+  summary: 下载导入模板
  DownloadFileName:
   summary: file/客户导入模板.xlsx
  DownloadCusFile:
-  summary: 导出客户-快乐五香蛋
+  summary: 导出客户
  query-one:
   summary: 获取指定客户详情
  add:
@@ -168,7 +168,7 @@ funds:
 sup:
  tag: 供应商管理
  addSupplier: 添加供应商
- updateSuppiler: 修改指定供应商
+ updateSupplier: 修改指定供应商
  query-all:
   summary: 获取供应商列表（条件+分页）
  query-one:
@@ -215,7 +215,7 @@ sup:
 
 fund:
  delete:
-  summary: 删除账户-快乐五香蛋
+  summary: 删除账户
 
 
 

@@ -35,25 +35,25 @@ public:
 	// 新增供应商描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sup.addSupplier"), addSupplier, StringJsonVO::Wrapper, API_TAG);
 	// 新增供应商端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/Supplier/add", addSupplier, BODY_DTO(SupplierAddDTO::Wrapper, dto), executeAddSupplier(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/sup/add", addSupplier, BODY_DTO(SupplierAddDTO::Wrapper, dto), executeAddSupplier(dto));
 
 
 	// 修改供应商信息描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("sup.updateSupplier"), updateSupplier, StringJsonVO::Wrapper, API_TAG);
 	// 修改供应商信息端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/Supplier/update", updateSupplier, BODY_DTO(SupplierUpdateDTO::Wrapper, dto), executeupdateSupplier(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sup/update", updateSupplier, BODY_DTO(SupplierUpdateDTO::Wrapper, dto), executeupdateSupplier(dto));
 	
 
 	//定义获取供应商的接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sup.query_all.summary"), queryAllSupplier, SupplierQuery, SupplierListPageJsonVO::Wrapper, API_TAG);
 	//定义获取供应商的接口端点
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/Supplier/queryAll", queryAllSupplier, SupplierQuery, executeQueryAll(query));
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/sup/queryall", queryAllSupplier, SupplierQuery, executeQueryAll(query));
 
 
 	// 获取供应商详细信息
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sup.detail.list"), querySupplierDetail,SupplierQuery, SupplierDetailJsonVO::Wrapper, API_TAG);
 	// 获取供应商详细信息
-	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/Supplier/detail", querySupplierDetail, QUERY(String, name), executeQueryDetail(name));
+	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/sup/detail", querySupplierDetail, QUERY(String, name), executeQueryDetail(name));
 
 private:
 	//获取供应商列表

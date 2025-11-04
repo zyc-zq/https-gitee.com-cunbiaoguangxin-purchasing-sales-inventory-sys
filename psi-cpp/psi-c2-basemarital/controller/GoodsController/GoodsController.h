@@ -37,7 +37,7 @@ public:
 	//删除商品接口描述（支持批量）
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("good.delete.summary"), removeGood, ListJsonVO<String>::Wrapper, API_TAG);
 	//删除商品接口端点（支持批量）
-	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/good/delete", removeGood, BODY_DTO(List<String>, ids), execRemoveGood(ids));
+	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/goods/delete", removeGood, BODY_DTO(List<String>, ids), execRemoveGood(ids));
 
 
 	// 导出商品数据接口描述
@@ -58,13 +58,13 @@ public:
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("goods.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
 	);
 	// 定义获取商品详细信息接口端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/goods/getDetail", queryOneGood, QUERY(String, id), executeQueryOne(id));
+	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/goods/getdetail", queryOneGood, QUERY(String, id), executeQueryOne(id));
 
 
 	// 定义新增商品信息接口描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goods.add.summary"), addGood, StringJsonVO::Wrapper, API_TAG);
 	// 定义新增商品信息接口端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goods/addDetail ", addGood, BODY_DTO(GoodsAddDTO::Wrapper, dto), executeAdd(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goods/adddetail ", addGood, BODY_DTO(GoodsAddDTO::Wrapper, dto), executeAdd(dto));
 
 
 	// 定义获取商品选择列表描述
@@ -80,7 +80,7 @@ public:
 	//excel报表导入商品,定义一个单文件上传接口,定义描述
 	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("goodsfile.upload.summary"), uploadFile, FileAddDTO::Wrapper, StringJsonVO::Wrapper, API_TAG);
 	// 定义端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goodsfile/upload", uploadFile, REQUEST(std::shared_ptr<IncomingRequest>, request), execUploadOne(request));
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goods/upload", uploadFile, REQUEST(std::shared_ptr<IncomingRequest>, request), execUploadOne(request));
 
 
 private:

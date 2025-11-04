@@ -56,7 +56,7 @@ public:
 	//定义删除资金账户接口描述@快乐五香蛋
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("fund.delete.summary"), removeFund, ListJsonVO<String>::Wrapper, API_TAG);
 	//定义删除资金账户接口处理@快乐五香蛋
-	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/fund/delete", removeFund, BODY_DTO(List<String>, ids), execRemoveFund(ids));
+	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/funds/delete", removeFund, BODY_DTO(List<String>, ids), execRemoveFund(ids));
 private:
 	//定义删除资金账户接口函数@快乐五香蛋
 	ListJsonVO<String>::Wrapper execRemoveFund(const List<String>& ids);

@@ -35,7 +35,7 @@ public:
 		info->addResponse<oatpp::Object<CustomerAddResponseVO>>(Status::CODE_200, "application/json");
 		info->addResponse<oatpp::Object<CustomerAddResponseVO>>(Status::CODE_400, "application/json");
 	}
-	ENDPOINT("POST", "customer/add", addCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
+	ENDPOINT("POST", "cus/add", addCustomer, BODY_DTO(CustomerDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME);
 
 
 	//获取客户详情
@@ -47,7 +47,7 @@ public:
 		info->addResponse<oatpp::Object<CustomerGetResponseVO>>(Status::CODE_200, "application/json");
 		API_DEF_ADD_AUTH();
 	}
-	ENDPOINT("GET", "customer/get/{customerId}", getCustomerInfo, PATH(oatpp::String, customerId), API_HANDLER_AUTH_PARAME);
+	ENDPOINT("GET", "cus/get/{customerid}", getCustomerInfo, PATH(oatpp::String, customerId), API_HANDLER_AUTH_PARAME);
 
 
 	//修改客户接口描述
@@ -59,7 +59,7 @@ public:
 	//  定义导入客户列表文件接口描述，用于批量增加客户@快乐五香蛋
 	API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("cus.ImportCusfile.summary"), uploadFile, CusFileAddDTO::Wrapper, StringJsonVO::Wrapper, API_TAG);
 	//  定义导入文件接口描述@快乐五香蛋
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/cus/cusManager/upload", uploadFile, REQUEST(std::shared_ptr<IncomingRequest>, request), importcus(request));
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/cus/cusmanager/upload", uploadFile, REQUEST(std::shared_ptr<IncomingRequest>, request), importcus(request));
 
 
 
@@ -78,7 +78,7 @@ public:
 	// 定义导出文件接口描述@快乐五香蛋
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("cus.DownloadCusFile.summary"), exportFile, CustomerQuery, Void, API_TAG);
 	// 定义导出文件接口,导出客户@快乐五香蛋
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/cus/cusManager/DownloadCusFile", exportFile, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/cus/cusmanager/downloadcusfile", exportFile, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, CustomerQuery, queryParams); return execExportCus(userQuery););
 
 
