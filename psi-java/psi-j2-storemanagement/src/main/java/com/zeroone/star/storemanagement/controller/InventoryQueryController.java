@@ -10,6 +10,7 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.storemanagement.service.IInventoryQueryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -51,7 +52,7 @@ public class InventoryQueryController implements InventoryQueryApis {
     }
 
 
-    @GetMapping(value = "/export", produces = "application/octet-stream")
+    @GetMapping(value = "/export",produces = "application/octet-stream")
     @ApiOperation(value = "导出库存列表数据Excel")
     @Override
     public ResponseEntity<byte[]> exportInventoryListExcel(InventoryQuery query) {
@@ -61,7 +62,7 @@ public class InventoryQueryController implements InventoryQueryApis {
     @GetMapping("/exportDetail")
     @ApiOperation(value = "导出库存详情数据Excel")
     @Override
-    public ResponseEntity<byte[]> exportInventoryDetailExcel(@RequestParam("id") String id, 
+    public ResponseEntity<byte[]> exportInventoryDetailExcel(@RequestParam("id") String id,
                                                            @RequestParam(value = "warehouseIds") List<String> warehouseIds) {
         return inventoryService.getDetailExport(id, warehouseIds);
     }
