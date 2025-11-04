@@ -45,12 +45,19 @@ private:
 	// Description: 查询条件构建器，根据SampleQuery对象动态构建查询条件相关参数
 	//************************************
 	inline std::string queryConditionBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
+	std::string queryOrderBuilder(const SellListQuery::Wrapper& query, SqlParams& params);
 public:
-	// 统计数据条数
+	// 统计符合条件的销售单数量
 	uint64_t count(const SellListQuery::Wrapper& query);
-	// 分页查询数据
-	std::list<SellDO> selectWithPage(const SellListQuery::Wrapper& query);
-	// 7. 按ID删除销售单
+	uint64_t countById(const std::string& id);
+
+	// 分页查询销售单列表
+	std::list<PtrSellViewDO> selectWithPage(const SellListQuery::Wrapper& query);
+
+	// 按ID查询销售单详情
+	PtrSellViewDO selectById(const std::string& id);
+
+	// 按ID删除销售单
    bool deleteById(const std::string& id);
 };
 

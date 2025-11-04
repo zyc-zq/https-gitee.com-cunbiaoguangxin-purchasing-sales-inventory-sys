@@ -11,10 +11,10 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
  
 // 获取销售单列表（条件+分页）
-class SellListJsonVO : public JsonVO<Object<SellListDTO>>
+class SellListJsonVO : public JsonVO<SellPageDTO::Wrapper>
 {
 
-    DTO_INIT(SellListJsonVO, JsonVO<Object<SellListDTO>>);
+    DTO_INIT(SellListJsonVO, JsonVO<SellPageDTO::Wrapper>);
 };
 
 // 获取单条商品信息（与销售单详情关联）
@@ -25,20 +25,18 @@ class SellSingleInfoJsonVO : public JsonVO<Object<SellSingleInfoDTO>>
 };
 
 // 获取指定销售单详情
-class SellDetailJsonVO : public SellListJsonVO
+class SellDetailJsonVO : public JsonVO<SellDetailDTO::Wrapper>
 {
 
-    DTO_INIT(SellDetailJsonVO, SellListJsonVO);
+    DTO_INIT(SellDetailJsonVO, JsonVO<SellDetailDTO::Wrapper>);
 
-    // 销售单商品信息
-    API_DTO_FIELD_REQUIRE(List<Object<SellSingleInfoJsonVO>>, infos, ZH_WORDS_GETTER("sell.field.infos"), false);
 };
 
 // 新增销售单后返回信息
-class SellAddJsonVO : public StringJsonVO
+class SellAddJsonVO : public JsonVO<String>
 {
 
-    DTO_INIT(SellAddJsonVO, StringJsonVO);
+    DTO_INIT(SellAddJsonVO, JsonVO<String>);
 
     // 销售单 id
     API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("sell.field.listid"), false);
