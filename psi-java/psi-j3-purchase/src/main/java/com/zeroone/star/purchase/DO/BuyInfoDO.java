@@ -29,7 +29,7 @@ public class BuyInfoDO {
     @ApiModelProperty(value = "主键ID", required = true)
     @NotBlank(message = "主键ID不能为空")
     @Size(max = 32, message = "主键ID长度不能超过32个字符")
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private String id;
 
     @ApiModelProperty(value = "所属ID", required = true)

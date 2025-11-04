@@ -1,5 +1,6 @@
 package com.zeroone.star.project.dto.j3.purchase;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -20,6 +21,7 @@ public class WarehouseDataDTO {
     @ApiModelProperty(value = "仓库电话", example = "")
     private String tel;
     @ApiModelProperty(value = "仓库地址", example = "")
+    @TableField("`add`")
     private String add;
     @ApiModelProperty(value = "仓库备注", example = "")
     private String data;
