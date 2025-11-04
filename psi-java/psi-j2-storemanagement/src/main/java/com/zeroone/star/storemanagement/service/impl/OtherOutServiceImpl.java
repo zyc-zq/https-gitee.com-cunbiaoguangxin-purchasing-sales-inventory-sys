@@ -342,7 +342,26 @@ public class  OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> i
 
     @Override
     public byte[] exportOrderList(List<String> ids) {
-        return new byte[0];
+        // 判断传入ID列表是否为空
+        if (ids == null || ids.isEmpty()) {
+            throw new RuntimeException("导出数据ID列表不能为空");
+        }
+        List<ExtryDO> dataList = otherOutMapper.selectMainIds(ids);
+
+        // 判断查询结果是否为空
+        if (dataList == null || dataList.isEmpty()) {
+            throw new RuntimeException("未查询到相关数据");
+        }
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            EasyExcel.write(outputStream, ExtryDO.class)
+                    .sheet("其他出库单")
+                    .doWrite(dataList);
+            byte[] result = outputStream.toByteArray();
+            log.info("生成Excel文件大小: {} 字节", result.length);
+            return result;
+        } catch (IOException e) {
+            throw new RuntimeException("导出Excel失败", e);
+        }
     }
 
 
