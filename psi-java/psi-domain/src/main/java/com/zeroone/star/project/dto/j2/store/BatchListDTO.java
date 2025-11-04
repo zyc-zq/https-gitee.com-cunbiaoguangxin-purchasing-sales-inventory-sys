@@ -72,4 +72,7 @@ public class BatchListDTO {
     @ApiModelProperty(value = "无属性批次列表")
     private List<BatchNumberDTO> noAttrBatches;
 
+    @ApiModelProperty(value = "商品仓库库存列表")
+    private List<WarehouseStockDTO> goodsWarehouses ;
+
 }

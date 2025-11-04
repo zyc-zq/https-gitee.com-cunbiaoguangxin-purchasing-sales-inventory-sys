@@ -93,7 +93,10 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
     }
 
     /**
-     * 组装库存数据
+     * 组装数据
+     * @param goodsList 商品列表
+     * @param attributes 属性列表
+     * @param warehouseStocks 仓库库存列表
      */
     private void assembleInventoryData(List<InventoryListDTO> goodsList,
                                        List<AttrStockDTO> attributes,
@@ -205,7 +208,7 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
                 while (attrIterator.hasNext()) {
                     AttrStockDTO attr = attrIterator.next();
 
-                    // 修复：传递选中的仓库ID
+                    // 传递选中的仓库ID
                     boolean attrHasWarning = checkIfAttributeHasWarningStock(attr, goods.getStock(), selectedWarehouseIds);
 
                     if (attrHasWarning) {
@@ -222,7 +225,7 @@ public class InventoryQueryServiceImpl  implements IInventoryQueryService {
                 }
             } else {
                 // 无属性商品：只要有一个库存记录 < 阈值就算预警
-                // 修复：传递选中的仓库ID
+                // 传递选中的仓库ID
                 hasWarning = checkIfGoodsHasWarningStock(goods, selectedWarehouseIds);
             }
 

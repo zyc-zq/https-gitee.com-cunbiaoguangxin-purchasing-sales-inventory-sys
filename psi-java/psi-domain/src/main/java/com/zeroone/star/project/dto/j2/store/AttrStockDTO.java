@@ -19,7 +19,7 @@ public class AttrStockDTO {
     @ApiModelProperty(value = "商品属性名称", example = "8G+128G")
     private String attrName;
 
-    @ApiModelProperty(value = "所属商品ID", hidden = true)
+    @ApiModelProperty(value = "所属商品ID")
     @JsonIgnore
     private String pid;
 

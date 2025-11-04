@@ -13,5 +13,11 @@ import java.util.List;
 public interface InventoryDetailMapper extends BaseMapper<RoomInfoDO> {
     List<InventoryDetailExcelDTO> getDetailList(@Param("id") String id);
 
+    /**
+     * 查询库存详情
+     * @param page
+     * @param query
+     * @return
+     */
     Page<InventoryDetailDTO> selectInventoryDetailList(Page<InventoryDetailDTO> page, @Param("query")InventoryDetailQuery query);
 }
