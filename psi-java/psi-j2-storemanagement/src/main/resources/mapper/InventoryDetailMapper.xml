@@ -24,7 +24,7 @@
 
         <!-- 单据信息 -->
         <!-- 操作时间 -->
-        FROM_UNIXTIME(ri.time) as `time`,
+        DATE(ri.time) as `time`,
 
         <!-- 单据ID -->
         CASE
@@ -79,39 +79,39 @@
             ELSE ''
         END as frameName
 
-        FROM is_room_info ri
+        FROM room_info ri
 
         <!-- 关联所有可能的单据详情表来获取商品和属性信息 -->
-        LEFT JOIN is_buy_info ri_buy ON ri.type = 'buy' AND ri.info = ri_buy.id
-        LEFT JOIN is_sell_info ri_sell ON ri.type = 'sell' AND ri.info = ri_sell.id
-        LEFT JOIN is_bre_info ri_bre ON ri.type = 'bre' AND ri.info = ri_bre.id
-        LEFT JOIN is_sre_info ri_sre ON ri.type = 'sre' AND ri.info = ri_sre.id
-        LEFT JOIN is_swap_info ri_swap ON (ri.type = 'swapOut' OR ri.type = 'swapEnter') AND ri.info = ri_swap.id
-        LEFT JOIN is_entry_info ri_entry ON ri.type = 'entry' AND ri.info = ri_entry.id
-        LEFT JOIN is_extry_info ri_extry ON ri.type = 'extry' AND ri.info = ri_extry.id
+        LEFT JOIN  buy_info ri_buy ON ri.type = 'buy' AND ri.info = ri_buy.id
+        LEFT JOIN  sell_info ri_sell ON ri.type = 'sell' AND ri.info = ri_sell.id
+        LEFT JOIN  bre_info ri_bre ON ri.type = 'bre' AND ri.info = ri_bre.id
+        LEFT JOIN  sre_info ri_sre ON ri.type = 'sre' AND ri.info = ri_sre.id
+        LEFT JOIN  swap_info ri_swap ON (ri.type = 'swapOut' OR ri.type = 'swapEnter') AND ri.info = ri_swap.id
+        LEFT JOIN  entry_info ri_entry ON ri.type = 'entry' AND ri.info = ri_entry.id
+        LEFT JOIN  extry_info ri_extry ON ri.type = 'extry' AND ri.info = ri_extry.id
 
         <!-- 关联所有可能的单据表 -->
-        LEFT JOIN is_buy b ON ri.type = 'buy' AND ri.class = b.id
-        LEFT JOIN is_frame f_b ON b.frame = f_b.id
+        LEFT JOIN buy b ON ri.type = 'buy' AND ri.class = b.id
+        LEFT JOIN frame f_b ON b.frame = f_b.id
 
-        LEFT JOIN is_sell s ON ri.type = 'sell' AND ri.class = s.id
-        LEFT JOIN is_frame f_s ON s.frame = f_s.id
+        LEFT JOIN  sell s ON ri.type = 'sell' AND ri.class = s.id
+        LEFT JOIN  frame f_s ON s.frame = f_s.id
 
-        LEFT JOIN is_bre br ON ri.type = 'bre' AND ri.class = br.id
-        LEFT JOIN is_frame f_br ON br.frame = f_br.id
+        LEFT JOIN  bre br ON ri.type = 'bre' AND ri.class = br.id
+        LEFT JOIN  frame f_br ON br.frame = f_br.id
 
-        LEFT JOIN is_sre sr ON ri.type = 'sre' AND ri.class = sr.id
-        LEFT JOIN is_frame f_sr ON sr.frame = f_sr.id
+        LEFT JOIN  sre sr ON ri.type = 'sre' AND ri.class = sr.id
+        LEFT JOIN  frame f_sr ON sr.frame = f_sr.id
 
-        <!-- 调拨单：swapOut和swapEnter都关联is_swap表 -->
-        LEFT JOIN is_swap sw ON (ri.type = 'swapOut' OR ri.type = 'swapEnter') AND ri.class = sw.id
-        LEFT JOIN is_frame f_sw ON sw.frame = f_sw.id
+        <!-- 调拨单：swapOut和swapEnter都关联 swap表 -->
+        LEFT JOIN  swap sw ON (ri.type = 'swapOut' OR ri.type = 'swapEnter') AND ri.class = sw.id
+        LEFT JOIN  frame f_sw ON sw.frame = f_sw.id
 
-        LEFT JOIN is_entry e ON ri.type = 'entry' AND ri.class = e.id
-        LEFT JOIN is_frame f_e ON e.frame = f_e.id
+        LEFT JOIN  entry e ON ri.type = 'entry' AND ri.class = e.id
+        LEFT JOIN  frame f_e ON e.frame = f_e.id
 
-        LEFT JOIN is_extry ex ON ri.type = 'extry' AND ri.class = ex.id
-        LEFT JOIN is_frame f_ex ON ex.frame = f_ex.id
+        LEFT JOIN  extry ex ON ri.type = 'extry' AND ri.class = ex.id
+        LEFT JOIN  frame f_ex ON ex.frame = f_ex.id
 
         <where>
             <!-- 商品ID条件：通过单据详情表获取 -->
@@ -208,44 +208,33 @@
             <!-- 时间范围：从各个单据表的时间字段获取 -->
             <if test="query.startDate != null">
                 AND (
-                (ri.type = 'buy' AND FROM_UNIXTIME(b.time) >= #{query.startDate}) OR
-                (ri.type = 'sell' AND FROM_UNIXTIME(s.time) >= #{query.startDate}) OR
-                (ri.type = 'bre' AND FROM_UNIXTIME(br.time) >= #{query.startDate}) OR
-                (ri.type = 'sre' AND FROM_UNIXTIME(sr.time) >= #{query.startDate}) OR
-                ((ri.type = 'swapOut' OR ri.type = 'swapEnter') AND FROM_UNIXTIME(sw.time) >= #{query.startDate}) OR
-                (ri.type = 'entry' AND FROM_UNIXTIME(e.time) >= #{query.startDate}) OR
-                (ri.type = 'extry' AND FROM_UNIXTIME(ex.time) >= #{query.startDate})
+                (ri.type = 'buy' AND DATE(b.time) >= #{query.startDate}) OR
+                (ri.type = 'sell' AND DATE(s.time) >= #{query.startDate}) OR
+                (ri.type = 'bre' AND DATE(br.time) >= #{query.startDate}) OR
+                (ri.type = 'sre' AND DATE(sr.time) >= #{query.startDate}) OR
+                ((ri.type = 'swapOut' OR ri.type = 'swapEnter') AND DATE(sw.time) >= #{query.startDate}) OR
+                (ri.type = 'entry' AND DATE(e.time) >= #{query.startDate}) OR
+                (ri.type = 'extry' AND DATE(ex.time) >= #{query.startDate})
                 )
             </if>
             <if test="query.endDate != null">
                 AND (
-                (ri.type = 'buy' AND FROM_UNIXTIME(b.time) <![CDATA[ <= ]]> #{query.endDate}) OR
-                (ri.type = 'sell' AND FROM_UNIXTIME(s.time) <![CDATA[ <= ]]> #{query.endDate}) OR
-                (ri.type = 'bre' AND FROM_UNIXTIME(br.time) <![CDATA[ <= ]]> #{query.endDate}) OR
-                (ri.type = 'sre' AND FROM_UNIXTIME(sr.time) <![CDATA[ <= ]]> #{query.endDate}) OR
-                ((ri.type = 'swapOut' OR ri.type = 'swapEnter') AND FROM_UNIXTIME(sw.time) <![CDATA[ <= ]]> #{query.endDate}) OR
-                (ri.type = 'entry' AND FROM_UNIXTIME(e.time) <![CDATA[ <= ]]> #{query.endDate}) OR
-                (ri.type = 'extry' AND FROM_UNIXTIME(ex.time) <![CDATA[ <= ]]> #{query.endDate})
+                (ri.type = 'buy' AND DATE(b.time) <![CDATA[ <= ]]> #{query.endDate}) OR
+                (ri.type = 'sell' AND DATE(s.time) <![CDATA[ <= ]]> #{query.endDate}) OR
+                (ri.type = 'bre' AND DATE(br.time) <![CDATA[ <= ]]> #{query.endDate}) OR
+                (ri.type = 'sre' AND DATE(sr.time) <![CDATA[ <= ]]> #{query.endDate}) OR
+                ((ri.type = 'swapOut' OR ri.type = 'swapEnter') AND DATE(sw.time) <![CDATA[ <= ]]> #{query.endDate}) OR
+                (ri.type = 'entry' AND DATE(e.time) <![CDATA[ <= ]]> #{query.endDate}) OR
+                (ri.type = 'extry' AND DATE(ex.time) <![CDATA[ <= ]]> #{query.endDate})
                 )
             </if>
         </where>
-        ORDER BY
-        CASE
-            WHEN ri.type = 'buy' THEN b.time
-            WHEN ri.type = 'sell' THEN s.time
-            WHEN ri.type = 'bre' THEN br.time
-            WHEN ri.type = 'sre' THEN sr.time
-            WHEN ri.type = 'swapOut' THEN sw.time
-            WHEN ri.type = 'swapEnter' THEN sw.time
-            WHEN ri.type = 'entry' THEN e.time
-            WHEN ri.type = 'extry' THEN ex.time
-            ELSE 0
-        END DESC
+        ORDER BY ri.time DESC
     </select>
 
     <select id="getDetailList" resultType="com.zeroone.star.project.dto.j2.store.InventoryDetailExcelDTO">
         SELECT
-        FROM_UNIXTIME(ri.time, '%Y-%m-%d') AS time,           <!-- 操作时间，转换为LocalDate格式 -->
+        DATE(ri.time) AS time,           <!-- 操作时间，转换为LocalDate格式 -->
         <!-- 将英文类型转换为中文显示 -->
         CASE
             WHEN ri.type = 'buy' THEN '采购单'
@@ -261,13 +250,13 @@
         END AS type,
         <!-- 根据type动态关联不同的单据表获取number -->
         CASE
-        WHEN ri.type = 'entry' THEN (SELECT number FROM is_entry WHERE id = ri.class)
-        WHEN ri.type = 'extry' THEN (SELECT number FROM is_extry WHERE id = ri.class)
-        WHEN ri.type = 'buy' THEN (SELECT number FROM is_buy WHERE id = ri.class)
-        WHEN ri.type = 'sell' THEN (SELECT number FROM is_sell WHERE id = ri.class)
-        WHEN ri.type = 'bre' THEN (SELECT number FROM is_bre WHERE id = ri.class)
-        WHEN ri.type = 'sre' THEN (SELECT number FROM is_sre WHERE id = ri.class)
-        WHEN ri.type = 'swap' OR ri.type = 'swapEnter' OR ri.type = 'swapOut' THEN (SELECT number FROM is_swap WHERE id = ri.class)
+            WHEN ri.type = 'entry' THEN (SELECT number FROM  entry WHERE id = ri.class)
+            WHEN ri.type = 'extry' THEN (SELECT number FROM  extry WHERE id = ri.class)
+            WHEN ri.type = 'buy' THEN (SELECT number FROM  buy WHERE id = ri.class)
+            WHEN ri.type = 'sell' THEN (SELECT number FROM  sell WHERE id = ri.class)
+            WHEN ri.type = 'bre' THEN (SELECT number FROM  bre WHERE id = ri.class)
+            WHEN ri.type = 'sre' THEN (SELECT number FROM  sre WHERE id = ri.class)
+            WHEN ri.type = 'swap' OR ri.type = 'swapEnter' OR ri.type = 'swapOut' THEN (SELECT number FROM  swap WHERE id = ri.class)
         END AS number,
         <!-- 根据direction值转换为中文描述 -->
         CASE
@@ -276,8 +265,8 @@
             ELSE CAST(ri.direction AS CHAR)
         END AS direction,
         CAST(ri.nums AS DECIMAL(10,2)) AS nums
-        FROM is_room_info ri
-        INNER JOIN is_room r ON ri.pid = r.id
+        FROM  room_info ri
+        INNER JOIN  room r ON ri.pid = r.id
         WHERE r.goods = #{id}
         <if test="warehouseIds != null and warehouseIds.size() > 0">
             AND r.warehouse IN

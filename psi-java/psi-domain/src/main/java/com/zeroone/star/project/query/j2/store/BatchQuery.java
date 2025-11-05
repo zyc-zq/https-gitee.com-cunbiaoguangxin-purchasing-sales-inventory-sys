@@ -3,7 +3,6 @@ package com.zeroone.star.project.query.j2.store;
 import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import io.swagger.models.auth.In;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -36,7 +35,7 @@ public class BatchQuery extends PageQuery {
     @ApiModelProperty(value = "商品型号",example = "500ml")
     private String goodsSpec;
 
-    @ApiModelProperty(value = "商品类别ID",example = "1")
+    @ApiModelProperty(value = "商品类别",example = "1")
     private String  goodsCategoryId;
 
     @ApiModelProperty(hidden = true)

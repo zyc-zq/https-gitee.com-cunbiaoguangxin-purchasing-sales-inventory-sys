@@ -20,7 +20,7 @@ import java.util.List;
 @Data
 @ApiModel("库存列表对象")
 public class InventoryListDTO {
-    @ApiModelProperty(value = "商品ID", example = "1")
+    @ApiModelProperty(value = "商品ID（内部使用）", example = "1")
     private String id;
 
     @ExcelProperty(value = "商品名称", index = 0)
@@ -28,7 +28,7 @@ public class InventoryListDTO {
     private String name;
 
     @ExcelProperty(value = "库存数量", index = 1)
-    @ApiModelProperty(value = "商品总库存数量", example = "300")
+    @ApiModelProperty(value = "库存数量", example = "300")
     private BigDecimal totalStock;
 
     @ExcelProperty(value = "预警阈值", index = 3)
@@ -43,11 +43,11 @@ public class InventoryListDTO {
     @ApiModelProperty(value = "规格型号", example = "17pro")
     private String spec;
 
-    @ApiModelProperty(value = "商品类别id", example = "1")
+    @ApiModelProperty(value = "商品分类id（内部使用）", example = "1")
     private String categoryId;
 
     @ExcelProperty(value = "商品分类", index = 6)
-    @ApiModelProperty(value = "类别名称", example = "默认类别")
+    @ApiModelProperty(value = "商品分类", example = "默认类别")
     private String categoryName;
 
     @ExcelProperty(value = "商品品牌", index = 7)
@@ -73,7 +73,7 @@ public class InventoryListDTO {
     @ApiModelProperty(value = "商品辅助属性信息")
     private List<AttrStockDTO> attrs;
 
-    @ApiModelProperty(value = "商品的仓库库存明细信息")
+    @ApiModelProperty(value = "商品仓库库存明细信息")
     private List<WarehouseStockDTO> goodsWarehouses;
 
 
