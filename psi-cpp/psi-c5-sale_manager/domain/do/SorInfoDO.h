@@ -26,28 +26,31 @@ class SorInfoDO : public BaseDO
 	MYSQL_SYNTHESIZE(double, tpt, Tpt);
 	MYSQL_SYNTHESIZE(string, data, Data);
 	MYSQL_SYNTHESIZE(double, handle, Handle);
-
+	// 商品信息扩展，用于报表显示
+	MYSQL_SYNTHESIZE(string, goodsName, GoodsName);
+	MYSQL_SYNTHESIZE(string, spec, Spec);
 
 public:
 	SorInfoDO() :BaseDO("sor_info")
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
-		MYSQL_ADD_FIELD_NULLABLE("pid", "s", pid, false);
-		MYSQL_ADD_FIELD_NULLABLE("goods", "s", goods, false);
-		MYSQL_ADD_FIELD_NULLABLE("attr", "s", attr, true);
-		MYSQL_ADD_FIELD_NULLABLE("unit", "s", unit, false);
-		MYSQL_ADD_FIELD_NULLABLE("warehouse", "s", warehouse, true);
-		MYSQL_ADD_FIELD_NULLABLE("price", "d", price, false);
-		MYSQL_ADD_FIELD_NULLABLE("nums", "i", nums, false);
-		MYSQL_ADD_FIELD_NULLABLE("discount", "d", discount, false);
-		MYSQL_ADD_FIELD_NULLABLE("dsc", "d", dsc, false);
-		MYSQL_ADD_FIELD_NULLABLE("total", "d", total, false);
-		MYSQL_ADD_FIELD_NULLABLE("tax", "d", tax, false);
-		MYSQL_ADD_FIELD_NULLABLE("tat", "d", tat, false);
-		MYSQL_ADD_FIELD_NULLABLE("tpt", "d", tpt, false);
-		MYSQL_ADD_FIELD_NULLABLE("data", "s", data, true);
-		MYSQL_ADD_FIELD_NULLABLE("handle", "d", handle, true);
-	}
+		MYSQL_ADD_FIELD_PK("pid", "s", pid);
+		MYSQL_ADD_FIELD_PK("goods", "s", goods);
+		MYSQL_ADD_FIELD_PK("attr", "s", attr);
+		MYSQL_ADD_FIELD_PK("unit", "s", unit);
+		MYSQL_ADD_FIELD_PK("warehouse", "s", warehouse);
+		MYSQL_ADD_FIELD_PK("price", "i", price);
+		MYSQL_ADD_FIELD_PK("nums", "i", nums);
+		MYSQL_ADD_FIELD_PK("discount", "i", discount);
+		MYSQL_ADD_FIELD_PK("dsc", "i", dsc);
+		MYSQL_ADD_FIELD_PK("total", "i", total);
+		MYSQL_ADD_FIELD_PK("tax", "i", tax);
+		MYSQL_ADD_FIELD_PK("tat", "i", tat);
+		MYSQL_ADD_FIELD_PK("tpt", "i", tpt);
+		MYSQL_ADD_FIELD_PK("data", "s", this->data);
+		MYSQL_ADD_FIELD_PK("handle", "i", handle);
+		MYSQL_ADD_FIELD_PK("goodsName", "s", goodsName);
+		MYSQL_ADD_FIELD_PK("spec", "s", spec);	}
 };
 typedef std::shared_ptr<SorInfoDO> PtrSorInfoDO;
 

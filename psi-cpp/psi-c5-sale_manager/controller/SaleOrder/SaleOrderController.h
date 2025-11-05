@@ -149,36 +149,39 @@ public:
 		BODY_DTO(SorUpdateDTO::Wrapper, dto),
 		executeUpdateSor(dto)
 	);
-	// 导出简单报表描述
-	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("export.simple"),
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
+		ZH_WORDS_GETTER("summary.saleOrder.exportsimple"),
 		exportSimpleReport,
-		StringJsonVO::Wrapper,
+		SorExportSimpleQuery,
+		ListJsonVO<SorExportSimpleQuery::Wrapper>::Wrapper,
 		API_TAG_SALE_ORDER
 	);
 	// 导出简单报表端点
-	API_HANDLER_ENDPOINT_AUTH(
+	API_HANDLER_ENDPOINT_OPTION_AUTH(
 		API_M_GET,
 		"/sor/export/simple",
 		exportSimpleReport,
-		BODY_DTO(SorExportSimpleDTO::Wrapper, dto),
-		executeExportSimple(dto)
+		QUERIES(QueryParams, queryParams),
+		API_HANDLER_QUERY_PARAM(usrQuery, SorExportSimpleQuery, queryParams);
+		return executeExportSimple(usrQuery);
 	);
 	// 导出详细报表描述
-	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("export.detail"),
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
+		ZH_WORDS_GETTER("summary.saleOrder.exportdetail"),
 		exportDetailReport,
-		StringJsonVO::Wrapper,
+		SorExportDetailQuery,
+		ListJsonVO<SorExportDetailQuery::Wrapper>::Wrapper,
 		API_TAG_SALE_ORDER
 	);
 	// 导出详细报表端点
-	API_HANDLER_ENDPOINT_AUTH(
+	API_HANDLER_ENDPOINT_OPTION_AUTH(
 		API_M_GET,
 		"/sor/export/detail",
 		exportDetailReport,
-		BODY_DTO(SorExportDetailDTO::Wrapper, dto),
-		executeExportDetail(dto)
-	);
+		QUERIES(QueryParams, queryParams),
+		API_HANDLER_QUERY_PARAM(usrQuery, SorExportDetailQuery, queryParams);
+	return executeExportDetail(usrQuery);
+		);
 
 	//导入数据，前端解析表格后发给后端
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.import"), modifySorImport, Boolean, API_TAG_SALE_ORDER);
@@ -203,9 +206,12 @@ private:
 
 	// 反审核（支持批量）
 	SorAuditJsonVO::Wrapper executeBatchUnapprove(const SorAuditDTO::Wrapper& dto);
+	// 修改销售订单执行函数
 	StringJsonVO::Wrapper executeUpdateSor(const SorUpdateDTO::Wrapper& dto);
-	StringJsonVO::Wrapper executeExportSimple(const SorExportSimpleDTO::Wrapper& dto);
-	StringJsonVO::Wrapper executeExportDetail(const SorExportDetailDTO::Wrapper& dto);
+// 导出简单报表执行函数
+	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportSimple(const SorExportSimpleQuery::Wrapper& query);
+	// 导出详细报表执行函数
+	std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> executeExportDetail(const SorExportDetailQuery::Wrapper& query);
 	//导入
 	Boolean execSorImport(const PayloadDTO& payload,const SorImportDTO::Wrapper& dto);
 };

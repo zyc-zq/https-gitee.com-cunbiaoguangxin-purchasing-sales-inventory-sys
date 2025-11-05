@@ -6,12 +6,19 @@
 #include "SorMapper.h"  // 映射
 #include "domain/query/SaleOrderListQuery.h" // 查询参数
 #include"domain/dto/SaleOrderListDTO.h"
-#include"domain/do/SorDO.h"
+#include "domain/do/SorInfoDO.h"
 
+struct SorDetailDO {
+	PtrSorDO sor;
+	std::vector<PtrSorInfoDO> sorInfoList;
+};
 
+using PtrSorDetailDO = std::shared_ptr<SorDetailDO>;
 class SorDAO : public BaseDAO {
 public:
-
+	bool SorUpdate(const PtrSorDO& sorDO);
+	std::vector<PtrSorDO> querySimpleReport(const std::string& startDate, const std::string& endDate);
+	std::vector<PtrSorDetailDO> queryDetailReport(const std::string& orderNoLike);
 	//导入数据
 	bool importData(const PayloadDTO& payload,const SorImportDTO::Wrapper& dto, std::string& sor_uuid);
 

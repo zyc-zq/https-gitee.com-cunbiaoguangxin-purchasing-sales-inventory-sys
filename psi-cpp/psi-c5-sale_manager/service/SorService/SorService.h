@@ -42,11 +42,13 @@ public:
     // 导入数据
     bool importData(const PayloadDTO& payload, const SorImportDTO::Wrapper& dto);
 
+	bool updateSaleOrder(const SorUpdateDTO::Wrapper& dto);
+
     // 导出简单报表
-    SorExportSimpleDTO::Wrapper exportSimpleReport(const oatpp::String& query);
+    std::vector<SorExportSimpleDTO::Wrapper> querySimpleReport(const SorExportSimpleQuery::Wrapper& query);
 
     // 导出详细报表
-    SorExportDetailDTO::Wrapper exportDetailReport(const oatpp::String& query);
+    std::vector<SorExportDetailDTO::Wrapper> queryDetailReport(const SorExportDetailQuery::Wrapper& query);
 
     //获取文件服务器地址
     std::string getDfsServerAddrssUrl();

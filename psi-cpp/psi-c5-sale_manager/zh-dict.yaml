@@ -68,9 +68,10 @@ saleOrder:
   state: 出库状态[0:未出库|1:部分出库|2:已出库|3:关闭]
   user: 制单人
   docno: 单据编号
-export:
- simple: 导出简易报表
- detail: 导出详细报表
+  price: 单价
+  amount: 数量
+  extraInfo: 备注信息
+
 
 # 销售订单详情部分
 SorInfo:
@@ -221,3 +222,9 @@ goods:
   protect: 保质期
   threshold: 预警阀值
   more: 扩展信息
+  warehouse: 仓库
+  nums: 数量
+  handle: 出库数量
+  discount: 折扣率
+  dsc: 折扣额
+  total: 金额
