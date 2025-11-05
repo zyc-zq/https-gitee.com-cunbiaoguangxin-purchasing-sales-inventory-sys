@@ -153,32 +153,47 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
             CombinedRowExcel firstDataRow = rows.get(0);
             // 检验单据必填数据
             List<String> buyLevelErrors = validateBuyLevel(firstDataRow);
+            if (!buyLevelErrors.isEmpty()) {
+                // 返回简短错误信息，不保存任何数据
+                String msg = "单据级字段缺失或格式错误: " + String.join(", ", buyLevelErrors);
+                return JsonVO.fail(msg);
+            }
 
             // 1) 构建 BuyDO（左侧单据字段）
             BuyDO buy = buildBuyFromCombined(firstDataRow);
-            // 生成 id（若你使用其它 id 策略，请替换）
-            buy.setId(UUID.randomUUID().toString().replace("-", ""));
             // 将 BuyDO 保存到数据库（使用你现有的 buyMapper）
             buyMapper.insert(buy);
 
             // 2) 将所有行的右侧商品列解析为 BuyInfoDO，并关联 pid = buy.id
-            List<BuyInfoDO> toSave = new ArrayList<>(rows.size());
-            for (CombinedRowExcel row : rows) {
-                BuyInfoDO info = buildBuyInfoFromCombined(row);
-                if (info == null) continue; // 若该行无商品名则跳过
-                info.setPid(buy.getId());
-                toSave.add(info);
+
+            // 商品部分
+            List<BuyInfoDO> saveList = new ArrayList<>();
+            for (CombinedRowExcel r : rows) {
+
+                // 检验商品必填数据
+                List<String> prodErr = validateProductLevel(r);
+                if (!prodErr.isEmpty()) {
+                    log.error("跳过商品: {}，原因：{}", r.getProductName(), String.join(";", prodErr));
+                    continue;
+                }
+
+                BuyInfoDO info = buildBuyInfoFromCombined(r);
+                if (info != null) {
+                    info.setPid(buy.getId());
+                    info.setId(UUID.randomUUID().toString().replaceAll("-", ""));
+                }
+                saveList.add(info);
 
                 // 批量分批保存，避免一次性太多
                 // 数量达到500保存并清理
-                if (toSave.size() >= BATCH_SAVE_SIZE) {
-                    buyInfoService.saveBatch(toSave);
-                    toSave.clear();
+                if (saveList.size() >= BATCH_SAVE_SIZE) {
+                    buyInfoService.saveBatch(saveList);
+                    saveList.clear();
                 }
             }
             // 2次保存
-            if (!toSave.isEmpty()) {
-                buyInfoService.saveBatch(toSave);
+            if (!saveList.isEmpty()) {
+                buyInfoService.saveBatch(saveList);
             }
         }
         return JsonVO.success("ok");
@@ -208,33 +223,51 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
         // 把左侧备注放到 data 字段
         buy.setData(trimToNull(r.getHeaderRemark()));
 
-// 以下为补充的非空字段（测试用例值）
-// 1. id：非空主键，生成32位UUID（测试用）
-        buy.setId(UUID.randomUUID().toString().replaceAll("-", ""));
+// 1. id：非空主键，若为空则生成32位UUID（测试用）
+        if (buy.getId() == null || buy.getId().trim().isEmpty()) {
+            buy.setId(UUID.randomUUID().toString().replaceAll("-", ""));
+        }
 
-// 2. frame：非空，注释默认'0'（所属组织，测试用默认值）
-        buy.setFrame("0");
+// 2. frame：非空，若为空则默认'0'（所属组织，测试用默认值）
+        if (buy.getFrame() == null || buy.getFrame().trim().isEmpty()) {
+            buy.setFrame("0");
+        }
 
-// 3. cost：非空，注释默认0.0000（单据费用，测试用默认值）
-        buy.setCost(new BigDecimal("0.0000"));
+// 3. cost：非空，若为空则默认0.0000（单据费用，测试用默认值）
+        if (buy.getCost() == null) {
+            buy.setCost(new BigDecimal("0.0000"));
+        }
 
-// 4. examine：非空，注释第一个值0（审核状态[0:未审核]，测试用）
-        buy.setExamine(0);
+// 4. examine：非空，若为空则默认0（审核状态[0:未审核]，测试用）
+        if (buy.getExamine() == null) {
+            buy.setExamine(0);
+        }
 
-// 5. nucleus：非空，注释第一个值0（核销状态[0:未核销]，测试用）
-        buy.setNucleus(0);
+// 5. nucleus：非空，若为空则默认0（核销状态[0:未核销]，测试用）
+        if (buy.getNucleus() == null) {
+            buy.setNucleus(0);
+        }
 
-// 6. cse：非空，注释第一个值0（费用状态[0:未结算]，测试用）
-        buy.setCse(0);
+// 6. cse：非空，若为空则默认0（费用状态[0:未结算]，测试用）
+        if (buy.getCse() == null) {
+            buy.setCse(0);
+        }
 
-// 7. invoice：非空，注释第一个值0（发票状态[0:未开票]，测试用）
-        buy.setInvoice(0);
+// 7. invoice：非空，若为空则默认0（发票状态[0:未开票]，测试用）
+        if (buy.getInvoice() == null) {
+            buy.setInvoice(0);
+        }
 
-// 8. check：非空，注释第一个值0（核对状态[0:未核对]，测试用，注意字段名可能为checkStatus）
-        buy.setCheck(0); // 若Java属性名为checkStatus则用：buy.setCheckStatus(0);
+// 8. check：非空，若为空则默认0（核对状态[0:未核对]，测试用）
+// 若属性名为checkStatus则替换为getCheckStatus()/setCheckStatus()
+        if (buy.getCheck() == null) { // 或 if (buy.getCheckStatus() == null)
+            buy.setCheck(0); // 或 buy.setCheckStatus(0)
+        }
 
-// 9. user：非空，制单人（测试用固定前缀+随机数）
-        buy.setUser("test_creator_" + System.currentTimeMillis());
+// 9. user：非空，若为空则设置固定前缀+随机数（测试用制单人）
+        if (buy.getUser() == null || buy.getUser().trim().isEmpty()) {
+            buy.setUser("test_creator_" + System.currentTimeMillis());
+        }
 
         // 其他字段可按需设置默认/空值
         return buy;
@@ -384,5 +417,16 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
     }
     private boolean isBlank(String s) {
         return s == null || s.trim().isEmpty();
+    }
+
+    private List<String> validateProductLevel(CombinedRowExcel r) {
+        List<String> errs = new ArrayList<>();
+        if (isBlank(r.getProductName())) errs.add("商品名称");
+        if (isBlank(r.getWarehouse())) errs.add("仓库");
+        if (isBlank(r.getUnitPrice())) errs.add("单价");
+        if (isBlank(r.getQuantity())) errs.add("数量");
+        if (isBlank(r.getDiscountRate())) errs.add("折扣率(%)");
+        if (isBlank(r.getTaxRate())) errs.add("税率(%)");
+        return errs;
     }
 }
