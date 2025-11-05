@@ -14,7 +14,7 @@
         where id=#{id}
     </update>
     <update id="updateExamine">
-        update is_entry set examine=#{status} where id in
+        update entry set examine=#{status} where id in
         <foreach item="item" collection="ids" separator="," open="(" close=")">
             #{item}
         </foreach>
@@ -27,7 +27,7 @@
     </update>
 
     <delete id="deleteById">
-        DELETE FROM is_entry WHERE id = #{id};
+        DELETE FROM entry WHERE id = #{id};
     </delete>
 
     <select id="getExamineByIds" resultType="java.lang.Integer">
