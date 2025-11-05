@@ -86,7 +86,7 @@
                 <artifactId>docker-maven-plugin</artifactId>
                 <configuration>
                     <!-- Docker 远程管理地址 -->
-                    <dockerHost>http://8.159.143.208:2376</dockerHost>
+                    <dockerHost>https://8.159.143.208:2376</dockerHost>
                     <!-- CA 证书位置 -->
                     <certPath>/home/docker-ca</certPath>
                     <images>
