@@ -20,9 +20,9 @@ import java.util.List;
  * @since 2025-10-21
  */
 public interface OtherExpenseService {
-    JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query);
+    PageDTO<OtherExpenseDTO> getExpenseList(OtherExpenseQuery query);
 
-    JsonVO<OtherExpenseDetailDTO> getDetailById(String id);
+    OtherExpenseDetailDTO getDetailById(String id);
 
     JsonVO<OtherExpenseImportResultDTO> importOtherExpenseExcel(MultipartFile file);
 

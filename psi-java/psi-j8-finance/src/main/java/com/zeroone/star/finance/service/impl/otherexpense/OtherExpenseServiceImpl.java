@@ -92,7 +92,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
      * @param query 查询参数
      * @return 其它支出单列表
      */
-    public JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query) {
+    public PageDTO<OtherExpenseDTO> getExpenseList(OtherExpenseQuery query) {
         log.info("条件查询:{}", query);
 
         long pageIndex = query.getPageIndex() < 1 ? 1 : query.getPageIndex();
@@ -119,7 +119,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         pageDTO.setPages(p.getPages());
         pageDTO.setRows(rows);
 
-        return JsonVO.success(pageDTO);
+        return pageDTO;
     }
 
     /**
@@ -129,12 +129,12 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
      * @return 支出单详情
      */
     @Transactional(readOnly = true)
-    public JsonVO<OtherExpenseDetailDTO> getDetailById(String id) {
+    public OtherExpenseDetailDTO getDetailById(String id) {
         log.info("获取id为{}支出单详情", id);
         //获取主DO列表,copy值
         OceDetailViewDO mainDO = detailMapper.selectById(id);
         //为空说明不存在
-        if (mainDO == null) return JsonVO.create(null, 404, "单据ID不存在");
+        if (mainDO == null) return null;
         OtherExpenseDetailDTO mainDTO = new OtherExpenseDetailDTO();
         BeanUtils.copyProperties(mainDO, mainDTO);
         //获取信息DO列表,转化为信息DTO列表
@@ -144,14 +144,15 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
             BeanUtils.copyProperties(info, dto);
             return dto;
         }).collect(Collectors.toList()));
-        return JsonVO.success(mainDTO);
+        return mainDTO;
     }
 
 
     /**
      * 导出选中ids的其它支出单excel
+     *
      * @param ids 支出单ID列表
-     * @return ResponseEntity<byte[]> excel文件
+     * @return ResponseEntity<byte [ ]> excel文件
      */
     @SneakyThrows
     @Override
@@ -175,8 +176,9 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
 
     /**
      * 批量导出其它支出单明细excel
+     *
      * @param ids 支出单ID列表
-     * @return ResponseEntity<byte[]> excel
+     * @return ResponseEntity<byte [ ]> excel
      */
     @SneakyThrows
     @Override
@@ -187,13 +189,13 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         for (String id : ids) {
             // 获取主单信息
             OceDetailViewDO mainDO = detailMapper.selectById(id);
-            if(mainDO == null) continue;
+            if (mainDO == null) continue;
             OtherExpenseDetailDTO mainDTO = new OtherExpenseDetailDTO();
             BeanUtils.copyProperties(mainDO, mainDTO);
             // 获取明细信息
             List<OceInfoViewDO> infoDOS = infoMapper.selectByPid(id);
             List<OtherExpenseInfoDTO> infoDTOS = new ArrayList<>();
-            if(infoDOS != null) {
+            if (infoDOS != null) {
                 for (OceInfoViewDO infoDO : infoDOS) {
                     OtherExpenseInfoDTO infoDTO = new OtherExpenseInfoDTO();
                     BeanUtils.copyProperties(infoDO, infoDTO);
@@ -203,7 +205,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
             mainDTO.setInfo(infoDTOS);
             detailDTOList.add(mainDTO);
         }
-        if(detailDTOList.isEmpty()) return null;
+        if (detailDTOList.isEmpty()) return null;
         for (OtherExpenseDetailDTO otherExpenseDetailDTO : detailDTOList) {
             Map<String, Object> datas = new HashMap<>();
             datas.put("supplier", otherExpenseDetailDTO.getSupplier());

@@ -86,9 +86,9 @@
                 <artifactId>docker-maven-plugin</artifactId>
                 <configuration>
                     <!-- Docker 远程管理地址 -->
-                    <dockerHost>https://8.148.155.107:2376</dockerHost>
+                    <dockerHost>https://u.rainplay.cn:34553</dockerHost>
                     <!-- CA 证书位置 -->
-                    <certPath>/home/docker-ca</certPath>
+                    <certPath>E:\Download\docker-ca-2</certPath>
                     <images>
                         <image>
                             <!-- Docker 镜像名称定义 -->

@@ -57,7 +57,7 @@ public class OtherExpenseController implements OtherExpenseApis {
     @GetMapping("/list")
     @ApiOperation("查询其它支出单列表")
     public JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query) {
-        return otherExpenseService.getExpenseList(query);
+        return JsonVO.success(otherExpenseService.getExpenseList(query));
     }
 
 
@@ -70,7 +70,9 @@ public class OtherExpenseController implements OtherExpenseApis {
     @GetMapping("/{id}")
     @ApiOperation("查询支出单详情")
     public JsonVO<OtherExpenseDetailDTO> getDetailById(@PathVariable String id) {
-        return otherExpenseService.getDetailById(id);
+        OtherExpenseDetailDTO dto = otherExpenseService.getDetailById(id);
+        if (dto == null) return JsonVO.create(null, 404, "不存在对应单据");
+        return JsonVO.success(dto);
     }
 
     /**

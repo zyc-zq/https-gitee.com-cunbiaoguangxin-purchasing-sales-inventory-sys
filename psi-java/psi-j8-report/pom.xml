@@ -54,10 +54,60 @@
     <build>
         <plugins>
             <plugin>
+                <groupId>io.fabric8</groupId>
+                <artifactId>docker-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Docker 远程管理地址 -->
+                    <dockerHost>https://8.148.177.165:2376</dockerHost>
+                    <!-- CA 证书位置 -->
+                    <certPath>E:\Download\docker-ca-4</certPath>
+                    <images>
+                        <image>
+                            <!-- Docker 镜像名称定义 -->
+                            <name>z01star/${project.artifactId}:${project.version}</name>
+                            <!-- 指定 Dockerfile 所在目录 -->
+                            <build>
+                                <contextDir>${project.basedir}</contextDir>
+                            </build>
+                            <!-- 别名用于容器命名 -->
+                            <alias>${project.artifactId}</alias>
+                            <!-- 容器 run 相关配置 -->
+                            <run>
+                                <!-- 配置运行时容器命名策略：别名 -->
+                                <namingStrategy>alias</namingStrategy>
+                                <!-- 端口映射 -->
+                                <ports>
+                                    <port>9888:9888</port>
+                                </ports>
+                                <!-- 数据卷 -->
+                                <volumes>
+                                    <bind>
+                                        <volume>/etc/localtime:/etc/localtime</volume>
+                                    </bind>
+                                    <bind>
+                                        <volume>/home/app/${project.artifactId}/logs:/tmp/logs</volume>
+                                    </bind>
+                                </volumes>
+                                <!-- 设置环境变量 -->
+                                <env>
+                                    <!-- JVM 参数 -->
+                                    <JAVA_OPTS>-Xms256m -Xmx256m</JAVA_OPTS>
+                                    <!-- 启动替换参数 -->
+                                    <SPRING_ARGS>
+                                        --spring.profiles.active=test
+                                        --spring.cloud.nacos.discovery.ip=8.148.155.107
+                                    </SPRING_ARGS>
+                                </env>
+                            </run>
+                        </image>
+                    </images>
+                </configuration>
+            </plugin>
+            <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>com.zeroone.star.finance.SampleApplication</mainClass>
+                    <mainClass>com.zeroone.star.report.ReportApplication</mainClass>
                 </configuration>
             </plugin>
             <plugin>
