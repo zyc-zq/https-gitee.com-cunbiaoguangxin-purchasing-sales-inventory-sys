@@ -53,9 +53,9 @@ public class OtherIncomeController implements OtherIncomeApis {
      * @param query 查询条件对象
      * @return 分页的收入单列表
      */
-    @PostMapping("/list")
+    @GetMapping("/list")
     @ApiOperation("获取其它收入单列表")
-    public JsonVO<PageDTO<OtherIncomeDTO>> getIncomeList(@RequestBody OtherIncomeQuery query) {
+    public JsonVO<PageDTO<OtherIncomeDTO>> getIncomeList(OtherIncomeQuery query) {
         // TODO: 注入Service，并调用其方法实现查询逻辑（分页、条件查询）
         // 例如: return service.listIncomes(query);
         return JsonVO.success(incomeOrderService.listIncomeOrders(query));

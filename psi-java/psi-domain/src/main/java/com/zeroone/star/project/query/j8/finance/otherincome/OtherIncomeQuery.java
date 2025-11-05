@@ -1,11 +1,11 @@
 package com.zeroone.star.project.query.j8.finance.otherincome;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
@@ -30,11 +30,11 @@ public class OtherIncomeQuery extends PageQuery {
     private String number;
 
     @ApiModelProperty(value = "查询起始时间", example = "2025-09-03")
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate startDate;
 
     @ApiModelProperty(value = "查询截止时间", example = "2025-10-24")
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
 
     @ApiModelProperty(value = "结算/资金账户", example = "ICBC001")

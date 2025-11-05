@@ -1,6 +1,7 @@
 package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.service.IInvoiceService;
+import com.zeroone.star.finance.service.IInvoiceSummaryViewService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
@@ -35,6 +36,8 @@ public class TradeInvoiceController implements TradeInvoiceApis {
 
     @Resource
     private IInvoiceService invoiceService;
+    @Resource
+    IInvoiceSummaryViewService summaryViewService;
 
     /**
      * 1.获取发票列表（支持条件查询 + 分页）
@@ -96,11 +99,11 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     @ApiOperation("获取购销发票报表(条件+分页)")
     public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query) {
 
-          //  // 1. 调用Service层方法执行查询（需注入对应的Service实例）
-          PageDTO<PurchaseSaleInvoiceDTO> pageResult = service.listPurchaseSaleInvoices(query);
+        //  // 1. 调用Service层方法执行查询（需注入对应的Service实例）
+        PageDTO<PurchaseSaleInvoiceDTO> pageResult = summaryViewService.listPurchaseSaleInvoices(query);
 
-            //2. 封装成功响应（假设JsonVO有静态方法success()处理成功场景）
-         return JsonVO.success(pageResult);
+        //2. 封装成功响应（假设JsonVO有静态方法success()处理成功场景）
+        return JsonVO.success(pageResult);
 
     }
 
