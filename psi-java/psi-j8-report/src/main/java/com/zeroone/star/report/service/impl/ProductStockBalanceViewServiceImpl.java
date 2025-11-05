@@ -57,18 +57,16 @@ public class ProductStockBalanceViewServiceImpl extends ServiceImpl<ProductStock
         // 2.3 查询日期：精确匹配（筛选指定日期的库存，假设数据库字段是date类型）
        /* if (queryDTO.getQueryDate() != null) {
             queryWrapper.eq("query_date", queryDTO.getQueryDate());
-        }
-*/
+        }*/
         // 2.5 时间范围条件（创建/更新时间在[startDate, endDate]之间）
-        if (queryDTO.getQueryDate() != null) {
+       /* if (queryDTO.getQueryDate() != null) {
             // 大于等于开始时间（若数据库字段是datetime，可拼接" 00:00:00"）
             queryWrapper.ge("query_date", queryDTO.getQueryDate());
-        }
+        }*/
         if (queryDTO.getQueryDate() != null) {
             // 小于等于结束时间（若数据库字段是datetime，可拼接" 23:59:59"）
             queryWrapper.le("query_date",queryDTO.getQueryDate());
         }
-
 
 
 

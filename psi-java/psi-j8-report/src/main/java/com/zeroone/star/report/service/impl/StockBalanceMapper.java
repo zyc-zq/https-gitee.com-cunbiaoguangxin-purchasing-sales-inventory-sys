@@ -18,9 +18,6 @@ import java.util.stream.Collectors;
 public interface StockBalanceMapper {
     MsSampleMapper INSTANCE = Mappers.getMapper(MsSampleMapper.class);
 
-
-
-
     @Mapping(source = "productCode", target = "productCode")
     @Mapping(source = "specification", target = "specification")
     @Mapping(source = "unit", target = "unit")
@@ -40,8 +37,6 @@ public interface StockBalanceMapper {
     @Mapping(source = "productUniqueId", target = "unique")
     @Mapping(source = "warehouseId", target = "warehouseInfo" , qualifiedByName = "parseWarehouseString")
     ProductStockBalanceDTO doToDTO(ProductStockBalanceView finalStockDO);
-
-
 
 
     /**

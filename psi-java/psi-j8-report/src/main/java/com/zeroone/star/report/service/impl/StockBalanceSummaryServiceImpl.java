@@ -63,13 +63,6 @@ public class StockBalanceSummaryServiceImpl extends ServiceImpl<StockBalanceSumm
 
     }
 
-  /*  @Override
-    public List<ProductStockDTO> getProductStocks() {
-        return null;
-    }
-*/
-
-
 
 
     @Override
