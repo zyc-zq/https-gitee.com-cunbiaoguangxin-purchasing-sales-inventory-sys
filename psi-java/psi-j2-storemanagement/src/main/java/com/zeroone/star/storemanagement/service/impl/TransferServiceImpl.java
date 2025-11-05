@@ -4,16 +4,28 @@ import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.zeroone.star.project.dto.j2.store.BatchAuditTransferDTO;
 import com.zeroone.star.project.dto.j2.store.RemoveTransferDTO;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j2.store.TransferDetailDTO;
+import com.zeroone.star.project.dto.j2.store.TransferDetailListDTO;
+import com.zeroone.star.project.dto.j2.store.TransferListDTO;
+import com.zeroone.star.project.query.j2.store.TransferQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.storemanagement.entity.*;
 import com.zeroone.star.storemanagement.mapper.*;
+import com.zeroone.star.storemanagement.entity.GoodsDO;
+import com.zeroone.star.storemanagement.entity.SwapDO;
+import com.zeroone.star.storemanagement.entity.SwapInfoDO;
+import com.zeroone.star.storemanagement.mapper.GoodsMapper;
+import com.zeroone.star.storemanagement.mapper.SwapInfoMapper;
+import com.zeroone.star.storemanagement.mapper.SwapMapper;
 import com.zeroone.star.storemanagement.service.ITransferService;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -24,7 +36,11 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class TransferServiceImpl implements ITransferService {
+    @Resource
+    private final GoodsMapper goodsMapper;
+    @Resource
     private final SwapMapper swapMapper;
+    @Resource
     private final SwapInfoMapper swapInfoMapper;
     private final RoomMapper roomMapper;
     private final RoomInfoMapper roomInfoMapper;
@@ -34,7 +50,8 @@ public class TransferServiceImpl implements ITransferService {
 
     public TransferServiceImpl(SwapMapper swapMapper, SwapInfoMapper swapInfoMapper,
                                RoomMapper roomMapper, RoomInfoMapper roomInfoMapper,
-                               BatchMapper batchMapper, BatchInfoMapper batchInfoMapper, CostMapper costMapper) {
+                               BatchMapper batchMapper, BatchInfoMapper batchInfoMapper,
+                               CostMapper costMapper, GoodsMapper goodsMapper) {
         this.swapMapper = swapMapper;
         this.swapInfoMapper = swapInfoMapper;
         this.roomMapper = roomMapper;
@@ -42,6 +59,7 @@ public class TransferServiceImpl implements ITransferService {
         this.batchMapper = batchMapper;
         this.batchInfoMapper = batchInfoMapper;
         this.costMapper = costMapper;
+        this.goodsMapper = goodsMapper;
     }
 
     private String generateUniqueId() {
@@ -50,6 +68,110 @@ public class TransferServiceImpl implements ITransferService {
 
     private String generateClassId() {
         return String.valueOf(System.currentTimeMillis() % 1000000);
+    }
+
+    @Override
+    public JsonVO<TransferDetailListDTO> detailTransferListAchieve(String id) {
+        //根据调拨单的id查询到调拨单详细信息
+        TransferDetailListDTO transferDetailListDTO = swapInfoMapper.detailTransfer(id);
+        return JsonVO.success(transferDetailListDTO);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public JsonVO<PageDTO<TransferListDTO>> queryTransferListAchieve(TransferQuery transferQuery) {
+        //联表查询出符合要求的swap数据并分页
+        //1.定义分页对象
+        // 1. 每页数据条数（pageSize）从查询参数中获取
+        Long pageSize = transferQuery.getPageSize();
+        // 获取当前页码（默认第1页）
+        Long pageIndex =transferQuery.getPageIndex();
+        Page<TransferListDTO> page = new Page<>(pageIndex, pageSize);
+        // 2. 执行分页查询
+        Page<TransferListDTO> resultPage = swapMapper.queryTransfer(page, transferQuery);
+
+        // 3. 转换为PageDTO
+        PageDTO<TransferListDTO> pageDTO = PageDTO.create(resultPage);
+
+        // 4. 返回封装结果
+        return JsonVO.success(pageDTO);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public JsonVO<String> addTransferListAchieve(TransferDetailListDTO transferDetailListDTO) {
+        //用来记录插入的重复数量
+        int temp =0;
+        //1.先进行初始化，把传入的数据传入到各个实体类中(这个传参并不包括id等)
+        SwapInfoDO info = insertSwapInfoValue(new SwapInfoDO(), transferDetailListDTO);
+        SwapDO swap = insertSwapValue(new SwapDO(), transferDetailListDTO);
+        GoodsDO goods = insertGoodsValue(new GoodsDO(), transferDetailListDTO);
+        //2.然后把dto没有但是不能为空的字段加上默认值
+        swap.setValue();
+        goods.setValue();
+        /*接着先查要传入的数据数据库中是否已经存在，有则返回其id
+        * 接着判断返回值是否为空，空则没有要插入,
+        * 并将自动生成的id返回传给info对应的字段(会自动执行)
+        * 有则无需插入，将id传入Swap_info对应的字段,并将记录重复数据的数量+1*/
+        String swapId = swapMapper.selectSwap(swap);
+        String goodsId = goodsMapper.selectGoods(goods);
+        String infoId = swapInfoMapper.selectValue(info);
+        if(swapId == null){
+            swapMapper.insertSwap(swap);
+            info.setPid(swap.getId());
+        }else {
+            info.setPid(swapId);
+            temp++;
+        }
+        if(goodsId == null){
+            goodsMapper.insertGoods(goods);
+            info.setGoods(goods.getId());
+        }else {
+            info.setGoods(goodsId);
+            temp++;
+        }
+        if(infoId == null || temp !=2){
+            //执行到这一步说明三者至少有一者不重复，执行插入，返回添加成功
+            swapInfoMapper.insertSwapInfo(info);
+            return JsonVO.success("添加成功");
+        }else{
+            //执行到这一步说明插入的数据全是重复的数据，则返回无需添加
+            return JsonVO.success("重复数据，无需添加");
+        }
+    }
+
+    //根据传入的参数给Swap_info实体类赋值
+    public SwapInfoDO insertSwapInfoValue(SwapInfoDO info,TransferDetailListDTO transferDetailListDTO) {
+        info.setAttr(transferDetailListDTO.getAttr());
+        info.setUnit(transferDetailListDTO.getUnit());
+        info.setWarehouse(transferDetailListDTO.getWarehouse());
+        info.setStorehouse(transferDetailListDTO.getStorehouse());
+
+        info.setBatch(transferDetailListDTO.getBatch());
+        info.setMfd(transferDetailListDTO.getMfd());
+
+        info.setPrice(transferDetailListDTO.getPrice());
+        info.setNums(transferDetailListDTO.getNums());
+        info.setTotal(transferDetailListDTO.getTotal());
+        info.setData(transferDetailListDTO.getData());
+        return info;
+    }
+    //根据传入的参数给Swap实体类赋值
+    public SwapDO insertSwapValue(SwapDO swapDO, TransferDetailListDTO transferDetailListDTO) {
+        swapDO.setTime(transferDetailListDTO.getTime());
+        swapDO.setNumber(transferDetailListDTO.getSwapNumber());
+        swapDO.setTotal(transferDetailListDTO.getSwapTotal());
+        swapDO.setCost(transferDetailListDTO.getCost());
+        swapDO.setPeople(transferDetailListDTO.getPeople());
+        swapDO.setData(transferDetailListDTO.getSwapData());
+        return swapDO;
+    }
+    //根据传入的参数给Goods实体类赋值
+    public GoodsDO insertGoodsValue(GoodsDO goodsDO, TransferDetailListDTO transferDetailListDTO) {
+        goodsDO.setName(transferDetailListDTO.getName());
+        goodsDO.setNumber(transferDetailListDTO.getNumber());
+        goodsDO.setSpec(transferDetailListDTO.getSpec());
+        return goodsDO;
     }
 
     @Override

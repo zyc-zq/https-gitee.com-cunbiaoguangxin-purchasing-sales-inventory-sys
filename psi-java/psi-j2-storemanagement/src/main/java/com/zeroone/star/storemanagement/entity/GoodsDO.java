@@ -61,4 +61,16 @@ public class GoodsDO {
     private Integer threshold;
 
     private String more;
+
+    //给不能为空但是插入时dto没有的字段设置默认值
+    public void setValue() {
+        this.py = "根据商品名称生成";
+        this.category = "默认商品类别";
+        this.unit = "默认商品单位";
+        this.buy = BigDecimal.ZERO;
+        this.sell = BigDecimal.ZERO;
+        this.stock = BigDecimal.ZERO;
+        this.type = 0;
+        this.more = "默认扩展信息";
+    }
 }

@@ -1,6 +1,108 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.storemanagement.mapper.SwapInfoMapper">
+    <select id="selectValue"
+            parameterType="com.zeroone.star.storemanagement.entity.SwapInfoDO"
+            resultType="java.lang.String">
+        SELECT id FROM swap_info t
+        WHERE
+            <if test="swapInfoDO.attr != null and swapInfoDO.attr != ''">
+                t.attr = #{swapInfoDO.attr} and
+            </if>
+            <!--因为attr可以为空，把and放到这里面，就不会因为attr为空导致sql错误-->
+            t.unit = #{swapInfoDO.unit}
+        and t.warehouse = #{swapInfoDO.warehouse}
+        and t.storehouse = #{swapInfoDO.storehouse}
+            <if test="swapInfoDO.batch != null and swapInfoDO.batch != ''">
+                and t.batch = #{swapInfoDO.batch}
+            </if>
+            <if test="swapInfoDO.mfd != null">
+                and t.mfd = #{swapInfoDO.mfd}
+            </if>
+        and t.price = #{swapInfoDO.price}
+        and t.nums = #{swapInfoDO.nums}
+        and t.total= #{swapInfoDO.total}
+        <if test="swapInfoDO.data != null and swapInfoDO.data != ''">
+            t.data = #{swapInfoDO.data}
+        </if>
+    </select>
+
+    <select id="detailTransfer"
+            parameterType="java.lang.String"
+            resultType="com.zeroone.star.project.dto.j2.store.TransferDetailListDTO">
+        SELECT
+        t1.id,
+        t1.pid,
+        t1.goods,
+        t2.name,
+        t2.number,
+        t2.spec,
+        t1.attr,
+        t1.unit,
+        t1.warehouse,
+        t1.storehouse,
+        t1.batch,
+        t1.mfd,
+        t1.price,
+        t1.nums,
+        t1.total,
+        t1.data,
+        t3.time,
+        t3.number AS swapNumber,
+        t3.total AS swapTotal,
+        t3.cost,
+        t3.people,
+        t3.data AS swapData
+        FROM swap_info t1
+        LEFT JOIN goods t2 ON t1.goods = t2.id
+        LEFT JOIN swap t3 ON t1.pid = t3.id
+        WHERE t1.pid = #{id}
+    </select>
+
+    <!--swap_info表的key字段-->
+    <sql id="key">
+        <trim suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="pid != null and pid != ''">pid,</if>
+            <if test="goods != null and goods != ''">goods,</if>
+            <if test="attr != null and attr != ''">attr,</if>
+            <if test="unit != null and unit != ''">unit,</if>
+            <if test="warehouse != null and warehouse != ''">warehouse,</if>
+            <if test="storehouse != null and storehouse != ''">storehouse,</if>
+            <if test="batch != null and batch != ''">batch,</if>
+            <if test="mfd != null">mfd,</if>
+            <if test="price != null">price,</if>
+            <if test="nums != null">nums,</if>
+            <if test="total != null">total,</if>
+            <if test="data != null and data != ''">data,</if>
+        </trim>
+    </sql>
+    <!--插入swap_info表的value字段-->
+    <sql id="value">
+        <trim suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="pid != null and pid != ''">#{pid},</if>
+            <if test="goods != null and goods != ''">#{goods},</if>
+            <if test="attr != null and attr != ''">#{attr},</if>
+            <if test="unit != null and unit != ''">#{unit},</if>
+            <if test="warehouse != null and warehouse != ''">#{warehouse},</if>
+            <if test="storehouse != null and storehouse != ''">#{storehouse},</if>
+            <if test="batch != null and batch != ''">#{batch},</if>
+            <if test="mfd != null">#{mfd},</if>
+            <if test="price != null">#{price},</if>
+            <if test="nums != null">#{nums},</if>
+            <if test="total != null">#{total},</if>
+            <if test="data != null and data != ''">#{data},</if>
+        </trim>
+    </sql>
+    <insert id="insertSwapInfo"
+            parameterType="com.zeroone.star.storemanagement.entity.SwapInfoDO">
+        INSERT INTO swap_info
+        (<include refid="key"/>)
+        VALUES
+        (<include refid="value"/>)
+    </insert>
+
     <select id="getPidListByIds" resultType="java.lang.String">
         SELECT pid FROM swap_info WHERE id IN
         <foreach collection="ids" item="id" open="(" separator="," close=")">

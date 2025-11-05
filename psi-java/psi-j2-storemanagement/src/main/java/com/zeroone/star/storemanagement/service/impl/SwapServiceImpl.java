@@ -33,8 +33,8 @@ public class SwapServiceImpl extends ServiceImpl<SwapMapper, SwapDO> implements 
         ArrayList<ArrayList<TransferDetailListDTO>> list = new ArrayList<>();
         for(String s:idList){
             System.out.println("id:"+s);
-            ArrayList<TransferDetailListDTO> transferDetailListDTO = swapInfoMapper.getTransferDetailListDTO(s);
-            list.add(transferDetailListDTO);
+            //ArrayList<TransferDetailListDTO> transferDetailListDTO = swapInfoMapper.getTransferDetailListDTO(s);
+            //list.add(transferDetailListDTO);
         }
         return list;
     }

@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 @Data
 @ApiModel("TransferDetailListDTO")
@@ -20,7 +21,7 @@ public class TransferDetailListDTO {
     private String name;
     @ApiModelProperty(value = "商品编号，goods表里",required = true, example = "0003")
     private String number;
-    @ApiModelProperty(value = "规格型号，goods表里",required = true, example = "DJ-0001")
+    @ApiModelProperty(value = "规格型号，goods表里", example = "DJ-0001")
     private String spec;
     @ApiModelProperty(value = "辅助属性", example = "null")
     private String attr;
@@ -30,6 +31,10 @@ public class TransferDetailListDTO {
     private String warehouse;
     @ApiModelProperty(value = "调入仓库",required = true, example = "null")
     private String storehouse;
+    @ApiModelProperty(value = "批次", example = "null")
+    private String batch;
+    @ApiModelProperty(value = "生产日期", example = "null")
+    private Date mfd;
     @ApiModelProperty(value = "成本",required = true,example = "2")
     private BigDecimal price;
     @ApiModelProperty(value = "数量",required = true, example = "1")
@@ -47,7 +52,7 @@ public class TransferDetailListDTO {
     private BigDecimal swapTotal;
     @ApiModelProperty(value = "单据费用",required = true , example = "0")
     private BigDecimal cost;
-    @ApiModelProperty(value = "关联人员",required = true , example = "")
+    @ApiModelProperty(value = "关联人员", example = "")
     private String people;
     @ApiModelProperty(value = "备注信息,需要映射", example = "")
     private String swapData;

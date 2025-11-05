@@ -25,16 +25,16 @@ public class TransferQuery extends PageQuery {
     @ApiModelProperty(value = "单据编号",example = "0003")
     private String number;
     /*这两个字段是调拨单的时间范围，用于查询在这个时间范围内的调拨单,匹配单据时间*/
-    @ApiModelProperty(value = "起始日期",required = true, example = "2025-10-18")
+    @ApiModelProperty(value = "起始日期", example = "2025-10-18")
     private LocalDateTime startTime;
-    @ApiModelProperty(value = "截止日期",required = true, example = "2025-10-18")
+    @ApiModelProperty(value = "截止日期", example = "2025-10-18")
     private LocalDateTime endTime;
     @ApiModelProperty(value = "关联人员", example = "")
     private String people;
-    @ApiModelProperty(value = "审核状态", example = "未审核")
-    private int examine;
-    @ApiModelProperty(value = "费用状态", example = "无需结算")
-    private int cse;
+    @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]", example = "未审核")
+    private Integer examine;
+    @ApiModelProperty(value = "费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]", example = "无需结算")
+    private Integer cse;
     @ApiModelProperty(value = "制单人", example = "")
     private String user;
     @ApiModelProperty(value = "备注信息", example = "")
