@@ -20,7 +20,7 @@
         <result column="user" property="user"/>
         <result column="data" property="data"/>
     </resultMap>
-    <select id="selectMainIds" parameterType="java.util.List" resultType="com.zeroone.star.storemanagement.entity.ExtryDO">
+    <select id="selectMainIds" parameterType="java.util.List" resultType="com.zeroone.star.project.dto.j2.store.OtherOutListDTO">
         SELECT
         e.id,
         e.customer,

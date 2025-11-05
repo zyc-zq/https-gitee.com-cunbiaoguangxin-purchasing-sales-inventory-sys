@@ -7,7 +7,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@ApiModel("批次列表导出数据对象")
+@ApiModel("BatchListExportDTO")
 public class BatchListExportDTO {
 
     @ExcelProperty(value = "商品名称", index = 0)

@@ -17,9 +17,9 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("批次列表数据对象")
+@ApiModel("BatchListDTO")
 public class BatchListDTO {
-    @ApiModelProperty(value = "商品id", example = "1")
+    @ApiModelProperty(value = "商品id（内部使用）", example = "1")
     private String id;
 
     @ApiModelProperty(value = "商品名称", example = "牛奶")
@@ -56,10 +56,10 @@ public class BatchListDTO {
     @ApiModelProperty(value = "商品备注", example = "备注信息")
     private String data;
 
-    @ApiModelProperty(value = "商品分类ID")
+    @ApiModelProperty(value = "商品分类id（内部使用）")
     private String categoryId;
 
-    @ApiModelProperty(value = "商品分类名称")
+    @ApiModelProperty(value = "商品分类")
     private String categoryName;
 
     @ApiModelProperty(value = "是否有属性", example = "true")

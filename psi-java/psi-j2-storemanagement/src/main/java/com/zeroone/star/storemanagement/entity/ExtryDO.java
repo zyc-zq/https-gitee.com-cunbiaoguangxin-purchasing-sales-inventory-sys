@@ -1,6 +1,8 @@
 package com.zeroone.star.storemanagement.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -11,6 +13,7 @@ import java.time.LocalDateTime;
 @TableName("extry")
 public class ExtryDO {
 //其他出库单
+        @TableId(value = "id",type = IdType.ASSIGN_ID)
         private String id;
 
         private String customer;

@@ -17,9 +17,8 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("商品查询对象")
+@ApiModel("InventoryQuery")
 public class InventoryQuery extends PageQuery {
-
 
     @ApiModelProperty(value = "商品名称",example = "iPhone")
     private String goodsName;
@@ -42,7 +41,10 @@ public class InventoryQuery extends PageQuery {
     @ApiModelProperty(value = "商品条码",example = "iPhoneCode")
     private String goodsCode;
 
-    @ApiModelProperty(value = "仓库id列表",example = "1,2")
+    @ApiModelProperty(value = "商品备注",example = "备注信息")
+    private String goodsRemark;
+
+    @ApiModelProperty(value = "仓库信息",example = "1,2")
     private List<String> warehouseId;
 
     @ApiModelProperty(

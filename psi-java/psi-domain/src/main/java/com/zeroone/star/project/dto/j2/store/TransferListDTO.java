@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  * @Version: 1.0
  */
 @Data
-@ApiModel("调拨单数据对象（调拨单查询结果）")
+@ApiModel("TransferListDTO")
 /**除额外标注，其余字段都能在swap表里找到*/
 public class TransferListDTO {
     @ApiModelProperty(value = "隐藏属性唯一id", required = true ,example = "1")

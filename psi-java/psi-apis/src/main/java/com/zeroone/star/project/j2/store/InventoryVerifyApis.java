@@ -1,12 +1,14 @@
 package com.zeroone.star.project.j2.store;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j2.store.BatchListDTO;
-import com.zeroone.star.project.dto.j2.store.InventoryVerifyListDTO;
+import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.project.dto.j2.store.OtherInListInfoDTO;
 import com.zeroone.star.project.dto.j2.store.OtherOutListInfoDTO;
-import com.zeroone.star.project.query.j2.store.InventoryVerifyQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
+
+import java.io.IOException;
+import java.util.List;
 
 /**
  * @BelongsProject: psi-java
@@ -23,13 +25,13 @@ public interface InventoryVerifyApis {
      * @param inventoryVerifyList 查询参数
      * @return  库存盘点数据
      */
-    JsonVO<PageDTO<OtherInListInfoDTO>> getInventoryPlus(InventoryVerifyListDTO inventoryVerifyList);
+    JsonVO<PageDTO<OtherInListInfoDTO>> getInventoryPlus(List<InventoryVerifyDTO> inventoryVerifyList);
 
     /**
      * 获取盘亏单数据
      * @return 库存盘点参数对象数据
      **/
-    JsonVO<PageDTO<OtherOutListInfoDTO>> getInventoryReduce(InventoryVerifyListDTO inventoryVerifyList);
+    JsonVO<PageDTO<OtherOutListInfoDTO>> getInventoryReduce(List<InventoryVerifyDTO> inventoryVerifyList);
 
 
     /**
@@ -37,6 +39,6 @@ public interface InventoryVerifyApis {
      * @param
      * @return 库存盘点单excel
      */
-    JsonVO<byte[]> exportInventoryVerifyExcel(InventoryVerifyListDTO inventoryVerifyList);
+    ResponseEntity<byte[]> exportInventoryVerifyExcel() throws IOException;
 
 }

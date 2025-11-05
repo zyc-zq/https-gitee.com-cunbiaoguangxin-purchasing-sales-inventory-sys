@@ -19,7 +19,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他入库单数据对象")
+@ApiModel("OtherInListAddDTO")
 public class OtherInListAddDTO {
 
     @ExcelProperty(value = "供应商", index = 1)

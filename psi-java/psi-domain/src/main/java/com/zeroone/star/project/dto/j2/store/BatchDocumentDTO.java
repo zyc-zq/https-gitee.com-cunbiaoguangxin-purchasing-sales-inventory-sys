@@ -10,9 +10,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
-@ApiModel("批次详细对象")
+@ApiModel("BatchDocumentDTO")
 public class BatchDocumentDTO {
-    @ApiModelProperty(value = "批次ID")
+    @ApiModelProperty(value = "批次ID（内部使用）")
     private String batchId;
 
     @ApiModelProperty(value = "仓库名称")

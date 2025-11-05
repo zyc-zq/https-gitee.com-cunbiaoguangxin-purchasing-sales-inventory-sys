@@ -1,6 +1,5 @@
 package com.zeroone.star.project.query.j2.store;
 
-import com.zeroone.star.project.dto.j2.store.WarehouseStockDTO;
 import com.zeroone.star.project.query.PageQuery;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -19,22 +18,22 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("商品详情查询对象")
+@ApiModel("InventoryDetailQuery")
 public class InventoryDetailQuery extends PageQuery {
 
-    @ApiModelProperty(value = "商品ID", example = "1",required = true)
+    @ApiModelProperty(value = "商品ID(点开详情时的查询条件,内部使用)", example = "1",required = true)
     private String goodsId;
 
-    @ApiModelProperty(value = "商品属性", example = "8G+128G")
+    @ApiModelProperty(value = "商品属性(点开详情时的查询条件,内部使用)", example = "8G+128G")
     private String attrName;
 
     @ApiModelProperty(value = "单据编号", example = "CGD2510311529121")
     private String documentNumber;
 
-    @ApiModelProperty(value = "单据类型（可选多个）",example = "buy,sell")
+    @ApiModelProperty(value = "单据类型",example = "buy,sell")
     private List<String> documentTypes;
 
-    @ApiModelProperty(value = "仓库ID列表",example = "1,2")
+    @ApiModelProperty(value = "仓库ID列表(点开详情时的查询条件,内部使用)",example = "1,2")
     private List<String> warehouseIds;
 
     @ApiModelProperty(value = "开始日期", example = "2025-10-01")

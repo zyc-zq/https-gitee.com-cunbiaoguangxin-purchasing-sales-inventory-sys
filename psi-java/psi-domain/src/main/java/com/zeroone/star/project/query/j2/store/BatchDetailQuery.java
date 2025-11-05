@@ -16,7 +16,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("批次查询详情参数")
+@ApiModel("BatchDetailQuery")
 public class BatchDetailQuery extends PageQuery {
     @ApiModelProperty(value = "批次pid(点开详情时的查询条件,内部使用)", example = "1", required = true)
     private List<String> pid;

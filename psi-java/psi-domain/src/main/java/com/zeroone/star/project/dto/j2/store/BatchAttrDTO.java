@@ -9,12 +9,12 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Data
-@ApiModel("批次属性对象")
+@ApiModel("BatchAttrDTO")
 public class BatchAttrDTO {
     @ApiModelProperty(value = "属性名称")
     private String attrName;
 
-    @ApiModelProperty(value = "属性库存")
+    @ApiModelProperty(value = "库存数量")
     private BigDecimal attrStock;
 
     @ApiModelProperty(value = "批次列表")

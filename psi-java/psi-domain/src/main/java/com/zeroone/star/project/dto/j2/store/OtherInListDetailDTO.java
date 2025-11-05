@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel("其他入库单详细数据对象")
+@ApiModel("OtherInListDetailDTO")
 public class OtherInListDetailDTO extends OtherInListAddDTO{
 
     @ApiModelProperty(value = "其他入库单ID", example = "1")

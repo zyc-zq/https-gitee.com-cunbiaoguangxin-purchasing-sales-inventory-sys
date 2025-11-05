@@ -20,8 +20,10 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他出库单参数对象")
+@ApiModel("OtherOutQuery")
 public class OtherOutQuery extends PageQuery {
+    @ApiModelProperty(value = "id", example = "1")
+    private String id;
     @ApiModelProperty(value = "商品名称", example = "A4纸")
     private String name;
     @ApiModelProperty(value = "供应商", example = "1")
@@ -60,4 +62,5 @@ public class OtherOutQuery extends PageQuery {
     private Integer check;
     @ApiModelProperty(value = "制单人", example = "1")
     private Integer user;
+
 }

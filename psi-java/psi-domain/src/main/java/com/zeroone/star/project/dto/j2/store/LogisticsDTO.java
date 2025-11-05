@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel("物流数据对象")
+@ApiModel("LogisticsDTO")
 public class LogisticsDTO {
     @ApiModelProperty(value = "物流id", example = "shunfeng")
     private String key;

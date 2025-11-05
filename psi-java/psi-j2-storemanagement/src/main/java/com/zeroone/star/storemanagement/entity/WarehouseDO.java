@@ -1,8 +1,12 @@
 package com.zeroone.star.storemanagement.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import org.springframework.transaction.annotation.Transactional;
 
 @Data
+@TableName(value = "warehouse")
 public class WarehouseDO {
 
     private String id;
@@ -17,6 +21,7 @@ public class WarehouseDO {
 
     private String tel;
 
+    @TableField(value = "`add`")
     private String add;
 
     private String data;

@@ -1,18 +1,20 @@
 package com.zeroone.star.storemanagement.service.impl;
 
+import cn.hutool.core.date.DateTime;
 import cn.hutool.core.lang.Snowflake;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.cloud.commons.lang.StringUtils;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.metadata.WriteSheet;
+import com.alibaba.excel.write.metadata.fill.FillConfig;
+import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zeroone.star.project.components.easyexcel.ExcelReadListener;
 import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
-import com.zeroone.star.project.dto.j2.store.CostDTO;
-import com.zeroone.star.project.dto.j2.store.OtherInListAddDTO;
-import com.zeroone.star.project.dto.j2.store.OtherInListDetailDTO;
-import com.zeroone.star.project.dto.j2.store.OtherInListInfoDTO;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.project.query.j2.store.OtherInQuery;
@@ -21,28 +23,33 @@ import com.zeroone.star.storemanagement.convertor.EntryConverter;
 import com.zeroone.star.storemanagement.convertor.MsEntryMapper;
 import com.zeroone.star.storemanagement.entity.*;
 import com.zeroone.star.storemanagement.mapper.*;
-import com.zeroone.star.storemanagement.entity.CostDO;
-import com.zeroone.star.storemanagement.entity.EntryDO;
-import com.zeroone.star.storemanagement.entity.EntryInfoDO;
-import com.zeroone.star.storemanagement.mapper.CostMapper;
-import com.zeroone.star.storemanagement.mapper.OtherInInfoMapper;
-import com.zeroone.star.storemanagement.mapper.OtherInListMapper;
-import com.zeroone.star.storemanagement.mapper.OtherInMapper;
 import com.zeroone.star.storemanagement.service.IOtherInService;
-import io.swagger.models.auth.In;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import javax.annotation.Resource;
+import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.zip.Deflater;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @Service
 @Slf4j
@@ -70,6 +77,9 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
     RoomInfoMapper roomInfoMapper;
 
     @Resource
+    private MsEntryMapper msEntryMapper;
+
+    @Resource
     SummaryMapper summaryMapper;
 
     @Resource
@@ -77,21 +87,44 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
 
     @Resource
     ServeInfoMapper serveInfoMapper;
-    
+
     @Resource
     OtherInListMapper otherInListMapper;
 
     @Resource
-    MsEntryMapper ms;
+    private UserHolder userHolder;
 
     @Resource
     EntryConverter entryConverter;
 
     @Resource
-    UserHolder userHolder;
+    private GoodsMapper goodsMapper;
+
+    @Resource
+    private FrameMapper frameMapper;
+
+    @Resource
+    private PeopleMapper peopleMapper;
+
+    @Resource
+    private UserMapper userMapper;
+
+    @Resource
+    private SupplierMapper supplierMapper;
+
+    @Resource
+    private BatchMapper batchMapper;
+
+    @Resource
+    private BatchInfoMapper batchInfoMapper;
+
+    @Resource
+    private WarehouseMapper warehouseMapper;
 
     //雪花算法
     private final Snowflake snowflake = IdUtil.getSnowflake();
+    @Autowired
+    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     @Override
     @Transactional
@@ -105,8 +138,8 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             throw new RuntimeException("入库单已审核,无法修改");
         }
         //2.更新入库单
-        EntryDO entry = ms.otherInListDetailDtoToEntry(otherInListDetailDTO);
-        otherInMapper.update(entry);
+        EntryDO entry = msEntryMapper.otherInListDetailDtoToEntry(otherInListDetailDTO);
+        otherInMapper.updateById(entry);
 
 
         //3.获取入库单详情列表
@@ -124,7 +157,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             BeanUtils.copyProperties(otherInListInfoDTO, entryInfo);
             entryInfo.setPid(otherInListDetailDTO.getId());
             entryInfoList.add(entryInfo);
-            entryInfo.setId(String.valueOf(snowflake.nextId()%100000000));
+            entryInfo.setId(snowflake.nextIdStr());
         }
         otherInInfoMapper.insertBatch(entryInfoList);
 
@@ -143,7 +176,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             cost.setTime(entry.getTime());
             cost.setSettle(BigDecimal.valueOf(0.0000));
             cost.setState(0);
-            cost.setId(String.valueOf(snowflake.nextId()%100000000));
+            cost.setId(snowflake.nextIdStr());
             costList.add(cost);
         }
         costMapper.insertBatch(costList);
@@ -156,18 +189,18 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             throw new RuntimeException(e);
         }
         LogDO log = new LogDO();
-        log.setUser("1");
+        log.setUser(userDTO.getUsername());
         log.setTime(entry.getTime());
         log.setInfo("更新其他入库单"+"["+otherInListDetailDTO.getNumber()+"]");
-        log.setId(String.valueOf(snowflake.nextId()%100000000));
+        log.setId(snowflake.nextIdStr());
         logMapper.insert(log);
         RecordDO record = new RecordDO();
-        record.setUser("1");
+        record.setUser(userDTO.getUsername());
         record.setType("entry");
         record.setSource(otherInListDetailDTO.getId());
         record.setTime(entry.getTime());
         record.setInfo("更新单据");
-        record.setId(String.valueOf(snowflake.nextId()%100000000));
+        record.setId(snowflake.nextIdStr());
         recordMapper.insert(record);
     }
 
@@ -182,9 +215,6 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             throw new RuntimeException("有入库单不存在");
         }
         int status = exmineStatusList.get(0)^1;
-        //更新表：summary,serve,serve_info,room,room_info,log,record
-        //查询表: entry,entry_info
-
 
         //获取所有id对应的entry表和entry_info表信息
         List<EntryDO> entryList = otherInMapper.getByIds(ids);
@@ -194,13 +224,14 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         //2.审核入库单
         if(status==1) {
             for (EntryInfoDO entryInfoDO : entryInfoList) {
+                GoodsDO goodsDO = goodsMapper.selectById(entryInfoDO.getGoods());
                 //3.审核服务
-                if (entryInfoDO.getWarehouse().equals("0")) {
+                if (goodsDO.getType().equals(1)) {
                     //4.获取服务，若服务不存在，则插入，否则更新
-                    ServeDO serveDO = serveMapper.getByGoods(entryInfoDO.getGoods());
+                    ServeDO serveDO = serveMapper.getByGoodsAndAttr(entryInfoDO.getGoods(), entryInfoDO.getAttr());
                     if (serveDO == null) {
                         serveDO = new ServeDO();
-                        serveDO.setId(String.valueOf(snowflake.nextId()%100000000));
+                        serveDO.setId(snowflake.nextIdStr());
                         serveDO.setGoods(entryInfoDO.getGoods());
                         serveDO.setAttr(entryInfoDO.getAttr());
                         serveDO.setNums(entryInfoDO.getNums());
@@ -211,7 +242,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     }
                     //5.插入服务详细信息
                     ServeInfoDO serveInfoDO = new ServeInfoDO();
-                    serveInfoDO.setId(String.valueOf(snowflake.nextId()%100000000));
+                    serveInfoDO.setId(snowflake.nextIdStr());
                     serveInfoDO.setPid(serveDO.getId());
                     serveInfoDO.setType("entry");
                     serveInfoDO.setCls(entryInfoDO.getPid());
@@ -222,10 +253,10 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     serveInfoMapper.insert(serveInfoDO);
                 } else {//6.审核库存
                     //7.获取库存，若库存不存在，则插入，否则更新
-                    RoomDO roomDO = roomMapper.getByGoods(entryInfoDO.getGoods());
+                    RoomDO roomDO = roomMapper.getByGoodsAndWarehouseAndAttr(entryInfoDO.getWarehouse(), entryInfoDO.getGoods(), entryInfoDO.getAttr());
                     if (roomDO == null) {
                         roomDO = new RoomDO();
-                        roomDO.setId(String.valueOf(snowflake.nextId()%100000000));
+                        roomDO.setId(snowflake.nextIdStr());
                         roomDO.setWarehouse(entryInfoDO.getWarehouse());
                         roomDO.setGoods(entryInfoDO.getGoods());
                         roomDO.setAttr(entryInfoDO.getAttr());
@@ -237,8 +268,8 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     }
                     //8.插入库存详细信息
                     RoomInfoDO roomInfoDO = new RoomInfoDO();
-                    roomInfoDO.setId(String.valueOf(snowflake.nextId()%100000000));
-                    roomInfoDO.setPid(roomDO.getId());
+                    roomInfoDO.setId(snowflake.nextIdStr());
+                    roomInfoDO.setPid(String.valueOf(roomDO.getId()));
                     roomInfoDO.setType("entry");
                     roomInfoDO.setCls(entryInfoDO.getPid());
                     roomInfoDO.setInfo(entryInfoDO.getId());
@@ -247,14 +278,42 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     roomInfoDO.setPrice(entryInfoDO.getPrice());
                     roomInfoDO.setNums(entryInfoDO.getNums());
                     roomInfoMapper.insert(roomInfoDO);
+
+                    if(goodsDO.getBatch().equals(1)){
+                        BatchDO batchDO = batchMapper.getByRoomAndNumber(roomDO.getId(), entryInfoDO.getBatch());
+                        if (batchDO == null) {
+                            batchDO = new BatchDO();
+                            batchDO.setId(snowflake.nextIdStr());
+                            batchDO.setRoom(roomDO.getId());
+                            batchDO.setWarehouse(roomDO.getWarehouse());
+                            batchDO.setGoods(roomDO.getGoods());
+                            batchDO.setNumber(entryInfoDO.getBatch());
+                            batchDO.setTime(entryMap.get(entryInfoDO.getPid()).getTime());
+                            batchDO.setNums(entryInfoDO.getNums());
+                            batchMapper.insert(batchDO);
+                        }else{
+                            batchDO.setNums(batchDO.getNums().add(entryInfoDO.getNums()));
+                            batchMapper.updateById(batchDO);
+                        }
+                        BatchInfoDO batchInfoDO = new BatchInfoDO();
+                        batchInfoDO.setPid(batchDO.getId());
+                        batchInfoDO.setType("entry");
+                        batchInfoDO.setCls(entryInfoDO.getPid());
+                        batchInfoDO.setInfo(entryInfoDO.getId());
+                        batchInfoDO.setDirection(1);
+                        batchInfoDO.setNums(entryInfoDO.getNums());
+                        batchInfoDO.setId(snowflake.nextIdStr());
+                        batchInfoMapper.insert(batchInfoDO);
+                    }
+
                     //9.插入收发统计信息
                     SummaryDO summaryDO = new SummaryDO();
                     BeanUtils.copyProperties(roomInfoDO, summaryDO);
-                    summaryDO.setId(String.valueOf(snowflake.nextId()%100000000));
+                    summaryDO.setId(snowflake.nextIdStr());
                     summaryDO.setPid(summaryDO.getId());
-                    summaryDO.setGoods(roomDO.getGoods());
+                    summaryDO.setGoods(String.valueOf(roomDO.getGoods()));
                     summaryDO.setAttr(roomDO.getAttr());
-                    summaryDO.setWarehouse(roomDO.getWarehouse());
+                    summaryDO.setWarehouse(String.valueOf(roomDO.getWarehouse()));
                     summaryDO.setBatch(entryInfoDO.getBatch());
                     summaryDO.setMfd(entryInfoDO.getMfd());
                     summaryDO.setUct(summaryDO.getPrice());
@@ -268,9 +327,10 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             }
         }else{//10.反审核入库单
             for(EntryInfoDO entryInfoDO : entryInfoList){
+                GoodsDO goodsDO = goodsMapper.selectById(entryInfoDO.getGoods());
                 //11.获取服务并更新
-                if(entryInfoDO.getWarehouse().equals("0")){
-                    ServeDO serveDO = serveMapper.getByGoods(entryInfoDO.getGoods());
+                if(goodsDO.getType().equals(1)){
+                    ServeDO serveDO = serveMapper.getByGoodsAndAttr(entryInfoDO.getGoods(), entryInfoDO.getAttr());
                     if(serveDO.getNums().equals(entryInfoDO.getNums())){
                         serveMapper.deleteById(serveDO.getId());
                     }else{
@@ -281,7 +341,17 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     serveInfoMapper.deleteByInfo(entryInfoDO.getId());
                 }else{
                     //13.获取库存并更新
-                    RoomDO roomDO = roomMapper.getByGoods(entryInfoDO.getGoods());
+                    RoomDO roomDO = roomMapper.getByGoodsAndWarehouseAndAttr(entryInfoDO.getWarehouse(), entryInfoDO.getGoods(), entryInfoDO.getAttr());
+                    if(goodsDO.getBatch().equals(1)){
+                        BatchDO batchDO = batchMapper.getByRoomAndNumber(roomDO.getId(), entryInfoDO.getBatch());
+                        if(batchDO.getNums().equals(entryInfoDO.getNums())){
+                            batchMapper.deleteById(batchDO.getId());
+                        }else{
+                            batchDO.setNums(batchDO.getNums().subtract(entryInfoDO.getNums()));
+                            batchMapper.updateById(batchDO);
+                        }
+                        batchInfoMapper.deleteByInfo(entryInfoDO.getId());
+                    }
                     if(roomDO.getNums().equals(entryInfoDO.getNums())){
                         roomMapper.deleteById(roomDO.getId());
                     }else{
@@ -307,8 +377,8 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         List<LogDO> logList = new ArrayList<>();
         for(EntryDO entry : entryList){
             LogDO log = new LogDO();
-            log.setId(String.valueOf(snowflake.nextId()%100000000));
-            log.setUser("1");
+            log.setId(snowflake.nextIdStr());
+            log.setUser(userDTO.getUsername());
             log.setTime(entry.getTime());
             log.setInfo("审核其他入库单"+"["+entry.getNumber()+"]");
             logList.add(log);
@@ -317,8 +387,8 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         List<RecordDO> recordList = new ArrayList<>();
         for(EntryDO entry : entryList){
             RecordDO record = new RecordDO();
-            record.setId(String.valueOf(snowflake.nextId()%100000000));
-            record.setUser("1");
+            record.setId(snowflake.nextIdStr());
+            record.setUser(userDTO.getUsername());
             record.setType("entry");
             record.setSource(entry.getId());
             record.setTime(entry.getTime());
@@ -351,8 +421,8 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         List<LogDO> logList = new ArrayList<>();
         for(EntryDO entry : entryList){
             LogDO log = new LogDO();
-            log.setId(String.valueOf(snowflake.nextId()%100000000));
-            log.setUser("1");
+            log.setId(snowflake.nextIdStr());
+            log.setUser(userDTO.getUsername());
             log.setTime(entry.getTime());
             log.setInfo("核对其他入库单"+"["+entry.getNumber()+"]");
             logList.add(log);
@@ -361,8 +431,8 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         List<RecordDO> recordList = new ArrayList<>();
         for(EntryDO entry : entryList){
             RecordDO record = new RecordDO();
-            record.setId(String.valueOf(snowflake.nextId()%100000000));
-            record.setUser("1");
+            record.setId(snowflake.nextIdStr());
+            record.setUser(userDTO.getUsername());
             record.setType("entry");
             record.setSource(entry.getId());
             record.setTime(entry.getTime());
@@ -386,7 +456,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             log.info("入库单不存在");
         }
         // 3.查询入库单详细
-        OtherInListDetailDTO dto = ms.entryToOtherInListDetailDTO(exist);
+        OtherInListDetailDTO dto = msEntryMapper.entryToOtherInListDetailDTO(exist);
         // 4.记录操作日志
         logOperation(dto.getId(), "查询入库单详细");
         return dto;
@@ -404,7 +474,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             return JsonVO.fail("用户无操作权限");
         }
         // 3.新增入库单
-        EntryDO entryDO = ms.addDtoToEntry(dto);
+        EntryDO entryDO = msEntryMapper.addDtoToEntry(dto);
         otherInMapper.insert(entryDO);
 
         String entryId = entryDO.getId();
@@ -417,7 +487,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
 
         // 遍历所有详情项并插入
         for (OtherInListDetailInfoDTO detail : dto.getOtherInListDetailInfoDTOList()) {
-            EntryInfoDO entryInfoDO = ms.addDetailDtoToEntryInfo(detail); // 使用详情DTO转换
+            EntryInfoDO entryInfoDO = msEntryMapper.addDetailDtoToEntryInfo(detail); // 使用详情DTO转换
             entryInfoDO.setPid(entryId);
 
             // 调试输出
@@ -649,5 +719,343 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
     private void logOperation(String transferId, String operation) {
         // TODO: 实现操作日志记录
         log.info("操作日志：入库单ID: {}, 操作: {}", transferId, operation);
+    }
+
+    @Override
+    @Transactional
+    public JsonVO<String> importExcel(MultipartFile file) {
+        InputStream is = null;
+        try {
+            is = file.getInputStream();
+        } catch (IOException e) {
+            return JsonVO.fail(e.toString());
+        }
+        ExcelReadListener<OtherInImportExcelDTO> listener = new ExcelReadListener<>();
+        EasyExcel.read(is, OtherInImportExcelDTO.class, listener).sheet().headRowNumber(2).doRead();
+        List<OtherInImportExcelDTO> dataList = listener.getDataList();
+        if(dataList == null){
+            return JsonVO.fail("excel表中没有数据");
+        }
+        EntryDO entryDO = msEntryMapper.otherInImportExcelDTOToEntryDO(dataList.get(0));
+
+        // 数据校验
+        // 供应商不存在
+        QueryWrapper<SupplierDO> wrapper2 = new QueryWrapper<>();
+        wrapper2.lambda().eq(SupplierDO::getName, entryDO.getSupplier());
+        SupplierDO supplierDO = supplierMapper.selectOne(wrapper2);
+        if(supplierDO == null){
+            return JsonVO.fail("供应商数据异常: " + entryDO.getSupplier());
+        }
+        // 日期校验
+        LocalDate localDate = null;
+        try {
+            localDate = LocalDate.parse(dataList.get(0).getTime());
+        } catch (Exception e) {
+            return JsonVO.fail("单据日期异常: " + dataList.get(0).getTime());
+        }
+        LocalDateTime localDateTime = localDate.atTime(0, 0, 0);
+
+        //people数据库中不存在
+        QueryWrapper<PeopleDO> wrapper1 = new QueryWrapper<>();
+        wrapper1.lambda().eq(PeopleDO::getName, dataList.get(0).getPeople());
+        PeopleDO peopleDO = peopleMapper.selectOne(wrapper1);
+        if(peopleDO==null){
+            if(dataList.get(0).getPeople()!=null) return JsonVO.fail("关联人员在库中不存在");
+            else peopleDO = new PeopleDO();
+        }
+        // 单据编号不能重复或为空
+        if(dataList.get(0).getNumber().isEmpty()){
+            return JsonVO.fail("单据编号未填写");
+        }
+        List<EntryDO> entryDOList = this.lambdaQuery().eq(EntryDO::getNumber, dataList.get(0).getNumber()).list();
+        if(!entryDOList.isEmpty()){
+            return JsonVO.fail("单据编号已存在: " + entryDO.getNumber());
+        }
+        // excel标红字段不能为空
+        if(entryDO.getType()==-1){
+            return JsonVO.fail("单据类型异常: " + dataList.get(0).getType());
+        }
+
+        // 数据填充
+        entryDO.setSupplier(supplierDO.getId());
+        entryDO.setPeople(peopleDO.getId());
+        entryDO.setTime(localDateTime);
+        entryDO.setCost(new BigDecimal(0));
+        entryDO.setFile(null);
+        entryDO.setMore(null);
+        entryDO.setExamine(0);
+        entryDO.setCse(0); //TODO: 未确定
+        entryDO.setCheck(0);
+        try {
+//            String frameId = userHolder.getCurrentUser().getFrameId();
+//            String userId = userHolder.getCurrentUser().getId();
+            String frameId = "F001";
+            String userId = "1";
+            entryDO.setFrame(frameId);
+            entryDO.setUser(userId);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        otherInMapper.insert(entryDO);
+
+        List<EntryInfoDO> entryInfoDOList = msEntryMapper.otherInImportExcelDTOListToEntryInfoDOList(dataList);
+        for(int i=0; i<entryInfoDOList.size(); i++) {
+            EntryInfoDO entryInfoDO = entryInfoDOList.get(i);
+            // 数据校验
+            // 商品不在库中
+            QueryWrapper<GoodsDO> wrapper3 = new QueryWrapper<>();
+            wrapper3.lambda().eq(GoodsDO::getName, dataList.get(i).getGoods());
+            GoodsDO goodsDO = goodsMapper.selectOne(wrapper3);
+            if(goodsDO == null){
+                throw new RuntimeException("商品不存在: " + dataList.get(i).getGoods());
+//                return JsonVO.fail("商品不存在: " + entryInfoDO.getGoods());
+            }
+            //仓库不在数据库中
+            QueryWrapper<WarehouseDO> wrapper4 = new QueryWrapper<>();
+            wrapper4.lambda().eq(WarehouseDO::getName, dataList.get(i).getWarehouse());
+            WarehouseDO warehouseDO = warehouseMapper.selectOne(wrapper4);
+            if(warehouseDO == null){
+                throw new RuntimeException("仓库不存在: " + dataList.get(i).getWarehouse());
+//                return JsonVO.fail("仓库不存在: " + entryInfoDO.getWarehouse());
+            }
+            // 校验日期格式
+            LocalDate time = null;
+            try {
+                time = LocalDate.parse(dataList.get(i).getMfd());
+            } catch (Exception e) {
+                throw new RuntimeException("生产日期格式错误: " + dataList.get(i).getMfd());
+//                return JsonVO.fail("生产日期格式错误: " + dataList.get(i).getMfd());
+            }
+            // 成本
+            if(entryInfoDO.getPrice()==null){
+                throw new RuntimeException("成本为空");
+//                return JsonVO.fail("必填数据缺失");
+            }
+            // 数量
+            if(entryInfoDO.getNums()==null){
+                throw new RuntimeException("数量为空");
+            }
+
+            // 填充数据
+            entryInfoDO.setPid(entryDO.getId());
+            entryInfoDO.setGoods(goodsDO.getId());
+            entryInfoDO.setWarehouse(warehouseDO.getId());
+            entryInfoDO.setMfd(time);
+        }
+        otherInInfoMapper.insertBatch(entryInfoDOList);
+
+        return JsonVO.success(entryDO.getId());
+    }
+
+    @Override
+    public JsonVO<ResponseEntity<byte[]>> exportEasyExcel(String ids) {
+        List<String> idList = Arrays.asList(ids.split("\\+"));
+        if(idList.isEmpty()){
+            throw new RuntimeException("未传入有效id");
+        }
+        List<EntryDO> entryDOList = this.lambdaQuery()
+                .in(EntryDO::getId, idList)
+                .list();
+        List<OtherInEasyExportExcelDTO> otherInEasyExportExcelDTOList = msEntryMapper.entryDOListToOtherInEasyExportExcelDTOList(entryDOList);
+        Integer sumNum = otherInEasyExportExcelDTOList.size();
+        BigDecimal sumTotal = new BigDecimal(0);
+        BigDecimal sumCost = new BigDecimal(0);
+
+        for(int i=0; i<sumNum; i++){
+            //frame
+            String frameCv = frameMapper.selectById(entryDOList.get(i).getFrame()).getName();
+            otherInEasyExportExcelDTOList.get(i).setFrameCv(frameCv);
+
+            // supplier
+            SupplierDO supplierDO = supplierMapper.selectById(entryDOList.get(i).getSupplier());
+            if(supplierDO == null){
+                supplierDO = new SupplierDO();
+            }
+            otherInEasyExportExcelDTOList.get(i).setSupplierCv(supplierDO.getName());
+
+            //type
+            String typeCv = null;
+            if(entryDOList.get(i).getType()==0) typeCv = "其他入库单";
+            else if(entryDOList.get(i).getType()==1) typeCv = "盘盈单";
+            else {
+                throw new RuntimeException("单据类型异常");
+            }
+            otherInEasyExportExcelDTOList.get(i).setTypeCv(typeCv);
+
+            // time
+            String timeCv = entryDOList.get(i).getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            otherInEasyExportExcelDTOList.get(i).setTimeCv(timeCv);
+
+            // people
+            PeopleDO peopleDO = peopleMapper.selectById(entryDOList.get(i).getPeople());
+            if(peopleDO == null) peopleDO = new PeopleDO();
+            String peopleCv = peopleDO.getName();
+            otherInEasyExportExcelDTOList.get(i).setPeopleCv(peopleCv);
+
+            // examine
+            String examineCv = null;
+            if(entryDOList.get(i).getExamine() == 0) examineCv = "未审核";
+            else if(entryDOList.get(i).getExamine() == 1) examineCv = "已审核";
+            else {
+                throw new RuntimeException("审核状态异常");
+            }
+            otherInEasyExportExcelDTOList.get(i).setExamineCv(examineCv);
+
+            // cse
+            String cseCv = null;
+            if(entryDOList.get(i).getCse() == 0) cseCv = "未结算";
+            else if(entryDOList.get(i).getCse() == 1) cseCv = "部分结算";
+            else if(entryDOList.get(i).getCse() == 2) cseCv = "已结算";
+            else if(entryDOList.get(i).getCse() == 3) cseCv = "无需结算";
+            else {
+                throw new RuntimeException("费用状态异常");
+            }
+            otherInEasyExportExcelDTOList.get(i).setCseCv(cseCv);
+
+            // check
+            String checkCv = null;
+            if(entryDOList.get(i).getCheck() == 0) checkCv = "未核对";
+            else if(entryDOList.get(i).getCheck() == 1) checkCv = "已核对";
+            else {
+                throw new RuntimeException("核对状态异常");
+            }
+            otherInEasyExportExcelDTOList.get(i).setCheckCv(checkCv);
+
+            // user
+            UserDO userDO = userMapper.selectById(entryDOList.get(i).getUser());
+            if(userDO==null) userDO = new UserDO();
+            String userCv = userDO.getName();
+            otherInEasyExportExcelDTOList.get(i).setUserCv(userCv);
+
+            sumTotal = sumTotal.add(entryDOList.get(i).getTotal());
+            sumCost = sumCost.add(entryDOList.get(i).getCost());
+        }
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        InputStream is = null;
+        try {
+            is = new ClassPathResource("templates/easyExcelTemplate.xlsx").getInputStream();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        ExcelWriter workBook = EasyExcel.write(baos, OtherInEasyExportExcelDTO.class).withTemplate(is).build();
+        WriteSheet sheet = EasyExcel.writerSheet().build();
+        Map<String, String> map = new HashMap<>();
+        FillConfig build = FillConfig.builder().forceNewRow(true).build();
+
+        map.put("sumNum", sumNum.toString());
+        map.put("sumTotal", sumTotal.toString());
+        map.put("sumCost", sumCost.toString());
+
+        workBook.fill(otherInEasyExportExcelDTOList, build, sheet);
+        workBook.fill(map, build, sheet);
+        workBook.finish();
+        byte[] byteArray = baos.toByteArray();
+        HttpHeaders headers = new HttpHeaders();
+        String filename = "OtherIn_"+ DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
+        headers.setContentDispositionFormData("attachment", filename);
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        return JsonVO.success(new ResponseEntity<>(byteArray, headers, HttpStatus.OK));
+    }
+
+    @Override
+    public JsonVO<ResponseEntity<byte[]>> exportDetailExcel(String ids) {
+        List<String> idList = Arrays.asList(ids.split("\\+"));
+        if(idList==null){
+            throw new RuntimeException("id传入异常");
+        }
+        List<EntryDO> entryDOList = this.lambdaQuery()
+                .in(EntryDO::getId, idList)
+                .list();
+
+        // 字节流
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        // 压缩包
+        ZipOutputStream zos = new ZipOutputStream(baos);
+        zos.setLevel(Deflater.BEST_COMPRESSION);
+
+        // 遍历Entry表，生成zip
+        for (EntryDO entryDO : entryDOList) {
+            // 查找对应的entry_info和goods表，组装成otherInDetailExportExcelList
+            QueryWrapper<EntryInfoDO> wrapper = new QueryWrapper<>();
+            wrapper.lambda().eq(EntryInfoDO::getPid, entryDO.getId());
+            List<EntryInfoDO> entryInfoDOList = otherInInfoMapper.selectList(wrapper);
+            List<OtherInDetailExportExcelDTO> otherInDetailExportExcelList = entryInfoDOList.stream()
+                    .map(entryInfoDO -> {
+                        OtherInDetailExportExcelDTO otherInDetailExportExcel = msEntryMapper.entryInfoDOToOtherInDetailExportExcel(entryInfoDO);
+                        GoodsDO goodsDO = goodsMapper.selectById(entryInfoDO.getGoods());
+                        if(goodsDO==null) goodsDO = new GoodsDO();
+                        otherInDetailExportExcel.setGoodName(goodsDO.getName());
+                        otherInDetailExportExcel.setSpec(goodsDO.getSpec());
+                        return otherInDetailExportExcel;
+                    })
+                    .collect(Collectors.toList());
+
+            try {
+                zos.putNextEntry(new ZipEntry(entryDO.getId().toString()+".xlsx"));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            // 模板
+            InputStream is = null;
+            try {
+                is = new ClassPathResource("templates/detailExcelTemplate.xlsx").getInputStream();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            ExcelWriter workBook = EasyExcel.write(zos, OtherInDetailExportExcelDTO.class).autoCloseStream(false).withTemplate(is).build();
+            WriteSheet sheet = EasyExcel.writerSheet().build();
+            Map<String, String> map = new HashMap<>();
+            FillConfig build = FillConfig.builder().forceNewRow(true).build();
+
+            SupplierDO supplierDO = supplierMapper.selectById(entryDO.getSupplier());
+            if(supplierDO==null) supplierDO = new SupplierDO();
+            PeopleDO peopleDO = peopleMapper.selectById(entryDO.getPeople());
+            if(peopleDO==null) peopleDO = new PeopleDO();
+
+            map.put("supplier", supplierDO.getName());
+            map.put("time", entryDO.getTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            map.put("number", entryDO.getNumber());
+            map.put("type", entryDO.getType()==0? "其他入库单":"盘盈单");
+            map.put("total1", entryDO.getTotal().toString());
+            map.put("cost", entryDO.getCost().toString());
+            map.put("people", peopleDO.getName());
+            map.put("logistics", JSON.parseObject(entryDO.getLogistics()).getString("number"));
+            map.put("data1", entryDO.getData());
+
+            workBook.fill(otherInDetailExportExcelList, build, sheet);
+            workBook.fill(map, build, sheet);
+
+            workBook.finish();
+            try {
+                is.close();
+                zos.closeEntry();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+
+        try {
+
+            zos.finish();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+        String filename = "OtherIn_"+ DateTime.now().toString("yyyyMMddHHmmssS") + ".zip";
+        headers.setContentDispositionFormData("attachment", filename);
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        byte[] byteArray = baos.toByteArray();
+
+        try {
+            zos.close();
+            baos.close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        return JsonVO.success(new ResponseEntity<>(byteArray, headers, HttpStatus.OK));
     }
 }

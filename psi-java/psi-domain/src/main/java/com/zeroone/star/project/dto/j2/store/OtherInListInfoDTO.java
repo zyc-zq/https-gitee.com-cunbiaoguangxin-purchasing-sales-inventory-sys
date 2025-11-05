@@ -18,8 +18,8 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
+@ApiModel("OtherInListInfoDTO")
 @Builder
-@ApiModel("其他入库单数据信息对象")
 public class OtherInListInfoDTO {
 
     @ApiModelProperty(value = "所属商品", example = "1")

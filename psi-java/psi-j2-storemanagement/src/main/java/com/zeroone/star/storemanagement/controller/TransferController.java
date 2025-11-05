@@ -1,26 +1,17 @@
 package com.zeroone.star.storemanagement.controller;
 
 import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.event.AnalysisEventListener;
-import com.alibaba.excel.write.handler.AbstractRowWriteHandler;
-import com.alibaba.excel.write.metadata.holder.WriteSheetHolder;
-import com.alibaba.excel.write.metadata.holder.WriteTableHolder;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
-import com.zeroone.star.project.components.fastdfs.FastDfsFileInfo;
-import com.zeroone.star.project.components.jwt.JwtComponent;
 import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j2.store.ShopListDTO;
-import com.zeroone.star.project.dto.j2.store.TransferDetailDTO;
-import com.zeroone.star.project.dto.j2.store.TransferDetailListDTO;
-import com.zeroone.star.project.dto.j2.store.TransferListDTO;
+import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.project.j2.store.TransferApis;
 import com.zeroone.star.project.query.j2.store.TransferQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -32,25 +23,18 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.SneakyThrows;
-import org.apache.poi.hpsf.Decimal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -84,32 +68,31 @@ public class TransferController implements TransferApis {
     @ApiOperation(value = "获取调拨单列表（条件+分页）")
     @Override
     public JsonVO<PageDTO<TransferListDTO>> queryTransferList(
-            @ApiParam(value = "调拨单查询条件", required = true)
-            @RequestBody
+            @ApiParam(value = "调拨单查询参数,所有参数都为空不查", required = false)
             TransferQuery transferQuery) {
-        return null;
+        return transferService.queryTransferListAchieve(transferQuery);
     }
 
     @GetMapping("/detail-transferInfo")
     @ApiOperation(value = "获取指定调拨单详细信息")
     @Override
     public JsonVO<TransferDetailListDTO> detailTransferList(
-            /*根据商品信息获取调拨单*/
-            @ApiParam(value = "商品信息", required = false)
-            @RequestBody
-            ShopListDTO shopListDto) {
-        return null;
+            /*根据传入的调拨单id获取调拨单*/
+            @ApiParam(value = "调拨单id", required = true)
+            @RequestParam(required = true)
+            String id) {
+        return transferService.detailTransferListAchieve(id);
     }
 
     @PostMapping("/add-transferList")
     @ApiOperation(value = "新增调拨单")
     @Override
-    public JsonVO<List<TransferDetailListDTO>> addTransferList(
-            /*根据商品列表新增调拨单，可以批量*/
-            @ApiParam(value = "商品列表", required = false)
+    public JsonVO<String> addTransferList(
+            /*根据前端传来的信息新增调拨单*/
+            @ApiParam(value = "调拨单详细信息", required = true)
             @RequestBody
-            List<ShopListDTO> shopListDto) {
-        return null;
+            TransferDetailListDTO transferDetailListDTO) {
+        return transferService.addTransferListAchieve(transferDetailListDTO);
     }
 
     @PutMapping("/modify-transfer")
@@ -122,19 +105,15 @@ public class TransferController implements TransferApis {
     @PostMapping("/batch-audit-transfer")
     @ApiOperation(value = "审核/反审核(支持批量)")
     @Override
-    public JsonVO<String> batchAuditTransfer(
-            @ApiParam(value = "调拨单ID列表", required = true, example = "[1,2,3]")
-            @RequestBody List<Integer> ids,
-            @ApiParam(value = "操作类型（0-未审核，1-已审核）", required = true, example = "1")
-            @RequestParam Integer operation) {
-        return transferService.batchAuditTransfer(ids, operation);
+    public JsonVO<String> batchAuditTransfer(@RequestBody BatchAuditTransferDTO dto) {
+        return transferService.batchAuditTransfer(dto);
     }
 
     @PostMapping("/remove-transfer")
     @ApiOperation(value = "删除调拨单(支持批量)")
     @Override
-    public JsonVO<String> removeTransfer(@RequestBody List<Integer> ids) {
-        return transferService.deleteTransfer(ids);
+    public JsonVO<String> removeTransfer(@RequestBody RemoveTransferDTO dto) {
+        return transferService.deleteTransfer(dto);
     }
 
     @Resource
@@ -191,7 +170,7 @@ public class TransferController implements TransferApis {
                         if(data.get(0)==null){
                             return;
                         }
-                        swap.setTime(new DateTime(data.get(0)));
+                        //swap.setTime(new DateTime(data.get(0)));
                         swap.setNumber(data.get(1));
                         swap.setTotal(new BigDecimal(data.get(2)));
                         swap.setPeople(data.get(3));
