@@ -54,9 +54,7 @@ const emit = defineEmits<Emits>()
 // 使用自定义字段的搜索表单
 const searchForm = ref<SearchFormData>({
   dictCode: props.modelValue.code || '',
-  dictName: props.modelValue.name || '',
-  dictRemark: props.modelValue.remark || ''
-  // 注意：id、pageIndex、pageSize 通常不用于搜索表单，而是用于API请求参数
+  dictName: props.modelValue.name || ''
 })
 
 // 搜索配置：使用自定义字段
@@ -79,24 +77,14 @@ const searchConfig = reactive<GoodSearchConfig>({
   // 使用自定义字段
   customFields: [
     {
-      key: 'name',
+      key: 'dictName',
       type: 'input',
       label: '请输入字典类型名称'
     },
     {
-      key: 'code',
+      key: 'dictCode',
       type: 'input',
       label: '请输入字典类型编码'
-    },
-    {
-      key: 'id',
-      type: 'input',
-      label: '请输入字典类型id'
-    },
-    {
-      key: 'remark',
-      type: 'input',
-      label: '请输入字典类型备注'
     }
   ]
 })
@@ -105,8 +93,7 @@ const searchConfig = reactive<GoodSearchConfig>({
 const handleSearch = (): void => {
   const dictionaryForm: SearchForm = {
     code: searchForm.value.dictCode || '',
-    name: searchForm.value.dictName || '',
-    remark: searchForm.value.dictRemark || ''
+    name: searchForm.value.dictName || ''
   }
 
   emit('update:modelValue', dictionaryForm)
@@ -119,7 +106,6 @@ watch(
   (newValue) => {
     searchForm.value.dictCode = newValue.code || ''
     searchForm.value.dictName = newValue.name || ''
-    searchForm.value.dictRemark = newValue.remark || ''
   },
   { deep: true }
 )
@@ -129,20 +115,17 @@ defineExpose({
   getFormData: () => {
     return {
       code: searchForm.value.dictCode || '',
-      name: searchForm.value.dictName || '',
-      remark: searchForm.value.dictRemark || ''
+      name: searchForm.value.dictName || ''
     }
   },
   setFormData: (data: Partial<SearchForm>) => {
     if (data.code !== undefined) searchForm.value.dictCode = data.code
     if (data.name !== undefined) searchForm.value.dictName = data.name
-    if (data.remark !== undefined) searchForm.value.dictRemark = data.remark
   },
   // 额外提供重置方法
   resetForm: () => {
     searchForm.value.dictCode = ''
     searchForm.value.dictName = ''
-    searchForm.value.dictRemark = ''
   }
 })
 </script>

@@ -258,6 +258,10 @@
             :multiple="field.multiple || false"
             :clearable="field.clearable !== false"
             class="full-width-select"
+            :teleported="false"
+            @click.stop
+            @visible-change="handleSelectVisibleChange"
+            @change="handleSelectChange"
           />
         </el-form-item>
       </template>
@@ -546,6 +550,10 @@
             :multiple="field.multiple || false"
             :clearable="field.clearable !== false"
             class="full-width-select"
+            :teleported="false"
+            @click.stop
+            @visible-change="handleSelectVisibleChange"
+            @change="handleSelectChange"
           />
         </el-form-item>
       </template>

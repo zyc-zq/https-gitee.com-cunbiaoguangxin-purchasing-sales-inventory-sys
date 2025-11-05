@@ -8,7 +8,7 @@ const routes = [
     meta: {
       label: '库存查询'
     },
-    component: () => import('@/views/warehouse/inventory/InventoryQuery.vue')
+    component: () => import('@/views/warehouse/inventory/Index.vue')
   },
   {
     path: '/batch-query',
@@ -16,7 +16,7 @@ const routes = [
     meta: {
       label: '批次查询'
     },
-    component: () => import('@/views/warehouse/batch/BatchQuery.vue')
+    component: () => import('@/views/warehouse/batch/Index.vue')
   },
   {
     path: '/inventory-check',
@@ -24,7 +24,7 @@ const routes = [
     meta: {
       label: '库存盘点'
     },
-    component: () => import('@/views/warehouse/check/InventoryCheck.vue')
+    component: () => import('@/views/warehouse/check/Index.vue')
   },
   {
     path: '/other-inbound',
