@@ -223,11 +223,15 @@ public class HomepageController implements HomepageApis {
     /**
      * 汇总信息
      */
+    @Resource
+    ISummaryService summaryService;
+
     @GetMapping("/query-summary-info")
     @ApiOperation(value = "汇总信息")
     @Override
     public JsonVO<List<SummaryDTO>> querySummaryInfo() {
-        return null;
+        ArrayList<SummaryDTO> list = summaryService.getSummaryInfo();
+        return JsonVO.success(list);
     }
 
 
