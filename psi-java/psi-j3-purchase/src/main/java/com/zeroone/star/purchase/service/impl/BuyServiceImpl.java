@@ -21,20 +21,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
-
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
 import javax.annotation.Resource;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -70,9 +69,15 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
         List<BuyDO> buyDOS = buyMapper.selectBatchIds(ids);
         List<BuySimpleExcel> buySimpleExcels = msPurchaseMapper.buysToBuyExcels(buyDOS);
         //  TODO 远程调用bill服务查询核销金额，补充到excel数据中
+        /// 计算合计（避免再从表格读取）
+        // 调用通用方法计算各字段合计
+        BigDecimal totalActual = sumField(buySimpleExcels, BuySimpleExcel::getActual);
+        BigDecimal totalMoney = sumField(buySimpleExcels, BuySimpleExcel::getMoney);
+        BigDecimal totalWriteOff = sumField(buySimpleExcels, BuySimpleExcel::getWriteOff);
+        BigDecimal totalCost = sumField(buySimpleExcels, BuySimpleExcel::getCost);
+
         // 2. 用 EasyExcel 先写到临时内存流
         try (ByteArrayOutputStream tmpBaos = new ByteArrayOutputStream()) {
-            // 使用 EasyExcel 写模型（注解、converter 会生效）
             EasyExcel.write(tmpBaos, BuySimpleExcel.class)
                     .sheet("采购单")
                     .doWrite(buySimpleExcels);
@@ -85,16 +90,14 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
 
                 // 4. 计算表头的列数（原始 header 在第 0 行）
                 Row origHeaderRow = sheet.getRow(0);
-                int lastCellNum = (origHeaderRow == null) ? 0 : origHeaderRow.getLastCellNum(); // 注意 getLastCellNum 返回 short，可能为 -1
-
+                int lastCellNum = (origHeaderRow == null) ? 0 : origHeaderRow.getLastCellNum();
                 if (lastCellNum <= 0) {
-                    // 空表，直接写回
                     workbook.write(finalOutputStream);
                     finalOutputStream.flush();
                     return;
                 }
 
-                // 5. 将现有行下移 1 行（把 header+数据整体下移，给 title 留出第0行）
+                // 5. 将现有行下移 1 行（给 title 留出第0行）
                 int lastRowIndex = sheet.getLastRowNum();
                 sheet.shiftRows(0, lastRowIndex, 1, true, false);
 
@@ -102,76 +105,164 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
                 Row titleRow = sheet.createRow(0);
                 Cell titleCell = titleRow.createCell(0);
                 titleCell.setCellValue("采购单列表");
-
-                // 7. 合并单元格（0,0, 0, lastCellNum-1）
                 sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, lastCellNum - 1));
-                // 设置 title 行高度（可选）
                 titleRow.setHeightInPoints(24);
 
-                // 8. 创建样式：title 12 号居中
+                // 7. title 样式：12号，粗体，居中
                 CellStyle titleStyle = workbook.createCellStyle();
                 Font titleFont = workbook.createFont();
                 titleFont.setFontHeightInPoints((short) 12);
                 titleFont.setBold(true);
-                // 水平、垂直居中
+                titleStyle.setFont(titleFont);
                 titleStyle.setAlignment(HorizontalAlignment.CENTER);
                 titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-                titleStyle.setFont(titleFont);
                 titleCell.setCellStyle(titleStyle);
 
-                // 9. 创建通用数据样式（含表头），字体大小 11
-                CellStyle dataStyle = workbook.createCellStyle();
+                // 8. header 样式：11号，粗体，细实线边框
+                CellStyle headerStyle = workbook.createCellStyle();
+                Font headerFont = workbook.createFont();
+                headerFont.setFontHeightInPoints((short) 11);
+                headerFont.setBold(true);
+                headerStyle.setFont(headerFont);
+                headerStyle.setAlignment(HorizontalAlignment.CENTER);
+                headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+                headerStyle.setBorderTop(BorderStyle.THIN);
+                headerStyle.setBorderBottom(BorderStyle.THIN);
+                headerStyle.setBorderLeft(BorderStyle.THIN);
+                headerStyle.setBorderRight(BorderStyle.THIN);
+
+                // 9. 数据单元格样式：11号，常规，细实线边框，自动换行
+                CellStyle dataCellStyle = workbook.createCellStyle();
                 Font dataFont = workbook.createFont();
                 dataFont.setFontHeightInPoints((short) 11);
-                dataStyle.setFont(dataFont);
-                // 可选：包裹文本
-                dataStyle.setWrapText(true);
-                // 对齐（根据需要）
-                dataStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-                dataStyle.setAlignment(HorizontalAlignment.LEFT);
+                dataFont.setBold(false);
+                dataCellStyle.setFont(dataFont);
+                dataCellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+                dataCellStyle.setAlignment(HorizontalAlignment.LEFT);
+                dataCellStyle.setWrapText(true);
+                dataCellStyle.setBorderTop(BorderStyle.THIN);
+                dataCellStyle.setBorderBottom(BorderStyle.THIN);
+                dataCellStyle.setBorderLeft(BorderStyle.THIN);
+                dataCellStyle.setBorderRight(BorderStyle.THIN);
 
-                // 10. 对表头（现在位于第 1 行）与数据行（第 2 行起）统一应用 dataStyle
+                // 10. summary 行样式：灰色背景、11号、居中、细边框
+                CellStyle summaryStyle = workbook.createCellStyle();
+                Font summaryFont = workbook.createFont();
+                summaryFont.setFontHeightInPoints((short) 11);
+                summaryFont.setBold(false);
+                summaryStyle.setFont(summaryFont);
+                summaryStyle.setAlignment(HorizontalAlignment.CENTER);
+                summaryStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+                summaryStyle.setBorderTop(BorderStyle.THIN);
+                summaryStyle.setBorderBottom(BorderStyle.THIN);
+                summaryStyle.setBorderLeft(BorderStyle.THIN);
+                summaryStyle.setBorderRight(BorderStyle.THIN);
+                // 灰色背景
+                summaryStyle.setFillForegroundColor((short) 11); // 自定义灰色索引，接近浅灰
+                summaryStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+                // 11. 应用 headerStyle（header 行现在在 index 1）
+                Row headerRow = sheet.getRow(1);
+                if (headerRow != null) {
+                    for (int c = 0; c < lastCellNum; c++) {
+                        Cell cell = headerRow.getCell(c);
+                        if (cell == null) {
+                            cell = headerRow.createCell(c);
+                        }
+                        cell.setCellStyle(headerStyle);
+                    }
+                }
+
+                // 12. 对数据行（从第 2 行开始）仅对有数据的格子应用 dataCellStyle
                 int newLastRow = sheet.getLastRowNum();
-                for (int r = 1; r <= newLastRow; r++) {
+                for (int r = 2; r <= newLastRow; r++) {
                     Row row = sheet.getRow(r);
                     if (row == null) continue;
                     for (int c = 0; c < lastCellNum; c++) {
                         Cell cell = row.getCell(c);
-                        if (cell == null) {
-                            cell = row.createCell(c);
-                        }
-                        cell.setCellStyle(dataStyle);
-                        // 如果需要对数字/日期进行特殊格式化，可以在这里根据 cell 类型或字段名设置 DataFormat
+                        cell.setCellStyle(dataCellStyle);
                     }
                 }
 
-                // 11. 把每一列的宽度加倍（使用当前宽度 * 2）
+                // 13. 在数据之后增加合计行（灰色背景），把合计以 "标签：值" 的形式放到四个单元格里
+                // ---------- 替换：写入合计行并给「所有列」上样式（第 13 步） ----------
+                int summaryRowIndex = sheet.getLastRowNum() + 1;
+                Row summaryRow = sheet.createRow(summaryRowIndex);
+
+// 准备合计文本
+                java.util.function.Function<java.math.BigDecimal, String> fmt = bd -> {
+                    if (bd == null) return "0";
+                    java.math.BigDecimal v = bd.stripTrailingZeros();
+                    return v.toPlainString();
+                };
+                String sActual = "总实际金额：" + fmt.apply(totalActual);
+                String sMoney = "总单据付款：" + fmt.apply(totalMoney);
+                String sWriteOff = "总核销金额：" + fmt.apply(totalWriteOff);
+                String sCost = "总单据费用：" + fmt.apply(totalCost);
+
+// 这里把样式应用到 0 .. lastCellNum-1 所有列
+                for (int c = 0; c < lastCellNum; c++) {
+                    Cell cell = summaryRow.getCell(c);
+                    if (cell == null) {
+                        cell = summaryRow.createCell(c);
+                    }
+
+                    // 仅前四列写入文本，其余列保持空但也要设置背景样式
+                    switch (c) {
+                        case 0:
+                            cell.setCellValue(sActual);
+                            break;
+                        case 1:
+                            cell.setCellValue(sMoney);
+                            break;
+                        case 2:
+                            cell.setCellValue(sWriteOff);
+                            break;
+                        case 3:
+                            cell.setCellValue(sCost);
+                            break;
+                        default:
+                            // 保持为空，或者写 "" 保证单元格存在
+                            cell.setCellValue("");
+                            break;
+                    }
+
+                    // 应用浅灰背景样式到每个单元格（保证整行都有背景）
+                    cell.setCellStyle(summaryStyle);
+                }
+
+                // 如果你希望合计行跨列显示（例如把四个合计合并到前 4 列的某个单元格），可以用 addMergedRegion
+
+                // 14. 把每一列的宽度加倍（使用当前宽度 * 3），并处理宽度为0的列
                 for (int c = 0; c < lastCellNum; c++) {
                     int curWidth = sheet.getColumnWidth(c);
-                    // 避免宽度为 0 的列造成无变化，设置最小宽度
                     if (curWidth <= 0) {
-                        // 设置一个合理的默认宽度（例如 16 字符）
                         sheet.setColumnWidth(c, 16 * 256);
                     } else {
-                        long newWidth = (long) curWidth * 2;
-                        // POI 方法参数是 int，确保范围不溢出
-                        if (newWidth > Integer.MAX_VALUE) {
-                            newWidth = Integer.MAX_VALUE;
-                        }
+                        long newWidth = (long) curWidth * 3;
+                        if (newWidth > Integer.MAX_VALUE) newWidth = Integer.MAX_VALUE;
                         sheet.setColumnWidth(c, (int) newWidth);
                     }
                 }
 
-                // 12. 最后把 workbook 写到最终输出流
+                // 15. 最后把 workbook 写到最终输出流
                 workbook.write(finalOutputStream);
                 finalOutputStream.flush();
+
             }
 
         } catch (IOException ex) {
-            // 你可以换成自定义异常并在 ControllerAdvice 中处理
             throw new RuntimeException("导出采购单报表失败", ex);
         }
 
+    }
+
+    // 通用字段求和方法
+    private BigDecimal sumField(List<BuySimpleExcel> list, Function<BuySimpleExcel, BigDecimal> fieldExtractor) {
+        return list.stream()
+                .map(fieldExtractor)       // 提取目标字段
+                .filter(Objects::nonNull)  // 过滤null值
+                .reduce(BigDecimal.ZERO, BigDecimal::add);  // 累加求和
     }
 
     /**
