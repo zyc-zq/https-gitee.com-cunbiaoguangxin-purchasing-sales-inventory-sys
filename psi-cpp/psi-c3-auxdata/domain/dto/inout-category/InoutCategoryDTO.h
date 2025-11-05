@@ -71,7 +71,7 @@ class InoutCategoryUpdateDTO : public oatpp::DTO
 {
 	DTO_INIT(InoutCategoryUpdateDTO, DTO);
 	// 编号
-	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("inout-category.field.dto-id"), true);
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("inout-category.field.id"), true);
 	// 类别名称
 	API_DTO_FIELD_REQUIRE(String, name, ZH_WORDS_GETTER("inout-category.field.dto-name"), true);
 	// 收支类型

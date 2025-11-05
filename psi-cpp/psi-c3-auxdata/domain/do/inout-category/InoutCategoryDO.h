@@ -7,29 +7,33 @@
 #include "../DoInclude.h"
 
 /**
- * 收支类别-实体类
+ * 收支类别-实体类 (对应 'iet' 表)
  */
 class InoutCategoryDO : public BaseDO
 {
-	// 编号
-	MYSQL_SYNTHESIZE(int, id, Id);	
-	// 类别名称
+	// 编号 (varchar(32))
+	MYSQL_SYNTHESIZE(string, id, Id);	
+	// 类别名称 (varchar(32))
 	MYSQL_SYNTHESIZE(string, name, Name);
-	// 收支类型
+	// 收支类型 (tinyint(1))
 	MYSQL_SYNTHESIZE(int, type, Type);
-	// 类别排序
+	// 类别排序 (int(11))
 	MYSQL_SYNTHESIZE(int, sort, Sort);
-	// 备注信息
+	// 备注信息 (varchar(256), nullable)
 	MYSQL_SYNTHESIZE(string, data, Data);
 public:
-	InoutCategoryDO() : BaseDO("InoutCategory")
+    // [修正] 表名必须与数据库 "iet" 匹配
+	InoutCategoryDO() : BaseDO("iet") 
 	{
-		// 注册字段映射关系
-		MYSQL_ADD_FIELD_PK("id", "i", id);          // "id"列, 整数(i), 主键
-		MYSQL_ADD_FIELD("name", "s", name);        // "name"列, 字符串(s)
-		MYSQL_ADD_FIELD("type", "i", type);        // "type"列, 整数(i)
-		MYSQL_ADD_FIELD("sort", "i", sort);        // "sort"列, 整数(i)
-		MYSQL_ADD_FIELD("data", "s", data);        // "data"列, 字符串(s)
+		// 字段映射
+		MYSQL_ADD_FIELD_PK("id", "s", id);       // 主键 id (类型 's' for string)
+		MYSQL_ADD_FIELD("name", "s", name);      // 类别名称 (NOT NULL)
+		MYSQL_ADD_FIELD("type", "i", type);      // 收支类型 (NOT NULL)
+		MYSQL_ADD_FIELD("sort", "i", sort);      // 类别排序 (NOT NULL)
+        
+        // [修正] data 字段允许 NULL, 必须使用 _NULLABLE 宏
+        // [修正] 宏参数应为 'data', 而不是 'this->data'
+		MYSQL_ADD_FIELD_NULLABLE("data", "s", this->data, true); 
 	}
 };
 

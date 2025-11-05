@@ -18,15 +18,14 @@ public:
 	// 获取收支类别名称列表（条件）
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("inout-category.get-names.summary"),
 		queryCategoryNames, InoutCategoryQuery, InoutCategorySimpleListVO::Wrapper, API_TAG);
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/inout-category/query-names", queryCategoryNames,
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/inoutCategory/queryNames", queryCategoryNames,
 		InoutCategoryQuery, execQueryCategoryNames(query));
 
 	// 获取收支类别列表（条件+分页）
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("inout-category.get-page.summary"),
-		queryPage, InoutCategoryPageQuery, InoutCategoryPageVO::Wrapper, API_TAG,
-		API_DEF_ADD_PAGE_PARAMS();
+		queryPage, InoutCategoryPageQuery, InoutCategoryPageVO::Wrapper, API_TAG
 	);
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/inout-category/query-page", queryPage,
+    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/inoutCategory/queryPage", queryPage,
 		InoutCategoryPageQuery, execQueryPage(query));
 
 	// 根据ID查询类别详情
@@ -34,27 +33,27 @@ public:
 		queryById, InoutCategoryDetailVO::Wrapper, API_TAG,
 		API_DEF_ADD_PATH_PARAMS(String, "id", ZH_WORDS_GETTER("inout-category.field.id"), "d934050a...", true);
 	);
-	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/inout-category/query-by-id/{id}", queryById,
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/inoutCategory/queryById/{id}", queryById,
 		PATH(String, id), execQueryById(id));
 
 	// 新增类别
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("inout-category.create"),
 		addInoutCategory, InoutCategoryDetailVO::Wrapper, API_TAG);
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/inout-category/add", addInoutCategory,
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/inoutCategory/add", addInoutCategory,
 		BODY_DTO(InoutCategoryAddDTO::Wrapper, dto), execAddInoutCategory(dto));
 
 	// 修改类别
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("inout-category.update"),
 		modifyInoutCategory, InoutCategoryDetailVO::Wrapper, API_TAG);
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/inout-category/modify", modifyInoutCategory,
+    API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/inoutCategory/modify", modifyInoutCategory,
 		BODY_DTO(InoutCategoryUpdateDTO::Wrapper, dto), execModifyInoutCategory(dto));
 
 	// 删除类别
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("inout-category.delete"),
 		removeInoutCategory, BooleanJsonVO::Wrapper, API_TAG,
-		API_DEF_ADD_PATH_PARAMS(String, "id", ZH_WORDS_GETTER("inout-category.delete"), "d934050a...", true);
+		API_DEF_ADD_PATH_PARAMS(String, "id", ZH_WORDS_GETTER("inout-category.field.id"), "d934050a...", true);
 	);
-	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/inout-category/remove/{id}", removeInoutCategory,
+    API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/inoutCategory/remove/{id}", removeInoutCategory,
 		PATH(String, id), execRemoveInoutCategory(id));
 
 private:

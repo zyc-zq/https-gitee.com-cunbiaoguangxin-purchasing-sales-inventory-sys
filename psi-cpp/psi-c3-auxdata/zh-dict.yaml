@@ -12,12 +12,12 @@ inout-category:
   query-name: 收支类别名称 (用于模糊匹配)
   query-type: 收支类型 [0:收入:1支出] (用于筛选)
  api-tag: 收支类别
- create: 创建收支类别
- update: 更新收支类别
- delete: 删除收支类别
+ create: 新增收支类别
+ update: 修改指定类别
+ delete: 删除指定类别
  get-names:
   summary: 获取收支类别名称列表（条件）
  get-page:
   summary: 获取收支类别列表（条件+分页）
  get-by-id:
-  summary: 根据ID查询收支类别详情
+  summary: 获取指定类别详情

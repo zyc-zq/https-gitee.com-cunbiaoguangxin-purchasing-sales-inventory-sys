@@ -1,3 +1,4 @@
+#pragma once
 /*
 	负责人：绿皮怪
 	时间：2025.10.20
@@ -7,6 +8,9 @@
 
 #include "../../GlobalInclude.h"
 #include "../../dto/inout-category/InoutCategoryDTO.h"
+#include <domain/vo/JsonVO.h>
+#include <domain/vo/BaseJsonVO.h>
+
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 

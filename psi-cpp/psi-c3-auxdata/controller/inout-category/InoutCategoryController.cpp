@@ -1,4 +1,5 @@
 #include "InoutCategoryController.h"
+#include "service/inout-category/InoutCategoryService.h"
 
 // ==================== 收支类别控制器实现 ====================
 
@@ -9,13 +10,27 @@
  */
 InoutCategorySimpleListVO::Wrapper InoutCategoryController::execQueryCategoryNames(const InoutCategoryQuery::Wrapper& query)
 {
-	// TODO: 实现获取类别名称列表的业务逻辑
+	//创建响应 VO 对象
+	auto vo = InoutCategorySimpleListVO::createShared();
+	
+	if (query->type != nullptr) // 检查可选的 type 字段是否被传入
+	{
+		// 如果传入了，检查值是否在 0 或 1 范围内
+		if (*(query->type) != 0 && *(query->type) != 1)
+		{
+			vo->init(nullptr, ResultStatus("收支类型（type）参数只能为0或1"));
+			return vo;
+		}
+	}
 
-	auto result = InoutCategorySimpleListVO::createShared(); //
-	result->setStatus(RS_SUCCESS);
-	result->data = oatpp::List<InoutCategorySimpleDTO::Wrapper>::createShared(); // data 内部还是 DTO 列表
-
-	return result;
+	// 定义 Service 实例
+	InoutCategoryService service;
+	//调用service
+	auto dtoList = service.listNames(query);
+	//封装响应
+	vo->success(dtoList);
+	//返回响应
+	return vo;
 }
 
 /**
@@ -25,21 +40,36 @@ InoutCategorySimpleListVO::Wrapper InoutCategoryController::execQueryCategoryNam
  */
 InoutCategoryPageVO::Wrapper InoutCategoryController::execQueryPage(const InoutCategoryPageQuery::Wrapper& query)
 {
-	// TODO: 实现分页查询类别列表的业务逻辑
+	//创建vo
+	auto vo = InoutCategoryPageVO::createShared();
 
-	auto result = InoutCategoryPageVO::createShared();
-	result->setStatus(RS_SUCCESS);
-
-	// 创建空的分页数据
-	auto pageData = InoutCategoryPageDTO::createShared();
-	pageData->rows = oatpp::List<InoutCategoryDTO::Wrapper>::createShared();
-	pageData->pageIndex = 1;
-	pageData->pageSize = 10;
-	pageData->total = v_int64(0);
-	pageData->pages = v_int64(0);
-
-	result->data = pageData;
-	return result;
+	if (query->pageIndex == nullptr || *(query->pageIndex) <= 0)
+	{
+		vo->init(nullptr, ResultStatus("页码必须大于0"));
+		return vo;
+	}
+	if (query->pageSize == nullptr || *(query->pageSize) <= 0)
+	{
+		vo->init(nullptr, ResultStatus("每页数量必须大于0"));
+		return vo;
+	}
+	if (query->type != nullptr) // 检查可选的 type 字段是否被传入
+	{
+		// 如果传入了，检查值是否在 0 或 1 范围内
+		if (*(query->type) != 0 && *(query->type) != 1)
+		{
+			vo->init(nullptr, ResultStatus("收支类型（type）参数只能为0或1"));
+			return vo;
+		}
+	}
+	// 定义 Service 实例
+	InoutCategoryService service;
+	//调用service
+	auto dtoPage = service.listPage(query);
+	//封装响应
+	vo->success(dtoPage);
+	//返回响应
+	return vo;
 }
 
 /**
@@ -49,15 +79,26 @@ InoutCategoryPageVO::Wrapper InoutCategoryController::execQueryPage(const InoutC
  */
 InoutCategoryDetailVO::Wrapper InoutCategoryController::execQueryById(const String& id)
 {
-	// TODO: 实现根据ID查询类别详情的业务逻辑
-
-	auto result = InoutCategoryDetailVO::createShared();
-	result->setStatus(RS_SUCCESS);
-
-	// 返回一个空的对象
-	result->data = InoutCategoryDetailDTO::createShared();
-
-	return result;
+	//创建vo
+	auto vo = InoutCategoryDetailVO::createShared();
+	if (!id || id->empty())
+	{
+		vo->init(nullptr, ResultStatus("id不能为空"));
+		return vo;
+	}
+	// 定义 Service 实例
+	InoutCategoryService service;
+	//调用service
+	auto dto = service.getById(id.getValue({}));
+	//封装响应
+	if (!dto) {
+		vo->init(nullptr, ResultStatus("查询的类别不存在"));
+	}
+	else {
+		vo->success(dto);
+	}
+	//返回响应
+	return vo;
 }
 
 /**
@@ -67,13 +108,27 @@ InoutCategoryDetailVO::Wrapper InoutCategoryController::execQueryById(const Stri
  */
 InoutCategoryDetailVO::Wrapper InoutCategoryController::execAddInoutCategory(const InoutCategoryAddDTO::Wrapper& dto)
 {
-	// TODO: 这里应调用 Service/DAO 完成持久化并填充返回对象
+	// 调用 Service 完成持久化
+	InoutCategoryService service;
+	std::string id = service.AddInoutCategory(dto);
 
 	auto result = InoutCategoryDetailVO::createShared();
-	result->setStatus(RS_SUCCESS);
 
-	// 返回一个空的对象
-	result->data = InoutCategoryDetailDTO::createShared();
+	if (!id.empty()) {
+		result->setStatus(RS_SUCCESS);
+
+		// 创建并填充返回对象
+		result->data = InoutCategoryDetailDTO::createShared();
+		result->data->id = id;
+		result->data->name = dto->name;
+		result->data->type = dto->type;
+		result->data->sort = dto->sort;
+		result->data->data = dto->data;
+	}
+	else {
+		result->setStatus(RS_FAIL);
+		result->data = InoutCategoryDetailDTO::createShared();
+	}
 
 	return result;
 }
@@ -83,15 +138,42 @@ InoutCategoryDetailVO::Wrapper InoutCategoryController::execAddInoutCategory(con
  * @param dto 要修改的 InoutCategoryUpdateDTO 对象
  * @return 修改后的 InoutCategoryDetailVO 包装器
  */
+//InoutCategoryDetailVO::Wrapper InoutCategoryController::execModifyInoutCategory(const InoutCategoryUpdateDTO::Wrapper& dto)
+//{
+//	// TODO: 调用 Service/DAO 执行实际更新逻辑
+//
+//	auto result = InoutCategoryDetailVO::createShared();
+//	result->setStatus(RS_SUCCESS);
+//
+//	// 返回一个空的对象
+//	result->data = InoutCategoryDetailDTO::createShared();
+//
+//	return result;
+//}
 InoutCategoryDetailVO::Wrapper InoutCategoryController::execModifyInoutCategory(const InoutCategoryUpdateDTO::Wrapper& dto)
 {
-	// TODO: 调用 Service/DAO 执行实际更新逻辑
-
 	auto result = InoutCategoryDetailVO::createShared();
-	result->setStatus(RS_SUCCESS);
-
-	// 返回一个空的对象
-	result->data = InoutCategoryDetailDTO::createShared();
+	// 校验dto
+	if (!dto || !dto->id) {
+		result->init(nullptr, RS_PARAMS_INVALID);
+		return result;
+	}
+	// 定义一个Service
+	InoutCategoryService service;
+	// 执行数据修改
+	if (service.ModifyInoutCategory(dto)) {
+		// 修改成功后，调用getById获取最新数据
+		auto updatedDto = service.getById(dto->id.getValue({}));
+		if (updatedDto) {
+			result->success(updatedDto);
+		}
+		else {
+			result->init(nullptr, ResultStatus("修改成功，但获取更新后的数据失败"));
+		}
+	}
+	else {
+		result->fail(nullptr);
+	}
 
 	return result;
 }
@@ -103,8 +185,21 @@ BooleanJsonVO::Wrapper InoutCategoryController::execRemoveInoutCategory(const St
 	// TODO: 调用 Service/DAO 执行实际删除逻辑
 
 	auto result = BooleanJsonVO::createShared();
-	result->setStatus(RS_SUCCESS);
-	result->data = true; // 假设删除成功
-
+	// 校验id
+	if (id->empty()) {
+		result->init(nullptr, RS_PARAMS_INVALID);
+		return result;
+	}
+	// 定义一个Service
+	InoutCategoryService service;
+	// 执行数据删除
+	if (service.RemoveInoutCategory(id)) {
+		result->success(true);
+	}
+	else
+	{
+		result->fail(false);
+	}
+	// 响应结果
 	return result;
 }
