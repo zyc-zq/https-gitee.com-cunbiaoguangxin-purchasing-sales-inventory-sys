@@ -93,9 +93,15 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @return
      */
     @GetMapping("/list/report")
-    @ApiOperation("获取发票列表")
+    @ApiOperation("获取购销发票报表(条件+分页)")
     public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query) {
-        return null;
+
+          //  // 1. 调用Service层方法执行查询（需注入对应的Service实例）
+          PageDTO<PurchaseSaleInvoiceDTO> pageResult = service.listPurchaseSaleInvoices(query);
+
+            //2. 封装成功响应（假设JsonVO有静态方法success()处理成功场景）
+         return JsonVO.success(pageResult);
+
     }
 
     /**
