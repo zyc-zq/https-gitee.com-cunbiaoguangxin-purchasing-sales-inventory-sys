@@ -95,7 +95,7 @@
                                     <!-- 启动替换参数 -->
                                     <SPRING_ARGS>
                                         --spring.profiles.active=test
-                                        --spring.cloud.nacos.discovery.ip=8.148.155.107
+                                        --spring.cloud.nacos.discovery.ip=8.148.177.165
                                     </SPRING_ARGS>
                                 </env>
                             </run>
