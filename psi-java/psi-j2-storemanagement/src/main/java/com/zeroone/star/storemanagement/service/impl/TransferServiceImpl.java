@@ -24,7 +24,6 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -241,7 +240,7 @@ public class TransferServiceImpl implements ITransferService {
 
             // 设置其他字段
             if (dto.getClassInfo() != null) {
-                swapDO.setTime(dto.getClassInfo().getTime());
+                swapDO.setTime(dto.getClassInfo().getTime().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime());
                 swapDO.setNumber(dto.getClassInfo().getNumber());
                 swapDO.setTotal(swapInfoDO.getTotal());
                 swapDO.setCost(totalCost); // 设置计算出的费用总和
