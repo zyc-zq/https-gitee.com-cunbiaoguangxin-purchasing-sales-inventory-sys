@@ -6,6 +6,8 @@ import com.zeroone.star.purchase.service.IBuyInfoService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * <p>
  * 采购单详情 服务实现类
@@ -17,4 +19,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class BuyInfoServiceImpl extends ServiceImpl<BuyInfoMapper, BuyInfoDO> implements IBuyInfoService {
 
+    /**
+     * 批量查询采购单详情
+     * author: 小阳
+     */
+    public List<BuyInfoDO> selectBatchByPids(List<String> ids) {
+        return lambdaQuery().in(BuyInfoDO::getPid, ids).list();
+    }
 }

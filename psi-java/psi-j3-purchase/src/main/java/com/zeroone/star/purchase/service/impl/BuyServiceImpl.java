@@ -3,11 +3,9 @@ package com.zeroone.star.purchase.service.impl;
 import com.alibaba.excel.EasyExcel;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.purchase.excel.CombinedRowExcel;
+import com.zeroone.star.purchase.excel.*;
 import com.zeroone.star.purchase.DO.BuyDO;
 import com.zeroone.star.purchase.DO.BuyInfoDO;
-import com.zeroone.star.purchase.excel.BuySimpleExcel;
-import com.zeroone.star.purchase.excel.BuyInfoSimpleExcel;
 import com.zeroone.star.purchase.mapper.BuyInfoMapper;
 import com.zeroone.star.purchase.mapper.BuyMapper;
 import com.zeroone.star.purchase.service.IBuyInfoService;
@@ -53,10 +51,6 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
     private BuyMapper buyMapper;
     @Resource
     private MsPurchaseMapper msPurchaseMapper;
-    @Resource
-    private EasyExcelComponent excelComponent;
-    @Resource
-    private BuyInfoMapper buyInfoMapper;
     @Resource
     private IBuyInfoService buyInfoService;
 
@@ -271,25 +265,58 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
      */
     public void exportPurchaseNoteDetailStreaming(List<String> ids, ByteArrayOutputStream baos) {
         // 1. 查数据库获取DO数据
-        List<BuyInfoDO> buyInfoDOS = buyInfoMapper.selectBatchIds(ids);
+        List<BuyDO> buyDOS = buyMapper.selectBatchIds(ids);
+        List<BuyInfoDO> buyInfoDOS = buyInfoService.selectBatchByPids(ids);
         // 2. 把DO转为Excel数据
-        List<BuyInfoSimpleExcel> buyInfoSimpleExcels = msPurchaseMapper.buyInfosToBuyInfoExcels(buyInfoDOS);
+//        List<BuyDetailExcel> buyDetailExcels = msPurchaseMapper.buysToBuyDetailExcels(buyDOS);
+        List<BuyInfoDetailExcel> buyInfoDetailExcels = msPurchaseMapper.buyInfosToBuyInfoDetailExcels(buyInfoDOS);
         // 3. TODO 远程调用good服务查询商品名称，补充到excel数据中
-        // 4. 调用组件把数据写到输出流中
-        try (ZipOutputStream zos = new ZipOutputStream(baos)) {
-            int idx = 1;
-            for (BuyInfoSimpleExcel excelItem : buyInfoSimpleExcels) {
-                // 构造每个 entry 的名字（可按需改为采购单号或 id）
-                String pid = excelItem.getPid();
-                String entryName = String.format("采购单-%s-%02d.xlsx",
-                        pid == null ? String.valueOf(idx) : pid,
-                        idx);
 
-                // 把单个 Excel 写到内存流
+        // 4. 调用组件把数据写到输出流中
+        // buyInfoDetailExcels 按 pid 分组，然后为每个 buy 输出一个 xlsx 文件
+        try (ZipOutputStream zos = new ZipOutputStream(baos)) {
+            // 1. build map pid -> List<BuyInfoDetailExcel>
+            Map<String, List<BuyInfoDetailExcel>> infoByPid = new LinkedHashMap<>();
+            if (buyInfoDOS != null && buyInfoDetailExcels != null) {
+                int n = Math.min(buyInfoDOS.size(), buyInfoDetailExcels.size());
+                for (int i = 0; i < n; i++) {
+                    BuyInfoDO infoDo = buyInfoDOS.get(i);
+                    BuyInfoDetailExcel infoExcel = buyInfoDetailExcels.get(i);
+                    String pid = infoDo == null ? null : infoDo.getPid();
+                    if (pid == null) pid = ""; // 防 NPE，若 pid 为空则放到 "" 分组（一般不推荐）
+                    // 按pid分组
+                    infoByPid.computeIfAbsent(pid, k -> new ArrayList<>()).add(infoExcel);
+                }
+            }
+
+            // 2. 为每个 buy 生成单独的 excel（filename 使用单据编号 + .xlsx）
+            int idx = 1;
+            for (BuyDO buy : buyDOS) {
+                if (buy == null) continue;
+                String pid = buy.getId();
+                // 获取明细列表（如果没有明细，取空列表）
+                List<BuyInfoDetailExcel> details = infoByPid.getOrDefault(pid, Collections.emptyList());
+
+                // 构造文件名：优先用单据编号，不可用时回退到 id，再回退到序号
+                String baseName = buy.getNumber();
+                if (baseName == null || baseName.trim().isEmpty()) baseName = pid;
+                if (baseName == null || baseName.trim().isEmpty()) baseName = String.valueOf(idx);
+
+                // 清理文件名中不合法的字符（避免 ZipEntry 名称问题）
+                String safeBaseName = baseName.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+
+                String entryName = safeBaseName + ".xlsx";
+
+                // 把单个 Excel 写到内存流（如果明细很多或文件大，建议改为临时文件方案）
                 try (ByteArrayOutputStream singleExcelBaos = new ByteArrayOutputStream()) {
-                    EasyExcel.write(singleExcelBaos, BuyInfoSimpleExcel.class)
-                            .sheet("采购单"+ pid +"详情")
-                            .doWrite(Collections.singletonList(excelItem));
+                    // 如果你希望 Excel 的第一个 sheet 名称包含单据编号，可以如下构造：
+                    String sheetName = "采购单-" + (safeBaseName.length() > 20 ? safeBaseName.substring(0, 20) : safeBaseName);
+
+                    // 如果 details 为空，也会写出带表头的空表。若你想 skip 空明细，可判断 details.isEmpty() 并 continue。
+                    EasyExcel.write(singleExcelBaos, BuyInfoDetailExcel.class)
+                            .sheet(sheetName)
+                            .doWrite(details);
+
                     byte[] excelBytes = singleExcelBaos.toByteArray();
 
                     // 写入 zip entry
@@ -301,7 +328,8 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
 
                 idx++;
             }
-            // finish 不一定必须，但显式调用更清晰
+
+            // 完成
             zos.finish();
         } catch (IOException e) {
             throw new RuntimeException("导出 detail zip 失败", e);

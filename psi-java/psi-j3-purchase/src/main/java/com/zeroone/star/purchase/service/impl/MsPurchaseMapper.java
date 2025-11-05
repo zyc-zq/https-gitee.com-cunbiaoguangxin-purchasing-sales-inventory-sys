@@ -4,6 +4,8 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuyDTO;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteInfoDTO;
 import com.zeroone.star.purchase.DO.BuyDO;
 import com.zeroone.star.purchase.DO.BuyInfoDO;
+import com.zeroone.star.purchase.excel.BuyDetailExcel;
+import com.zeroone.star.purchase.excel.BuyInfoDetailExcel;
 import com.zeroone.star.purchase.excel.BuySimpleExcel;
 import com.zeroone.star.purchase.excel.BuyInfoSimpleExcel;
 import org.mapstruct.Mapper;
@@ -29,11 +31,25 @@ public interface MsPurchaseMapper {
     List<BuySimpleExcel> buysToBuyExcels(List<BuyDO> buys);
 
     /**
+     * 采购单DO列表 转 采购单Excel列表
+     * @param buys
+     * @return
+     */
+    List<BuyDetailExcel> buysToBuyDetailExcels(List<BuyDO> buys);
+
+    /**
      * 采购单infoDO列表 转 采购单infoExcel列表
      * @param buyInfos
      * author 小阳
      */
     List<BuyInfoSimpleExcel> buyInfosToBuyInfoExcels(List<BuyInfoDO> buyInfos);
+
+    /**
+     * 采购单infoDO列表 转 采购单infoExcel列表
+     * @param buyInfos
+     * author 小阳
+     */
+    List<BuyInfoDetailExcel> buyInfosToBuyInfoDetailExcels(List<BuyInfoDO> buyInfos);
 
 /*    *//**
      * 采购单buyDTO 转 采购单Excel

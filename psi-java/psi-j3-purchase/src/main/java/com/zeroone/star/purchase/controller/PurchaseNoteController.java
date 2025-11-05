@@ -158,6 +158,9 @@ public class PurchaseNoteController implements PurchaseNoteApis {
                     "attachment; filename*=UTF-8''" + encodedFileName);
             // 设置响应类型
             headers.setContentType(MediaType.parseMediaType("application/zip"));
+            // 指定数据内容编码
+            headers.set("Content-Encoding", "UTF-8");
+
             // 5.返回响应数据
             return new ResponseEntity<>(baos.toByteArray(), headers, HttpStatus.OK);
         } catch (Exception e) {
