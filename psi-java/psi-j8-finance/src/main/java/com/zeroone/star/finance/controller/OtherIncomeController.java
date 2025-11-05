@@ -1,8 +1,8 @@
 package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.entity.Otherincomeexportsimplereportview;
+import com.zeroone.star.finance.service.IIceService;
 import com.zeroone.star.finance.service.IOtherincomeexportsimplereportviewService;
-import com.zeroone.star.finance.service.impl.IceServiceImpl;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherincome.*;
@@ -45,7 +45,8 @@ import java.util.stream.Collectors;
 public class OtherIncomeController implements OtherIncomeApis {
 
     @Resource
-    private IceServiceImpl incomeOrderService;
+    private IIceService incomeOrderService;
+
     /**
      * 1. 获取收入单列表（支持条件查询 + 分页）
      *
@@ -91,7 +92,7 @@ public class OtherIncomeController implements OtherIncomeApis {
         String id;
         try {
             id = incomeOrderService.addIncomeOrder(dto);
-        }catch (IllegalArgumentException  e){
+        } catch (IllegalArgumentException e) {
             return JsonVO.fail(e.getMessage());
         }
         return JsonVO.success(id);
@@ -149,11 +150,6 @@ public class OtherIncomeController implements OtherIncomeApis {
         return null;
     }
 
-    /**
-     * 8.导出其他收入单简单报表Excel
-     *
-     * @return Excel文件流
-     */
     @Resource
     private IOtherincomeexportsimplereportviewService iOtherincomeexportsimplereportviewService;
 
@@ -161,7 +157,11 @@ public class OtherIncomeController implements OtherIncomeApis {
     @Resource
     private EasyExcelComponent excel;
 
-
+    /**
+     * 8.导出其他收入单简单报表Excel
+     *
+     * @return Excel文件流
+     */
     @GetMapping("/export/simple")
     @ApiOperation(value = "导出其他收入单简单报表Excel")
     public ResponseEntity<byte[]> exportSimpleReportExcel() {
@@ -169,27 +169,27 @@ public class OtherIncomeController implements OtherIncomeApis {
         try {
             // 查询所有数据
             List<Otherincomeexportsimplereportview> viewList = iOtherincomeexportsimplereportviewService.list();
-            
+
             // 转换为DTO对象
             List<OtherIncomeExportSimpleReportDTO> dtoList = convertToDTO(viewList);
-            
+
             // 定义输出流
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            
+
             // 使用EasyExcel的export方法导出到输出流
             excel.export("其他收入单简单报表", out, OtherIncomeExportSimpleReportDTO.class, dtoList);
-            
+
             // 设置响应头
             HttpHeaders headers = new HttpHeaders();
             String filename = "其他收入单简单报表-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".xlsx";
             headers.setContentDispositionFormData("attachment", filename);
             headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-            
+
             // 返回响应
             ResponseEntity<byte[]> response = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.OK);
             out.close();
             return response;
-            
+
         } catch (Exception e) {
             // 处理异常
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -206,10 +206,10 @@ public class OtherIncomeController implements OtherIncomeApis {
     public ResponseEntity<byte[]> exportDetailedReportExcel() {
         return null;
     }
-    
+
     /**
      * 将视图对象转换为DTO对象
-     * 
+     *
      * @param viewList 视图对象列表
      * @return DTO对象列表
      */

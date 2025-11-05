@@ -24,7 +24,7 @@ public class Ice implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId(value = "id",type = IdType.ASSIGN_UUID)
+    @TableId(value = "id", type = IdType.ASSIGN_UUID)
     private String id;
 
     /**
@@ -63,6 +63,11 @@ public class Ice implements Serializable {
     private BigDecimal money;
 
     /**
+     * 核销金额
+     */
+    private BigDecimal writeOffAmount;
+
+    /**
      * 结算账户
      */
     private String account;
@@ -90,7 +95,7 @@ public class Ice implements Serializable {
     /**
      * 审核状态[0:未审核|1:已审核]
      */
-    private Integer  examine;
+    private Integer examine;
 
     /**
      * 核销状态[0:未核销|1:部分核销|2:已核销]
