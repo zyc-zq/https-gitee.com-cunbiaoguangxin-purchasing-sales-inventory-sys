@@ -411,3 +411,138 @@ bool SreService::checkById(const std::string& id, bool checkStatus) {
 		return false;
 	}
 }
+
+//批量审核退货单
+BatchOperationVO::Wrapper SreService::batchApprove(const SaleReturnAuditDTO::Wrapper& dto)
+{
+	auto result = BatchOperationVO::createShared();
+	result->successCount = 0;
+	result->failureCount = 0;
+	result->failureIds = oatpp::Vector<oatpp::String>::createShared();
+
+	if (!dto || !dto->ids) {
+		return result;
+	}
+
+	SreDAO dao;
+
+	for (const auto& id : *dto->ids) {
+		if (!id || id->empty()) {
+			result->failureCount = result->failureCount + 1;
+			result->failureIds->push_back(id);
+			continue;
+		}
+
+		try {
+			if (dao.approveById(id->c_str())) {
+				result->successCount = result->successCount + 1;
+			}
+			else {
+				result->failureCount = result->failureCount + 1;
+				result->failureIds->push_back(id);
+			}
+		}
+		catch (...) {
+			result->failureCount = result->failureCount + 1;
+			result->failureIds->push_back(id);
+		}
+	}
+
+	return result;
+}
+
+//批量反审核退货单
+BatchOperationVO::Wrapper SreService::batchUnapprove(const SaleReturnAuditDTO::Wrapper& dto)
+{
+	auto result = BatchOperationVO::createShared();
+	result->successCount = 0;
+	result->failureCount = 0;
+	result->failureIds = oatpp::Vector<oatpp::String>::createShared();
+
+	if (!dto || !dto->ids) {
+		return result;
+	}
+
+	SreDAO dao;
+
+	for (const auto& id : *dto->ids) {
+		if (!id || id->empty()) {
+			result->failureCount = result->failureCount + 1;
+			result->failureIds->push_back(id);
+			continue;
+		}
+
+		try {
+			if (dao.unapproveById(id->c_str())) {
+				result->successCount = result->successCount + 1;
+			}
+			else {
+				result->failureCount = result->failureCount + 1;
+				result->failureIds->push_back(id);
+			}
+		}
+		catch (...) {
+			result->failureCount = result->failureCount + 1;
+			result->failureIds->push_back(id);
+		}
+	}
+
+	return result;
+}
+
+//数据导入
+
+ImportResultDTO::Wrapper SreService::importData(const SaleReturnBatchImportDTO::Wrapper& dto) {
+	auto result = ImportResultDTO::createShared();
+
+	if (!dto || !dto->importData) {
+		result->successCount = 0;
+		result->failCount = 0;
+		result->totalCount = 0;
+		return result;
+	}
+
+	result->totalCount = dto->importData->size();
+	result->successCount = 0;
+	result->failCount = 0;
+	result->errors = {};
+
+	SreDAO sreDao;
+
+	int rowIndex = 0;
+	for (const auto& importDto : *dto->importData) {
+		rowIndex++;
+
+		try {
+			std::string sre_uuid;
+
+			// 创建PayloadDTO对象
+			PayloadDTO payload;
+			payload.setUsername(*dto->username);  // 设置用户名
+
+			// 使用payload参数调用importData
+			if (!sreDao.importData(payload, importDto, sre_uuid)) {
+				auto error = ImportErrorDTO::createShared();
+				error->rowIndex = rowIndex;
+				error->number = importDto->number;
+				error->message = "导入销售退货单失败";
+				result->errors->push_back(error);
+				result->failCount = result->failCount + 1;
+				continue;
+			}
+
+			result->successCount = result->successCount + 1;
+
+		}
+		catch (const std::exception& e) {
+			auto error = ImportErrorDTO::createShared();
+			error->rowIndex = rowIndex;
+			error->number = importDto->number;
+			error->message = "导入过程中发生异常: " + std::string(e.what());
+			result->errors->push_back(error);
+			result->failCount = result->failCount + 1;
+		}
+	}
+
+	return result;
+}
