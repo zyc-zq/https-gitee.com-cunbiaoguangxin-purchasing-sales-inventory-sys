@@ -15,9 +15,7 @@ public interface MsExtryMapper {
      * @param entity 实体
      * @return DTO
      */
-    @Mapping(target = "file", source = "file", qualifiedByName = "jsonToFile")
-    @Mapping(target = "logistics", source = "logistics", qualifiedByName = "jsonToLogistics")
-    OtherOutListDTO extryToOtherOutListDetailDTO(ExtryDO entity);
+
 
     /**
      * 映射DTO
@@ -31,18 +29,16 @@ public interface MsExtryMapper {
      * @param dto ExtryAddDTO
      * @return 实体
      */
-    @Mapping(target = "file", source = "file", qualifiedByName = "fileToJson")
-    @Mapping(target = "logistics", source = "logistics", qualifiedByName = "logisticsToJson")
-    ExtryDO addDtoToExtry(OtherOutListDTO dto);
+//    @Mapping(target = "file", source = "file", qualifiedByName = "fileToJson")
+//    @Mapping(target = "logistics", source = "logistics", qualifiedByName = "logisticsToJson")
+//    ExtryDO addDtoToExtry(OtherOutListDTO dto);
 
     /**
      * 映射实体
      * @param dto OtherOutListDetailDto
      * @return 实体
      */
-    @Mapping(target = "file", source = "file", qualifiedByName = "fileToJson")
-    @Mapping(target = "logistics", source = "logistics", qualifiedByName = "logisticsToJson")
-    ExtryDO otherOutListDtoToExtry(OtherOutListDTO dto);
+
 
 
     ExtryInfoDO addDtoToExtryInfo(OtherOutListDTO dto);

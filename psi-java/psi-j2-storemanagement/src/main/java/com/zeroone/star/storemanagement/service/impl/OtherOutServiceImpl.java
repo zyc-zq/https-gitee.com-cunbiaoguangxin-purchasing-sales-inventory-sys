@@ -1,5 +1,7 @@
 package com.zeroone.star.storemanagement.service.impl;
 
+import cn.hutool.core.lang.Snowflake;
+import cn.hutool.core.util.IdUtil;
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -47,6 +49,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
     ExtryConverter extryConverter;
     @Autowired
     MsExtryMapper ms;
+    private final Snowflake snowflake = IdUtil.getSnowflake();
     @Override
     public void examine(List<Integer> ids) {
         //1.取出出库单ID
@@ -193,7 +196,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
             return JsonVO.fail("用户无操作权限");
         }
         // 更新出库单
-        ExtryDO extryDO = ms.addDtoToExtry(dto);
+        ExtryDO extryDO = convertToExtryDO(dto);
         otherOutMapper.insert(extryDO);
 
         String extryId = extryDO.getId();
@@ -207,6 +210,7 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
         // 遍历所有详情项并插入
         for (OtherOutListInfoDTO detail : dto.getOtherOutListInfoDTOList()) {
             ExtryInfoDO extryInfoDO = ms.addDetailDtoToExtryInfo(detail); // 使用详情DTO转换
+            extryInfoDO.setId(String.valueOf(snowflake.nextId()%100000000));
             extryInfoDO.setPid(extryId);
 
             // 调试输出
@@ -259,6 +263,27 @@ public class OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> im
     }
 
     private ExtryDO convertToEntity(ExtryDO dto) {
+        ExtryDO entity = new ExtryDO();
+        entity.setId(dto.getId());
+        entity.setCustomer(dto.getCustomer());
+        entity.setFrame(dto.getFrame());
+        entity.setTime(dto.getTime());
+        entity.setNumber(dto.getNumber());
+        entity.setType(dto.getType());
+        entity.setTotal(dto.getTotal());
+        entity.setCost(dto.getCost());
+        entity.setPeople(dto.getPeople());
+        entity.setLogistics(dto.getLogistics());
+        entity.setFile(dto.getFile());
+        entity.setData(dto.getData());
+        entity.setMore(dto.getMore());
+        entity.setExamine(dto.getExamine());
+        entity.setCse(dto.getCse());
+        entity.setCheck(dto.getCheck());
+        entity.setUser(dto.getUser());
+        return entity;
+    }
+    private ExtryDO convertToExtryDO(OtherOutListDTO dto) {
         ExtryDO entity = new ExtryDO();
         entity.setId(dto.getId());
         entity.setCustomer(dto.getCustomer());

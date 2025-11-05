@@ -16,7 +16,7 @@
         serial,
         total,
         data
-        FROM is_extry_info
+        FROM extry_info
         <where>
             <if test="mainIds != null and mainIds.size() > 0">
                 id IN
@@ -28,7 +28,7 @@
     </select>
 
     <insert id="insertBatch" parameterType="com.zeroone.star.storemanagement.entity.ExtryInfoDO">
-        INSERT INTO is_extry_info (
+        INSERT INTO extry_info (
             id,pid,goods, attr, unit, warehouse,
             batch, mfd, price, nums, serial,
             total, data
@@ -38,27 +38,27 @@
         </foreach>
     </insert>
     <select id="selectBatchIds" resultType="com.zeroone.star.storemanagement.entity.ExtryInfoDO">
-        select id,pid, goods, attr, unit, warehouse, batch, FROM_UNIXTIME(mfd/1000) as mfd, price, nums, total, data from is_extry_info where id in
+        select id,pid, goods, attr, unit, warehouse, batch,  mfd, price, nums, total, data from extry_info where id in
         <foreach item="item" collection="list" separator="," open="(" close=")">
             #{item}
         </foreach>
     </select>
     <select id="getByIds" resultType="com.zeroone.star.storemanagement.entity.ExtryInfoDO">
-        select id,pid, goods, attr, unit, warehouse, batch, FROM_UNIXTIME(mfd/1000) as mfd, price, nums, total, data from is_extry_info where id in
+        select id,pid, goods, attr, unit, warehouse, batch,mfd, price, nums, total, data from extry_info where id in
         <foreach item="item" collection="ids" separator="," open="(" close=")">
             #{item}
         </foreach>
     </select>
     <select id="getByPids" resultType="com.zeroone.star.storemanagement.entity.ExtryInfoDO">
-        select id,pid, goods, attr, unit, warehouse, batch, FROM_UNIXTIME(mfd/1000) as mfd, price, nums, total, data from is_extry_info where pid in
+        select id,pid, goods, attr, unit, warehouse, batch, mfd, price, nums, total, data from extry_info where pid in
         <foreach item="item" collection="pids" separator="," open="(" close=")">
             #{item}
         </foreach>
     </select>
     <insert id="insertByOne" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO is_extry_info
-        (pid, goods, attr, unit, warehouse, batch, mfd, price, nums, total, data, serial)
-        VALUES (#{pid}, #{goods}, #{attr}, #{unit}, #{warehouse}, #{batch}, UNIX_TIMESTAMP(#{mfd}), #{price}, #{nums},
+        INSERT INTO extry_info
+        (id,pid, goods, attr, unit, warehouse, batch, mfd, price, nums, total, data, serial)
+        VALUES (#{id},#{pid}, #{goods}, #{attr}, #{unit}, #{warehouse}, #{batch}, #{mfd}, #{price}, #{nums},
                 #{total}, #{data}, '1')
     </insert>
 </mapper>

@@ -17,10 +17,7 @@ public interface ExtryConverter {
      * DO -> DTO
      * LocalDateTime -> Long (时间戳)
      */
-    @Mapping(source = "time", target = "time", qualifiedByName = "localDateTimeToTimestamp")
-    @Mapping(source = "total", target = "total", qualifiedByName = "bigDecimalToDouble")
-    @Mapping(source = "cost", target = "cost", qualifiedByName = "bigDecimalToDouble")
-    OtherOutListDTO toDTO(ExtryDO extryDO);
+
 
     List<OtherOutListDTO> toDTOList(List<ExtryDO> extryDOList);
 
@@ -28,10 +25,7 @@ public interface ExtryConverter {
      * DTO -> DO
      * Long (时间戳) -> LocalDateTime
      */
-    @Mapping(source = "time", target = "time", qualifiedByName = "timestampToLocalDateTime")
-    @Mapping(source = "total", target = "total", qualifiedByName = "doubleToBigDecimal")
-    @Mapping(source = "cost", target = "cost", qualifiedByName = "doubleToBigDecimal")
-    ExtryDO toDO(OtherOutListDTO dto);
+
 
     /**
      * LocalDateTime -> Long (Unix 时间戳)
