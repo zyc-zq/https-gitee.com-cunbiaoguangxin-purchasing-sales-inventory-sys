@@ -111,14 +111,18 @@ public class TransferServiceImpl implements ITransferService {
 
     //根据传入的参数给Swap_info实体类赋值
     public SwapInfoDO insertSwapInfoValue(SwapInfoDO info,TransferDetailListDTO transferDetailListDTO) {
-
+        info.setAttr(transferDetailListDTO.getAttr());
         info.setUnit(transferDetailListDTO.getUnit());
         info.setWarehouse(transferDetailListDTO.getWarehouse());
         info.setStorehouse(transferDetailListDTO.getStorehouse());
 
+        info.setBatch(transferDetailListDTO.getBatch());
+        info.setMfd(transferDetailListDTO.getMfd());
+
         info.setPrice(transferDetailListDTO.getPrice());
         info.setNums(transferDetailListDTO.getNums());
         info.setTotal(transferDetailListDTO.getTotal());
+        info.setData(transferDetailListDTO.getData());
         return info;
     }
     //根据传入的参数给Swap实体类赋值
