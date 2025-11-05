@@ -10,9 +10,11 @@ import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.purchase.DO.BorDO;
 import com.zeroone.star.purchase.DO.BorInfoDO;
+import com.zeroone.star.purchase.DO.BuyDO;
 import com.zeroone.star.purchase.DO.GoodsDO;
 import com.zeroone.star.purchase.mapper.BorInfoMapper;
 import com.zeroone.star.purchase.mapper.BorMapper;
+import com.zeroone.star.purchase.mapper.BuyMapper;
 import com.zeroone.star.purchase.mapper.GoodsMapper;
 import com.zeroone.star.purchase.service.IBorService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -80,6 +82,8 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
     private BorInfoMapper borInfoMapper;
     @Resource
     private GoodsMapper goodsMapper;
+    @Resource
+    private BuyMapper buyMapper;
 
     @Override
     public PurchaseOrderDetailDTO getPurchaseOrderDetail(String id) {
@@ -142,14 +146,34 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
                 .map(String::valueOf)
                 .collect(Collectors.toList());
 
-        // 批量更新审核状态
+        // 1. 反审核锁：bor.number 在 buy.source 中存在且 number 非空 → 禁止反审核
+        if (dto.getType() == 0) {   // 反审核
+            for (String id : idList) {
+                // 1.1 用 bor.id → 拿到 bor 抬头
+                BorDO bor = this.getById(id);
+                if (bor == null) continue;
+
+                // 1.2 锁：buy.source = bor.number 且 number 非空 → 禁止反审核
+                BuyDO buy = buyMapper.selectOne(
+                        new LambdaQueryWrapper<BuyDO>()
+                                .eq(BuyDO::getSource, bor.getNumber())
+                                .isNotNull(BuyDO::getNumber)
+                                .last("LIMIT 1")
+                );
+                if (buy != null && buy.getNumber() != null && !buy.getNumber().isEmpty()) {
+                    throw new RuntimeException("单据已生成采购单，禁止反审核：" + buy.getNumber());
+                }
+            }
+        }
+
+        // 2. 批量更新 bor 审核状态
         LambdaUpdateWrapper<BorDO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.set(BorDO::getExamine, dto.getType() == 1)
                 .in(BorDO::getId, idList);
 
         this.update(wrapper);
 
-        // id
+        // 3. 返回受影响 ID
         return idList;
     }
 }
