@@ -253,8 +253,9 @@ public class BatchQueryServiceImpl implements IBatchQueryService {
         
         // 为每个批次详情设置所属组织
         // 从当前用户获取组织名称
-        UserDTO user = userHolder.getCurrentUser();
-        resultPage.getRecords().forEach(dto -> dto.setFrame(user != null ? user.getFrameName() : "默认组织"));
+//        UserDTO user = userHolder.getCurrentUser();
+//        resultPage.getRecords().forEach(dto -> dto.setFrame(user != null ? user.getFrameName() : "默认组织"));
+        resultPage.getRecords().forEach(dto -> dto.setFrame("默认组织"));
 
         return PageDTO.create(resultPage);
     }
