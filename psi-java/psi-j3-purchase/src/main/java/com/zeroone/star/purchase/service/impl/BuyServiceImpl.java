@@ -14,12 +14,16 @@ import com.zeroone.star.purchase.service.IBuyInfoService;
 import com.zeroone.star.purchase.service.IBuyService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -61,17 +65,111 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
      * 导出采购单simple报表
      * author: 小阳
      */
-    public void exportPurchaseNoteStreaming(List<String> ids, ByteArrayOutputStream baos) {
-        // 1. 查数据库获取DO数据
+    public void exportPurchaseNoteStreaming(List<String> ids, ByteArrayOutputStream finalOutputStream) {
+        // 1. 查数据库获取DO数据,并转为excel数据
         List<BuyDO> buyDOS = buyMapper.selectBatchIds(ids);
-        // 2. 把DO转为Excel数据
         List<BuySimpleExcel> buySimpleExcels = msPurchaseMapper.buysToBuyExcels(buyDOS);
-        // 3. TODO 远程调用bill服务查询核销金额，补充到excel数据中
-        // 4. 调用组件把数据写到输出流中
-        try {
-            excelComponent.export("采购单报表", baos, BuySimpleExcel.class, buySimpleExcels);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        //  TODO 远程调用bill服务查询核销金额，补充到excel数据中
+        // 2. 用 EasyExcel 先写到临时内存流
+        try (ByteArrayOutputStream tmpBaos = new ByteArrayOutputStream()) {
+            // 使用 EasyExcel 写模型（注解、converter 会生效）
+            EasyExcel.write(tmpBaos, BuySimpleExcel.class)
+                    .sheet("采购单")
+                    .doWrite(buySimpleExcels);
+
+            // 3. 把内存流内容装成 POI 的 Workbook，方便精细化处理
+            try (InputStream is = new ByteArrayInputStream(tmpBaos.toByteArray());
+                 Workbook workbook = new XSSFWorkbook(is)) {
+
+                Sheet sheet = workbook.getSheetAt(0);
+
+                // 4. 计算表头的列数（原始 header 在第 0 行）
+                Row origHeaderRow = sheet.getRow(0);
+                int lastCellNum = (origHeaderRow == null) ? 0 : origHeaderRow.getLastCellNum(); // 注意 getLastCellNum 返回 short，可能为 -1
+
+                if (lastCellNum <= 0) {
+                    // 空表，直接写回
+                    workbook.write(finalOutputStream);
+                    finalOutputStream.flush();
+                    return;
+                }
+
+                // 5. 将现有行下移 1 行（把 header+数据整体下移，给 title 留出第0行）
+                int lastRowIndex = sheet.getLastRowNum();
+                sheet.shiftRows(0, lastRowIndex, 1, true, false);
+
+                // 6. 创建 title 行（第 0 行），合并到最后一列
+                Row titleRow = sheet.createRow(0);
+                Cell titleCell = titleRow.createCell(0);
+                titleCell.setCellValue("采购单列表");
+
+                // 7. 合并单元格（0,0, 0, lastCellNum-1）
+                sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, lastCellNum - 1));
+                // 设置 title 行高度（可选）
+                titleRow.setHeightInPoints(24);
+
+                // 8. 创建样式：title 12 号居中
+                CellStyle titleStyle = workbook.createCellStyle();
+                Font titleFont = workbook.createFont();
+                titleFont.setFontHeightInPoints((short) 12);
+                titleFont.setBold(true);
+                // 水平、垂直居中
+                titleStyle.setAlignment(HorizontalAlignment.CENTER);
+                titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+                titleStyle.setFont(titleFont);
+                titleCell.setCellStyle(titleStyle);
+
+                // 9. 创建通用数据样式（含表头），字体大小 11
+                CellStyle dataStyle = workbook.createCellStyle();
+                Font dataFont = workbook.createFont();
+                dataFont.setFontHeightInPoints((short) 11);
+                dataStyle.setFont(dataFont);
+                // 可选：包裹文本
+                dataStyle.setWrapText(true);
+                // 对齐（根据需要）
+                dataStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+                dataStyle.setAlignment(HorizontalAlignment.LEFT);
+
+                // 10. 对表头（现在位于第 1 行）与数据行（第 2 行起）统一应用 dataStyle
+                int newLastRow = sheet.getLastRowNum();
+                for (int r = 1; r <= newLastRow; r++) {
+                    Row row = sheet.getRow(r);
+                    if (row == null) continue;
+                    for (int c = 0; c < lastCellNum; c++) {
+                        Cell cell = row.getCell(c);
+                        if (cell == null) {
+                            cell = row.createCell(c);
+                        }
+                        cell.setCellStyle(dataStyle);
+                        // 如果需要对数字/日期进行特殊格式化，可以在这里根据 cell 类型或字段名设置 DataFormat
+                    }
+                }
+
+                // 11. 把每一列的宽度加倍（使用当前宽度 * 2）
+                for (int c = 0; c < lastCellNum; c++) {
+                    int curWidth = sheet.getColumnWidth(c);
+                    // 避免宽度为 0 的列造成无变化，设置最小宽度
+                    if (curWidth <= 0) {
+                        // 设置一个合理的默认宽度（例如 16 字符）
+                        sheet.setColumnWidth(c, 16 * 256);
+                    } else {
+                        long newWidth = (long) curWidth * 2;
+                        // POI 方法参数是 int，确保范围不溢出
+                        if (newWidth > Integer.MAX_VALUE) {
+                            newWidth = Integer.MAX_VALUE;
+                        }
+                        sheet.setColumnWidth(c, (int) newWidth);
+                    }
+                }
+
+                // 12. 最后把 workbook 写到最终输出流
+                workbook.write(finalOutputStream);
+                finalOutputStream.flush();
+            }
+
+        } catch (IOException ex) {
+            // 你可以换成自定义异常并在 ControllerAdvice 中处理
+            throw new RuntimeException("导出采购单报表失败", ex);
         }
 
     }
@@ -419,6 +517,9 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
         return s == null || s.trim().isEmpty();
     }
 
+    /**
+     * 检验商品必填字段
+     */
     private List<String> validateProductLevel(CombinedRowExcel r) {
         List<String> errs = new ArrayList<>();
         if (isBlank(r.getProductName())) errs.add("商品名称");

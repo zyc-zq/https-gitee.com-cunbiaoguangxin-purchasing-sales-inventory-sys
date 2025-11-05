@@ -63,6 +63,10 @@ public class PurchaseNoteController implements PurchaseNoteApis {
         return null;
     }
 
+    /**
+     * 导入数据
+     * author: 小阳
+     */
     @ApiOperation("导入数据")
     @PostMapping("/import")
     public JsonVO<String> importPurchaseNote(MultipartFile excelFile) {
@@ -77,12 +81,15 @@ public class PurchaseNoteController implements PurchaseNoteApis {
         }
     }
 
+    /**
+     * 导出简易报表
+     * author: 小阳
+     */
     @ApiOperation("导出简易报表")
     @GetMapping(value = "/export/simple", produces = "application/octet-stream")
     public ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(
             @RequestParam("ids") List< String> ids) {
         log.info("开始导出采购单simple报表,ids = {}",ids);
-        // TODO 参数校验，只能传数字。
 
         // 在括号里面创造输出流，jvm会自动关闭流
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()){
@@ -121,6 +128,10 @@ public class PurchaseNoteController implements PurchaseNoteApis {
         }
     }
 
+    /**
+     * 导出详细报表
+     * author: 小阳
+     */
     @ApiOperation("导出详细报表")
     @GetMapping("/export/detail")
     public ResponseEntity<byte[]> exportPurchaseNoteDetailReport(@RequestParam("ids")List<String> ids) {
