@@ -40,8 +40,7 @@ class SorDO : public BaseDO {
 		MYSQL_ADD_FIELD_NULLABLE("examine", "i", examine, false);
 		MYSQL_ADD_FIELD_NULLABLE("state", "i", state, false);
 		MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
-		MYSQL_ADD_FIELD_NULLABLE("user", "s", user, false);
-		MYSQL_ADD_FIELD_PK("file", "s", file);
+		MYSQL_ADD_FIELD_NULLABLE("file", "s", file, true);
 	}
 };
 

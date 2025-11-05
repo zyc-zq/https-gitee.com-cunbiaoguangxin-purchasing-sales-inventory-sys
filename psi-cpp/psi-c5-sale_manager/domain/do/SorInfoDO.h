@@ -34,23 +34,24 @@ public:
 	SorInfoDO() :BaseDO("sor_info")
 	{
 		MYSQL_ADD_FIELD_PK("id", "s", id);
-		MYSQL_ADD_FIELD_PK("pid", "s", pid);
-		MYSQL_ADD_FIELD_PK("goods", "s", goods);
-		MYSQL_ADD_FIELD_PK("attr", "s", attr);
-		MYSQL_ADD_FIELD_PK("unit", "s", unit);
-		MYSQL_ADD_FIELD_PK("warehouse", "s", warehouse);
-		MYSQL_ADD_FIELD_PK("price", "i", price);
-		MYSQL_ADD_FIELD_PK("nums", "i", nums);
-		MYSQL_ADD_FIELD_PK("discount", "i", discount);
-		MYSQL_ADD_FIELD_PK("dsc", "i", dsc);
-		MYSQL_ADD_FIELD_PK("total", "i", total);
-		MYSQL_ADD_FIELD_PK("tax", "i", tax);
-		MYSQL_ADD_FIELD_PK("tat", "i", tat);
-		MYSQL_ADD_FIELD_PK("tpt", "i", tpt);
-		MYSQL_ADD_FIELD_PK("data", "s", this->data);
-		MYSQL_ADD_FIELD_PK("handle", "i", handle);
-		MYSQL_ADD_FIELD_PK("goodsName", "s", goodsName);
-		MYSQL_ADD_FIELD_PK("spec", "s", spec);	}
+		MYSQL_ADD_FIELD_NULLABLE("pid", "s", pid, false);
+		MYSQL_ADD_FIELD_NULLABLE("goods", "s", goods, false);
+		MYSQL_ADD_FIELD_NULLABLE("attr", "s", attr, true);
+		MYSQL_ADD_FIELD_NULLABLE("unit", "s", unit, false);
+		MYSQL_ADD_FIELD_NULLABLE("warehouse", "s", warehouse, true);
+		MYSQL_ADD_FIELD_NULLABLE("price", "i", price, false);
+		MYSQL_ADD_FIELD_NULLABLE("nums", "i", nums, false);
+		MYSQL_ADD_FIELD_NULLABLE("discount", "i", discount, false);
+		MYSQL_ADD_FIELD_NULLABLE("dsc", "i", dsc, false);
+		MYSQL_ADD_FIELD_NULLABLE("total", "i", total, false);
+		MYSQL_ADD_FIELD_NULLABLE("tax", "i", tax, false);
+		MYSQL_ADD_FIELD_NULLABLE("tat", "i", tat, false);
+		MYSQL_ADD_FIELD_NULLABLE("tpt", "i", tpt, false);
+		MYSQL_ADD_FIELD_NULLABLE("data", "s", this->data, true);
+		MYSQL_ADD_FIELD_NULLABLE("handle", "i", handle, true);
+		//MYSQL_ADD_FIELD_NULLABLE("goodsName", "s", goodsName);
+		//MYSQL_ADD_FIELD_NULLABLE("spec", "s", spec);	
+	}
 };
 typedef std::shared_ptr<SorInfoDO> PtrSorInfoDO;
 
