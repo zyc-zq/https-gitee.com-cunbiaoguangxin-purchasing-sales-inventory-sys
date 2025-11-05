@@ -14,7 +14,7 @@ public class BatchNumberDTO {
     @ApiModelProperty(value = "批次号")
     private String batchNumber;
 
-    @ApiModelProperty(value = "该批次总库存")
+    @ApiModelProperty(value = "库存数量")
     private BigDecimal totalStock;
 
     @ApiModelProperty(value = "是否预警")

@@ -17,7 +17,7 @@ public class WarehouseStockDTO {
     @JsonIgnore
     private String storedRecordId;
 
-    @ApiModelProperty(value = "所属仓库ID", example = "1")
+    @ApiModelProperty(value = "所属仓库ID（内部使用）", example = "1")
     private String warehouseId;
 
     @ExcelProperty(value = "仓库名称",index = 2)
