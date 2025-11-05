@@ -17,6 +17,12 @@ import java.time.LocalDate;
 @ApiModel("其他收入单查询参数")
 public class OtherIncomeQuery extends PageQuery {
 
+    @ApiModelProperty(value = "ID")
+    private String id;
+
+    @ApiModelProperty(value = "所属组织")
+    private String frame;
+
     @ApiModelProperty(value = "客户", example = "客户001")
     private String customer;
 
@@ -41,10 +47,10 @@ public class OtherIncomeQuery extends PageQuery {
     private String user;
 
     @ApiModelProperty(value = "审核状态", example = "1")
-    private int examine;
+    private Integer examine;
 
     @ApiModelProperty(value = "核销状态", example = "0")
-    private int nucleus;
+    private Integer nucleus;
 
     @ApiModelProperty(value = "备注信息", example = "这是一笔其它收入")
     private String data;

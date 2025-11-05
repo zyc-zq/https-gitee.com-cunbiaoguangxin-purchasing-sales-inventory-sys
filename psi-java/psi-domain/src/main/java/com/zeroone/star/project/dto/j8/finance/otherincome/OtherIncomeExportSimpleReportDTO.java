@@ -47,10 +47,12 @@ public class OtherIncomeExportSimpleReportDTO {
     @ApiModelProperty(value = "单据收款",example = "1000")//对应数据库表中的实收金额
     private BigDecimal money;
 
+
+    //将下main的修改为billMoney,原先为bill_money
     @ExcelProperty("核销金额")
     //is ice_bill表的字段**
     @ApiModelProperty(value = "核销金额",example = "1000")
-    private BigDecimal bill_money;//原来数据库表中对应的字段名字是money
+    private BigDecimal billMoney;//原来数据库表中对应的字段名字是money
 
 
     @ExcelProperty("结算账户")
@@ -62,13 +64,15 @@ public class OtherIncomeExportSimpleReportDTO {
     @ApiModelProperty(value = "关联人员",example = "张三")
     private String people;
 
+    //修改成boolean形
     @ExcelProperty("审核状态")
     @ApiModelProperty(value = "审核状态",example = "1")
-    private Integer examine;
+    private Boolean examine;
 
+    //修改成Boolean形
     @ExcelProperty("核销状态")
     @ApiModelProperty(value = "核销状态",example = "1")
-    private Integer nucleus;
+    private Boolean nucleus;
 
     @ExcelProperty("制单人")
     @ApiModelProperty(value = "制单人",example = "李四")

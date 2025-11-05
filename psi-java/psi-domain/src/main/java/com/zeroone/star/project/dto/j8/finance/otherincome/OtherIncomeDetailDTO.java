@@ -72,4 +72,7 @@ public class OtherIncomeDetailDTO {
 
     @ApiModelProperty(value = "收入详情列表")
     private List<OtherIncomeInfoDTO> info;
+
+    @ApiModelProperty(value = "收入核销列表")
+    private List<OtherIncomeBillDTO> bill;
 }

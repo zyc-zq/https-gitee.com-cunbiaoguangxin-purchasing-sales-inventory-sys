@@ -3,6 +3,10 @@ package com.zeroone.star.finance.entity;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,6 +24,7 @@ public class Ice implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    @TableId(value = "id",type = IdType.ASSIGN_UUID)
     private String id;
 
     /**
@@ -85,17 +90,26 @@ public class Ice implements Serializable {
     /**
      * 审核状态[0:未审核|1:已审核]
      */
-    private Boolean examine;
+    private Integer  examine;
 
     /**
      * 核销状态[0:未核销|1:部分核销|2:已核销]
      */
-    private Boolean nucleus;
+    private Integer nucleus;
 
     /**
      * 制单人
      */
     private String user;
 
+    /**
+     * 核销单列表 (一对多)
+     */
+    private List<IceBill> iceBills;
+
+    /**
+     * 明细信息列表 (一对多)
+     */
+    private List<IceInfo> iceInfos;
 
 }
