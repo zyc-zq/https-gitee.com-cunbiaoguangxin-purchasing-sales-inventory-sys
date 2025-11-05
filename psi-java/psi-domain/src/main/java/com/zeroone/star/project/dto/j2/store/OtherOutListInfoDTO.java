@@ -2,6 +2,7 @@ package com.zeroone.star.project.dto.j2.store;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
  * @Version: 1.0
  */
 @Data
+@Builder
 @ApiModel("其他出库单数据信息对象")
 public class OtherOutListInfoDTO {
     @ApiModelProperty(value = "id", example = "1")
