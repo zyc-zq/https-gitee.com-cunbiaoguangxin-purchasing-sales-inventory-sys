@@ -88,7 +88,7 @@
                     <!-- Docker 远程管理地址 -->
                     <dockerHost>https://u.rainplay.cn:34553</dockerHost>
                     <!-- CA 证书位置 -->
-                    <certPath>E:\Download\docker-ca-2</certPath>
+                    <certPath>/home/docker-ca</certPath>
                     <images>
                         <image>
                             <!-- Docker 镜像名称定义 -->
