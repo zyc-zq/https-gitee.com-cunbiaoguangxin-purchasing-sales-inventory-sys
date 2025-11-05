@@ -131,7 +131,7 @@
                                 <env>
                                     <JAVA_OPTS>-Xms256m -Xmx256m</JAVA_OPTS>
                                     <SPRING_ARGS>
-                                        --spring.profiles.active=test --spring.cloud.nacos.discovery.ip=47.117.245.66
+                                        --spring.profiles.active=test --spring.cloud.nacos.discovery.ip=47.105.69.90
                                     </SPRING_ARGS>
                                 </env>
                             </run>
