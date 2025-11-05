@@ -9,41 +9,68 @@
     <!-- 顶部工具栏 -->
     <div class="toolbar">
       <div class="left">
-        <!-- 方形三点按钮 -->
-        <el-popover
-          placement="bottom-start"
-          trigger="click"
-          popper-class="customer-pop"
-          width="800"
-        >
-          <template #reference>
-            <el-button plain class="square-btn">
-              <el-icon><MoreFilled /></el-icon>
-            </el-button>
-          </template>
-          <!-- 客户搜索组件 -->
-          <Customer v-model="customerModel" />
-        </el-popover>
+        <!-- 客户选择 -->
+        <div class="form-item">
+          <label class="form-label">客户</label>
+          <el-input
+            v-model="customerModel.name"
+            placeholder="请选择客户"
+            readonly
+            clearable
+            class="customer-input"
+            style="cursor: pointer"
+            @focus="showCustomerDialog = true"
+            @clear="handleClearCustomer"
+          >
+            <template #suffix>
+              <el-icon @click.stop="showCustomerDialog = true" style="cursor: pointer">
+                <ArrowDown />
+              </el-icon>
+            </template>
+          </el-input>
+
+          <!-- 客户搜索对话框 -->
+          <el-dialog
+            v-model="showCustomerDialog"
+            title="客户搜索"
+            width="720px"
+            append-to-body
+            :close-on-click-modal="false"
+            :modal="true"
+            destroy-on-close
+          >
+            <div @click.stop @mousedown.stop @mouseup.stop>
+              <Customer @search="handleCustomerSearch" />
+            </div>
+            <template #footer>
+              <div @click.stop @mousedown.stop @mouseup.stop>
+                <el-button @click="showCustomerDialog = false">关闭</el-button>
+              </div>
+            </template>
+          </el-dialog>
+        </div>
 
         <!-- 单据日期 -->
-        <el-form-item label="单据日期" class="compact-item">
+        <div class="form-item">
+          <label class="form-label">单据日期</label>
           <el-date-picker
             v-model="header.documentDate"
             type="date"
             value-format="YYYY-MM-DD"
             placeholder="选择日期"
-            style="width: 200px"
+            class="date-input"
           />
-        </el-form-item>
+        </div>
 
         <!-- 单据编号 -->
-        <el-form-item label="单据编号" class="compact-item">
+        <div class="form-item">
+          <label class="form-label">单据编号</label>
           <el-input
             v-model="header.documentNumber"
             placeholder="请输入单据编号"
-            style="width: 240px"
+            class="number-input"
           />
-        </el-form-item>
+        </div>
       </div>
 
       <div class="right">
@@ -319,7 +346,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onMounted, getCurrentInstance } from 'vue'
-import { MoreFilled, ArrowDown } from '@element-plus/icons-vue'
+import { ArrowDown } from '@element-plus/icons-vue'
 import Customer from '@/components/goodSearchConpoent/Customer.vue'
 import OperationPopTable from '@/components/operationpoptable/OperationPopTable.vue'
 import { Setting, Edit, Delete, Refresh } from '@element-plus/icons-vue'
@@ -696,11 +723,28 @@ const innerVisible = computed({
 })
 
 /* 客户组件 */
-const customerModel = ref({})
+const customerModel = ref({ name: '' })
 const header = reactive({
   documentDate: '',
   documentNumber: ''
 })
+
+// 客户选择对话框
+const showCustomerDialog = ref(false)
+
+// 处理客户搜索
+function handleCustomerSearch(params: any) {
+  if (params && typeof params === 'object') {
+    const name = params.name || params.customerName || ''
+    customerModel.value = { ...customerModel.value, name: name || '' }
+  }
+  showCustomerDialog.value = false
+}
+
+// 清除客户
+function handleClearCustomer() {
+  customerModel.value = { name: '' }
+}
 
 // /* 表格数据 */
 // const tableData = ref([
@@ -827,6 +871,33 @@ const save = () => {
   gap: 6px;
 }
 
+/* 表单标签 */
+.form-label {
+  font-size: 13px;
+  color: #606266;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 客户输入框 */
+.customer-input {
+  width: 240px;
+}
+
+.customer-input :deep(.el-input__inner) {
+  cursor: pointer;
+}
+
+/* 单据日期 */
+.date-input {
+  width: 160px;
+}
+
+/* 单据编号 */
+.number-input {
+  width: 180px;
+}
+
 /* ===== 弹窗整体布局 ===== */
 .sb-detail-dialog :deep(.el-dialog__body) {
   display: flex;
@@ -847,8 +918,8 @@ const save = () => {
 }
 .toolbar .left {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 16px;
 }
 .square-btn {
   width: 36px;
