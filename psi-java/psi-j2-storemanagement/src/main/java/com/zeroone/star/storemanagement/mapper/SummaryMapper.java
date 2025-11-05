@@ -8,11 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 @Mapper
 public interface SummaryMapper extends BaseMapper<SummaryDO> {
-    @Select("select max(id) from summary")
-    Integer getMaxId();
-
-    int insert(SummaryDO summaryDO);
-
     @Delete("delete from summary where info=#{info}")
     void deleteByInfo(String id);
 }

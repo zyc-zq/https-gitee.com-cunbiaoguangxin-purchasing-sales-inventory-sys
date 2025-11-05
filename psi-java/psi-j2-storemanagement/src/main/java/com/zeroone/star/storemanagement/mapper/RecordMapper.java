@@ -9,9 +9,5 @@ import java.util.List;
 
 @Mapper
 public interface RecordMapper extends BaseMapper<RecordDO> {
-
-    @Insert("insert into record (id,type, source, time, user, info) VALUE (#{id},#{type},#{source},#{time} ,#{user},#{info})")
-    int insert(RecordDO record);
-
     void insertBatch(List<RecordDO> recordList);
 }

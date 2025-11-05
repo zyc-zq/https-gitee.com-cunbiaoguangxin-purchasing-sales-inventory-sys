@@ -51,4 +51,8 @@ public interface BatchMapper extends BaseMapper<BatchDO> {
     List<Map<String, Object>> getBatchStocks(@Param("batchNos") List<String> batchNos,
                                              @Param("goodsIds") List<String> goodsIds,
                                              @Param("warehouseIds") List<String> warehouseIds);
+
+
+    @Select("SELECT * FROM batch WHERE room = #{id} AND number = #{batch}")
+    BatchDO getByRoomAndNumber(String id, String batch);
 }

@@ -2,6 +2,7 @@ package com.zeroone.star.storemanagement.convertor;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.project.dto.j2.store.*;
 import com.zeroone.star.storemanagement.entity.EntryDO;
@@ -43,6 +44,7 @@ public interface MsEntryMapper {
      */
     @Mapping(target = "file", source = "file", qualifiedByName = "fileToJson")
     @Mapping(target = "logistics", source = "logistics", qualifiedByName = "logisticsToJson")
+    @Mapping(target = "more", expression = "java(convertMoreToString(dto.getMore()))")
     EntryDO addDtoToEntry(OtherInListAddDTO dto);
 
     /**
@@ -52,7 +54,22 @@ public interface MsEntryMapper {
      */
     @Mapping(target = "file", source = "file", qualifiedByName = "fileToJson")
     @Mapping(target = "logistics", source = "logistics", qualifiedByName = "logisticsToJson")
+    @Mapping(target = "more", expression = "java(convertMoreToString(dto.getMore()))")
     EntryDO otherInListDetailDtoToEntry(OtherInListDetailDTO dto);
+    default String convertMoreToString(Object more) {
+        if (more == null) {
+            return null;
+        }
+        try {
+            if (more instanceof String) {
+                return (String) more;
+            }
+            ObjectMapper objectMapper = new ObjectMapper();
+            return objectMapper.writeValueAsString(more);
+        } catch (Exception e) {
+            throw new RuntimeException("more字段转换失败", e);
+        }
+    }
 
 
 //    EntryInfoDO addDtoToEntryInfo(OtherInListAddDTO dto);

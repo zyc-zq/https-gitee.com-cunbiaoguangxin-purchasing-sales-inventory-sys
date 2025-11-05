@@ -43,7 +43,7 @@ public class EntryDO {
 
         private String data;
 
-        private Object more;
+        private String more;
 
         private Integer examine;
 

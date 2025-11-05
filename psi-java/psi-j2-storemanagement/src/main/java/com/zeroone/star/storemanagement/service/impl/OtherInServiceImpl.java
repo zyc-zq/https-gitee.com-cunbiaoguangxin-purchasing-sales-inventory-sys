@@ -113,6 +113,12 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
     private SupplierMapper supplierMapper;
 
     @Resource
+    private BatchMapper batchMapper;
+
+    @Resource
+    private BatchInfoMapper batchInfoMapper;
+
+    @Resource
     private WarehouseMapper warehouseMapper;
 
     //雪花算法
@@ -133,7 +139,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         }
         //2.更新入库单
         EntryDO entry = msEntryMapper.otherInListDetailDtoToEntry(otherInListDetailDTO);
-        otherInMapper.update(entry);
+        otherInMapper.updateById(entry);
 
 
         //3.获取入库单详情列表
@@ -183,13 +189,13 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             throw new RuntimeException(e);
         }
         LogDO log = new LogDO();
-        log.setUser("1");
+        log.setUser(userDTO.getUsername());
         log.setTime(entry.getTime());
         log.setInfo("更新其他入库单"+"["+otherInListDetailDTO.getNumber()+"]");
         log.setId(snowflake.nextIdStr());
         logMapper.insert(log);
         RecordDO record = new RecordDO();
-        record.setUser("1");
+        record.setUser(userDTO.getUsername());
         record.setType("entry");
         record.setSource(otherInListDetailDTO.getId());
         record.setTime(entry.getTime());
@@ -209,9 +215,6 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             throw new RuntimeException("有入库单不存在");
         }
         int status = exmineStatusList.get(0)^1;
-        //更新表：summary,serve,serve_info,room,room_info,log,record
-        //查询表: entry,entry_info
-
 
         //获取所有id对应的entry表和entry_info表信息
         List<EntryDO> entryList = otherInMapper.getByIds(ids);
@@ -221,10 +224,11 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         //2.审核入库单
         if(status==1) {
             for (EntryInfoDO entryInfoDO : entryInfoList) {
+                GoodsDO goodsDO = goodsMapper.selectById(entryInfoDO.getGoods());
                 //3.审核服务
-                if (entryInfoDO.getWarehouse().equals("0")) {
+                if (goodsDO.getType().equals(1)) {
                     //4.获取服务，若服务不存在，则插入，否则更新
-                    ServeDO serveDO = serveMapper.getByGoods(entryInfoDO.getGoods());
+                    ServeDO serveDO = serveMapper.getByGoodsAndAttr(entryInfoDO.getGoods(), entryInfoDO.getAttr());
                     if (serveDO == null) {
                         serveDO = new ServeDO();
                         serveDO.setId(snowflake.nextIdStr());
@@ -249,7 +253,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     serveInfoMapper.insert(serveInfoDO);
                 } else {//6.审核库存
                     //7.获取库存，若库存不存在，则插入，否则更新
-                    RoomDO roomDO = roomMapper.getByGoods(entryInfoDO.getGoods());
+                    RoomDO roomDO = roomMapper.getByGoodsAndWarehouseAndAttr(entryInfoDO.getWarehouse(), entryInfoDO.getGoods(), entryInfoDO.getAttr());
                     if (roomDO == null) {
                         roomDO = new RoomDO();
                         roomDO.setId(snowflake.nextIdStr());
@@ -274,6 +278,34 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     roomInfoDO.setPrice(entryInfoDO.getPrice());
                     roomInfoDO.setNums(entryInfoDO.getNums());
                     roomInfoMapper.insert(roomInfoDO);
+
+                    if(goodsDO.getBatch().equals(1)){
+                        BatchDO batchDO = batchMapper.getByRoomAndNumber(roomDO.getId(), entryInfoDO.getBatch());
+                        if (batchDO == null) {
+                            batchDO = new BatchDO();
+                            batchDO.setId(snowflake.nextIdStr());
+                            batchDO.setRoom(roomDO.getId());
+                            batchDO.setWarehouse(roomDO.getWarehouse());
+                            batchDO.setGoods(roomDO.getGoods());
+                            batchDO.setNumber(entryInfoDO.getBatch());
+                            batchDO.setTime(entryMap.get(entryInfoDO.getPid()).getTime());
+                            batchDO.setNums(entryInfoDO.getNums());
+                            batchMapper.insert(batchDO);
+                        }else{
+                            batchDO.setNums(batchDO.getNums().add(entryInfoDO.getNums()));
+                            batchMapper.updateById(batchDO);
+                        }
+                        BatchInfoDO batchInfoDO = new BatchInfoDO();
+                        batchInfoDO.setPid(batchDO.getId());
+                        batchInfoDO.setType("entry");
+                        batchInfoDO.setCls(entryInfoDO.getPid());
+                        batchInfoDO.setInfo(entryInfoDO.getId());
+                        batchInfoDO.setDirection(1);
+                        batchInfoDO.setNums(entryInfoDO.getNums());
+                        batchInfoDO.setId(snowflake.nextIdStr());
+                        batchInfoMapper.insert(batchInfoDO);
+                    }
+
                     //9.插入收发统计信息
                     SummaryDO summaryDO = new SummaryDO();
                     BeanUtils.copyProperties(roomInfoDO, summaryDO);
@@ -295,9 +327,10 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             }
         }else{//10.反审核入库单
             for(EntryInfoDO entryInfoDO : entryInfoList){
+                GoodsDO goodsDO = goodsMapper.selectById(entryInfoDO.getGoods());
                 //11.获取服务并更新
-                if(entryInfoDO.getWarehouse().equals("0")){
-                    ServeDO serveDO = serveMapper.getByGoods(entryInfoDO.getGoods());
+                if(goodsDO.getType().equals(1)){
+                    ServeDO serveDO = serveMapper.getByGoodsAndAttr(entryInfoDO.getGoods(), entryInfoDO.getAttr());
                     if(serveDO.getNums().equals(entryInfoDO.getNums())){
                         serveMapper.deleteById(serveDO.getId());
                     }else{
@@ -308,7 +341,17 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     serveInfoMapper.deleteByInfo(entryInfoDO.getId());
                 }else{
                     //13.获取库存并更新
-                    RoomDO roomDO = roomMapper.getByGoods(entryInfoDO.getGoods());
+                    RoomDO roomDO = roomMapper.getByGoodsAndWarehouseAndAttr(entryInfoDO.getWarehouse(), entryInfoDO.getGoods(), entryInfoDO.getAttr());
+                    if(goodsDO.getBatch().equals(1)){
+                        BatchDO batchDO = batchMapper.getByRoomAndNumber(roomDO.getId(), entryInfoDO.getBatch());
+                        if(batchDO.getNums().equals(entryInfoDO.getNums())){
+                            batchMapper.deleteById(batchDO.getId());
+                        }else{
+                            batchDO.setNums(batchDO.getNums().subtract(entryInfoDO.getNums()));
+                            batchMapper.updateById(batchDO);
+                        }
+                        batchInfoMapper.deleteByInfo(entryInfoDO.getId());
+                    }
                     if(roomDO.getNums().equals(entryInfoDO.getNums())){
                         roomMapper.deleteById(roomDO.getId());
                     }else{
@@ -335,7 +378,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         for(EntryDO entry : entryList){
             LogDO log = new LogDO();
             log.setId(snowflake.nextIdStr());
-            log.setUser("1");
+            log.setUser(userDTO.getUsername());
             log.setTime(entry.getTime());
             log.setInfo("审核其他入库单"+"["+entry.getNumber()+"]");
             logList.add(log);
@@ -345,7 +388,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         for(EntryDO entry : entryList){
             RecordDO record = new RecordDO();
             record.setId(snowflake.nextIdStr());
-            record.setUser("1");
+            record.setUser(userDTO.getUsername());
             record.setType("entry");
             record.setSource(entry.getId());
             record.setTime(entry.getTime());
@@ -379,7 +422,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         for(EntryDO entry : entryList){
             LogDO log = new LogDO();
             log.setId(snowflake.nextIdStr());
-            log.setUser("1");
+            log.setUser(userDTO.getUsername());
             log.setTime(entry.getTime());
             log.setInfo("核对其他入库单"+"["+entry.getNumber()+"]");
             logList.add(log);
@@ -389,7 +432,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         for(EntryDO entry : entryList){
             RecordDO record = new RecordDO();
             record.setId(snowflake.nextIdStr());
-            record.setUser("1");
+            record.setUser(userDTO.getUsername());
             record.setType("entry");
             record.setSource(entry.getId());
             record.setTime(entry.getTime());
