@@ -12,7 +12,7 @@
 			<el-dropdown-menu>
 				<template v-if="files.length>0">
 					<template v-for="(file,index) in files" :key="index">
-						<li>
+						<li v-if="file && file.name">
 							<el-row>
 								<el-col :span="22">
 									<p class="file" @click="preview(file)">{{file.name}}</p>
@@ -31,6 +31,7 @@
 		</template>
 	</el-dropdown>
 </template>
+
 <script setup>
 import { ref, computed, watch, onMounted, getCurrentInstance } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -84,8 +85,10 @@ const uploadSuccess = (result, file) => {
 
 // 删除文件
 const remove = (index) => {
-	files.value.splice(index, 1)
-	incident()
+	if (index >= 0 && index < files.value.length) {
+		files.value.splice(index, 1)
+		incident()
+	}
 }
 
 // 提交事件
@@ -96,6 +99,10 @@ const incident = () => {
 
 // 下载文件
 const preview = (file) => {
+	if (!file || !file.url) {
+		ElMessage({ type: "error", message: "文件信息不完整，无法下载" })
+		return
+	}
 	ElMessage({ type: "success", message: "[ " + file.name + " ] 下载请求中..." })
 	setTimeout(() => { window.open(file.url) }, 1000)
 }
@@ -103,14 +110,17 @@ const preview = (file) => {
 // 监听 value 变化
 watch(() => props.value, (val) => {
 	if (!$lib?.comparison(val, files.value)) {
-		files.value = [].concat(val)
+		// 过滤掉无效的文件对象
+		files.value = [].concat(val).filter(file => file && file.name)
 	}
 }, { deep: true })
 
 onMounted(() => {
-	files.value = [].concat(props.value)
+	// 过滤掉无效的文件对象
+	files.value = [].concat(props.value).filter(file => file && file.name)
 })
 </script>
+
 <style scoped>
 	.nodUpload >>> .text{
 		width: 142px;
