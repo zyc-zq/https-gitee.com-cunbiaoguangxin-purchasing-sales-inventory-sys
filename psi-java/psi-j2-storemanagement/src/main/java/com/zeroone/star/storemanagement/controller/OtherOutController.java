@@ -112,7 +112,6 @@ public class OtherOutController implements OtherOutApis {
         try {
             if(ids.isEmpty()) {
                 JsonVO<ResponseEntity<byte[]>> result = new JsonVO<>();
-                result.setCode(400);
                 result.setMessage("列表为空");
                 result.setData(ResponseEntity.badRequest().body(new byte[0]));
                 return result;
@@ -121,7 +120,6 @@ public class OtherOutController implements OtherOutApis {
             byte[] excelData = otherOutListService.exportOrderList(idStrList);
             if (excelData == null || excelData.length == 0) {
                 JsonVO<ResponseEntity<byte[]>> result = new JsonVO<>();
-                result.setCode(404);
                 result.setMessage("无数据");
                 result.setData(ResponseEntity.badRequest().body(new byte[0]));
                 return result;
@@ -135,13 +133,11 @@ public class OtherOutController implements OtherOutApis {
         } catch  (RuntimeException e) {
             // 处理数据为空等运行时异常
             JsonVO<ResponseEntity<byte[]>> result = new JsonVO<>();
-            result.setCode(404);
             result.setMessage(e.getMessage());
             result.setData(ResponseEntity.badRequest().body(new byte[0]));
             return result;
         }  catch (Exception e) {
             JsonVO<ResponseEntity<byte[]>> result = new JsonVO<>();
-            result.setCode(500);
             result.setMessage("导出失败：" + e.getMessage());
             result.setData(ResponseEntity.badRequest().body(new byte[0]));
             return result;
@@ -156,7 +152,6 @@ public class OtherOutController implements OtherOutApis {
         try {
             if(ids.isEmpty()) {
                 JsonVO<ResponseEntity<byte[]>> result = new JsonVO<>();
-                result.setCode(400);
                 result.setMessage("列表为空");
                 result.setData(ResponseEntity.badRequest().body(new byte[0]));
                 return result;
@@ -165,7 +160,6 @@ public class OtherOutController implements OtherOutApis {
             byte[] excelData = otherOutListService.exportOrderDetails(idStrList);
             if (excelData == null || excelData.length == 0) {
                 JsonVO<ResponseEntity<byte[]>> result = new JsonVO<>();
-                result.setCode(404);
                 result.setMessage("无数据");
                 result.setData(ResponseEntity.badRequest().body(new byte[0]));
                 return result;
@@ -179,13 +173,11 @@ public class OtherOutController implements OtherOutApis {
         } catch (RuntimeException e) {
             // 处理数据为空等运行时异常
             JsonVO<ResponseEntity<byte[]>> result = new JsonVO<>();
-            result.setCode(404);
             result.setMessage(e.getMessage());
             result.setData(ResponseEntity.badRequest().body(new byte[0]));
             return result;
         }  catch (Exception e) {
             JsonVO<ResponseEntity<byte[]>> result = new JsonVO<>();
-            result.setCode(500);
             result.setMessage("导出失败：" + e.getMessage());
             result.setData(ResponseEntity.badRequest().body(new byte[0]));
             return result;
