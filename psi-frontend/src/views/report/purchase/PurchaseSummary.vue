@@ -9,6 +9,7 @@
           :width="600"
           trigger="click"
           v-model:visible="searchPopoverVisible"
+          :popper-options="{ modifiers: [{ name: 'eventListeners', options: { scroll: false } }] }"
         >
           <template #reference>
             <el-button class="search-btn">
@@ -33,15 +34,23 @@
                 </el-select>
               </div>
 
-              <!-- 仓库选择 -->
+              <!-- 仓库选择 - 改为搜索组件样式 -->
               <div class="form-item">
-                <nodList
+                <el-input
                   v-model="searchForm.warehouse"
                   placeholder="请选择仓库"
-                  action="service/warehouseRecord"
-                  scene="warehouse"
-                  style="width: 100%"
-                />
+                  readonly
+                  clearable
+                  style="cursor: pointer; width: 100%"
+                  @focus="handleWarehouseInputFocus"
+                  @clear="handleClearWarehouse"
+                >
+                  <template #suffix>
+                    <el-icon @click.stop="handleWarehouseInputFocus" style="cursor: pointer">
+                      <Search />
+                    </el-icon>
+                  </template>
+                </el-input>
               </div>
 
               <!-- 商品名称 -->
@@ -114,17 +123,28 @@
                 </el-input>
               </div>
 
-              <!-- 单据日期范围 -->
+              <!-- 单据日期范围 - 修复为两个独立的日期选择器 -->
               <div class="form-item">
-                <el-date-picker
-                  v-model="dateRange"
-                  type="daterange"
-                  range-separator="至"
-                  start-placeholder="单据开始日期"
-                  end-placeholder="单据结束日期"
-                  value-format="YYYY-MM-DD"
-                  style="width: 100%"
-                />
+                <div class="date-range-container">
+                  <el-date-picker
+                    v-model="searchForm.startTime"
+                    placeholder="单据开始日期"
+                    value-format="YYYY-MM-DD"
+                    type="date"
+                    style="width: 48%; margin-right: 4%"
+                    :append-to-body="false"
+                    :teleported="false"
+                  />
+                  <el-date-picker
+                    v-model="searchForm.endTime"
+                    placeholder="单据结束日期"
+                    value-format="YYYY-MM-DD"
+                    type="date"
+                    style="width: 48%"
+                    :append-to-body="false"
+                    :teleported="false"
+                  />
+                </div>
               </div>
 
               <!-- 搜索按钮 -->
@@ -150,6 +170,23 @@
         </el-button>
       </div>
     </div>
+
+    <!-- 仓库高级搜索弹窗 -->
+    <el-dialog
+      :model-value="showWarehouseDialog"
+      @update:model-value="handleWarehouseDialogUpdate"
+      title="仓库搜索"
+      width="720px"
+      append-to-body
+      :close-on-click-modal="false"
+      :modal="true"
+      destroy-on-close
+    >
+      <Warehouse @search="handleWarehouseDialogSearch" />
+      <template #footer>
+        <el-button @click="handleCloseWarehouseDialog">关闭</el-button>
+      </template>
+    </el-dialog>
 
     <!-- 供应商高级搜索弹窗 -->
     <el-dialog
@@ -279,6 +316,13 @@
           </template>
         </el-table-column>
 
+        <!-- 单据日期 -->
+        <el-table-column prop="billDate" label="单据日期" width="120" align="center">
+          <template #default="scope">
+            {{ scope.row.billDate }}
+          </template>
+        </el-table-column>
+
         <!-- 采购单 -->
         <el-table-column label="采购单" align="center">
           <el-table-column prop="purchaseUnitPrice" label="单价" width="100" align="right">
@@ -378,10 +422,11 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, computed, onMounted } from 'vue'
+import { reactive, ref, computed, onMounted, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Download, Refresh, Search } from '@element-plus/icons-vue'
-import NodList from '@/components/lib/NodList.vue'
+import { Download, Refresh, Search, MoreFilled } from '@element-plus/icons-vue'
+// 引入仓库组件
+import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
 import Supplier from '@/components/goodSearchConpoent/Supplier.vue'
 import PeopleList from '@/components/goodSearchConpoent/PeopleList.vue'
 import UserList from '@/components/goodSearchConpoent/UserList.vue'
@@ -401,9 +446,6 @@ const searchForm = reactive({
   endTime: '' // 结束日期
 })
 
-// 日期范围选择
-const dateRange = ref([])
-
 // 计算字段禁用状态
 const supplierDisabled = computed(() => {
   return searchForm.filterType !== 'supplier'
@@ -417,14 +459,25 @@ const peopleDisabled = computed(() => {
   return searchForm.filterType !== 'person'
 })
 
+// 仓库弹窗控制
+const showWarehouseDialog = ref(false)
+// 标记是否正在处理仓库对话框关闭，防止重复触发
+const isClosingWarehouseDialog = ref(false)
+
 // 供应商弹窗控制
 const showSupplierDialog = ref(false)
+// 标记是否正在处理供应商对话框关闭，防止重复触发
+const isClosingSupplierDialog = ref(false)
 
 // 人员弹窗控制
 const showPeopleDialog = ref(false)
+// 标记是否正在处理人员对话框关闭，防止重复触发
+const isClosingPeopleDialog = ref(false)
 
 // 用户弹窗控制
 const showUserDialog = ref(false)
+// 标记是否正在处理用户对话框关闭，防止重复触发
+const isClosingUserDialog = ref(false)
 
 // 筛选类型改变处理
 const handleFilterTypeChange = () => {
@@ -440,9 +493,38 @@ const handleFilterTypeChange = () => {
   }
 }
 
+// 仓库相关处理函数
+const handleWarehouseInputFocus = () => {
+  // 如果正在关闭对话框，不重新打开
+  if (!isClosingWarehouseDialog.value) {
+    showWarehouseDialog.value = true
+  }
+}
+
+const handleClearWarehouse = () => {
+  searchForm.warehouse = ''
+}
+
+const handleCloseWarehouseDialog = () => {
+  showWarehouseDialog.value = false
+}
+
+const handleWarehouseDialogUpdate = (val: boolean) => {
+  showWarehouseDialog.value = val
+}
+
+const handleWarehouseDialogSearch = (params: any) => {
+  if (params && typeof params === 'object') {
+    const name = params.name || params.warehouseName || ''
+    searchForm.warehouse = name
+  }
+  showWarehouseDialog.value = false
+}
+
 // 供应商相关处理函数
 const handleSupplierInputFocus = () => {
-  if (!supplierDisabled.value) {
+  // 如果正在关闭对话框，不重新打开
+  if (!isClosingSupplierDialog.value && !supplierDisabled.value) {
     showSupplierDialog.value = true
   }
 }
@@ -469,7 +551,8 @@ const handleSupplierDialogSearch = (params: any) => {
 
 // 人员相关处理函数
 const handlePeopleInputFocus = () => {
-  if (!peopleDisabled.value) {
+  // 如果正在关闭对话框，不重新打开
+  if (!isClosingPeopleDialog.value && !peopleDisabled.value) {
     showPeopleDialog.value = true
   }
 }
@@ -496,7 +579,8 @@ const handlePeopleDialogSearch = (params: any) => {
 
 // 用户相关处理函数
 const handleUserInputFocus = () => {
-  if (!userDisabled.value) {
+  // 如果正在关闭对话框，不重新打开
+  if (!isClosingUserDialog.value && !userDisabled.value) {
     showUserDialog.value = true
   }
 }
@@ -523,15 +607,6 @@ const handleUserDialogSearch = (params: any) => {
 
 // 搜索处理
 const handleSearch = () => {
-  // 更新日期范围
-  if (dateRange.value && dateRange.value.length === 2) {
-    searchForm.startTime = dateRange.value[0]
-    searchForm.endTime = dateRange.value[1]
-  } else {
-    searchForm.startTime = ''
-    searchForm.endTime = ''
-  }
-
   // 构建搜索条件信息
   const searchConditions = []
   if (searchForm.warehouse) {
@@ -572,7 +647,6 @@ const handleResetSearch = () => {
     startTime: '',
     endTime: ''
   })
-  dateRange.value = []
   ElMessage.info('已重置搜索条件')
 }
 
@@ -607,6 +681,7 @@ const prepareExportData = () => {
       辅助属性: item.auxiliaryAttr,
       仓库: item.warehouse,
       单位: item.unit,
+      单据日期: item.billDate,
       采购单价: item.purchaseUnitPrice,
       采购数量: item.purchaseQuantity,
       采购金额: item.purchaseAmount,
@@ -694,7 +769,7 @@ const hideColumnsForProduct = computed(() => {
   return searchForm.filterType === 'product'
 })
 
-// 采购汇总表数据
+// 采购汇总表数据 - 添加日期字段
 const originalTableData = ref([
   {
     id: 1,
@@ -705,6 +780,7 @@ const originalTableData = ref([
     auxiliaryAttr: '规格A-1',
     warehouse: '一号仓库',
     unit: '吨',
+    billDate: '2024-01-15',
     purchaseUnitPrice: 500,
     purchaseQuantity: 50,
     purchaseAmount: 25000,
@@ -723,6 +799,7 @@ const originalTableData = ref([
     auxiliaryAttr: '型号B-2',
     warehouse: '二号仓库',
     unit: '件',
+    billDate: '2024-01-20',
     purchaseUnitPrice: 400,
     purchaseQuantity: 100,
     purchaseAmount: 40000,
@@ -741,6 +818,7 @@ const originalTableData = ref([
     auxiliaryAttr: '规格D-2',
     warehouse: '一号仓库',
     unit: '个',
+    billDate: '2024-02-05',
     purchaseUnitPrice: 50,
     purchaseQuantity: 200,
     purchaseAmount: 10000,
@@ -759,6 +837,7 @@ const originalTableData = ref([
     auxiliaryAttr: '型号E-3',
     warehouse: '一号仓库',
     unit: '个',
+    billDate: '2024-02-10',
     purchaseUnitPrice: 25,
     purchaseQuantity: 500,
     purchaseAmount: 12500,
@@ -777,6 +856,7 @@ const originalTableData = ref([
     auxiliaryAttr: '规格F-1',
     warehouse: '二号仓库',
     unit: '卷',
+    billDate: '2024-02-25',
     purchaseUnitPrice: 80,
     purchaseQuantity: 80,
     purchaseAmount: 6400,
@@ -785,13 +865,37 @@ const originalTableData = ref([
     returnAmount: 640,
     totalQuantity: 72,
     totalAmount: 5760
+  },
+  {
+    id: 6,
+    personName: '孙八',
+    userName: 'user006',
+    supplierName: '南京供应商F',
+    productName: '原材料G',
+    auxiliaryAttr: '规格G-1',
+    warehouse: '一号仓库',
+    unit: '吨',
+    billDate: '2024-03-05',
+    purchaseUnitPrice: 600,
+    purchaseQuantity: 30,
+    purchaseAmount: 18000,
+    returnUnitPrice: 600,
+    returnQuantity: 3,
+    returnAmount: 1800,
+    totalQuantity: 27,
+    totalAmount: 16200
   }
 ])
 
-// 过滤后的表格数据
+// 过滤后的表格数据 - 添加日期搜索功能
 const filteredTableData = computed(() => {
   let result = [...originalTableData.value]
-  const { filterType, warehouse, goods, supplier, user, people } = searchForm
+  const { filterType, warehouse, goods, supplier, user, people, startTime, endTime } = searchForm
+
+  // 仓库过滤
+  if (warehouse) {
+    result = result.filter((item) => item.warehouse.includes(warehouse))
+  }
 
   // 商品名称过滤：无论什么筛选类型，只要输入了商品名称就进行过滤
   if (goods) {
@@ -811,9 +915,28 @@ const filteredTableData = computed(() => {
     result = result.filter((item) => item.personName.includes(people))
   }
 
-  // 根据仓库过滤
-  if (warehouse) {
-    result = result.filter((item) => item.warehouse === warehouse)
+  // 日期范围过滤
+  if (startTime && endTime) {
+    result = result.filter((item) => {
+      const billDate = new Date(item.billDate)
+      const startDate = new Date(startTime)
+      const endDate = new Date(endTime)
+      return billDate >= startDate && billDate <= endDate
+    })
+  } else if (startTime) {
+    // 只有开始日期
+    result = result.filter((item) => {
+      const billDate = new Date(item.billDate)
+      const startDate = new Date(startTime)
+      return billDate >= startDate
+    })
+  } else if (endTime) {
+    // 只有结束日期
+    result = result.filter((item) => {
+      const billDate = new Date(item.billDate)
+      const endDate = new Date(endTime)
+      return billDate <= endDate
+    })
   }
 
   return result
@@ -848,11 +971,64 @@ const handleCurrentChange = (page: number) => {
   currentPage.value = page
 }
 
+// 监听弹窗状态，防止重复弹出
+watch(showWarehouseDialog, (newVal, oldVal) => {
+  if (!newVal && oldVal) {
+    isClosingWarehouseDialog.value = true
+    setTimeout(() => {
+      isClosingWarehouseDialog.value = false
+    }, 200)
+  }
+})
+
+watch(showSupplierDialog, (newVal, oldVal) => {
+  if (!newVal && oldVal) {
+    isClosingSupplierDialog.value = true
+    setTimeout(() => {
+      isClosingSupplierDialog.value = false
+    }, 200)
+  }
+})
+
+watch(showPeopleDialog, (newVal, oldVal) => {
+  if (!newVal && oldVal) {
+    isClosingPeopleDialog.value = true
+    setTimeout(() => {
+      isClosingPeopleDialog.value = false
+    }, 200)
+  }
+})
+
+watch(showUserDialog, (newVal, oldVal) => {
+  if (!newVal && oldVal) {
+    isClosingUserDialog.value = true
+    setTimeout(() => {
+      isClosingUserDialog.value = false
+    }, 200)
+  }
+})
+
 // 组件挂载时设置默认值
 onMounted(() => {
   // 确保默认筛选类型为"按商品"
   searchForm.filterType = 'product'
+
+  // 设置默认日期范围为最近30天
+  const endDate = new Date()
+  const startDate = new Date()
+  startDate.setDate(endDate.getDate() - 30)
+
+  searchForm.startTime = formatDate(startDate)
+  searchForm.endTime = formatDate(endDate)
 })
+
+// 日期格式化函数
+const formatDate = (date: Date): string => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 </script>
 
 <style scoped>
@@ -903,6 +1079,12 @@ onMounted(() => {
 
 .form-item {
   margin-bottom: 16px;
+}
+
+.date-range-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .form-label {
@@ -1008,6 +1190,29 @@ onMounted(() => {
   border-color: #c0c4cc;
 }
 
+/* .purchase-amount {
+  color: #67c23a;
+  border-color: #67c23a;
+}
+
+.return-amount {
+  color: #f56c6c;
+  border-color: #f56c6c;
+}
+
+.total-amount {
+  color: #409eff;
+  border-color: #409eff;
+}
+
+.positive-amount {
+  color: #67c23a;
+}
+
+.negative-amount {
+  color: #f56c6c;
+} */
+
 /* 美化滚动条 */
 :deep(.el-table__body-wrapper)::-webkit-scrollbar {
   width: 6px;
@@ -1055,6 +1260,16 @@ onMounted(() => {
     width: 280px !important;
   }
 
+  .date-range-container {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .date-range-container .el-date-picker {
+    width: 100% !important;
+    margin-right: 0 !important;
+  }
+
   .pagination-container {
     flex-direction: column;
     align-items: stretch;
@@ -1065,5 +1280,10 @@ onMounted(() => {
     justify-content: center;
     flex-wrap: wrap;
   }
+}
+
+/* 修复时间选择器在弹框内的问题 */
+:deep(.el-popper) {
+  z-index: 9999 !important;
 }
 </style>
