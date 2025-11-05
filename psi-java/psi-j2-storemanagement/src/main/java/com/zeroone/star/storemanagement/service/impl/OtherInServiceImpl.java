@@ -151,7 +151,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             BeanUtils.copyProperties(otherInListInfoDTO, entryInfo);
             entryInfo.setPid(otherInListDetailDTO.getId());
             entryInfoList.add(entryInfo);
-            entryInfo.setId(String.valueOf(snowflake.nextId()%100000000));
+            entryInfo.setId(snowflake.nextIdStr());
         }
         otherInInfoMapper.insertBatch(entryInfoList);
 
@@ -170,7 +170,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
             cost.setTime(entry.getTime());
             cost.setSettle(BigDecimal.valueOf(0.0000));
             cost.setState(0);
-            cost.setId(String.valueOf(snowflake.nextId()%100000000));
+            cost.setId(snowflake.nextIdStr());
             costList.add(cost);
         }
         costMapper.insertBatch(costList);
@@ -186,7 +186,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         log.setUser("1");
         log.setTime(entry.getTime());
         log.setInfo("更新其他入库单"+"["+otherInListDetailDTO.getNumber()+"]");
-        log.setId(String.valueOf(snowflake.nextId()%100000000));
+        log.setId(snowflake.nextIdStr());
         logMapper.insert(log);
         RecordDO record = new RecordDO();
         record.setUser("1");
@@ -194,7 +194,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         record.setSource(otherInListDetailDTO.getId());
         record.setTime(entry.getTime());
         record.setInfo("更新单据");
-        record.setId(String.valueOf(snowflake.nextId()%100000000));
+        record.setId(snowflake.nextIdStr());
         recordMapper.insert(record);
     }
 
@@ -227,7 +227,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     ServeDO serveDO = serveMapper.getByGoods(entryInfoDO.getGoods());
                     if (serveDO == null) {
                         serveDO = new ServeDO();
-                        serveDO.setId(String.valueOf(snowflake.nextId()%100000000));
+                        serveDO.setId(snowflake.nextIdStr());
                         serveDO.setGoods(entryInfoDO.getGoods());
                         serveDO.setAttr(entryInfoDO.getAttr());
                         serveDO.setNums(entryInfoDO.getNums());
@@ -238,7 +238,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     }
                     //5.插入服务详细信息
                     ServeInfoDO serveInfoDO = new ServeInfoDO();
-                    serveInfoDO.setId(String.valueOf(snowflake.nextId()%100000000));
+                    serveInfoDO.setId(snowflake.nextIdStr());
                     serveInfoDO.setPid(serveDO.getId());
                     serveInfoDO.setType("entry");
                     serveInfoDO.setCls(entryInfoDO.getPid());
@@ -252,7 +252,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     RoomDO roomDO = roomMapper.getByGoods(entryInfoDO.getGoods());
                     if (roomDO == null) {
                         roomDO = new RoomDO();
-                        roomDO.setId(String.valueOf(snowflake.nextId()%100000000));
+                        roomDO.setId(snowflake.nextIdStr());
                         roomDO.setWarehouse(entryInfoDO.getWarehouse());
                         roomDO.setGoods(entryInfoDO.getGoods());
                         roomDO.setAttr(entryInfoDO.getAttr());
@@ -264,7 +264,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     }
                     //8.插入库存详细信息
                     RoomInfoDO roomInfoDO = new RoomInfoDO();
-                    roomInfoDO.setId(String.valueOf(snowflake.nextId()%100000000));
+                    roomInfoDO.setId(snowflake.nextIdStr());
                     roomInfoDO.setPid(String.valueOf(roomDO.getId()));
                     roomInfoDO.setType("entry");
                     roomInfoDO.setCls(entryInfoDO.getPid());
@@ -277,7 +277,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
                     //9.插入收发统计信息
                     SummaryDO summaryDO = new SummaryDO();
                     BeanUtils.copyProperties(roomInfoDO, summaryDO);
-                    summaryDO.setId(String.valueOf(snowflake.nextId()%100000000));
+                    summaryDO.setId(snowflake.nextIdStr());
                     summaryDO.setPid(summaryDO.getId());
                     summaryDO.setGoods(String.valueOf(roomDO.getGoods()));
                     summaryDO.setAttr(roomDO.getAttr());
@@ -334,7 +334,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         List<LogDO> logList = new ArrayList<>();
         for(EntryDO entry : entryList){
             LogDO log = new LogDO();
-            log.setId(String.valueOf(snowflake.nextId()%100000000));
+            log.setId(snowflake.nextIdStr());
             log.setUser("1");
             log.setTime(entry.getTime());
             log.setInfo("审核其他入库单"+"["+entry.getNumber()+"]");
@@ -344,7 +344,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         List<RecordDO> recordList = new ArrayList<>();
         for(EntryDO entry : entryList){
             RecordDO record = new RecordDO();
-            record.setId(String.valueOf(snowflake.nextId()%100000000));
+            record.setId(snowflake.nextIdStr());
             record.setUser("1");
             record.setType("entry");
             record.setSource(entry.getId());
@@ -378,7 +378,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         List<LogDO> logList = new ArrayList<>();
         for(EntryDO entry : entryList){
             LogDO log = new LogDO();
-            log.setId(String.valueOf(snowflake.nextId()%100000000));
+            log.setId(snowflake.nextIdStr());
             log.setUser("1");
             log.setTime(entry.getTime());
             log.setInfo("核对其他入库单"+"["+entry.getNumber()+"]");
@@ -388,7 +388,7 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
         List<RecordDO> recordList = new ArrayList<>();
         for(EntryDO entry : entryList){
             RecordDO record = new RecordDO();
-            record.setId(String.valueOf(snowflake.nextId()%100000000));
+            record.setId(snowflake.nextIdStr());
             record.setUser("1");
             record.setType("entry");
             record.setSource(entry.getId());

@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 @ApiModel("CostDTO")
 public class CostDTO {
     @ApiModelProperty(value = "所属收支", example = "5")
-    private Integer iet;
+    private String iet;
 
     @ApiModelProperty(value = "金额", example = "11.0000")
     private BigDecimal money;
@@ -28,10 +28,10 @@ public class CostDTO {
     @ApiModelProperty(value = "备注", example = "1")
     private String data;
 
-    private Integer id;
+    private String id;
 
     @TableField("class")
-    private Integer clazz;
+    private String clazz;
 
     private Integer state;
 
