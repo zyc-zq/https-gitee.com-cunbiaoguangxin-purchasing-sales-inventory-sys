@@ -3,26 +3,34 @@ package com.zeroone.star.purchase.service.impl;
 import com.alibaba.excel.EasyExcel;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.purchase.excel.CombinedRowExcel;
 import com.zeroone.star.purchase.DO.BuyDO;
 import com.zeroone.star.purchase.DO.BuyInfoDO;
 import com.zeroone.star.purchase.excel.BuySimpleExcel;
 import com.zeroone.star.purchase.excel.BuyInfoSimpleExcel;
 import com.zeroone.star.purchase.mapper.BuyInfoMapper;
 import com.zeroone.star.purchase.mapper.BuyMapper;
+import com.zeroone.star.purchase.service.IBuyInfoService;
 import com.zeroone.star.purchase.service.IBuyService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import javax.validation.constraints.Pattern;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -46,6 +54,8 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
     private EasyExcelComponent excelComponent;
     @Resource
     private BuyInfoMapper buyInfoMapper;
+    @Resource
+    private IBuyInfoService buyInfoService;
 
     /**
      * 导出采购单simple报表
@@ -115,9 +125,264 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
      * author: 小阳
      */
 
-    public JsonVO<String> importPurchaseNote(MultipartFile excelFile) {
-        // 1. 解析excel，到List集合中
+    // 批量写入阈值（可调）
+    private static final int BATCH_SAVE_SIZE = 500;
 
-        return null;
+    /**
+     * 主入口：接收 MultipartFile（前端上传），直接用 InputStream 读取
+     *
+     * @return
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public JsonVO<String> importPurchaseNote(MultipartFile file) throws IOException {
+        try (InputStream in = file.getInputStream()) {
+            final int HEAD_ROW_NUMBER = 2;
+
+            // head(CombinedRowDTO.class) 表示按注解映射列；headRowNumber(1) 指第一行为表头（被跳过）
+            List<CombinedRowExcel> rows = EasyExcel.read(in)
+                    .head(CombinedRowExcel.class)
+                    .sheet()
+                    .headRowNumber(HEAD_ROW_NUMBER)
+                    .doReadSync();
+
+            if (rows == null || rows.isEmpty()) {
+                throw new RuntimeException("Excel 中无数据行");
+            }
+
+            // 第 3 行对应 rows.get(0)。第一行为数据的行号。
+            CombinedRowExcel firstDataRow = rows.get(0);
+            // 检验单据必填数据
+            List<String> buyLevelErrors = validateBuyLevel(firstDataRow);
+
+            // 1) 构建 BuyDO（左侧单据字段）
+            BuyDO buy = buildBuyFromCombined(firstDataRow);
+            // 生成 id（若你使用其它 id 策略，请替换）
+            buy.setId(UUID.randomUUID().toString().replace("-", ""));
+            // 将 BuyDO 保存到数据库（使用你现有的 buyMapper）
+            buyMapper.insert(buy);
+
+            // 2) 将所有行的右侧商品列解析为 BuyInfoDO，并关联 pid = buy.id
+            List<BuyInfoDO> toSave = new ArrayList<>(rows.size());
+            for (CombinedRowExcel row : rows) {
+                BuyInfoDO info = buildBuyInfoFromCombined(row);
+                if (info == null) continue; // 若该行无商品名则跳过
+                info.setPid(buy.getId());
+                toSave.add(info);
+
+                // 批量分批保存，避免一次性太多
+                // 数量达到500保存并清理
+                if (toSave.size() >= BATCH_SAVE_SIZE) {
+                    buyInfoService.saveBatch(toSave);
+                    toSave.clear();
+                }
+            }
+            // 2次保存
+            if (!toSave.isEmpty()) {
+                buyInfoService.saveBatch(toSave);
+            }
+        }
+        return JsonVO.success("ok");
+    }
+
+
+    // -------------------- DTO -> DO 映射方法 --------------------
+
+    private BuyDO buildBuyFromCombined(CombinedRowExcel r) {
+        BuyDO buy = new BuyDO();
+        // 仅示例字段：你可以按需填充其他字段（cost、file、more 等）
+        buy.setSupplier(trimToNull(r.getSupplier()));
+        buy.setNumber(trimToNull(r.getBillNumber()));
+
+        if (StringUtils.hasText(r.getBillDate())) {
+            buy.setTime(parseToLocalDateTime(r.getBillDate()));
+        }
+
+        // 金额字段，做好容错
+        buy.setTotal(parseToBigDecimalSafe(r.getBillTotal()));
+        buy.setActual(parseToBigDecimalSafe(r.getActualAmount()));
+        buy.setMoney(parseToBigDecimalSafe(r.getPaidAmount()));
+
+        buy.setAccount(trimToNull(r.getAccount()));
+        buy.setPeople(trimToNull(r.getRelatedPeople()));
+        buy.setLogistics(trimToNull(r.getLogistics()));
+        // 把左侧备注放到 data 字段
+        buy.setData(trimToNull(r.getHeaderRemark()));
+
+// 以下为补充的非空字段（测试用例值）
+// 1. id：非空主键，生成32位UUID（测试用）
+        buy.setId(UUID.randomUUID().toString().replaceAll("-", ""));
+
+// 2. frame：非空，注释默认'0'（所属组织，测试用默认值）
+        buy.setFrame("0");
+
+// 3. cost：非空，注释默认0.0000（单据费用，测试用默认值）
+        buy.setCost(new BigDecimal("0.0000"));
+
+// 4. examine：非空，注释第一个值0（审核状态[0:未审核]，测试用）
+        buy.setExamine(0);
+
+// 5. nucleus：非空，注释第一个值0（核销状态[0:未核销]，测试用）
+        buy.setNucleus(0);
+
+// 6. cse：非空，注释第一个值0（费用状态[0:未结算]，测试用）
+        buy.setCse(0);
+
+// 7. invoice：非空，注释第一个值0（发票状态[0:未开票]，测试用）
+        buy.setInvoice(0);
+
+// 8. check：非空，注释第一个值0（核对状态[0:未核对]，测试用，注意字段名可能为checkStatus）
+        buy.setCheck(0); // 若Java属性名为checkStatus则用：buy.setCheckStatus(0);
+
+// 9. user：非空，制单人（测试用固定前缀+随机数）
+        buy.setUser("test_creator_" + System.currentTimeMillis());
+
+        // 其他字段可按需设置默认/空值
+        return buy;
+    }
+
+    /**
+     * 构建 BuyInfoDO（右侧商品字段）
+     * @param r
+     * @return
+     */
+    private BuyInfoDO buildBuyInfoFromCombined(CombinedRowExcel r) {
+        String goods = trimToNull(r.getProductName());
+        if (!StringUtils.hasText(goods)) return null; // 没有商品名则认为该行不是商品行
+
+        BuyInfoDO info = new BuyInfoDO();
+        info.setGoods(truncate(goods, 32));
+        info.setAttr(truncate(trimToNull(r.getAttr()), 64));
+        info.setUnit(truncate(trimToNull(r.getUnit()), 32));
+        info.setWarehouse(trimToNull(r.getWarehouse()));
+        info.setBatch(trimToNull(r.getBatchNo()));
+
+        if (StringUtils.hasText(r.getProductionDate())) {
+            info.setMfd(parseToLocalDateTime(r.getProductionDate()));
+        }
+
+        info.setPrice(parseToBigDecimalSafe(r.getUnitPrice()));
+        info.setNums(parseToBigDecimalSafe(r.getQuantity()));
+        info.setSerial(trimToNull(r.getSerialNo()));
+
+        // 折扣率(%), 折扣额, 金额, 税率(%), 税额, 价税合计
+        info.setDiscount(parsePercentOrNumber(r.getDiscountRate())); // 折扣率：保留原值（例如 5 表示 5%）
+        info.setDsc(parseToBigDecimalSafe(r.getDiscountAmount()));  // 折扣额
+        info.setTotal(parseToBigDecimalSafe(r.getItemTotal()));     // 行金额
+        info.setTax(parsePercentOrNumber(r.getTaxRate()));         // 税率
+        info.setTat(parseToBigDecimalSafe(r.getTaxAmount()));     // 税额
+        info.setTpt(parseToBigDecimalSafe(r.getTotalWithTax()));  // 价税合计
+
+        info.setData(trimToNull(r.getProductRemark())); // 商品备注
+
+        // retreat 等默认 0
+        info.setRetreat(info.getRetreat() == null ? BigDecimal.ZERO : info.getRetreat());
+
+        // 以下为补充的非空字段（测试用例值）
+        // 1. id：非空主键，生成32位UUID（测试用，保证唯一性）
+        info.setId(UUID.randomUUID().toString().replaceAll("-", ""));
+
+        // 2. pid：非空，所属ID（关联采购单ID，测试用固定前缀+随机数）
+        info.setPid("test_buy_id_" + System.currentTimeMillis()); // 实际应关联对应的buy表id
+
+        // 补默认非空值（与你原实现保持一致）
+        if (info.getDiscount() == null) info.setDiscount(new BigDecimal("0.00"));
+        if (info.getDsc() == null) info.setDsc(new BigDecimal("0.0000"));
+        if (info.getTax() == null) info.setTax(new BigDecimal("0.00"));
+        if (info.getTat() == null) info.setTat(new BigDecimal("0.0000"));
+        if (info.getPrice() == null) info.setPrice(new BigDecimal("0.0000"));
+        if (info.getNums() == null) info.setNums(new BigDecimal("1.0000"));
+        if (info.getTotal() == null) info.setTotal(new BigDecimal("0.0000"));
+        if (info.getTpt() == null) info.setTpt(new BigDecimal("0.0000"));
+
+
+        return info;
+    }
+
+    // -------------------- 辅助解析方法 --------------------
+
+    private static String trimToNull(String s) {
+        if (s == null) return null;
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
+    }
+
+    private static String truncate(String s, int max) {
+        if (s == null) return null;
+        return s.length() <= max ? s : s.substring(0, max);
+    }
+
+    /**
+     * 将常见带格式数字字符串（"1,234.56", "￥1,234.56", "5%"）解析为 BigDecimal（对带百分号的，去掉%并返回数值）
+     * 若为空或解析失败返回 BigDecimal.ZERO（或按需返回 null）
+     */
+    private static BigDecimal parseToBigDecimalSafe(String s) {
+        if (!StringUtils.hasText(s)) return BigDecimal.ZERO;
+        try {
+            String t = s.replace(",", "").replace("￥", "").replace("¥", "").trim();
+            // 如果形如 "5%"，去掉 %
+            if (t.endsWith("%")) t = t.substring(0, t.length() - 1).trim();
+            if (t.isEmpty()) return BigDecimal.ZERO;
+            return new BigDecimal(t);
+        } catch (Exception e) {
+            // 解析失败返回 0（如需抛出异常改这里）
+            return BigDecimal.ZERO;
+        }
+    }
+
+    /**
+     * 对百分比字段（"5%" 或 "5"）保留数值（不除以100）
+     * 若想保存为小数（0.05），请除以 100
+     */
+    private static BigDecimal parsePercentOrNumber(String s) {
+        return parseToBigDecimalSafe(s);
+    }
+
+    /**
+     * 接受多种日期格式：yyyy-MM-dd, yyyy/MM/dd, yyyy-MM-dd HH:mm:ss 等；若为空或失败返回 null
+     */
+    private static LocalDateTime parseToLocalDateTime(String s) {
+        if (!StringUtils.hasText(s)) return null;
+        String t = s.trim();
+        try {
+            // 常见：yyyy-MM-dd 或 yyyy/MM/dd
+            if (t.matches("^\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}$")) {
+                String normalized = t.replace("/", "-");
+                LocalDate d = LocalDate.parse(normalized, DateTimeFormatter.ofPattern("yyyy-M-d"));
+                return d.atStartOfDay();
+            }
+            // 带时间
+            if (t.matches("^\\d{4}-\\d{1,2}-\\d{1,2}\\s+\\d{1,2}:\\d{2}(:\\d{2})?$")) {
+                DateTimeFormatter f = DateTimeFormatter.ofPattern(t.length() > 16 ? "yyyy-M-d H:mm:ss" : "yyyy-M-d H:mm");
+                return LocalDateTime.parse(t, f);
+            }
+            // 如果是数字（Excel 日期序列号）示例： "44197.0" —— 不处理此情况，若需要可扩展
+            // ISO fallback
+            return LocalDateTime.parse(t);
+        } catch (Exception ex) {
+            // 兜底：尝试解析为 LocalDate
+            try {
+                LocalDate d = LocalDate.parse(t, DateTimeFormatter.ISO_LOCAL_DATE);
+                return d.atStartOfDay();
+            } catch (Exception ex2) {
+                return null;
+            }
+        }
+    }
+
+    /**
+     * 检验单据必填字段
+     */
+    private List<String> validateBuyLevel(CombinedRowExcel r) {
+        List<String> errs = new ArrayList<>();
+        if (isBlank(r.getSupplier())) errs.add("供应商");
+        if (isBlank(r.getBillDate())) errs.add("单据日期");
+        if (isBlank(r.getBillNumber())) errs.add("单据编号");
+        if (isBlank(r.getActualAmount())) errs.add("实际金额");
+        if (isBlank(r.getPaidAmount())) errs.add("实付金额");
+        if (isBlank(r.getAccount())) errs.add("结算账户");
+        return errs;
+    }
+    private boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
     }
 }

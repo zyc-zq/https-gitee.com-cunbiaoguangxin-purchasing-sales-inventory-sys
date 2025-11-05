@@ -69,7 +69,12 @@ public class PurchaseNoteController implements PurchaseNoteApis {
         log.info("开始导入采购单数据");
         // 校验是否是excel文件
         // 是
-        return buyService.importPurchaseNote(excelFile);
+        try {
+            return buyService.importPurchaseNote(excelFile);
+        } catch (IOException e) {
+            log.error("导入采购单数据失败", e);
+            return JsonVO.fail("导入采购单数据失败");
+        }
     }
 
     @ApiOperation("导出简易报表")

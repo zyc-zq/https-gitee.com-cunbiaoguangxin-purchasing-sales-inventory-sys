@@ -8,6 +8,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Pattern;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
 
@@ -26,5 +27,5 @@ public interface IBuyService extends IService<BuyDO> {
 
     void exportPurchaseNoteDetailStreaming(List<String> ids, ByteArrayOutputStream baos);
 
-    JsonVO<String> importPurchaseNote(MultipartFile excelFile);
+    JsonVO<String> importPurchaseNote(MultipartFile excelFile) throws IOException;
 }
