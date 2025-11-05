@@ -18,7 +18,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("库存列表对象")
+@ApiModel("InventoryListDTO")
 public class InventoryListDTO {
     @ApiModelProperty(value = "商品ID（内部使用）", example = "1")
     private String id;

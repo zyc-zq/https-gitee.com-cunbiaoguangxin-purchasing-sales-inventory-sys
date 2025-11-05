@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel("导出详细Excel表对象")
+@ApiModel("OtherInDetailExportExcelDTO")
 public class OtherInDetailExportExcelDTO {
     @ApiModelProperty(value = "商品名称", example = "纸张")
     private String goodName;

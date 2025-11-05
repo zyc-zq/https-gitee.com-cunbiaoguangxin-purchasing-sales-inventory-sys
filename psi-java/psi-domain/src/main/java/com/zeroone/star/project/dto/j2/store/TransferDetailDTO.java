@@ -17,7 +17,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("调拨单详情数据对象")
+@ApiModel("TransferDetailDTO")
 public class TransferDetailDTO {
     @ApiModelProperty(value = "单据明细", required = true)
     private ClassInfo classInfo;

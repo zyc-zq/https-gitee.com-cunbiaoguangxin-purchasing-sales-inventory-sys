@@ -17,7 +17,7 @@ import java.time.LocalDate;
  * @Version: 1.0
  */
 @Data
-@ApiModel("商品库存详情数据对象")
+@ApiModel("InventoryDetailDTO")
 public class InventoryDetailDTO {
 
     @ApiModelProperty(value = "单据类型", example = "采购单")

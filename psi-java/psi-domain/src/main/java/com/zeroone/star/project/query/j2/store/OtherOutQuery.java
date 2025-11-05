@@ -20,7 +20,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他出库单参数对象")
+@ApiModel("OtherOutQuery")
 public class OtherOutQuery extends PageQuery {
     @ApiModelProperty(value = "id", example = "1")
     private String id;

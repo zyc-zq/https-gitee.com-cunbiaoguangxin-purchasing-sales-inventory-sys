@@ -17,7 +17,7 @@ import java.math.BigDecimal;
  * @Version: 1.0
  */
 @Data
-@ApiModel("单据花费信息")
+@ApiModel("CostDTO")
 public class CostDTO {
     @ApiModelProperty(value = "所属收支", example = "5")
     private Integer iet;

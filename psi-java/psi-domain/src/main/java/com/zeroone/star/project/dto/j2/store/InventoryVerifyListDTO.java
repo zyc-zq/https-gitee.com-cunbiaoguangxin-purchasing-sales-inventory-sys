@@ -20,7 +20,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("库存盘点数据对象")
+@ApiModel("InventoryVerifyListDTO")
 public class InventoryVerifyListDTO implements Serializable {
 
 //    @ApiModelProperty(value = "库存盘点id", example = "1")

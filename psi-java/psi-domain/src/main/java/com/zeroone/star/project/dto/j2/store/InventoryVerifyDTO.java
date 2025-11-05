@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 
 
 @Data
-@ApiModel("库存盘点导出数据对象")
+@ApiModel("InventoryVerifyDTO")
 public class InventoryVerifyDTO  implements Serializable {
 
 

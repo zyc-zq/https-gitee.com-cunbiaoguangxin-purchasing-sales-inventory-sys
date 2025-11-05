@@ -6,7 +6,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@ApiModel("导出简易Excel表对象")
+@ApiModel("OtherInEasyExportExcelDTO")
 public class OtherInEasyExportExcelDTO {
 
     @ApiModelProperty(value = "所属组织", example = "默认组织")

@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-@ApiModel("删除调拨单参数")
+@ApiModel("RemoveTransferDTO")
 public class RemoveTransferDTO {
     @ApiModelProperty(value = "调拨单ID列表", required = true, example = "[1,2,3]")
     private List<Integer> ids;

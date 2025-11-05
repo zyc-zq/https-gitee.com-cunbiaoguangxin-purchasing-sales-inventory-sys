@@ -17,7 +17,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他出库单数据对象")
+@ApiModel("OtherOutListDTO")
 public class OtherOutListDTO {
     @ApiModelProperty(value = "id", example = "1")
     private String id;

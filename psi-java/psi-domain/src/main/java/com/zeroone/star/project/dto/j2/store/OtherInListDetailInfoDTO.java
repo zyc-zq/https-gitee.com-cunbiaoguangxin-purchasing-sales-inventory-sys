@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@ApiModel("其他入库单详细数据信息对象")
+@ApiModel("OtherInListDetailInfoDTO")
 public class OtherInListDetailInfoDTO{
 
     @ApiModelProperty(value = "商品名称",  example = "刀具")

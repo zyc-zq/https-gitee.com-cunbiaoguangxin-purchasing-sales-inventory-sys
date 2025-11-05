@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他出库单数据信息对象")
+@ApiModel("OtherOutListInfoDTO")
 @Builder
 public class OtherOutListInfoDTO {
     @ApiModelProperty(value = "id", example = "1")

@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Data
-@ApiModel("批次属性对象")
+@ApiModel("BatchAttrDTO")
 public class BatchAttrDTO {
     @ApiModelProperty(value = "属性名称")
     private String attrName;

@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  * @Version: 1.0
  */
 @Data
-@ApiModel("调拨单查询参数对象(查询调拨单的参数)")
+@ApiModel("TransferQuery")
 /*除标注出来的字段外，其他字段都能在swap表里找到*/
 public class TransferQuery extends PageQuery {
     @ApiModelProperty(value = "商品名称(goods表里的字段)", example = "刀具")

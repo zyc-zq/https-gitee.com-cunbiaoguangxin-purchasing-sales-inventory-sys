@@ -17,7 +17,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("商品查询对象")
+@ApiModel("InventoryQuery")
 public class InventoryQuery extends PageQuery {
 
     @ApiModelProperty(value = "商品名称",example = "iPhone")

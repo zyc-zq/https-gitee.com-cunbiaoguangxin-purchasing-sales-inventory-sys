@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Data
-@ApiModel("商品辅助属性对象")
+@ApiModel("AttrStockDTO")
 public class AttrStockDTO {
 
     @ApiModelProperty(value = "商品辅助属性ID（内部使用）", example = "1")

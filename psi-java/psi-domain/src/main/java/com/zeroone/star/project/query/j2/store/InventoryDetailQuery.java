@@ -18,7 +18,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("商品详情查询对象")
+@ApiModel("InventoryDetailQuery")
 public class InventoryDetailQuery extends PageQuery {
 
     @ApiModelProperty(value = "商品ID(点开详情时的查询条件,内部使用)", example = "1",required = true)

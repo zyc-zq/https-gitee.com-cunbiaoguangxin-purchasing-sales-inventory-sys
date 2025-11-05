@@ -6,7 +6,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel("商品类别")
+@ApiModel("CategoryDataDTO")
 public class CategoryDataDTO {
 
     @ExcelProperty(value = "商品类别id", index = 0)

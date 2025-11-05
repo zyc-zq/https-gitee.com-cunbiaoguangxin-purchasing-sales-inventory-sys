@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
-@ApiModel("调拨单详细")
+@ApiModel("TransferDetailListDTO")
 /*除额外标注，其余字段都能在swap_info表里找到*/
 public class TransferDetailListDTO {
     @ApiModelProperty(value = "隐藏属性唯一id",required = true , example = "1")

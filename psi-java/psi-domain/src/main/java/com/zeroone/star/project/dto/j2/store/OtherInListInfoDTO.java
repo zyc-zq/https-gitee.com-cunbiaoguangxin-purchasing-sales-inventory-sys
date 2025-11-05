@@ -18,7 +18,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他入库单数据信息对象")
+@ApiModel("OtherInListInfoDTO")
 @Builder
 public class OtherInListInfoDTO {
 

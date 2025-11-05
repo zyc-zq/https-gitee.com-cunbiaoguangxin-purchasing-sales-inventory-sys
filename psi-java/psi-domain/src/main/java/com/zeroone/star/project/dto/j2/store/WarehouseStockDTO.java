@@ -10,7 +10,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@ApiModel("存储信息对象")
+@ApiModel("WarehouseStockDTO")
 public class WarehouseStockDTO {
 
     @ApiModelProperty(value = "所属存储ID", example = "1")

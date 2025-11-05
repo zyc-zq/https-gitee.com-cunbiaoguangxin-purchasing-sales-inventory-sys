@@ -17,7 +17,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("批次列表数据对象")
+@ApiModel("BatchListDTO")
 public class BatchListDTO {
     @ApiModelProperty(value = "商品id（内部使用）", example = "1")
     private String id;

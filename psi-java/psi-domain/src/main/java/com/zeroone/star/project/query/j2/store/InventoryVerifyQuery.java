@@ -16,7 +16,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("库存盘点参数对象")
+@ApiModel("InventoryVerifyQuery")
 public class InventoryVerifyQuery extends PageQuery {
     @ApiModelProperty(value = "商品名称", example = "小米")
     private String name;

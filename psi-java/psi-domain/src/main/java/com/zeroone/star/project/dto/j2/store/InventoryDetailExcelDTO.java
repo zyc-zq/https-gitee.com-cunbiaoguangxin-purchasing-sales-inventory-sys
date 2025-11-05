@@ -17,7 +17,7 @@ import java.math.BigDecimal;
  * @Version: 1.0
  */
 @Data
-@ApiModel("库存详情数据导出Excel对象")
+@ApiModel("InventoryDetailExcelDTO")
 public class InventoryDetailExcelDTO {
 
     @ExcelProperty(value = "所属组织", index = 0)

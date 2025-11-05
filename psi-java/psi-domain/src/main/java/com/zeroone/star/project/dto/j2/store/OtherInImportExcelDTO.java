@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他入库单导入表")
+@ApiModel("OtherInImportExcelDTO")
 public class OtherInImportExcelDTO {
 
     @ApiModelProperty(value = "供应商", example = "中创集团")

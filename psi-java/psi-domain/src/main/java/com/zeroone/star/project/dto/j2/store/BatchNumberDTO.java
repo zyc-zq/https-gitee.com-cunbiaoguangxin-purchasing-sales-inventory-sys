@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Data
-@ApiModel("批次号对象")
+@ApiModel("BatchNumberDTO")
 public class BatchNumberDTO {
 
     @ApiModelProperty(value = "批次号")

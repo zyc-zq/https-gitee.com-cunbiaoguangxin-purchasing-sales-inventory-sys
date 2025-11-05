@@ -9,7 +9,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@ApiModel("批次查询详情数据对象")
+@ApiModel("BatchDetailDTO")
 public class BatchDetailDTO {
 
     @ExcelProperty(value = "批次ID", index = 0)

@@ -13,7 +13,7 @@ import lombok.Data;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他入库单数据对象")
+@ApiModel("OtherInListDTO")
 public class OtherInListDTO {
     @ApiModelProperty(value = "单据ID", example = "1")
     private String id;

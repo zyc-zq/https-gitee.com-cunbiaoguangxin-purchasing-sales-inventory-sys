@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel("文件数据对象")
+@ApiModel("FileDTO")
 public class FileDTO {
     @ApiModelProperty(value = "文件名", example = "aaa.png")
     private String name;

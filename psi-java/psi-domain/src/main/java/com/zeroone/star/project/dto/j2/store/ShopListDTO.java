@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /*此dto的所有字段都可以在goods表中找到*/
 @Data
-@ApiModel("商品列表")
+@ApiModel("ShopListDTO")
 public class ShopListDTO {
     @ApiModelProperty(value = "隐藏属性唯一id",required = true , example = "1")
     private String id;

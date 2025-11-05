@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-@ApiModel("批量审核调拨单参数")
+@ApiModel("BatchAuditTransferDTO")
 public class BatchAuditTransferDTO {
 
     @ApiModelProperty(value = "调拨单ID列表", required = true, example = "[1,2,3]")

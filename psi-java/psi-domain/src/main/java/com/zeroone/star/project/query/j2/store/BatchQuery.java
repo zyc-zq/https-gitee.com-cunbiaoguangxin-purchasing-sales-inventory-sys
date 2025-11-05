@@ -17,7 +17,7 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("批次查询对象")
+@ApiModel("BatchQuery")
 public class BatchQuery extends PageQuery {
 
     @ApiModelProperty(value = "商品名称",example = "1")
