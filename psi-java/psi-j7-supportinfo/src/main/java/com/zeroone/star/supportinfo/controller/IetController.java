@@ -83,7 +83,7 @@ public class IetController implements InandExApis {
      */
     @GetMapping("/queryDetail")
     @ApiOperation(value = "获取指定类别详情")
-    @ApiImplicitParam(name = "id", value = "编号", required = true, example = "b9d12ede0de378b0c0d9da3a8bdd22e8")
+    @ApiImplicitParam(name = "id", value = "收支类别id", required = true, example = "1")
     @Override
     public JsonVO<IetDetailDTO> getInandexDetail( String id) {
         IetDetailDTO ietDetailDTO = iIetService.getInandexDetail(id);

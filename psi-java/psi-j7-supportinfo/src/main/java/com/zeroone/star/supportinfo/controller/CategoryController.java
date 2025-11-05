@@ -39,7 +39,7 @@ public class CategoryController implements GoodsCateApis {
     @Resource
     ICategoryService categoryService;
 
-    @GetMapping("/query-tree")
+    @GetMapping("/queryTtree")
     @ApiOperation(value = "获取商品类别名称树")
     @ApiImplicitParam(name = "id",value = "查询商品树的根节点ID",required = true,example = "0")
     @Override
@@ -53,7 +53,7 @@ public class CategoryController implements GoodsCateApis {
         return JsonVO.success(root);
     }
 
-    @GetMapping("/query-by-id")
+    @GetMapping("/queryById")
     @ApiOperation(value = "获取指定类别详情")
     @ApiImplicitParam(name = "id",value = "查询单个商品id",required = true,example = "1")
     @Override
@@ -70,7 +70,7 @@ public class CategoryController implements GoodsCateApis {
 
 
     //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品类别
-    @GetMapping("/query-all")
+    @GetMapping("/queryAall")
     @ApiOperation(value = "获取商品类别列表（条件）")
     @Override
     public JsonVO<PageDTO<CategoryDTO>> queryAll(@Validated CategoryQuery condition) {
@@ -94,7 +94,7 @@ public class CategoryController implements GoodsCateApis {
         }
     }
     @PutMapping("/update")
-    @ApiOperation("修改商品类别")
+    @ApiOperation("修改指定类别")
     @Override
     public JsonVO<String> updateCategory(@Validated @RequestBody CategoryDTO categoryDTO) {
         CategoryUpdateQuery query=new CategoryUpdateQuery();
@@ -107,7 +107,7 @@ public class CategoryController implements GoodsCateApis {
     }
 
     @DeleteMapping("/delete")
-    @ApiOperation("删除商品类别")
+    @ApiOperation("删除指定类别")
     @Override
     public JsonVO<String> deleteCategory(
             @ApiParam(value = "要删除的商品类别的ID", required = true, example = "1001") @RequestParam("id") String id) {

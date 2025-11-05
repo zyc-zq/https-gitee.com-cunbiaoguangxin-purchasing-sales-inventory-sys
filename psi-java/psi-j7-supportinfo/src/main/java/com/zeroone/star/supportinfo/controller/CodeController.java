@@ -208,7 +208,7 @@ public class CodeController implements CodeApis {
     @SneakyThrows
     @ApiOperation("导入数据")
     @PostMapping("/import")
-    public JsonVO<List<CodeVO>> importCode(MultipartFile file){
+    public JsonVO<List<CodeVO>> importCode(@ApiParam(value = "条码信息列表文件",required = true) MultipartFile file){
 //        解析excel
         ExcelReadListener<ImportCodeDTO> listener = new ExcelReadListener<>();
         EasyExcel.read(file.getInputStream(), ImportCodeDTO.class, listener).sheet().doRead();
@@ -240,7 +240,7 @@ public class CodeController implements CodeApis {
     @SneakyThrows
     @ApiOperation("导出数据")
     @PostMapping("/export")
-    public void exportCode(@RequestBody  List<ExportCodeDTO> codeList){
+    public void exportCode(@ApiParam(value = "导出条码列表数据")@RequestBody   List<ExportCodeDTO> codeList){
 
         // 从上下文获取当前请求的 response
         HttpServletResponse response = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getResponse();

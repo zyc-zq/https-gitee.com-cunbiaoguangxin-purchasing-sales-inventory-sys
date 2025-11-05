@@ -123,7 +123,7 @@ public class AllotController implements AllotApis {
     @ApiOperation(("获取指定转账单详情"))
     @Override
     public JsonVO<AllotDetailDTO> queryDetail(
-            @ApiParam(value = "转账单id",example = "1")
+            @ApiParam(value = "转账单id",example = "1",required = true)
            @Validated @NotBlank(message = "id不能为空") @RequestParam String id) {
         AllotDetailDTO detailDTO=allotService.getAllotdetail(id);
         if(detailDTO==null){
@@ -134,7 +134,7 @@ public class AllotController implements AllotApis {
     @DeleteMapping("/deleteAllots")
     @ApiOperation("删除转账单（支持批量）")
     @Override
-    public JsonVO<List<String>> deleteallots(@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@Validated @NotNull(message = "id不能为空")@RequestBody List<String> ids) {
+    public JsonVO<List<String>> deleteallots(@Validated @NotNull(message = "id列表不能为空")@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@RequestBody List<String> ids) {
         if(allotService.removeAllots(ids)) {
             return JsonVO.success(ids);
         }
@@ -144,7 +144,7 @@ public class AllotController implements AllotApis {
     @ApiOperation("审核/反审核（支持批量）")
     @PutMapping("/examineAllots")
     @Override
-    public JsonVO<List<String>> examine(@Validated AllotExamineQuery query, @ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@Validated @NotNull(message = "id不能为空")@RequestBody List<String> ids) {
+    public JsonVO<List<String>> examine(@Validated AllotExamineQuery query, @Validated @NotNull(message = "id不能为空")@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@RequestBody List<String> ids) {
         if(allotService.examine(query,ids)) {
             return JsonVO.success(ids);
         }
