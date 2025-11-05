@@ -19,12 +19,12 @@ import java.util.List;
 @ApiModel("菜单名称树对象")
 public class MenuNameTreeVO extends TreeNode {
     @ApiModelProperty(value = "菜单id", example = "1")
-    private Integer id;
+    private String id;
     @ApiModelProperty(value = "菜单名称", example = "首页")
     private String name;
 
     @ApiModelProperty(value = "父级菜单id", example = "0")
-    private Integer pid;
+    private String pid;
     @ApiModelProperty(value="菜单排序", example = "1")
     private Integer sort;
 

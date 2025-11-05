@@ -12,5 +12,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @ComponentScan("com.zeroone.star.project.config.redis")
+@ComponentScan("com.zeroone.star.project.components.user")
+@ComponentScan("com.zeroone.star.project.components.jwt")
 public class ComponentInit {
 }

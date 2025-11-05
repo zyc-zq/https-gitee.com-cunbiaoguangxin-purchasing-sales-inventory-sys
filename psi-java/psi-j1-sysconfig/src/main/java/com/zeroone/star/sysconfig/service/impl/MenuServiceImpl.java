@@ -61,7 +61,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
             this.originalVO = vo;
             // 设置 TreeNode 需要的字段
             this.setTnId(String.valueOf(vo.getId()));
-            this.setTnPid(vo.getPid() == null || vo.getPid() == 0 ?
+            this.setTnPid(vo.getPid() == null || vo.getPid() == "0" ?
                     null : String.valueOf(vo.getPid()));
         }
 
@@ -108,9 +108,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
             List<MenuNameTreeVO> menuTree=buildMenuTreeWithUtils(allMenus);
             //3.对树排序
             sortMenuTree(menuTree);
-
             return JsonVO.success(menuTree);
-
 
         }catch (Exception e){
             log.error("获取菜单名称树失败",e);
@@ -150,7 +148,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
         vo.setPid(menuDO.getPid());
         vo.setSort(menuDO.getSort());
         vo.setTnId(String.valueOf(menuDO.getId()));
-        vo.setTnPid(menuDO.getPid() == null || menuDO.getPid() == 0 ?
+        vo.setTnPid(menuDO.getPid() == null || menuDO.getPid() == "0" ?
                 null : String.valueOf(menuDO.getPid()));
         return vo;
     }
@@ -262,7 +260,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
                 .map(menuDO -> {
                     MenuListVO vo = new MenuListVO();
                     // 复制相同字段
-                    vo.setId(menuDO.getId().longValue()); // Integer 转 Long
+                    vo.setId(menuDO.getId()); // Integer 转 Long
                     vo.setName(menuDO.getName());
                     vo.setKey(menuDO.getKey());
                     vo.setModel(menuDO.getModel());
@@ -271,7 +269,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
                     vo.setSort(menuDO.getSort());
                     vo.setData(menuDO.getData());
                     // 处理父级ID转换
-                    vo.setPid(menuDO.getPid() != null ? menuDO.getPid().longValue() : 0L);
+                    vo.setPid(menuDO.getPid() != null ? menuDO.getPid() : "0");
                     return vo;
                 })
                 .collect(Collectors.toList());
@@ -288,7 +286,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
         List<MenuListVO> rootMenus = new ArrayList<>();
 
         // 创建ID到菜单的映射
-        Map<Long, MenuListVO> menuMap = new HashMap<>();
+        Map<String, MenuListVO> menuMap = new HashMap<>();
 
         // 第一次遍历：建立映射
         for (MenuListVO menu : allMenus) {
@@ -297,9 +295,9 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
 
         // 第二次遍历：建立父子关系
         for (MenuListVO menu : allMenus) {
-            Long pid = menu.getPid();
+            String pid = menu.getPid();
 
-            if (pid == null || pid == 0) {
+            if (pid == null || pid == "0") {
                 // 根节点
                 rootMenus.add(menu);
             } else {
@@ -393,7 +391,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
     }
 
     @Override
-    public MenuDetailVO getMenuById(Integer id) {
+    public MenuDetailVO getMenuById(String id) {
         String key = "menu:" + id;
         MenuDetailVO menu = (MenuDetailVO) redisTemplate.opsForValue().get(key);
         if (menu != null) {
@@ -416,7 +414,9 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
             return "FAIL";
         }
         Set<String> keys = redisTemplate.keys("menu:*");
-        redisTemplate.delete(keys);
-        return String.valueOf(menuDO.getId()); // 返回新增菜单id
+        if (keys != null) {
+            redisTemplate.delete(keys);
+        }
+        return menuDO.getId(); // 返回新增菜单id
     }
 }

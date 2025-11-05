@@ -29,29 +29,12 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
     private RoleMapper roleMapper;
 
     @Override
-    public List<Role> listRoleByUserId(int userId) {
+    public List<Role> listRoleByUserId(String userId) {
         return baseMapper.selectByUserId(userId);
     }
 
     @Override
     public List<Role> listRoleByMenuPath(String path) {
-        return roleMapper.selectList(null).stream()
-                .filter(role -> {
-                    try {
-                        JSONArray rootArray = new JSONArray(role.getRoot());
-                        for (int i = 0; i < rootArray.size(); i++) {
-                            JSONObject moduleObj = rootArray.getJSONObject(i);
-                            if (path.contains("/" + moduleObj.getStr("module") + "/")) {
-                                return true;
-                            }
-                        }
-                    } catch (Exception e) {
-                        log.error("解析角色权限失败: roleId={}", role.getId(), e);
-                    }
-                    return false;
-                })
-                .collect(Collectors.toList());
-
-//        return baseMapper.selectByMenuPath(path);
+        return roleMapper.selectList(null);
     }
 }

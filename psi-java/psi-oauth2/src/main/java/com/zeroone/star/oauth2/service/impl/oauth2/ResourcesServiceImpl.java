@@ -6,19 +6,20 @@ import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import com.zeroone.star.oauth2.entity.Menu;
 import com.zeroone.star.oauth2.entity.Role;
+import com.zeroone.star.oauth2.mapper.RoleMapper;
 import com.zeroone.star.oauth2.service.IMenuService;
 import com.zeroone.star.oauth2.service.IRoleService;
 import com.zeroone.star.project.constant.RedisConstant;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -39,67 +40,156 @@ public class ResourcesServiceImpl {
     @Resource
     private IRoleService roleService;
 
+    @Resource
+    private RoleMapper roleMapper;
+
     /**
-     * 加载资源与角色缓存
-     * @param isClearCacheBeforeLoad 加载前是否清除缓存
+     * 实现角色权限的缓存
      */
     public void loadData(boolean isClearCacheBeforeLoad) {
-        // 清除缓存
+        // 1. 清除旧缓存
         if (isClearCacheBeforeLoad) {
             redisTemplate.delete(RedisConstant.RESOURCE_ROLES_MAP);
         }
 
-        // TODO：缓存权限资源逻辑,需要根据自己数据库设计来初始化--start
-        /*
-        // 定义缓存map
-        Map<String, List<String>> resourceRolesMap = new TreeMap<>();
-        // 1 获取所有菜单
-        List<Menu> tMenus = menuService.listAllLinkUrl();
-        tMenus.forEach(menu -> {
-            // 2 获取菜单对应的角色
-            List<Role> rolesMenu = roleService.listRoleByMenuPath(menu.getLinkUrl());
-            List<String> roles = new ArrayList<>();
-            rolesMenu.forEach(role -> roles.add(role.getKeyword()));
-            resourceRolesMap.put(menu.getLinkUrl(), roles);
-        });*/
-        // 定义缓存map：key=菜单标识（menu.key），value=角色名称列表（role.name）
-        Map<String, List<String>> resourceRolesMap = new TreeMap<>();
+        // 2. 批量收集所有角色的 fun id + 角色-Id映射（避免循环查库）
+        List<Role> roles = roleService.listRoleByMenuPath(null);
+        if (CollectionUtils.isEmpty(roles)) {
+            log.warn("未查询到任何角色，无需加载缓存");
+            return;
+        }
 
-        // 1. 获取所有菜单
-        List<Menu> tMenus = menuService.listAllLinkUrl();
-        tMenus.forEach(menu -> {
-            // 2. 获取菜单对应的角色
-            List<Role> rolesMenu = roleService.listRoleByMenuPath(menu.getResource());
-            List<String> roles = new ArrayList<>();
+        Map<String, List<Integer>> roleToFunIdsMap = new HashMap<>(roles.size()); // 角色名→funId列表
+        Set<Integer> allFunIds = new HashSet<>(); // 所有funId去重（批量查URL用）
 
-            rolesMenu.forEach(role -> {
-                try {
-                    // 解析 role.getRoot() 的 JSON 数据
-                    JSONArray rootArray = new JSONArray(role.getRoot());
-                    for (int i = 0; i < rootArray.size(); i++) {
-                        JSONObject moduleObj = rootArray.getJSONObject(i);
-                        String module = moduleObj.getStr("module"); // 提取模块标识（如 "bor"）
+        for (Role role : roles) {
+            String roleName = role.getName();
+            String rootJson = role.getRoot();
+            List<Integer> funIds = extractFunIdsToIntegerList(rootJson);
 
-                        // 如果角色有该菜单的权限（menu.key 匹配 module）
-                        if (menu.getKey().equals(module)) {
-                            roles.add(role.getName()); // 添加角色名称（如 "管理员"）
-                        }
-                    }
-                } catch (Exception e) {
-                    log.error("解析角色权限JSON失败: roleId={}, root={}", role.getId(), role.getRoot(), e);
-                }
-            });
-
-            // 将菜单标识和角色列表存入Map
-            if (!roles.isEmpty()) {
-                resourceRolesMap.put(menu.getKey(), roles);
+            if (!CollectionUtils.isEmpty(funIds)) {
+                roleToFunIdsMap.put(roleName, funIds);
+                allFunIds.addAll(funIds);
             }
-        });
+        }
 
-        // TODO：缓存权限资源逻辑,需要根据自己数据库设计来初始化--end
+        // 3. 一次性查询所有funId对应的URL（仅1次SQL，核心优化）
+        if (allFunIds.isEmpty()) {
+            log.warn("所有角色均无功能权限，未写入Redis");
+            return;
+        }
+        List<String> allUrls = roleMapper.selectUrlByIds(new ArrayList<>(allFunIds));
+        if (CollectionUtils.isEmpty(allUrls)) {
+            log.warn("未查询到任何功能权限URL，未写入Redis");
+            return;
+        }
 
-        // 将资源缓存到redis
-        redisTemplate.opsForHash().putAll(RedisConstant.RESOURCE_ROLES_MAP, resourceRolesMap);
+        // 4. 构建：funId→URL的映射（关键：通过原查询逻辑反向关联，无需新增实体）
+        // 注意：这里需要确保 selectUrlsByIds 返回的URL顺序与idList顺序一致（MyBatis默认一致）
+        List<Integer> allFunIdList = new ArrayList<>(allFunIds);
+        Map<Integer, String> funIdToUrlMap = new HashMap<>(allFunIdList.size());
+        for (int i = 0; i < allFunIdList.size() && i < allUrls.size(); i++) {
+            Integer funId = allFunIdList.get(i);
+            String url = allUrls.get(i);
+            if (url != null && !url.trim().isEmpty()) {
+                funIdToUrlMap.put(funId, url.trim());
+            }
+        }
+
+        // 5. 构建缓存：key=URL，value=多角色拼接（用"|"分隔，避免覆盖）
+        Map<String, String> resourceRolesMap = new TreeMap<>();
+        for (Map.Entry<String, List<Integer>> entry : roleToFunIdsMap.entrySet()) {
+            String roleName = entry.getKey();
+            List<Integer> funIds = entry.getValue();
+
+            for (Integer funId : funIds) {
+                String url = funIdToUrlMap.get(funId);
+                if (url == null) continue;
+
+                // 多角色拼接：已存在则追加，不存在则直接存
+                resourceRolesMap.put(url, resourceRolesMap.containsKey(url)
+                        ? resourceRolesMap.get(url) + "|" + roleName
+                        : roleName);
+            }
+        }
+
+        // 6. 写入Redis（批量写入，仅1次交互）
+        if (!resourceRolesMap.isEmpty()) {
+            redisTemplate.opsForHash().putAll(RedisConstant.RESOURCE_ROLES_MAP, resourceRolesMap);
+            redisTemplate.expire(RedisConstant.RESOURCE_ROLES_MAP, 8, TimeUnit.HOURS);
+            log.info("缓存加载完成！共缓存{}个URL的权限关系", resourceRolesMap.size());
+        } else {
+            log.warn("未匹配到任何URL-角色关系，未写入Redis");
+        }
+    }
+
+    /**
+     * 从 JSON 字符串中提取 fun 数组下的 id，并转换为 List<Integer>
+     * @param json 包含 fun 数组的 JSON 字符串（如 role.getRoot() 的返回值）
+     * @return fun 下的 id 列表（Integer 类型），无数据时返回空 List，不返回 null
+     */
+    public static List<Integer> extractFunIdsToIntegerList(String json) {
+        List<Integer> funIdList = new ArrayList<>();
+        // 1. 先校验 JSON 合法性（空值直接返回空 List）
+        if (json == null || json.trim().isEmpty()) {
+            log.debug("提取 fun id 失败：传入的 JSON 为空");
+            return funIdList;
+        }
+
+        // 2. 定位 fun 数组的起始位置（忽略空格、换行）
+        String funStartMarker = "\"fun\"\\s*:\\s*\\[";
+        String[] funParts = json.split(funStartMarker);
+        if (funParts.length < 2) {
+            log.debug("提取 fun id 失败：JSON 中未找到 fun 数组");
+            return funIdList;
+        }
+
+        // 3. 精准截取 fun 数组的内容（避免被嵌套的 ] 干扰）
+        String funPart = funParts[1];
+        int braceCount = 0; // 统计 {} 层数，处理 fun 元素内的嵌套对象
+        StringBuilder funContent = new StringBuilder();
+        for (char c : funPart.toCharArray()) {
+            if (c == '{') {
+                braceCount++;
+            } else if (c == '}') {
+                braceCount--;
+            } else if (c == ']' && braceCount == 0) {
+                break; // 找到 fun 数组的闭合 ]，停止截取
+            }
+            funContent.append(c);
+        }
+
+        // 4. 提取 funContent 中的所有 id，并转换为 Integer
+        String[] idParts = funContent.toString().split("\"id\"\\s*:\\s*");
+        for (int i = 1; i < idParts.length; i++) {
+            String part = idParts[i];
+            String idStr = "";
+
+            // 处理两种 id 格式：字符串型（"123"）和数字型（123）
+            if (part.startsWith("\"")) {
+                // 字符串型：从第二个 " 开始，到下一个 " 结束（去掉引号）
+                int endQuoteIdx = part.indexOf("\"", 1);
+                if (endQuoteIdx != -1) {
+                    idStr = part.substring(1, endQuoteIdx).trim();
+                }
+            } else {
+                // 数字型：到第一个 , 或 } 结束（避免包含其他字段）
+                int endIdx = Math.min(part.indexOf(","), part.indexOf("}"));
+                endIdx = endIdx == -1 ? part.length() : endIdx;
+                idStr = part.substring(0, endIdx).trim();
+            }
+
+            // 5. 字符串 id 转 Integer，处理异常（避免非数字导致崩溃）
+            if (!idStr.isEmpty()) {
+                try {
+                    funIdList.add(Integer.valueOf(idStr));
+                } catch (NumberFormatException e) {
+                    log.warn("fun id 格式错误，跳过非法值：{}", idStr, e);
+                }
+            }
+        }
+
+        return funIdList;
     }
 
     @PostConstruct

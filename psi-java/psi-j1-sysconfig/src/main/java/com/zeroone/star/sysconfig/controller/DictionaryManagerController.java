@@ -2,6 +2,8 @@ package com.zeroone.star.sysconfig.controller;
 
 
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 //import cn.hutool.db.Page;
@@ -13,6 +15,7 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictNamesDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictUpdateDTO;
 import com.zeroone.star.project.j1.sysconfig.DictionaryManagerApis;
+import com.zeroone.star.project.query.j1.sysconfig.DictNameQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeNameQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeQury;
@@ -38,11 +41,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDTO;
-import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
 
 import javax.annotation.Resource;
-
 import javax.validation.constraints.NotBlank;
 
 
@@ -63,10 +64,8 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @GetMapping("/dict-getNames")
     @ApiOperation(value = "获取字典名称列表")
     @Override
-    public JsonVO<List<DictNamesDTO>> getDictNameList(
-            @ApiParam(value = "字典类型唯一标识", required = true, example = "f42afd7d846248528fe72d62c01e9d1e")
-            String typeId) {
-        return JsonVO.success(dictService.selectByTid(typeId));
+    public JsonVO<List<DictNamesDTO>> getDictNameList(@Validated DictNameQuery dictNameQuery) {
+        return JsonVO.success(dictService.selectByTid(dictNameQuery.getTypeId()));
     }
 
     @GetMapping("/dict-queryList")
@@ -120,13 +119,15 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @PostMapping
     @ApiOperation(value = "增加字典")
     @Override
-    public JsonVO<String> addDict(DictAddDTO dictAddDTO) {
-        //  参数非空校验
+    public JsonVO<String> addDict(@RequestBody DictAddDTO dictAddDTO) {
+
+         String tid = dictAddDTO.getTid();
+         String name = dictAddDTO.getName();
+         String value = dictAddDTO.getValue();
         if (dictAddDTO == null) {
             return JsonVO.fail("新增失败，字典信息不能为空");
         }
-        String tid = dictAddDTO.getTid();
-        if (StringUtils.isEmpty(tid)) { // 需导入org.springframework.util.StringUtils
+        if (StringUtils.isEmpty(tid)) {
             return JsonVO.fail("新增失败，字典类型ID不能为空");
         }
 
@@ -134,6 +135,15 @@ public class DictionaryManagerController implements DictionaryManagerApis {
         DictType dictType = dictTypeService.getById(tid); // 调用字典类型Service查询
         if (dictType == null) {
             return JsonVO.fail("新增失败，字典类型ID不存在");
+        }
+        QueryWrapper<Dict> addQueryWrapper = new QueryWrapper<>();
+        addQueryWrapper.eq("tid", tid)
+                .eq("name", name)
+                .or()
+                .eq("value", value); // 同时校验三个条件
+        long count = dictServiceImpl.count(addQueryWrapper);
+        if (count > 0) {
+            return JsonVO.fail("新增失败，该字典类型下已存在相同名称和值的字典");
         }
         // DTO转换为实体
         Dict dict = new Dict();
@@ -147,12 +157,14 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @PutMapping
     @ApiOperation(value = "修改字典")
     @Override
-    public JsonVO<String> updateDict(DictUpdateDTO dictUpdateDTO) {
+    public JsonVO<String> updateDict(@RequestBody DictUpdateDTO dictUpdateDTO) {
         // 1. 基础参数校验
         if (dictUpdateDTO == null || dictUpdateDTO.getId() == null) {
             return JsonVO.fail("修改失败，字典ID不能为空");
         }
         String tid = dictUpdateDTO.getTid();
+        String name = dictUpdateDTO.getName();
+        String value = dictUpdateDTO.getValue();
         if (StringUtils.isEmpty(tid)) {
             return JsonVO.fail("修改失败，字典类型ID（tid）不能为空");
         }
@@ -166,7 +178,15 @@ public class DictionaryManagerController implements DictionaryManagerApis {
         if (dictType == null) {
             return JsonVO.fail("修改失败，字典类型ID（tid=" + tid + "）不存在");
         }
-
+        QueryWrapper<Dict> addQueryWrapper = new QueryWrapper<>();
+        addQueryWrapper.eq("tid", tid)
+                .eq("name", name)
+                .or()
+                .eq("value", value); // 同时校验三个条件
+        long count = dictServiceImpl.count(addQueryWrapper);
+        if (count > 0) {
+            return JsonVO.fail("新增失败，该字典类型下已存在相同名称和值的字典");
+        }
         // 4. DTO转实体并更新
         Dict dict = new Dict();
         BeanUtils.copyProperties(dictUpdateDTO, dict);

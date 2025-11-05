@@ -7,6 +7,7 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictAddDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictNamesDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictUpdateDTO;
+import com.zeroone.star.project.query.j1.sysconfig.DictNameQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeNameQuery;
 import com.zeroone.star.project.query.j1.sysconfig.DictTypeQury;
@@ -20,6 +21,8 @@ import com.zeroone.star.project.dto.j1.sysconfig.DictTypeDeleteDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictTypeUpdateDTO;
 import com.zeroone.star.project.vo.JsonVO;
 
+import javax.validation.constraints.NotBlank;
+
 
 /**
  * <p>
@@ -32,10 +35,10 @@ public interface DictionaryManagerApis {
 
     /**
      * 获取字典名称列表
-     * @param typeId 字典类型唯一标识
+     * @param dictNameQuery 字典名称查询对象
      * @return 查询结果
      */
-    public JsonVO<List<DictNamesDTO>> getDictNameList(String typeId);
+    public JsonVO<List<DictNamesDTO>> getDictNameList(DictNameQuery dictNameQuery);
 
     /**
      * 获取字典列表(条件+分页)

@@ -31,7 +31,7 @@ public interface BuyMapper extends BaseMapper<Buy> {
             "    examine = 1",
             "    AND time >= #{query.startDate}",
             "    AND time &lt; DATE_ADD(#{query.endDate}, INTERVAL 1 DAY)",
-            "    AND frame = (SELECT frame FROM user WHERE id = #{cur_userID})",
+            "    AND frame = #{frameId}",
             "GROUP BY",
             "    DATE_FORMAT(time, '%Y-%m-%d')",
             "ORDER BY",
@@ -39,5 +39,6 @@ public interface BuyMapper extends BaseMapper<Buy> {
             "</script>"
     })
     ArrayList<DV> getPurchaseOrderStatistics(@Param("query") PurchaseDailyTotalQuery query,
-                                             @Param("cur_userID") String cur_userID);
+                                             @Param("cur_userID") String cur_userID,
+                                             @Param("frameId") String frameId);
 }

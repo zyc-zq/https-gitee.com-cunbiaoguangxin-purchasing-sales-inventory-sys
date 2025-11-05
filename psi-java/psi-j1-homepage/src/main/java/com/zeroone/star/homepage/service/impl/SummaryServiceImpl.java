@@ -29,6 +29,7 @@ public class SummaryServiceImpl implements ISummaryService {
     @Override
     public ArrayList<SummaryDTO> getSummaryInfo() {
         String cur_userID;
+        String framePID;
         try {
             UserDTO currentUser = userHolder.getCurrentUser();
             if (currentUser == null) {
@@ -36,16 +37,12 @@ public class SummaryServiceImpl implements ISummaryService {
                 return new ArrayList<>();
             }
             cur_userID = currentUser.getId();
+            framePID = currentUser.getFrameId();
         } catch (Exception e) {
             log.error("获取当前用户信息时发生异常", e);
             return new ArrayList<>();
         }
 
-        String framePID = summaryMapper.getCur_FrameID(cur_userID);
-        if (framePID == null) {
-            log.warn("无法获取用户 {} 的组织frameID", cur_userID);
-            return new ArrayList<>();
-        }
 
         // 1. 依次调用Mapper方法查询所有原始数据
         Long totalGoods = summaryMapper.getTotalGoodsCount();

@@ -5,13 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zeroone.star.login.entity.Menu;
 import com.zeroone.star.login.mapper.MenuMapper;
 import com.zeroone.star.login.service.IMenuService;
+import com.zeroone.star.project.vo.login.Fun;
 import com.zeroone.star.project.vo.login.MenuTreeVO;
-import lombok.Data;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * <p>
@@ -24,55 +22,93 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
 
     @Override
     public List<MenuTreeVO> listMenuByRoleName(List<String> roleNames) {
-        //1 定义一个存储数据库查询菜单数据的容器
-        List<MenuTreeVO> menus = new ArrayList<>();
-        //2 遍历获取权限标识获取所有的菜单列表
-        //到这里获取的是role中的name，我们要再通过name来查询root
-        roleNames.forEach(roleName -> {
+        //定义一个存储数据库查询菜单数据的容器
+        List<MenuTreeVO> res = new ArrayList<>();
+        //用于存储所有菜单节点，key为菜单ID
+        Map<String, Menu> Menus = new HashMap<>();
+
+        //遍历获取权限标识获取所有的菜单列表
+        for (String roleName : roleNames) {
+            //获取对应的rootname的root
             String root = baseMapper.selectRootByName(roleName);
-            //处理解析root
+            //处理root，查询需要查询的权限页面id
             List<String> roots = analyroot(root);
-            for(String role : roots){
-                List<Menu> tMenus = baseMapper.selectByRoleName(role);
-                //获取子节点
-                for(Menu m : tMenus){
-                    MenuTreeVO temp = new MenuTreeVO();
-                    m.setChildren(baseMapper.selectChildrenById(m.getId()));
-                    temp.setId(m.getId());
-                    temp.setPid(m.getPid());
-                    temp.setText(m.getName());
-                    temp.setHref(m.getResource());
-                    temp.setIco(m.getIco());
-                    temp.setChildren(m.getChildren());
-                    menus.add(temp);
+            //查询所有符合的菜单节点数据
+            for (String s : roots) {
+                Menu temp = baseMapper.selectByRootId(s);
+                temp.setFun(baseMapper.selectFunById(temp.getId()));
+                Menus.put(temp.getId(), temp);
+            }
+            //父节点
+            List<Menu> m = baseMapper.selectByRoleName("");
+            for (Menu s : m) {
+                s.setFun(baseMapper.selectFunById(s.getId()));
+                Menus.put(s.getId(), s);
+            }
+        }
+        //构建菜单树
+        return buildMenuTree(Menus);
+    }
+
+    /**
+     * 构建菜单，导入menue最后组装成MenuTreeVO
+     */
+    private List<MenuTreeVO> buildMenuTree(Map<String, Menu> Menus) {
+        List<MenuTreeVO> result = new ArrayList<>();
+        Map<String, MenuTreeVO> temp = new HashMap<>();
+        //将menus转换成MenuTreeVO
+        for(Map.Entry<String, Menu> menu : Menus.entrySet()){
+            MenuTreeVO m = new MenuTreeVO();
+            m.setId(menu.getValue().getId());
+            m.setName(menu.getValue().getName());
+            m.setFun(menu.getValue().getFun());
+            temp.put(menu.getKey(),m);
+        }
+        //找到默认菜单，根节点pid为-1
+        for (MenuTreeVO menu : temp.values()) {
+            //获取对应的VO的Menu中的pid
+            if (isRootNode(Menus.get(menu.getId()).getPid())) {
+                result.add(menu);
+                break;
+            }
+        }
+        Set<String> set = new HashSet<>();
+        //父子关系搭建
+        for (Map.Entry<String, MenuTreeVO> menu : temp.entrySet()) {
+            if (!isRootNode(Menus.get(menu.getValue().getId()).getPid())
+                    && !set.contains(menu.getKey())) {
+                //查找父节点
+                MenuTreeVO parent = temp.get(Menus.get(menu.getKey()).getPid());
+                if (!isRootNode(Menus.get(menu.getValue().getId()).getPid())){
+                    parent.addChild(temp.get(menu.getKey()));
+                    set.add(menu.getKey());
                 }
             }
-        });
-        return menus;
+        }
+        return result;
     }
+
+    /**
+     * 判断是否为根节点
+     */
+    private boolean isRootNode(String pid) {
+        return "-1".equals(pid) || pid== null || pid.isEmpty();
+    }
+
+    /**
+     * 通过角色名查询对应的界面id
+     * @param root 角色名
+     * @return 对应的root名
+     */
     public List<String> analyroot(String root) {
-        // 定义Permission类来映射JSON结构
         List<String> result = new ArrayList<>();
         ObjectMapper objectMapper = new ObjectMapper();
+
         try {
-            // 解析JSON字符串为Permission对象列表
-            List<Permission> permissions = objectMapper.readValue(root,
-                    objectMapper.getTypeFactory().constructCollectionType(List.class, Permission.class));
-            // 遍历每个权限对象
-            for (Permission permission : permissions) {
-                String module = permission.getModule();
-                // 添加纯module到结果列表
-                result.add(module);
-                // 遍历data中的每个权限字段
-                Map<String, Boolean> data = permission.getData();
-                for (Map.Entry<String, Boolean> entry : data.entrySet()) {
-                    String permissionKey = entry.getKey();
-                    Boolean hasPermission = entry.getValue();
-                    // 如果权限为true，则添加 module|permissionKey 到结果列表
-                    if (hasPermission != null && hasPermission) {
-                        result.add(module + "|" + permissionKey);
-                    }
-                }
+            List<Fun> funs = objectMapper.readValue(root,
+                    objectMapper.getTypeFactory().constructCollectionType(List.class, Fun.class));
+            for (Fun fun : funs) {
+                result.add(fun.getId());
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -80,11 +116,4 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
 
         return result;
     }
-    @Data
-    public static class Permission {
-        private String name;
-        private String module;
-        private Map<String, Boolean> data;
-    }
-
 }

@@ -36,16 +36,18 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, Buy> implements IBuyS
     @Override
     public ArrayList<DV> getPurchaseOrderStatistics(PurchaseDailyTotalQuery query) {
         String cur_userID;
+        String frameId;
         try {
             UserDTO currentUser = userHolder.getCurrentUser();
             cur_userID = currentUser.getId();
+            frameId = currentUser.getFrameId();
         } catch (Exception e) {
             log.error("获取当前用户信息失败", e);
             return new ArrayList<>();
         }
 
         // 2. 从数据库获取 *有数据* 的日期
-        ArrayList<DV> sqlResults = baseMapper.getPurchaseOrderStatistics(query, cur_userID);
+        ArrayList<DV> sqlResults = baseMapper.getPurchaseOrderStatistics(query, cur_userID, frameId);
 
         // 3. 将 SQL 结果转为 Map
         Map<String, BigDecimal> dataMap = sqlResults.stream()
