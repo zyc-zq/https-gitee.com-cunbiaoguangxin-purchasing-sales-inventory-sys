@@ -27,10 +27,6 @@ public interface SwapInfoMapper extends BaseMapper<SwapInfoDO> {
     /**新增详细调拨单信息中的swap_info信息*/
     void insertSwapInfo(SwapInfoDO swapInfoDO);
 
-    /*获取swap_info的id数量*/
-    @Select("SELECT COUNT(id) FROM swap_info")
-    int countId();
-
     /**
      * 根据id查询到调拨单的id
      */

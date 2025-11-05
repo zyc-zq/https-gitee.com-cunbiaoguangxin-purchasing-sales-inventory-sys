@@ -84,8 +84,7 @@ public class TransferController implements TransferApis {
     @ApiOperation(value = "获取调拨单列表（条件+分页）")
     @Override
     public JsonVO<PageDTO<TransferListDTO>> queryTransferList(
-            @ApiParam(value = "调拨单查询条件", required = true)
-            @RequestBody
+            @ApiParam(value = "调拨单查询参数,所有参数都为空不查", required = false)
             TransferQuery transferQuery) {
         return transferService.queryTransferListAchieve(transferQuery);
     }
@@ -94,9 +93,9 @@ public class TransferController implements TransferApis {
     @ApiOperation(value = "获取指定调拨单详细信息")
     @Override
     public JsonVO<TransferDetailListDTO> detailTransferList(
-            /*根据商品信息获取调拨单*/
-            @ApiParam(value = "商品信息", required = false)
-            @RequestBody
+            /*根据传入的调拨单id获取调拨单*/
+            @ApiParam(value = "调拨单id", required = true)
+            @RequestParam(required = true)
             String id) {
         return transferService.detailTransferListAchieve(id);
     }
@@ -106,7 +105,7 @@ public class TransferController implements TransferApis {
     @Override
     public JsonVO<String> addTransferList(
             /*根据前端传来的信息新增调拨单*/
-            @ApiParam(value = "商品列表", required = false)
+            @ApiParam(value = "调拨单详细信息", required = true)
             @RequestBody
             TransferDetailListDTO transferDetailListDTO) {
         return transferService.addTransferListAchieve(transferDetailListDTO);
@@ -191,7 +190,7 @@ public class TransferController implements TransferApis {
                         if(data.get(0)==null){
                             return;
                         }
-                        swap.setTime(new DateTime(data.get(0)));
+                        //swap.setTime(new DateTime(data.get(0)));
                         swap.setNumber(data.get(1));
                         swap.setTotal(new BigDecimal(data.get(2)));
                         swap.setPeople(data.get(3));

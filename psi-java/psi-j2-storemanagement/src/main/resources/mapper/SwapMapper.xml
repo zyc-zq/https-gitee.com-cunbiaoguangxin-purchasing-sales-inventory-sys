@@ -17,16 +17,6 @@
         </if>
     </select>
 
-    <select id="selectSwap"
-            parameterType="com.zeroone.star.storemanagement.entity.SwapDO"
-            resultType="java.lang.String">
-        SELECT id FROM swap t WHERE
-                t.number = #{swapDO.number}
-            <if test="swapDO.time != null">
-                AND t.time = #{swapDO.time}
-            </if>
-    </select>
-
     <select id="queryTransfer"
             parameterType="com.zeroone.star.project.query.j2.store.TransferQuery"
             resultType="com.zeroone.star.project.dto.j2.store.TransferListDTO">
@@ -82,8 +72,8 @@
         <if test="query.data != null and query.data != ''">
             and t1.data = #{query.data} <!--备注信息-->
         </if>
-        <!--根据创建时间降序排序-->
-        order by creat_time desc
+        <!--根据id降序排序-->
+        order by t1.id desc
     </select>
 
     <!--插入swap表的key字段-->
@@ -95,6 +85,8 @@
             <if test="cost != null">cost,</if>
             <if test="people != null and people != ''">people,</if>
             <if test="swapData != null and swapData != ''">data,</if>
+            frame,
+            user
         </trim>
     </sql>
     <!--插入swap表的value字段-->
@@ -106,13 +98,14 @@
             <if test="cost != null">#{cost},</if>
             <if test="people != null and people != ''">#{people},</if>
             <if test="swapData != null and swapData != ''">#{swapData}</if>
+            #{frame},
+            #{user}
         </trim>
     </sql>
-    <!-- 插入 swap 主表，并返回自增 id -->
+    <!-- 插入 swap 主表 -->
     <insert id="insertSwap"
             parameterType="com.zeroone.star.storemanagement.entity.SwapDO"
             >
-        <!-- 映射自增 id 到参数对象的 pid 属性 -->
         INSERT INTO swap
         (<include refid="key"/>)
         VALUES

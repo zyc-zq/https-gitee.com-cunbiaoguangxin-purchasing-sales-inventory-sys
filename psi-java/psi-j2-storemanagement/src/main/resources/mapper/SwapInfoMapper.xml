@@ -6,17 +6,24 @@
             resultType="java.lang.String">
         SELECT id FROM swap_info t
         WHERE
-            <if test="swapInfoDo.attr != null and swapInfoDo.attr != ''">
-                t.attr = #{swapInfoDo.attr}
+            <if test="swapInfoDO.attr != null and swapInfoDO.attr != ''">
+                t.attr = #{swapInfoDO.attr} and
             </if>
-        and t.unit = #{swapInfoDo.unit}
-        and t.warehouse = #{swapInfoDo.warehouse}
-        and t.storehouse = #{swapInfoDo.storehouse}
-        and t.price = #{swapInfoDo.price}
-        and t.nums = #{swapInfoDo.nums}
-        and t.total= #{swapInfoDo.total}
-        <if test="swapInfoDo.data != null and swapInfoDo.data != ''">
-            t.data = #{swapInfoDo.data}
+            <!--因为attr可以为空，把and放到这里面，就不会因为attr为空导致sql错误-->
+            t.unit = #{swapInfoDO.unit}
+        and t.warehouse = #{swapInfoDO.warehouse}
+        and t.storehouse = #{swapInfoDO.storehouse}
+            <if test="swapInfoDO.batch != null and swapInfoDO.batch != ''">
+                and t.batch = #{swapInfoDO.batch}
+            </if>
+            <if test="swapInfoDO.mfd != null">
+                and t.mfd = #{swapInfoDO.mfd}
+            </if>
+        and t.price = #{swapInfoDO.price}
+        and t.nums = #{swapInfoDO.nums}
+        and t.total= #{swapInfoDO.total}
+        <if test="swapInfoDO.data != null and swapInfoDO.data != ''">
+            t.data = #{swapInfoDO.data}
         </if>
     </select>
 
@@ -34,6 +41,8 @@
         t1.unit,
         t1.warehouse,
         t1.storehouse,
+        t1.batch,
+        t1.mfd,
         t1.price,
         t1.nums,
         t1.total,
@@ -60,6 +69,8 @@
             <if test="unit != null and unit != ''">unit,</if>
             <if test="warehouse != null and warehouse != ''">warehouse,</if>
             <if test="storehouse != null and storehouse != ''">storehouse,</if>
+            <if test="batch != null and batch != ''">batch,</if>
+            <if test="mfd != null">mfd,</if>
             <if test="price != null">price,</if>
             <if test="nums != null">nums,</if>
             <if test="total != null">total,</if>
@@ -76,6 +87,8 @@
             <if test="unit != null and unit != ''">#{unit},</if>
             <if test="warehouse != null and warehouse != ''">#{warehouse},</if>
             <if test="storehouse != null and storehouse != ''">#{storehouse},</if>
+            <if test="batch != null and batch != ''">#{batch},</if>
+            <if test="mfd != null">#{mfd},</if>
             <if test="price != null">#{price},</if>
             <if test="nums != null">#{nums},</if>
             <if test="total != null">#{total},</if>

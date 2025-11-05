@@ -20,6 +20,14 @@
             <if test="name != null and name != ''">name,</if>
             <if test="number != null and number != ''">number,</if>
             <if test="spec != null and spec != ''">spec,</if>
+            py,
+            category,
+            unit,
+            buy,
+            sell,
+            stock,
+            type,
+            more
         </trim>
     </sql>
     <!--插入goods表的value字段-->
@@ -28,6 +36,14 @@
             <if test="name != null and name != ''">#{name},</if>
             <if test="number != null and number != ''">#{number},</if>
             <if test="spec != null and spec != ''">#{spec},</if>
+            #{py},
+            #{category},
+            #{unit},
+            #{buy},
+            #{sell},
+            #{stock},
+            #{type},
+            #{more}
         </trim>
     </sql>
     <insert id="insertGoods"
