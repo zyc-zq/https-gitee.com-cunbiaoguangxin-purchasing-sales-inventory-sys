@@ -2,6 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 主动问询实施细节
+
+在我与你沟通并要求你具体实施更改时，难免会遇到很多模糊不清的事情。
+
+请你深度思考这些`遗漏点`，`缺漏点`，和`冲突相悖点`，**并主动的向我问询这些你不清楚的实施细节**。
+
+我会与你共同补充细化实现细节。我们先迭代出一轮完整完善的实施清单，然后再由你亲自落实实施下去。
+
 ## 项目概述
 
 这是一个基于 Vue 3 + TypeScript + Vite 构建的进销存管理系统(PSI - Purchase, Sales, Inventory)前端项目。项目使用 Element Plus 作为 UI 组件库,采用 Pinia 进行状态管理,Vue Router 进行路由管理。
