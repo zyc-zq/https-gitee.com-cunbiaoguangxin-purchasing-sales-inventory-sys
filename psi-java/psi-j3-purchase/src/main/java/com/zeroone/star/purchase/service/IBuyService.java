@@ -1,7 +1,13 @@
 package com.zeroone.star.purchase.service;
 
+import com.zeroone.star.project.dto.j3.purchase.PurchaseAuditDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseCheckDTO;
+import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
+import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.purchase.DO.BuyDO;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zeroone.star.purchase.DO.BuyInfoDO;
+import io.swagger.annotations.ApiModelProperty;
 
 /**
  * <p>
@@ -12,5 +18,27 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2025-10-27
  */
 public interface IBuyService extends IService<BuyDO> {
+
+    /**
+     * @Description: 修改采购单
+     * @Author: 正念
+     */
+    JsonVO<String> updateBuy(RevisePurchaseDTO revisePurchaseDTO);
+
+    /**
+     * 核对反核对（批量）
+     * @param checkList
+     * @return
+     */
+    JsonVO<String> checkStatus(PurchaseCheckDTO checkList);
+
+    /**
+     * 审核反审核（批量）
+     * @param auditList
+     * @return
+     */
+    JsonVO<String> examineStatus(PurchaseAuditDTO auditList);
+
+
 
 }

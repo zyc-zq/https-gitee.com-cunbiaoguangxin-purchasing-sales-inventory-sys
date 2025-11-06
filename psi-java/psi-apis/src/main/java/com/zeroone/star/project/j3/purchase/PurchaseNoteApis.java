@@ -1,17 +1,12 @@
 package com.zeroone.star.project.j3.purchase;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteBuildDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteAddDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteInfoDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
+import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
-import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
-import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
@@ -89,19 +84,19 @@ public interface PurchaseNoteApis {
 
     /***
      * 修改采购单
-     * @return 采购单表
+     * @return 成功或者失败
      */
-    JsonVO<RevisePurchaseDTO> revisePurchase(@NotNull(message = "采购单修改参数不能为空") @Valid RevisePurchaseDTO revisePurchaseDTO);
+    JsonVO<String> revisePurchase(@NotNull(message = "采购单修改参数不能为空") @Valid RevisePurchaseDTO revisePurchaseDTO);
 
     /**
      * 核对反核对（可以批量）
-     * @return 核销详情
+     * @return 成功或者失败
      */
-    JsonVO<WriteOffDetailDTO> verification(@NotEmpty(message = "核对ID列表不能为空") List<String> ids);
+    JsonVO<String> verification(@RequestBody  PurchaseCheckDTO checkList);
 
     /**
      * 审核反审核（可以批量）
-     * @return 审核详情
+     * @return 成功或者失败
      */
-    JsonVO<WriteOffDetailDTO> audit(@NotEmpty(message = "审核ID列表不能为空") List<String> ids);
+    JsonVO<String> audit(@RequestBody  PurchaseAuditDTO auditList);
 }
