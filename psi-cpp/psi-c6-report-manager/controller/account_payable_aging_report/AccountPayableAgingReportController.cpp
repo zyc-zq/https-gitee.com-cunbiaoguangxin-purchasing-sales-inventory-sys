@@ -72,6 +72,12 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Accoun
         AccountPayableAgingReportService service;
         auto pageDTO = service.listAll(exportQuery);
         
+        // 检查pageDTO是否为空
+        if (!pageDTO) {
+            auto errorResponse = createResponse(Status::CODE_500, "服务器内部错误: 查询结果为空");
+            return errorResponse;
+        }
+        
         // 从 PageDTO 中获取数据列表
         auto dataList = pageDTO->rows;
         if (!dataList || dataList->size() == 0) {
@@ -80,58 +86,95 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Accoun
         }
         
         // 将数据写入到Excel中
-        auto buff = ExcelComponent().writeVectorToBuff("应付账款明细报表",
-            [&dataList](ExcelComponent* ex) {
-                // 写入表头
-                ex->addHeader({
-                    ZH_WORDS_GETTER("account_payable_aging_report.field.customer_name"),
-                    ZH_WORDS_GETTER("account_payable_aging_report.field.category"),
-                    ZH_WORDS_GETTER("account_payable_aging_report.field.frame"),
-                    ZH_WORDS_GETTER("account_payable_aging_report.field.time"),
-                    ZH_WORDS_GETTER("account_payable_aging_report.field.number"),
-                    ZH_WORDS_GETTER("account_payable_aging_report.field.cw"),
-                    ZH_WORDS_GETTER("account_payable_aging_report.field.pia"),
-                    ZH_WORDS_GETTER("account_payable_aging_report.field.balance"),
-                    ZH_WORDS_GETTER("account_payable_aging_report.field.data")
+        std::vector<std::uint8_t> buff;
+        try {
+            buff = ExcelComponent().writeVectorToBuff("应付账款明细报表",
+                [&dataList](ExcelComponent* ex) {
+                    try {
+                        // 检查ExcelComponent指针
+                        if (!ex) {
+                            throw std::runtime_error("ExcelComponent指针为空");
+                        }
+                        
+                        // 写入表头
+                        ex->addHeader({
+                            ZH_WORDS_GETTER("account_payable_aging_report.field.customer_name"),
+                            ZH_WORDS_GETTER("account_payable_aging_report.field.category"),
+                            ZH_WORDS_GETTER("account_payable_aging_report.field.frame"),
+                            ZH_WORDS_GETTER("account_payable_aging_report.field.time"),
+                            ZH_WORDS_GETTER("account_payable_aging_report.field.number"),
+                            ZH_WORDS_GETTER("account_payable_aging_report.field.cw"),
+                            ZH_WORDS_GETTER("account_payable_aging_report.field.pia"),
+                            ZH_WORDS_GETTER("account_payable_aging_report.field.balance"),
+                            ZH_WORDS_GETTER("account_payable_aging_report.field.data")
+                        });
+                        
+                        // 写入数据行
+                        int row = 2; // 从第2行开始（第1行是表头）
+                        if (!dataList) {
+                            throw std::runtime_error("数据列表为空");
+                        }
+                        
+                        for (const auto& dto : *dataList) {
+                            if (!dto) {
+                                continue; // 跳过空指针
+                            }
+                            int col = 1;
+                            
+                            // 供应商名称
+                            ex->setCellValue(row, col++, dto->customer_name ? dto->customer_name->c_str() : "");
+                            // 单据类型
+                            ex->setCellValue(row, col++, dto->category ? dto->category->c_str() : "");
+                            // 所属组织
+                            ex->setCellValue(row, col++, dto->frame ? dto->frame->c_str() : "");
+                            // 单据时间
+                            ex->setCellValue(row, col++, dto->time ? dto->time->c_str() : "");
+                            // 单据编号
+                            ex->setCellValue(row, col++, dto->number ? dto->number->c_str() : "");
+                            
+                            // 增加应付款（数值，保留2位小数）
+                            std::ostringstream cwStream;
+                            cwStream << std::fixed << std::setprecision(2) << (dto->cw ? *dto->cw : 0.0);
+                            ex->setCellValue(row, col++, cwStream.str());
+                            
+                            // 增加预付款（数值，保留2位小数）
+                            std::ostringstream piaStream;
+                            piaStream << std::fixed << std::setprecision(2) << (dto->pia ? *dto->pia : 0.0);
+                            ex->setCellValue(row, col++, piaStream.str());
+                            
+                            // 应付款余额（数值，保留2位小数）
+                            std::ostringstream balanceStream;
+                            balanceStream << std::fixed << std::setprecision(2) << (dto->balance ? *dto->balance : 0.0);
+                            ex->setCellValue(row, col++, balanceStream.str());
+                            
+                            // 备注
+                            ex->setCellValue(row, col++, dto->data ? dto->data->c_str() : "");
+                            
+                            row++;
+                        }
+                    }
+                    catch (const std::exception& e) {
+                        // Lambda内部的异常，重新抛出以便外层捕获
+                        throw std::runtime_error(std::string("Excel生成错误: ") + e.what());
+                    }
+                    catch (...) {
+                        throw std::runtime_error("Excel生成错误: 未知异常");
+                    }
                 });
-                
-                // 写入数据行
-                int row = 2; // 从第2行开始（第1行是表头）
-                for (const auto& dto : *dataList) {
-                    int col = 1;
-                    
-                    // 供应商名称
-                    ex->setCellValue(row, col++, dto->customer_name ? dto->customer_name->c_str() : "");
-                    // 单据类型
-                    ex->setCellValue(row, col++, dto->category ? dto->category->c_str() : "");
-                    // 所属组织
-                    ex->setCellValue(row, col++, dto->frame ? dto->frame->c_str() : "");
-                    // 单据时间
-                    ex->setCellValue(row, col++, dto->time ? dto->time->c_str() : "");
-                    // 单据编号
-                    ex->setCellValue(row, col++, dto->number ? dto->number->c_str() : "");
-                    
-                    // 增加应付款（数值，保留2位小数）
-                    std::ostringstream cwStream;
-                    cwStream << std::fixed << std::setprecision(2) << (dto->cw ? *dto->cw : 0.0);
-                    ex->setCellValue(row, col++, cwStream.str());
-                    
-                    // 增加预付款（数值，保留2位小数）
-                    std::ostringstream piaStream;
-                    piaStream << std::fixed << std::setprecision(2) << (dto->pia ? *dto->pia : 0.0);
-                    ex->setCellValue(row, col++, piaStream.str());
-                    
-                    // 应付款余额（数值，保留2位小数）
-                    std::ostringstream balanceStream;
-                    balanceStream << std::fixed << std::setprecision(2) << (dto->balance ? *dto->balance : 0.0);
-                    ex->setCellValue(row, col++, balanceStream.str());
-                    
-                    // 备注
-                    ex->setCellValue(row, col++, dto->data ? dto->data->c_str() : "");
-                    
-                    row++;
-                }
-            });
+        }
+        catch (const std::exception& e) {
+            // Excel生成过程中的异常
+            std::string errorMsg = "Excel生成失败: ";
+            errorMsg += e.what();
+            auto errorResponse = createResponse(Status::CODE_500, errorMsg);
+            return errorResponse;
+        }
+        
+        // 检查生成的缓冲区是否为空
+        if (buff.empty()) {
+            auto errorResponse = createResponse(Status::CODE_500, "Excel生成失败: 生成的缓冲区为空");
+            return errorResponse;
+        }
         
         // 组装下发数据
         const char* charData = reinterpret_cast<const char*>(buff.data());
@@ -152,8 +195,15 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Accoun
         return response;
     }
     catch (const std::exception& e) {
-        // 异常处理
-        auto errorResponse = createResponse(Status::CODE_500, "服务器内部错误");
+        // 异常处理：输出详细错误信息以便调试
+        std::string errorMsg = "服务器内部错误: ";
+        errorMsg += e.what();
+        auto errorResponse = createResponse(Status::CODE_500, errorMsg);
+        return errorResponse;
+    }
+    catch (...) {
+        // 捕获所有其他异常
+        auto errorResponse = createResponse(Status::CODE_500, "服务器内部错误: 未知异常");
         return errorResponse;
     }
 }

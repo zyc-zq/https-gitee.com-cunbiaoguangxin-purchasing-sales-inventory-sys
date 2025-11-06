@@ -68,6 +68,12 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Invent
         InventoryBalanceReportService service;
         auto pageDTO = service.listAll(exportQuery);
         
+        // 检查pageDTO是否为空
+        if (!pageDTO) {
+            auto errorResponse = createResponse(Status::CODE_500, "服务器内部错误: 查询结果为空");
+            return errorResponse;
+        }
+        
         // 从 PageDTO 中获取数据列表
         auto dataList = pageDTO->rows;
         if (!dataList || dataList->size() == 0) {
@@ -94,111 +100,154 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Invent
         // 将仓库名称转换为有序列表
         std::vector<std::string> warehouseList(warehouseSet.begin(), warehouseSet.end());
         
+        // 检查是否有仓库数据
+        if (warehouseList.empty() && dataList->size() > 0) {
+            // 如果没有仓库数据但有商品数据，可能是数据结构问题
+            // 这种情况下仍然尝试导出，但只导出商品基本信息和汇总数据
+        }
+        
         // 将数据写入到Excel中
-        auto buff = ExcelComponent().writeVectorToBuff("库存余额报表",
-            [&dataList, &warehouseList](ExcelComponent* ex) {
-                // 构建表头：商品编号、商品名称、单位 + 每个仓库的（成本、数量、总成本）
-                std::vector<std::string> headers;
-                headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.good_number"));
-                headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.good_name"));
-                headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.good_unit"));
-                
-                // 为每个仓库添加三列：成本、数量、总成本
-                for (const auto& warehouseName : warehouseList) {
-                    headers.push_back(warehouseName + "-" + ZH_WORDS_GETTER("inventory_balance_report.field.cost"));
-                    headers.push_back(warehouseName + "-" + ZH_WORDS_GETTER("inventory_balance_report.field.qty"));
-                    headers.push_back(warehouseName + "-" + ZH_WORDS_GETTER("inventory_balance_report.field.total_cost"));
-                }
-                
-                // 添加汇总列
-                headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.summary_cost"));
-                headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.summary_nums"));
-                headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.summary_total_cost"));
-                
-                // 写入表头
-                ex->addHeader(headers);
-                
-                // 写入数据行
-                int row = 2; // 从第2行开始（第1行是表头）
-                for (const auto& dto : *dataList) {
-                    int col = 1;
-                    
-                    // 商品编号
-                    ex->setCellValue(row, col++, dto->number ? dto->number->c_str() : "");
-                    // 商品名称
-                    ex->setCellValue(row, col++, dto->name ? dto->name->c_str() : "");
-                    // 单位
-                    ex->setCellValue(row, col++, dto->unit ? dto->unit->c_str() : "");
-                    
-                    // 创建仓库数据映射（仓库名称 -> 仓库DTO）
-                    std::map<std::string, InventoryRoomDTO::Wrapper> warehouseMap;
-                    InventoryRoomDTO::Wrapper summaryRoom = nullptr;
-                    
-                    if (dto->room) {
-                        for (const auto& room : *dto->room) {
-                            if (room->warehouse_name) {
-                                std::string warehouseName = room->warehouse_name->c_str();
-                                if (warehouseName == "sum_warehouse") {
-                                    // 汇总数据
-                                    summaryRoom = room;
-                                } else {
-                                    // 普通仓库数据
-                                    warehouseMap[warehouseName] = room;
+        std::vector<std::uint8_t> buff;
+        try {
+            buff = ExcelComponent().writeVectorToBuff("库存余额报表",
+                [&dataList, &warehouseList](ExcelComponent* ex) {
+                    try {
+                        // 构建表头：商品编号、商品名称、单位 + 每个仓库的（成本、数量、总成本）
+                        std::vector<std::string> headers;
+                        headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.good_number"));
+                        headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.good_name"));
+                        headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.good_unit"));
+                        
+                        // 为每个仓库添加三列：成本、数量、总成本
+                        for (const auto& warehouseName : warehouseList) {
+                            headers.push_back(warehouseName + "-" + ZH_WORDS_GETTER("inventory_balance_report.field.cost"));
+                            headers.push_back(warehouseName + "-" + ZH_WORDS_GETTER("inventory_balance_report.field.qty"));
+                            headers.push_back(warehouseName + "-" + ZH_WORDS_GETTER("inventory_balance_report.field.total_cost"));
+                        }
+                        
+                        // 添加汇总列
+                        headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.summary_cost"));
+                        headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.summary_nums"));
+                        headers.push_back(ZH_WORDS_GETTER("inventory_balance_report.field.summary_total_cost"));
+                        
+                        // 写入表头
+                        if (ex) {
+                            ex->addHeader(headers);
+                        } else {
+                            throw std::runtime_error("ExcelComponent指针为空");
+                        }
+                        
+                        // 写入数据行
+                        int row = 2; // 从第2行开始（第1行是表头）
+                        if (!dataList) {
+                            throw std::runtime_error("数据列表为空");
+                        }
+                        
+                        for (const auto& dto : *dataList) {
+                            if (!dto) {
+                                continue; // 跳过空指针
+                            }
+                            int col = 1;
+                            
+                            // 商品编号
+                            ex->setCellValue(row, col++, dto->number ? dto->number->c_str() : "");
+                            // 商品名称
+                            ex->setCellValue(row, col++, dto->name ? dto->name->c_str() : "");
+                            // 单位
+                            ex->setCellValue(row, col++, dto->unit ? dto->unit->c_str() : "");
+                            
+                            // 创建仓库数据映射（仓库名称 -> 仓库DTO）
+                            std::map<std::string, InventoryRoomDTO::Wrapper> warehouseMap;
+                            InventoryRoomDTO::Wrapper summaryRoom = nullptr;
+                            
+                            // 安全地访问room列表
+                            if (dto->room && dto->room->size() > 0) {
+                                for (const auto& room : *dto->room) {
+                                    if (room && room->warehouse_name) {
+                                        std::string warehouseName = room->warehouse_name->c_str();
+                                        if (warehouseName == "sum_warehouse") {
+                                            // 汇总数据
+                                            summaryRoom = room;
+                                        } else {
+                                            // 普通仓库数据
+                                            warehouseMap[warehouseName] = room;
+                                        }
+                                    }
                                 }
                             }
+                            
+                            // 为每个仓库写入数据（成本、数量、总成本）
+                            for (const auto& warehouseName : warehouseList) {
+                                auto it = warehouseMap.find(warehouseName);
+                                if (it != warehouseMap.end() && it->second) {
+                                    // 有该仓库的数据
+                                    auto room = it->second;
+                                    // 成本（保留2位小数）
+                                    std::ostringstream costStream;
+                                    costStream << std::fixed << std::setprecision(2) << (room->cost ? *room->cost : 0.0);
+                                    ex->setCellValue(row, col++, costStream.str());
+                                    // 数量（保留2位小数）
+                                    std::ostringstream qtyStream;
+                                    qtyStream << std::fixed << std::setprecision(2) << (room->qty ? *room->qty : 0.0);
+                                    ex->setCellValue(row, col++, qtyStream.str());
+                                    // 总成本（保留2位小数）
+                                    std::ostringstream totalCostStream;
+                                    totalCostStream << std::fixed << std::setprecision(2) << (room->total_cost ? *room->total_cost : 0.0);
+                                    ex->setCellValue(row, col++, totalCostStream.str());
+                                } else {
+                                    // 没有该仓库的数据，填入空值
+                                    ex->setCellValue(row, col++, "");
+                                    ex->setCellValue(row, col++, "");
+                                    ex->setCellValue(row, col++, "");
+                                }
+                            }
+                            
+                            // 写入汇总数据
+                            if (summaryRoom) {
+                                // 汇总成本（保留2位小数）
+                                std::ostringstream summaryCostStream;
+                                summaryCostStream << std::fixed << std::setprecision(2) << (summaryRoom->cost ? *summaryRoom->cost : 0.0);
+                                ex->setCellValue(row, col++, summaryCostStream.str());
+                                // 汇总数量（保留2位小数）
+                                std::ostringstream summaryQtyStream;
+                                summaryQtyStream << std::fixed << std::setprecision(2) << (summaryRoom->qty ? *summaryRoom->qty : 0.0);
+                                ex->setCellValue(row, col++, summaryQtyStream.str());
+                                // 汇总总成本（保留2位小数）
+                                std::ostringstream summaryTotalCostStream;
+                                summaryTotalCostStream << std::fixed << std::setprecision(2) << (summaryRoom->total_cost ? *summaryRoom->total_cost : 0.0);
+                                ex->setCellValue(row, col++, summaryTotalCostStream.str());
+                            } else {
+                                // 没有汇总数据，填入空值
+                                ex->setCellValue(row, col++, "");
+                                ex->setCellValue(row, col++, "");
+                                ex->setCellValue(row, col++, "");
+                            }
+                            
+                            row++;
                         }
                     }
-                    
-                    // 为每个仓库写入数据（成本、数量、总成本）
-                    for (const auto& warehouseName : warehouseList) {
-                        auto it = warehouseMap.find(warehouseName);
-                        if (it != warehouseMap.end()) {
-                            // 有该仓库的数据
-                            auto room = it->second;
-                            // 成本（保留2位小数）
-                            std::ostringstream costStream;
-                            costStream << std::fixed << std::setprecision(2) << (room->cost ? *room->cost : 0.0);
-                            ex->setCellValue(row, col++, costStream.str());
-                            // 数量（保留2位小数）
-                            std::ostringstream qtyStream;
-                            qtyStream << std::fixed << std::setprecision(2) << (room->qty ? *room->qty : 0.0);
-                            ex->setCellValue(row, col++, qtyStream.str());
-                            // 总成本（保留2位小数）
-                            std::ostringstream totalCostStream;
-                            totalCostStream << std::fixed << std::setprecision(2) << (room->total_cost ? *room->total_cost : 0.0);
-                            ex->setCellValue(row, col++, totalCostStream.str());
-                        } else {
-                            // 没有该仓库的数据，填入空值
-                            ex->setCellValue(row, col++, "");
-                            ex->setCellValue(row, col++, "");
-                            ex->setCellValue(row, col++, "");
-                        }
+                    catch (const std::exception& e) {
+                        // Lambda内部的异常，重新抛出以便外层捕获
+                        throw std::runtime_error(std::string("Excel生成错误: ") + e.what());
                     }
-                    
-                    // 写入汇总数据
-                    if (summaryRoom) {
-                        // 汇总成本（保留2位小数）
-                        std::ostringstream summaryCostStream;
-                        summaryCostStream << std::fixed << std::setprecision(2) << (summaryRoom->cost ? *summaryRoom->cost : 0.0);
-                        ex->setCellValue(row, col++, summaryCostStream.str());
-                        // 汇总数量（保留2位小数）
-                        std::ostringstream summaryQtyStream;
-                        summaryQtyStream << std::fixed << std::setprecision(2) << (summaryRoom->qty ? *summaryRoom->qty : 0.0);
-                        ex->setCellValue(row, col++, summaryQtyStream.str());
-                        // 汇总总成本（保留2位小数）
-                        std::ostringstream summaryTotalCostStream;
-                        summaryTotalCostStream << std::fixed << std::setprecision(2) << (summaryRoom->total_cost ? *summaryRoom->total_cost : 0.0);
-                        ex->setCellValue(row, col++, summaryTotalCostStream.str());
-                    } else {
-                        // 没有汇总数据，填入空值
-                        ex->setCellValue(row, col++, "");
-                        ex->setCellValue(row, col++, "");
-                        ex->setCellValue(row, col++, "");
+                    catch (...) {
+                        throw std::runtime_error("Excel生成错误: 未知异常");
                     }
-                    
-                    row++;
-                }
-            });
+                });
+        }
+        catch (const std::exception& e) {
+            // Excel生成过程中的异常
+            std::string errorMsg = "Excel生成失败: ";
+            errorMsg += e.what();
+            auto errorResponse = createResponse(Status::CODE_500, errorMsg);
+            return errorResponse;
+        }
+        
+        // 检查生成的缓冲区是否为空
+        if (buff.empty()) {
+            auto errorResponse = createResponse(Status::CODE_500, "Excel生成失败: 生成的缓冲区为空");
+            return errorResponse;
+        }
         
         // 组装下发数据
         const char* charData = reinterpret_cast<const char*>(buff.data());
@@ -219,8 +268,15 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Invent
         return response;
     }
     catch (const std::exception& e) {
-        // 异常处理
-        auto errorResponse = createResponse(Status::CODE_500, "服务器内部错误");
+        // 异常处理：输出详细错误信息以便调试
+        std::string errorMsg = "服务器内部错误: ";
+        errorMsg += e.what();
+        auto errorResponse = createResponse(Status::CODE_500, errorMsg);
+        return errorResponse;
+    }
+    catch (...) {
+        // 捕获所有其他异常
+        auto errorResponse = createResponse(Status::CODE_500, "服务器内部错误: 未知异常");
         return errorResponse;
     }
 }

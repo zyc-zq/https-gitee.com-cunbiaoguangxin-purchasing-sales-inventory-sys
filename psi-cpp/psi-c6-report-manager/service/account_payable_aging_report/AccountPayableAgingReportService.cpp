@@ -80,6 +80,7 @@ AccountPayableAgingReportPageDTO::Wrapper AccountPayableAgingReportService::list
 	
 	// 如果没有数据，直接返回
 	if (result.empty()) {
+		//cout << "no data";
 		pages->total = v_int64(0);
 		pages->pages = v_int64(0);
 		return pages;

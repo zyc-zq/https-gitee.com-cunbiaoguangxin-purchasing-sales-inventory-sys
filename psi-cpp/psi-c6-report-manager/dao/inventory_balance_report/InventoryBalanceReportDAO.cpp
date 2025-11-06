@@ -42,9 +42,10 @@ InventoryBalanceReportDAO::selectWithPage(const InventoryBalanceReportQuery::Wra
 	sql << "  WHERE 1=1\n";
 	
 	// 时间筛选：截止到 end_date 当天（含 23:59:59）
+	// 注意：summary.time 字段是 datetime 类型，直接使用字符串比较
 	if (query->end_date) {
 		std::string endDateTime = query->end_date.getValue("") + " 23:59:59";
-		sql << "    AND s.time <= UNIX_TIMESTAMP(?)\n";
+		sql << "    AND s.time <= ?\n";
 		SQLPARAMS_PUSH(params, "s", std::string, endDateTime);
 	}
 	
@@ -78,15 +79,18 @@ InventoryBalanceReportDAO::selectWithPage(const InventoryBalanceReportQuery::Wra
 	// 这样可以避免加载所有数据到内存，提高性能
 	
 	// 方案：先获取当前页的商品列表（使用ROW_NUMBER窗口函数）
+	// 注意：先进行DISTINCT去重，再计算ROW_NUMBER，避免重复记录
 	sql << ", product_list AS (\n";
-	sql << "  SELECT DISTINCT g.id AS goods_id,\n";
-	sql << "         g.number AS number,\n";
-	sql << "         g.name AS name,\n";
-	sql << "         g.unit AS unit,\n";
-	sql << "         ROW_NUMBER() OVER (ORDER BY g.name) AS rn\n";
-	sql << "  FROM mov m\n";
-	sql << "  JOIN goods g ON g.id = m.goods\n";
-	sql << "  JOIN warehouse w ON w.id = m.warehouse\n";
+	sql << "  SELECT goods_id, number, name, unit,\n";
+	sql << "         ROW_NUMBER() OVER (ORDER BY name) AS rn\n";
+	sql << "  FROM (\n";
+	sql << "    SELECT DISTINCT g.id AS goods_id,\n";
+	sql << "           g.number AS number,\n";
+	sql << "           g.name AS name,\n";
+	sql << "           g.unit AS unit\n";
+	sql << "    FROM mov m\n";
+	sql << "    JOIN goods g ON g.id = m.goods\n";
+	sql << "  ) AS distinct_products\n";
 	sql << ")\n";
 	
 	sql << ", paged_products AS (\n";
@@ -145,9 +149,10 @@ uint64_t InventoryBalanceReportDAO::count(const InventoryBalanceReportQuery::Wra
 	sql << "  WHERE 1=1\n";
 	
 	// 时间筛选
+	// 注意：summary.time 字段是 datetime 类型，直接使用字符串比较
 	if (query->end_date) {
 		std::string endDateTime = query->end_date.getValue("") + " 23:59:59";
-		sql << "    AND s.time <= UNIX_TIMESTAMP(?)\n";
+		sql << "    AND s.time <= ?\n";
 		SQLPARAMS_PUSH(params, "s", std::string, endDateTime);
 	}
 	
