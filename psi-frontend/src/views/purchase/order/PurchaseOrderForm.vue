@@ -13,6 +13,26 @@
         </div>
         <div class="toolbar-right">
           <div class="btn-join">
+            <!-- 批量操作按钮组：当有选中项时显示 -->
+            <template v-if="selected.length > 0">
+              <el-popover
+                class="btnGroupPopover"
+                placement="bottom"
+                popper-class="blockPopover"
+                trigger="click"
+              >
+                <template #reference>
+                  <el-button type="info">操作</el-button>
+                </template>
+                <ul>
+                  <li @click="onBatchExamine(0)">审核</li>
+                  <li @click="onBatchExamine(1)">反审核</li>
+                  <li @click="onBatchCheck(0)">核对</li>
+                  <li @click="onBatchCheck(1)">反核对</li>
+                </ul>
+              </el-popover>
+              <el-button @click="onBatchDelete" type="info">删除</el-button>
+            </template>
             <OperationButtons
               :show-add="false"
               :show-batch="true"
@@ -630,7 +650,7 @@
   ])
   
   // 给 OperationButtons 用的列描述（不是表格必须按这个渲染）
-  const columns = [
+  const columns: Array<{ prop: string; label: string; width: number }> = [
     { prop: 'org', label: '所属组织', width: 120 },
     { prop: 'supplier', label: '供应商', width: 120 },
     { prop: 'billTime', label: '单据时间', width: 130 },
@@ -640,7 +660,7 @@
     { prop: 'paymentAmount', label: '单据付款', width: 130 },
     { prop: 'writeoffAmount', label: '核销金额', width: 130 },
     { prop: 'feeAmount', label: '单据费用', width: 130 },
-    { prop: 'relatedPerson', label: '关联人员', width: 120 },
+    { prop: 'relatedPerson', label: '关联人员', width: 130 },
     { prop: 'auditStatus', label: '审核状态', width: 100 },
     { prop: 'stockStatus', label: '入库状态', width: 120 },
     { prop: 'writeoffStatus', label: '核销状态', width: 120 },
@@ -651,7 +671,7 @@
     { prop: 'maker', label: '制单人', width: 100 },
     { prop: 'remark', label: '备注信息', width: 160 }
   ]
-  
+
   /* 搜索部分 */
   type SearchFormData = {
     supplier?: string | null
@@ -662,15 +682,15 @@
   }
   const searchModel = reactive<SearchFormData>({})
   const goodSearchRef = ref<InstanceType<typeof GoodSearchForm> | null>(null)
-  
+
   const originalAllData = ref<RowData[]>([])
-  
+
   /* 选择 */
   const selected = ref<RowData[]>([])
   const handleSelectionChange = (rows: RowData[]) => {
     selected.value = rows
   }
-  
+
   /* 排序 */
   const sortKey = ref<string>('')
   const sortOrder = ref<'asc' | 'desc' | ''>('')
@@ -684,7 +704,7 @@
       return va < vb ? 1 : va > vb ? -1 : 0
     })
   }
-  
+
   /* 合计 / 分页 */
   const totalBillAmount = computed(() => tableData.value.reduce((s, r) => s + (r.billAmount || 0), 0))
   const totalRealAmount = computed(() => tableData.value.reduce((s, r) => s + (r.realAmount || 0), 0))
@@ -693,18 +713,18 @@
     tableData.value.reduce((s, r) => s + (r.writeoffAmount || 0), 0)
   )
   const totalFee = computed(() => tableData.value.reduce((s, r) => s + (r.feeAmount || 0), 0))
-  
+
   const currentPage = ref(1)
   const pageSize = ref(10)
   const pagedData = computed(() => {
     const s = (currentPage.value - 1) * pageSize.value
     return tableData.value.slice(s, s + pageSize.value)
   })
-  
+
   /* 搜索过滤（这里还是本地的） */
   const includes = (src?: string, kw?: string | null) =>
     (src ?? '').toLowerCase().includes((kw ?? '').trim().toLowerCase())
-  
+
   const onGoodSearch = (payload: SearchFormData) => {
     const cond = payload ?? {}
     const list = originalAllData.value.filter((row) => {
@@ -716,7 +736,7 @@
     tableData.value = list
     currentPage.value = 1
   }
-  
+
   /* 刷新 */
   const refreshing = ref(false)
   const onRefresh = () => {
@@ -732,19 +752,19 @@
       ElMessage.success('已刷新为默认排序')
     }, 600)
   }
-  
+
   /* 批量 */
   const onBatch = () => {
     ElMessage.info('打开批量操作窗口（示例）')
   }
-  
+
   /* 导入（保持原逻辑） */
   const onImportData = (rows: any[]) => {
     const mapped: RowData[] = rows.map((r, i) => ({
       org: r.org ?? '默认组织',
       supplier: r.supplier ?? r.供应商 ?? '导入供应商' + (i + 1),
       billTime: r.billTime ?? r.单据时间 ?? new Date().toISOString().slice(0, 10),
-      billNo: r.billNo ?? r.单据编号 ?? 'CGD' + Date.now() + i,
+      billNo: r.billNo ?? r.单据编号 ?? 'CGDD' + Date.now() + i,
       billAmount: Number(r.billAmount ?? r.单据金额 ?? 0),
       realAmount: Number(r.realAmount ?? r.实际金额 ?? r.billAmount ?? 0),
       paymentAmount: Number(r.paymentAmount ?? r.单据付款 ?? 0),
@@ -768,7 +788,7 @@
     originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
     ElMessage.success(`已导入 ${mapped.length} 条记录`)
   }
-  
+
   /* 详情 */
   const detailVisible = ref(false)
   const currentRow = ref<RowData | null>(null)
@@ -780,7 +800,7 @@
     ElMessage.success('详情已保存（示例）')
     detailVisible.value = false
   }
-  
+
   /* 删除 */
   const onDelete = (row: RowData) => {
     ElMessageBox.confirm(`确定删除单据【${row.billNo}】吗？`, '提示', {
@@ -796,16 +816,131 @@
       })
       .catch(() => {})
   }
-  
+
+  /* 批量审核/反审核 */
+  const onBatchExamine = (type: 0 | 1) => {
+    // type: 0=审核, 1=反审核
+    const validRows: RowData[] = []
+    
+    selected.value.forEach((row) => {
+      const currentStatus = row.auditStatus
+      // 审核：只处理未审核的
+      if (type === 0 && currentStatus === '未审核') {
+        validRows.push(row)
+      }
+      // 反审核：只处理已审核的
+      if (type === 1 && currentStatus === '已审核') {
+        validRows.push(row)
+      }
+    })
+
+    if (validRows.length === 0) {
+      ElMessage.warning('无可操作单据！')
+      return
+    }
+
+    // 执行批量操作
+    validRows.forEach((row) => {
+      row.auditStatus = type === 0 ? '已审核' : '未审核'
+    })
+
+    // 更新原始集合
+    originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+    
+    // 清空选中项
+    selected.value = []
+    if (tableRef.value) {
+      tableRef.value.clearSelection()
+    }
+
+    ElMessage.success(`操作成功！共处理 ${validRows.length} 条单据`)
+  }
+
+  /* 批量核对/反核对 */
+  const onBatchCheck = (type: 0 | 1) => {
+    // type: 0=核对, 1=反核对
+    const validRows: RowData[] = []
+    
+    selected.value.forEach((row) => {
+      const currentStatus = row.checkStatus
+      // 核对：只处理未核对的
+      if (type === 0 && currentStatus === '未核对') {
+        validRows.push(row)
+      }
+      // 反核对：只处理已核对的
+      if (type === 1 && currentStatus === '已核对') {
+        validRows.push(row)
+      }
+    })
+
+    if (validRows.length === 0) {
+      ElMessage.warning('无可操作单据！')
+      return
+    }
+
+    // 执行批量操作
+    validRows.forEach((row) => {
+      row.checkStatus = type === 0 ? '已核对' : '未核对'
+    })
+
+    // 更新原始集合
+    originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+    
+    // 清空选中项
+    selected.value = []
+    if (tableRef.value) {
+      tableRef.value.clearSelection()
+    }
+
+    ElMessage.success(`操作成功！共处理 ${validRows.length} 条单据`)
+  }
+
+  /* 批量删除 */
+  const onBatchDelete = () => {
+    if (selected.value.length === 0) {
+      ElMessage.warning('未选择要删除的数据！')
+      return
+    }
+
+    ElMessageBox.confirm(
+      `确定删除选中的 ${selected.value.length} 条单据吗？`,
+      '提示',
+      {
+        type: 'warning',
+        confirmButtonText: '删除',
+        cancelButtonText: '取消'
+      }
+    )
+      .then(() => {
+        // 获取要删除的单据编号
+        const billNos = selected.value.map((r) => r.billNo)
+        
+        // 从数据中删除
+        tableData.value = tableData.value.filter((r) => !billNos.includes(r.billNo))
+        
+        // 更新原始集合
+        originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+        
+        // 清空选中项
+        selected.value = []
+        if (tableRef.value) {
+          tableRef.value.clearSelection()
+        }
+
+        ElMessage.success(`删除成功！共删除 ${billNos.length} 条单据`)
+      })
+      .catch(() => {})
+  }
+
   /* 固定横向滚动条联动 */
-  const tableWrapper = ref<HTMLElement | null>(null)
   const tableRef = ref()
+  const tableWrapper = ref<HTMLElement | null>(null)
   const bodyWrapper = ref<HTMLElement | null>(null)
   const headerWrapper = ref<HTMLElement | null>(null)
   const xScroll = ref<HTMLElement | null>(null)
   const xInner = ref<HTMLElement | null>(null)
   let ro: ResizeObserver | null = null
-  
+
   const setWidths = () => {
     if (!bodyWrapper.value || !xInner.value) return
     xInner.value.style.width = bodyWrapper.value.scrollWidth + 'px'
@@ -824,16 +959,16 @@
       if (headerWrapper.value) headerWrapper.value.scrollLeft = xScroll.value.scrollLeft
     }
   }
-  
+
   onMounted(async () => {
     // 初始化原始数据
     originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-  
+
     await nextTick()
     const tableEl = (tableRef.value?.$el ?? null) as HTMLElement | null
     bodyWrapper.value = tableEl?.querySelector('.el-table__body-wrapper') as HTMLElement | null
     headerWrapper.value = tableEl?.querySelector('.el-table__header-wrapper') as HTMLElement | null
-  
+
     if (bodyWrapper.value) {
       bodyWrapper.value.addEventListener('scroll', bodyScroll, { passive: true })
     }
@@ -846,226 +981,199 @@
       ro.observe(bodyWrapper.value)
     }
   })
-  
+
   onBeforeUnmount(() => {
     if (bodyWrapper.value) bodyWrapper.value.removeEventListener('scroll', bodyScroll)
     if (xScroll.value) xScroll.value.removeEventListener('scroll', xScrollScroll)
     if (ro && bodyWrapper.value) ro.unobserve(bodyWrapper.value)
     ro = null
   })
-  
+
   /* 工具函数：数字加千分位 */
   const formatNumber = (n: number | undefined | null) => {
     const num = Number(n ?? 0)
     return Number.isFinite(num) ? num.toLocaleString() : '0'
   }
-  </script>
-  
-  <style scoped>
-  .purchase-order-form {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    background: #fff;
-  }
-  .toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;
-  }
-  .table-section {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-  }
-  .table-wrapper {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-bottom: 14px;
-    border-bottom: 1px solid #ebeef5;
-  }
-  .table-wrapper :deep(.el-table__body-wrapper) {
-    overflow-x: hidden !important;
-  }
-  .table-wrapper :deep(.el-table__header-wrapper) {
-    overflow: hidden !important;
-  }
-  
-  .bottom-bar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: #f7f8fa;
-    border-top: 1px solid #ebeef5;
-    padding: 4px 10px;
-    height: 40px;
-    /* 贴底 */
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-  }
-  
-  /* 左边分页不挤 */
-  .status-left {
-    flex: 0 0 auto;
-  }
-  
-  /* 中间的横向拖动条占剩余空间 */
-  .x-scroll {
-    flex: 1 1 auto;
-    height: 12px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    background: #f0f2f5;
-    border-radius: 6px;
-    /* 让滚动条更好点 */
-  }
-  .x-scroll-inner {
-    height: 1px;
-  }
-  .scrollbar::-webkit-scrollbar,
-  .table-wrapper::-webkit-scrollbar {
-    height: 12px;
-    width: 12px;
-  }
-  .scrollbar::-webkit-scrollbar-thumb,
-  .table-wrapper::-webkit-scrollbar-thumb {
-    background: #c0c4cc;
-    border-radius: 6px;
-    border: 2px solid #f0f2f5;
-  }
-  
-  /* 状态栏 */
-  .status-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #f7f8fa;
-    border-top: 1px solid #ebeef5;
-    height: 28px;
-    padding: 4px 10px;
-    font-size: 13px;
-    color: #606266;
-  }
-  /* 右边合计不换行 */
-  .status-right {
-    flex: 0 0 auto;
-    white-space: nowrap;
-    font-size: 13px;
-    color: #606266;
-  }
-  .ml-24 {
-    margin-left: 24px;
-  }
-  
-  /* 顶部按钮联动 */
-  .btn-join {
-    display: inline-flex;
-    align-items: center;
-  }
-  .btn-join > * + * {
-    margin-left: -1px;
-  }
-  
-  /* 表头排序样式 */
-  .header-sortable {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .col-title {
-    white-space: nowrap;
-  }
-  .sort-vertical {
-    display: inline-flex;
-    flex-direction: column;
-    margin-left: 4px;
-    line-height: 10px;
-  }
-  .sort-vertical .el-icon {
-    font-size: 14px;
-    color: #c0c4cc;
-    cursor: pointer;
-  }
-  .sort-vertical .el-icon.active {
-    color: #409eff;
-  }
-  
-  /* 操作列按钮 */
-  .op-row {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .op-btn {
-    height: 28px;
-    line-height: 26px;
-    background: #fff;
-    color: #606266;
-    border: 1px solid #dcdfe6;
-    border-radius: 0;
-    padding: 0 10px;
-    transition: all 0.15s ease;
-  }
-  .op-row > * + * {
-    margin-left: -1px;
-  }
-  .op-row :deep(.el-dropdown .el-button) {
-    border-radius: 0 !important;
-  }
-  .op-row .op-btn:hover {
-    border-color: #409eff;
-    color: #409eff;
-  }
-  
-  /* 状态 + 小按钮 */
-  .status-with-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-  }
-  .mini-trigger {
-    padding: 0;
-    min-height: 20px;
-  }
-  
-  /* 内部弹窗表格 */
-  .inner-pop-table {
-    width: 100%;
-  }
-  .inner-pop-table table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-  }
-  .inner-pop-table th,
-  .inner-pop-table td {
-    border: 1px solid #ebeef5;
-    padding: 4px 6px;
-    text-align: center;
-    white-space: nowrap;
-  }
-  .inner-pop-table th {
-    background: #f7f8fa;
-    font-weight: 500;
-  }
-  .inner-pop-table .num {
-    text-align: right;
-  }
-  .inner-pop-table .empty {
-    text-align: center;
-    color: #999;
-  }
-  
-  .mr-8 {
-    margin-right: 8px;
-  }
-  </style> 
+</script>
+
+<style scoped>
+.purchase-order-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #fff;
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+}
+.table-section {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.table-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #ebeef5;
+}
+.table-wrapper :deep(.el-table__body-wrapper) {
+  overflow-x: hidden !important;
+}
+.table-wrapper :deep(.el-table__header-wrapper) {
+  overflow: hidden !important;
+}
+
+/* 中间的横向拖动条占剩余空间 */
+.x-scroll {
+  flex: 1 1 auto;
+  height: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #f0f2f5;
+  border-radius: 6px;
+}
+.x-scroll-inner {
+  height: 1px;
+}
+
+/* 状态栏 */
+.status-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f7f8fa;
+  border-top: 1px solid #ebeef5;
+  height: 28px;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: #606266;
+}
+/* 左边分页不挤 */
+.status-left {
+  flex: 0 0 auto;
+}
+/* 右边合计不换行 */
+.status-right {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #606266;
+}
+.ml-24 {
+  margin-left: 24px;
+}
+
+/* 顶部按钮联动 */
+.btn-join {
+  display: inline-flex;
+  align-items: center;
+}
+.btn-join > * + * {
+  margin-left: -1px;
+}
+
+/* 表头排序样式 */
+.header-sortable {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.col-title {
+  white-space: nowrap;
+}
+.sort-vertical {
+  display: inline-flex;
+  flex-direction: column;
+  margin-left: 4px;
+  line-height: 10px;
+}
+.sort-vertical .el-icon {
+  font-size: 14px;
+  color: #c0c4cc;
+  cursor: pointer;
+}
+.sort-vertical .el-icon.active {
+  color: #409eff;
+}
+
+/* 操作列按钮 */
+.op-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.op-btn {
+  height: 28px;
+  line-height: 26px;
+  background: #fff;
+  color: #606266;
+  border: 1px solid #dcdfe6;
+  border-radius: 0;
+  padding: 0 10px;
+  transition: all 0.15s ease;
+}
+.op-row > * + * {
+  margin-left: -1px;
+}
+.op-row :deep(.el-dropdown .el-button) {
+  border-radius: 0 !important;
+}
+.op-row .op-btn:hover {
+  border-color: #409eff;
+  color: #409eff;
+}
+
+/* 状态 + 小按钮 */
+.status-with-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.mini-trigger {
+  padding: 0;
+  min-height: 20px;
+}
+
+/* 内部弹窗表格 */
+.inner-pop-table {
+  width: 100%;
+}
+.inner-pop-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.inner-pop-table th,
+.inner-pop-table td {
+  border: 1px solid #ebeef5;
+  padding: 4px 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+.inner-pop-table th {
+  background: #f5f7fa;
+  font-weight: 500;
+}
+.inner-pop-table td.num {
+  text-align: right;
+}
+.inner-pop-table td.empty {
+  text-align: center;
+  color: #909399;
+}
+
+.mr-8 {
+  margin-right: 8px;
+}
+</style> 

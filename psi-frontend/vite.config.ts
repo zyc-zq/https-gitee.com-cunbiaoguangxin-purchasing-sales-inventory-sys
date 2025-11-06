@@ -18,13 +18,13 @@ export default defineConfig({
       '/api': {
         changeOrigin: true,
         //FIXME[TEST_CODE]:使用Apifox云MOCK,联调阶段需要修改成网关地址
-        target: 'https://apifoxmock.com/m1/5579661-5257590-default',
+        target: 'http://39.103.62.65:10001',
         rewrite: (path) => path.replace(/^\/api/, '')
       },
       '/captcha': {
         changeOrigin: true,
         //FIXME[TEST_CODE]:联调阶段需要修改成网关地址
-        target: 'http://localhost:10680',
+        target: 'http://39.103.62.65:10001',
         rewrite: (path) => path.replace(/^\/captcha/, '')
       }
     }

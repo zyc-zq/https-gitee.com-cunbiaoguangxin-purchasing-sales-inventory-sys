@@ -13,6 +13,24 @@
       </div>
       <div class="toolbar-right">
         <div class="btn-join">
+          <!-- 批量操作按钮组：当有选中项时显示 -->
+          <template v-if="selected.length > 0">
+            <el-popover
+              class="btnGroupPopover"
+              placement="bottom"
+              popper-class="blockPopover"
+              trigger="click"
+            >
+              <template #reference>
+                <el-button type="info">操作</el-button>
+              </template>
+              <ul>
+                <li @click="onBatchExamine(0)">审核</li>
+                <li @click="onBatchExamine(1)">反审核</li>
+              </ul>
+            </el-popover>
+            <el-button @click="onBatchDelete" type="info">删除</el-button>
+          </template>
           <OperationButtons
             :show-add="false"
             :show-batch="true"
@@ -420,9 +438,85 @@ const onDelete = (row: RowData) => {
     .then(() => {
       const i = tableData.value.findIndex((r) => r.orderNo === row.orderNo)
       if (i > -1) tableData.value.splice(i, 1)
-      // 更新原始集合，避免刷新后“复活”
+      // 更新原始集合，避免刷新后"复活"
       originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
       ElMessage.success('删除成功')
+    })
+    .catch(() => {})
+}
+
+/* 批量审核/反审核 */
+const onBatchExamine = (type: 0 | 1) => {
+  // type: 0=审核, 1=反审核
+  const validRows: RowData[] = []
+  
+  selected.value.forEach((row) => {
+    const currentStatus = row.auditStatus
+    // 审核：只处理未审核的
+    if (type === 0 && currentStatus === '未审核') {
+      validRows.push(row)
+    }
+    // 反审核：只处理已审核的
+    if (type === 1 && currentStatus === '已审核') {
+      validRows.push(row)
+    }
+  })
+
+  if (validRows.length === 0) {
+    ElMessage.warning('无可操作单据！')
+    return
+  }
+
+  // 执行批量操作
+  validRows.forEach((row) => {
+    row.auditStatus = type === 0 ? '已审核' : '未审核'
+  })
+
+  // 更新原始集合
+  originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+  
+  // 清空选中项
+  selected.value = []
+  if (tableRef.value) {
+    tableRef.value.clearSelection()
+  }
+
+  ElMessage.success(`操作成功！共处理 ${validRows.length} 条单据`)
+}
+
+/* 批量删除 */
+const onBatchDelete = () => {
+  if (selected.value.length === 0) {
+    ElMessage.warning('未选择要删除的数据！')
+    return
+  }
+
+  ElMessageBox.confirm(
+    `确定删除选中的 ${selected.value.length} 条单据吗？`,
+    '提示',
+    {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消'
+    }
+  )
+    .then(() => {
+      // 获取要删除的单据编号
+      const orderNos = selected.value.map((r) => r.orderNo)
+      
+      // 从数据中删除
+      tableData.value = tableData.value.filter((r) => !orderNos.includes(r.orderNo))
+      
+      // 更新原始集合
+      originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+      
+      // 清空选中项
+      selected.value = []
+      if (tableRef.value) {
+        tableRef.value.clearSelection()
+      }
+
+      ElMessage.success(`删除成功！共删除 ${orderNos.length} 条单据`)
     })
     .catch(() => {})
 }

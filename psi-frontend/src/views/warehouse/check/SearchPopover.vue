@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-29 07:56:03
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-30 16:43:37
+ * @LastEditTime: 2025-11-03 21:39:21
  * @FilePath: \psi-frontend\src\views\warehouse\check\SearchPopover.vue
  * @Description: 仓库管理-库存盘点-搜索弹窗
 -->
@@ -39,6 +39,7 @@ const searchForm = ref<SearchFormData>({})
 const searchConfig = reactive<GoodSearchConfig>({
   // 显示需要的字段
   showGoods: true, // 显示商品名称
+  showWarehouse: true, // 启用仓库高级搜索
   // 隐藏其他不需要的字段
   showNumber: false,
   showSupplier: false,
@@ -71,30 +72,36 @@ const searchConfig = reactive<GoodSearchConfig>({
       clearable: true,
       treeData: [
         {
-          value: '1',
-          label: '电子产品',
+          value: '0',
+          label: '默认类型',
           children: [
             {
-              value: '1-1',
-              label: '手机'
+              value: '1',
+              label: '电子产品',
+              children: [
+                {
+                  value: '1-1',
+                  label: '手机'
+                },
+                {
+                  value: '1-2',
+                  label: '电脑'
+                }
+              ]
             },
             {
-              value: '1-2',
-              label: '电脑'
-            }
-          ]
-        },
-        {
-          value: '2',
-          label: '服装',
-          children: [
-            {
-              value: '2-1',
-              label: '男装'
-            },
-            {
-              value: '2-2',
-              label: '女装'
+              value: '2',
+              label: '服装',
+              children: [
+                {
+                  value: '2-1',
+                  label: '男装'
+                },
+                {
+                  value: '2-2',
+                  label: '女装'
+                }
+              ]
             }
           ]
         }
@@ -116,18 +123,9 @@ const searchConfig = reactive<GoodSearchConfig>({
       label: '请输入商品条码',
       type: 'input'
     },
+    // 移除原来的 warehouseId 自定义字段，因为现在使用组件内置的仓库搜索
     {
-      key: 'warehouseId',
-      label: '请选择仓库信息',
-      type: 'select',
-      options: [
-        { label: '仓库1', value: 'warehouse1' },
-        { label: '仓库2', value: 'warehouse2' },
-        { label: '仓库3', value: 'warehouse3' }
-      ]
-    },
-    {
-      key: 'goodsCode',
+      key: 'goodsRemark',
       label: '请输入商品备注',
       type: 'input'
     }
@@ -137,14 +135,14 @@ const searchConfig = reactive<GoodSearchConfig>({
 // 处理搜索事件
 function handleSearch(formData: SearchFormData) {
   const searchParams = {
-    goodsName: formData.goodsName,
+    goodsName: formData.goods, // 注意：组件内置的商品名称字段是 goods
     goodsNumber: formData.goodsNumber,
     goodsSpec: formData.goodsSpec,
     goodsCategoryId: formData.goodsCategoryId,
     goodsBrand: formData.goodsBrand,
     goodsCode: formData.goodsCode,
-    warehouseId: formData.warehouseId ? [formData.warehouseId] : undefined,
-    stockState: formData.stockState ? Number(formData.stockState) : undefined,
+    warehouseName: formData.warehouse, // 使用组件内置的仓库字段
+    goodsRemark: formData.goodsRemark, // 商品备注
     pageIndex: props.pagination?.pageIndex || 1,
     pageSize: props.pagination?.pageSize || 20
   }
