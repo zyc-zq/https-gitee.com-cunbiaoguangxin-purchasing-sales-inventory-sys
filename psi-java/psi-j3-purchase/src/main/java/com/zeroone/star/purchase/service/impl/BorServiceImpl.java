@@ -39,12 +39,18 @@ import java.util.stream.Collectors;
 @Service
 public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBorService {
 
+    /**
+     * 获取采购订单列表(条件+分页)
+     * @Author 待兼唐怀瑟
+     * @param query
+     * @return
+     */
     @Override
     public PageDTO<PurchaseOrderListDTO> listPurchaseOrders(PurchaseOrderQuery query) {
-        // 1. 分页插件对象
+        // 分页插件对象
         IPage<BorDO> ipage = new Page<>(query.getPageIndex(), query.getPageSize());
 
-        // 2. 条件
+        // 条件
         LambdaQueryWrapper<BorDO> w = new LambdaQueryWrapper<>();
         w.likeRight(StringUtils.isNotBlank(query.getNumber()), BorDO::getNumber, query.getNumber())
                 .eq(StringUtils.isNotBlank(query.getSupplier()), BorDO::getSupplier, query.getSupplier())
@@ -85,6 +91,12 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
     @Resource
     private BuyMapper buyMapper;
 
+    /**
+     * 获取指定采购订单详情
+     * @Author 待兼唐怀瑟
+     * @param id
+     * @return
+     */
     @Override
     public PurchaseOrderDetailDTO getPurchaseOrderDetail(String id) {
         BorDO bor = this.getById(id);
@@ -133,11 +145,12 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
         return dto;
     }
 
-    //@Override
-    //public PurchaseNoteGenerateDataDTO generatePurchaseData(List<String> ids) {
-    //    return null;
-    //}
-
+    /**
+     * 审核/反审核(支持批量)
+     * @Author 待兼唐怀瑟
+     * @param dto
+     * @return
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<String> batchApprovePurchaseOrders(AuditRequestDTO dto) {
@@ -146,14 +159,14 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
                 .map(String::valueOf)
                 .collect(Collectors.toList());
 
-        // 1. 反审核锁：bor.number 在 buy.source 中存在且 number 非空 → 禁止反审核
+        // 反审核锁:bor.number在buy.source中存在且 number非空禁止反审核
         if (dto.getType() == 0) {   // 反审核
             for (String id : idList) {
-                // 1.1 用 bor.id → 拿到 bor 抬头
+                // 用 bor.id → 拿到 bor 抬头
                 BorDO bor = this.getById(id);
                 if (bor == null) continue;
 
-                // 1.2 锁：buy.source = bor.number 且 number 非空 → 禁止反审核
+                // 锁:buy.source = bor.number且number非空禁止反审核
                 BuyDO buy = buyMapper.selectOne(
                         new LambdaQueryWrapper<BuyDO>()
                                 .eq(BuyDO::getSource, bor.getNumber())
@@ -166,14 +179,14 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
             }
         }
 
-        // 2. 批量更新 bor 审核状态
+        // 批量更新 bor 审核状态
         LambdaUpdateWrapper<BorDO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.set(BorDO::getExamine, dto.getType() == 1)
                 .in(BorDO::getId, idList);
 
         this.update(wrapper);
 
-        // 3. 返回受影响 ID
+        // 返回受影响 ID
         return idList;
     }
 }

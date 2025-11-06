@@ -35,25 +35,30 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
     @Resource
     private BorInfoMapper borInfoMapper;
 
+    /**
+     * 获取生成采购单数据
+     * @Author 待兼唐怀瑟
+     * @param id
+     * @return
+     */
     @Override
     public PurchaseNoteGenerateDataDTO generatePurchaseData(String id) {
-        // 1. 用 bor_info.id 定位 → 拿到 buy_info 明细
+        // bor_info.id定位
         BuyInfoDO info = buyInfoMapper.selectById(id);
         if (info == null) throw new RuntimeException("明细行不存在");
 
-        // 2. 用 buy_info.pid → 拿到 buy 抬头
+        // 拿到 buy抬头
         BuyDO buy = buyMapper.selectById(info.getPid());
         if (buy == null || !Boolean.TRUE.equals(buy.getExamine())) {
             throw new RuntimeException("主单不存在或未审核");
         }
 
-        // 3. 用 buy_info.goods → 拿到 goods 辅助字段
         GoodsDO g = goodsMapper.selectById(info.getGoods());
 
-        // 4. 构造返回 DTO（明细来自 buy_info，抬头来自 buy）
+        // 构造返回 DTO
         PurchaseNoteGenerateDataDTO dto = new PurchaseNoteGenerateDataDTO();
 
-        // 4.1 明细字段（来自 buy_info）——按 DTO 顺序
+        // 明细字段
         dto.setGoods(info.getGoods());
         dto.setName(g == null ? "" : g.getName());
         dto.setSpec(g == null ? "" : g.getSpec());
@@ -69,7 +74,7 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
         dto.setTpt(info.getTpt().toPlainString());
         dto.setData(info.getData());
 
-        // 4.2 抬头字段（来自 buy）——按 DTO 顺序
+        // 抬头字段
         PurchaseNoteOtherGenerateDataDTO header = new PurchaseNoteOtherGenerateDataDTO();
         header.setSupplier(buy.getSupplier());
         header.setTime(buy.getTime().toLocalDate().toString());
