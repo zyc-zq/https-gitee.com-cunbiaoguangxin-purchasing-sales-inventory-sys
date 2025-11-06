@@ -3,20 +3,20 @@
 
 #include "DoInclude.h"
 
-//ÏúÊÛµ¥ºËÏúÏêÇé
+//é”€å”®å•æ ¸é”€è¯¦æƒ…
 class SellbillDO : public BaseDO
 {
     //id
     MYSQL_SYNTHESIZE(string, id, Id);
-    //ËùÊôÕË»§
+    //æ‰€å±è´¦æˆ·
     MYSQL_SYNTHESIZE(string, pid, Pid);
-    //ÀàĞÍ
+    //ç±»å‹
     MYSQL_SYNTHESIZE(string, type, Type);
     //
     MYSQL_SYNTHESIZE(string, source, Source);
-    //Ê±¼ä
+    //æ—¶é—´
     MYSQL_SYNTHESIZE(string, time, Time);
-    //½ğ¶î
+    //é‡‘é¢
     MYSQL_SYNTHESIZE(double, money, Money);
 
 
@@ -34,7 +34,7 @@ public:
     }
 
 };
-// ¶¨ÒåÖÇÄÜÖ¸Õë
+// å®šä¹‰æ™ºèƒ½æŒ‡é’ˆ
 typedef std::shared_ptr<SellbillDO> PtrSellbillDO;
 
 
