@@ -73,5 +73,5 @@ private:		//定义接口执行函数
 	Sale_DetailpageJsonVO::Wrapper execQuerySale_Detail(const Sale_DetailQuery::Wrapper& query);
 	std::shared_ptr<OutgoingResponse> execExportSa_Detail(const Sale_DetailQuery::Wrapper& query);
 };
-#undef API_TAG
+
 #include OATPP_CODEGEN_END(ApiController)

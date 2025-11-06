@@ -71,4 +71,8 @@ private:
 };
 
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen
+
+#undef API_TAG1
+#undef API_TAG2
+
 #endif //_SAMPLE_CONTROLLER_

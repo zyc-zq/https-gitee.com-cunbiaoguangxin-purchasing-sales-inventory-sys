@@ -70,9 +70,9 @@ private:
 
 };
 
+#include OATPP_CODEGEN_END(ApiController)
+
 #undef API_TAG
 #undef API_TAG2
 
-#include OATPP_CODEGEN_END(ApiController)
-
-#endif // !_INVENTORYBALANCEREPORTCONTROLLER_H#pragma once
+#endif // !_INVENTORYBALANCEREPORTCONTROLLER_H

@@ -38,6 +38,7 @@ private:
 	SalesRankingReportJsonVO::Wrapper execSalesRankingTableQuery(const SalesRankingTableQuery::Wrapper&query);
 	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execExportSalesRankingTableQuery(const SalesRankingTableQuery::Wrapper& query);
 };
-
+#undef API_TAG_2 
+#undef API_TAG_1 
 #include OATPP_CODEGEN_END(ApiController)
 #endif // !_SALES_RANKING_TABLE_CONTROLLER_H
