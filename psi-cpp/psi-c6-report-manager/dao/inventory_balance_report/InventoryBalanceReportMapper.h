@@ -9,6 +9,7 @@
 
 /*
 库存余额报表字段匹配映射-创建智能指针对象
+每个记录代表一个商品在一个仓库的库存信息
 */
 class InventoryBalanceReportWrapperPtr : public Mapper<InventoryBalanceReportViewDOPtr>
 {
@@ -16,14 +17,17 @@ public:
 	InventoryBalanceReportViewDOPtr mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<InventoryBalanceReportViewDO>();
+		
+		// 基本信息
 		data->setName(resultSet->getString("name"));
 		data->setNumber(resultSet->getString("number"));
-		data->setSpec(resultSet->getString("spec"));
+		
 		data->setUnit(resultSet->getString("unit"));
-		data->setWarehouse(resultSet->getString("warehouse"));
-		data->setPrice(resultSet->getDouble("price"));
-		data->setNums(resultSet->getDouble("nums"));
+		data->setWarehouseName(resultSet->getString("warehouse_name"));
+		data->setCost(resultSet->getDouble("cost"));
+		data->setQty(resultSet->getDouble("qty"));
 		data->setTotalCost(resultSet->getDouble("total_cost"));
+		
 		return data;
 	}
 };

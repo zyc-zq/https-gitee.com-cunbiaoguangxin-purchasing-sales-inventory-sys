@@ -6,24 +6,24 @@
 #include "../DoInclude.h"
 
 /**
- * 商品库存余额报表视图类    ---DO类用于数据库映射，进行了之前DTO嵌套的扁平化处理
+ * 商品库存余额报表视图类    ---DO类用于数据库映射
+ * 每个记录代表一个商品在一个仓库的库存信息
+ * 在Service层按商品分组，将仓库数据聚合成列表
  */
 class InventoryBalanceReportViewDO : public BaseDO
 {
-	// 商品名称
-	MYSQL_SYNTHESIZE(string, name, Name);
 	// 商品编号
 	MYSQL_SYNTHESIZE(string, number, Number);
-	// 规格型号
-	MYSQL_SYNTHESIZE(string, spec, Spec);
+	// 商品名称
+	MYSQL_SYNTHESIZE(string, name, Name);
 	// 单位
 	MYSQL_SYNTHESIZE(string, unit, Unit);
-	// 所属仓库
-	MYSQL_SYNTHESIZE(string, warehouse, Warehouse);
-	// 成本价（单价）
-	MYSQL_SYNTHESIZE(double, price, Price);
+	// 仓库名称
+	MYSQL_SYNTHESIZE(string, warehouse_name, WarehouseName);
+	// 成本（平均成本=总成本/数量）
+	MYSQL_SYNTHESIZE(double, cost, Cost);
 	// 数量
-	MYSQL_SYNTHESIZE(double, nums, Nums);
+	MYSQL_SYNTHESIZE(double, qty, Qty);
 	// 总成本
 	MYSQL_SYNTHESIZE(double, total_cost, TotalCost);
 

@@ -11,22 +11,11 @@
  */
 class InventoryBalanceReportDAO : public BaseDAO
 {
-private:
-	//************************************
-	// Method:      queryConditionBuilder
-	// FullName:    InventoryBalanceReportDAO::queryConditionBuilder
-	// Access:      private 
-	// Returns:     std::string 返回条件SQL语句，即WHERE部分的语句
-	// Parameter:   const InventoryBalanceReportQuery::Wrapper& query 查询数据对象
-	// Parameter:   SqlParams& params 存放查询数据的参数对象
-	// Description: 查询条件构建器，根据查询数据对象动态构建查询条件相关参数
-	//************************************
-	inline std::string queryConditionBuilder(const InventoryBalanceReportQuery::Wrapper& query, SqlParams& params);
 public:
-	//统计数据条数
-	//uint64_t count(const InventoryBalanceReportQuery::Wrapper& query);
-	// 分页查询数据
-	std::list<InventoryBalanceReportViewDOPtr> selectWithPage(const InventoryBalanceReportQuery::Wrapper& query, uint32_t pageIndex, uint32_t pageSize);
+	// 统计商品数量（用于分页总数）
+	uint64_t count(const InventoryBalanceReportQuery::Wrapper& query);
+	// 分页查询数据（按商品分页，返回当前页商品的仓库数据）
+	std::list<InventoryBalanceReportViewDOPtr> selectWithPage(const InventoryBalanceReportQuery::Wrapper& query);
 };
 
 #endif // !INVENTORY_BALANCE_REPORT_DAO_H
