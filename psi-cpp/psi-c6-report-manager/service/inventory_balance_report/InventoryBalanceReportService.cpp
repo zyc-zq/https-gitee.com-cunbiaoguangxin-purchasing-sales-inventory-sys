@@ -5,6 +5,8 @@
 #include <unordered_map>
 #include <vector>
 #include <algorithm>
+#include <iostream>
+#include <stdexcept>
 
 /**
  * 分页查询商品库存余额报表
@@ -24,7 +26,19 @@ InventoryBalanceReportPageDTO::Wrapper InventoryBalanceReportService::listAll(co
 	InventoryBalanceReportDAO dao;
 	
 	// 获取所有数据，格式是 商品信息-仓库信息-仓库数据信息。其中商品信息存在大量冗余，这里面临着和应付款明细表一样的优化问题。
-	std::list<InventoryBalanceReportViewDOPtr> result = dao.selectWithPage(query);	//返回的是视图DO
+	std::list<InventoryBalanceReportViewDOPtr> result;
+	try {
+		result = dao.selectWithPage(query);	//返回的是视图DO
+	}
+	catch (const std::exception& e) {
+		// DAO层异常，记录日志并重新抛出
+		std::cerr << "[ERROR] InventoryBalanceReportService::listAll - DAO查询异常: " << e.what() << std::endl;
+		throw; // 重新抛出异常，让Controller层处理
+	}
+	catch (...) {
+		std::cerr << "[ERROR] InventoryBalanceReportService::listAll - DAO查询异常: 未知异常" << std::endl;
+		throw std::runtime_error("DAO查询失败: 未知异常");
+	}
 	
 	// 如果没有数据，直接返回
 	if (result.empty()) {
@@ -38,6 +52,11 @@ InventoryBalanceReportPageDTO::Wrapper InventoryBalanceReportService::listAll(co
 	std::unordered_map<std::string, InventoryBalanceReportDTO::Wrapper> productMap;
 	
 	for (InventoryBalanceReportViewDOPtr& item : result) {
+		// 安全检查：跳过空指针
+		if (!item) {
+			continue;
+		}
+		
 		std::string productNumber = item->getNumber().empty() ? "" : item->getNumber();
 		
 		// 如果该商品不存在，创建新的DTO
@@ -68,18 +87,27 @@ InventoryBalanceReportPageDTO::Wrapper InventoryBalanceReportService::listAll(co
 		roomDto->qty = item->getQty();
 		roomDto->total_cost = item->getTotalCost();
 		
-		productMap[productNumber]->room->push_back(roomDto);
+		// 安全检查：确保productMap中有该商品且room列表存在
+		if (productMap.find(productNumber) != productMap.end() && productMap[productNumber] && productMap[productNumber]->room) {
+			productMap[productNumber]->room->push_back(roomDto);
+		}
 	}
 	
 	// 为每个商品计算汇总数据并插入到room列表的第0个位置
 	for (auto& pair : productMap) {
 		auto dto = pair.second;
+		if (!dto) {
+			continue; // 跳过空指针
+		}
 		if (dto->room && dto->room->size() > 0) {
 			// 计算汇总数据：所有仓库的合计
 			double totalQty = 0.0;
 			double totalCost = 0.0;
 			
 			for (auto& room : *dto->room) {
+				if (!room) {
+					continue; // 跳过空指针
+				}
 				totalQty += room->qty ? *room->qty : 0.0;
 				totalCost += room->total_cost ? *room->total_cost : 0.0;
 			}
@@ -100,7 +128,19 @@ InventoryBalanceReportPageDTO::Wrapper InventoryBalanceReportService::listAll(co
 	}
 	
 	// 获取商品总数（用于分页计算）
-	uint64_t totalProducts = dao.count(query);
+	uint64_t totalProducts = 0;
+	try {
+		totalProducts = dao.count(query);
+	}
+	catch (const std::exception& e) {
+		// count查询异常，记录日志并使用0作为默认值
+		std::cerr << "[ERROR] InventoryBalanceReportService::listAll - count查询异常: " << e.what() << std::endl;
+		totalProducts = 0;
+	}
+	catch (...) {
+		std::cerr << "[ERROR] InventoryBalanceReportService::listAll - count查询异常: 未知异常" << std::endl;
+		totalProducts = 0;
+	}
 	pages->total = v_int64(totalProducts);
 	
 	// 将分组后的数据转换为有序列表（按商品编号排序，保持一致性）
@@ -117,7 +157,9 @@ InventoryBalanceReportPageDTO::Wrapper InventoryBalanceReportService::listAll(co
 	
 	// 添加当前页的商品数据（已由DAO层分页，这里直接添加即可）
 	for (auto& pair : sortedProducts) {
-		pages->addData(pair.second);
+		if (pair.second) {
+			pages->addData(pair.second);
+		}
 	}
 	
 	// 计算总页数

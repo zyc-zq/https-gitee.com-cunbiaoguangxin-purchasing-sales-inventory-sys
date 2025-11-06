@@ -8,6 +8,7 @@
 #include <iomanip>
 #include <set>
 #include <map>
+#include <iostream>
 
 InventoryBalanceReportPageVO::Wrapper InventoryBalanceReportController::execQueryIBR(const InventoryBalanceReportQuery::Wrapper& query)
 {
@@ -39,13 +40,17 @@ InventoryBalanceReportPageVO::Wrapper InventoryBalanceReportController::execQuer
 
 std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> InventoryBalanceReportController::execQueryIBRX(const InventoryBalanceReportQuery::Wrapper& query)
 {
-    // 必选字段非空校验：截止日期不能为空
-    if (!query->end_date) {
-        auto errorResponse = createResponse(Status::CODE_400, "参数错误：截止日期不能为空");
-        return errorResponse;
-    }
-    
     try {
+        // 必选字段非空校验：截止日期不能为空
+        if (!query) {
+            auto errorResponse = createResponse(Status::CODE_400, "参数错误：查询参数为空");
+            return errorResponse;
+        }
+        
+        if (!query->end_date) {
+            auto errorResponse = createResponse(Status::CODE_400, "参数错误：截止日期不能为空");
+            return errorResponse;
+        }
         // 如果 pageSize 为 0 或未设置，则导出全部数据；否则按分页参数导出
         auto exportQuery = InventoryBalanceReportQuery::createShared();
         exportQuery->end_date = query->end_date;
@@ -65,8 +70,12 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Invent
         }
         
         // 调用查询接口的 Service 层获取数据（支持分页）
+        std::cout << "[DEBUG] 库存余额报表导出: 开始调用Service层查询" << std::endl;
         InventoryBalanceReportService service;
         auto pageDTO = service.listAll(exportQuery);
+        
+        // 添加日志输出（用于调试）
+        std::cout << "[DEBUG] 库存余额报表导出: 查询完成, pageDTO=" << (pageDTO ? "非空" : "空") << std::endl;
         
         // 检查pageDTO是否为空
         if (!pageDTO) {
@@ -82,11 +91,15 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Invent
         }
         
         // 收集所有仓库名称，用于动态生成表头
+        std::cout << "[DEBUG] 库存余额报表导出: 开始收集仓库名称" << std::endl;
         std::set<std::string> warehouseSet;
         for (const auto& dto : *dataList) {
+            if (!dto) {
+                continue; // 跳过空指针
+            }
             if (dto->room) {
                 for (const auto& room : *dto->room) {
-                    if (room->warehouse_name) {
+                    if (room && room->warehouse_name) {
                         std::string warehouseName = room->warehouse_name->c_str();
                         // 跳过汇总标识
                         if (warehouseName != "sum_warehouse") {
@@ -96,6 +109,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Invent
                 }
             }
         }
+        std::cout << "[DEBUG] 库存余额报表导出: 收集到仓库数量=" << warehouseSet.size() << std::endl;
         
         // 将仓库名称转换为有序列表
         std::vector<std::string> warehouseList(warehouseSet.begin(), warehouseSet.end());
@@ -109,6 +123,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Invent
         // 将数据写入到Excel中
         std::vector<std::uint8_t> buff;
         try {
+            std::cout << "[DEBUG] 库存余额报表导出: 开始生成Excel, 数据行数=" << dataList->size() << std::endl;
             buff = ExcelComponent().writeVectorToBuff("库存余额报表",
                 [&dataList, &warehouseList](ExcelComponent* ex) {
                     try {
@@ -239,6 +254,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Invent
             // Excel生成过程中的异常
             std::string errorMsg = "Excel生成失败: ";
             errorMsg += e.what();
+            std::cerr << "[ERROR] 库存余额报表导出异常: " << errorMsg << std::endl;
             auto errorResponse = createResponse(Status::CODE_500, errorMsg);
             return errorResponse;
         }
@@ -250,32 +266,49 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Invent
         }
         
         // 组装下发数据
+        std::cout << "[DEBUG] 库存余额报表导出: Excel生成完成, 缓冲区大小=" << buff.size() << std::endl;
+        
         const char* charData = reinterpret_cast<const char*>(buff.data());
         auto fstring = String(charData, buff.size());
         
         // 创建响应头
         auto response = createResponse(Status::CODE_200, fstring);
-        // 设置响应头信息
-        std::string filename = "库存余额报表-" + SimpleDateTimeFormat::format("%Y%m%d_%H%M%S");
-        // 如果使用了分页，在文件名中添加分页信息
-        if (pageSize > 0) {
-            filename += "-第" + std::to_string(exportQuery->pageIndex.getValue(1)) + "页";
+        if (!response) {
+            std::cerr << "[ERROR] 库存余额报表导出: 创建响应失败" << std::endl;
+            auto errorResponse = createResponse(Status::CODE_500, "服务器内部错误: 创建响应失败");
+            return errorResponse;
         }
-        filename += ".xlsx";
-        response->putHeader("Content-Disposition", "attachment; filename=" + filename);
-        response->putHeader(Header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         
+        // 设置响应头信息
+        try {
+            std::string filename = "库存余额报表-" + SimpleDateTimeFormat::format("%Y%m%d_%H%M%S");
+            // 如果使用了分页，在文件名中添加分页信息
+            if (pageSize > 0) {
+                filename += "-第" + std::to_string(exportQuery->pageIndex.getValue(1)) + "页";
+            }
+            filename += ".xlsx";
+            response->putHeader("Content-Disposition", "attachment; filename=" + filename);
+            response->putHeader(Header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }
+        catch (const std::exception& e) {
+            std::cerr << "[ERROR] 库存余额报表导出: 设置响应头失败: " << e.what() << std::endl;
+            // 即使设置响应头失败，也返回响应
+        }
+        
+        std::cout << "[DEBUG] 库存余额报表导出: 导出成功" << std::endl;
         return response;
     }
     catch (const std::exception& e) {
         // 异常处理：输出详细错误信息以便调试
         std::string errorMsg = "服务器内部错误: ";
         errorMsg += e.what();
+        std::cerr << "[ERROR] 库存余额报表导出异常(外层): " << errorMsg << std::endl;
         auto errorResponse = createResponse(Status::CODE_500, errorMsg);
         return errorResponse;
     }
     catch (...) {
         // 捕获所有其他异常
+        std::cerr << "[ERROR] 库存余额报表导出异常(外层): 未知异常" << std::endl;
         auto errorResponse = createResponse(Status::CODE_500, "服务器内部错误: 未知异常");
         return errorResponse;
     }
