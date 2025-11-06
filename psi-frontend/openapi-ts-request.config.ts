@@ -11,9 +11,10 @@ export default defineConfig({
   // TODO: 设计成适用于本项目的请求库写法
   requestLibPath: `import request from '@/apis/openapi-ts-request-shim';\n import { CustomRequestOptions } from '@/apis/openapi-ts-request-shim';`,
   requestOptionsType: 'CustomRequestOptions',
-  isGenReactQuery: true,
-  reactQueryMode: 'vue',
   isGenJavaScript: false,
+  // TODO: 现在暂时不生成 vue-query 的代码，晚些时候再生成
+  // isGenReactQuery: true,
+  // reactQueryMode: 'vue',
 
   // 在apifox内点击导出 点击打开url 使用本地生成的url地址
   // 注意 该地址应该是随时生成 随时更改的地址 不要写死
