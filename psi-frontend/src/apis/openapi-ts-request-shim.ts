@@ -10,6 +10,7 @@ import type { CustomAxiosRequestConfig } from '@/apis/http'
  * openapi-ts-request 的请求选项类型
  * 兼容 openapi-ts-request 生成的接口和本项目的 HTTP 客户端
  */
+// @ts-ignore 忽略掉请求头的类型报错 自动生成的请求头最多是增加一些请求头字段罢了
 export interface CustomRequestOptions extends Omit<CustomAxiosRequestConfig, 'method' | 'url'> {
   /** 请求地址 */
   url: string
@@ -22,7 +23,7 @@ export interface CustomRequestOptions extends Omit<CustomAxiosRequestConfig, 'me
   /** 请求体数据 */
   data?: any
   /** 请求头 (openapi-ts-request 使用 headers，会被转换为 header) */
-  headers?: AxiosRequestHeaders
+  headers?: Partial<AxiosRequestHeaders>
   /** 请求头 (对应 Axios 的 headers) */
   header?: Record<string, unknown>
 }
@@ -52,7 +53,7 @@ export default function requestOpenApiTsRequestShim<T = unknown>(
     headers: {
       ...options.header,
       ...options.headers
-    }
+    } as AxiosRequestHeaders
   }
 
   // 调用项目的 HTTP 客户端

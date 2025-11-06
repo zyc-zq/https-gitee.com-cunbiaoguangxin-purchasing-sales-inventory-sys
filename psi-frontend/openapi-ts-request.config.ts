@@ -9,7 +9,7 @@ export default defineConfig({
 
   // 使用 axios 作为请求库
   // TODO: 设计成适用于本项目的请求库写法
-  requestLibPath: `import request from '@/apis/openapi-ts-request-shim';\n import { CustomRequestOptions } from '@/apis/openapi-ts-request-shim';`,
+  requestLibPath: `import request from '@/apis/openapi-ts-request-shim';\n import type { CustomRequestOptions } from '@/apis/openapi-ts-request-shim';`,
   requestOptionsType: 'CustomRequestOptions',
   isGenJavaScript: false,
   // TODO: 现在暂时不生成 vue-query 的代码，晚些时候再生成
