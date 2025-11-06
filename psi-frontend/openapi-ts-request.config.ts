@@ -8,7 +8,6 @@ export default defineConfig({
   serversPath: './src/apis/openapi-apifox',
 
   // 使用 axios 作为请求库
-  // TODO: 设计成适用于本项目的请求库写法
   requestLibPath: `import request from '@/apis/openapi-ts-request-shim';\n import type { CustomRequestOptions } from '@/apis/openapi-ts-request-shim';`,
   requestOptionsType: 'CustomRequestOptions',
   isGenJavaScript: false,
