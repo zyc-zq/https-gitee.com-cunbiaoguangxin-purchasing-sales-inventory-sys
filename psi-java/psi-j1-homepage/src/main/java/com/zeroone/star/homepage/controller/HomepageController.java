@@ -86,7 +86,7 @@ public class HomepageController implements HomepageApis {
     @Override
     @ApiOperation(value = "付款单",produces = "application/json",notes = "需要传入统计日期范围的起始和结束日期,最多查询最近1年数据")
 //    @ApiImplicitParam(value = "日期范围",required = true)
-    public JsonVO<OmyTotalVo> queryOmyTotalDailySum (@RequestParam("from") String from,@RequestParam("to") String to, @RequestParam("type") String type) {
+    public JsonVO<OmyTotalVo> queryOmyTotalDailySum (@RequestParam(value = "from", required = false) String from,@RequestParam(value="to", required = false) String to, @RequestParam("type") String type) {
         //解析-校验
         //考虑只传to不传f，如果to在一个月前，就会报错，此时应该将f设置为to一个月前
         LocalDate toDate = StringUtils.isEmpty(to) ?LocalDate.now():LocalDateUtil.parse(to);
