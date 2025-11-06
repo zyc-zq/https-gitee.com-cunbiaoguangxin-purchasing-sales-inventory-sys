@@ -99,7 +99,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Accoun
 	auto response = createResponse(Status::CODE_200, fstring);
 
 	// 设置响应头信息
-	std::string filename = "应付账款明细报表.xlsx";
+	std::string filename = "account_payable_aging_report.xlsx";
 	response->putHeader("Content-Disposition", "attachment; filename=" + filename);
 	response->putHeader(Header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 

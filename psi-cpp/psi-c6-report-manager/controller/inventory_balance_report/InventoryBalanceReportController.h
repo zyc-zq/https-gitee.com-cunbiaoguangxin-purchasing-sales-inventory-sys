@@ -36,7 +36,7 @@ public:
         // 商品名称（模糊匹配，单选：用 LIKE 匹配）
         API_DEF_ADD_QUERY_PARAMS(String, "product_name", ZH_WORDS_GETTER("inventory_balance_report.field.product_name"), "", false);
         // 仓库名称列表（精确匹配，多选：用 IN 列表）
-        //API_DEF_ADD_QUERY_PARAMS(Vector<String>, "warehouse_names", ZH_WORDS_GETTER("inventory_balance_report.field.warehouse_names"), "", false);
+        API_DEF_ADD_QUERY_PARAMS(Vector<String>, "warehouse_names", ZH_WORDS_GETTER("inventory_balance_report.field.warehouse_names"), , false);
     }
     // 获取报表接口处理
     ENDPOINT(API_M_GET, "/inventory_balance_report", queryInventoryBalanceReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
@@ -63,7 +63,7 @@ public:
         // 商品名称（模糊匹配，单选：用 LIKE 匹配）
         API_DEF_ADD_QUERY_PARAMS(String, "product_name", ZH_WORDS_GETTER("inventory_balance_report.field.product_name"), "", false);
         // 仓库名称列表（精确匹配，多选：用 IN 列表）
-        //API_DEF_ADD_QUERY_PARAMS(Vector<String>, "warehouse_names", ZH_WORDS_GETTER("inventory_balance_report.field.warehouse_names"), "", false);
+        API_DEF_ADD_QUERY_PARAMS(Vector<String>, "warehouse_names", ZH_WORDS_GETTER("inventory_balance_report.field.warehouse_names"), , false);
     }
 
     // 导出接口处理

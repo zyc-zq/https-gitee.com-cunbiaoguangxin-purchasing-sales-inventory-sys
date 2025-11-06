@@ -169,7 +169,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Invent
 	auto response = createResponse(Status::CODE_200, fstring);
 
 	// 设置响应头信息
-	std::string filename = "库存余额报表.xlsx";
+	std::string filename = "inventory_balance_report.xlsx";
 	response->putHeader("Content-Disposition", "attachment; filename=" + filename);
 	response->putHeader(Header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
