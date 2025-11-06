@@ -2,7 +2,10 @@ package com.zeroone.star.storemanagement.service.impl;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.alibaba.csp.sentinel.slots.block.BlockException;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j2.store.*;
+import com.zeroone.star.project.query.j2.store.TransferQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.storemanagement.entity.*;
 import com.zeroone.star.storemanagement.mapper.*;
@@ -15,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -69,9 +71,9 @@ public class TransferServiceImpl implements ITransferService {
         //联表查询出符合要求的swap数据并分页
         //1.定义分页对象
         // 1. 每页数据条数（pageSize）从查询参数中获取
-        Long pageSize = transferQuery.getPageSize();
+        long pageSize = transferQuery.getPageSize();
         // 获取当前页码（默认第1页）
-        Long pageIndex =transferQuery.getPageIndex();
+        long pageIndex =transferQuery.getPageIndex();
         Page<TransferListDTO> page = new Page<>(pageIndex, pageSize);
         // 2. 执行分页查询
         Page<TransferListDTO> resultPage = swapMapper.queryTransfer(page, transferQuery);
@@ -227,7 +229,7 @@ public class TransferServiceImpl implements ITransferService {
 
             // 设置其他字段
             if (dto.getClassInfo() != null) {
-                swapDO.setTime(dto.getClassInfo().getTime().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime());
+                swapDO.setTime(dto.getClassInfo().getTime().atStartOfDay());
                 swapDO.setNumber(dto.getClassInfo().getNumber());
                 swapDO.setTotal(swapInfoDO.getTotal());
                 swapDO.setCost(totalCost); // 设置计算出的费用总和
@@ -259,7 +261,8 @@ public class TransferServiceImpl implements ITransferService {
             LogDO logDO = new LogDO();
             logDO.setId(generateUniqueId());
             logDO.setTime(LocalDateTime.now());
-            logDO.setUser("1");
+            // TODO 获取当前用户信息
+            logDO.setUser("测试用户");
             logDO.setInfo("修改调拨单" + dto.getClassInfo().getNumber());
             logMapper.insert(logDO);
 
@@ -274,7 +277,7 @@ public class TransferServiceImpl implements ITransferService {
     /**
      * 处理单据费用
      */
-    private void handleTransferCosts(String transferId, List<TransferDetailDTO.costInfo> costInfos, Date transferTime) {
+    private void handleTransferCosts(String transferId, List<TransferDetailDTO.costInfo> costInfos, LocalDate transferTime) {
         // 1. 获取现有的费用列表
         List<CostDO> existingCosts = costMapper.findByTransferId(transferId);
 
@@ -298,7 +301,7 @@ public class TransferServiceImpl implements ITransferService {
             costDO.setId(costInfo.getId());
             costDO.setType("swap");  // 类型为调拨单
             costDO.setCls(transferId);   // 关联调拨单ID
-            costDO.setTime(transferTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime());
+            costDO.setTime(transferTime.atStartOfDay());
             costDO.setIet(costInfo.getIet());  // 支出类别
             costDO.setMoney(costInfo.getMoney());  // 金额
             costDO.setData(costInfo.getData());    // 备注
@@ -447,7 +450,8 @@ public class TransferServiceImpl implements ITransferService {
                 LogDO logDO = new LogDO();
                 logDO.setId(generateUniqueId());
                 logDO.setTime(LocalDateTime.now());
-                logDO.setUser("1");
+                // TODO 获取当前用户信息
+                logDO.setUser("测试用户");
                 logDO.setInfo(operationType + info);
                 logMapper.insert(logDO);
 
@@ -543,23 +547,25 @@ public class TransferServiceImpl implements ITransferService {
         String batchNo = transfer.getBatch();
         String goodsId = transfer.getGoods();
         String fromWarehouse = transfer.getWarehouse();  // 调出仓库
-        String toWarehouse = transfer.getStorehouse();   // 调入仓库
+        String toWarehouse = transfer.getStorehouse(); // 调入仓库
+        LocalDate mfd = transfer.getMfd();
+        LocalDateTime transferTime = swapMapper.getTime(transfer.getPid());
         BigDecimal nums = transfer.getNums();
         BigDecimal price = transfer.getPrice() != null ? transfer.getPrice() : BigDecimal.ZERO;
         String swapInfoId = transfer.getId();
 
         try {
             // 1.处理批次库存调拨
-            boolean batchSuccess = processBatchTransfer(batchNo, goodsId, fromWarehouse, toWarehouse, nums, swapInfoId);
+            boolean batchSuccess = processBatchTransfer(batchNo, goodsId, fromWarehouse, toWarehouse, nums, swapInfoId, mfd);
             if (!batchSuccess) {
                 return false;
             }
 
             // 2.处理仓库总库存调拨
-            boolean roomSuccess = processRoomTransfer(goodsId, fromWarehouse, toWarehouse, nums, swapInfoId, price);
+            boolean roomSuccess = processRoomTransfer(goodsId, fromWarehouse, toWarehouse, nums, swapInfoId, price, transferTime);
             if (!roomSuccess) {
                 // 回滚批次库存
-                processBatchTransfer(batchNo, goodsId, toWarehouse, fromWarehouse, nums, swapInfoId);
+                processBatchTransfer(batchNo, goodsId, toWarehouse, fromWarehouse, nums, swapInfoId, mfd);
                 return false;
             }
 
@@ -577,7 +583,7 @@ public class TransferServiceImpl implements ITransferService {
      * 处理批次库存调拨
      */
     private boolean processBatchTransfer(String batchNo, String goodsId, String fromWarehouse,
-                                         String toWarehouse, BigDecimal nums, String swapInfoId) {
+                                         String toWarehouse, BigDecimal nums, String swapInfoId, LocalDate mfd) {
         // 1.减少源仓库的批次库存
         int updateSource = batchMapper.updateBatchStock(batchNo, goodsId, fromWarehouse, nums.negate());
         if (updateSource < 0) {
@@ -608,9 +614,9 @@ public class TransferServiceImpl implements ITransferService {
             }
         } else {
             // 目标仓库不存在该批次，创建新的批次记录
-            LocalDate time = batchMapper.getTimeByBatchNo(batchNo);
             String roomId = roomMapper.getRoomId(goodsId, toWarehouse);
-            boolean createSuccess = batchMapper.createBatchInTargetWarehouse(generateUniqueId(), roomId, toWarehouse, goodsId, batchNo, time, nums) > 0;
+            // 修改 time 为 swapInfo 里的 mfd(生产日期)
+            boolean createSuccess = batchMapper.createBatchInTargetWarehouse(generateUniqueId(), roomId, toWarehouse, goodsId, batchNo, mfd, nums) > 0;
             if (!createSuccess) {
                 log.error("在目标仓库创建批次失败，批次: {}，商品: {}，仓库: {}", batchNo, goodsId, toWarehouse);
                 // 回滚源仓库的库存减少
@@ -636,7 +642,7 @@ public class TransferServiceImpl implements ITransferService {
      * 处理仓库总库存调拨
      */
     private boolean processRoomTransfer(String goodsId, String fromWarehouse, String toWarehouse,
-                                        BigDecimal nums, String swapInfoId, BigDecimal price) {
+                                        BigDecimal nums, String swapInfoId, BigDecimal price, LocalDateTime transferTime) {
         // 1.减少源仓库总库存
         int updateSourceRoom = roomMapper.updateRoomStock(goodsId, fromWarehouse, nums.negate());
         if (updateSourceRoom < 0) {
@@ -679,8 +685,9 @@ public class TransferServiceImpl implements ITransferService {
 
         // 4.记录仓库入库流水
         String toRoomId = roomMapper.getRoomId(goodsId, toWarehouse);
+        // 修改 time 为 swap 表里的 time（单据时间）
         RoomInfoDO roomInfoIn = createRoomInfo(generateUniqueId(), toRoomId, "swapEnter", "1",
-                swapInfoId, LocalDateTime.now(), 1, price, nums);
+                swapInfoId, transferTime, 1, price, nums);
         if (toRoomId != null) {
             roomInfoMapper.insert(roomInfoIn);
         }
@@ -874,7 +881,8 @@ public class TransferServiceImpl implements ITransferService {
             LogDO logDO = new LogDO();
             logDO.setId(generateUniqueId());
             logDO.setTime(LocalDateTime.now());
-            logDO.setUser("1");
+            // TODO 获取当前用户信息
+            logDO.setUser("测试用户");
             logDO.setInfo("删除调拨单" + info);
             logMapper.insert(logDO);
 

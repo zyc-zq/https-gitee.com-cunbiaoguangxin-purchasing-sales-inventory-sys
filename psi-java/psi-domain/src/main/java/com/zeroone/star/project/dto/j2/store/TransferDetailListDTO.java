@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 
@@ -34,7 +35,7 @@ public class TransferDetailListDTO {
     @ApiModelProperty(value = "批次", example = "null")
     private String batch;
     @ApiModelProperty(value = "生产日期", example = "null")
-    private Date mfd;
+    private LocalDate mfd;
     @ApiModelProperty(value = "成本",required = true,example = "2")
     private BigDecimal price;
     @ApiModelProperty(value = "数量",required = true, example = "1")

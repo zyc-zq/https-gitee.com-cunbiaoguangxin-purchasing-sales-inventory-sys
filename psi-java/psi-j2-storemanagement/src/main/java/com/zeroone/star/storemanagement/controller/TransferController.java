@@ -185,7 +185,7 @@ public class TransferController implements TransferApis {
                     swapInfo.setWarehouse(data.get(9));
                     swapInfo.setStorehouse(data.get(10));
                     swapInfo.setBatch(data.get(11));
-                    swapInfo.setMfd(new DateTime(data.get(12)));
+                    swapInfo.setMfd(new DateTime(data.get(12)).toLocalDateTime().toLocalDate());
                     swapInfo.setPrice(new BigDecimal(data.get(13)));
                     swapInfo.setNums(new BigDecimal(data.get(14)));
                     swapInfo.setSerial(data.get(15));

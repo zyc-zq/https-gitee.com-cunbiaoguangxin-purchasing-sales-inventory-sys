@@ -1,7 +1,6 @@
 package com.zeroone.star.storemanagement.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zeroone.star.project.dto.j2.store.WarehouseStockDTO;
 import com.zeroone.star.storemanagement.entity.RoomDO;
 import com.zeroone.star.storemanagement.service.impl.TransferServiceImpl;
 import org.apache.ibatis.annotations.*;

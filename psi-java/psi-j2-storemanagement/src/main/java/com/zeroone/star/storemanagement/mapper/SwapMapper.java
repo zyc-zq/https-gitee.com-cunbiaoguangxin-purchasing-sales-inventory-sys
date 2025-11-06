@@ -13,6 +13,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -68,4 +69,10 @@ public interface SwapMapper extends BaseMapper<SwapDO> {
      * 批量删除调拨单
      */
     int deleteBatchIds(@Param("ids") List<String> ids);
+
+    /**
+     * 获取调拨单时间
+     */
+    @Select("SELECT time FROM swap WHERE id = #{pid}")
+    LocalDateTime getTime(String pid);
 }

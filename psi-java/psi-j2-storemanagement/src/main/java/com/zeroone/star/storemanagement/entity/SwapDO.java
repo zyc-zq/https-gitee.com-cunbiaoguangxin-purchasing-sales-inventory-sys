@@ -3,12 +3,10 @@ package com.zeroone.star.storemanagement.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.zeroone.star.project.dto.j2.store.TransferDetailListDTO;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Data
 public class SwapDO {

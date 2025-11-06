@@ -3,11 +3,10 @@ package com.zeroone.star.storemanagement.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.zeroone.star.project.dto.j2.store.TransferDetailListDTO;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
 
 @Data
 @TableName("swap_info")
@@ -30,7 +29,7 @@ public class SwapInfoDO {
 
     private String batch;
 
-    private Date mfd;
+    private LocalDate mfd;
 
     private BigDecimal price;
 
