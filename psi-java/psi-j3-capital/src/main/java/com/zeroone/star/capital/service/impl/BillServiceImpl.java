@@ -1,27 +1,23 @@
 package com.zeroone.star.capital.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.DateTime;
+import com.alibaba.excel.EasyExcel;
 import com.zeroone.star.capital.DO.BillDO;
 import com.zeroone.star.capital.mapper.BillMapper;
 
 import com.zeroone.star.capital.service.IBillService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetDTO;
-import lombok.SneakyThrows;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 /**
  * <p>
@@ -32,6 +28,7 @@ import java.util.Objects;
  * @since 2025-10-27
  */
 @Service
+@Slf4j
 public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements IBillService {
 
     @Resource
@@ -44,88 +41,124 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
     /**
      * 导出简单报表
      * @author 小王
-     * @param ids
+     * @param ids 核销单ID列表
      * @return
      */
-    @SneakyThrows
     @Override
     public ResponseEntity<byte[]> exportBill(List<String> ids) {
-        //TODO:将billDOS对象转成VerificationSheetDTO，还需要添加其他字段来完成dataList的封装
-        List<BillDO> billDOS = billMapper.selectBatchIds(ids);
-        List<VerificationSheetDTO> dataList = new ArrayList<>();
-        // 1. 转换原始数据并添加到列表
-        for (BillDO billDO : billDOS) {
-            VerificationSheetDTO dto = new VerificationSheetDTO();
-            dto.setId(billDO.getId());
-            dto.setFrame(billDO.getFrame());
-            dto.setCustomer(billDO.getCustomer());
-            dto.setSupplier(billDO.getSupplier());
-            dto.setTime(billDO.getTime());
-            dto.setNumber(billDO.getNumber());
-
-            // 处理核销类型
-            String typeStr = String.valueOf(billDO.getType());
-            if ("预收冲应收".equals(typeStr)) {
-                dto.setType(0);
-            } else if ("预付冲应付".equals(typeStr)) {
-                dto.setType(1);
-            } else if ("应收冲应付".equals(typeStr)) {
-                dto.setType(2);
-            } else if ("销退冲销售".equals(typeStr)) {
-                dto.setType(3);
-            } else if ("购退冲采购".equals(typeStr)) {
-                dto.setType(4);
-            } else {
-                dto.setType(0);
+        try {
+            // 1. 准备数据
+            List<BillDO> billDOS = billMapper.selectBatchIds(ids);
+            if (billDOS == null || billDOS.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("未找到对应的核销单数据".getBytes());
             }
 
-            dto.setPmy(billDO.getPmy());
-            dto.setPeople(billDO.getPeople());
-            dto.setData(billDO.getData());
+            // 2. 定义表头
+            List<List<String>> headList = Arrays.asList(
+                    Collections.singletonList("所属组织"),
+                    Collections.singletonList("客户"),
+                    Collections.singletonList("供应商"),
+                    Collections.singletonList("单据时间"),
+                    Collections.singletonList("单据编号"),
+                    Collections.singletonList("核销类型"),
+                    Collections.singletonList("核销金额"),
+                    Collections.singletonList("关联人员"),
+                    Collections.singletonList("审核状态"),
+                    Collections.singletonList("制单人"),
+                    Collections.singletonList("备注信息")
+            );
 
-            // 处理审核状态
-            Integer examineStr = billDO.getExamine();
-            dto.setExamine(examineStr);
+            // 3. 创建日期格式化器
+            SimpleDateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd");
 
-            dto.setUser(billDO.getUser());
-            dataList.add(dto);
+            // 4. 转换为二维行数据
+            List<List<Object>> rowList = new ArrayList<>();
+            for (BillDO bill : billDOS) {
+                // 核销类型转换（Integer类型：0-4）
+                Integer type = bill.getType();
+                String typeDesc = "";
+                if (type != null) {
+                    switch (type) {
+                        case 0: typeDesc = "预收冲应收"; break;
+                        case 1: typeDesc = "预付冲应付"; break;
+                        case 2: typeDesc = "应收冲应付"; break;
+                        case 3: typeDesc = "销退冲销售"; break;
+                        case 4: typeDesc = "购退冲采购"; break;
+                        default: typeDesc = "未知";
+                    }
+                }
+
+                // 审核状态转换（Integer类型：0-1）
+                String examineDesc = "";
+                if (bill.getExamine() != null) {
+                    examineDesc = bill.getExamine() == 1 ? "已审核" : "未审核";
+                }
+
+                // 日期格式化
+                String timeStr = "";
+                if (bill.getTime() != null) {
+                    timeStr = dateFormatter.format(bill.getTime());
+                }
+
+                rowList.add(Arrays.asList(
+                        bill.getFrame() != null ? bill.getFrame() : "",
+                        bill.getCustomer() != null ? bill.getCustomer() : "",
+                        bill.getSupplier() != null ? bill.getSupplier() : "",
+                        timeStr,
+                        bill.getNumber() != null ? bill.getNumber() : "",
+                        typeDesc,
+                        bill.getPmy() != null ? bill.getPmy().setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString() : "",
+                        bill.getPeople() != null ? bill.getPeople() : "",
+                        examineDesc,
+                        bill.getUser() != null ? bill.getUser() : "",
+                        bill.getData() != null ? bill.getData() : ""
+                ));
+            }
+
+            // 5. 计算统计信息
+            int totalCount = billDOS.size();
+            BigDecimal totalAmount = billDOS.stream()
+                    .map(BillDO::getPmy)
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            // 6. 添加统计行
+            List<Object> statsRow = new ArrayList<>();
+            statsRow.add("总数:" + totalCount);
+            statsRow.add("总核销金额:" + totalAmount.setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString());
+            // 第3-11列：空字符串
+            for (int i = 2; i < headList.size(); i++) {
+                statsRow.add("");
+            }
+            rowList.add(statsRow);
+
+            // 7. 导出为 Excel
+            try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                EasyExcel.write(out)
+                        .head(headList)
+                        .sheet("核销单列表")
+                        .doWrite(rowList);
+
+                byte[] bytes = out.toByteArray();
+
+                String filename = "核销单列表-" + DateTime.now().toString("yyyyMMddHHmmss") + ".xlsx";
+
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentDisposition(ContentDisposition.builder("attachment")
+                        .filename(filename, StandardCharsets.UTF_8)
+                        .build());
+                headers.setContentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+                headers.setContentLength(bytes.length);
+                headers.setCacheControl("no-cache, no-store, must-revalidate");
+
+                return new ResponseEntity<>(bytes, headers, HttpStatus.OK);
+            }
+        } catch (Exception e) {
+            log.error("导出核销单简易报表失败", e);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(("导出失败：" + e.getMessage()).getBytes());
         }
-
-        // 2. 计算汇总数据（总数、总核销金额）
-        int totalCount = dataList.size(); // 数据总条数
-        BigDecimal totalVerificationAmount = dataList.stream()
-                .map(VerificationSheetDTO::getPmy) // 取每个DTO的总核金额
-                .filter(Objects::nonNull) // 过滤空值
-                .reduce(BigDecimal.ZERO, BigDecimal::add); // 累加计算总和
-
-        // 3. 创建汇总行DTO，添加到数据列表末尾
-        VerificationSheetDTO summaryDto = new VerificationSheetDTO();
-        summaryDto.setId("总计"); // 用id字段显示“总计”标签（可根据Excel列调整字段）
-        summaryDto.setPmy(totalVerificationAmount); // 总核销金额
-        // 其他字段设为空或占位符，避免干扰
-        summaryDto.setFrame("");
-        summaryDto.setCustomer("");
-        summaryDto.setSupplier("");
-        summaryDto.setTime(null);
-        summaryDto.setNumber("");
-        summaryDto.setType(null);
-        summaryDto.setPeople("");
-        summaryDto.setData("");
-        summaryDto.setExamine(null);
-        summaryDto.setUser("");
-
-        dataList.add(summaryDto); // 将汇总行添加到列表末尾
-        //定义输出流
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        //生成excel
-        excel.export("核销单简单报表",out, VerificationSheetDTO.class,dataList);
-        //响应给前端
-        HttpHeaders headers = new HttpHeaders();
-        String filename = "bill-" + DateTime.now().toString("yyyyMMddHHmmss") + ".xlsx";
-        headers.setContentDispositionFormData("attachment", filename);
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        ResponseEntity<byte[]> res = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.CREATED);
-        out.close();
-        return res;
     }
 }

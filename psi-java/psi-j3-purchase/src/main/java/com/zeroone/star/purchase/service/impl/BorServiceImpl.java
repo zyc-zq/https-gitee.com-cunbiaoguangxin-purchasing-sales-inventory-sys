@@ -2,31 +2,40 @@ package com.zeroone.star.purchase.service.impl;
 
 import cn.hutool.core.date.DateTime;
 import com.alibaba.excel.EasyExcel;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
+import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetDTO;
 import com.zeroone.star.project.dto.j3.purchase.GoodsDataDTO;
 import com.zeroone.star.purchase.DO.BorDO;
+import com.zeroone.star.purchase.DO.BorInfoDO;
 import com.zeroone.star.purchase.DO.GoodsDO;
+import com.zeroone.star.purchase.mapper.BorInfoMapper;
 import com.zeroone.star.purchase.mapper.BorMapper;
 import com.zeroone.star.purchase.mapper.GoodsMapper;
 import com.zeroone.star.purchase.service.IBorService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.SneakyThrows;
-import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.ss.util.CellRangeAddress;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.metadata.WriteSheet;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
@@ -47,220 +56,507 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
     BorMapper borMapper;
 
     @Resource
+    BorInfoMapper borInfoMapper;
+
+    @Resource
     GoodsMapper goodsMapper;
+
+    @Resource
+    UserHolder userHolder;
 
     /**
      * 导出简单报表
      * @author 小王
-     * @param ids
+     * @param ids 采购订单ID列表
      * @return
      */
-    @SneakyThrows
     @Override
     public ResponseEntity<byte[]> exportBor(List<String> ids) {
-        //TODO:准备数据dataList
-        // 1. 准备数据
-        List<BorDO> borDOS = borMapper.selectBatchIds(ids);
-        if (borDOS == null || borDOS.isEmpty()) {
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        }
-
-        // 2. 定义输出流
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Workbook workbook = new XSSFWorkbook();
-        Sheet sheet = workbook.createSheet("核销单简单报表");
-
-        // 3. 定义表头（按需求调整列，去掉ID，调整顺序）
-        String[] headers = {
-                "所属组织", "供应商", "单据时间", "单据编号", "单据金额", "实际金额", "到货日期",
-                "审核状态", "入库状态", "关联人员", "制单人", "备注信息"
-        };
-
-        // 4. 创建表头行并设置样式
-        Row headerRow = sheet.createRow(0);
-        CellStyle headerStyle = workbook.createCellStyle();
-        Font headerFont = workbook.createFont();
-        headerFont.setBold(true);
-        headerStyle.setFont(headerFont);
-        for (int i = 0; i < headers.length; i++) {
-            Cell cell = headerRow.createCell(i);
-            cell.setCellValue(headers[i]);
-            cell.setCellStyle(headerStyle);
-        }
-
-        // 5. 填充数据行
-        int rowNum = 1;
-        for (BorDO bor : borDOS) {
-            Row dataRow = sheet.createRow(rowNum++);
-            // 按表头顺序赋值
-            dataRow.createCell(0).setCellValue(bor.getFrame() != null ? bor.getFrame() : "");
-            dataRow.createCell(1).setCellValue(bor.getSupplier() != null ? bor.getSupplier() : "");
-            LocalDateTime time = bor.getTime();
-            dataRow.createCell(2).setCellValue(time != null ? time.toString() : "");
-            dataRow.createCell(3).setCellValue(bor.getNumber() != null ? bor.getNumber() : "");
-            if (bor.getTotal() != null) {
-                dataRow.createCell(4).setCellValue(bor.getTotal().doubleValue());
-            } else {
-                dataRow.createCell(4).setCellValue("");
+        try {
+            // 1. 准备数据
+            List<BorDO> borDOS = borMapper.selectBatchIds(ids);
+            if (borDOS == null || borDOS.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("未找到对应的采购订单数据".getBytes());
             }
-            if (bor.getActual() != null) {
-                dataRow.createCell(5).setCellValue(bor.getActual().doubleValue());
-            } else {
-                dataRow.createCell(5).setCellValue("");
-            }
-            LocalDateTime arrival = bor.getArrival();
-            dataRow.createCell(6).setCellValue(arrival != null ? arrival.toString() : "");
-            // 审核状态转换
-            Boolean examine = bor.getExamine();
-            dataRow.createCell(7).setCellValue(examine == null ? "" : (examine ? "已审核" : "未审核"));
-            // 入库状态转换（假设为Integer类型，如注释的0-3）
-            Object state = bor.getState();
-            String stateDesc = "";
-            if (state instanceof Integer) {
-                switch ((Integer) state) {
-                    case 0: stateDesc = "未入库"; break;
-                    case 1: stateDesc = "部分入库"; break;
-                    case 2: stateDesc = "已入库"; break;
-                    case 3: stateDesc = "关闭"; break;
-                    default: stateDesc = "未知";
+
+            // 2. 定义表头
+            List<List<String>> headList = Arrays.asList(
+                    Collections.singletonList("所属组织"),
+                    Collections.singletonList("供应商"),
+                    Collections.singletonList("单据时间"),
+                    Collections.singletonList("单据编号"),
+                    Collections.singletonList("单据金额"),
+                    Collections.singletonList("实际金额"),
+                    Collections.singletonList("到货日期"),
+                    Collections.singletonList("审核状态"),
+                    Collections.singletonList("入库状态"),
+                    Collections.singletonList("关联人员"),
+                    Collections.singletonList("制单人"),
+                    Collections.singletonList("备注信息")
+            );
+
+            // 3. 创建日期格式化器
+            DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+            // 4. 转换为二维行数据
+            List<List<Object>> rowList = new ArrayList<>();
+            for (BorDO bor : borDOS) {
+                // 入库状态转换（Integer类型：0-3）
+                Integer state = bor.getState();
+                String stateDesc = "";
+                if (state != null) {
+                    switch (state) {
+                        case 0: stateDesc = "未入库"; break;
+                        case 1: stateDesc = "部分入库"; break;
+                        case 2: stateDesc = "已入库"; break;
+                        case 3: stateDesc = "关闭"; break;
+                        default: stateDesc = "未知";
+                    }
                 }
+                
+                // 审核状态转换
+                String examineDesc = "";
+                if (bor.getExamine() != null) {
+                    examineDesc = bor.getExamine() ? "已审核" : "未审核";
+                }
+                
+                rowList.add(Arrays.asList(
+                        bor.getFrame() != null ? bor.getFrame() : "",
+                        bor.getSupplier() != null ? bor.getSupplier() : "",
+                        bor.getTime() != null ? bor.getTime().format(dateTimeFormatter) : "",
+                        bor.getNumber() != null ? bor.getNumber() : "",
+                        bor.getTotal() != null ? bor.getTotal().setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString() : "",
+                        bor.getActual() != null ? bor.getActual().setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString() : "",
+                        bor.getArrival() != null ? bor.getArrival().format(dateTimeFormatter) : "",
+                        examineDesc,
+                        stateDesc,
+                        bor.getPeople() != null ? bor.getPeople() : "",
+                        bor.getUser() != null ? bor.getUser() : "",
+                        bor.getData() != null ? bor.getData() : ""
+                ));
             }
-            dataRow.createCell(8).setCellValue(stateDesc);
-            dataRow.createCell(9).setCellValue(bor.getPeople() != null ? bor.getPeople() : "");
-            dataRow.createCell(10).setCellValue(bor.getUser() != null ? bor.getUser() : "");
-            dataRow.createCell(11).setCellValue(bor.getData() != null ? bor.getData() : "");
+
+            // 5. 计算统计信息
+            int totalCount = borDOS.size();
+            BigDecimal totalAmount = borDOS.stream()
+                    .map(BorDO::getTotal)
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalActual = borDOS.stream()
+                    .map(BorDO::getActual)
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            // 6. 添加统计行（不合并列）
+            List<Object> statsRow = new ArrayList<>();
+            statsRow.add("总数:" + totalCount);
+            statsRow.add("总单据金额:" + totalAmount.setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString());
+            statsRow.add("总实际金额:" + totalActual.setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString());
+            // 第4-12列：空字符串
+            for (int i = 3; i < headList.size(); i++) {
+                statsRow.add("");
+            }
+            rowList.add(statsRow);
+
+            // 7. 导出为 Excel
+            try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                EasyExcel.write(out)
+                        .head(headList)
+                        .sheet("采购订单列表")
+                        .doWrite(rowList);
+
+                byte[] bytes = out.toByteArray();
+
+                String filename = "采购订单列表-" + DateTime.now().toString("yyyyMMddHHmmss") + ".xlsx";
+
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentDisposition(ContentDisposition.builder("attachment")
+                        .filename(filename, StandardCharsets.UTF_8)
+                        .build());
+                headers.setContentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+                headers.setContentLength(bytes.length);
+                headers.setCacheControl("no-cache, no-store, must-revalidate");
+
+                return new ResponseEntity<>(bytes, headers, HttpStatus.OK);
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(("导出失败：" + e.getMessage()).getBytes());
         }
-
-        // 6. 计算统计信息
-        int totalCount = borDOS.size();
-        BigDecimal totalAmount = borDOS.stream().map(BorDO::getTotal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal totalActual = borDOS.stream().map(BorDO::getActual).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        // 7. 添加统计行
-        Row statsRow = sheet.createRow(rowNum);
-        CellStyle statsStyle = workbook.createCellStyle();
-        Font statsFont = workbook.createFont();
-        statsFont.setBold(true);
-        statsStyle.setFont(statsFont);
-        // 合并单元格并赋值
-        sheet.addMergedRegion(new CellRangeAddress(rowNum, rowNum, 0, 1));
-        statsRow.createCell(0).setCellValue("总数:" + totalCount);
-        statsRow.getCell(0).setCellStyle(statsStyle);
-
-        sheet.addMergedRegion(new CellRangeAddress(rowNum, rowNum, 2, 3));
-        statsRow.createCell(2).setCellValue("总单据金额:" + totalAmount);
-        statsRow.getCell(2).setCellStyle(statsStyle);
-
-        sheet.addMergedRegion(new CellRangeAddress(rowNum, rowNum, 4, 5));
-        statsRow.createCell(4).setCellValue("总实际金额:" + totalActual);
-        statsRow.getCell(4).setCellStyle(statsStyle);
-
-        // 8. 调整列宽
-        for (int i = 0; i < headers.length; i++) {
-            sheet.autoSizeColumn(i);
-        }
-
-        // 9. 写入并关闭资源
-        workbook.write(out);
-        workbook.close();
-        out.close();
-        //响应给前端
-        HttpHeaders Headers = new HttpHeaders();
-        String filename = "bill-" + DateTime.now().toString("yyyyMMddHHmmss") + ".xlsx";
-        Headers.setContentDispositionFormData("attachment", filename);
-        Headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        ResponseEntity<byte[]> res = new ResponseEntity<>(out.toByteArray(), Headers, HttpStatus.CREATED);
-        return res;
     }
 
     /**
      * 导入数据
      * @author 小王
-     * @param file
+     * @param file Excel文件
+     * @return 导入结果
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Boolean importBor(MultipartFile file) {
         try {
-            // 1. 用 EasyExcel 一次性读取所有行
-            List<Map<Integer, String>> rows = EasyExcel.read(file.getInputStream())
+            // 1. 读取Excel文件（跳过前2行表头，从第3行开始读取）
+            List<Map<Integer, String>> allRows = EasyExcel.read(file.getInputStream())
                     .sheet(0)
                     .doReadSync();
 
-            // 2. 准备一个 Map，用单号分组（主表信息只保留一条）
-            Map<String, Map<String, Object>> orderMap = new LinkedHashMap<>();
-            // 这个 List 保存所有商品行
-            List<Map<String, Object>> itemList = new ArrayList<>();
+            // 跳过前2行表头，从第3行开始（索引2）
+            if (allRows.size() < 3) {
+                throw new RuntimeException("导入数据为空，请至少填写一行数据");
+            }
 
-            for (Map<Integer, String> row : rows) {
-                // ⚠️ 这里根据 Excel 实际列顺序取值 TODO:按照顺序修改字段
-                String supplier = row.get(0);
-                String orderDate = row.get(1);
-                String orderNo = row.get(2);
-                String orderAmount = row.get(3);
-                String actualAmount = row.get(4);
-                String relatedUser = row.get(5);
-                String logistics = row.get(6);
-                String remark = row.get(7);
+            List<Map<Integer, String>> dataRows = allRows.subList(2, allRows.size());
 
-                String productName = row.get(8);
-                String unit = row.get(9);
-                String warehouse = row.get(10);
-                String price = row.get(11);
-                String quantity = row.get(12);
-                String amount = row.get(13);
-                String taxRate = row.get(14);
-                String taxAmount = row.get(15);
-                String totalAmount = row.get(16);
+            // 2. 获取当前登录用户ID
+            String currentUserId;
+            // try {
+            //     currentUserId = userHolder.getCurrentUser().getId();
+            // } catch (Exception e) {
+            //     throw new RuntimeException("获取当前用户信息失败");
+            // }
+            currentUserId = "10"; // 临时使用固定值，用于测试
 
-                // 主表去重：按“单号”保存一条
-                if (!orderMap.containsKey(orderNo)) {
-                    Map<String, Object> order = new HashMap<>();
-                    order.put("supplier", supplier);
-                    order.put("orderDate", orderDate);
-                    order.put("orderNo", orderNo);
-                    order.put("orderAmount", orderAmount);
-                    order.put("actualAmount", actualAmount);
-                    order.put("relatedUser", relatedUser);
-                    order.put("logistics", logistics);
-                    order.put("remark", remark);
-                    orderMap.put(orderNo, order);
+            // 3. 数据结构和验证错误收集
+            // Map<单据编号, BorDO数据>
+            Map<String, BorDO> borMap = new LinkedHashMap<>();
+            // Map<单据编号, List<BorInfoDO数据>>
+            Map<String, List<BorInfoDO>> borInfoMap = new LinkedHashMap<>();
+            // 验证错误信息列表
+            List<String> errorMessages = new ArrayList<>();
+
+            // 4. 解析Excel数据并验证
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            int rowIndex = 3; // 从第3行开始（Excel行号从1开始，所以是3）
+            String currentOrderNo = null; // 当前处理的单据编号
+
+            for (Map<Integer, String> row : dataRows) {
+                // 4.1 读取单据资料字段（列0-8）
+                String supplier = getCellValue(row, 0); // 供应商（必填）
+                String orderDate = getCellValue(row, 1); // 单据日期（必填）
+                String orderNo = getCellValue(row, 2); // 单据编号（必填）
+                String orderAmount = getCellValue(row, 3); // 单据金额
+                String actualAmount = getCellValue(row, 4); // 实际金额（必填）
+                String relatedUser = getCellValue(row, 5); // 关联人员
+                String arrivalDate = getCellValue(row, 6); // 到货日期
+                String logistics = getCellValue(row, 7); // 物流信息
+                String remark = getCellValue(row, 8); // 备注信息
+
+                // 4.2 读取商品资料字段（列9-21）
+                String productName = getCellValue(row, 9); // 商品名称（必填）
+                String attr = getCellValue(row, 10); // 辅助属性
+                String unit = getCellValue(row, 11); // 单位
+                String warehouse = getCellValue(row, 12); // 仓库（必填）
+                String price = getCellValue(row, 13); // 单价（必填）
+                String quantity = getCellValue(row, 14); // 数量（必填）
+                String discountRate = getCellValue(row, 15); // 折扣率(%)（必填）
+                String discountAmount = getCellValue(row, 16); // 折扣额
+                String amount = getCellValue(row, 17); // 金额
+                String taxRate = getCellValue(row, 18); // 税率(%)（必填）
+                String taxAmount = getCellValue(row, 19); // 税额
+                String totalAmount = getCellValue(row, 20); // 价税合计
+                String productRemark = getCellValue(row, 21); // 备注信息
+
+                // 4.3 判断是否为同一单据的商品行
+                // 如果单据编号为空，且供应商、单据日期、实际金额都为空，说明这是同一个单据的商品行
+                boolean isSameOrderRow = !StringUtils.hasText(orderNo) 
+                        && !StringUtils.hasText(supplier) 
+                        && !StringUtils.hasText(orderDate) 
+                        && !StringUtils.hasText(actualAmount);
+
+                if (isSameOrderRow) {
+                    // 使用上一个有效的单据编号
+                    if (currentOrderNo == null) {
+                        errorMessages.add("第" + rowIndex + "行：单据资料为空，但找不到上一个有效的单据编号");
+                        rowIndex++;
+                        continue;
+                    }
+                    orderNo = currentOrderNo;
+                }
+                // 注意：新单据行的 currentOrderNo 更新应该在成功创建 BorDO 之后
+
+                // 4.4 收集该行的验证错误
+                List<String> rowErrors = new ArrayList<>();
+
+                // 验证单据资料必填字段（仅对新单据行验证）
+                if (!isSameOrderRow) {
+                    if (!StringUtils.hasText(supplier)) {
+                        rowErrors.add("供应商不能为空");
+                    }
+                    if (!StringUtils.hasText(orderDate)) {
+                        rowErrors.add("单据日期不能为空");
+                    }
+                    if (!StringUtils.hasText(orderNo)) {
+                        rowErrors.add("单据编号不能为空");
+                    }
+                    if (!StringUtils.hasText(actualAmount)) {
+                        rowErrors.add("实际金额不能为空");
+                    }
                 }
 
-                // 构造子表数据
-                Map<String, Object> item = new HashMap<>();
-                item.put("orderNo", orderNo);
-                item.put("productName", productName);
-                item.put("unit", unit);
-                item.put("warehouse", warehouse);
-                item.put("price", price);
-                item.put("quantity", quantity);
-                item.put("amount", amount);
-                item.put("taxRate", taxRate);
-                item.put("taxAmount", taxAmount);
-                item.put("totalAmount", totalAmount);
-                itemList.add(item);
+                // 验证商品资料必填字段（所有行都需要验证）
+                if (!StringUtils.hasText(productName)) {
+                    rowErrors.add("商品名称不能为空");
+                }
+                if (!StringUtils.hasText(warehouse)) {
+                    rowErrors.add("仓库不能为空");
+                }
+                if (!StringUtils.hasText(price)) {
+                    rowErrors.add("单价不能为空");
+                }
+                if (!StringUtils.hasText(quantity)) {
+                    rowErrors.add("数量不能为空");
+                }
+                if (!StringUtils.hasText(discountRate)) {
+                    rowErrors.add("折扣率(%)不能为空");
+                }
+                if (!StringUtils.hasText(taxRate)) {
+                    rowErrors.add("税率(%)不能为空");
+                }
+
+                // 如果有必填字段错误，记录并跳过该行
+                if (!rowErrors.isEmpty()) {
+                    for (String error : rowErrors) {
+                        errorMessages.add("第" + rowIndex + "行：" + error);
+                    }
+                    rowIndex++;
+                    continue;
+                }
+
+                // 确保单据编号不为空（如果还是为空，说明没有上一个有效单据）
+                if (!StringUtils.hasText(orderNo)) {
+                    errorMessages.add("第" + rowIndex + "行：单据编号不能为空");
+                    rowIndex++;
+                    continue;
+                }
+
+                // 4.5 数据类型转换（先解析商品资料字段，用于创建商品）
+                BigDecimal priceDecimal = parseBigDecimal(price);
+                if (priceDecimal == null) {
+                    errorMessages.add("第" + rowIndex + "行：单价不能为空");
+                    rowIndex++;
+                    continue;
+                }
+
+                BigDecimal nums = parseBigDecimal(quantity);
+                if (nums == null) {
+                    errorMessages.add("第" + rowIndex + "行：数量不能为空");
+                    rowIndex++;
+                    continue;
+                }
+
+                BigDecimal discount = parseBigDecimal(discountRate);
+                if (discount == null) {
+                    discount = BigDecimal.ZERO;
+                }
+
+                BigDecimal tax = parseBigDecimal(taxRate);
+                if (tax == null) {
+                    tax = BigDecimal.ZERO;
+                }
+
+                // 4.6 数据类型转换（仅对新单据行转换，同一单据的商品行使用已存在的数据）
+                LocalDateTime time = null;
+                BigDecimal total = null;
+                BigDecimal actual = null;
+                LocalDateTime arrival = null;
+
+                if (!isSameOrderRow) {
+                    // 新单据行，需要转换数据
+                    if (StringUtils.hasText(orderDate)) {
+                        try {
+                            LocalDate date = LocalDate.parse(orderDate, dateFormatter);
+                            time = date.atStartOfDay();
+                        } catch (Exception e) {
+                            errorMessages.add("第" + rowIndex + "行：单据日期格式错误，应为yyyy-MM-dd");
+                            rowIndex++;
+                            continue;
+                        }
+                    }
+
+                    if (StringUtils.hasText(arrivalDate)) {
+                        try {
+                            LocalDate date = LocalDate.parse(arrivalDate, dateFormatter);
+                            arrival = date.atStartOfDay();
+                        } catch (Exception e) {
+                            // 到货日期格式错误不影响，设为null
+                        }
+                    }
+
+                    total = parseBigDecimal(orderAmount);
+                    actual = parseBigDecimal(actualAmount);
+                    if (actual == null) {
+                        errorMessages.add("第" + rowIndex + "行：实际金额不能为空");
+                        rowIndex++;
+                        continue;
+                    }
+                } else {
+                    // 同一单据的商品行，从已存在的BorDO中获取数据
+                    BorDO existingBor = borMap.get(orderNo);
+                    if (existingBor != null) {
+                        time = existingBor.getTime();
+                        total = existingBor.getTotal();
+                        actual = existingBor.getActual();
+                        arrival = existingBor.getArrival();
+                    } else {
+                        // 如果找不到已存在的BorDO，说明数据有问题
+                        errorMessages.add("第" + rowIndex + "行：找不到对应的单据信息");
+                        rowIndex++;
+                        continue;
+                    }
+                }
+
+                BigDecimal dsc = parseBigDecimal(discountAmount);
+                BigDecimal totalAmountDecimal = parseBigDecimal(amount);
+                BigDecimal tat = parseBigDecimal(taxAmount);
+                BigDecimal tpt = parseBigDecimal(totalAmount);
+
+                // 4.7 验证商品名称是否存在，不存在则自动创建
+                LambdaQueryWrapper<GoodsDO> goodsWrapper = new LambdaQueryWrapper<>();
+                goodsWrapper.eq(GoodsDO::getName, productName);
+                GoodsDO goodsDO = goodsMapper.selectOne(goodsWrapper);
+                
+                if (goodsDO == null) {
+                    // 商品不存在，自动创建新商品
+                    goodsDO = new GoodsDO();
+                    goodsDO.setId(UUID.randomUUID().toString().replace("-", ""));
+                    goodsDO.setName(productName);
+                    goodsDO.setPy(productName); // 拼音信息，暂时使用商品名称
+                    goodsDO.setNumber("GOODS" + System.currentTimeMillis() + (int)(Math.random() * 1000)); // 自动生成商品编号
+                    goodsDO.setCategory("默认类别"); // 默认商品类别
+                    goodsDO.setUnit(StringUtils.hasText(unit) ? unit : "个"); // 单位，如果为空使用Excel中的单位，再为空则默认"个"
+                    goodsDO.setBuy(priceDecimal); // 采购价格，使用Excel中的单价
+                    goodsDO.setSell(priceDecimal.multiply(new BigDecimal("1.2"))); // 销售价格，默认是采购价格的1.2倍
+                    goodsDO.setStock(BigDecimal.ZERO); // 库存阈值，默认0
+                    goodsDO.setType(0); // 产品类型，默认0（常规商品）
+                    goodsDO.setMore("{}"); // 扩展信息，默认空JSON
+                    goodsMapper.insert(goodsDO);
+                }
+
+                // 4.8 构建BorDO（主表数据，按单据编号去重，仅对新单据行创建）
+                if (!borMap.containsKey(orderNo) && !isSameOrderRow) {
+                    BorDO borDO = new BorDO();
+                    borDO.setId(UUID.randomUUID().toString().replace("-", ""));
+                    borDO.setSupplier(supplier);
+                    borDO.setTime(time);
+                    borDO.setNumber(orderNo);
+                    borDO.setTotal(total);
+                    borDO.setActual(actual);
+                    borDO.setPeople(relatedUser);
+                    borDO.setArrival(arrival);
+                    borDO.setLogistics(logistics);
+                    borDO.setData(remark);
+                    borDO.setFrame("0"); // 默认所属组织
+                    borDO.setExamine(false); // 默认未审核
+                    borDO.setState(0); // 默认未入库
+                    borDO.setUser(currentUserId); // 制单人
+                    borMap.put(orderNo, borDO);
+                    borInfoMap.put(orderNo, new ArrayList<>());
+                    // 成功创建BorDO后，更新当前单据编号
+                    currentOrderNo = orderNo;
+                }
+
+                // 4.9 构建BorInfoDO（子表数据）
+                BorInfoDO borInfoDO = new BorInfoDO();
+                borInfoDO.setId(UUID.randomUUID().toString().replace("-", ""));
+                borInfoDO.setPid(borMap.get(orderNo).getId()); // 关联主表ID
+                borInfoDO.setGoods(goodsDO.getId()); // 商品ID
+                borInfoDO.setAttr(attr);
+                // unit字段数据库NOT NULL，如果为空设置默认值
+                borInfoDO.setUnit(StringUtils.hasText(unit) ? unit : "个");
+                borInfoDO.setWarehouse(warehouse);
+                borInfoDO.setPrice(priceDecimal);
+                borInfoDO.setNums(nums);
+                borInfoDO.setDiscount(discount);
+                borInfoDO.setDsc(dsc);
+                borInfoDO.setTotal(totalAmountDecimal);
+                borInfoDO.setTax(tax);
+                borInfoDO.setTat(tat);
+                borInfoDO.setTpt(tpt);
+                borInfoDO.setData(productRemark);
+                borInfoDO.setHandle(BigDecimal.ZERO); // 默认入库数量为0
+
+                borInfoMap.get(orderNo).add(borInfoDO);
+                rowIndex++;
             }
 
-            // 3. TODO:插入数据库（这里只展示伪代码，你替换成实际 mapper 调用）
-
-            // TODO插入主表
-            for (Map<String, Object> order : orderMap.values()) {
-                // 例：purchaseOrderMapper.insert(order);
-                borMapper.insert((BorDO) order);
-                System.out.println("插入主表：" + order);
+            // 5. 如果有验证错误，抛出异常
+            if (!errorMessages.isEmpty()) {
+                String detailedError = String.join("；", errorMessages);
+                throw new RuntimeException("信息不全，请补全必填字段：" + detailedError);
             }
 
-            // TODO插入子表
-            for (Map<String, Object> item : itemList) {
-                // 例：purchaseItemMapper.insert(item);
-                goodsMapper.insert((GoodsDO) item);
-                System.out.println("插入子表：" + item);
+            // 6. 处理主表和子表数据（插入或更新）
+            for (Map.Entry<String, BorDO> entry : borMap.entrySet()) {
+                String orderNo = entry.getKey();
+                BorDO borDO = entry.getValue();
+
+                // 6.1 查询单据编号是否已存在
+                LambdaQueryWrapper<BorDO> borWrapper = new LambdaQueryWrapper<>();
+                borWrapper.eq(BorDO::getNumber, orderNo);
+                BorDO existingBor = borMapper.selectOne(borWrapper);
+
+                if (existingBor != null) {
+                    // 6.2 更新主表
+                    borDO.setId(existingBor.getId());
+                    borMapper.updateById(borDO);
+
+                    // 6.3 删除旧的子表记录
+                    LambdaQueryWrapper<BorInfoDO> borInfoWrapper = new LambdaQueryWrapper<>();
+                    borInfoWrapper.eq(BorInfoDO::getPid, existingBor.getId());
+                    borInfoMapper.delete(borInfoWrapper);
+
+                    // 6.4 插入新的子表记录
+                    List<BorInfoDO> borInfoList = borInfoMap.get(orderNo);
+                    for (BorInfoDO borInfo : borInfoList) {
+                        borInfo.setId(UUID.randomUUID().toString().replace("-", ""));
+                        borInfo.setPid(existingBor.getId());
+                        borInfoMapper.insert(borInfo);
+                    }
+                } else {
+                    // 6.5 插入主表
+                    borMapper.insert(borDO);
+
+                    // 6.6 插入子表
+                    List<BorInfoDO> borInfoList = borInfoMap.get(orderNo);
+                    for (BorInfoDO borInfo : borInfoList) {
+                        borInfo.setPid(borDO.getId());
+                        borInfoMapper.insert(borInfo);
+                    }
+                }
             }
 
+            return true;
+
+        } catch (RuntimeException e) {
+            throw e;
         } catch (IOException e) {
-            e.printStackTrace();
-            return false;
+            throw new RuntimeException("读取Excel文件失败：" + e.getMessage());
+        } catch (Exception e) {
+            throw new RuntimeException("导入数据失败：" + e.getMessage());
         }
-        return true;
+    }
+
+    /**
+     * 获取Excel单元格值
+     */
+    private String getCellValue(Map<Integer, String> row, int columnIndex) {
+        String value = row.get(columnIndex);
+        return value != null ? value.trim() : "";
+    }
+
+    /**
+     * 解析BigDecimal
+     */
+    private BigDecimal parseBigDecimal(String value) {
+        if (!StringUtils.hasText(value)) {
+            return null;
+        }
+        try {
+            return new BigDecimal(value.trim());
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

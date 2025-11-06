@@ -10,11 +10,14 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 
 /**
  * @Author: 小夏
@@ -111,10 +114,15 @@ public class PurchaseOrderController implements PurchaseOrderApis {
         }
     }
 
-    @PostMapping("/export-bor")
+    @GetMapping("/export-bor")
     @ApiOperation("导出简单报表")
     @Override
-    public ResponseEntity<byte[]> exportBor(@RequestBody List<String> pid) {
-        return borService.exportBor(pid);
+    public ResponseEntity<byte[]> exportBor(@RequestParam("pid") @NotBlank(message = "采购订单ID列表不能为空") String pid) {
+        // 拆分参数，过滤空值和去空格
+        List<String> ids = Arrays.stream(pid.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
+        return borService.exportBor(ids);
     }
 }

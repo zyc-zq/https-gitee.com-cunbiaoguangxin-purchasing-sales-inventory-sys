@@ -1,5 +1,6 @@
 package com.zeroone.star.purchase.DO;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,6 +18,7 @@ import lombok.*;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@TableName("bor")
 public class BorDO implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -96,7 +98,7 @@ public class BorDO implements Serializable {
     /**
      * 入库状态[0:未入库|1:部分入库|2:已入库|3:关闭]
      */
-    private Boolean state;
+    private Integer state;
 
     /**
      * 制单人

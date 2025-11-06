@@ -30,7 +30,10 @@ import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
 
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotBlank;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @Author: 小夏
@@ -150,11 +153,16 @@ public class VerificationSheetController implements VerificationSheetApis {
         return null;
     }
 
-    @PostMapping("/export-billInfo")
+    @GetMapping("/export-billInfo")
     @ApiOperation("导出详细报表")
     @Override
-    public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<String> ids) {
-        return billInfoService.exportBillInfo(ids);
+    public ResponseEntity<byte[]> exportBillInfo(@RequestParam("ids") @NotBlank(message = "核销单ID列表不能为空") String ids) {
+        // 拆分参数，过滤空值和去空格
+        List<String> idList = Arrays.stream(ids.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
+        return billInfoService.exportBillInfo(idList);
     }
 
     /**
@@ -172,10 +180,15 @@ public class VerificationSheetController implements VerificationSheetApis {
         return null;
     }
 
-    @PostMapping("/export-bill")
+    @GetMapping("/export-bill")
     @ApiOperation("导出简单报表")
     @Override
-    public ResponseEntity<byte[]> exportBill(@RequestBody List<String> ids) {
-        return billService.exportBill(ids);
+    public ResponseEntity<byte[]> exportBill(@RequestParam("ids") @NotBlank(message = "核销单ID列表不能为空") String ids) {
+        // 拆分参数，过滤空值和去空格
+        List<String> idList = Arrays.stream(ids.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
+        return billService.exportBill(idList);
     }
 }

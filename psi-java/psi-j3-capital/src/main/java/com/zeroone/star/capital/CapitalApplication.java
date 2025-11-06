@@ -1,8 +1,11 @@
 package com.zeroone.star.capital;
 
+import com.zeroone.star.purchase.mapper.BreBillMapper;
 import com.zeroone.star.purchase.mapper.BreMapper;
 import com.zeroone.star.purchase.mapper.ImyMapper;
+import com.zeroone.star.purchase.mapper.SellBillMapper;
 import com.zeroone.star.purchase.mapper.SellMapper;
+import com.zeroone.star.purchase.mapper.SreBillMapper;
 import com.zeroone.star.purchase.mapper.SreMapper;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.annotation.MapperScan;
@@ -50,6 +53,21 @@ public class CapitalApplication {
     @Bean
     public SreMapper sreMapper(SqlSessionTemplate sqlSessionTemplate) {
         return sqlSessionTemplate.getMapper(SreMapper.class);
+    }
+
+    @Bean
+    public SellBillMapper sellBillMapper(SqlSessionTemplate sqlSessionTemplate) {
+        return sqlSessionTemplate.getMapper(SellBillMapper.class);
+    }
+
+    @Bean
+    public SreBillMapper sreBillMapper(SqlSessionTemplate sqlSessionTemplate) {
+        return sqlSessionTemplate.getMapper(SreBillMapper.class);
+    }
+
+    @Bean
+    public BreBillMapper breBillMapper(SqlSessionTemplate sqlSessionTemplate) {
+        return sqlSessionTemplate.getMapper(BreBillMapper.class);
     }
 
 }
