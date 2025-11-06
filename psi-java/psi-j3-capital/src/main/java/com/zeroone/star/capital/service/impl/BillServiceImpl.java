@@ -38,9 +38,11 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
     private BillMapper billMapper;
 
     /**
-     * 查询需要核销的单列表
+     * 获取需要核销的单据列表
      * @param query 查询参数
-     * @return 查询结果
+     * @return 核销单列表
+     * @author: 简单点
+     * @date: 2025/10/19
      */
     @Override
     @Transactional
@@ -65,6 +67,14 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
         }
     }
 
+    /**
+     * 选择核销单类型  对应   imy_bill  sell_bill  sre_bill  ice_bill
+     * @param page 分页对象
+     * @param query 查询参数
+     * @author: 简单点
+     * @date: 2025/10/19
+     * @return 查询结果
+     */
     private Page<VerificationSheetPendingBillOffDTO> chooseType2(Page<VerificationSheetPendingBillOffDTO> page,
                                                                  VerificationPendingBillQuery query){
         switch (query.getType2()){
@@ -79,7 +89,9 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
     /**
      * 查询核销单列表
      * @param query 查询参数
-     * @return 查询结果
+     * @return 查询结
+     * @author: 简单点
+     * @date: 2025/10/19
      */
     @Override
     @Transactional

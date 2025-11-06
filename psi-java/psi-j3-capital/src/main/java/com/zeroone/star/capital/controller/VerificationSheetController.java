@@ -1,9 +1,7 @@
 package com.zeroone.star.capital.controller;
 
-import com.alibaba.excel.EasyExcel;
 import com.zeroone.star.capital.service.IBillService;
 import com.zeroone.star.project.dto.j3.capital.*;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailReportDTO;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
 import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
 import com.zeroone.star.project.query.j3.capital.VerificationPendingBillQuery;
@@ -14,8 +12,6 @@ import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -30,7 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
 
-import java.io.ByteArrayOutputStream;
 import java.util.List;
 
 /**
@@ -44,6 +39,7 @@ import java.util.List;
 @Api(tags = "资金管理-核销单")
 @Slf4j
 @Validated
+@SuppressWarnings("all")
 public class VerificationSheetController implements VerificationSheetApis {
 
     @Autowired
@@ -134,10 +130,10 @@ public class VerificationSheetController implements VerificationSheetApis {
     }
 
     /**
-     * 获取待核销单列表
+     * 获取需要核销的单据列表
      *
      * @param query 查询参数
-     * @return 待核销单列表
+     * @return 需要核销的单据列表
      * @author: 简单点
      * @date: 2025/10/19
      */
@@ -170,6 +166,8 @@ public class VerificationSheetController implements VerificationSheetApis {
     public ResponseEntity<byte[]> exportBill(@RequestBody List<String> ids) {
         return null;
     }
+
+
 
     @PostMapping("/export-billInfo")
     @ApiOperation("导出详细报表")
