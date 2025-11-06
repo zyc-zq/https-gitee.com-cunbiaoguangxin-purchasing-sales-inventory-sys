@@ -70,4 +70,5 @@ public:
 	bool isOrderApproved(const std::string& id);
 };
 
-#endif;//SELL_DAO
+#endif
+//SELL_DAO

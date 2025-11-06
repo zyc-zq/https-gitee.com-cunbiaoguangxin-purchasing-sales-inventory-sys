@@ -27,14 +27,15 @@ add_executable (${appName} ${SC_FILES})
 # 链接库
 target_link_libraries (${appName} "lib-common" "lib-oatpp")
 
-# 链接其他库依赖库，如：你要链接libpthread直接写成pthread
-target_link_libraries (${appName} pthread stdc++fs OpenSSL::SSL )
+
 # 链接oatpp
 target_link_libraries (${appName} oatpp-swagger oatpp )
 # 链接ymal
 target_link_libraries (${appName} yaml-cpp )
 # 链接nacos
 target_link_libraries (${appName} nacos-cli )
+# 链接其他库依赖库，如：你要链接libpthread直接写成pthread
+target_link_libraries (${appName} pthread stdc++fs OpenSSL::SSL )
 
 # 如果是Ubuntu系统,需要复制一下动态库
 if(IS_UBUNTU)

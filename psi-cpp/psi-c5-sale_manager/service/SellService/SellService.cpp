@@ -63,7 +63,7 @@ SellDetailDTO::Wrapper SellService::queryById(const std::string& id)
 	if (sell_dao.countById(id) <= 0) {
 		return detail_dto;
 	}
-	auto& one_do = sell_dao.selectById(id);
+	auto one_do = sell_dao.selectById(id);
 	ZO_STAR_DOMAIN_DO_TO_DTO(detail_dto, (*one_do), id, Id, frame, Frame, customer, Customer, time, Time, number, Number);
 	ZO_STAR_DOMAIN_DO_TO_DTO(detail_dto, (*one_do), totalMoney, Total, actual, Actual, money, Money, cost, Cost, people, People, data, Data);
 	ZO_STAR_DOMAIN_DO_TO_DTO(detail_dto, (*one_do), examine, Examine, nucleus, Nucleus, cse, Cse, invoice, Invoice, check, Check, user, User);
@@ -188,7 +188,7 @@ SellGenerateReturnDTO::Wrapper SellService::getSellGenerateReturn(const oatpp::S
 {
 	SellDAO selldao;
 	SellInfoDAO sellinfodao;
-    auto& res = selldao.selectByNumber(number);
+    auto res = selldao.selectByNumber(number);
     if (res.empty())return SellGenerateReturnDTO::Wrapper();
 	auto& selldo = res.front();//不知道这算不算移动构造会不会半路销毁
 	//SellDO selldo;

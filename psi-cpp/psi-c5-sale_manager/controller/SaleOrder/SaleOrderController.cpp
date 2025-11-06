@@ -279,8 +279,8 @@ std::shared_ptr<oatpp::web::protocol::http::outgoing::Response> SaleOrderControl
 				ex->setCellValue(row, col++, item->data);
 			}
 			col = 1;
-			ex->setCellValue(row, col++, "单据金额:" + dto->total);
-			ex->setCellValue(row, col++, "实际金额:" + dto->actual);
+			ex->setCellValue(row, col++, "单据金额:" + std::to_string(dto->total));
+			ex->setCellValue(row, col++, "实际金额:" + std::to_string(dto->actual));
 			ex->setCellValue(row, col++, "关联人员:" + dto->people);
 			ex->setCellValue(row, col++, "到货日期:" + dto->arrival);
 			ex->setCellValue(row, col++, "物流信息:" + dto->logistics);

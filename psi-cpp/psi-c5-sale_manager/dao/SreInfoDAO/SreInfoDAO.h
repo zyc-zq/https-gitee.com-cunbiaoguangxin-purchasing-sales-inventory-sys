@@ -1,7 +1,7 @@
 #pragma once
 #include "BaseDAO.h"
 #include "domain/query/SaleReturnOrderQuery.h"
-#include "domain/do/SreInfoDo.h"
+#include "domain/do/SreInfoDO.h"
 
 class SreInfoDAO : public BaseDAO
 {

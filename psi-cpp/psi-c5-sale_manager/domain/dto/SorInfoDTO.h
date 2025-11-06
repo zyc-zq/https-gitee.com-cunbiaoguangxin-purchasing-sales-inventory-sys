@@ -42,12 +42,12 @@ class SorInfoListPageDTO : public PageDTO<SorInfoListDTO::Wrapper>
 class SorInfoAddDTO : public oatpp::DTO
 {
 	DTO_INIT(SorInfoAddDTO, DTO);
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("SorInfo.field.id"),true);
-	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("SorInfo.field.pid"), true);
-	API_DTO_FIELD_DEFAULT(String, goods, ZH_WORDS_GETTER("SorInfo.field.goods"), true);
+	API_DTO_FIELD_REQUIRE(String, id, ZH_WORDS_GETTER("SorInfo.field.id"),true);
+	API_DTO_FIELD_REQUIRE(String, pid, ZH_WORDS_GETTER("SorInfo.field.pid"), true);
+	API_DTO_FIELD_REQUIRE(String, goods, ZH_WORDS_GETTER("SorInfo.field.goods"), true);
 	API_DTO_FIELD_DEFAULT(String, attr, ZH_WORDS_GETTER("SorInfo.field.attr"));
 	API_DTO_FIELD_DEFAULT(String, unit, ZH_WORDS_GETTER("SorInfo.field.unit"));
-	API_DTO_FIELD_DEFAULT(String, warehouse, ZH_WORDS_GETTER("SorInfo.field.warehouse"), true);
+	API_DTO_FIELD_REQUIRE(String, warehouse, ZH_WORDS_GETTER("SorInfo.field.warehouse"), true);
 	API_DTO_FIELD_DEFAULT(Int32, price, ZH_WORDS_GETTER("SorInfo.field.price"));
 	API_DTO_FIELD_DEFAULT(Int32, nums, ZH_WORDS_GETTER("SorInfo.field.nums"));
 	API_DTO_FIELD_DEFAULT(Int32, discount, ZH_WORDS_GETTER("SorInfo.field.discount"));

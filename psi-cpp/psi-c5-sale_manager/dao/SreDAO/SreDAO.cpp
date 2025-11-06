@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "SreDAO.h"
 #include "SreMapper.h"
+#include "id/UuidFacade.h"
 
 //转化数字为排序方式(0：降序1:升序)
 #define SORT_ORDER(x) ((x == 1)?"ASC":"DESC")

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "SorInfoDAO.h"
 #include "SorInfoMapper.h"
+#include "id/UuidFacade.h"
 
 
 bool SorInfoDAO::insertSorInfo(const SorInfoDO& soiDO)
@@ -156,6 +157,7 @@ int SorInfoDAO::updateSorInfo(const SorInfoDO& soiDO)
 		std::cerr << "Error updating SorInfo with ID " << id << ": " << e.what() << std::endl;
 		return 0;
 	}
+	return 0;
 }
 
 bool SorInfoDAO::importData(const PayloadDTO& payload, const SorImportDTO::Wrapper& dto,const std::string &sor_uuid)
@@ -170,11 +172,11 @@ bool SorInfoDAO::importData(const PayloadDTO& payload, const SorImportDTO::Wrapp
 			(item->unit->empty() ? "NULL" : "'" + item->unit + "'") + ",'" + \
 			item->warehouse + "'," + std::to_string(item->price) + "," + \
 			std::to_string(item->nums) + "," + std::to_string(item->discount) + "," + \
-			std::to_string(item->dsc ? item->dsc : 0.0000) + "," + \
-			std::to_string(item->total ? item->total : 0.0000) + "," + \
+			std::to_string(item->dsc ? item->dsc : oatpp::Float64(0.0000)) + "," + \
+			std::to_string(item->total ? item->total : oatpp::Float64(0.0000)) + "," + \
 			std::to_string(item->tax) + "," + \
-			std::to_string(item->tat ? item->tat : 0.0000) + "," + \
-			std::to_string(item->tpt ? item->tpt : 0.0000) + "," + \
+			std::to_string(item->tat ? item->tat : oatpp::Float64(0.0000)) + "," + \
+			std::to_string(item->tpt ? item->tpt : oatpp::Float64(0.0000)) + "," + \
 			(item->data->empty() ? "NULL" : "'" + item->data + "'") + ")";
 		if (sqlSession->executeUpdate(insertSorInfoSQL) == 0) {
 			//sqlSession->rollbackTransaction();
