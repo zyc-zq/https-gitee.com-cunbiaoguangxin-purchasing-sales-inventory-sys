@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -41,3 +42,6 @@ public class VerificationSheetPendingBillOffDTO {
     @ApiModelProperty(value = "单据金额",example = "1000.00")
     private BigDecimal total;
 }
+
+
+
