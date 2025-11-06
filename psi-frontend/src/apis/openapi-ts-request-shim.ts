@@ -2,7 +2,7 @@
  * 这是一个用于openapi-ts-request的shim文件
  */
 
-import type { Method, AxiosHeaders } from 'axios'
+import type { Method, AxiosRequestHeaders } from 'axios'
 import { useHttp } from '@/plugins/http'
 import type { CustomAxiosRequestConfig } from '@/apis/http'
 
@@ -22,7 +22,7 @@ export interface CustomRequestOptions extends Omit<CustomAxiosRequestConfig, 'me
   /** 请求体数据 */
   data?: any
   /** 请求头 (openapi-ts-request 使用 headers，会被转换为 header) */
-  headers?: AxiosHeaders
+  headers?: AxiosRequestHeaders
   /** 请求头 (对应 Axios 的 headers) */
   header?: Record<string, unknown>
 }
