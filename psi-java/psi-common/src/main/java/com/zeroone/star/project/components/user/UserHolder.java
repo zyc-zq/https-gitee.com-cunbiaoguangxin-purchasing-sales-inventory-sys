@@ -66,8 +66,8 @@ public class UserHolder {
         ArrayList<Object> roles = new ArrayList<>();
         roles.add("ROLE_ADMIN");
         userJsonObject.putOnce("authorities", roles);
-        userJsonObject.putOnce("avatar","https://img95.699pic.com/photo/60112/3125.jpg_wh860.jpg")  ;*/
-// FIXME: 如果要扩展用户信息，需要修改这里的代码
+        userJsonObject.putOnce("avatar","https://img95.699pic.com/photo/60112/3125.jpg_wh860.jpg")  ;
+*/// FIXME: 如果要扩展用户信息，需要修改这里的代码
 //  1.修改添加头像avatar 去除isenabled  -- ZGjie20
         return UserDTO.builder()
                 .id(Convert.toStr(userJsonObject.get("id")))
