@@ -12,14 +12,14 @@
     :tabdatacolumns="tableColumns"
     :tabdata="tablePageData"
     :taboperbtns="tableOperBtns"
-    @page-change="handlePageChange"
+    @update:tabdata="handlePageChange"
     @taboper-click="handleTableOperClick"
   >
     <!-- 自定义操作列插槽 -->
     <template #customercell="{ prop, row }">
       <template v-if="prop === 'operate'">
         <el-button-group>
-          <el-button @click="handleEdit(row.id)" size="small">编辑</el-button>
+          <el-button @click="handleEdit(row)" size="small">编辑</el-button>
           <el-button @click="handleDelete(row.id)" size="small">删除</el-button>
         </el-button-group>
       </template>
@@ -30,7 +30,7 @@
   <CreateDialog
     v-model:visible="dialogVisible"
     :form-data="currentFormData"
-    :dictionary-types="dictionaryTypes"
+    :dictionary-types="props.dictionaryTypes"
     :mode="dialogMode"
     @save="handleSave"
     @cancel="handleDialogCancel"
@@ -46,16 +46,22 @@ import CreateDialog from './CreateDialog.vue'
 import SearchPopover, { type SearchForm } from './SearchPopover.vue'
 import {
   getDictionaryTypeList,
-  getDictionaryTypeNames,
   addDictionaryType,
   updateDictionaryType,
   deleteDictionaryType
 } from '@/apis/sysmanage/dictionary/index'
-import type { TypePageRequest, DictionTypeDTO } from '@/apis/sysmanage/dictionary/type'
+import type {
+  TypePageRequest,
+  DictionTypeDTO,
+  DictionaryTypeItem
+} from '@/apis/sysmanage/dictionary/type'
+
+const props = defineProps<{
+  dictionaryTypes: DictionaryTypeItem[]
+}>()
 
 // 响应式数据
 const tableData: Ref<DictionTypeDTO[]> = ref([])
-const dictionaryTypes: Ref<DictionTypeDTO[]> = ref([])
 const dialogVisible = ref(false)
 const dialogMode = ref<'add' | 'edit'>('add')
 const currentFormData = ref<DictionTypeDTO>() // 弹窗数据
@@ -119,22 +125,6 @@ async function fetchDictionaryData(): Promise<void> {
   }
 }
 
-// 获取字典类型名称列表
-async function loadDictionaryTypes(): Promise<void> {
-  try {
-    getDictionaryTypeNames(
-      (data) => {
-        dictionaryTypes.value = data.rows || []
-      },
-      (error) => {
-        console.error('获取字典类型名称列表失败:', error)
-      }
-    )
-  } catch (error) {
-    console.error('Error loading dictionary types:', error)
-  }
-}
-
 // 搜索方法
 function handleSearch(currentPage?: number) {
   if (currentPage) {
@@ -169,7 +159,7 @@ function handlePageChange(data: PageDTO<DictionTypeDTO>) {
 function handleTableOperClick(index: number, row: DictionTypeDTO, optName: string) {
   switch (optName) {
     case 'edit':
-      handleEdit(row.id)
+      handleEdit(row)
       break
     case 'delete':
       handleDelete(row.id)
@@ -185,17 +175,15 @@ function handleAdd() {
   dialogVisible.value = true
 }
 
-async function handleEdit(id?: string): Promise<void> {
+async function handleEdit(row?: DictionTypeDTO): Promise<void> {
   dialogMode.value = 'edit'
 
-  // 从列表数据中查找字典类型
-  const dictionaryType = tableData.value.find((item) => item.id === id)
-  if (dictionaryType) {
-    // 将 字典类型查询数据对象 转换为 TypeRequest 类型
+  if (row) {
     currentFormData.value = {
-      code: dictionaryType.code || '',
-      name: dictionaryType.name || '',
-      remark: dictionaryType.remark
+      id: row.id,
+      code: row.code || '',
+      name: row.name || '',
+      remark: row.remark
     }
     dialogVisible.value = true
   } else {
@@ -220,13 +208,10 @@ function handleSave(formData: DictionTypeDTO): void {
       }
     )
   } else {
-    // 编辑时需要传入 ID
-    const targetId = tableData.value.find(
-      (item) => item.name === formData.name && item.code === formData.code
-    )?.id
-    if (targetId) {
+    // 编辑时直接使用弹窗中传递的 id
+    if (formData.id) {
       updateDictionaryType(
-        targetId,
+        formData.id, // 使用弹窗传递的 id
         formData,
         () => {
           fetchDictionaryData()
@@ -237,6 +222,8 @@ function handleSave(formData: DictionTypeDTO): void {
           ElMessage({ type: 'error', message: '编辑失败: ' + (error as Error).message })
         }
       )
+    } else {
+      ElMessage({ type: 'error', message: '编辑失败: 未找到字典类型ID' })
     }
   }
 }
@@ -285,6 +272,5 @@ function handleDialogCancel() {
 // 生命周期
 onMounted(() => {
   fetchDictionaryData()
-  loadDictionaryTypes()
 })
 </script>

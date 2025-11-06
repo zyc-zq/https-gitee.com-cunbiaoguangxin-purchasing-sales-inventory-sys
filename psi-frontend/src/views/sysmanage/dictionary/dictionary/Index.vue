@@ -1,6 +1,11 @@
 <template>
   <div class="layout">
-    <SearchPopover v-model="searchFrom" @search="handleSearch(1)" @reset="handleReset" />
+    <SearchPopover
+      v-model="searchFrom"
+      :dictionary-types="props.dictionaryTypes"
+      @search="handleSearch(1)"
+      @reset="handleReset"
+    />
     <el-button-group>
       <el-button @click="handleAdd">新增</el-button>
       <el-button @click="handleReload">刷新</el-button>
@@ -12,7 +17,7 @@
     :tabdatacolumns="tableColumns"
     :tabdata="tablePageData"
     :taboperbtns="tableOperBtns"
-    @page-change="handlePageChange"
+    @update:tabdata="handlePageChange"
     @taboper-click="handleTableOperClick"
   >
     <!-- 自定义操作列插槽 -->
@@ -30,7 +35,7 @@
   <CreateDialog
     v-model:visible="dialogVisible"
     :form-data="currentFormData"
-    :dictionary-types="dictionaryTypes"
+    :dictionary-types="props.dictionaryTypes"
     :mode="dialogMode"
     @save="handleSave"
     @cancel="handleDialogCancel"
@@ -48,8 +53,7 @@ import {
   getDictionaryList,
   addDictionary,
   updateDictionary,
-  deleteDictionary,
-  getDictionaryTypeNames
+  deleteDictionary
 } from '@/apis/sysmanage/dictionary/index'
 import type {
   DictPageRequest,
@@ -59,9 +63,12 @@ import type {
   DictionaryTypeItem
 } from '@/apis/sysmanage/dictionary/type'
 
+const props = defineProps<{
+  dictionaryTypes: DictionaryTypeItem[] // 从父组件接收数据
+}>()
+
 // 响应式数据
 const tableData: Ref<DictDTO[]> = ref([]) // 表格数据
-const dictionaryTypes: Ref<DictionaryTypeItem[]> = ref([]) // 字典类型列表
 const dialogVisible = ref(false)
 const dialogMode = ref<'add' | 'edit'>('add')
 const currentFormData = ref<DictDetailDTO>()
@@ -104,7 +111,7 @@ const fetchDictionaryData = async (): Promise<void> => {
       pageSize: tablePageData.value.pageSize,
       name: searchFrom.value.name || undefined,
       value: searchFrom.value.value || undefined,
-      tid: searchFrom.value.type_name || undefined
+      tid: searchFrom.value.tid || undefined
     }
 
     // 正确使用回调函数
@@ -122,22 +129,6 @@ const fetchDictionaryData = async (): Promise<void> => {
   } catch (error) {
     ElMessage({ type: 'error', message: '服务器响应超时!' })
     console.error('Error fetching dictionary data:', error)
-  }
-}
-
-// 获取字典类型名称列表
-async function loadDictionaryTypes(): Promise<void> {
-  try {
-    getDictionaryTypeNames(
-      (data) => {
-        dictionaryTypes.value = data.rows || []
-      },
-      (error) => {
-        console.error('获取字典类型名称列表失败:', error)
-      }
-    )
-  } catch (error) {
-    console.error('Error loading dictionary types:', error)
   }
 }
 
@@ -162,6 +153,7 @@ const handleReset = (): void => {
 // NormalTable 分页变化处理
 const handlePageChange = (data: PageDTO<DictDTO>): void => {
   tablePageData.value = data
+  console.log('分页变化')
   fetchDictionaryData()
 }
 
@@ -291,6 +283,5 @@ const handleDialogCancel = (): void => {
 // 生命周期
 onMounted(() => {
   fetchDictionaryData()
-  loadDictionaryTypes()
 })
 </script>

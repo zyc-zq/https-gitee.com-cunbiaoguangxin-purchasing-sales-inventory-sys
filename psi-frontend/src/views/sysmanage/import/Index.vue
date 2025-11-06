@@ -2,18 +2,14 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-25 13:25:14
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-26 00:29:21
+ * @LastEditTime: 2025-11-07 00:17:13
  * @FilePath: \psi-frontend\src\views\sysmanage\import\Import.vue
  * @Description: 系统配置-导入模板主页面
 -->
 <template>
   <div class="menu area">
     <div class="layout">
-      <SearchPopover
-        v-model="searchFrom"
-        @search="handleSearch(1)"
-        @reset="handleReset"
-      />
+      <SearchPopover v-model="searchFrom" @search="handleSearch(1)" @reset="handleReset" />
       <el-button-group>
         <el-button @click="handleAdd">新增</el-button>
         <el-button @click="handleReload">刷新</el-button>
@@ -25,7 +21,7 @@
       :tabdatacolumns="tableColumns"
       :tabdata="tablePageData"
       :taboperbtns="tableOperBtns"
-      @page-change="handlePageChange"
+      @update:tabdata="handlePageChange"
       @taboper-click="handleTableOperClick"
     >
       <!-- 自定义操作列插槽 -->
@@ -63,7 +59,6 @@
     <CreateDialog
       v-model:visible="createDialogVisible"
       :form-data="currentFormData"
-      :tree-data="treeData"
       :mode="dialogMode"
       @save="handleSave"
       @cancel="handleDialogCancel"
@@ -79,36 +74,37 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, type Ref } from 'vue'
+import { ref, onMounted, type Ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { MyTableColumn, MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
 import CreateDialog from './CreateDialog.vue'
-import DetailDialog from './DetailDialog.vue'  // 导入详情弹窗
-import SearchPopover, { type SearchForm } from './SearchPopover.vue'
-import { getTemplateList,
+import DetailDialog from './DetailDialog.vue'
+import SearchPopover from './SearchPopover.vue'
+import {
+  getTemplateList,
+  getTemplateDetail,
   importTemplate,
-  downloadTemplate,
   updateTemplate,
   deleteTemplate,
   type Request
 } from '@/apis/sysmanage/import/index'
-import type { ImportTemplateList } from '@/apis/sysmanage/import/type'
+import type { PageRequest, ImportTemplateList } from '@/apis/sysmanage/import/type'
 
 // 响应式数据
 const tableData: Ref<ImportTemplateList[]> = ref([])
-const createDialogVisible = ref(false)  // 新增/编辑弹窗显示状态
-const detailDialogVisible = ref(false)  // 详情弹窗显示状态
+const createDialogVisible = ref(false) // 新增/编辑弹窗显示状态
+const detailDialogVisible = ref(false) // 详情弹窗显示状态
 const dialogMode = ref<'add' | 'edit'>('add')
-const currentFormData = ref<ImportTemplateList>()  // 编辑表单数据
-const currentDetailData = ref<ImportTemplateList>()  // 详情数据
+const currentFormData = ref<ImportTemplateList>() // 编辑表单数据
+const currentDetailData = ref<ImportTemplateList>() // 详情数据
 
 // 搜索表单 - 根据接口字段结构调整
-const searchFrom = ref<SearchForm>({
-  templateName: "",
-  templateCode: "",
-  saveType: null,
-  status: null
+const searchFrom = ref<PageRequest>({
+  templateName: '',
+  templateCode: '',
+  saveType: '',
+  status: undefined
 })
 
 // 表格分页数据
@@ -126,62 +122,34 @@ const tableColumns = ref<MyTableColumn[]>([
   { prop: 'saveType', label: '存储方式', 'min-width': '120px', align: 'center' },
   { prop: 'status', label: '数据状态', 'min-width': '120px', align: 'center' },
   { prop: 'createTime', label: '创建时间', 'min-width': '120px', align: 'center' },
-  { prop: 'operate', label: '操作', 'min-width': '220px', align: 'center' }  // 增加宽度以容纳更多按钮
+  { prop: 'operate', label: '操作', 'min-width': '220px', align: 'center' } // 增加宽度以容纳更多按钮
 ])
 
 // 表格操作按钮配置
 const tableOperBtns = ref<MyTableOperationsBtn[]>([
   { text: '详情', evtname: 'detail', attr: { size: 'small', type: 'primary' } },
-  { text: '编辑', evtname: 'edit', attr: { size: 'small', type: 'warning' } },
-  { text: '删除', evtname: 'delete', attr: { size: 'small', type: 'danger' } },
+  { text: '编辑', evtname: 'edit', attr: { size: 'small', type: 'primary' } },
+  { text: '删除', evtname: 'delete', attr: { size: 'small', type: 'danger' } }
 ])
 
-// 计算属性
-const treeData = computed(() => [{
-  id: 0,
-  templateName: '默认模板',
-  templateCode: 'DEFAULT',
-  saveType: 'local',
-  status: 1,
-  createTime: new Date().toISOString()
-}])
-
 // 方法
-const fetchMenuData = async (): Promise<void> => {
-  try {
-    // 构建请求参数 - 使用接口字段名
-    const params = {
-      page: tablePageData.value.pageIndex,
-      limit: tablePageData.value.pageSize,
-      ...searchFrom.value
-    }
-
-    // 清理空值参数
-    Object.keys(params).forEach(key => {
-      if (params[key] === '' || params[key] === null || params[key] === undefined) {
-        delete params[key]
-      }
-    })
-
-    const result = await getTemplateList(params)
-    if (result.code === 200 && result.data) {
-      tableData.value = result.data
-      // 更新 NormalTable 的数据
-      tablePageData.value.rows = result.data
-      tablePageData.value.total = result.data.length || 0
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '获取数据失败'
-      })
-    }
-  } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '服务器响应超时!'
-    })
-    console.error('Error fetching template data:', error)
+const fetchMenuData = async () => {
+  const params: PageRequest = {
+    ...searchFrom.value,
+    pageIndex: tablePageData.value.pageIndex,
+    pageSize: tablePageData.value.pageSize
   }
+
+  getTemplateList(
+    params,
+    (data) => {
+      tablePageData.value.rows = data.rows || []
+      tablePageData.value.total = data.total || 0
+    },
+    (error) => {
+      ElMessage.error('获取数据失败: ' + (error as Error).message)
+    }
+  )
 }
 
 // 搜索方法
@@ -228,10 +196,10 @@ const handleTableOperClick = (index: number, row: ImportTemplateList, evtname: s
 // 存储方式文本转换
 const getStorageTypeText = (saveType: string): string => {
   const storageTypeMap: { [key: string]: string } = {
-    'local': '本地存储',
-    'cloud': '云存储',
-    'database': '数据库存储',
-    'filesystem': '文件系统'
+    local: '本地存储',
+    cloud: '云存储',
+    database: '数据库存储',
+    filesystem: '文件系统'
   }
   return storageTypeMap[saveType] || saveType || '未知'
 }
@@ -240,58 +208,34 @@ const getStorageTypeText = (saveType: string): string => {
 const getDataStatusText = (status: number): string => {
   const dataStatusMap: { [key: number]: string } = {
     0: '未使用',
-    1: '使用中',
+    1: '使用中'
   }
   return dataStatusMap[status] || '未知'
 }
 
 // 启用/停用模板
-const handleToggleStatus = async (row: ImportTemplateList): Promise<void> => {
-  try {
-    const newStatus = row.status === 1 ? 0 : 1
-    const actionText = newStatus === 1 ? '启用' : '停用'
+const handleToggleStatus = (row: ImportTemplateList) => {
+  if (!row.id) return
+  const newStatus = row.status === 1 ? 0 : 1
+  const confirmText = newStatus === 1 ? '启用' : '停用'
 
-    await ElMessageBox.confirm(
-      `您确定要${actionText}该模板吗?`,
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
+  ElMessageBox.confirm(`确定要${confirmText}该模板吗?`, '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    updateTemplate(
+      row.id,
+      { ...row, status: newStatus },
+      () => {
+        ElMessage.success(`${confirmText}成功`)
+        fetchMenuData()
+      },
+      (error) => {
+        ElMessage.error(`${confirmText}失败: ${(error as Error).message}`)
       }
     )
-
-    const requestData: Request = {
-      templateName: row.templateName,
-      templateCode: row.templateCode,
-      saveType: row.saveType,
-      status: newStatus,
-      remark: row.remark,
-      savePath: row.savePath
-    }
-
-    const result = await updateTemplate(row.id, requestData)
-    if (result.code === 200) {
-      await fetchMenuData()
-      ElMessage({
-        type: 'success',
-        message: `${actionText}成功!`
-      })
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || `${actionText}失败`
-      })
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage({
-        type: 'error',
-        message: '操作失败，请重试!'
-      })
-      console.error('Error toggling template status:', error)
-    }
-  }
+  })
 }
 
 // 新增模板
@@ -302,11 +246,10 @@ const handleAdd = (): void => {
 }
 
 // 编辑模板
-const handleEdit = async (id: number): Promise<void> => {
+const handleEdit = async (row: ImportTemplateList): Promise<void> => {
   dialogMode.value = 'edit'
-  const template = tableData.value.find(item => item.id === id)
-  if (template) {
-    currentFormData.value = { ...template }
+  if (row) {
+    currentFormData.value = { ...row }
     createDialogVisible.value = true
   } else {
     ElMessage({
@@ -317,10 +260,9 @@ const handleEdit = async (id: number): Promise<void> => {
 }
 
 // 查看详情
-const handleDetail = async (id: number): Promise<void> => {
-  const template = tableData.value.find(item => item.id === id)
-  if (template) {
-    currentDetailData.value = { ...template }
+const handleDetail = async (row: ImportTemplateList): Promise<void> => {
+  if (row) {
+    currentDetailData.value = { ...row }
     detailDialogVisible.value = true
   } else {
     ElMessage({
@@ -337,93 +279,58 @@ const handleDetailClose = (): void => {
 }
 
 // 保存模板（新增/编辑）
-const handleSave = async (formData: any): Promise<void> => {
-  try {
-    let result
-    if (dialogMode.value === 'add') {
-      // 新增模板
-      const requestData: Request = {
-        templateName: formData.templateName,
-        templateCode: formData.templateCode || `TEMP_${Date.now()}`,
-        saveType: formData.saveType || 'local',
-        status: formData.status || 1,
-        remark: formData.remark,
-        savePath: formData.file ? `/templates/${formData.file.name}` : ''
+const handleSave = (formData: any) => {
+  if (dialogMode.value === 'add') {
+    importTemplate(
+      formData,
+      () => {
+        createDialogVisible.value = false
+        ElMessage.success('新增成功')
+        fetchMenuData()
+      },
+      (error) => {
+        ElMessage.error('新增失败: ' + (error as Error).message)
       }
-      result = await importTemplate(requestData)
-    } else {
-      // 修改模板
-      const requestData: Request = {
-        templateName: formData.templateName,
-        templateCode: formData.templateCode,
-        saveType: formData.saveType,
-        status: formData.status,
-        remark: formData.remark,
-        savePath: formData.savePath
+    )
+  } else if (dialogMode.value === 'edit' && formData.id) {
+    updateTemplate(
+      formData.id.toString(),
+      formData,
+      () => {
+        createDialogVisible.value = false
+        ElMessage.success('编辑成功')
+        fetchMenuData()
+      },
+      (error) => {
+        ElMessage.error('编辑失败: ' + (error as Error).message)
       }
-      result = await updateTemplate(formData.id, requestData)
-    }
-
-    if (result.code === 200) {
-      await fetchMenuData()
-      createDialogVisible.value = false
-      ElMessage({
-        type: 'success',
-        message: `模板${dialogMode.value === 'add' ? '新增' : '编辑'}成功!`
-      })
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '保存失败'
-      })
-    }
-  } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '服务器响应超时!'
-    })
-    console.error('Error saving template:', error)
+    )
   }
 }
 
-const handleDelete = async (savePath: string): Promise<void> => {
-  try {
-    await ElMessageBox.confirm('您确定要删除该模板吗?', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-
-    const result = await deleteTemplate(savePath)
-    if (result.code === 200) {
-      await fetchMenuData()
-      ElMessage({
-        type: 'success',
-        message: '删除成功!'
-      })
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '删除失败'
-      })
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage({
-        type: 'error',
-        message: '服务器响应超时!'
-      })
-      console.error('Error deleting template:', error)
-    }
-  }
-}
-
-const handleReload = (): void => {
-  fetchMenuData()
-  ElMessage({
-    type: 'success',
-    message: '页面刷新成功!'
+const handleDelete = (id?: number) => {
+  if (!id) return
+  ElMessageBox.confirm('确定要删除该模板吗?', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    deleteTemplate(
+      id.toString(),
+      () => {
+        ElMessage.success('删除成功')
+        fetchMenuData()
+      },
+      (error) => {
+        ElMessage.error('删除失败: ' + (error as Error).message)
+      }
+    )
   })
+}
+
+const handleReload = () => {
+  fetchMenuData()
+  ElMessage.success('刷新成功')
 }
 
 const handleDialogCancel = (): void => {

@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-24 13:30:12
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-06 21:29:07
+ * @LastEditTime: 2025-11-06 22:42:01
  * @FilePath: \src\views\sysmanage\dictionary\SearchPopover.vue
  * @Description: 系统配置-字典管理-搜索弹出框组件
 -->
@@ -20,11 +20,12 @@
 import { ref, watch, computed } from 'vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
-import type { DictPageRequest } from '@/apis/sysmanage/dictionary/type'
+import type { DictPageRequest, DictionaryTypeItem } from '@/apis/sysmanage/dictionary/type'
 
 // 定义组件属性
 interface Props {
   modelValue: DictPageRequest
+  dictionaryTypes?: DictionaryTypeItem[] // 新增：字典类型列表
 }
 
 // 定义组件事件
@@ -67,8 +68,13 @@ const searchConfig = computed<GoodSearchConfig>(() => ({
     },
     {
       key: 'tid',
-      label: '请输入字典类型',
-      type: 'input'
+      label: '请选择字典类型',
+      type: 'select',
+      options:
+        props.dictionaryTypes?.map((type) => ({
+          label: type.name || '',
+          value: type.id || ''
+        })) || []
     },
     {
       key: 'value',
@@ -101,12 +107,21 @@ watch(
   { deep: true, immediate: true }
 )
 
+// 监听字典类型变化，更新搜索配置
+watch(
+  () => props.dictionaryTypes,
+  () => {
+    // 当字典类型变化时，GoodSearchForm 会自动通过 computed 的 searchConfig 更新
+  },
+  { deep: true }
+)
+
 // 处理表单数据更新
 const handleFormUpdate = (value: SearchFormData) => {
   // 只提取字典相关的字段传递给父组件
   const dictionaryForm: DictPageRequest = {
     name: value.name || '',
-    tid: value.tid || '',
+    tid: value.tid || '', // 这里传递的是字典类型的ID
     value: value.value || ''
   }
   emit('update:modelValue', dictionaryForm)

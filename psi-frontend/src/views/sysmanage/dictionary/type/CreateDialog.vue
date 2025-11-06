@@ -54,8 +54,6 @@ import { ref, reactive, watch, nextTick } from 'vue'
 import type { FormInstance } from 'element-plus'
 import type { DictionTypeDTO } from '@/apis/sysmanage/dictionary/type'
 
-type FormData = DictionTypeDTO
-
 const props = defineProps<{
   visible: boolean
   formData?: DictionTypeDTO
@@ -70,7 +68,7 @@ const emit = defineEmits<{
 
 const visible = ref(props.visible)
 const formRef = ref<FormInstance>()
-const formData = reactive<FormData>({
+const formData = reactive<DictionTypeDTO>({
   name: '',
   code: '',
   remark: '',
@@ -105,6 +103,14 @@ watch(
           ...props.formData
         })
       })
+    } else {
+      // 关闭弹窗时清空数据
+      Object.assign(formData, {
+        name: '',
+        code: '',
+        remark: '',
+        id: undefined
+      })
     }
   }
 )
@@ -117,7 +123,7 @@ watch(
       Object.assign(formData, newFormData)
     }
   },
-  { deep: true }
+  { deep: true, immediate: true } // 添加 immediate: true 确保初始数据正确加载
 )
 
 // 同步 visible 变化到父组件

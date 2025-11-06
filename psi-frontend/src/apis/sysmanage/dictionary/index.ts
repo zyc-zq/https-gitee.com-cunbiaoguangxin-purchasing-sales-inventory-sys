@@ -17,7 +17,6 @@ import type {
   DictionaryTypeItem
 } from './type'
 
-// 定义一个功能模块基础url，方便替换
 const currBaseUrl = '/j1-sysc/dictionary-manager'
 const http = useHttp()
 
