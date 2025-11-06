@@ -1,6 +1,5 @@
 package com.zeroone.star.finance.controller;
 
-import com.zeroone.star.finance.entity.OceInfo;
 import com.zeroone.star.finance.service.tradeexpense.TradeExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.OceInfoDTO;
@@ -59,7 +58,7 @@ public class TradeExpenseController implements TradeExpenseApis {
      */
     @GetMapping("/getSettles")
     @ApiOperation("获取结算单数据")
-    public JsonVO<List<OceInfoDTO>> getSettles(@RequestParam List<Integer> ids) {
+    public JsonVO<List<OceInfoDTO>> getSettles(@RequestParam List<String > ids) {
         return JsonVO.success(tradeExpenseService.getSettles(ids));
     }
 

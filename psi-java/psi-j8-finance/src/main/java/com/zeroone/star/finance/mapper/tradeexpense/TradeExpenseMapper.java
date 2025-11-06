@@ -1,6 +1,5 @@
 package com.zeroone.star.finance.mapper.tradeexpense;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.TradeExpenseDO;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.OceInfoDTO;
@@ -19,7 +18,7 @@ public interface TradeExpenseMapper{
 
     PageDTO<TradeExpenseReportDTO> queryTradeExpenseReportPage(BillQuery query);
 
-    List<OceInfoDTO> getSettles(@Param("ids") List<Integer> ids);
+    List<OceInfoDTO> getSettles(@Param("ids") List<String> ids);
 
     List<TradeExpenseDO> queryTradeExpenseAll();
 

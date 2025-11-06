@@ -3,17 +3,14 @@ package com.zeroone.star.project.dto.j8.finance.tradeexpense;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import org.apache.poi.hpsf.Decimal;
-
-import java.time.LocalDateTime;
 
 @Data
 @ApiModel(value = "TradeExpenseReportDTO", description = "购销费用报表查询响应DTO")
 public class TradeExpenseReportDTO {
     @ApiModelProperty(value = "record主键ID")
-    private Integer id;
+    private String id;
     @ApiModelProperty(value = "关联单据主键ID")
-    private Integer clazz;
+    private String clazz;
     @ApiModelProperty(value = "单据类型（如：采购订单、销售订单等）")
     private String documentType;
     /** 所属组织 */

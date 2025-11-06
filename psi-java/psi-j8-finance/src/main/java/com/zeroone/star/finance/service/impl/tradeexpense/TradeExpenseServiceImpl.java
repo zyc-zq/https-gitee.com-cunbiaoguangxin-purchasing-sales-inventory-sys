@@ -40,7 +40,7 @@ public class TradeExpenseServiceImpl implements TradeExpenseService {
     }
 
     @Override
-    public List<OceInfoDTO> getSettles(List<Integer> ids) {
+    public List<OceInfoDTO> getSettles(List<String> ids) {
         return tradeExpenseMapper.getSettles(ids);
     }
 

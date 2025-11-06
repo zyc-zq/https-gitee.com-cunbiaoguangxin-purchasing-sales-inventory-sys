@@ -7,22 +7,21 @@ import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Data
 @ApiModel("单据费用参数")
 public class BillQuery extends PageQuery {
     @ApiModelProperty(value = "供应商ID", example = "9")
-    private Integer supplierId;
+    private String supplierId;
 
     @ApiModelProperty(value = "客户ID", example = "22")
-    private Integer customerId;
+    private String customerId;
 
     @ApiModelProperty(value = "单据编号", example = "XSD2506131730194")
     private String documentNumber;
 
     @ApiModelProperty(value = "支出类别ID", example = "3")
-    private Integer expenseTypeId;
+    private String expenseTypeId;
 
     @ApiModelProperty(value = "单据开始日期（yyyy-MM-dd）", example = "2025-06-01")
     @DateTimeFormat(pattern = "yyyy-MM-dd")

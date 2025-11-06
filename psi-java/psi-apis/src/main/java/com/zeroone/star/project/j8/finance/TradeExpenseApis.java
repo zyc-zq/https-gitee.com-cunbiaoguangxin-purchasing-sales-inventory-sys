@@ -36,7 +36,7 @@ public interface TradeExpenseApis {
      * @param ids 操作ID集合
      * @return 结算单数据详情
      */
-    JsonVO<List<OceInfoDTO>> getSettles(List<Integer> ids);
+    JsonVO<List<OceInfoDTO>> getSettles(List<String> ids);
 
     /**
      * 3.导出费用数据（Excel/CSV）

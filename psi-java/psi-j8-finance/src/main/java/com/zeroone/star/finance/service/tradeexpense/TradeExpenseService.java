@@ -15,7 +15,7 @@ public interface TradeExpenseService {
 
     PageDTO<TradeExpenseReportDTO> queryTradeExpenseReportPage(BillQuery query);
 
-    List<OceInfoDTO> getSettles(List<Integer> ids);
+    List<OceInfoDTO> getSettles(List<String> ids);
 
     ResponseEntity<byte[]> exportBillExcel();
 }
