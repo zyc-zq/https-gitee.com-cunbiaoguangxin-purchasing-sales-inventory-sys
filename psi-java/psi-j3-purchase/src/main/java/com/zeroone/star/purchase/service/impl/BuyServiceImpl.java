@@ -11,6 +11,9 @@ import com.zeroone.star.purchase.mapper.BuyMapper;
 import com.zeroone.star.purchase.service.IBuyInfoService;
 import com.zeroone.star.purchase.service.IBuyService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.purchase.utils.ExcelHelper;
+import com.zeroone.star.purchase.utils.ExcelStyleUtil;
+import com.zeroone.star.purchase.utils.ParseUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -23,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
@@ -57,569 +62,319 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
     @Resource
     private IBuyInfoService buyInfoService;
 
+    // 日期格式化器，用于将日期转换为"yyyy-MM-dd"格式的字符串
+    private static final DateTimeFormatter DTF = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
     /**
-     * 导出采购单simple报表
+     * 导出采购单列表到Excel流
      * author: 小阳
      */
     public void exportPurchaseNoteStreaming(List<String> ids, ByteArrayOutputStream finalOutputStream) {
-        // 1. 查数据库获取DO数据,并转为excel数据
+        // 1. 查询采购单数据
         List<BuyDO> buyDOS = buyMapper.selectBatchIds(ids);
+        // 2. 转换为Excel导出模型列表
         List<BuySimpleExcel> buySimpleExcels = msPurchaseMapper.buysToBuyExcels(buyDOS);
-        //  TODO 远程调用bill服务查询核销金额，补充到excel数据中
-        /// 计算合计（避免再从表格读取）
-        // 调用通用方法计算各字段合计
+
+        // 3. 计算各金额字段的总和（实际金额、单据付款、核销金额、单据费用）
         BigDecimal totalActual = sumField(buySimpleExcels, BuySimpleExcel::getActual);
         BigDecimal totalMoney = sumField(buySimpleExcels, BuySimpleExcel::getMoney);
         BigDecimal totalWriteOff = sumField(buySimpleExcels, BuySimpleExcel::getWriteOff);
         BigDecimal totalCost = sumField(buySimpleExcels, BuySimpleExcel::getCost);
 
-        // 2. 用 EasyExcel 先写到临时内存流
+        // 4. 使用临时流生成Excel并处理格式
         try (ByteArrayOutputStream tmpBaos = new ByteArrayOutputStream()) {
-            EasyExcel.write(tmpBaos, BuySimpleExcel.class)
-                    .sheet("采购单")
-                    .doWrite(buySimpleExcels);
+            // 4.1 用EasyExcel生成基础Excel（包含数据，无样式）
+            EasyExcel.write(tmpBaos, BuySimpleExcel.class).sheet("采购单").doWrite(buySimpleExcels);
 
-            // 3. 把内存流内容装成 POI 的 Workbook，方便精细化处理
-            try (InputStream is = new ByteArrayInputStream(tmpBaos.toByteArray());
-                 Workbook workbook = new XSSFWorkbook(is)) {
+            // 4.2 处理Excel字节流，添加样式、标题、汇总行等
+            byte[] processed = ExcelHelper.processEasyExcelBytes(tmpBaos.toByteArray(), workbook -> {
+                Sheet sheet = workbook.getSheetAt(0); // 获取第一个工作表
+                Row origHeaderRow = sheet.getRow(0); // 获取原始表头行（EasyExcel生成的表头）
+                int lastCellNum = (origHeaderRow == null) ? 0 : origHeaderRow.getLastCellNum(); // 计算列数
+                if (lastCellNum <= 0) return; // 无数据则直接返回
 
-                Sheet sheet = workbook.getSheetAt(0);
+                // 向下移动所有行（留出1行用于添加标题）
+                sheet.shiftRows(0, sheet.getLastRowNum(), 1, true, false);
 
-                // 4. 计算表头的列数（原始 header 在第 0 行）
-                Row origHeaderRow = sheet.getRow(0);
-                int lastCellNum = (origHeaderRow == null) ? 0 : origHeaderRow.getLastCellNum();
-                if (lastCellNum <= 0) {
-                    workbook.write(finalOutputStream);
-                    finalOutputStream.flush();
-                    return;
-                }
+                // 创建各种样式（标题样式、表头样式、数据样式、汇总行样式）
+                CellStyle titleStyle = ExcelStyleUtil.createTitleStyle(workbook);
+                CellStyle headerStyle = ExcelStyleUtil.createHeaderStyle(workbook);
+                CellStyle dataStyle = ExcelStyleUtil.createDataStyle(workbook);
+                XSSFCellStyle summaryStyle = ExcelStyleUtil.createLightGrayStyle(workbook);
 
-                // 5. 将现有行下移 1 行（给 title 留出第0行）
-                int lastRowIndex = sheet.getLastRowNum();
-                sheet.shiftRows(0, lastRowIndex, 1, true, false);
+                // 写入标题行（第一行）
+                ExcelHelper.writeTitle(sheet, "采购单列表", lastCellNum, titleStyle);
+                // 为表头行（原表头行被下移到第2行）应用表头样式
+                ExcelHelper.applyStyleToRow(sheet.getRow(1), headerStyle, lastCellNum);
 
-                // 6. 创建 title 行（第 0 行），合并到最后一列
-                Row titleRow = sheet.createRow(0);
-                Cell titleCell = titleRow.createCell(0);
-                titleCell.setCellValue("采购单列表");
-                sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, lastCellNum - 1));
-                titleRow.setHeightInPoints(24);
-
-                // 7. title 样式：12号，粗体，居中
-                CellStyle titleStyle = workbook.createCellStyle();
-                Font titleFont = workbook.createFont();
-                titleFont.setFontHeightInPoints((short) 12);
-                titleFont.setBold(true);
-                titleStyle.setFont(titleFont);
-                titleStyle.setAlignment(HorizontalAlignment.CENTER);
-                titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-                titleCell.setCellStyle(titleStyle);
-
-                // 8. header 样式：11号，粗体，细实线边框
-                CellStyle headerStyle = workbook.createCellStyle();
-                Font headerFont = workbook.createFont();
-                headerFont.setFontHeightInPoints((short) 11);
-                headerFont.setBold(true);
-                headerStyle.setFont(headerFont);
-                headerStyle.setAlignment(HorizontalAlignment.CENTER);
-                headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-                headerStyle.setBorderTop(BorderStyle.THIN);
-                headerStyle.setBorderBottom(BorderStyle.THIN);
-                headerStyle.setBorderLeft(BorderStyle.THIN);
-                headerStyle.setBorderRight(BorderStyle.THIN);
-
-                // 9. 数据单元格样式：11号，常规，细实线边框，自动换行
-                CellStyle dataCellStyle = workbook.createCellStyle();
-                Font dataFont = workbook.createFont();
-                dataFont.setFontHeightInPoints((short) 11);
-                dataFont.setBold(false);
-                dataCellStyle.setFont(dataFont);
-                dataCellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-                dataCellStyle.setAlignment(HorizontalAlignment.LEFT);
-                dataCellStyle.setWrapText(true);
-                dataCellStyle.setBorderTop(BorderStyle.THIN);
-                dataCellStyle.setBorderBottom(BorderStyle.THIN);
-                dataCellStyle.setBorderLeft(BorderStyle.THIN);
-                dataCellStyle.setBorderRight(BorderStyle.THIN);
-
-                // 10. summary 行样式：灰色背景、11号、居中、细边框
-                XSSFCellStyle summaryStyle =
-                        (XSSFCellStyle) workbook.createCellStyle();
-                Font summaryFont = workbook.createFont();
-                summaryFont.setFontHeightInPoints((short) 11);
-                summaryFont.setBold(false);
-                summaryStyle.setFont(summaryFont);
-                summaryStyle.setAlignment(HorizontalAlignment.CENTER);
-                summaryStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-                summaryStyle.setBorderTop(BorderStyle.THIN);
-                summaryStyle.setBorderBottom(BorderStyle.THIN);
-                summaryStyle.setBorderLeft(BorderStyle.THIN);
-                summaryStyle.setBorderRight(BorderStyle.THIN);
-                // 灰色背景
-                XSSFColor lightGray =
-                        new XSSFColor(new java.awt.Color(242, 242, 242), new DefaultIndexedColorMap());
-                summaryStyle.setFillForegroundColor(lightGray);
-                summaryStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-
-                // 11. 应用 headerStyle（header 行现在在 index 1）
-                Row headerRow = sheet.getRow(1);
-                if (headerRow != null) {
-                    for (int c = 0; c < lastCellNum; c++) {
-                        Cell cell = headerRow.getCell(c);
-                        if (cell == null) {
-                            cell = headerRow.createCell(c);
-                        }
-                        cell.setCellStyle(headerStyle);
-                    }
-                }
-
-                // 12. 对数据行（从第 2 行开始）仅对有数据的格子应用 dataCellStyle
-                int newLastRow = sheet.getLastRowNum();
-                for (int r = 2; r <= newLastRow; r++) {
+                // 为数据行（从第3行开始）应用数据样式
+                for (int r = 2; r <= sheet.getLastRowNum(); r++) {
                     Row row = sheet.getRow(r);
                     if (row == null) continue;
-                    for (int c = 0; c < lastCellNum; c++) {
-                        Cell cell = row.getCell(c);
-                        cell.setCellStyle(dataCellStyle);
-                    }
+                    ExcelHelper.applyStyleToRow(row, dataStyle, lastCellNum);
                 }
 
-                // 13. 在数据之后增加合计行（灰色背景），把合计以 "标签：值" 的形式放到四个单元格里
-                // ---------- 替换：写入合计行并给「所有列」上样式（第 13 步） ----------
-                int summaryRowIndex = sheet.getLastRowNum() + 1;
-                Row summaryRow = sheet.createRow(summaryRowIndex);
-
-// 准备合计文本
+                // 定义金额格式化函数：空值转"0"，非空则去除末尾0并转为字符串
                 java.util.function.Function<java.math.BigDecimal, String> fmt = bd -> {
                     if (bd == null) return "0";
                     java.math.BigDecimal v = bd.stripTrailingZeros();
                     return v.toPlainString();
                 };
-                String sActual = "总实际金额：" + fmt.apply(totalActual);
-                String sMoney = "总单据付款：" + fmt.apply(totalMoney);
-                String sWriteOff = "总核销金额：" + fmt.apply(totalWriteOff);
-                String sCost = "总单据费用：" + fmt.apply(totalCost);
+                // 准备汇总信息
+                List<String> sums = Arrays.asList(
+                        "总实际金额：" + fmt.apply(totalActual),
+                        "总单据付款：" + fmt.apply(totalMoney),
+                        "总核销金额：" + fmt.apply(totalWriteOff),
+                        "总单据费用：" + fmt.apply(totalCost)
+                );
+                // 写入汇总行到表格末尾
+                ExcelHelper.writeSummaryRow(sheet, lastCellNum, sums, summaryStyle);
+                // 调整列宽
+                ExcelHelper.scaleColumnWidths(sheet, lastCellNum, 3, 16);
+            });
 
-// 这里把样式应用到 0 .. lastCellNum-1 所有列
-                for (int c = 0; c < lastCellNum; c++) {
-                    Cell cell = summaryRow.getCell(c);
-                    if (cell == null) {
-                        cell = summaryRow.createCell(c);
-                    }
-
-                    // 仅前四列写入文本，其余列保持空但也要设置背景样式
-                    switch (c) {
-                        case 0:
-                            cell.setCellValue(sActual);
-                            break;
-                        case 1:
-                            cell.setCellValue(sMoney);
-                            break;
-                        case 2:
-                            cell.setCellValue(sWriteOff);
-                            break;
-                        case 3:
-                            cell.setCellValue(sCost);
-                            break;
-                        default:
-                            // 保持为空，或者写 "" 保证单元格存在
-                            cell.setCellValue("");
-                            break;
-                    }
-
-                    // 应用浅灰背景样式到每个单元格（保证整行都有背景）
-                    cell.setCellStyle(summaryStyle);
-                }
-
-                // 如果你希望合计行跨列显示（例如把四个合计合并到前 4 列的某个单元格），可以用 addMergedRegion
-
-                // 14. 把每一列的宽度加倍（使用当前宽度 * 3），并处理宽度为0的列
-                for (int c = 0; c < lastCellNum; c++) {
-                    int curWidth = sheet.getColumnWidth(c);
-                    if (curWidth <= 0) {
-                        sheet.setColumnWidth(c, 16 * 256);
-                    } else {
-                        long newWidth = (long) curWidth * 3;
-                        if (newWidth > Integer.MAX_VALUE) newWidth = Integer.MAX_VALUE;
-                        sheet.setColumnWidth(c, (int) newWidth);
-                    }
-                }
-
-                // 15. 最后把 workbook 写到最终输出流
-                workbook.write(finalOutputStream);
-                finalOutputStream.flush();
-
-            }
+            // 5. 将处理后的Excel字节写入最终输出流
+            finalOutputStream.write(processed);
+            finalOutputStream.flush();
 
         } catch (IOException ex) {
             throw new RuntimeException("导出采购单报表失败", ex);
         }
-
-    }
-
-    // 通用字段求和方法
-    private BigDecimal sumField(List<BuySimpleExcel> list, Function<BuySimpleExcel, BigDecimal> fieldExtractor) {
-        return list.stream()
-                .map(fieldExtractor)       // 提取目标字段
-                .filter(Objects::nonNull)  // 过滤null值
-                .reduce(BigDecimal.ZERO, BigDecimal::add);  // 累加求和
     }
 
     /**
-     * 导出采购单detail报表
+     * 对列表中对象的特定字段求和（支持BigDecimal类型）
+     * @param list 数据列表
+     * @param fieldExtractor 字段提取器，用于从对象中获取需要求和的字段
+     * @return 字段总和（空列表或空字段返回0）
+     */
+    private BigDecimal sumField(List<BuySimpleExcel> list, Function<BuySimpleExcel, BigDecimal> fieldExtractor) {
+        if (list == null) return BigDecimal.ZERO;
+        // 流式处理：提取字段 -> 过滤空值 -> 累加求和
+        return list.stream().map(fieldExtractor).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /**
+     * 导出采购单详情到ZIP流（每个采购单生成一个Excel文件，打包到ZIP）
      * author: 小阳
      */
     public void exportPurchaseNoteDetailStreaming(List<String> ids, ByteArrayOutputStream baos) {
-        // 1. 查数据库获取DO数据
+        // 1. 查询采购单主表数据和详情数据
         List<BuyDO> buyDOS = buyMapper.selectBatchIds(ids);
         List<BuyInfoDO> buyInfoDOS = buyInfoService.selectBatchByPids(ids);
-        // 2. 把DO转为Excel数据
-//        List<BuyDetailExcel> buyDetailExcels = msPurchaseMapper.buysToBuyDetailExcels(buyDOS);
+        // 2. 转换详情数据为Excel导出模型
         List<BuyInfoDetailExcel> buyInfoDetailExcels = msPurchaseMapper.buyInfosToBuyInfoDetailExcels(buyInfoDOS);
-        // 3. TODO 远程调用good服务查询商品名称，补充到excel数据中
 
-        // 1. 分组
-        Map<String, List<BuyInfoDetailExcel>> infoByPid = new LinkedHashMap<>();
-        if (buyInfoDOS != null && buyInfoDetailExcels != null) {
-            int n = Math.min(buyInfoDOS.size(), buyInfoDetailExcels.size());
-            for (int i = 0; i < n; i++) {
-                BuyInfoDO infoDo = buyInfoDOS.get(i);
-                BuyInfoDetailExcel infoExcel = buyInfoDetailExcels.get(i);
-                String pid = infoDo == null ? null : infoDo.getPid();
-                if (pid == null) pid = ""; // 防 NPE，若 pid 为空则放到 "" 分组（一般不推荐）
-                // 按pid分组
-                infoByPid.computeIfAbsent(pid, k -> new ArrayList<>()).add(infoExcel);
-            }
-        }
-        // 4. 调用组件把数据写到输出流中
-        // buyInfoDetailExcels 按 pid 分组，然后为每个 buy 输出一个 xlsx 文件
-        // 5. 为每个 buy 生成单独的 excel（使用 EasyExcel 写结构，再用 POI 设置样式）
-        // 4. 为每个 buy 生成单独的 excel -> zip
-        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        // 3. 按采购单ID分组详情数据（便于按单生成Excel）
+        Map<String, List<BuyInfoDetailExcel>> infoByPid = ExcelHelper.groupDetailsByPid(buyInfoDOS, buyInfoDetailExcels);
+
+        // 4. 创建ZIP输出流，将多个Excel打包
         try (ZipOutputStream zos = new ZipOutputStream(baos)) {
-            int idx = 1;
+            int idx = 1; // 用于生成默认文件名（当采购单编号为空时）
             for (BuyDO buy : buyDOS) {
-                if (buy == null) continue;
+                if (buy == null) continue; // 跳过空数据
                 String pid = buy.getId();
+                // 获取当前采购单的详情列表（无详情则返回空列表）
                 List<BuyInfoDetailExcel> details = infoByPid.getOrDefault(pid, Collections.emptyList());
 
-                // 文件名优先用单据编号，否则用 id / 序号
+                // 生成Excel文件名（基于采购单编号，处理特殊字符）
                 String baseName = buy.getNumber();
                 if (baseName == null || baseName.trim().isEmpty()) baseName = pid;
                 if (baseName == null || baseName.trim().isEmpty()) baseName = String.valueOf(idx);
+                // 替换文件名中的特殊字符（避免ZIP条目名称异常）
                 String safeBaseName = baseName.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
                 String entryName = safeBaseName + ".xlsx";
 
-                // 先用 EasyExcel 写结构与数据到内存流
+                // 5. 为当前采购单生成Excel
                 try (ByteArrayOutputStream tmpBaos = new ByteArrayOutputStream()) {
+                    // 工作表名称（过长则截断）
                     String sheetName = "采购单-" + (safeBaseName.length() > 20 ? safeBaseName.substring(0, 20) : safeBaseName);
-                    EasyExcel.write(tmpBaos, BuyInfoDetailExcel.class)
-                            .sheet(sheetName)
-                            .doWrite(details);
+                    // 用EasyExcel生成基础Excel（包含详情数据）
+                    EasyExcel.write(tmpBaos, BuyInfoDetailExcel.class).sheet(sheetName).doWrite(details);
 
-                    // 用 POI 打开并做样式和行/列调整
-                    try (InputStream tmpIs = new ByteArrayInputStream(tmpBaos.toByteArray());
-                         Workbook workbook = new XSSFWorkbook(tmpIs);
-                         ByteArrayOutputStream finalExcelBaos = new ByteArrayOutputStream()) {
-
+                    // 6. 处理Excel格式：添加标题、采购单信息、样式等
+                    byte[] processed = ExcelHelper.processEasyExcelBytes(tmpBaos.toByteArray(), workbook -> {
                         Sheet sheet = workbook.getSheetAt(0);
-
-                        // 原始 header 在 row 0，数据从 row1 开始
                         Row origHeaderRow = sheet.getRow(0);
                         int lastCellNum = (origHeaderRow == null) ? 0 : origHeaderRow.getLastCellNum();
-                        if (lastCellNum <= 0) {
-                            // 若没有列，直接写入空 workbook
-                            workbook.write(finalExcelBaos);
-                            byte[] excelBytes = finalExcelBaos.toByteArray();
-                            ZipEntry zipEntry = new ZipEntry(entryName);
-                            zos.putNextEntry(zipEntry);
-                            zos.write(excelBytes);
-                            zos.closeEntry();
-                            idx++;
-                            continue;
-                        }
+                        if (lastCellNum <= 0) return;
 
-                        // 将所有现有行下移 2 行：保留第0行为 title，第1行为 buy info，第2为 header，数据从第3行开始
-                        int lastRowIndex = sheet.getLastRowNum();
-                        sheet.shiftRows(0, lastRowIndex, 2, true, false);
+                        // 向下移动所有行（留出2行：1行标题 + 1行采购单基本信息）
+                        sheet.shiftRows(0, sheet.getLastRowNum(), 2, true, false);
 
-                        // ---- 样式定义 ----
-                        // title style (12, bold, center)
-                        Font titleFont = workbook.createFont();
-                        titleFont.setFontHeightInPoints((short) 12);
-                        titleFont.setBold(true);
-                        CellStyle titleStyle = workbook.createCellStyle();
-                        titleStyle.setFont(titleFont);
-                        titleStyle.setAlignment(HorizontalAlignment.CENTER);
-                        titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+                        // 创建样式
+                        CellStyle titleStyle = ExcelStyleUtil.createTitleStyle(workbook);
+                        CellStyle headerStyle = ExcelStyleUtil.createHeaderStyle(workbook);
+                        CellStyle dataStyle = ExcelStyleUtil.createDataStyle(workbook);
+                        XSSFCellStyle infoStyle = ExcelStyleUtil.createLightGrayStyle(workbook);
 
-                        // header style (11, bold, thin border, center)
-                        Font headerFont = workbook.createFont();
-                        headerFont.setFontHeightInPoints((short) 11);
-                        headerFont.setBold(true);
-                        CellStyle headerStyle = workbook.createCellStyle();
-                        headerStyle.setFont(headerFont);
-                        headerStyle.setAlignment(HorizontalAlignment.CENTER);
-                        headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-                        headerStyle.setBorderTop(BorderStyle.THIN);
-                        headerStyle.setBorderBottom(BorderStyle.THIN);
-                        headerStyle.setBorderLeft(BorderStyle.THIN);
-                        headerStyle.setBorderRight(BorderStyle.THIN);
+                        // 写入标题行（第一行）
+                        ExcelHelper.writeTitle(sheet, "采购单", lastCellNum, titleStyle);
 
-                        // data style (11, normal, thin border, wrap)
-                        Font dataFont = workbook.createFont();
-                        dataFont.setFontHeightInPoints((short) 11);
-                        dataFont.setBold(false);
-                        CellStyle dataStyle = workbook.createCellStyle();
-                        dataStyle.setFont(dataFont);
-                        dataStyle.setAlignment(HorizontalAlignment.LEFT);
-                        dataStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-                        dataStyle.setWrapText(true);
-                        dataStyle.setBorderTop(BorderStyle.THIN);
-                        dataStyle.setBorderBottom(BorderStyle.THIN);
-                        dataStyle.setBorderLeft(BorderStyle.THIN);
-                        dataStyle.setBorderRight(BorderStyle.THIN);
-
-                        // bottom info style (same as data but not wrapped / centered)
-                        // ----------------- 替换为浅灰背景的 infoStyle -----------------
-                        XSSFCellStyle infoStyle =
-                                (XSSFCellStyle) workbook.createCellStyle();
-                        Font infoFont = workbook.createFont();
-                        infoFont.setFontHeightInPoints((short) 11);
-                        infoStyle.setFont(infoFont);
-                        infoStyle.setAlignment(HorizontalAlignment.LEFT);
-                        infoStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-                        infoStyle.setBorderTop(BorderStyle.THIN);
-                        infoStyle.setBorderBottom(BorderStyle.THIN);
-                        infoStyle.setBorderLeft(BorderStyle.THIN);
-                        infoStyle.setBorderRight(BorderStyle.THIN);
-
-// 使用近白色浅灰（相当于“加深 5% 的白”）
-                        XSSFColor lightGray =
-                                new XSSFColor(new java.awt.Color(242, 242, 242), new DefaultIndexedColorMap());
-                        infoStyle.setFillForegroundColor(lightGray);
-                        infoStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-
-                        // ---- 写标题行 (row 0) ----
-                        Row titleRow = sheet.createRow(0);
-                        titleRow.setHeightInPoints(24);
-                        Cell titleCell = titleRow.createCell(0);
-                        titleCell.setCellValue("采购单");
-                        titleCell.setCellStyle(titleStyle);
-                        sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, lastCellNum - 1));
-
-                        // ---- 写 buy 信息行 (row 1) ----
+                        // 创建采购单基本信息行（第二行）
                         Row buyInfoRow = sheet.createRow(1);
-                        // 列 0: 供应商
+                        // 供应商信息单元格
                         Cell supCell = buyInfoRow.createCell(0);
                         supCell.setCellValue("供应商：" + Optional.ofNullable(buy.getSupplier()).orElse(""));
                         supCell.setCellStyle(infoStyle);
-                        // 列 1: 单据日期（格式化）
+
+                        // 单据日期单元格（格式化日期）
                         String dateStr = "";
                         if (buy.getTime() != null) {
                             try {
-                                dateStr = buy.getTime().format(dtf);
+                                dateStr = buy.getTime().format(DTF);
                             } catch (Exception ignored) {
-                                dateStr = buy.getTime().toString();
+                                dateStr = buy.getTime().toString(); // 格式化失败则直接转字符串
                             }
                         }
                         Cell dateCell = buyInfoRow.createCell(1);
                         dateCell.setCellValue("单据日期：" + dateStr);
                         dateCell.setCellStyle(infoStyle);
 
-                        // 列 2~3 合并：单据编号
+                        // 单据编号单元格（合并单元格显示，避免过长）
                         int mergeStart = 2;
-                        int mergeEnd = Math.min(3, lastCellNum - 1);
+                        int mergeEnd = Math.min(3, lastCellNum - 1); // 最多合并到第3列（避免越界）
                         Cell billNoCell = buyInfoRow.createCell(mergeStart);
                         billNoCell.setCellValue("单据编号：" + Optional.ofNullable(buy.getNumber()).orElse(""));
                         billNoCell.setCellStyle(infoStyle);
                         if (mergeEnd >= mergeStart) {
+                            // 合并单元格（行1，列mergeStart到mergeEnd）
                             sheet.addMergedRegion(new CellRangeAddress(1, 1, mergeStart, mergeEnd));
                         }
-                        // 给buyInfoRow添加背景色
-                        for (int c = 0; c < lastCellNum; c++) {
-                            Cell cell = buyInfoRow.getCell(c, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-                            cell.setCellStyle(infoStyle);
-                        }
 
-                        // 如需在 buy 行显示更多字段，可继续在后面列设置（这里仅按你要求放前几列）
+                        // 为采购单信息行应用样式
+                        ExcelHelper.applyStyleToRow(buyInfoRow, infoStyle, lastCellNum);
+                        // 为表头行（原表头被下移到第3行）应用表头样式
+                        ExcelHelper.applyStyleToRow(sheet.getRow(2), headerStyle, lastCellNum);
 
-                        // ---- 应用 headerStyle 到 header 行（现在在 row 2） ----
-                        Row headerRow = sheet.getRow(2);
-                        if (headerRow == null) headerRow = sheet.createRow(2);
-                        for (int c = 0; c < lastCellNum; c++) {
-                            Cell cell = headerRow.getCell(c, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-                            cell.setCellStyle(headerStyle);
-                        }
-
-                        // ---- 对每个数据行应用 dataStyle（若行有有效数据） ----
-                        int newLastRow = sheet.getLastRowNum();
-                        for (int r = 3; r <= newLastRow; r++) { // 数据从 row 3 开始
+                        // 为数据行（从第4行开始）应用数据样式（跳过空行）
+                        for (int r = 3; r <= sheet.getLastRowNum(); r++) {
                             Row row = sheet.getRow(r);
                             if (row == null) continue;
                             boolean hasData = false;
+                            // 判断行是否有有效数据
                             for (int c = 0; c < lastCellNum; c++) {
-                                Cell ck = row.getCell(c, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-                                String text = readCellAsString(ck);
+                                String text = readCellAsString(row.getCell(c, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK));
                                 if (text != null && !text.trim().isEmpty()) {
                                     hasData = true;
                                     break;
                                 }
                             }
                             if (!hasData) continue;
-                            for (int c = 0; c < lastCellNum; c++) {
-                                Cell cell = row.getCell(c, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-                                cell.setCellStyle(dataStyle);
-                            }
+                            ExcelHelper.applyStyleToRow(row, dataStyle, lastCellNum);
                         }
 
-                        // ---- 在数据最后一行的下一行写入 buy 的额外信息（labels -> values） ----
+                        // 7. 添加采购单额外信息行（在数据行下方）
                         int afterDataRowIndex = sheet.getLastRowNum() + 1;
                         Row extraRow = sheet.createRow(afterDataRowIndex);
-
-                        // 准备字段及其对应值（根据 BuyDO 替换）
-                        List<String> labels = Arrays.asList(
-                                "单据金额", "单据费用", "实际金额", "核销金额",
-                                "结算账户", "发票信息", "关联人员", "物流信息", "备注信息"
-                        );
+                        // 额外信息的标签和值
+                        List<String> labels = Arrays.asList("单据金额", "单据费用", "实际金额", "核销金额", "结算账户", "发票信息", "关联人员", "物流信息", "备注信息");
                         List<String> values = Arrays.asList(
                                 Optional.ofNullable(buy.getTotal()).map(BigDecimal::toPlainString).orElse("0"),
                                 Optional.ofNullable(buy.getCost()).map(BigDecimal::toPlainString).orElse("0"),
                                 Optional.ofNullable(buy.getActual()).map(BigDecimal::toPlainString).orElse("0"),
-                                // NOTE: 这里用 buy.getMoney() 作为“核销金额”的占位字段，如需替换请改这里
                                 Optional.ofNullable(buy.getMoney()).map(BigDecimal::toPlainString).orElse("0"),
                                 Optional.ofNullable(buy.getAccount()).orElse(""),
-                                Optional.ofNullable(buy.getFile()).orElse(""),
+                                Optional.ofNullable(buy.getInvoice()).map(i -> Integer.toString(i)).orElse("0"),
                                 Optional.ofNullable(buy.getPeople()).orElse(""),
                                 Optional.ofNullable(buy.getLogistics()).orElse(""),
                                 Optional.ofNullable(buy.getData()).orElse("")
                         );
-
-                        // 把每个 label:value 写到前 9 列（超出的列保持空，但也设置样式）
+                        // 写入额外信息到单元格
                         for (int c = 0; c < lastCellNum; c++) {
                             Cell cell = extraRow.getCell(c, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
                             if (cell == null) cell = extraRow.createCell(c);
                             if (c < labels.size()) {
-                                String text = labels.get(c) + "：" + values.get(c);
-                                cell.setCellValue(text);
+                                cell.setCellValue(labels.get(c) + "：" + values.get(c));
                             } else {
-                                cell.setCellValue("");
+                                cell.setCellValue(""); // 超出标签数量的列留空
                             }
                             cell.setCellStyle(infoStyle);
                         }
-                        // 给buyInfoRow添加背景色
-                        for (int c = 0; c < lastCellNum; c++) {
-                            Cell cell = buyInfoRow.getCell(c, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-                            cell.setCellStyle(infoStyle);
-                        }
 
-/*
-                        // ---- 在 info 行之后添加合计行（如果你还需要合计行） ----
-                        int summaryRowIndex = sheet.getLastRowNum() + 1;
-                        Row summaryRow = sheet.createRow(summaryRowIndex);
+                        // 调整列宽
+                        ExcelHelper.scaleColumnWidths(sheet, lastCellNum, 3, 16);
+                    });
 
-                        // 这里示例合计仍使用之前传入的 total 计算逻辑（如果没有合计则跳过）
-                        // 你可以把计算的合计值在进入方法前计算并传入，或复用之前的 sumField
-                        // 下面的例子先写空合计（占位），若你已有 totalActual 等变量请替换
-                        String sActual = ""; // 替换为实际计算值，如果有
-                        String sMoney = "";
-                        String sWriteOff = "";
-                        String sCost = "";
-
-                        for (int c = 0; c < lastCellNum; c++) {
-                            Cell cell = summaryRow.getCell(c, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-                            if (cell == null) cell = summaryRow.createCell(c);
-                            switch (c) {
-                                case 0: cell.setCellValue(sActual); break;
-                                case 1: cell.setCellValue(sMoney); break;
-                                case 2: cell.setCellValue(sWriteOff); break;
-                                case 3: cell.setCellValue(sCost); break;
-                                default: cell.setCellValue("");
-                            }
-                            cell.setCellStyle(summaryStyle);
-                        }
-*/
-                        // ---- 列宽变为原来的 3 倍（若原宽为0则设为默认 16*3） ----
-                        for (int c = 0; c < lastCellNum; c++) {
-                            int curWidth = sheet.getColumnWidth(c);
-                            if (curWidth <= 0) {
-                                sheet.setColumnWidth(c, 16 * 256 * 3);
-                            } else {
-                                long newWidth = (long) curWidth * 3L;
-                                int max = 255 * 256;
-                                if (newWidth > max) newWidth = max;
-                                sheet.setColumnWidth(c, (int) newWidth);
-                            }
-                        }
-
-                        // ---- 写出该 workbook 到字节流并打包进 zip ----
-                        workbook.write(finalExcelBaos);
+                    // 8. 将处理后的Excel写入ZIP流
+                    try (ByteArrayOutputStream finalExcelBaos = new ByteArrayOutputStream()) {
+                        finalExcelBaos.write(processed);
                         byte[] excelBytes = finalExcelBaos.toByteArray();
-                        ZipEntry zipEntry = new ZipEntry(entryName);
+                        ZipEntry zipEntry = new ZipEntry(entryName); // 创建ZIP条目
                         zos.putNextEntry(zipEntry);
-                        zos.write(excelBytes);
-                        zos.closeEntry();
-
-                    } // try workbook
+                        zos.write(excelBytes); // 写入Excel字节
+                        zos.closeEntry(); // 关闭当前ZIP条目
+                    }
                 } catch (IOException e) {
                     throw new RuntimeException("生成单个 Excel 失败: " + entryName, e);
                 }
-
                 idx++;
-            } // for buy
-
-            zos.finish();
+            }
+            zos.finish(); // 完成ZIP打包
         } catch (IOException e) {
             throw new RuntimeException("导出 detail zip 失败", e);
         }
     }
 
-    // 辅助：把单元格读为字符串（保留日期 / 数字）
+    /**
+     * 将Excel单元格内容转换为字符串（处理不同类型的单元格）
+     * @param cell 单元格对象
+     * @return 单元格内容的字符串表示（空单元格返回空串）
+     */
     private static String readCellAsString(Cell cell) {
         if (cell == null) return "";
         try {
+            // 根据单元格类型处理
             switch (cell.getCellType()) {
-                case STRING: return cell.getStringCellValue();
+                case STRING:
+                    return cell.getStringCellValue();
                 case NUMERIC:
+                    // 日期类型单元格特殊处理
                     if (DateUtil.isCellDateFormatted(cell)) {
                         return cell.getLocalDateTimeCellValue().toString();
-                    } else {
-                        double d = cell.getNumericCellValue();
-                        // 避科学计数法显示
-                        java.math.BigDecimal bd = java.math.BigDecimal.valueOf(d);
-                        return bd.stripTrailingZeros().toPlainString();
                     }
-                case BOOLEAN: return String.valueOf(cell.getBooleanCellValue());
+                    // 数字类型转换为BigDecimal避免科学计数法
+                    double d = cell.getNumericCellValue();
+                    BigDecimal bd = BigDecimal.valueOf(d);
+                    return bd.stripTrailingZeros().toPlainString();
+                case BOOLEAN:
+                    return String.valueOf(cell.getBooleanCellValue());
                 case FORMULA:
-                    try { return cell.getStringCellValue(); } catch (Exception ex) {
-                        try { return String.valueOf(cell.getNumericCellValue()); } catch (Exception ex2) { return ""; }
+                    // 公式单元格先尝试读字符串，失败则读数字
+                    try {
+                        return cell.getStringCellValue();
+                    } catch (Exception ex) {
+                        try {
+                            return String.valueOf(cell.getNumericCellValue());
+                        } catch (Exception ex2) {
+                            return "";
+                        }
                     }
-                default: return "";
+                default:
+                    return "";
             }
         } catch (Exception ex) {
-            return "";
+            return ""; // 任何异常都返回空串
         }
     }
+
     /**
      * 导入采购单
      * @param excelFile
      * author: 小阳
      */
-
-    // 批量写入阈值（可调）
+// 批量写入阈值（可调）
     private static final int BATCH_SAVE_SIZE = 500;
 
     /**
      * 主入口：接收 MultipartFile（前端上传），直接用 InputStream 读取
-     *
-     * @return
      */
     @Transactional(rollbackFor = Exception.class)
     public JsonVO<String> importPurchaseNote(MultipartFile file) throws IOException {
         try (InputStream in = file.getInputStream()) {
             final int HEAD_ROW_NUMBER = 2;
 
-            // head(CombinedRowDTO.class) 表示按注解映射列；headRowNumber(1) 指第一行为表头（被跳过）
+            // 读取Excel数据
             List<CombinedRowExcel> rows = EasyExcel.read(in)
                     .head(CombinedRowExcel.class)
                     .sheet()
@@ -630,27 +385,21 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
                 throw new RuntimeException("Excel 中无数据行");
             }
 
-            // 第 3 行对应 rows.get(0)。第一行为数据的行号。
-            CombinedRowExcel firstDataRow = rows.get(0);
             // 检验单据必填数据
+            CombinedRowExcel firstDataRow = rows.get(0);
             List<String> buyLevelErrors = validateBuyLevel(firstDataRow);
             if (!buyLevelErrors.isEmpty()) {
-                // 返回简短错误信息，不保存任何数据
                 String msg = "单据级字段缺失或格式错误: " + String.join(", ", buyLevelErrors);
                 return JsonVO.fail(msg);
             }
 
-            // 1) 构建 BuyDO（左侧单据字段）
+            // 1) 构建并保存采购单主信息
             BuyDO buy = buildBuyFromCombined(firstDataRow);
-            // 将 BuyDO 保存到数据库（使用你现有的 buyMapper）
             buyMapper.insert(buy);
 
-            // 2) 将所有行的右侧商品列解析为 BuyInfoDO，并关联 pid = buy.id
-
-            // 商品部分
+            // 2) 构建并批量保存采购单商品信息
             List<BuyInfoDO> saveList = new ArrayList<>();
             for (CombinedRowExcel r : rows) {
-
                 // 检验商品必填数据
                 List<String> prodErr = validateProductLevel(r);
                 if (!prodErr.isEmpty()) {
@@ -665,14 +414,13 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
                 }
                 saveList.add(info);
 
-                // 批量分批保存，避免一次性太多
-                // 数量达到500保存并清理
+                // 批量保存
                 if (saveList.size() >= BATCH_SAVE_SIZE) {
                     buyInfoService.saveBatch(saveList);
                     saveList.clear();
                 }
             }
-            // 2次保存
+            // 保存剩余数据
             if (!saveList.isEmpty()) {
                 buyInfoService.saveBatch(saveList);
             }
@@ -683,122 +431,102 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
 
     // -------------------- DTO -> DO 映射方法 --------------------
 
+    /**
+     * 构建 buyDO
+     */
     private BuyDO buildBuyFromCombined(CombinedRowExcel r) {
         BuyDO buy = new BuyDO();
-        // 仅示例字段：你可以按需填充其他字段（cost、file、more 等）
-        buy.setSupplier(trimToNull(r.getSupplier()));
-        buy.setNumber(trimToNull(r.getBillNumber()));
+        // 基础字段映射
+        buy.setSupplier(ParseUtils.trimToNull(r.getSupplier()));
+        buy.setNumber(ParseUtils.trimToNull(r.getBillNumber()));
 
         if (StringUtils.hasText(r.getBillDate())) {
-            buy.setTime(parseToLocalDateTime(r.getBillDate()));
+            buy.setTime(ParseUtils.parseToLocalDateTime(r.getBillDate()));
         }
 
-        // 金额字段，做好容错
-        buy.setTotal(parseToBigDecimalSafe(r.getBillTotal()));
-        buy.setActual(parseToBigDecimalSafe(r.getActualAmount()));
-        buy.setMoney(parseToBigDecimalSafe(r.getPaidAmount()));
+        // 金额字段映射
+        buy.setTotal(ParseUtils.parseToBigDecimalSafe(r.getBillTotal()));
+        buy.setActual(ParseUtils.parseToBigDecimalSafe(r.getActualAmount()));
+        buy.setMoney(ParseUtils.parseToBigDecimalSafe(r.getPaidAmount()));
 
-        buy.setAccount(trimToNull(r.getAccount()));
-        buy.setPeople(trimToNull(r.getRelatedPeople()));
-        buy.setLogistics(trimToNull(r.getLogistics()));
-        // 把左侧备注放到 data 字段
-        buy.setData(trimToNull(r.getHeaderRemark()));
+        buy.setAccount(ParseUtils.trimToNull(r.getAccount()));
+        buy.setPeople(ParseUtils.trimToNull(r.getRelatedPeople()));
+        buy.setLogistics(ParseUtils.trimToNull(r.getLogistics()));
+        buy.setData(ParseUtils.trimToNull(r.getHeaderRemark()));
 
-// 1. id：非空主键，若为空则生成32位UUID（测试用）
+        // 非空字段默认值处理
         if (buy.getId() == null || buy.getId().trim().isEmpty()) {
             buy.setId(UUID.randomUUID().toString().replaceAll("-", ""));
         }
-
-// 2. frame：非空，若为空则默认'0'（所属组织，测试用默认值）
         if (buy.getFrame() == null || buy.getFrame().trim().isEmpty()) {
             buy.setFrame("0");
         }
-
-// 3. cost：非空，若为空则默认0.0000（单据费用，测试用默认值）
         if (buy.getCost() == null) {
             buy.setCost(new BigDecimal("0.0000"));
         }
-
-// 4. examine：非空，若为空则默认0（审核状态[0:未审核]，测试用）
         if (buy.getExamine() == null) {
             buy.setExamine(0);
         }
-
-// 5. nucleus：非空，若为空则默认0（核销状态[0:未核销]，测试用）
         if (buy.getNucleus() == null) {
             buy.setNucleus(0);
         }
-
-// 6. cse：非空，若为空则默认0（费用状态[0:未结算]，测试用）
         if (buy.getCse() == null) {
             buy.setCse(0);
         }
-
-// 7. invoice：非空，若为空则默认0（发票状态[0:未开票]，测试用）
         if (buy.getInvoice() == null) {
             buy.setInvoice(0);
         }
-
-// 8. check：非空，若为空则默认0（核对状态[0:未核对]，测试用）
-// 若属性名为checkStatus则替换为getCheckStatus()/setCheckStatus()
-        if (buy.getCheck() == null) { // 或 if (buy.getCheckStatus() == null)
-            buy.setCheck(0); // 或 buy.setCheckStatus(0)
+        if (buy.getCheck() == null) {
+            buy.setCheck(0);
         }
-
-// 9. user：非空，若为空则设置固定前缀+随机数（测试用制单人）
         if (buy.getUser() == null || buy.getUser().trim().isEmpty()) {
             buy.setUser("test_creator_" + System.currentTimeMillis());
         }
 
-        // 其他字段可按需设置默认/空值
         return buy;
     }
 
     /**
-     * 构建 BuyInfoDO（右侧商品字段）
-     * @param r
-     * @return
+     * 构建 BuyInfoDO
      */
     private BuyInfoDO buildBuyInfoFromCombined(CombinedRowExcel r) {
-        String goods = trimToNull(r.getProductName());
-        if (!StringUtils.hasText(goods)) return null; // 没有商品名则认为该行不是商品行
-
-        BuyInfoDO info = new BuyInfoDO();
-        info.setGoods(truncate(goods, 32));
-        info.setAttr(truncate(trimToNull(r.getAttr()), 64));
-        info.setUnit(truncate(trimToNull(r.getUnit()), 32));
-        info.setWarehouse(trimToNull(r.getWarehouse()));
-        info.setBatch(trimToNull(r.getBatchNo()));
-
-        if (StringUtils.hasText(r.getProductionDate())) {
-            info.setMfd(parseToLocalDateTime(r.getProductionDate()));
+        String goods = ParseUtils.trimToNull(r.getProductName());
+        if (!StringUtils.hasText(goods)) {
+            return null; // 无商品名则跳过
         }
 
-        info.setPrice(parseToBigDecimalSafe(r.getUnitPrice()));
-        info.setNums(parseToBigDecimalSafe(r.getQuantity()));
-        info.setSerial(trimToNull(r.getSerialNo()));
+        BuyInfoDO info = new BuyInfoDO();
+        info.setGoods(ParseUtils.truncate(goods, 32));
+        info.setAttr(ParseUtils.truncate(ParseUtils.trimToNull(r.getAttr()), 64));
+        info.setUnit(ParseUtils.truncate(ParseUtils.trimToNull(r.getUnit()), 32));
+        info.setWarehouse(ParseUtils.trimToNull(r.getWarehouse()));
+        info.setBatch(ParseUtils.trimToNull(r.getBatchNo()));
 
-        // 折扣率(%), 折扣额, 金额, 税率(%), 税额, 价税合计
-        info.setDiscount(parsePercentOrNumber(r.getDiscountRate())); // 折扣率：保留原值（例如 5 表示 5%）
-        info.setDsc(parseToBigDecimalSafe(r.getDiscountAmount()));  // 折扣额
-        info.setTotal(parseToBigDecimalSafe(r.getItemTotal()));     // 行金额
-        info.setTax(parsePercentOrNumber(r.getTaxRate()));         // 税率
-        info.setTat(parseToBigDecimalSafe(r.getTaxAmount()));     // 税额
-        info.setTpt(parseToBigDecimalSafe(r.getTotalWithTax()));  // 价税合计
+        if (StringUtils.hasText(r.getProductionDate())) {
+            info.setMfd(ParseUtils.parseToLocalDateTime(r.getProductionDate()));
+        }
 
-        info.setData(trimToNull(r.getProductRemark())); // 商品备注
+        // 价格、数量等字段映射
+        info.setPrice(ParseUtils.parseToBigDecimalSafe(r.getUnitPrice()));
+        info.setNums(ParseUtils.parseToBigDecimalSafe(r.getQuantity()));
+        info.setSerial(ParseUtils.trimToNull(r.getSerialNo()));
 
-        // retreat 等默认 0
+        // 折扣、税率等字段映射
+        info.setDiscount(ParseUtils.parsePercentOrNumber(r.getDiscountRate()));
+        info.setDsc(ParseUtils.parseToBigDecimalSafe(r.getDiscountAmount()));
+        info.setTotal(ParseUtils.parseToBigDecimalSafe(r.getItemTotal()));
+        info.setTax(ParseUtils.parsePercentOrNumber(r.getTaxRate()));
+        info.setTat(ParseUtils.parseToBigDecimalSafe(r.getTaxAmount()));
+        info.setTpt(ParseUtils.parseToBigDecimalSafe(r.getTotalWithTax()));
+
+        info.setData(ParseUtils.trimToNull(r.getProductRemark()));
+
+        // 非空字段默认值处理
         info.setRetreat(info.getRetreat() == null ? BigDecimal.ZERO : info.getRetreat());
-
-        // 以下为补充的非空字段（测试用例值）
-        // 1. id：非空主键，生成32位UUID（测试用，保证唯一性）
         info.setId(UUID.randomUUID().toString().replaceAll("-", ""));
+        info.setPid("test_buy_id_" + System.currentTimeMillis()); // 实际应关联采购单ID
 
-        // 2. pid：非空，所属ID（关联采购单ID，测试用固定前缀+随机数）
-        info.setPid("test_buy_id_" + System.currentTimeMillis()); // 实际应关联对应的buy表id
-
-        // 补默认非空值（与你原实现保持一致）
+        // 补充默认值
         if (info.getDiscount() == null) info.setDiscount(new BigDecimal("0.00"));
         if (info.getDsc() == null) info.setDsc(new BigDecimal("0.0000"));
         if (info.getTax() == null) info.setTax(new BigDecimal("0.00"));
@@ -808,109 +536,36 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
         if (info.getTotal() == null) info.setTotal(new BigDecimal("0.0000"));
         if (info.getTpt() == null) info.setTpt(new BigDecimal("0.0000"));
 
-
         return info;
     }
 
-    // -------------------- 辅助解析方法 --------------------
-
-    private static String trimToNull(String s) {
-        if (s == null) return null;
-        String t = s.trim();
-        return t.isEmpty() ? null : t;
-    }
-
-    private static String truncate(String s, int max) {
-        if (s == null) return null;
-        return s.length() <= max ? s : s.substring(0, max);
-    }
+    // -------------------- 校验方法 --------------------
 
     /**
-     * 将常见带格式数字字符串（"1,234.56", "￥1,234.56", "5%"）解析为 BigDecimal（对带百分号的，去掉%并返回数值）
-     * 若为空或解析失败返回 BigDecimal.ZERO（或按需返回 null）
-     */
-    private static BigDecimal parseToBigDecimalSafe(String s) {
-        if (!StringUtils.hasText(s)) return BigDecimal.ZERO;
-        try {
-            String t = s.replace(",", "").replace("￥", "").replace("¥", "").trim();
-            // 如果形如 "5%"，去掉 %
-            if (t.endsWith("%")) t = t.substring(0, t.length() - 1).trim();
-            if (t.isEmpty()) return BigDecimal.ZERO;
-            return new BigDecimal(t);
-        } catch (Exception e) {
-            // 解析失败返回 0（如需抛出异常改这里）
-            return BigDecimal.ZERO;
-        }
-    }
-
-    /**
-     * 对百分比字段（"5%" 或 "5"）保留数值（不除以100）
-     * 若想保存为小数（0.05），请除以 100
-     */
-    private static BigDecimal parsePercentOrNumber(String s) {
-        return parseToBigDecimalSafe(s);
-    }
-
-    /**
-     * 接受多种日期格式：yyyy-MM-dd, yyyy/MM/dd, yyyy-MM-dd HH:mm:ss 等；若为空或失败返回 null
-     */
-    private static LocalDateTime parseToLocalDateTime(String s) {
-        if (!StringUtils.hasText(s)) return null;
-        String t = s.trim();
-        try {
-            // 常见：yyyy-MM-dd 或 yyyy/MM/dd
-            if (t.matches("^\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}$")) {
-                String normalized = t.replace("/", "-");
-                LocalDate d = LocalDate.parse(normalized, DateTimeFormatter.ofPattern("yyyy-M-d"));
-                return d.atStartOfDay();
-            }
-            // 带时间
-            if (t.matches("^\\d{4}-\\d{1,2}-\\d{1,2}\\s+\\d{1,2}:\\d{2}(:\\d{2})?$")) {
-                DateTimeFormatter f = DateTimeFormatter.ofPattern(t.length() > 16 ? "yyyy-M-d H:mm:ss" : "yyyy-M-d H:mm");
-                return LocalDateTime.parse(t, f);
-            }
-            // 如果是数字（Excel 日期序列号）示例： "44197.0" —— 不处理此情况，若需要可扩展
-            // ISO fallback
-            return LocalDateTime.parse(t);
-        } catch (Exception ex) {
-            // 兜底：尝试解析为 LocalDate
-            try {
-                LocalDate d = LocalDate.parse(t, DateTimeFormatter.ISO_LOCAL_DATE);
-                return d.atStartOfDay();
-            } catch (Exception ex2) {
-                return null;
-            }
-        }
-    }
-
-    /**
-     * 检验单据必填字段
+     * 检验buy级必填字段
      */
     private List<String> validateBuyLevel(CombinedRowExcel r) {
         List<String> errs = new ArrayList<>();
-        if (isBlank(r.getSupplier())) errs.add("供应商");
-        if (isBlank(r.getBillDate())) errs.add("单据日期");
-        if (isBlank(r.getBillNumber())) errs.add("单据编号");
-        if (isBlank(r.getActualAmount())) errs.add("实际金额");
-        if (isBlank(r.getPaidAmount())) errs.add("实付金额");
-        if (isBlank(r.getAccount())) errs.add("结算账户");
+        if (!StringUtils.hasText(r.getSupplier())) errs.add("供应商");
+        if (!StringUtils.hasText(r.getBillDate())) errs.add("单据日期");
+        if (!StringUtils.hasText(r.getBillNumber())) errs.add("单据编号");
+        if (!StringUtils.hasText(r.getActualAmount())) errs.add("实际金额");
+        if (!StringUtils.hasText(r.getPaidAmount())) errs.add("实付金额");
+        if (!StringUtils.hasText(r.getAccount())) errs.add("结算账户");
         return errs;
-    }
-    private boolean isBlank(String s) {
-        return s == null || s.trim().isEmpty();
     }
 
     /**
-     * 检验商品必填字段
+     * 检验buyInfo级必填字段
      */
     private List<String> validateProductLevel(CombinedRowExcel r) {
         List<String> errs = new ArrayList<>();
-        if (isBlank(r.getProductName())) errs.add("商品名称");
-        if (isBlank(r.getWarehouse())) errs.add("仓库");
-        if (isBlank(r.getUnitPrice())) errs.add("单价");
-        if (isBlank(r.getQuantity())) errs.add("数量");
-        if (isBlank(r.getDiscountRate())) errs.add("折扣率(%)");
-        if (isBlank(r.getTaxRate())) errs.add("税率(%)");
+        if (!StringUtils.hasText(r.getProductName())) errs.add("商品名称");
+        if (!StringUtils.hasText(r.getWarehouse())) errs.add("仓库");
+        if (!StringUtils.hasText(r.getUnitPrice())) errs.add("单价");
+        if (!StringUtils.hasText(r.getQuantity())) errs.add("数量");
+        if (!StringUtils.hasText(r.getDiscountRate())) errs.add("折扣率(%)");
+        if (!StringUtils.hasText(r.getTaxRate())) errs.add("税率(%)");
         return errs;
     }
 }
