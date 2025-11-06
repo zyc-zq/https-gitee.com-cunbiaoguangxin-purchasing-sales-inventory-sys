@@ -18,5 +18,13 @@ import java.util.List;
 @Mapper
 public interface BreMapper extends BaseMapper<BreDO> {
 
+
+    /**
+     * 导出采购退货单详细报表
+     * @param ids 采购退货单id
+     * @return 带有导出报表信息的响应实体
+     * @author 简单点
+     * @date 2025/10/27
+     */
     List<PurchaseReturnDetailReportDTO> exportBreInfo(List<String> ids);
 }

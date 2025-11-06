@@ -21,7 +21,7 @@
         bre_info.tat,
         bre_info.tpt,
         bre_info.data,
-        bre.total,
+        bre.total as bTotal,
         bre.cost,
         bre.actual,
         bre_bill.money,
@@ -29,15 +29,15 @@
         COALESCE((
             SELECT COUNT(*)
             FROM invoice inv
-            WHERE inv.class=bre.source
-        ),0) as num02,
+            WHERE bre.source=inv.class
+        ),0) as nums2,
         bre.people,
         bre.logistics,
-        bre.data as data02
+        bre.data as data2
         FROM bre
         INNER JOIN bre_info on bre.id=bre_info.pid
-        LEFT JOIN goods on bre_info.goods=goods.id
-        LEFT JOIN bre_bill on bre.source=bre_bill.pid
+        INNER JOIN goods on bre_info.goods=goods.id
+        INNER JOIN bre_bill on bre.source=bre_bill.pid
         <where>
             <if test="ids!=null and ids.size()>0">
                 bre.id IN

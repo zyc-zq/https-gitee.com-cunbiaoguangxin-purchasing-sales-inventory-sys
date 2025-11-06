@@ -158,14 +158,15 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     }
 
     /**
-     * @author 斗气化码
      * 导出详细报表
      * @param ids 导出采购退货单详细报表列表
      * @return 带有导出报表信息的响应实体
+     * @author 简单点
+     * @since 2025-10-20
      */
     @GetMapping("/breInfo-export")
     @ApiOperation(value = "导出详细报表")
-    @ApiImplicitParam(name = "breInfoDTOList", value = "导出采购退货单详细报表列表", required = true)
+//    @ApiImplicitParam(name = "breInfoDTOList", value = "导出采购退货单详细报表列表", required = true)
     @Override
     public ResponseEntity<byte[]> exportBreInfo(@RequestParam List<String> ids) {
         return breService.exportBreInfo(ids);

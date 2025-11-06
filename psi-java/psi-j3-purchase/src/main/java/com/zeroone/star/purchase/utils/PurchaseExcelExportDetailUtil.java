@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,7 +22,7 @@ import java.util.List;
 
 @Component
 public class PurchaseExcelExportDetailUtil {
-    public byte[] createExcelForBre(PurchaseReturnDetailReportDTO data, String supplier, LocalDate time, String number) throws IOException {
+    public byte[] createExcelForBre(PurchaseReturnDetailReportDTO data, String supplier, String time, String number) throws IOException {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             // 设置Excel参数
             ExcelWriter excelWriter = EasyExcel.write(outputStream)
@@ -87,31 +88,31 @@ public class PurchaseExcelExportDetailUtil {
         row.add(getSafeDouble(data.getAttr()));
         row.add(getSafeDouble(data.getUnit()));
         row.add(getSafeDouble(data.getWarehouse()));
-        row.add(getSafeDouble(data.getPrice()));
-        row.add(getSafeDouble(data.getNums()));
-        row.add(getSafeDouble(data.getDiscount()));
-        row.add(getSafeDouble(data.getDsc()));
-        row.add(getSafeDouble(data.getTotal()));
-        row.add(getSafeString(data.getTax()));
-        row.add(getSafeString(data.getTat()));
-        row.add(getSafeString(data.getTpt()));
+        row.add(getSafeBigDecimal(data.getPrice()));
+        row.add(getSafeBigDecimal(data.getNums()));
+        row.add(getSafeBigDecimal(data.getDiscount()));
+        row.add(getSafeBigDecimal(data.getDsc()));
+        row.add(getSafeBigDecimal(data.getTotal()));
+        row.add(getSafeBigDecimal(data.getTax()));
+        row.add(getSafeBigDecimal(data.getTat()));
+        row.add(getSafeBigDecimal(data.getTpt()));
         row.add(getSafeString(data.getData()));
-        row.add(getSafeString(data.getTotal()));
-        row.add(getSafeString(data.getCost()));
-        row.add(getSafeString(data.getActual()));
-        row.add(getSafeString(data.getMoney()));
+        row.add(getSafeBigDecimal(data.getTotal()));
+        row.add(getSafeBigDecimal(data.getCost()));
+        row.add(getSafeBigDecimal(data.getActual()));
+        row.add(getSafeBigDecimal(data.getMoney()));
         row.add(getSafeString(data.getAccount()));
-        row.add(getSafeString(data.getNums02()));
+        row.add(getSafeInteger(data.getNums2()));
         row.add(getSafeString(data.getPeople()));
         row.add(getSafeString(data.getLogistics()));
-        row.add(getSafeString(data.getData02()));
+        row.add(getSafeString(data.getData2()));
         return row;
     }
 
     /**
      * 添加汇总信息
      */
-    private void addSummaryInfo(ExcelWriter excelWriter, PurchaseReturnDetailReportDTO data, String supplier, LocalDate time, String number) {
+    private void addSummaryInfo(ExcelWriter excelWriter, PurchaseReturnDetailReportDTO data, String supplier, String time, String number) {
         // 可以在这里添加自定义的汇总信息
         // EasyExcel 也支持自定义写入，这里简化处理
     }
@@ -125,6 +126,13 @@ public class PurchaseExcelExportDetailUtil {
         } catch (NumberFormatException e) {
             return 0.0;
         }
+    }
+    private Integer getSafeInteger(Integer value){
+        return value!=null?value:0;
+    }
+
+    private BigDecimal getSafeBigDecimal(BigDecimal value){
+        return value!=null?value:BigDecimal.ZERO;
     }
 
     /**

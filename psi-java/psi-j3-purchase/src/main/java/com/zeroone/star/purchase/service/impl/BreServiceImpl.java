@@ -5,17 +5,17 @@ import com.zeroone.star.purchase.DO.BreDO;
 import com.zeroone.star.purchase.mapper.BreMapper;
 import com.zeroone.star.purchase.service.IBreService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.purchase.utils.PurchaseDetailExcelExportUtil;
 import com.zeroone.star.purchase.utils.PurchaseExcelExportDetailUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -40,6 +40,14 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
     @Resource
     private PurchaseExcelExportDetailUtil exportDetailUtil;
 
+
+    /**
+     * 批量导出采购退货单详细报表
+     * @param ids 采购退货单id列表
+     * @return 响应实体
+     * @author 简单点
+     * @since 2025/10/27
+     */
     @Override
     public ResponseEntity<byte[]> exportBreInfo(List<String> ids) {
         // 1. 检查采购退货单id列表是否为空
@@ -74,7 +82,7 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
                     byte[] excelBytes = exportDetailUtil.createExcelForBre(
                             firstItem,
                             getSafeString(firstItem.getSupplier()),
-                            firstItem.getTime(),
+                            getSafeString(firstItem.getTime()),
                             number
                     );
                     // 将Excel文件写入ZIP
@@ -92,7 +100,8 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
             String timestamp = String.valueOf(System.currentTimeMillis());
-            String zipFileName = "BreDetailReport" + timestamp + ".zip";
+            String originalFileName = "采购退货单详细报表_" + timestamp + ".zip";
+            String zipFileName = URLEncoder.encode(originalFileName, StandardCharsets.UTF_8.toString());
             headers.setContentDispositionFormData("attachment", zipFileName);
             headers.setContentLength(zipBytes.length);
             log.info("ZIP文件生成成功，大小: {} bytes", zipBytes.length);
@@ -102,8 +111,17 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(("导出失败: " + e.getMessage()).getBytes());
         }
+
     }
 
+
+    /**
+     * 获取安全的字符串
+     * @param value 待处理的字符串
+     * @return 安全的字符串
+     * @author 简单点
+     * @since 2025/10/27
+     */
     private String getSafeString(String value) {
         return value == null ? "" : value;
     }
