@@ -116,7 +116,7 @@ public class ResourcesServiceImpl {
         // 6. 写入Redis（批量写入，仅1次交互）
         if (!resourceRolesMap.isEmpty()) {
             redisTemplate.opsForHash().putAll(RedisConstant.RESOURCE_ROLES_MAP, resourceRolesMap);
-            redisTemplate.expire(RedisConstant.RESOURCE_ROLES_MAP, 8, TimeUnit.HOURS);
+//            redisTemplate.expire(RedisConstant.RESOURCE_ROLES_MAP, 8, TimeUnit.HOURS);
             log.info("缓存加载完成！共缓存{}个URL的权限关系", resourceRolesMap.size());
         } else {
             log.warn("未匹配到任何URL-角色关系，未写入Redis");
