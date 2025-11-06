@@ -5,8 +5,6 @@
 #include <unordered_map>
 #include <vector>
 #include <algorithm>
-#include <iostream>
-#include <stdexcept>
 
 /**
  * 分页查询商品库存余额报表
@@ -26,19 +24,7 @@ InventoryBalanceReportPageDTO::Wrapper InventoryBalanceReportService::listAll(co
 	InventoryBalanceReportDAO dao;
 	
 	// 获取所有数据，格式是 商品信息-仓库信息-仓库数据信息。其中商品信息存在大量冗余，这里面临着和应付款明细表一样的优化问题。
-	std::list<InventoryBalanceReportViewDOPtr> result;
-	try {
-		result = dao.selectWithPage(query);	//返回的是视图DO
-	}
-	catch (const std::exception& e) {
-		// DAO层异常，记录日志并重新抛出
-		std::cerr << "[ERROR] InventoryBalanceReportService::listAll - DAO查询异常: " << e.what() << std::endl;
-		throw; // 重新抛出异常，让Controller层处理
-	}
-	catch (...) {
-		std::cerr << "[ERROR] InventoryBalanceReportService::listAll - DAO查询异常: 未知异常" << std::endl;
-		throw std::runtime_error("DAO查询失败: 未知异常");
-	}
+	std::list<InventoryBalanceReportViewDOPtr> result = dao.selectWithPage(query);	//返回的是视图DO
 	
 	// 如果没有数据，直接返回
 	if (result.empty()) {
@@ -128,19 +114,7 @@ InventoryBalanceReportPageDTO::Wrapper InventoryBalanceReportService::listAll(co
 	}
 	
 	// 获取商品总数（用于分页计算）
-	uint64_t totalProducts = 0;
-	try {
-		totalProducts = dao.count(query);
-	}
-	catch (const std::exception& e) {
-		// count查询异常，记录日志并使用0作为默认值
-		std::cerr << "[ERROR] InventoryBalanceReportService::listAll - count查询异常: " << e.what() << std::endl;
-		totalProducts = 0;
-	}
-	catch (...) {
-		std::cerr << "[ERROR] InventoryBalanceReportService::listAll - count查询异常: 未知异常" << std::endl;
-		totalProducts = 0;
-	}
+	uint64_t totalProducts = dao.count(query);
 	pages->total = v_int64(totalProducts);
 	
 	// 将分组后的数据转换为有序列表（按商品编号排序，保持一致性）
