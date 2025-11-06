@@ -1,6 +1,7 @@
 package com.zeroone.star.homepage.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.zeroone.star.homepage.entity.SellInfo;
 import com.zeroone.star.homepage.mapper.AccountInfoMapper;
 import com.zeroone.star.homepage.mapper.SellInfoMapper;
@@ -63,6 +64,11 @@ public class SellInfoServiceImpl extends ServiceImpl<SellInfoMapper, SellInfo> i
         BigDecimal dailyGross = sellInfoMapper.getDailyGrossAmount(today);
         // 资金收入
         BigDecimal dailyIncome = accountInfoMapper.getDailyIncome(today);
+        // 判空处理
+        if(dailySalesStats == null){
+            dailySalesStats = new DailySalesStats();
+        }
+
         DataStastics todayStatics = new DataStastics(
                 dailySalesStats.getDailySalesQuantity() == null ? 0 : dailySalesStats.getDailySalesQuantity(),
                 dailySalesStats.getDailySalesAmount() == null ? BigDecimal.ZERO : dailySalesStats.getDailySalesAmount(),
@@ -80,10 +86,10 @@ public class SellInfoServiceImpl extends ServiceImpl<SellInfoMapper, SellInfo> i
         String grossRate = getRate(today.getGross().intValue(),yesterday.getGross().intValue());
         String salesRate = getRate(today.getSales().intValue(),yesterday.getSales().intValue());
         // 组装数据
-        DailyCount dailyCount = new DailyCount(today.getCount(), countRate);
-        DailyIncome dailyIncome = new DailyIncome(today.getIncome(), incomeRate);
-        DailySales dailySales1 = new DailySales(today.getSales().intValue(), salesRate);
-        DailyGross dailyGross = new DailyGross(today.getGross().intValue(), grossRate);
+        DailyCount dailyCount = new DailyCount(today.getCount() == null ? 0: today.getCount(), countRate);
+        DailyIncome dailyIncome = new DailyIncome(StringUtils.isNotBlank(today.getIncome().toString())? today.getIncome() : BigDecimal.ZERO, incomeRate);
+        DailySales dailySales1 = new DailySales(StringUtils.isNotBlank(today.getSales().toString()) ? today.getSales().intValue() : 0, salesRate);
+        DailyGross dailyGross = new DailyGross(StringUtils.isNotBlank(today.getGross().toString()) ? today.getGross().intValue() : 0, grossRate);
         return new DataStatisticsDTO(dailySales1, dailyGross, dailyCount, dailyIncome);
     }
 

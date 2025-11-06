@@ -128,6 +128,7 @@ public class HomepageController implements HomepageApis {
             DataStatisticsDTO dataStatisticsDTO = sellInfoService.getDataStatisticsDTO();
             return JsonVO.success(dataStatisticsDTO);
         }catch (Exception e){
+            e.printStackTrace();
             return JsonVO.create(null, ResultStatus.FAIL.getCode(), e.getMessage());
         }
     }

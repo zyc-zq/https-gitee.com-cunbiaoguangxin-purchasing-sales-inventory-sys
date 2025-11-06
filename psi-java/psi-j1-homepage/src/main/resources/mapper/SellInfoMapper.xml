@@ -7,6 +7,7 @@
         SUM(total) AS dailySalesAmount
         FROM sell
         WHERE DATE(time) = #{today} AND examine = 1
+        GROUP BY time
     </select>
 
     <select id="getDailyGrossAmount" resultType="BigDecimal">
