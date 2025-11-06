@@ -50,4 +50,7 @@ public interface BatchMapper extends BaseMapper<BatchDO> {
      */
     @MapKey("batchNo")
     List<Map<String, Object>> getBatchStocks(@Param("paramList") List<TransferServiceImpl.StockQueryParam> paramList);
+
+    @Select("SELECT * FROM batch WHERE room = #{id} AND number = #{batch}")
+    BatchDO getByRoomAndNumber(String id, String batch);
 }

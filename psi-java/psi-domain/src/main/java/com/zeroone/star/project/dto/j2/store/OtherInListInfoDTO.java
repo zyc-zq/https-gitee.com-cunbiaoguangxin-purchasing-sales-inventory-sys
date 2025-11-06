@@ -2,6 +2,7 @@ package com.zeroone.star.project.dto.j2.store;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -17,7 +18,8 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他入库单数据信息对象")
+@ApiModel("OtherInListInfoDTO")
+@Builder
 public class OtherInListInfoDTO {
 
     @ApiModelProperty(value = "所属商品", example = "1")

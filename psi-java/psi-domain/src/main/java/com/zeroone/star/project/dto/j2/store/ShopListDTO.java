@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /*此dto的所有字段都可以在goods表中找到*/
 @Data
-@ApiModel("商品列表")
+@ApiModel("ShopListDTO")
 public class ShopListDTO {
     @ApiModelProperty(value = "隐藏属性唯一id",required = true , example = "1")
     private String id;
@@ -16,11 +16,11 @@ public class ShopListDTO {
     private String name;
     @ApiModelProperty(value = "商品编号",required = true, example = "0003")
     private String number;
-    @ApiModelProperty(value = "规格标号",required = true, example = "DJ-0001")
+    @ApiModelProperty(value = "规格标号", example = "DJ-0001")
     private String spec;
     @ApiModelProperty(value = "商品分类",required = true, example = "五金工具")
     private String category;
-    @ApiModelProperty(value = "商品品牌",required = true, example = "飞虎")
+    @ApiModelProperty(value = "商品品牌", example = "飞虎")
     private String brand;
     @ApiModelProperty(value = "商品单位",required = true, example = "个")
     private String unit;
@@ -28,8 +28,8 @@ public class ShopListDTO {
     private BigDecimal buy;
     @ApiModelProperty(value = "销售价格",required = true, example = "5")
     private BigDecimal sell;
-    @ApiModelProperty(value = "商品条码",required = true, example = "")
+    @ApiModelProperty(value = "商品条码", example = "")
     private String code;
-    @ApiModelProperty(value = "备注信息",required = true, example = "null")
+    @ApiModelProperty(value = "备注信息", example = "null")
     private String data;
 }

@@ -36,4 +36,7 @@ public interface BatchInfoMapper extends BaseMapper<BatchInfoDO> {
      */
     @Delete("delete from batch_info where info = #{swapInfoId}")
     int deleteBySwapInfoId(String swapInfoId);
+
+    @Delete("delete from batch_info where info = #{info}")
+    void deleteByInfo(String info);
 }

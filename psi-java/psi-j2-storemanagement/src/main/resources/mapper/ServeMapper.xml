@@ -3,7 +3,7 @@
 <mapper namespace="com.zeroone.star.storemanagement.mapper.ServeMapper">
 
     <update id="updateById">
-        UPDATE is_serve
+        UPDATE serve
         <set>
             <if test="goods != null">
                 goods = #{goods},

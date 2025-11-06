@@ -10,14 +10,14 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@ApiModel("存储信息对象")
+@ApiModel("WarehouseStockDTO")
 public class WarehouseStockDTO {
 
     @ApiModelProperty(value = "所属存储ID", example = "1")
     @JsonIgnore
     private String storedRecordId;
 
-    @ApiModelProperty(value = "所属仓库ID", example = "1")
+    @ApiModelProperty(value = "所属仓库ID（内部使用）", example = "1")
     private String warehouseId;
 
     @ExcelProperty(value = "仓库名称",index = 2)

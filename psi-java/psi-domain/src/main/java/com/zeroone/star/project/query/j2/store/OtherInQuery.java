@@ -14,7 +14,7 @@ import lombok.Data;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他入库单参数对象")
+@ApiModel("OtherInQuery")
 public class OtherInQuery extends PageQuery {
     @ApiModelProperty(value = "商品名称", example = "A4纸")
     private String name;

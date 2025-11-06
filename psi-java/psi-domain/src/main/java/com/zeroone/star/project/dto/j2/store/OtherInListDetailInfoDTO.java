@@ -6,11 +6,12 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@ApiModel("其他入库单详细数据信息对象")
+@ApiModel("OtherInListDetailInfoDTO")
 public class OtherInListDetailInfoDTO{
 
     @ApiModelProperty(value = "商品名称",  example = "刀具")
@@ -37,9 +38,9 @@ public class OtherInListDetailInfoDTO{
     @ApiModelProperty(value = "批次号", example = "898")
     private String batch;
 
-    @ApiModelProperty(value = "生产日期", example = "2023-10-18 18:18:00")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime mfd;
+    @ApiModelProperty(value = "生产日期", example = "2023-10-18")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate mfd;
 
     @ApiModelProperty(value = "成本", example = "1.0000")
     private BigDecimal price;

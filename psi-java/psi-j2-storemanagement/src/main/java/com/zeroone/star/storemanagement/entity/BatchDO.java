@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @TableName("batch")
 public class BatchDO {
 
-    @TableId(value = "id",type = IdType.AUTO)
+    @TableId(value = "id",type = IdType.ASSIGN_ID)
     private String id;
 
     @TableField("room")

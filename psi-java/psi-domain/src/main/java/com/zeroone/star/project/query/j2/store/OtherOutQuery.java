@@ -20,10 +20,12 @@ import java.util.List;
  * @Version: 1.0
  */
 @Data
-@ApiModel("其他出库单参数对象")
+@ApiModel("OtherOutQuery")
 public class OtherOutQuery extends PageQuery {
     @ApiModelProperty(value = "id", example = "1")
     private String id;
+    @ApiModelProperty(value = "商品名称", example = "A4纸")
+    private String name;
     @ApiModelProperty(value = "供应商", example = "1")
     private String customer;
     @ApiModelProperty(value = "所属组织", example = "0")
@@ -60,8 +62,5 @@ public class OtherOutQuery extends PageQuery {
     private Integer check;
     @ApiModelProperty(value = "制单人", example = "1")
     private Integer user;
-    @ApiModelProperty(value = "出库单详细信息列表", example = "{goods: 2, attr: \"\", unit: \"个\", warehouse: null, batch: \"\", mfd: \"\", price: 10, nums: 1, serial: [],…}")
-    List<OtherOutListInfoDTO> otherOutListInfoDTOList;
-    @ApiModelProperty(value = "单据费用列表", example = "{id: 7, type: \"entry\", class: 4, time: \"2025-10-15\", iet: 5, money: 111, data: \"\", settle: 0, state: 0}")
-    List<CostDTO> costDTOList;
+
 }

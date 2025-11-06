@@ -1,6 +1,9 @@
 package com.zeroone.star.project.dto.j2.store;
 
+import com.alibaba.excel.annotation.format.DateTimeFormat;
+import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -14,21 +17,25 @@ import java.time.LocalDateTime;
  * @Description: TODO
  * @Version: 1.0
  */
+@Data
+@ApiModel("OtherInImportExcelDTO")
 public class OtherInImportExcelDTO {
-    @ApiModelProperty(value = "供应商", example = "供应商1")
-    private Integer supplier;
+
+    @ApiModelProperty(value = "供应商", example = "中创集团")
+    private String supplier;
 
     @ApiModelProperty(value = "单据日期", example = "2020-01-01")
-    private LocalDateTime time;
+    @DateTimeFormat("yyyy-MM-dd")
+    private String time;
 
     @ApiModelProperty(value = "单据编号", example = "BHdds")
     private String number;
 
     @ApiModelProperty(value = "单据类型", example = "其他入库单")
-    private Integer type;
+    private String type;
 
-    @ApiModelProperty(value = "单据成本", example = "12345678")
-    private BigDecimal total1;
+    @ApiModelProperty(value = "单据成本", example = "123")
+    private String total1;
 
     @ApiModelProperty(value = "关联人员", example = "张三")
     private String people;
@@ -55,7 +62,8 @@ public class OtherInImportExcelDTO {
     private String batch;
 
     @ApiModelProperty(value = "生产日期", example = "2020-02-02")
-    private LocalDate mfd;
+    @DateTimeFormat("yyyy-MM-dd")
+    private String mfd;
 
     @ApiModelProperty(value = "成本", example = "12")
     private BigDecimal price;

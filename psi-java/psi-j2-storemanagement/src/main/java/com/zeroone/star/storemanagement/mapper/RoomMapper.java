@@ -12,19 +12,10 @@ import java.util.Map;
 
 public interface RoomMapper extends BaseMapper<RoomDO> {
 
-    @Select("select max(id) from room")
-    Integer getMaxId();
-
-    @Select("select id, warehouse, goods, attr, nums from is_room where goods = #{goods}")
+    @Select("select id, warehouse, goods, attr, nums from room where goods = #{goods}")
     RoomDO getByGoods(String goods);
 
-    @Insert("insert into is_room(id,warehouse, goods, attr, nums) values(#{id},#{warehouse}, #{goods}, #{attr}, #{nums})")
-    int insert(RoomDO roomDO);
-
-    @Update("update is_room set warehouse = #{warehouse}, goods = #{goods}, attr = #{attr}, nums = #{nums} where id = #{id}")
-    int updateById(RoomDO roomDO);
-
-    @Delete("delete from is_room where id = #{id}")
+    @Delete("delete from room where id = #{id}")
     void deleteById(String id);
 
     @Select("SELECT * FROM room WHERE goods = #{goodsId} AND warehouse = #{warehouseId}")
@@ -46,4 +37,7 @@ public interface RoomMapper extends BaseMapper<RoomDO> {
      */
     @MapKey("goodsId")
     List<Map<String, Object>> getRoomStocks(@Param("paramList")List<TransferServiceImpl.StockQueryParam> paramList);
+
+    @Select("SELECT * FROM room WHERE warehouse = #{warehouse} AND goods = #{goods} AND attr = #{attr}")
+    RoomDO getByGoodsAndWarehouseAndAttr(String warehouse, String goods, String attr);
 }

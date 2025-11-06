@@ -26,7 +26,7 @@ public class CostDO {
 
   private BigDecimal settle;
 
-  private int state;
+  private Integer state;
 
 
 }
