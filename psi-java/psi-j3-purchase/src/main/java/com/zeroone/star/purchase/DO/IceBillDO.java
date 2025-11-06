@@ -25,7 +25,7 @@ import lombok.Data;
 @TableName("ice_bill")
 @ApiModel(value="IceBill对象", description="其它收入单核销详情")
 public class IceBillDO {
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private String id;
 
     @ApiModelProperty(value = "所属单据")

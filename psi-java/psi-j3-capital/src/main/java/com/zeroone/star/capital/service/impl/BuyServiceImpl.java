@@ -1,9 +1,9 @@
 package com.zeroone.star.capital.service.impl;
 
-import com.zeroone.star.capital.DO.BuyDO;
 import com.zeroone.star.capital.mapper.BuyMapper;
 import com.zeroone.star.capital.service.IBuyService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.purchase.DO.BuyDO;
 import org.springframework.stereotype.Service;
 
 /**

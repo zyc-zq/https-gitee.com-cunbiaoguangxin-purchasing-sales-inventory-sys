@@ -1,5 +1,7 @@
 package com.zeroone.star.purchase.DO;
 
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,6 +19,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
+@TableName("buy")
 public class BuyDO implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -121,7 +124,8 @@ public class BuyDO implements Serializable {
     /**
      * 核对状态[0:未核对|1:已核对]
      */
-    private Boolean check;
+    @TableField("`check`")
+    private Integer check;
 
     /**
      * 制单人

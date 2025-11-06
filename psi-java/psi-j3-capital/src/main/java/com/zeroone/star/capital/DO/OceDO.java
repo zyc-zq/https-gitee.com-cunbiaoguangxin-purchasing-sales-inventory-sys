@@ -32,9 +32,9 @@ public class OceDO {
     private String frame;
 
     /**
-     * 客户
+     * 供应商
      */
-    private String customer;
+    private String supplier;
 
     /**
      * 单据时间

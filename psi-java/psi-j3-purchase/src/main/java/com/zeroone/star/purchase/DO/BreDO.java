@@ -124,6 +124,7 @@ public class BreDO implements Serializable {
     /**
      * 核对状态[0:未核对|1:已核对]
      */
+    @TableField("`check`")
     private Integer check;
 
     /**
