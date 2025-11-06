@@ -124,7 +124,7 @@ public class DictionaryManagerController implements DictionaryManagerApis {
         return JsonVO.success(list);
     }
 
-    @GetMapping("//dict-queryList-type")
+    @GetMapping("/dict-queryList-type")
     @ApiOperation(value = "获取字典类型列表(条件+分页)")
     @Override
 
