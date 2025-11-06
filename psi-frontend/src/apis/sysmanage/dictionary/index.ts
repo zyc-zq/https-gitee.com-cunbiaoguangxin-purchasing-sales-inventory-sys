@@ -2,24 +2,23 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-25 22:59:12
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-06 18:49:56
+ * @LastEditTime: 2025-11-06 22:12:25
  * @FilePath: \psi-frontend\src\apis\sysmanage\dictionary\index.ts
  * @Description: 系统配置-字典管理相关接口
  */
 import { useHttp, type RequestCallback } from '@/plugins/http'
-import type { PageDTO } from 'src/components/mytable/type.ts'
+import type { PageDTO } from '@/components/mytable/type'
 import type {
-  DicPageRequest,
+  DictPageRequest,
   DictNameItem,
-  DictDTO,
+  DictDetailDTO,
   TypePageRequest,
-  DictionaryType,
-  DictionaryTypeItem,
-  DictionTypeDTO
+  DictionTypeDTO,
+  DictionaryTypeItem
 } from './type'
 
 // 定义一个功能模块基础url，方便替换
-const currBaseUrl = '/j1-sysc/menu-manager/dictionary-manager'
+const currBaseUrl = '/j1-sysc/dictionary-manager'
 const http = useHttp()
 
 // 通用请求处理函数
@@ -51,7 +50,7 @@ const handleRequest = async <T>(
  * @param fail 失败回调
  */
 export const getDictionaryList = async (
-  params: DicPageRequest,
+  params: DictPageRequest,
   success: RequestCallback,
   fail: RequestCallback
 ) => {
@@ -87,7 +86,7 @@ export const getDictionaryNames = async (
  * @param fail 失败回调
  */
 export const addDictionary = async (
-  params: DictDTO,
+  params: DictDetailDTO,
   success: RequestCallback,
   fail: RequestCallback
 ) => {
@@ -101,7 +100,7 @@ export const addDictionary = async (
  * @param fail 失败回调
  */
 export const updateDictionary = async (
-  params: DictDTO,
+  params: DictDetailDTO,
   success: RequestCallback,
   fail: RequestCallback
 ) => {
@@ -142,7 +141,7 @@ export const getDictionaryTypeList = async (
   fail: RequestCallback
 ) => {
   return handleRequest(
-    http.get<PageDTO<DictionaryType>>(`${currBaseUrl}/dict-queryList-type`, params, {
+    http.get<PageDTO<DictionTypeDTO>>(`${currBaseUrl}/dict-queryList-type`, params, {
       showLoading: true
     }),
     success,

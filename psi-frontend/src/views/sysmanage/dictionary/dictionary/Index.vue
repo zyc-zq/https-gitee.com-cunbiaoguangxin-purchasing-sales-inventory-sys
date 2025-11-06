@@ -1,10 +1,6 @@
 <template>
   <div class="layout">
-    <SearchPopover
-      v-model="searchFrom"
-      @search="handleSearch(1)"
-      @reset="handleReset"
-    />
+    <SearchPopover v-model="searchFrom" @search="handleSearch(1)" @reset="handleReset" />
     <el-button-group>
       <el-button @click="handleAdd">新增</el-button>
       <el-button @click="handleReload">刷新</el-button>
@@ -20,7 +16,7 @@
     @taboper-click="handleTableOperClick"
   >
     <!-- 自定义操作列插槽 -->
-    <template #customercell="{ column, prop, row }">
+    <template #customercell="{ prop, row }">
       <template v-if="prop === 'operate'">
         <el-button-group>
           <el-button @click="handleEdit(row.id)" size="small">编辑</el-button>
@@ -42,46 +38,51 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, type Ref } from 'vue'
+import { ref, onMounted, type Ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { MyTableColumn, MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
 import CreateDialog from './CreateDialog.vue'
-import SearchPopover, { type SearchForm } from './SearchPopover.vue'
+import SearchPopover from './SearchPopover.vue'
 import {
   getDictionaryList,
   addDictionary,
   updateDictionary,
   deleteDictionary,
-  getDictionaryTypeList,
-  type Request
+  getDictionaryTypeNames
 } from '@/apis/sysmanage/dictionary/index'
-import type { DictionaryItem, DictionaryType } from '@/apis/sysmanage/dictionary/type'
+import type {
+  DictPageRequest,
+  DictDTO,
+  DictNameItem,
+  DictDetailDTO,
+  DictionaryTypeItem
+} from '@/apis/sysmanage/dictionary/type'
 
 // 响应式数据
-const tableData: Ref<DictionaryItem[]> = ref([])
-const dictionaryTypes: Ref<DictionaryType[]> = ref([]) // 字典类型列表
+const tableData: Ref<DictDTO[]> = ref([]) // 表格数据
+const dictionaryTypes: Ref<DictionaryTypeItem[]> = ref([]) // 字典类型列表
 const dialogVisible = ref(false)
 const dialogMode = ref<'add' | 'edit'>('add')
-const currentFormData = ref<Request>()
+const currentFormData = ref<DictDetailDTO>()
 
 // 搜索表单 - 调整为字典搜索字段
-const searchFrom = ref<SearchForm>({
-  name: "",
-  type_name: "",
-  value: "",
-  remark: ""
+const searchFrom = ref<DictPageRequest>({
+  name: '',
+  type_name: '',
+  value: '',
+  remark: ''
 })
 
 // 表格分页数据
-const tablePageData = ref<PageDTO<DictionaryItem>>({
+const tablePageData = ref<PageDTO<DictDTO>>({
   rows: [],
   total: 0,
   pageIndex: 1,
   pageSize: 30
 })
 
-// 表格列配置 - 调整为字典字段
+// 表格列配置
 const tableColumns = ref<MyTableColumn[]>([
   { prop: 'name', label: '字典名称', 'min-width': '220px', align: 'left' },
   { prop: 'type_name', label: '字典类型名称', 'min-width': '120px', align: 'center' },
@@ -96,54 +97,45 @@ const tableOperBtns = ref<MyTableOperationsBtn[]>([
   { text: '删除', evtname: 'delete', attr: { size: 'small', type: 'danger' } }
 ])
 
-// 计算属性 - 移除不需要的树形数据
-const treeData = computed(() => [])
-
-// 方法
 const fetchDictionaryData = async (): Promise<void> => {
   try {
-    // 构建请求参数
-    const params = {
-      page: tablePageData.value.pageIndex,
-      limit: tablePageData.value.pageSize,
-      ...searchFrom.value
+    const params: DictPageRequest = {
+      pageIndex: tablePageData.value.pageIndex,
+      pageSize: tablePageData.value.pageSize,
+      name: searchFrom.value.name || undefined,
+      value: searchFrom.value.value || undefined,
+      tid: searchFrom.value.type_name || undefined
     }
 
-    // 清理空值参数
-    Object.keys(params).forEach(key => {
-      if (params[key] === '' || params[key] === null || params[key] === undefined) {
-        delete params[key]
+    // 正确使用回调函数
+    getDictionaryList(
+      params,
+      (data) => {
+        tablePageData.value.rows = data.rows || []
+        tablePageData.value.total = data.total || 0
+        tableData.value = data.rows || []
+      },
+      (error) => {
+        ElMessage({ type: 'warning', message: '获取数据失败: ' + (error as Error).message })
       }
-    })
-
-    const result = await getDictionaryList(params)
-    if (result.code === 200 && result.data) {
-      tableData.value = result.data
-      // 更新 NormalTable 的数据
-      tablePageData.value.rows = result.data
-      tablePageData.value.total = result.data.length || 0
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '获取数据失败'
-      })
-    }
+    )
   } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '服务器响应超时!'
-    })
+    ElMessage({ type: 'error', message: '服务器响应超时!' })
     console.error('Error fetching dictionary data:', error)
   }
 }
 
-// 加载字典类型
-const loadDictionaryTypes = async (): Promise<void> => {
+// 获取字典类型名称列表
+async function loadDictionaryTypes(): Promise<void> {
   try {
-    const result = await getDictionaryTypeList()
-    if (result.code === 200 && result.data) {
-      dictionaryTypes.value = result.data
-    }
+    getDictionaryTypeNames(
+      (data) => {
+        dictionaryTypes.value = data.rows || []
+      },
+      (error) => {
+        console.error('获取字典类型名称列表失败:', error)
+      }
+    )
   } catch (error) {
     console.error('Error loading dictionary types:', error)
   }
@@ -168,19 +160,19 @@ const handleReset = (): void => {
 }
 
 // NormalTable 分页变化处理
-const handlePageChange = (data: PageDTO<DictionaryItem>): void => {
+const handlePageChange = (data: PageDTO<DictDTO>): void => {
   tablePageData.value = data
   fetchDictionaryData()
 }
 
 // NormalTable 操作按钮点击处理
-const handleTableOperClick = (index: number, row: DictionaryItem, evtname: string): void => {
+const handleTableOperClick = (index: number, row: DictDTO, evtname: string): void => {
   switch (evtname) {
     case 'edit':
-      handleEdit(row.id)
+      handleEdit(row?.id)
       break
     case 'delete':
-      handleDelete(row.id)
+      handleDelete(row?.id)
       break
     default:
       console.warn('未知的操作类型:', evtname)
@@ -193,13 +185,11 @@ const handleAdd = (): void => {
   dialogVisible.value = true
 }
 
-const handleEdit = async (id: number): Promise<void> => {
+const handleEdit = async (id?: string): Promise<void> => {
   dialogMode.value = 'edit'
 
-  // 从列表数据中查找字典项
-  const dictionary = tableData.value.find(item => item.id === id)
+  const dictionary = tableData.value.find((item) => item.id === id)
   if (dictionary) {
-    // 将 DictionaryItem 转换为 Request 类型
     currentFormData.value = {
       name: dictionary.name,
       type_name: dictionary.type_name,
@@ -215,52 +205,38 @@ const handleEdit = async (id: number): Promise<void> => {
   }
 }
 
-const handleSave = async (formData: Request): Promise<void> => {
-  try {
-    let result
-    if (dialogMode.value === 'add') {
-      // 新增字典
-      result = await addDictionary(formData)
-    } else {
-      // 修改字典 - 需要找到对应的ID
-      const dictionary = tableData.value.find(item =>
-        item.name === formData.name &&
-        item.type_name === formData.type_name
-      )
-      if (dictionary) {
-        result = await updateDictionary(dictionary.id, formData)
-      } else {
-        ElMessage({
-          type: 'warning',
-          message: '未找到要修改的字典项'
-        })
-        return
+const handleSave = async (formData: DictDetailDTO): Promise<void> => {
+  if (dialogMode.value === 'add') {
+    addDictionary(
+      formData,
+      () => {
+        fetchDictionaryData()
+        dialogVisible.value = false
+        ElMessage({ type: 'success', message: '字典新增成功!' })
+      },
+      (error) => {
+        ElMessage({ type: 'error', message: '新增失败: ' + (error as Error).message })
       }
+    )
+  } else {
+    const target = tableData.value.find((item) => item.name === formData.name)
+    if (target?.id) {
+      updateDictionary(
+        { ...formData, id: target.id }, // 确保传入 ID
+        () => {
+          fetchDictionaryData()
+          dialogVisible.value = false
+          ElMessage({ type: 'success', message: '字典编辑成功!' })
+        },
+        (error) => {
+          ElMessage({ type: 'error', message: '编辑失败: ' + (error as Error).message })
+        }
+      )
     }
-
-    if (result.code === 200) {
-      await fetchDictionaryData()
-      dialogVisible.value = false
-      ElMessage({
-        type: 'success',
-        message: `字典${dialogMode.value === 'add' ? '新增' : '编辑'}成功!`
-      })
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '保存失败'
-      })
-    }
-  } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '服务器响应超时!'
-    })
-    console.error('Error saving dictionary:', error)
   }
 }
 
-const handleDelete = async (id: number): Promise<void> => {
+const handleDelete = async (id: string): Promise<void> => {
   try {
     await ElMessageBox.confirm('您确定要删除该字典吗?', '提示', {
       confirmButtonText: '确定',
@@ -268,26 +244,33 @@ const handleDelete = async (id: number): Promise<void> => {
       type: 'warning'
     })
 
-    const result = await deleteDictionary(id)
-    if (result.code === 200) {
-      await fetchDictionaryData()
-      ElMessage({
-        type: 'success',
-        message: '删除成功!'
-      })
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '删除失败'
-      })
-    }
+    // 使用回调函数模式调用 deleteDictionary
+    deleteDictionary(
+      id,
+      () => {
+        // 成功回调
+        fetchDictionaryData()
+        ElMessage({
+          type: 'success',
+          message: '删除成功!'
+        })
+      },
+      (error) => {
+        // 失败回调
+        ElMessage({
+          type: 'warning',
+          message: error instanceof Error ? error.message : '删除失败'
+        })
+        console.error('Error deleting dictionary:', error)
+      }
+    )
   } catch (error) {
     if (error !== 'cancel') {
       ElMessage({
         type: 'error',
         message: '服务器响应超时!'
       })
-      console.error('Error deleting dictionary:', error)
+      console.error('Error in delete confirmation:', error)
     }
   }
 }
@@ -308,13 +291,6 @@ const handleDialogCancel = (): void => {
 // 生命周期
 onMounted(() => {
   fetchDictionaryData()
-  loadDictionaryTypes() // 加载字典类型
+  loadDictionaryTypes()
 })
 </script>
-
-<style scoped>
-.layout {
-  display: flex;
-  justify-content: space-between;
-}
-</style>

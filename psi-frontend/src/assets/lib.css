@@ -502,3 +502,9 @@
 .el-tooltip__popper {
   padding: 6px;
 }
+
+/* 通用顶部布局 */
+.layout {
+  display: flex;
+  justify-content: space-between;
+}

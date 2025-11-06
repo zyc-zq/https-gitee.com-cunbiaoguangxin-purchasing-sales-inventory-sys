@@ -2,7 +2,7 @@
   <div class="menu area">
     <el-tabs tab-position="left" class="demo-tabs">
       <el-tab-pane label="字典管理">
-        <!-- <Dictionary /> -->
+        <Dictionary />
       </el-tab-pane>
       <el-tab-pane label="字典类型管理">
         <DictionaryType />
@@ -16,7 +16,7 @@ import Dictionary from './dictionary/Index.vue'
 import DictionaryType from './type/Index.vue'
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 :deep(.el-tabs__header) {
   margin: 12px 12px 0 0 !important;
 }

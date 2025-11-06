@@ -16,7 +16,7 @@
     @taboper-click="handleTableOperClick"
   >
     <!-- 自定义操作列插槽 -->
-    <template #customercell="{ column, prop, row }">
+    <template #customercell="{ prop, row }">
       <template v-if="prop === 'operate'">
         <el-button-group>
           <el-button @click="handleEdit(row.id)" size="small">编辑</el-button>
@@ -46,24 +46,19 @@ import CreateDialog from './CreateDialog.vue'
 import SearchPopover, { type SearchForm } from './SearchPopover.vue'
 import {
   getDictionaryTypeList,
+  getDictionaryTypeNames,
   addDictionaryType,
   updateDictionaryType,
-  deleteDictionaryType,
-  type TypeRequest,
-  type TypePageRequest
+  deleteDictionaryType
 } from '@/apis/sysmanage/dictionary/index'
-
-// 定义字典类型数据结构接口
-interface DictionaryTypeItem extends TypeRequest {
-  id: string | number
-}
+import type { TypePageRequest, DictionTypeDTO } from '@/apis/sysmanage/dictionary/type'
 
 // 响应式数据
-const tableData: Ref<DictionaryTypeItem[]> = ref([]) // 表格数据
-const dictionaryTypes: Ref<DictionaryTypeItem[]> = ref([]) // 字典类型名称列表
+const tableData: Ref<DictionTypeDTO[]> = ref([])
+const dictionaryTypes: Ref<DictionTypeDTO[]> = ref([])
 const dialogVisible = ref(false)
 const dialogMode = ref<'add' | 'edit'>('add')
-const currentFormData = ref<TypeRequest>()
+const currentFormData = ref<DictionTypeDTO>() // 弹窗数据
 
 // 搜索表单
 const searchFrom = ref<SearchForm>({
@@ -73,7 +68,7 @@ const searchFrom = ref<SearchForm>({
 })
 
 // 表格分页数据
-const tablePageData = ref<PageDTO<DictionaryTypeItem>>({
+const tablePageData = ref<PageDTO<DictionTypeDTO>>({
   rows: [],
   total: 0,
   pageIndex: 1,
@@ -103,17 +98,14 @@ async function fetchDictionaryData(): Promise<void> {
       name: searchFrom.value.name || undefined
     }
 
-    // 调用接口（使用回调函数方式处理响应）
     getDictionaryTypeList(
       params,
       (data) => {
-        // 成功回调：处理分页数据
         tablePageData.value.rows = data.rows || []
         tablePageData.value.total = data.total || 0
         tableData.value = data.rows || []
       },
       (error) => {
-        // 失败回调：显示错误信息
         ElMessage({
           type: 'warning',
           message: error instanceof Error ? error.message : '获取数据失败'
@@ -122,24 +114,20 @@ async function fetchDictionaryData(): Promise<void> {
       }
     )
   } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '服务器响应超时!'
-    })
+    ElMessage({ type: 'error', message: '服务器响应超时!' })
     console.error('Error fetching dictionary type data:', error)
   }
 }
 
-// 加载字典类型列表（用于弹窗）
+// 获取字典类型名称列表
 async function loadDictionaryTypes(): Promise<void> {
   try {
-    getDictionaryTypeList(
-      {},
+    getDictionaryTypeNames(
       (data) => {
         dictionaryTypes.value = data.rows || []
       },
       (error) => {
-        console.error('加载字典类型失败:', error)
+        console.error('获取字典类型名称列表失败:', error)
       }
     )
   } catch (error) {
@@ -171,15 +159,15 @@ function handleReset() {
 }
 
 // 分页变化处理
-function handlePageChange(data: PageDTO<DictionaryTypeItem>) {
+function handlePageChange(data: PageDTO<DictionTypeDTO>) {
   tablePageData.value.pageIndex = data.pageIndex
   tablePageData.value.pageSize = data.pageSize
   fetchDictionaryData()
 }
 
 // NormalTable 操作按钮点击处理
-function handleTableOperClick(index: number, row: TableDataItem, evtname: string) {
-  switch (evtname) {
+function handleTableOperClick(index: number, row: DictionTypeDTO, optName: string) {
+  switch (optName) {
     case 'edit':
       handleEdit(row.id)
       break
@@ -187,7 +175,7 @@ function handleTableOperClick(index: number, row: TableDataItem, evtname: string
       handleDelete(row.id)
       break
     default:
-      console.warn('未知的操作类型:', evtname)
+      console.warn('未知的操作类型:', optName)
   }
 }
 
@@ -197,7 +185,7 @@ function handleAdd() {
   dialogVisible.value = true
 }
 
-async function handleEdit(id: string): Promise<void> {
+async function handleEdit(id?: string): Promise<void> {
   dialogMode.value = 'edit'
 
   // 从列表数据中查找字典类型
@@ -218,80 +206,67 @@ async function handleEdit(id: string): Promise<void> {
   }
 }
 
-async function handleSave(formData: TypeRequest): Promise<void> {
-  try {
-    let result
-    if (dialogMode.value === 'add') {
-      // 新增字典类型
-      result = await addDictionaryType(formData)
-    } else {
-      // 修改字典类型 - 需要找到对应的ID
-      const dictionaryType = tableData.value.find(
-        (item) => item.name === formData.name && item.code === formData.code
-      )
-      if (dictionaryType && dictionaryType.id) {
-        result = await updateDictionaryType(Number(dictionaryType.id), formData)
-      } else {
-        ElMessage({
-          type: 'warning',
-          message: '未找到要修改的字典类型'
-        })
-        return
+function handleSave(formData: DictionTypeDTO): void {
+  if (dialogMode.value === 'add') {
+    addDictionaryType(
+      formData,
+      () => {
+        fetchDictionaryData()
+        dialogVisible.value = false
+        ElMessage({ type: 'success', message: '字典类型新增成功!' })
+      },
+      (error) => {
+        ElMessage({ type: 'error', message: '新增失败: ' + (error as Error).message })
       }
+    )
+  } else {
+    // 编辑时需要传入 ID
+    const targetId = tableData.value.find(
+      (item) => item.name === formData.name && item.code === formData.code
+    )?.id
+    if (targetId) {
+      updateDictionaryType(
+        targetId,
+        formData,
+        () => {
+          fetchDictionaryData()
+          dialogVisible.value = false
+          ElMessage({ type: 'success', message: '字典类型编辑成功!' })
+        },
+        (error) => {
+          ElMessage({ type: 'error', message: '编辑失败: ' + (error as Error).message })
+        }
+      )
     }
-
-    if (result.code === 200) {
-      await fetchDictionaryData()
-      dialogVisible.value = false
-      ElMessage({
-        type: 'success',
-        message: `字典类型${dialogMode.value === 'add' ? '新增' : '编辑'}成功!`
-      })
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '保存失败'
-      })
-    }
-  } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '服务器响应超时!'
-    })
-    console.error('Error saving dictionary type:', error)
   }
 }
 
-async function handleDelete(id: string): Promise<void> {
-  try {
-    await ElMessageBox.confirm('您确定要删除该字典类型吗?', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-
-    const result = await deleteDictionaryType(Number(id))
-    if (result.code === 200) {
-      await fetchDictionaryData()
-      ElMessage({
-        type: 'success',
-        message: '删除成功!'
-      })
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '删除失败'
-      })
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage({
-        type: 'error',
-        message: '服务器响应超时!'
-      })
-      console.error('Error deleting dictionary type:', error)
-    }
+function handleDelete(id?: string): void {
+  if (!id) {
+    ElMessage({ type: 'warning', message: '未获取到有效ID，无法删除' })
+    return
   }
+
+  ElMessageBox.confirm('您确定要删除该字典类型吗?', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  })
+    .then(() => {
+      deleteDictionaryType(
+        id,
+        () => {
+          fetchDictionaryData()
+          ElMessage({ type: 'success', message: '删除成功!' })
+        },
+        (error) => {
+          ElMessage({ type: 'error', message: '删除失败: ' + (error as Error).message })
+        }
+      )
+    })
+    .catch(() => {
+      // 取消删除
+    })
 }
 
 function handleReload() {
@@ -313,10 +288,3 @@ onMounted(() => {
   loadDictionaryTypes()
 })
 </script>
-
-<style scoped>
-.layout {
-  display: flex;
-  justify-content: space-between;
-}
-</style>

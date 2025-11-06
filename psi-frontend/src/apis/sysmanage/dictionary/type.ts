@@ -5,7 +5,7 @@
 /**
  * 字典分页请求参数
  */
-export interface DicPageRequest {
+export interface DictPageRequest {
   /**
    * 字典名称
    */
@@ -13,11 +13,11 @@ export interface DicPageRequest {
   /**
    * 查询页码
    */
-  pageIndex?: string
+  pageIndex?: number
   /**
    * 查询条数
    */
-  pageSize?: string
+  pageSize?: number
   /**
    * 字典类型唯一标识
    */
@@ -32,7 +32,7 @@ export interface DicPageRequest {
 /**
  * 字典传输数据对象
  */
-export interface DicRequest {
+export interface DictDTO {
   /**
    * 唯一标识
    */
@@ -63,22 +63,22 @@ export interface DictNameItem {
   /**
    * 唯一标识
    */
-  id: string
+  id?: string
   /**
    * 字典名称
    */
-  name: string
+  name?: string
   /**
    * 字典值
    */
-  value: string
+  value?: string
   [property: string]: any
 }
 
 /**
  * 字典详情
  */
-export interface DictDTO {
+export interface DictDetailDTO {
   /**
    * 唯一标识
    */
@@ -111,32 +111,36 @@ export interface DictDTO {
  */
 export interface TypePageRequest {
   /**
-   * 字典名称
+   * 字典类型编码
+   */
+  code?: string
+  /**
+   * 字典类型id
+   */
+  id?: string
+  /**
+   * 字典类型名称
    */
   name?: string
   /**
    * 查询页码
    */
-  pageIndex?: string
+  pageIndex?: number
   /**
    * 查询条数
    */
-  pageSize?: string
+  pageSize?: number
   /**
-   * 字典类型唯一标识
+   * 字典类型备注
    */
-  tid?: string
-  /**
-   * 字典值
-   */
-  value?: string
+  remark?: string
   [property: string]: any
 }
 
 /**
- * 字典类型分页返回数据
+ * 字典类型DTO
  */
-export interface DictionaryType {
+export interface DictionTypeDTO {
   /**
    * 字典类型编码
    */
@@ -157,7 +161,7 @@ export interface DictionaryType {
 }
 
 /**
- * 字典类型名称查询参数对象
+ * 字典类型名称
  */
 export interface DictionaryTypeItem {
   /**
@@ -168,28 +172,5 @@ export interface DictionaryTypeItem {
    * 字典类型名称
    */
   name?: string
-  [property: string]: any
-}
-
-/**
- * 字典类型传输对象
- */
-export interface DictionTypeDTO {
-  /**
-   * 字典类型编码
-   */
-  code?: string
-  /**
-   * 字典类型ID
-   */
-  id?: string
-  /**
-   * 字典类型名称
-   */
-  name?: string
-  /**
-   * 备注信息
-   */
-  remark?: string
   [property: string]: any
 }

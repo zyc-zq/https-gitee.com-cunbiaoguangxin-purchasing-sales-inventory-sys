@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-24 13:30:12
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-01 21:15:25
+ * @LastEditTime: 2025-11-06 21:29:07
  * @FilePath: \src\views\sysmanage\dictionary\SearchPopover.vue
  * @Description: 系统配置-字典管理-搜索弹出框组件
 -->
@@ -20,22 +20,16 @@
 import { ref, watch, computed } from 'vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
-
-// 定义接口
-export interface SearchForm {
-  name: string
-  type_name: string
-  value: string
-}
+import type { DictPageRequest } from '@/apis/sysmanage/dictionary/type'
 
 // 定义组件属性
 interface Props {
-  modelValue: SearchForm
+  modelValue: DictPageRequest
 }
 
 // 定义组件事件
 interface Emits {
-  (e: 'update:modelValue', value: SearchForm): void
+  (e: 'update:modelValue', value: DictPageRequest): void
   (e: 'search'): void
   (e: 'reset'): void
 }
@@ -72,8 +66,8 @@ const searchConfig = computed<GoodSearchConfig>(() => ({
       type: 'input'
     },
     {
-      key: 'type_name',
-      label: '请输入字典类型名称',
+      key: 'tid',
+      label: '请输入字典类型',
       type: 'input'
     },
     {
@@ -87,36 +81,9 @@ const searchConfig = computed<GoodSearchConfig>(() => ({
 // 本地搜索表单数据 - 适配 GoodSearchForm 的数据结构
 const searchForm = ref<SearchFormData>({
   name: '',
-  type_name: '',
-  value: '',
-  // 初始化其他字段为空
-  goods: '',
-  number: '',
-  supplier: null,
-  customer: null,
-  warehouse: null,
-  account: null,
-  people: null,
-  user: null,
-  startTime: '',
-  endTime: '',
-  startArrival: '',
-  endArrival: '',
-  examine: '',
-  state: '',
-  data: ''
+  tid: '',
+  value: ''
 })
-
-// 初始化表单数据
-const initFormData = () => {
-  const modelValue = props.modelValue || {}
-  searchForm.value = {
-    ...searchForm.value,
-    name: modelValue.name || '',
-    type_name: modelValue.type_name || '',
-    value: modelValue.value || ''
-  }
-}
 
 // 监听父组件数据变化
 watch(
@@ -126,7 +93,7 @@ watch(
       searchForm.value = {
         ...searchForm.value,
         name: newValue.name || '',
-        type_name: newValue.type_name || '',
+        tid: newValue.tid || '',
         value: newValue.value || ''
       }
     }
@@ -137,9 +104,9 @@ watch(
 // 处理表单数据更新
 const handleFormUpdate = (value: SearchFormData) => {
   // 只提取字典相关的字段传递给父组件
-  const dictionaryForm: SearchForm = {
+  const dictionaryForm: DictPageRequest = {
     name: value.name || '',
-    type_name: value.type_name || '',
+    tid: value.tid || '',
     value: value.value || ''
   }
   emit('update:modelValue', dictionaryForm)
@@ -157,9 +124,9 @@ const handleReset = (): void => {
     goodSearchFormRef.value.resetForm()
   }
 
-  const resetForm: SearchForm = {
+  const resetForm: DictPageRequest = {
     name: '',
-    type_name: '',
+    tid: '',
     value: ''
   }
 
@@ -173,11 +140,11 @@ defineExpose({
     const formData = goodSearchFormRef.value?.formData || searchForm.value
     return {
       name: formData.name || '',
-      type_name: formData.type_name || '',
+      tid: formData.tid || '',
       value: formData.value || ''
     }
   },
-  setFormData: (data: Partial<SearchForm>) => {
+  setFormData: (data: Partial<DictPageRequest>) => {
     if (goodSearchFormRef.value) {
       goodSearchFormRef.value.setFormData?.(data)
     } else {

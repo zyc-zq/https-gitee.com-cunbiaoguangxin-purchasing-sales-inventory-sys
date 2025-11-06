@@ -1,4 +1,3 @@
-<!-- src\views\sysmanage\dictionary\type\CreateDialog.vue -->
 <template>
   <el-dialog
     v-model="visible"
@@ -6,12 +5,7 @@
     width="500px"
     @close="handleCancel"
   >
-    <el-form
-      ref="formRef"
-      :model="formData"
-      :rules="rules"
-      label-width="100px"
-    >
+    <el-form ref="formRef" :model="formData" :rules="rules" label-width="100px">
       <el-form-item label="类型名称" prop="name">
         <el-input
           v-model="formData.name"
@@ -58,20 +52,19 @@
 <script lang="ts" setup>
 import { ref, reactive, watch, nextTick } from 'vue'
 import type { FormInstance } from 'element-plus'
-import type { Request } from '@/apis/sysmanage/dictionary/type'
+import type { DictionTypeDTO } from '@/apis/sysmanage/dictionary/type'
 
-// 表单数据类型
-interface FormData extends Partial<Request> {}
+type FormData = DictionTypeDTO
 
 const props = defineProps<{
   visible: boolean
-  formData?: Request
+  formData?: DictionTypeDTO
   mode: 'add' | 'edit'
 }>()
 
 const emit = defineEmits<{
   (e: 'update:visible', value: boolean): void
-  (e: 'save', form: FormData): void
+  (e: 'save', form: DictionTypeDTO): void
   (e: 'cancel'): void
 }>()
 
@@ -94,33 +87,38 @@ const rules = {
     { required: true, message: '请输入类型编码', trigger: 'blur' },
     { min: 1, max: 50, message: '类型编码长度在 1 到 50 个字符', trigger: 'blur' }
   ],
-  remark: [
-    { max: 200, message: '备注信息长度不能超过 200 个字符', trigger: 'blur' }
-  ]
+  remark: [{ max: 200, message: '备注信息长度不能超过 200 个字符', trigger: 'blur' }]
 }
 
 // 监听 visible 变化
-watch(() => props.visible, (val) => {
-  visible.value = val
-  if (val) {
-    // 显示弹窗时重置表单数据
-    nextTick(() => {
-      Object.assign(formData, {
-        name: '',
-        code: '',
-        remark: '',
-        ...props.formData
+watch(
+  () => props.visible,
+  (val) => {
+    visible.value = val
+    if (val) {
+      // 显示弹窗时重置表单数据
+      nextTick(() => {
+        Object.assign(formData, {
+          name: '',
+          code: '',
+          remark: '',
+          ...props.formData
+        })
       })
-    })
+    }
   }
-})
+)
 
 // 监听 formData 变化（编辑时数据回填）
-watch(() => props.formData, (newFormData) => {
-  if (newFormData) {
-    Object.assign(formData, newFormData)
-  }
-}, { deep: true })
+watch(
+  () => props.formData,
+  (newFormData) => {
+    if (newFormData) {
+      Object.assign(formData, newFormData)
+    }
+  },
+  { deep: true }
+)
 
 // 同步 visible 变化到父组件
 watch(visible, (val) => {
@@ -130,10 +128,17 @@ watch(visible, (val) => {
 const handleSave = () => {
   formRef.value?.validate((valid) => {
     if (valid) {
-      // 在编辑模式下，只提交备注信息，避免提交被禁用的字段
-      const submitData = mode === 'edit'
-        ? { id: formData.id, remark: formData.remark }
-        : { ...formData }
+      // 构建提交数据，确保包含所有必要的字段
+      const submitData: DictionTypeDTO = {
+        code: formData.code,
+        name: formData.name,
+        remark: formData.remark
+      }
+
+      // 如果是编辑模式，添加 id
+      if (props.mode === 'edit' && formData.id) {
+        submitData.id = formData.id
+      }
 
       emit('save', submitData)
     }
