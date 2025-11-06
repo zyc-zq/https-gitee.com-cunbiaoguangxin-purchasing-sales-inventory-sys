@@ -1,10 +1,6 @@
 <template>
   <div class="layout">
-    <SearchPopover
-      v-model="searchFrom"
-      @search="handleSearch(1)"
-      @reset="handleReset"
-    />
+    <SearchPopover v-model="searchFrom" @search="handleSearch(1)" @reset="handleReset" />
     <el-button-group>
       <el-button @click="handleAdd">新增</el-button>
       <el-button @click="handleReload">刷新</el-button>
@@ -42,7 +38,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, type Ref } from 'vue'
+import { ref, onMounted, type Ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { MyTableColumn, MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
@@ -53,36 +49,38 @@ import {
   addDictionaryType,
   updateDictionaryType,
   deleteDictionaryType,
-  type TypeRequest
+  type TypeRequest,
+  type TypePageRequest
 } from '@/apis/sysmanage/dictionary/index'
-import type { 字典类型查询数据对象 } from '@/apis/sysmanage/dictionary/type'
 
-// 使用字典类型查询数据对象作为表格数据类型
-type TableDataItem = 字典类型查询数据对象;
+// 定义字典类型数据结构接口
+interface DictionaryTypeItem extends TypeRequest {
+  id: string | number
+}
 
 // 响应式数据
-const tableData: Ref<TableDataItem[]> = ref([])
-const dictionaryTypes: Ref<字典类型查询数据对象[]> = ref([]) // 字典类型列表
+const tableData: Ref<DictionaryTypeItem[]> = ref([]) // 表格数据
+const dictionaryTypes: Ref<DictionaryTypeItem[]> = ref([]) // 字典类型名称列表
 const dialogVisible = ref(false)
 const dialogMode = ref<'add' | 'edit'>('add')
 const currentFormData = ref<TypeRequest>()
 
-// 搜索表单 - 调整为字典类型搜索字段
+// 搜索表单
 const searchFrom = ref<SearchForm>({
-  name: "",
-  code: "",
-  remark: ""
+  name: '',
+  code: '',
+  remark: ''
 })
 
 // 表格分页数据
-const tablePageData = ref<PageDTO<TableDataItem>>({
+const tablePageData = ref<PageDTO<DictionaryTypeItem>>({
   rows: [],
   total: 0,
   pageIndex: 1,
   pageSize: 30
 })
 
-// 表格列配置 - 调整为字典类型字段
+// 表格列配置
 const tableColumns = ref<MyTableColumn[]>([
   { prop: 'name', label: '字典类型名称', 'min-width': '200px', align: 'left' },
   { prop: 'code', label: '字典类型编码', 'min-width': '150px', align: 'center' },
@@ -96,38 +94,33 @@ const tableOperBtns = ref<MyTableOperationsBtn[]>([
   { text: '删除', evtname: 'delete', attr: { size: 'small', type: 'danger' } }
 ])
 
-// 计算属性 - 移除不需要的树形数据
-const treeData = computed(() => [])
-
-// 方法
-const fetchDictionaryData = async (): Promise<void> => {
+// 方法：获取字典类型数据
+async function fetchDictionaryData(): Promise<void> {
   try {
-    // 构建请求参数
-    const params = {
-      pageIndex: tablePageData.value.pageIndex.toString(),
-      pageSize: tablePageData.value.pageSize.toString(),
-      ...searchFrom.value
+    const params: TypePageRequest = {
+      pageIndex: tablePageData.value.pageIndex,
+      pageSize: tablePageData.value.pageSize,
+      name: searchFrom.value.name || undefined
     }
 
-    // 清理空值参数
-    Object.keys(params).forEach(key => {
-      if (params[key] === '' || params[key] === null || params[key] === undefined) {
-        delete params[key]
+    // 调用接口（使用回调函数方式处理响应）
+    getDictionaryTypeList(
+      params,
+      (data) => {
+        // 成功回调：处理分页数据
+        tablePageData.value.rows = data.rows || []
+        tablePageData.value.total = data.total || 0
+        tableData.value = data.rows || []
+      },
+      (error) => {
+        // 失败回调：显示错误信息
+        ElMessage({
+          type: 'warning',
+          message: error instanceof Error ? error.message : '获取数据失败'
+        })
+        console.error('获取字典类型数据失败:', error)
       }
-    })
-
-    const result = await getDictionaryTypeList(params)
-    if (result.code === 200 && result.data) {
-      tableData.value = result.data
-      // 更新 NormalTable 的数据
-      tablePageData.value.rows = result.data
-      tablePageData.value.total = result.data.length || 0
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '获取数据失败'
-      })
-    }
+    )
   } catch (error) {
     ElMessage({
       type: 'error',
@@ -137,20 +130,25 @@ const fetchDictionaryData = async (): Promise<void> => {
   }
 }
 
-// 加载字典类型（用于弹窗中的字典类型选择，这里可以复用表格数据）
-const loadDictionaryTypes = async (): Promise<void> => {
+// 加载字典类型列表（用于弹窗）
+async function loadDictionaryTypes(): Promise<void> {
   try {
-    const result = await getDictionaryTypeList()
-    if (result.code === 200 && result.data) {
-      dictionaryTypes.value = result.data
-    }
+    getDictionaryTypeList(
+      {},
+      (data) => {
+        dictionaryTypes.value = data.rows || []
+      },
+      (error) => {
+        console.error('加载字典类型失败:', error)
+      }
+    )
   } catch (error) {
     console.error('Error loading dictionary types:', error)
   }
 }
 
 // 搜索方法
-const handleSearch = (currentPage?: number): void => {
+function handleSearch(currentPage?: number) {
   if (currentPage) {
     tablePageData.value.pageIndex = currentPage
   }
@@ -158,7 +156,12 @@ const handleSearch = (currentPage?: number): void => {
 }
 
 // 重置搜索
-const handleReset = (): void => {
+function handleReset() {
+  searchFrom.value = {
+    name: '',
+    code: '',
+    remark: ''
+  }
   tablePageData.value.pageIndex = 1
   fetchDictionaryData()
   ElMessage({
@@ -167,14 +170,15 @@ const handleReset = (): void => {
   })
 }
 
-// NormalTable 分页变化处理
-const handlePageChange = (data: PageDTO<TableDataItem>): void => {
-  tablePageData.value = data
+// 分页变化处理
+function handlePageChange(data: PageDTO<DictionaryTypeItem>) {
+  tablePageData.value.pageIndex = data.pageIndex
+  tablePageData.value.pageSize = data.pageSize
   fetchDictionaryData()
 }
 
 // NormalTable 操作按钮点击处理
-const handleTableOperClick = (index: number, row: TableDataItem, evtname: string): void => {
+function handleTableOperClick(index: number, row: TableDataItem, evtname: string) {
   switch (evtname) {
     case 'edit':
       handleEdit(row.id)
@@ -187,17 +191,17 @@ const handleTableOperClick = (index: number, row: TableDataItem, evtname: string
   }
 }
 
-const handleAdd = (): void => {
+function handleAdd() {
   dialogMode.value = 'add'
   currentFormData.value = undefined
   dialogVisible.value = true
 }
 
-const handleEdit = async (id: string): Promise<void> => {
+async function handleEdit(id: string): Promise<void> {
   dialogMode.value = 'edit'
 
   // 从列表数据中查找字典类型
-  const dictionaryType = tableData.value.find(item => item.id === id)
+  const dictionaryType = tableData.value.find((item) => item.id === id)
   if (dictionaryType) {
     // 将 字典类型查询数据对象 转换为 TypeRequest 类型
     currentFormData.value = {
@@ -214,7 +218,7 @@ const handleEdit = async (id: string): Promise<void> => {
   }
 }
 
-const handleSave = async (formData: TypeRequest): Promise<void> => {
+async function handleSave(formData: TypeRequest): Promise<void> {
   try {
     let result
     if (dialogMode.value === 'add') {
@@ -222,9 +226,8 @@ const handleSave = async (formData: TypeRequest): Promise<void> => {
       result = await addDictionaryType(formData)
     } else {
       // 修改字典类型 - 需要找到对应的ID
-      const dictionaryType = tableData.value.find(item =>
-        item.name === formData.name &&
-        item.code === formData.code
+      const dictionaryType = tableData.value.find(
+        (item) => item.name === formData.name && item.code === formData.code
       )
       if (dictionaryType && dictionaryType.id) {
         result = await updateDictionaryType(Number(dictionaryType.id), formData)
@@ -259,7 +262,7 @@ const handleSave = async (formData: TypeRequest): Promise<void> => {
   }
 }
 
-const handleDelete = async (id: string): Promise<void> => {
+async function handleDelete(id: string): Promise<void> {
   try {
     await ElMessageBox.confirm('您确定要删除该字典类型吗?', '提示', {
       confirmButtonText: '确定',
@@ -291,7 +294,7 @@ const handleDelete = async (id: string): Promise<void> => {
   }
 }
 
-const handleReload = (): void => {
+function handleReload() {
   fetchDictionaryData()
   ElMessage({
     type: 'success',
@@ -299,7 +302,7 @@ const handleReload = (): void => {
   })
 }
 
-const handleDialogCancel = (): void => {
+function handleDialogCancel() {
   dialogVisible.value = false
   currentFormData.value = undefined
 }
@@ -307,7 +310,7 @@ const handleDialogCancel = (): void => {
 // 生命周期
 onMounted(() => {
   fetchDictionaryData()
-  loadDictionaryTypes() // 加载字典类型
+  loadDictionaryTypes()
 })
 </script>
 
