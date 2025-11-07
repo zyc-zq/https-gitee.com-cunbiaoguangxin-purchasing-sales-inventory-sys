@@ -1039,7 +1039,7 @@ const onGridReady = (params: GridReadyEvent) => {
 
       // 填充表头数据
       if (transferData.supplier) {
-        headerForm.supplier = transferData.supplier
+        headerForm.customer = transferData.supplier
         form.supplier = transferData.supplier
       }
       if (transferData.documentDate) {
@@ -1109,7 +1109,7 @@ const onGridReady = (params: GridReadyEvent) => {
 
     // 恢复表头数据
     if (savedData.headerForm.supplier) {
-      headerForm.supplier = savedData.headerForm.supplier
+      headerForm.customer = savedData.headerForm.supplier
       form.supplier = savedData.headerForm.supplier
     }
     if (savedData.headerForm.documentDate) {
@@ -1422,7 +1422,7 @@ function handleSave() {
   // 保存到 Pinia store
   purchaseStore.savePurchaseReturnData({
     headerForm: {
-      supplier: form.supplier || headerForm.supplier,
+      supplier: form.supplier || headerForm.customer,
       documentDate: headerForm.documentDate,
       documentNumber: headerForm.documentNumber
     },
@@ -1450,7 +1450,7 @@ function handleRefresh() {
   if (savedData && grid.options.api) {
     // 恢复表头数据
     if (savedData.headerForm.supplier) {
-      headerForm.supplier = savedData.headerForm.supplier
+      headerForm.customer = savedData.headerForm.supplier
       form.supplier = savedData.headerForm.supplier
     }
     if (savedData.headerForm.documentDate) {
