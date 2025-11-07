@@ -21,3 +21,37 @@ inout-category:
   summary: 获取收支类别列表（条件+分页）
  get-by-id:
   summary: 获取指定类别详情
+goods-category:
+  tags: 商品类别接口
+  get:
+    tree:
+      summary: 获取商品类别名称树
+goodsCategory:
+  tags:
+    t1: 商品类别管理
+  query-by-name:
+    summary: 按名字查询商品类别
+  get:
+    summary: 获取商品类别列表(条件)
+    tree:
+      summary: 获取商品类别树   
+    tree-by-id:
+      summary: 获取商品类别名称树
+    
+  query-by-id:
+    summary: 获取指定类别详细
+  export:
+    summary: excel导出商品类别树(实际没实现)
+  post:
+    summary: 新增商品类别
+  put:
+    summary: 修改指定类别
+  deleteById:
+    summary: 删除指定类别
+  field:
+    pid: 所属类别
+    id: ID主键
+    name: 类别名称
+    parentId: 父类别ID
+    sort: 类别排序
+    data: 备注信息

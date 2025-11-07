@@ -369,4 +369,6 @@ EmailSender _VAR_CLIENT_( \
 	_yh.getString(&_keyConfig, "spring.mail.username"), \
 	_yh.getString(&_keyConfig, "spring.mail.properties.name"))
 
+
+
 #endif // !_MACROS_

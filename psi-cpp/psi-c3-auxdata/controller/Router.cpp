@@ -20,6 +20,7 @@
 #include "Router.h"
 #include "ApiHelper.h"
 #include "inout-category/InoutCategoryController.h"
+#include "goods-category/GoodsCategoryController.h"
 
 // 如果定义了关闭Swagger文档宏
 #ifdef CLOSE_SWAGGER_DOC
@@ -32,6 +33,8 @@ router->addController(__CLASS__::createShared())
 BIND_CONTROLLER(docEndpoints, router, __CLASS__)
 #endif
 
+// 在initRouter()方法中添加
+
 Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 {
 	this->docEndpoints = docEndpoints;
@@ -41,7 +44,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
-	
+	ROUTER_SIMPLE_BIND(GoodsCategoryController);
 	// 绑定收支类别管理控制器
 	ROUTER_SIMPLE_BIND(InoutCategoryController);
 }
