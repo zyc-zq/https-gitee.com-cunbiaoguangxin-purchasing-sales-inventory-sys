@@ -8,36 +8,35 @@
         :data="filteredData"
         row-key="id"
         border
-        :tree-props="{ children: 'children' }"
-        :default-expand-all="false"
         style="width: 100%"
-        @selection-change="handleMainSelectChange"
+        @expand-change="handleExpandChange"
       >
-        <!-- 展开列 -->
-        <el-table-column type="expand">
-          <template #default="{ row }">
+        <!-- 展开行的子表格 -->
+        <template #default-expand-row="{ row }">
+          <div v-if="row.children && row.children.length > 0" class="child-table-wrapper">
             <el-table
-              ref="childTable"
               :data="row.children"
               row-key="id"
               border
               style="width: 100%"
-              @selection-change="(sel) => handleChildSelectChange(row, sel)"
+              @selection-change="(selection) => handleChildSelectChange(row, selection)"
             >
               <el-table-column type="selection" width="50" />
-              <el-table-column prop="name" label="商品名称" />
+              <el-table-column prop="name" label="子商品名称" width="150" />
               <el-table-column prop="code" label="商品编号" />
               <el-table-column prop="model" label="规格型号" />
-              <el-table-column prop="category" label="商品分类" />
-              <el-table-column prop="brand" label="商品品牌" />
               <el-table-column prop="unit" label="商品单位" />
               <el-table-column prop="purchasePrice" label="采购价格" />
               <el-table-column prop="salePrice" label="销售价格" />
-              <el-table-column prop="barcode" label="商品条码" />
+              <el-table-column label="备注信息">
+                <template #default="{ row: childRow }">
+                  {{ childRow.remark }}
+                </template>
+              </el-table-column>
               <el-table-column label="数量" width="100">
-                <template #default="{ row: child }">
+                <template #default="{ row: childRow }">
                   <el-input-number
-                    v-model="child.quantity"
+                    v-model="childRow.quantity"
                     :min="1"
                     :controls="false"
                     size="small"
@@ -46,11 +45,21 @@
                 </template>
               </el-table-column>
             </el-table>
+          </div>
+        </template>
+        <!-- 合并了展开功能的选择列（放在最左侧并固定） -->
+        <el-table-column width="50" align="center" fixed="left">
+          <template #default="{ row }">
+            <!-- 无子数据时显示勾选框 -->
+            <template v-if="!row.children || row.children.length === 0">
+              <el-checkbox
+                v-model="row._checked"
+                @change="handleSingleSelect(row)"
+                size="small"
+              />
+            </template>
           </template>
         </el-table-column>
-
-        <!-- 选择 + 不可拖动列 -->
-        <el-table-column type="selection" width="50" />
         <el-table-column prop="name" label="商品名称" width="150" fixed="left" />
         <el-table-column prop="code" label="商品编号" />
         <el-table-column prop="model" label="规格型号" />
@@ -60,6 +69,11 @@
         <el-table-column prop="purchasePrice" label="采购价格" />
         <el-table-column prop="salePrice" label="销售价格" />
         <el-table-column prop="barcode" label="商品条码" />
+        <el-table-column label="备注信息">
+                <template #default="{ row }">
+                  {{ row.remark }}
+                </template>
+              </el-table-column>
         <el-table-column label="数量" width="100" fixed="right">
           <template #default="{ row }">
             <el-input-number
@@ -88,7 +102,7 @@
     <!-- 底部按钮 -->
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="toggleSearchPopup">
+        <el-button v-if="showSearchButton" @click="toggleSearchPopup">
           <el-icon><MoreFilled /></el-icon>
         </el-button>
 
@@ -114,8 +128,15 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Checked, MoreFilled } from '@element-plus/icons-vue'
+import { Checked, MoreFilled, ArrowRight, ArrowDown } from '@element-plus/icons-vue'
 import SearchPopup from './SearchPopup.vue'
+
+const props = defineProps({
+  showSearchButton: {
+    type: Boolean,
+    default: true
+  }
+})
 
 const visible = ref(true)
 
@@ -149,6 +170,7 @@ const productList = ref([
     barcode: '111111',
     quantity: 0,
     checked: false,
+    remark: '',
     children: [
       {
         id: 11,
@@ -162,7 +184,8 @@ const productList = ref([
         salePrice: 14,
         barcode: '111112',
         quantity: 0,
-        checked: false
+        checked: false,
+        remark: ''
       },
       {
         id: 12,
@@ -176,7 +199,8 @@ const productList = ref([
         salePrice: 10,
         barcode: '111113',
         quantity: 0,
-        checked: false
+        checked: false,
+        remark: ''
       }
     ]
   },
@@ -192,7 +216,8 @@ const productList = ref([
     salePrice: 28,
     barcode: '222222',
     quantity: 0,
-    checked: false
+    checked: false,
+    remark: ''
   }
 ])
 
@@ -209,6 +234,10 @@ const pagination = ref({
 const mainTable = ref()
 const mainSelectedItems = ref<any[]>([])
 const childSelectedItems = ref<Map<number, any[]>>(new Map())
+// 展开行管理
+const expandedRows = ref<number[]>([])
+// 子表格引用Map
+const childTables = ref<Map<number, any>>(new Map())
 
 // 搜索弹窗
 const showSearchPopup = ref(false)
@@ -241,10 +270,52 @@ const extractOptions = () => {
   }
 }
 
-// 主表格选中变化
-const handleMainSelectChange = (selection: any[]) => {
-  console.log('主表格选中变化:', selection)
-  mainSelectedItems.value = selection
+// 处理展开行变化
+const handleExpandChange = (row: any, expanded: boolean) => {
+  if (expanded) {
+    // 展开时，记录展开状态
+    if (!expandedRows.value.includes(row.id)) {
+      expandedRows.value.push(row.id)
+    }
+  } else {
+    // 收起时，移除展开状态
+    const index = expandedRows.value.indexOf(row.id)
+    if (index > -1) {
+      expandedRows.value.splice(index, 1)
+    }
+    // 移除子表格选中状态
+    childSelectedItems.value.delete(row.id)
+  }
+}
+
+// 初始化数据中的选中状态和备注信息
+filteredData.value.forEach(item => {
+  item._checked = false
+  item.remark = item.remark || ''
+  if (item.children) {
+    item.children.forEach((child: any) => {
+      child._checked = false
+      child.remark = child.remark || ''
+    })
+  }
+})
+
+// 移除不再使用的toggleRowExpand函数
+
+// 处理单个选择
+const handleSingleSelect = (row: any) => {
+  // 确保只有无子数据的行才能被选中
+  if (row.children && row.children.length > 0) {
+    return
+  }
+  
+  // 更新主选中项列表
+  const index = mainSelectedItems.value.findIndex(item => item.id === row.id)
+  if (row._checked && index === -1) {
+    mainSelectedItems.value.push(row)
+  } else if (!row._checked && index > -1) {
+    mainSelectedItems.value.splice(index, 1)
+  }
 }
 
 // 子商品选中变化 → 更新父节点半选状态
@@ -302,7 +373,8 @@ async function fetchProducts(filters: Record<string, any>) {
   })
 }
 
-function handleConfirm() {
+// 处理确认按钮点击
+const handleConfirm = () => {
   console.log('=== 弹窗确认按钮被点击 ===')
   console.log('主表格选中项:', mainSelectedItems.value)
   console.log('子表格选中项:', childSelectedItems.value)
@@ -344,6 +416,28 @@ function handleConfirm() {
   console.log('触发 confirm 事件，传递选中商品:', selected)
   emit('confirm', selected)
   visible.value = false // 关闭弹窗
+  
+  // 重置选中状态
+  resetSelectedState()
+}
+
+// 重置选中状态
+const resetSelectedState = () => {
+  filteredData.value.forEach(item => {
+    item._checked = false
+    item.remark = ''
+    if (item.children) {
+      item.children.forEach((child: any) => {
+        child._checked = false
+        child.remark = ''
+      })
+    }
+  })
+  // 清空展开行
+  expandedRows.value = []
+  childTables.value.clear()
+  mainSelectedItems.value = []
+  childSelectedItems.value.clear()
 }
 
 // 其他按钮逻辑
@@ -383,5 +477,30 @@ onMounted(extractOptions)
   bottom: 20px;
   left: 20px;
   z-index: 3001;
+}
+/* 移除不再使用的expand-button样式 */
+/* 自定义展开行样式 */
+:deep(.el-table__expanded-cell) {
+  padding: 0 !important;
+  background-color: #fafafa;
+}
+.child-table-wrapper {
+  padding: 10px;
+}
+.child-table {
+  width: 100%;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  overflow: hidden;
+}
+/* 固定列样式调整 */
+:deep(.el-table__fixed-left) {
+  box-shadow: 2px 0 6px rgba(0, 21, 41, 0.1);
+  z-index: 4;
+}
+/* 确保两个固定列之间无缝连接 */
+:deep(.el-table__fixed-left:last-child) {
+  box-shadow: 2px 0 6px rgba(0, 21, 41, 0.1);
+  z-index: 3;
 }
 </style>

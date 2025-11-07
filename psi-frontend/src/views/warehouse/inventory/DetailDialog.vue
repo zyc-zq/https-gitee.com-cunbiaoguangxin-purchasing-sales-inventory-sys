@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-29 07:56:03
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-30 09:19:53
+ * @LastEditTime: 2025-10-29 22:22:03
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\DetailDialog.vue
  * @Description: 仓库管理-库存详情弹窗
 -->
@@ -48,8 +48,8 @@ import NormalTable from '@/components/normaltable/NormalTable.vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { PageDTO, MyTableColumn } from '@/components/normaltable/type'
 import type { GoodSearchConfig, SearchFormData } from '@/components/goodSearchConpoent/type'
-import { getInventoryDetailList, type DetailRequest } from '@/apis/warehouse/inventory/index'
-import type { InventoryDetailDTO, InventoryList } from '@/apis/warehouse/inventory/type'
+import { getInventoryDetailList } from '@/apis/warehouse/inventory/index'
+import type { DetailRequest, InventoryDetailDTO, InventoryList } from '@/apis/warehouse/inventory/type'
 import { formatDateTime } from '@/utils/time'
 
 // 定义导出数据类型
