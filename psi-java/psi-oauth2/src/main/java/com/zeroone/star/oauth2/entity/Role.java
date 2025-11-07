@@ -34,4 +34,6 @@ public class Role implements Serializable {
     private String root;
 
     private String auth;
+
+    private String keyword;
 }
