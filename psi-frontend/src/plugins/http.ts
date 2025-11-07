@@ -84,20 +84,26 @@ export default {
           if (token) {
             config.headers['Authorization'] = 'Bearer ' + token
           }
-          // 处理提交方式参数序列化操作
-          const ut = config.upType
-          if (ut === DataUpType.json) {
-            config.headers['Content-Type'] = 'application/json;charset=UTF-8'
-          } else if (ut === DataUpType.file) {
-            config.headers['Content-Type'] = 'multipart/form-data'
-          } else if (ut === DataUpType.stream) {
-            config.headers['Content-Type'] = 'application/octet-stream'
-          } else {
-            config.headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
-            if (config.data) {
-              config.data = stringify(config.data, { arrayFormat: 'repeat' })
+
+          const contentType = config.headers['Content-Type']
+          // 如果接口本身就提供了Content-Type，则不进行处理
+          if (!contentType) {
+            // 处理提交方式参数序列化操作
+            const ut = config.upType
+            if (ut === DataUpType.json) {
+              config.headers['Content-Type'] = 'application/json;charset=UTF-8'
+            } else if (ut === DataUpType.file) {
+              config.headers['Content-Type'] = 'multipart/form-data'
+            } else if (ut === DataUpType.stream) {
+              config.headers['Content-Type'] = 'application/octet-stream'
+            } else {
+              config.headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
+              if (config.data) {
+                config.data = stringify(config.data, { arrayFormat: 'repeat' })
+              }
             }
           }
+
           //显示网络加载提示
           if (config.showLoading) {
             showLoading()
