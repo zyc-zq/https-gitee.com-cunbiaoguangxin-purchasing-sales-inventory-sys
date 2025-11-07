@@ -81,6 +81,100 @@
         ORDER BY s.time DESC
     </select>
 
+
+    <!-- 分页查询 -->
+    <select id="queryTradeExpenseReportPage" resultType="com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseReportDTO">
+        SELECT
+        s.id,
+        ir.source as clazz,
+        ir.`type` AS documentType,
+        f.name AS organization,
+        s.customer AS partnerUnit,
+        FROM_UNIXTIME(s.time, '%Y-%m-%d') AS documentDate,
+        s.number AS documentNumber,
+        MAX(b.type) AS expenseType,
+        CASE s.cse
+        WHEN 0 THEN '未结算'
+        WHEN 1 THEN '部分结算'
+        WHEN 2 THEN '已结算'
+        WHEN 3 THEN '无需结算'
+        ELSE '未知'
+        END AS settlementStatus,
+        s.total AS amount,
+        IFNULL(SUM(b.money), 0) AS settledAmount,
+        s.total - IFNULL(SUM(b.money), 0) AS unsettledAmount
+        FROM record ir
+        LEFT JOIN sell s on ir.source = s.source
+        LEFT JOIN frame f ON s.frame = f.id
+        LEFT JOIN sell_bill b ON s.id = b.pid
+        <where>
+            <!-- 你的查询条件保持不变 -->
+            <if test="query.supplierId != null">
+                AND s.source = #{query.supplierId}
+            </if>
+            <if test="query.customerId != null">
+                AND s.customer = #{query.customerId}
+            </if>
+            <if test="query.documentNumber != null and query.documentNumber != ''">
+                AND s.number LIKE CONCAT('%', #{query.documentNumber}, '%')
+            </if>
+            <if test="query.expenseTypeId != null and query.expenseTypeId != ''">
+                AND b.type = #{query.expenseTypeId}
+            </if>
+            <if test="query.startDate != null">
+                AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &gt;= #{query.startDate}
+            </if>
+            <if test="query.endDate != null">
+                AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &lt;= #{query.endDate}
+            </if>
+            <if test="query.settlementStatus != null">
+                AND s.cse = #{query.settlementStatus}
+            </if>
+            <if test="query.documentType != null and query.documentType != ''">
+                AND ir.type = #{query.documentType}
+            </if>
+        </where>
+        GROUP BY s.id
+        ORDER BY s.time DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <!-- 总数查询保持不变 -->
+    <select id="countTradeExpenseReport" resultType="java.lang.Long">
+        SELECT COUNT(DISTINCT s.id)
+        FROM record ir
+        LEFT JOIN sell s on ir.source = s.source
+        LEFT JOIN frame f ON s.frame = f.id
+        LEFT JOIN sell_bill b ON s.id = b.pid
+        <where>
+            <!-- 条件与分页查询保持一致 -->
+            <if test="supplierId != null">
+                AND s.source = #{supplierId}
+            </if>
+            <if test="customerId != null">
+                AND s.customer = #{customerId}
+            </if>
+            <if test="documentNumber != null and documentNumber != ''">
+                AND s.number LIKE CONCAT('%', #{documentNumber}, '%')
+            </if>
+            <if test="expenseTypeId != null and expenseTypeId != ''">
+                AND b.type = #{expenseTypeId}
+            </if>
+            <if test="startDate != null">
+                AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &lt;= #{endDate}
+            </if>
+            <if test="settlementStatus != null">
+                AND s.cse = #{settlementStatus}
+            </if>
+            <if test="documentType != null and documentType != ''">
+                AND ir.type = #{documentType}
+            </if>
+        </where>
+    </select>
+    <!--
     <select id="queryTradeExpenseReportPage"
             resultType="com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseReportDTO">
         SELECT
@@ -108,27 +202,22 @@
         LEFT JOIN frame f ON s.frame = f.id
         LEFT JOIN sell_bill b ON s.id = b.pid
         <where>
-            <!-- 按供应商过滤 -->
             <if test="supplierId != null">
                 AND s.source = #{supplierId}
             </if>
 
-            <!-- 按客户过滤 -->
             <if test="customerId != null">
                 AND s.customer = #{customerId}
             </if>
 
-            <!-- 单据编号模糊查询 -->
             <if test="documentNumber != null and documentNumber != ''">
                 AND s.number LIKE CONCAT('%', #{documentNumber}, '%')
             </if>
 
-            <!-- 支出类别 -->
             <if test="expenseTypeId != null and expenseTypeId != ''">
                 AND b.type = #{expenseTypeId}
             </if>
 
-            <!-- 按时间区间过滤 -->
             <if test="startDate != null">
                 AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &gt;= #{startDate}
             </if>
@@ -136,12 +225,10 @@
                 AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &lt;= #{endDate}
             </if>
 
-            <!-- 结算状态 -->
             <if test="settlementStatus != null">
                 AND s.cse = #{settlementStatus}
             </if>
 
-            <!-- 单据类型 -->
             <if test="documentType != null and documentType != ''">
                 AND ir.type = #{documentType}
             </if>
@@ -150,6 +237,7 @@
         s.id, f.name, s.customer, s.time, s.number, s.cse, s.total, b.type, ir.type,ir.id, ir.source
         ORDER BY s.time DESC
     </select>
+-->
 
     <select id="getSettles"
             resultType="com.zeroone.star.project.dto.j8.finance.tradeexpense.OceInfoDTO">
