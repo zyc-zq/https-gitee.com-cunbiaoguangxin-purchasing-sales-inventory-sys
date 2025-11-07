@@ -215,28 +215,28 @@ const activeTab = ref('supplier')
 // ===== 供应商相关 =====
 const supplierRef = ref()
 const supplierPagination = reactive({ pageIndex: 1, pageSize: 20 })
-const supplierTableData = ref([])
+const supplierTableData = ref<Array<{name: string; number: string; contact: string; tel: string; address: string}>>([])
 const supplierTotal = ref(0)
 const supplierLoading = ref(false)
 
 // ===== 用户相关 =====
 const userRef = ref()
 const userPagination = reactive({ pageIndex: 1, pageSize: 20 })
-const userTableData = ref([])
+const userTableData = ref<Array<{name: string; number: string; realName: string; gender: string; tel: string; address: string}>>([])
 const userTotal = ref(0)
 const userLoading = ref(false)
 
 // ===== 仓库相关 =====
 const warehouseRef = ref()
 const warehousePagination = reactive({ pageIndex: 1, pageSize: 20 })
-const warehouseTableData = ref([])
+const warehouseTableData = ref<Array<{name: string; number: string; manager: string; location: string; status: string}>>([])
 const warehouseTotal = ref(0)
 const warehouseLoading = ref(false)
 
 // ===== 人员相关 =====
 const peopleRef = ref()
 const peoplePagination = reactive({ pageIndex: 1, pageSize: 20 })
-const peopleTableData = ref([])
+const peopleTableData = ref<Array<{name: string; number: string; gender: string; tel: string; address: string; idCard: string; remark: string}>>([])
 const peopleTotal = ref(0)
 const peopleLoading = ref(false)
 

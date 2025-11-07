@@ -51,48 +51,49 @@ export class ProductAPI {
   static async getProductList(query: ProductQuery): Promise<ApiResponse<PageResult<Product>>> {
     try {
       const response = await this.http.get('/basic_information/product/list', { params: query });
-      return response;
+      return response as ApiResponse<PageResult<Product>>;
     } catch (error) {
       console.error('获取商品列表失败:', error);
       // 返回模拟数据作为兜底
+      const mockData = [
+        {
+          id: '1',
+          name: '测试商品1',
+          code: 'P001',
+          categoryId: 'C001',
+          categoryName: '电子产品',
+          unit: '个',
+          price: 99.9,
+          costPrice: 80.0,
+          description: '测试商品1描述',
+          status: 1,
+          createTime: '2024-01-01 10:00:00',
+          updateTime: '2024-01-01 10:00:00'
+        },
+        {
+          id: '2',
+          name: '测试商品2',
+          code: 'P002',
+          categoryId: 'C002',
+          categoryName: '办公用品',
+          unit: '件',
+          price: 49.9,
+          costPrice: 40.0,
+          description: '测试商品2描述',
+          status: 1,
+          createTime: '2024-01-02 10:00:00',
+          updateTime: '2024-01-02 10:00:00'
+        }
+      ]
       return {
         code: 200,
         message: 'success',
         data: {
-          records: [
-            {
-              id: '1',
-              name: '测试商品1',
-              code: 'P001',
-              categoryId: 'C001',
-              categoryName: '电子产品',
-              unit: '个',
-              price: 99.9,
-              costPrice: 80.0,
-              description: '测试商品1描述',
-              status: 1,
-              createTime: '2024-01-01 10:00:00',
-              updateTime: '2024-01-01 10:00:00'
-            },
-            {
-              id: '2',
-              name: '测试商品2',
-              code: 'P002',
-              categoryId: 'C002',
-              categoryName: '办公用品',
-              unit: '件',
-              price: 49.9,
-              costPrice: 40.0,
-              description: '测试商品2描述',
-              status: 1,
-              createTime: '2024-01-02 10:00:00',
-              updateTime: '2024-01-02 10:00:00'
-            }
-          ],
           total: 2,
-          size: query.size || 10,
-          current: query.current || 1,
-          pages: 1
+          pageIndex: query.pageIndex || 1,
+          pageSize: query.pageSize || 10,
+          pages: 1,
+          rows: mockData
         }
       };
     }
@@ -108,7 +109,7 @@ export class ProductAPI {
   static async getProductDetail(id: string): Promise<ApiResponse<Product>> {
     try {
       const response = await this.http.get('/basic_information/product/detail', { params: { id } });
-      return response;
+      return response as ApiResponse<Product>;
     } catch (error) {
       console.error('获取商品详情失败:', error);
       // 返回模拟数据作为兜底
@@ -143,7 +144,7 @@ export class ProductAPI {
   static async addProduct(data: AddProductRequest): Promise<ApiResponse<string>> {
     try {
       const response = await this.http.post('/basic_information/product/add', data);
-      return response;
+      return response as ApiResponse<string>;
     } catch (error) {
       console.error('新增商品失败:', error);
       // 返回模拟成功结果
@@ -166,7 +167,7 @@ export class ProductAPI {
   static async updateProduct(id: string, data: Partial<Product>): Promise<ApiResponse<string>> {
     try {
       const response = await this.http.put('/basic_information/product/update', { ...data, id });
-      return response;
+      return response as ApiResponse<string>;
     } catch (error) {
       console.error('更新商品失败:', error);
       // 返回模拟成功结果
@@ -188,7 +189,7 @@ export class ProductAPI {
   static async deleteProduct(id: string): Promise<ApiResponse<string>> {
     try {
       const response = await this.http.delete('/basic_information/product/delete', { params: { id } });
-      return response;
+      return response as ApiResponse<string>;
     } catch (error) {
       console.error('删除商品失败:', error);
       // 返回模拟成功结果
@@ -210,7 +211,7 @@ export class ProductAPI {
   static async batchDeleteProduct(ids: string[]): Promise<ApiResponse<string>> {
     try {
       const response = await this.http.delete('/basic_information/product/batchDelete', { params: { ids } });
-      return response;
+      return response as ApiResponse<string>;
     } catch (error) {
       console.error('批量删除商品失败:', error);
       // 返回模拟成功结果
@@ -231,7 +232,7 @@ export class ProductAPI {
   static async getProductNameList(): Promise<ApiResponse<Array<{id: string; name: string; code: string}>>> {
     try {
       const response = await this.http.get('/basic_information/product/nameList');
-      return response;
+      return response as ApiResponse<Array<{id: string; name: string; code: string}>>;
     } catch (error) {
       console.error('获取商品名称列表失败:', error);
       // 返回模拟数据作为兜底

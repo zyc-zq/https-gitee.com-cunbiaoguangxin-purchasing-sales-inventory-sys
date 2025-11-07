@@ -346,7 +346,7 @@
           </div>
           <div class="custom-table-container" style="margin-top: 30px">
             <NormalTable
-              :tabdata="{ rows: attributeTableData, total: attributeTableData.length }"
+              :tabdata="{ rows: attributeTableData, total: attributeTableData.length, pageIndex: 1, pageSize: 10 }"
               :tabdatacolumns="attributeTableColumns"
               emptyText="暂无数据"
               :istabpage="false"
@@ -388,7 +388,7 @@
             style="margin-bottom: 15px"
           >
             <NormalTable
-              :tabdata="{ rows: discountStrategies, total: discountStrategies.length }"
+              :tabdata="{ rows: discountStrategies, total: discountStrategies.length, pageIndex: 1, pageSize: 10 }"
               :tabdatacolumns="discountTableColumns"
               :taboperbtns="discountTableButtons"
               @taboper-click="handleDiscountTableOperate"
@@ -616,7 +616,7 @@
 <script setup lang="ts">
 import '../styles/common-styles.css'
 import { ref, computed, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, ElFilePicker, ElCascader } from 'element-plus'
+import { ElMessage, ElMessageBox, ElCascader } from 'element-plus'
 import { Plus, Refresh, Collection, Search, Delete } from '@element-plus/icons-vue'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import {
@@ -704,20 +704,21 @@ const productForm = reactive({
     width: [] // 宽
   },
   config: {
+    serialProduct: false,
     batchProduct: false,
     validPeriod: false,
     shelfLife: 0,
     warningThreshold: 0
   },
   detail: {
-    images: [],
+    images: [] as string[],
     content: ''
   },
   // 拓展信息
   extension: {
-    multiSelect1: [], // 多选菜单1
+    multiSelect1: [] as string[], // 多选菜单1
     attachment: '', // 附件数据
-    multiSelect2: [], // 多选菜单2
+    multiSelect2: [] as string[], // 多选菜单2
     singleSelect: '', // 单选菜单
     multiText: '' // 多行文本
   }
@@ -733,18 +734,47 @@ const discountStrategies = ref([])
 const showDiscountTable = ref(false)
 
 // 折扣策略表格列配置
-const discountTableColumns = [
+const discountTableColumns: MyTableColumn[] = [
   { prop: 'customerLevel', label: '客户等级', width: '150px' },
   { prop: 'discountRate', label: '折扣率(%)', width: '100px' },
   { prop: 'remark', label: '备注信息', minWidth: '200px' },
-  { prop: 'operate', label: '相关操作', width: '100px', fixed: 'right' }
+  { prop: 'operate', label: '相关操作', width: '100px', fixed: 'right' as const }
 ]
 
 // 折扣策略表格按钮配置（预留，实际操作通过自定义插槽实现）
-const discountTableButtons = []
+const discountTableButtons: MyTableOperationsBtn[] = []
+
+// 定义商品类型
+interface Product {
+  id: string
+  name: string
+  code: string
+  model: string
+  category: string
+  brand: string
+  type: string
+  unit: string
+  barcode: string
+  remark: string
+  purchasePrice?: number
+  salesPrice?: number
+  location?: string
+  stockThreshold?: number
+  detail?: {
+    images: string[]
+    content: string
+  }
+  extension?: {
+    multiSelect1: string[]
+    attachment: string
+    multiSelect2: string[]
+    singleSelect: string
+    multiText: string
+  }
+}
 
 // 折扣表格操作处理函数（预留，便于后续扩展）
-const handleDiscountTableOperate = (index, row, evtName) => {
+const handleDiscountTableOperate = (index: number, row: Record<string, unknown>, evtName: string) => {
   console.log('Table operation:', evtName, row)
 }
 
@@ -896,7 +926,7 @@ const taboperbtns: MyTableOperationsBtn[] = [
 ]
 
 // 表格操作处理函数
-const handleTableOperClick = (index: number, row: any, evtname: string) => {
+const handleTableOperClick = (index: number, row: Product, evtname: string) => {
   if (evtname === 'view') {
     handleView(row)
   } else if (evtname === 'delete') {
@@ -938,12 +968,12 @@ const updateTableData = () => {
 }
 
 // 处理选中项变化
-const handleSelectionChange = (val: any[]) => {
+const handleSelectionChange = (val: Product[]) => {
   selectedProducts.value = val
 }
 
 // 分页处理函数
-const handlePageChange = (data: PageDTO<any>) => {
+const handlePageChange = (data: PageDTO<Product>) => {
   tablePageData.value = data
   updateTableData()
 }
@@ -1039,7 +1069,7 @@ const handleRefresh = () => {
 }
 
 // 处理折扣策略操作
-const handleDiscountStrategy = (command, index = null) => {
+const handleDiscountStrategy = (command: string, index: number | null = null) => {
   switch (command) {
     case 'add':
       ElMessage.success('添加折扣')
@@ -1094,9 +1124,9 @@ const resetProductForm = () => {
   productForm.detail.images = []
 
   // 重置拓展信息
-  productForm.extension.multiSelect1 = []
+  productForm.extension.multiSelect1 = [] as string[]
   productForm.extension.attachment = ''
-  productForm.extension.multiSelect2 = []
+  productForm.extension.multiSelect2 = [] as string[]
   productForm.extension.singleSelect = ''
   productForm.extension.multiText = ''
 }
@@ -1212,7 +1242,7 @@ const handleSave = () => {
 }
 
 // 查看商品详情
-const handleView = (product: any) => {
+const handleView = (product: Product) => {
   productForm.id = product.id
   productForm.name = product.name || ''
   productForm.code = product.code || ''
@@ -1242,7 +1272,7 @@ const handleView = (product: any) => {
 }
 
 // 删除商品
-const handleDelete = (product: any) => {
+const handleDelete = (product: Product) => {
   ElMessageBox.confirm(`确定要删除商品「${product.name}」吗？`, '删除确认', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',

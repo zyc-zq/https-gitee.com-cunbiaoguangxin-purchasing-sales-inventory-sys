@@ -760,6 +760,7 @@ const purchaseOrderFields = [
 // 头部表单数据
 const headerForm = reactive({
   customer: '',
+  supplier: null as string | null,
   documentDate: '2025-11-01',
   documentNumber: 'XSDD2511012119410'
 })
@@ -1433,7 +1434,7 @@ function handleSave() {
   // 保存到 Pinia store
   purchaseStore.savePurchaseOrderData({
     headerForm: {
-      supplier: form.supplier || headerForm.supplier,
+      supplier: (form.supplier || headerForm.supplier) ?? '',
       documentDate: headerForm.documentDate,
       documentNumber: headerForm.documentNumber
     },
@@ -1585,7 +1586,7 @@ function handleGeneratePurchaseReturn() {
 
   purchaseStore.savePurchaseOrderData({
     headerForm: {
-      supplier: form.supplier || headerForm.supplier,
+      supplier: (form.supplier || headerForm.supplier) ?? '',
       documentDate: headerForm.documentDate,
       documentNumber: headerForm.documentNumber
     },
@@ -1605,7 +1606,7 @@ function handleGeneratePurchaseReturn() {
   // 使用 Pinia Store 存储传输数据
   purchaseStore.setTransferData({
     tableData: validTableData,
-    supplier: form.supplier || headerForm.supplier,
+    supplier: (form.supplier || headerForm.supplier) ?? undefined,
     documentDate: headerForm.documentDate,
     documentNumber: headerForm.documentNumber,
     from: 'purchase-order'

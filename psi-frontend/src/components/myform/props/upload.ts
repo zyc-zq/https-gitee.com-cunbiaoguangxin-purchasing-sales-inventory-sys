@@ -1,10 +1,10 @@
-import type { UploadProps, UploadFile } from 'element-plus'
+import type { UploadProps, UploadFile, UploadUserFile } from 'element-plus'
 
 /**
  * 自定义上传组件属性模型
  * 基于 Element Plus Upload 组件属性扩展
  */
-export interface MyFormUploadProps extends Partial<UploadProps> {
+export interface MyFormUploadProps extends Omit<Partial<UploadProps>, 'onExceed'> {
   /** 上传的地址 */
   action?: string
   /** 设置上传的请求头部 */
@@ -34,7 +34,7 @@ export interface MyFormUploadProps extends Partial<UploadProps> {
   /** 点击文件列表中已上传的文件时的钩子 */
   onPreview?: (file: UploadFile) => void
   /** 文件超出个数限制时的钩子 */
-  onExceed?: (files: File[], fileList: UploadFile[]) => void
+  onExceed?: (files: File[], uploadFiles: UploadUserFile[]) => void
   /** 是否显示已上传文件列表 */
   'show-file-list'?: boolean
   /** 是否禁用 */

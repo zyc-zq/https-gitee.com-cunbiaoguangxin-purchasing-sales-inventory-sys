@@ -46,7 +46,7 @@
 import { ref, reactive, computed, watch, nextTick } from 'vue'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
-import type { PageDTO, MyTableColumn } from '@/components/NormalTable/type'
+import type { PageDTO, MyTableColumn } from '@/components/normaltable/type'
 import type { GoodSearchConfig, SearchFormData } from '@/components/goodSearchConpoent/type'
 import { getBatchDetailList, type PageRequest } from '@/apis/warehouse/batch/index'
 import type { BatchDetailDTO } from '@/apis/warehouse/batch/type'
@@ -162,7 +162,7 @@ const columns: MyTableColumn[] = [
     align: 'center',
     width: '120px',
     formatter: (row: BatchDetailDTO) => {
-      return formatDateTime(row.time) || '-'
+      return row.time ? formatDateTime(row.time) || '-' : '-'
     }
   },
   {

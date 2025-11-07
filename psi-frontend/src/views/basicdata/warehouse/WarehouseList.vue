@@ -362,7 +362,7 @@ const tableAttr = reactive({
 const searchForm = reactive({
   name: '',
   code: '',
-  deptName: [],
+  deptName: [] as string[],
   contactPerson: '',
   contactPhone: '',
   address: '',

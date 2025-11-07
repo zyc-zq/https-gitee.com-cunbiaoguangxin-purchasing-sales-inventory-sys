@@ -113,14 +113,14 @@ export class CommonAPI {
               code: 'C001-1',
               level: 2,
               parentId: 'C001'
-            },
+            } as CategoryTreeNode,
             {
               id: 'C001-2',
               label: '电脑',
               code: 'C001-2',
               level: 2,
               parentId: 'C001'
-            }
+            } as CategoryTreeNode
           ]
         },
         {
@@ -136,14 +136,14 @@ export class CommonAPI {
               code: 'C002-1',
               level: 2,
               parentId: 'C002'
-            },
+            } as CategoryTreeNode,
             {
               id: 'C002-2',
               label: '办公设备',
               code: 'C002-2',
               level: 2,
               parentId: 'C002'
-            }
+            } as CategoryTreeNode
           ]
         }
       ]

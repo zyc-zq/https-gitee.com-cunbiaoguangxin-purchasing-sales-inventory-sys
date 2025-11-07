@@ -235,7 +235,18 @@ import { ElMessage } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { PageDTO } from '@/components/normaltable/type'
 import SearchPopover from './SearchPopover.vue'
-import type { SearchForm } from './SearchPopover.vue'
+
+// 定义搜索表单类型
+interface SearchForm {
+  goodsName?: string
+  goodsNumber?: string
+  goodsSpec?: string
+  goodsCategoryId?: string
+  goodsBrand?: string
+  goodsCode?: string
+  warehouseId?: string
+  stockState?: string
+}
 import InventoryProfitDialog from './InventoryProfitDialog.vue'
 import { getInventoryList } from '@/apis/warehouse/inventory/index'
 import type {
@@ -283,22 +294,24 @@ const tableAttr = reactive({
 // 处理数据，将仓库记录转换为表格列数据
 function processInventoryData(data: InventoryList[]) {
   return data.map(function (item) {
-    const processedItem = {
+    const processedItem: Record<string, any> = {
       ...item,
       key: item.id, // 添加key用于树形表格
-      record: {} // 添加record对象用于存储仓库数据
+      record: {} as Record<string, any> // 添加record对象用于存储仓库数据
     }
 
     // 处理仓库数据 - 根据样例数据结构
     if (item.warehouses && Array.isArray(item.warehouses)) {
       item.warehouses.forEach(function (wh) {
-        processedItem.record[`warehouse_${wh.warehouseId}`] = {
-          basis: wh.stockNum || 0, // 库存数
-          basisAlias: wh.stockNum || 0, // 库存数显示
-          enter: '', // 盘点数，初始为空，用户输入后计算差异
-          diff: 0, // 差异
-          diffAlias: '', // 差异显示
-          warehouse: wh.warehouseId // 仓库ID
+        if (wh.warehouseId) {
+          processedItem.record[`warehouse_${wh.warehouseId}`] = {
+            basis: wh.stockNum || 0, // 库存数
+            basisAlias: wh.stockNum || 0, // 库存数显示
+            enter: '', // 盘点数，初始为空，用户输入后计算差异
+            diff: 0, // 差异
+            diffAlias: '', // 差异显示
+            warehouse: wh.warehouseId // 仓库ID
+          }
         }
       })
     }
@@ -306,11 +319,11 @@ function processInventoryData(data: InventoryList[]) {
     // 如果有辅助属性，处理属性数据
     if (item.attrs && item.attrs.length > 0) {
       processedItem.attrs = item.attrs.map(function (attr: CommodityAttributeDto) {
-        const attrItem = {
+        const attrItem: Record<string, any> = {
           ...attr,
           key: attr.attrId,
           pid: item.id,
-          record: {},
+          record: {} as Record<string, any>,
           // 辅助属性使用attrName作为显示名称
           name: attr.attrName,
           // 辅助属性使用attrCode作为编号
@@ -328,13 +341,15 @@ function processInventoryData(data: InventoryList[]) {
         // 处理属性的仓库数据
         if (attr.warehouses && Array.isArray(attr.warehouses)) {
           attr.warehouses.forEach(function (wh) {
-            attrItem.record[`warehouse_${wh.warehouseId}`] = {
-              basis: wh.stockNum || 0,
-              basisAlias: wh.stockNum || 0,
-              enter: '',
-              diff: 0,
-              diffAlias: '',
-              warehouse: wh.warehouseId
+            if (wh.warehouseId) {
+              attrItem.record[`warehouse_${wh.warehouseId}`] = {
+                basis: wh.stockNum || 0,
+                basisAlias: wh.stockNum || 0,
+                enter: '',
+                diff: 0,
+                diffAlias: '',
+                warehouse: wh.warehouseId
+              }
             }
           })
         }
@@ -502,7 +517,7 @@ function getDiffClass(diff: number) {
 // 获取库存数据
 async function fetchInventoryData(): Promise<void> {
   try {
-    const params = {
+    const params: Record<string, any> = {
       pageIndex: tablePageData.pageIndex,
       pageSize: tablePageData.pageSize,
       ...searchFrom.value

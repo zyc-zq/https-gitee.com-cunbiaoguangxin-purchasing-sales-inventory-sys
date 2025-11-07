@@ -11,12 +11,12 @@
       </el-descriptions-item>
 
       <el-descriptions-item label="存储方式">
-        {{ getStorageTypeText(formData.saveType) }}
+        {{ getStorageTypeText(formData.saveType || '') }}
       </el-descriptions-item>
 
       <el-descriptions-item label="数据状态">
         <el-tag :type="formData.status === 1 ? 'success' : 'info'">
-          {{ getDataStatusText(formData.status) }}
+          {{ getDataStatusText(formData.status || 0) }}
         </el-tag>
       </el-descriptions-item>
 

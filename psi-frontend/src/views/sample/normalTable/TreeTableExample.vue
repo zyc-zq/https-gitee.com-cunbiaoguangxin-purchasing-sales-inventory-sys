@@ -25,7 +25,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
-import { createPageDTO } from '@/components/normaltable/type'
+import { createPageDTO, type MyTableColumn, type PageDTO } from '@/components/normaltable/type'
 
 // 响应式数据
 const searchFrom = reactive({
@@ -49,9 +49,9 @@ const treeData = ref(
 const tableType = ref(0)
 
 // 计算属性：动态列配置
-const tableColumns = computed(() => {
-  const baseColumns = [
-    { label: '', align: 'center', width: '48' }, // 树形展开列
+const tableColumns = computed<MyTableColumn[]>(() => {
+  const baseColumns: MyTableColumn[] = [
+    { prop: 'expand', label: '', align: 'center', width: '48' }, // 树形展开列
     { prop: 'bill', label: '单据类型', align: 'center', width: '120' },
     { prop: 'frameData', label: '所属组织', align: 'center', width: '120' },
     { prop: 'time', label: '单据时间', align: 'center', width: '120' },
@@ -74,7 +74,7 @@ const tableAttr = computed(() => ({
   },
   'default-expand-all': false,
   // 保留原有的树形表格样式
-  'row-class-name': ({ row }) => {
+  'row-class-name': ({ row }: { row: any }) => {
     return row.level === 1 ? 'el-table__row--level-1' : ''
   }
 }))
@@ -152,12 +152,13 @@ const fetchData = async (pageInfo: any = {}) => {
     const treeContent = generateTreeData()
 
     // 更新表格数据
-    treeData.value = createPageDTO({
+    const pageData = createPageDTO({
       pageIndex: pageInfo.pageIndex || treeData.value.pageIndex,
       pageSize: pageInfo.pageSize || treeData.value.pageSize,
       total: treeContent.length,
       rows: treeContent
     })
+    treeData.value = pageData as any
 
     // 更新表格类型
     tableType.value = searchFrom.type

@@ -1,5 +1,5 @@
 import { useHttp } from '@/plugins/http'
-import type { PageResult } from '@/apis/type'
+import type { PageResult, ApiResponse } from '@/apis/type'
 import type { PageQuery } from '@/apis/type'
 
 // 仓库基础接口
@@ -24,12 +24,7 @@ export interface WarehouseQuery extends PageQuery {
   status?: number
 }
 
-// API响应格式
-export interface ApiResponse<T = string> {
-  code: number
-  data: T
-  message: string
-}
+// 使用统一的 ApiResponse 类型，不再重复定义
 
 export class WarehouseAPI {
   private static http = useHttp()
@@ -42,43 +37,44 @@ export class WarehouseAPI {
   static async getWarehouseList(query: WarehouseQuery): Promise<ApiResponse<PageResult<Warehouse>>> {
     try {
       const result = await this.http.get('/warehouse/list', { params: query })
-      return result
+      return result as ApiResponse<PageResult<Warehouse>>
     } catch (error) {
         // 模拟数据
+      const mockData = [
+        {
+          id: '1',
+          name: '北京仓库',
+          code: 'WH001',
+          contactPerson: '陈七',
+          phone: '13800138005',
+          address: '北京市海淀区',
+          capacity: 10000,
+          status: 1,
+          createTime: '2024-01-01 10:00:00',
+          updateTime: '2024-01-01 10:00:00'
+        },
+        {
+          id: '2',
+          name: '上海仓库',
+          code: 'WH002',
+          contactPerson: '杨八',
+          phone: '13800138006',
+          address: '上海市闵行区',
+          capacity: 8000,
+          status: 1,
+          createTime: '2024-01-02 10:00:00',
+          updateTime: '2024-01-02 10:00:00'
+        }
+      ]
       return {
         code: 10000,
         message: 'success',
         data: {
-          records: [
-            {
-              id: '1',
-              name: '北京仓库',
-              code: 'WH001',
-              contactPerson: '陈七',
-              phone: '13800138005',
-              address: '北京市海淀区',
-              capacity: 10000,
-              status: 1,
-              createTime: '2024-01-01 10:00:00',
-              updateTime: '2024-01-01 10:00:00'
-            },
-            {
-              id: '2',
-              name: '上海仓库',
-              code: 'WH002',
-              contactPerson: '杨八',
-              phone: '13800138006',
-              address: '上海市闵行区',
-              capacity: 8000,
-              status: 1,
-              createTime: '2024-01-02 10:00:00',
-              updateTime: '2024-01-02 10:00:00'
-            }
-          ],
           total: 2,
-          size: query.size || 10,
-          current: query.current || 1,
-          pages: 1
+          pageIndex: query.pageIndex || 1,
+          pageSize: query.pageSize || 10,
+          pages: 1,
+          rows: mockData
         }
       }
     }
@@ -92,7 +88,7 @@ export class WarehouseAPI {
   static async getWarehouseDetail(id: string): Promise<ApiResponse<Warehouse>> {
     try {
       const result = await this.http.get('/warehouse/detail', { params: { id } })
-      return result
+      return result as ApiResponse<Warehouse>
     } catch (error) {
         // 模拟数据
       return {
@@ -122,7 +118,7 @@ export class WarehouseAPI {
   static async addWarehouse(data: Partial<Warehouse>): Promise<ApiResponse<string>> {
     try {
       const result = await this.http.post('/warehouse/add', data)
-      return result
+      return result as ApiResponse<string>
     } catch (error) {
         // 模拟API调用
       console.log('新增仓库:', data)
@@ -142,7 +138,7 @@ export class WarehouseAPI {
   static async updateWarehouse(id: string, data: Partial<Warehouse>): Promise<ApiResponse<string>> {
     try {
       const result = await this.http.put('/warehouse/update', { id, ...data })
-      return result
+      return result as ApiResponse<string>
     } catch (error) {
         // 模拟API调用
       console.log('更新仓库:', id, data)
@@ -162,7 +158,7 @@ export class WarehouseAPI {
   static async deleteWarehouse(id: string): Promise<ApiResponse<string>> {
     try {
       const result = await this.http.delete('/warehouse/delete', { params: { id } })
-      return result
+      return result as ApiResponse<string>
     } catch (error) {
         // 模拟API调用
       console.log('删除仓库:', id)
@@ -182,7 +178,7 @@ export class WarehouseAPI {
   static async batchDeleteWarehouse(ids: string[]): Promise<ApiResponse<string>> {
     try {
       const result = await this.http.delete('/warehouse/delete', { params: { ids } })
-      return result
+      return result as ApiResponse<string>
     } catch (error) {
         // 模拟API调用
       console.log('批量删除仓库:', ids)
@@ -202,7 +198,7 @@ export class WarehouseAPI {
   static async getWarehouseNameList(): Promise<ApiResponse<Array<{ id: string; name: string }>>> {
     try {
       const result = await this.http.get('/warehouse/nameList')
-      return result
+      return result as ApiResponse<Array<{ id: string; name: string }>>
     } catch (error) {
       // 模拟数据
       return {

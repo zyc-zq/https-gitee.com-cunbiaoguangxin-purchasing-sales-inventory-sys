@@ -174,3 +174,34 @@ export interface DictionaryTypeItem {
   name?: string
   [property: string]: any
 }
+
+/**
+ * 字典项数据模型
+ */
+export interface DictionaryItem {
+    id: number;
+    name: string;
+    type_name: string;
+    value: string;
+    remark?: string;
+    tid?: number;
+    createTime?: string;
+    [property: string]: any;
+}
+
+/**
+ * 字典类型数据模型
+ */
+export interface DictionaryType {
+    id: number;
+    code: string;
+    name: string;
+    remark?: string;
+    createTime?: string;
+    [property: string]: any;
+}
+
+/**
+ * 字典类型查询数据对象（别名）
+ */
+export type 字典类型查询数据对象 = TypePageRequest

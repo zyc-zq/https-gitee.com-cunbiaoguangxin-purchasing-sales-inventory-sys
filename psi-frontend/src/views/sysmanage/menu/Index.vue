@@ -73,25 +73,25 @@ const dialogVisible = ref(false)
 const dialogMode = ref<'add' | 'edit'>('add')
 const currentFormData = ref<MenuItem>()
 
+// 获取子菜单
+const getChildren = (pid: number): Array<{ id?: number; name?: string; children: Array<{ id?: number; name?: string; children: any[]; pid?: number }>; pid?: number }> => {
+  return tableData.value.filter(item => item.pid === pid).map(item => ({
+    id: item.id,
+    name: item.name,
+    children: item.id !== undefined ? getChildren(item.id) : [],
+    pid: item.pid
+  }))
+}
+
 // 计算属性 - 生成树形数据
 const treeData = computed(() => {
   return tableData.value.filter(item => item.pid === 0).map(item => ({
     id: item.id,
     name: item.name,
-    children: getChildren(item.id),
+    children: item.id !== undefined ? getChildren(item.id) : [],
     pid: item.pid
   }))
 })
-
-// 获取子菜单
-const getChildren = (pid: number) => {
-  return tableData.value.filter(item => item.pid === pid).map(item => ({
-    id: item.id,
-    name: item.name,
-    children: getChildren(item.id),
-    pid: item.pid
-  }))
-}
 
 // 菜单模式文本映射
 const getModelText = (model: number) => {

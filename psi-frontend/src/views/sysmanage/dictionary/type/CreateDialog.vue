@@ -30,7 +30,7 @@
         <el-input
           v-model="formData.remark"
           type="textarea"
-          rows="4"
+          :rows="4"
           placeholder="请输入备注信息"
           :maxlength="200"
           show-word-limit

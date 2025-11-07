@@ -238,7 +238,7 @@
             </div>
             <div class="contact-table-container">
               <NormalTable
-                :tabdata="{ rows: contactList, total: contactList.length }"
+                :tabdata="{ rows: contactList, total: contactList.length, pageIndex: 1, pageSize: 10 }"
                 :tabdatacolumns="contactTableColumns"
                 :taboperbtns="contactTableOperBtns"
                 :istabmultiple="false"
@@ -367,6 +367,7 @@
 import '../styles/common-styles.css'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import type { CascaderValue } from 'element-plus'
 import { Search, Plus, Collection, Refresh } from '@element-plus/icons-vue'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import {
@@ -455,7 +456,7 @@ const dialogVisible = ref(false)
 const batchDialogVisible = ref(false)
 const activeTab = ref('basic')
 const batchActiveTab = ref('import')
-const dialogType = ref<'add' | 'edit'>('add')
+const dialogType = ref<'add' | 'edit' | 'view'>('add')
 const currentSupplierId = ref('')
 const selectedSuppliers = ref<Supplier[]>([])
 
@@ -505,11 +506,11 @@ const tabdatacolumns: MyTableColumn[] = [
     prop: 'orgName', 
     label: '所属组织', 
     width: 150,
-    formatter: (row: any) => {
+    formatter: (row: Supplier): string => {
       if (Array.isArray(row.orgName) && row.orgName.length > 0) {
         return row.orgName[row.orgName.length - 1]
       }
-      return row.orgName || ''
+      return (typeof row.orgName === 'string' ? row.orgName : '') || ''
     }
   },
   { prop: 'belongUser', label: '所属用户', width: 120 },
@@ -518,7 +519,7 @@ const tabdatacolumns: MyTableColumn[] = [
 ]
 
 // 表格操作按钮配置
-const taboperbtns = computed(() => {
+const taboperbtns = computed<MyTableOperationsBtn[]>(() => {
   // 如果有数据，显示详情和删除按钮；如果没有数据，则不显示操作按钮
   if (supplierList.value.length > 0) {
     return [
@@ -526,7 +527,7 @@ const taboperbtns = computed(() => {
         text: '详情',
         attr: { 
           size: 'small',
-          type: 'primary',
+          type: 'primary' as const,
           style: {
             backgroundColor: 'white',
             color: '#409eff',
@@ -540,7 +541,7 @@ const taboperbtns = computed(() => {
         text: '删除',
         attr: { 
           size: 'small', 
-          type: 'danger',
+          type: 'danger' as const,
           style: {
             backgroundColor: 'white',
             color: '#f56c6c',
@@ -568,7 +569,14 @@ const tableAttr = reactive({
 })
 
 // 搜索表单
-const searchForm = reactive({
+const searchForm = reactive<{
+  name: string
+  code: string
+  category: string
+  belongUser: string
+  remark: string
+  orgName: string[]
+}>({
   name: '',
   code: '',
   category: '',
@@ -578,8 +586,8 @@ const searchForm = reactive({
 })
 
 // 处理组织选择变化（用于搜索表单）
-const handleOrgNameChange = (value: string[]) => {
-  searchForm.orgName = value
+const handleOrgNameChange = (value: CascaderValue | null | undefined) => {
+  searchForm.orgName = Array.isArray(value) ? value as string[] : []
 }
 
 // 用户下拉框可见性变化处理
@@ -593,14 +601,14 @@ const handleUserVisibleChange = (visible: boolean) => {
     setTimeout(() => {
       const input = document.querySelector('.user-select .el-input__inner')
       if (input) {
-        input.addEventListener('keydown', handleUserInputKeydown)
+        input.addEventListener('keydown', handleUserInputKeydown as EventListener)
       }
     }, 0)
   } else {
     // 移除键盘事件监听
     const input = document.querySelector('.user-select .el-input__inner')
     if (input) {
-      input.removeEventListener('keydown', handleUserInputKeydown)
+      input.removeEventListener('keydown', handleUserInputKeydown as EventListener)
     }
   }
 }
@@ -686,7 +694,7 @@ const contactTableColumns = ref<MyTableColumn[]>([
 ])
 
 // 联系人表格操作按钮
-const contactTableOperBtns = computed(() => {
+const contactTableOperBtns = computed<MyTableOperationsBtn[]>(() => {
   // 检查是否有有效的联系人数据且不是只读模式
   const hasValidContacts = contactList.value.length > 0 && 
     contactList.value.some(contact => contact.name || contact.phone || contact.address);
@@ -697,7 +705,7 @@ const contactTableOperBtns = computed(() => {
         text: '详情',
         attr: {
           size: 'small',
-          type: 'primary',
+          type: 'primary' as const,
           style: {
             backgroundColor: 'white',
             color: '#409eff',
@@ -711,7 +719,7 @@ const contactTableOperBtns = computed(() => {
         text: '删除',
         attr: {
           size: 'small',
-          type: 'danger',
+          type: 'danger' as const,
           style: {
             backgroundColor: 'white',
             color: '#f56c6c',
@@ -829,18 +837,18 @@ function handleResetSearch() {
 }
 
 // 处理选中项变化
-const handleSelectionChange = (val: any[]) => {
+const handleSelectionChange = (val: Supplier[]) => {
   selectedSuppliers.value = val
 }
 
 // 分页处理函数
-const handlePageChange = (data: PageDTO<any>) => {
+const handlePageChange = (data: PageDTO<Supplier>) => {
   tablePageData.value = data
   updateTableData()
 }
 
 // 表格操作处理函数
-const handleTableOperClick = (index: number, row: any, evtname: string) => {
+const handleTableOperClick = (index: number, row: Supplier, evtname: string) => {
   if (evtname === 'view') {
     handleView(row)
   } else if (evtname === 'delete') {
@@ -1001,7 +1009,7 @@ const handleSaveContact = () => {
       phone: contactForm.phone!,
       address: contactForm.address || '',
       remark: contactForm.remark,
-      isMain: contactForm.isMain
+      isMain: contactForm.isMain ?? false
     }
 
     // 如果新联系人设为主联系人，将其他联系人设为非主联系人
@@ -1016,13 +1024,13 @@ const handleSaveContact = () => {
   } else {
     // 编辑现有联系人
     if (currentContactIndex.value !== -1) {
-      const updatedContact = {
+      const updatedContact: SupplierContact = {
         ...contactList.value[currentContactIndex.value],
         name: contactForm.name!,
         phone: contactForm.phone!,
         address: contactForm.address || '',
         remark: contactForm.remark,
-        isMain: contactForm.isMain
+        isMain: contactForm.isMain ?? false
       }
 
       // 如果更新后的联系人设为主联系人，将其他联系人设为非主联系人

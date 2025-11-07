@@ -110,7 +110,11 @@ import { getBatchList } from '@/apis/warehouse/batch/index'
 import type { BatchDTO, BatchNumber } from '@/apis/warehouse/batch/type'
 
 // 响应式数据
-const tableColumn = ref([])
+interface TableColumn {
+  key: string
+  name: string
+}
+const tableColumn = ref<TableColumn[]>([])
 
 // 批次详情弹窗
 const batchDetailDialog = reactive({
@@ -178,7 +182,7 @@ function getBatchExpireDate(row: BatchDTO): string {
 // 处理数据，将仓库记录转换为表格列数据
 const processBatchData = (data: BatchDTO[]) => {
   return data.map((item) => {
-    const processedItem = {
+    const processedItem: Record<string, any> = {
       ...item,
       key: `goods_${item.id}`, // 商品级别的key
       // 处理批次数据作为子节点
@@ -205,7 +209,9 @@ const processBatchData = (data: BatchDTO[]) => {
     if (item.warehouses && Array.isArray(item.warehouses)) {
       item.warehouses.forEach((wh) => {
         // 为每个仓库创建对应的属性
-        processedItem[wh.warehouseId!] = wh.stockNum
+        if (wh.warehouseId) {
+          processedItem[wh.warehouseId] = wh.stockNum
+        }
       })
     }
 
@@ -270,7 +276,7 @@ function handleDetailExport(exportData: any) {
 // 获取批次数据
 async function fetchBatchData(): Promise<void> {
   try {
-    const params = {
+    const params: Record<string, any> = {
       pageIndex: tablePageData.pageIndex,
       pageSize: tablePageData.pageSize,
       ...searchFrom.value

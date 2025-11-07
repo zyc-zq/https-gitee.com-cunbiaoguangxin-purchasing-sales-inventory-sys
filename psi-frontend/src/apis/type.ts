@@ -23,6 +23,23 @@ export interface PageQuery {
 }
 
 /**
+ * 分页响应数据
+ */
+export { type PageResult } from './common/type'
+
+/**
+ * API响应格式
+ */
+export interface ApiResponse<T = any> {
+  /** 状态码 */
+  code: number
+  /** 提示信息 */
+  message: string
+  /** 数据对象 */
+  data?: T
+}
+
+/**
  * 下拉选项模型
  */
 export interface SelectItem {
