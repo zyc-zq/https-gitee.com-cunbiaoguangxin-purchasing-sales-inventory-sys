@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-24 13:30:12
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-01 20:59:57
+ * @LastEditTime: 2025-11-07 10:50:40
  * @FilePath: \src\views\template\SearchPopover.vue
  * @Description: 模板管理-搜索弹出框组件
 -->
@@ -20,24 +20,16 @@
 import { ref, watch, computed } from 'vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
-
-// 定义接口 - 根据Request接口调整
-export interface SearchForm {
-  templateCode?: string
-  templateName?: string
-  saveType?: string
-  status?: number
-  [property: string]: any
-}
+import type { PageRequest } from '@/apis/sysmanage/import/type'
 
 // 定义组件属性
 interface Props {
-  modelValue: SearchForm
+  modelValue: PageRequest
 }
 
 // 定义组件事件
 interface Emits {
-  (e: 'update:modelValue', value: SearchForm): void
+  (e: 'update:modelValue', value: PageRequest): void
   (e: 'search'): void
   (e: 'reset'): void
 }
@@ -147,7 +139,7 @@ watch(
 // 处理表单数据更新
 const handleFormUpdate = (value: SearchFormData) => {
   // 只提取模板相关的字段传递给父组件
-  const templateForm: SearchForm = {
+  const templateForm: PageRequest = {
     templateCode: value.templateCode,
     templateName: value.templateName,
     saveType: value.saveType,
@@ -162,23 +154,6 @@ const handleSearch = (): void => {
   emit('search')
 }
 
-// 重置方法
-const handleReset = (): void => {
-  if (goodSearchFormRef.value) {
-    goodSearchFormRef.value.resetForm()
-  }
-
-  const resetForm: SearchForm = {
-    templateCode: '',
-    templateName: '',
-    saveType: '',
-    status: undefined
-  }
-
-  emit('update:modelValue', resetForm)
-  emit('reset')
-}
-
 // 暴露方法给父组件
 defineExpose({
   getFormData: () => {
@@ -190,13 +165,12 @@ defineExpose({
       status: formData.status ? Number(formData.status) : undefined
     }
   },
-  setFormData: (data: Partial<SearchForm>) => {
+  setFormData: (data: Partial<PageRequest>) => {
     if (goodSearchFormRef.value) {
       goodSearchFormRef.value.setFormData?.(data)
     } else {
       searchForm.value = { ...searchForm.value, ...data }
     }
-  },
-  resetForm: handleReset
+  }
 })
 </script>

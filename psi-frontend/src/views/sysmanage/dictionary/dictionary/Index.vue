@@ -24,7 +24,7 @@
     <template #customercell="{ prop, row }">
       <template v-if="prop === 'operate'">
         <el-button-group>
-          <el-button @click="handleEdit(row.id)" size="small">编辑</el-button>
+          <el-button @click="handleEdit(row)" size="small">编辑</el-button>
           <el-button @click="handleDelete(row.id)" size="small">删除</el-button>
         </el-button-group>
       </template>
@@ -161,7 +161,7 @@ const handlePageChange = (data: PageDTO<DictDTO>): void => {
 const handleTableOperClick = (index: number, row: DictDTO, evtname: string): void => {
   switch (evtname) {
     case 'edit':
-      handleEdit(row?.id)
+      handleEdit(row)
       break
     case 'delete':
       handleDelete(row?.id)
@@ -177,16 +177,16 @@ const handleAdd = (): void => {
   dialogVisible.value = true
 }
 
-const handleEdit = async (id?: string): Promise<void> => {
+const handleEdit = async (row: DictDTO): Promise<void> => {
   dialogMode.value = 'edit'
 
-  const dictionary = tableData.value.find((item) => item.id === id)
-  if (dictionary) {
+  if (row.id) {
     currentFormData.value = {
-      name: dictionary.name,
-      type_name: dictionary.type_name,
-      value: dictionary.value,
-      remark: dictionary.remark
+      id: row.id,
+      name: row.name,
+      type_name: row.type_name,
+      value: row.value,
+      remark: row.remark
     }
     dialogVisible.value = true
   } else {
@@ -199,6 +199,7 @@ const handleEdit = async (id?: string): Promise<void> => {
 
 const handleSave = async (formData: DictDetailDTO): Promise<void> => {
   if (dialogMode.value === 'add') {
+    console.log('add')
     addDictionary(
       formData,
       () => {
@@ -211,10 +212,10 @@ const handleSave = async (formData: DictDetailDTO): Promise<void> => {
       }
     )
   } else {
-    const target = tableData.value.find((item) => item.name === formData.name)
-    if (target?.id) {
+    console.log('edit:', formData)
+    if (formData?.id) {
       updateDictionary(
-        { ...formData, id: target.id }, // 确保传入 ID
+        formData,
         () => {
           fetchDictionaryData()
           dialogVisible.value = false

@@ -54,14 +54,14 @@ import type { DictDetailDTO, DictionaryTypeItem } from '@/apis/sysmanage/diction
 
 const props = defineProps<{
   visible: boolean
-  formData?: DictDetailDTO // 修改为正确的类型
+  formData?: DictDetailDTO
   mode: 'add' | 'edit'
   dictionaryTypes?: DictionaryTypeItem[] // 字典类型列表
 }>()
 
 const emit = defineEmits<{
   (e: 'update:visible', value: boolean): void
-  (e: 'save', form: DictDetailDTO): void // 修改为 DictDetailDTO 类型
+  (e: 'save', form: DictDetailDTO): void
   (e: 'cancel'): void
 }>()
 
@@ -129,11 +129,13 @@ const handleSave = () => {
     if (valid) {
       // 构建提交数据，确保包含 tid
       const submitData: DictDetailDTO = {
+        id: formData.id,
         name: formData.name || '',
-        tid: formData.tid || '', // 传递字典类型ID
+        tid: formData.tid || '',
         value: formData.value || '',
         remark: formData.remark
       }
+      console.log('submitData', submitData)
 
       // 如果是编辑模式，添加 id
       if (props.mode === 'edit' && formData.id) {

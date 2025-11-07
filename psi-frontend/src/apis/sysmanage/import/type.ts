@@ -36,7 +36,7 @@ export interface ImportTemplateList {
   /**
    * 模板ID
    */
-  id?: number
+  id?: string
   /**
    * 备注
    */

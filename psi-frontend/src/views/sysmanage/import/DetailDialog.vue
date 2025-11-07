@@ -1,10 +1,6 @@
 <!-- src/views/sysmanage/import/DetailDialog.vue -->
 <template>
-  <el-dialog
-    v-model="visible"
-    title="模板详情"
-    width="500px"
-  >
+  <el-dialog v-model="visible" title="模板详情" width="500px">
     <el-descriptions :column="1" border>
       <el-descriptions-item label="模板名称">
         {{ formData.templateName || '-' }}
@@ -41,12 +37,7 @@
     <div class="file-preview" v-if="formData.savePath">
       <div class="preview-title">文件预览</div>
       <div class="preview-content">
-        <el-button
-          type="primary"
-          link
-          @click="handleDownload"
-          :disabled="!formData.id"
-        >
+        <el-button type="primary" link @click="handleDownload" :disabled="!formData.id">
           <el-icon><Download /></el-icon>
           下载文件
         </el-button>
@@ -69,9 +60,6 @@ import { ref, reactive, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
 import type { ImportTemplateList } from '@/apis/sysmanage/import/type'
-import { downloadTemplate } from '@/apis/sysmanage/import/index'
-
-interface FormData extends Partial<ImportTemplateList> {}
 
 const props = defineProps<{
   visible: boolean
@@ -84,17 +72,17 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(props.visible)
-const formData = reactive<FormData>({
+const formData = reactive<ImportTemplateList>({
   ...props.formData
 })
 
 // 存储方式文本转换
 const getStorageTypeText = (saveType: string): string => {
   const storageTypeMap: { [key: string]: string } = {
-    'local': '本地存储',
-    'cloud': '云存储',
-    'database': '数据库存储',
-    'filesystem': '文件系统'
+    local: '本地存储',
+    cloud: '云存储',
+    database: '数据库存储',
+    filesystem: '文件系统'
   }
   return storageTypeMap[saveType] || saveType || '未知'
 }
@@ -103,7 +91,7 @@ const getStorageTypeText = (saveType: string): string => {
 const getDataStatusText = (status: number): string => {
   const dataStatusMap: { [key: number]: string } = {
     0: '未使用',
-    1: '使用中',
+    1: '使用中'
   }
   return dataStatusMap[status] || '未知'
 }
@@ -117,44 +105,52 @@ const getFileName = (filePath: string): string => {
 // 下载文件
 const handleDownload = async (): Promise<void> => {
   if (!formData.id) return
+  console.log('逻辑等待重写')
 
-  try {
-    const result = await downloadTemplate(formData.id)
-    if (result.code === 200) {
-      ElMessage({
-        type: 'success',
-        message: '文件下载成功!'
-      })
-      // 这里可以添加实际的文件下载逻辑
-      console.log('下载文件:', formData.savePath)
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '下载失败'
-      })
-    }
-  } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '下载失败，请重试!'
-    })
-    console.error('Error downloading file:', error)
-  }
+  // try {
+  //   const result = await downloadTemplate(formData.id)
+  //   if (result.code === 200) {
+  //     ElMessage({
+  //       type: 'success',
+  //       message: '文件下载成功!'
+  //     })
+  //     // 这里可以添加实际的文件下载逻辑
+  //     console.log('下载文件:', formData.savePath)
+  //   } else {
+  //     ElMessage({
+  //       type: 'warning',
+  //       message: result.message || '下载失败'
+  //     })
+  //   }
+  // } catch (error) {
+  //   ElMessage({
+  //     type: 'error',
+  //     message: '下载失败，请重试!'
+  //   })
+  //   console.error('Error downloading file:', error)
+  // }
 }
 
-watch(() => props.visible, (val) => {
-  visible.value = val
-  if (val && props.formData) {
-    Object.assign(formData, props.formData)
+watch(
+  () => props.visible,
+  (val) => {
+    visible.value = val
+    if (val && props.formData) {
+      Object.assign(formData, props.formData)
+    }
   }
-})
+)
 
 // 监听formData变化
-watch(() => props.formData, (newFormData) => {
-  if (newFormData) {
-    Object.assign(formData, newFormData)
-  }
-}, { deep: true })
+watch(
+  () => props.formData,
+  (newFormData) => {
+    if (newFormData) {
+      Object.assign(formData, newFormData)
+    }
+  },
+  { deep: true }
+)
 
 const handleClose = () => {
   emit('update:visible', false)

@@ -69,11 +69,6 @@ import { ref, reactive, watch, nextTick } from 'vue'
 import type { FormInstance, UploadFile } from 'element-plus'
 import type { ImportTemplateList } from '@/apis/sysmanage/import/type'
 
-// 使用与主页面一致的数据类型
-interface FormData extends Partial<ImportTemplateList> {
-  file?: UploadFile
-}
-
 const props = defineProps<{
   visible: boolean
   formData?: ImportTemplateList
@@ -83,13 +78,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:visible', value: boolean): void
-  (e: 'save', form: FormData): void
+  (e: 'save', form: ImportTemplateList): void
   (e: 'cancel'): void
 }>()
 
 const visible = ref(props.visible)
 const formRef = ref<FormInstance>()
-const formData = reactive<FormData>({
+const formData = reactive<ImportTemplateList>({
   templateName: '',
   templateCode: '',
   saveType: 'local',

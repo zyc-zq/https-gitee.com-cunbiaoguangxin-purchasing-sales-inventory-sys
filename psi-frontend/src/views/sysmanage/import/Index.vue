@@ -2,14 +2,14 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-25 13:25:14
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-07 00:17:13
+ * @LastEditTime: 2025-11-07 11:26:44
  * @FilePath: \psi-frontend\src\views\sysmanage\import\Import.vue
  * @Description: 系统配置-导入模板主页面
 -->
 <template>
   <div class="menu area">
     <div class="layout">
-      <SearchPopover v-model="searchFrom" @search="handleSearch(1)" @reset="handleReset" />
+      <SearchPopover v-model="searchFrom" @search="handleSearch(1)" />
       <el-button-group>
         <el-button @click="handleAdd">新增</el-button>
         <el-button @click="handleReload">刷新</el-button>
@@ -121,8 +121,7 @@ const tableColumns = ref<MyTableColumn[]>([
   { prop: 'templateCode', label: '模板编码', 'min-width': '120px', align: 'center' },
   { prop: 'saveType', label: '存储方式', 'min-width': '120px', align: 'center' },
   { prop: 'status', label: '数据状态', 'min-width': '120px', align: 'center' },
-  { prop: 'createTime', label: '创建时间', 'min-width': '120px', align: 'center' },
-  { prop: 'operate', label: '操作', 'min-width': '220px', align: 'center' } // 增加宽度以容纳更多按钮
+  { prop: 'operate', label: '操作', 'min-width': '220px', align: 'center' }
 ])
 
 // 表格操作按钮配置
@@ -160,16 +159,6 @@ const handleSearch = (currentPage?: number): void => {
   fetchMenuData()
 }
 
-// 重置搜索
-const handleReset = (): void => {
-  tablePageData.value.pageIndex = 1
-  fetchMenuData()
-  ElMessage({
-    type: 'success',
-    message: '搜索条件已重置!'
-  })
-}
-
 // NormalTable 分页变化处理
 const handlePageChange = (data: PageDTO<ImportTemplateList>): void => {
   tablePageData.value = data
@@ -180,13 +169,13 @@ const handlePageChange = (data: PageDTO<ImportTemplateList>): void => {
 const handleTableOperClick = (index: number, row: ImportTemplateList, evtname: string): void => {
   switch (evtname) {
     case 'detail':
-      handleDetail(row.id)
+      handleDetail(row)
       break
     case 'edit':
-      handleEdit(row.id)
+      handleEdit(row)
       break
     case 'delete':
-      handleDelete(row.savePath || '')
+      handleDelete(row.id)
       break
     default:
       console.warn('未知的操作类型:', evtname)
@@ -224,6 +213,11 @@ const handleToggleStatus = (row: ImportTemplateList) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
+    // 二次检查防止判错
+    if (!row.id) {
+      ElMessage.error('模板ID不存在')
+      return
+    }
     updateTemplate(
       row.id,
       { ...row, status: newStatus },
@@ -281,6 +275,7 @@ const handleDetailClose = (): void => {
 // 保存模板（新增/编辑）
 const handleSave = (formData: any) => {
   if (dialogMode.value === 'add') {
+    console.log('add')
     importTemplate(
       formData,
       () => {
@@ -293,8 +288,9 @@ const handleSave = (formData: any) => {
       }
     )
   } else if (dialogMode.value === 'edit' && formData.id) {
+    console.log('edit')
     updateTemplate(
-      formData.id.toString(),
+      formData.id,
       formData,
       () => {
         createDialogVisible.value = false
@@ -308,7 +304,7 @@ const handleSave = (formData: any) => {
   }
 }
 
-const handleDelete = (id?: number) => {
+const handleDelete = (id?: string) => {
   if (!id) return
   ElMessageBox.confirm('确定要删除该模板吗?', '提示', {
     confirmButtonText: '确定',
@@ -316,7 +312,7 @@ const handleDelete = (id?: number) => {
     type: 'warning'
   }).then(() => {
     deleteTemplate(
-      id.toString(),
+      id,
       () => {
         ElMessage.success('删除成功')
         fetchMenuData()
