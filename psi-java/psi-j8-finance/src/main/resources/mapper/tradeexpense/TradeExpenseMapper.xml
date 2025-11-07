@@ -3,7 +3,7 @@
 <mapper namespace="com.zeroone.star.finance.mapper.tradeexpense.TradeExpenseMapper">
 
     <select id="queryTradeExpensePage"
-            resultType="com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO">
+            resultType="com.zeroone.star.finance.entity.TradeExpenseDO">
         SELECT
         ir.id,
         ir.source as clazz,
@@ -24,51 +24,60 @@
         IFNULL(SUM(b.money), 0) AS settledAmount,
         s.total - IFNULL(SUM(b.money), 0) AS unsettledAmount,
         IFNULL(SUM(b.money), 0) AS settlementAmount
-        FROM is_record ir
-        LEFT JOIN is_sell s on ir.source = s.source
-        LEFT JOIN is_frame f ON s.frame = f.id
-        LEFT JOIN is_sell_bill b ON s.id = b.pid
+        FROM record ir
+        LEFT JOIN sell s on ir.source = s.source
+        LEFT JOIN frame f ON s.frame = f.id
+        LEFT JOIN sell_bill b ON s.id = b.pid
         <where>
-            <!-- 按供应商过滤 -->
-            <if test="supplierId != null">
-                AND s.source = #{supplierId}
+            <!-- 按供应商过滤（单值） -->
+            <if test="query.supplierId != null">
+                AND s.source = #{query.supplierId}
             </if>
 
-            <!-- 按客户过滤 -->
-            <if test="customerId != null">
-                AND s.customer = #{customerId}
+            <!-- 按客户过滤（单值） -->
+            <if test="query.customerId != null">
+                AND s.customer = #{query.customerId}
             </if>
 
-            <!-- 单据编号模糊查询 -->
-            <if test="documentNumber != null and documentNumber != ''">
-                AND s.number LIKE CONCAT('%', #{documentNumber}, '%')
+            <!-- 单据编号模糊查询（单值：orderNumber） -->
+            <if test="query.orderNumber != null and query.orderNumber != ''">
+                AND s.number LIKE CONCAT('%', #{query.orderNumber}, '%')
             </if>
 
-            <!-- 支出类别 -->
-            <if test="expenseTypeId != null and expenseTypeId != ''">
-                AND b.type = #{expenseTypeId}
+            <!-- 支出类别（数组：expenseCategoryId） -->
+            <if test="query.expenseCategoryId != null and query.expenseCategoryId.size > 0">
+                AND b.type IN
+                <foreach collection="query.expenseCategoryId" item="et" open="(" separator="," close=")">
+                    #{et}
+                </foreach>
             </if>
 
             <!-- 按时间区间过滤 -->
-            <if test="startDate != null and startDate != ''">
-                AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &gt;= #{startDate}
+            <if test="query.startDate != null and query.startDate != ''">
+                AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &gt;= #{query.startDate}
             </if>
-            <if test="endDate != null and endDate != ''">
-                AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &lt;= #{endDate}
-            </if>
-
-            <!-- 结算状态 -->
-            <if test="settlementStatus != null">
-                AND s.cse = #{settlementStatus}
+            <if test="query.endDate != null and query.endDate != ''">
+                AND FROM_UNIXTIME(s.time, '%Y-%m-%d') &lt;= #{query.endDate}
             </if>
 
-            <!-- 单据类型 -->
-            <if test="documentType != null and documentType != ''">
-                AND ir.type = #{documentType}
+            <!-- 结算状态（数组：settleStatus） -->
+            <if test="query.settleStatus != null and query.settleStatus.size > 0">
+                AND s.cse IN
+                <foreach collection="query.settleStatus" item="ss" open="(" separator="," close=")">
+                    #{ss}
+                </foreach>
+            </if>
+
+            <!-- 单据类型（数组：documentType） -->
+            <if test="query.documentType != null and query.documentType.size > 0">
+                AND ir.type IN
+                <foreach collection="query.documentType" item="dt" open="(" separator="," close=")">
+                    #{dt}
+                </foreach>
             </if>
         </where>
         GROUP BY
-        s.id, f.name, s.customer, s.time, s.number, s.cse, s.total, b.type, ir.type
+        ir.id, ir.source, ir.type, s.id, f.name, s.customer, s.time, s.number, s.cse, s.total, b.type
         ORDER BY s.time DESC
     </select>
 
@@ -157,6 +166,7 @@
         </foreach>
     </select>
 
+    <!--
     <select id="queryTradeExpenseAll" resultType="com.zeroone.star.finance.entity.TradeExpenseDO">
         SELECT
         ir.id,
@@ -186,4 +196,5 @@
         ir.id, ir.source, ir.type, s.id, f.name, s.customer, s.time, s.number, s.cse, s.total, b.type,ir.id,ir.source
         ORDER BY s.time DESC
     </select>
+    -->
 </mapper>

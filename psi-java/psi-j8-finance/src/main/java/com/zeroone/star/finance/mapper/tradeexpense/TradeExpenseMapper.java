@@ -1,5 +1,6 @@
 package com.zeroone.star.finance.mapper.tradeexpense;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.TradeExpenseDO;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.OceInfoDTO;
@@ -14,13 +15,15 @@ import java.util.List;
 
 @Mapper
 public interface TradeExpenseMapper{
-    PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query);
+    //PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query);
 
     PageDTO<TradeExpenseReportDTO> queryTradeExpenseReportPage(BillQuery query);
 
     List<OceInfoDTO> getSettles(@Param("ids") List<String> ids);
 
-    List<TradeExpenseDO> queryTradeExpenseAll();
+    //List<TradeExpenseDO> queryTradeExpenseAll();
+
+    Page<TradeExpenseDO> queryTradeExpensePage(@Param("page") Page<TradeExpenseDO> page, @Param("query") TradeExpenseQuery query);
 
 
 }
