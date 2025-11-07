@@ -61,7 +61,8 @@ public class TmplImportServiceImpl extends ServiceImpl<TmplImportMapper, TmplImp
         TmplImport tmplImport=new TmplImport();
 
             try {
-                FastDfsFileInfo info=fastDfsClientComponent.uploadFile(file.getBytes(),getExt(file.getOriginalFilename()));
+                String ext=getExt(file.getOriginalFilename());
+                FastDfsFileInfo info=fastDfsClientComponent.uploadFile(file.getBytes(),ext);
                 String path=info.getGroup()+","+info.getStorageId();
                 tmplImport.setSavePath(path);
 
@@ -74,7 +75,7 @@ public class TmplImportServiceImpl extends ServiceImpl<TmplImportMapper, TmplImp
 
                 tmplImport.setId(UUID.randomUUID().toString().replace("-", ""));
 
-                tmplImport.setSaveType(file.getContentType());
+                tmplImport.setSaveType(ext);
 
                 tmplImport.setCode(UUID.randomUUID().toString());
 
