@@ -18,7 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class TemplateAddDTO {
     @ApiModelProperty(value = "模板名称",example = "模板名称")
     private String templateName;
-    @ApiModelProperty(value = "模板编码",example = "utf-8")
+    @ApiModelProperty(value = "模板编码",example = "mb001")
     private String templateCode;
     @ApiModelProperty(value="文件存储方式",example = "excel")
     private String saveType;
