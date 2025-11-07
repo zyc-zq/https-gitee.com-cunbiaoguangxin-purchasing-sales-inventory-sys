@@ -12,10 +12,22 @@ import type { CustomAxiosRequestConfig } from '@/apis/http'
  */
 // @ts-ignore 忽略掉请求头的类型报错 自动生成的请求头最多是增加一些请求头字段罢了
 export interface CustomRequestOptions extends Omit<CustomAxiosRequestConfig, 'method' | 'url'> {
-  /** 请求地址 */
-  url: string
-  /** HTTP 请求方法 */
-  method: Method
+  /**
+   * 请求地址
+   * @description
+   * 不要求在实际请求的时候必填url，因为 openapi-ts-request 生成的接口函数，已经准备好了url
+   * 所以传参时是不需要传入url的
+   */
+  url?: string
+
+  /**
+   * HTTP 请求方法
+   * @description
+   * 不要求在实际请求的时候必填method，因为 openapi-ts-request 生成的接口函数，已经准备好了method
+   * 所以传参时是不需要传入method的
+   */
+  method?: Method
+
   /** 查询参数 (openapi-ts-request 使用 params，会被转换为 query) */
   params?: Record<string, unknown> | any
   /** 查询参数 (对应 Axios 的 params) */
@@ -57,5 +69,10 @@ export default function requestOpenApiTsRequestShim<T = unknown>(
   }
 
   // 调用项目的 HTTP 客户端
-  return http.request<T>(options.method, url, requestConfig)
+  return http.request<T>(
+    // 这里做类型忽略 因为 openapi-ts-request 生成的函数必定提供method
+    options!.method!,
+    url,
+    requestConfig
+  )
 }
