@@ -53,17 +53,16 @@ import {
   addDictionary,
   updateDictionary,
   deleteDictionary,
-  getDictionaryTypeList,
-  type Request
+  getDictionaryTypeList
 } from '@/apis/sysmanage/dictionary/index'
-import type { DictionaryItem, DictionaryType } from '@/apis/sysmanage/dictionary/type'
+import type { DictionaryItem, DictionaryType, DicRequest } from '@/apis/sysmanage/dictionary/type'
 
 // 响应式数据
 const tableData: Ref<DictionaryItem[]> = ref([])
 const dictionaryTypes: Ref<DictionaryType[]> = ref([]) // 字典类型列表
 const dialogVisible = ref(false)
 const dialogMode = ref<'add' | 'edit'>('add')
-const currentFormData = ref<Request>()
+const currentFormData = ref<(DicRequest & { id?: number }) | undefined>()
 
 // 搜索表单 - 调整为字典搜索字段
 const searchFrom = ref<SearchForm>({
@@ -103,7 +102,7 @@ const treeData = computed(() => [])
 const fetchDictionaryData = async (): Promise<void> => {
   try {
     // 构建请求参数
-    const params = {
+    const params: Record<string, any> = {
       page: tablePageData.value.pageIndex,
       limit: tablePageData.value.pageSize,
       ...searchFrom.value
@@ -116,12 +115,12 @@ const fetchDictionaryData = async (): Promise<void> => {
       }
     })
 
-    const result = await getDictionaryList(params)
+    const result = await getDictionaryList(params) as { code: number; message?: string; data?: DictionaryItem[]; total?: number }
     if (result.code === 200 && result.data) {
       tableData.value = result.data
       // 更新 NormalTable 的数据
       tablePageData.value.rows = result.data
-      tablePageData.value.total = result.data.length || 0
+      tablePageData.value.total = result.total || result.data.length || 0
     } else {
       ElMessage({
         type: 'warning',
@@ -140,7 +139,7 @@ const fetchDictionaryData = async (): Promise<void> => {
 // 加载字典类型
 const loadDictionaryTypes = async (): Promise<void> => {
   try {
-    const result = await getDictionaryTypeList()
+    const result = await getDictionaryTypeList() as { code: number; message?: string; data?: DictionaryType[] }
     if (result.code === 200 && result.data) {
       dictionaryTypes.value = result.data
     }
@@ -215,12 +214,12 @@ const handleEdit = async (id: number): Promise<void> => {
   }
 }
 
-const handleSave = async (formData: Request): Promise<void> => {
+const handleSave = async (formData: Partial<DicRequest> & { id?: number }): Promise<void> => {
   try {
-    let result
+    let result: { code: number; message?: string }
     if (dialogMode.value === 'add') {
       // 新增字典
-      result = await addDictionary(formData)
+      result = await addDictionary(formData as DicRequest) as { code: number; message?: string }
     } else {
       // 修改字典 - 需要找到对应的ID
       const dictionary = tableData.value.find(item =>
@@ -228,7 +227,7 @@ const handleSave = async (formData: Request): Promise<void> => {
         item.type_name === formData.type_name
       )
       if (dictionary) {
-        result = await updateDictionary(dictionary.id, formData)
+        result = await updateDictionary(dictionary.id, formData as DicRequest) as { code: number; message?: string }
       } else {
         ElMessage({
           type: 'warning',
@@ -268,7 +267,7 @@ const handleDelete = async (id: number): Promise<void> => {
       type: 'warning'
     })
 
-    const result = await deleteDictionary(id)
+    const result = await deleteDictionary(id) as { code: number; message?: string }
     if (result.code === 200) {
       await fetchDictionaryData()
       ElMessage({

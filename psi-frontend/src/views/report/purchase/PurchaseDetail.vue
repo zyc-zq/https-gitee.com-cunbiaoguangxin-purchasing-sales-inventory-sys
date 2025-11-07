@@ -5,7 +5,8 @@
       <div class="operation-left">
         <!-- 搜索按钮 - 小型化 -->
         <GoodSearch
-          v-model="searchFormData"
+          :model-value="searchFormData"
+          @update:model-value="(val) => Object.assign(searchFormData, val)"
           :config="searchConfig"
           @search="handleSearch"
           class="small-search"

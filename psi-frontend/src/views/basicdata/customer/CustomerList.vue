@@ -228,7 +228,7 @@
                 v-model="customerForm.remark"
                 placeholder="请输入备注信息"
                 type="textarea"
-                rows="2"
+                :rows="2"
               />
             </div>
           </div>
@@ -244,7 +244,7 @@
             </div>
             <div class="contact-table-container">
               <NormalTable
-                :tabdata="{ rows: contactList, total: contactList.length }"
+                :tabdata="{ rows: contactList, total: contactList.length, pageIndex: 1, pageSize: 10 }"
                 :tabdatacolumns="contactTableColumns"
                 :taboperbtns="contactTableOperBtns"
                 :istabmultiple="false"
@@ -391,6 +391,7 @@ interface Customer {
   level: string
   organization: string[]
   ownerUser: string[]
+  balance?: number
   bank?: string
   bankAccount?: string
   taxNumber?: string
@@ -434,7 +435,7 @@ const customerList = ref<Customer[]>([
     code: 'OPE1',
     category: '常规类别',
     level: '常规级别',
-    organization: '默认组织',
+    organization: ['默认组织'],
     ownerUser: ['管理员'],
     remark: '这是一个测试客户'
   },
@@ -444,7 +445,7 @@ const customerList = ref<Customer[]>([
     code: 'BH0005',
     category: '常规类别',
     level: '常规级别',
-    organization: '默认组织',
+    organization: ['默认组织'],
     ownerUser: ['管理员'],
     remark: 'VIP客户'
   },
@@ -454,7 +455,7 @@ const customerList = ref<Customer[]>([
     code: 'BH0003',
     category: '常规类别',
     level: '常规级别',
-    organization: '默认组织',
+    organization: ['默认组织'],
     ownerUser: ['管理员'],
     remark: '普通客户'
   },
@@ -464,7 +465,7 @@ const customerList = ref<Customer[]>([
     code: 'BH0004',
     category: '常规类别',
     level: '常规级别',
-    organization: '默认组织',
+    organization: ['默认组织'],
     ownerUser: ['管理员'],
     remark: '新客户'
   },
@@ -474,7 +475,7 @@ const customerList = ref<Customer[]>([
     code: 'BH0002',
     category: '常规类别',
     level: '常规级别',
-    organization: '默认组织',
+    organization: ['默认组织'],
     ownerUser: ['管理员'],
     remark: '优质客户'
   }
@@ -595,8 +596,8 @@ const searchForm = reactive({
 const customerForm = reactive<Partial<Customer>>({
   name: '',
   code: '',
-  organization: '默认组织',
-  ownerUser: '管理员',
+  organization: ['默认组织'],
+  ownerUser: ['管理员'],
   category: '常规类别',
   level: '常规等级',
   bank: '',
@@ -745,18 +746,18 @@ function handleResetSearch() {
 }
 
 // 处理选中项变化
-const handleSelectionChange = (val: any[]) => {
+const handleSelectionChange = (val: Customer[]) => {
   selectedCustomers.value = val
 }
 
 // 分页处理函数
-const handlePageChange = (data: PageDTO<any>) => {
+const handlePageChange = (data: PageDTO<Customer>) => {
   tablePageData.value = data
   updateTableData()
 }
 
 // 表格操作处理函数
-const handleTableOperClick = (index: number, row: any, evtname: string) => {
+const handleTableOperClick = (index: number, row: Customer, evtname: string) => {
   if (evtname === 'view') {
     handleView(row)
   } else if (evtname === 'delete') {
@@ -902,7 +903,7 @@ function handleSaveContact() {
       phone: contactForm.phone!,
       address: contactForm.address || '',
       remark: contactForm.remark,
-      isMain: contactForm.isMain
+      isMain: contactForm.isMain ?? false
     }
 
     // 如果新联系人设为主联系人，将其他联系人设为非主联系人
@@ -917,13 +918,13 @@ function handleSaveContact() {
   } else {
     // 编辑现有联系人
     if (currentContactIndex.value !== -1) {
-      const updatedContact = {
+      const updatedContact: Contact = {
         ...contactList.value[currentContactIndex.value],
         name: contactForm.name!,
         phone: contactForm.phone!,
         address: contactForm.address || '',
         remark: contactForm.remark,
-        isMain: contactForm.isMain
+        isMain: contactForm.isMain ?? false
       }
 
       // 如果更新后的联系人设为主联系人，将其他联系人设为非主联系人
@@ -967,9 +968,8 @@ function handleSave() {
       category: customerForm.category || '常规类别',
       level: customerForm.level || '常规等级',
       balance: 0,
-      organization: customerForm.organization?.join('/') || '',
+      organization: customerForm.organization || [],
       ownerUser: customerForm.ownerUser!,
-      creator: '管理员',
       bank: customerForm.bank,
       bankAccount: customerForm.bankAccount,
       taxNumber: customerForm.taxNumber,
@@ -988,7 +988,7 @@ function handleSave() {
         code: customerForm.code!,
         category: customerForm.category || '常规类别',
         level: customerForm.level || '常规等级',
-        organization: customerForm.organization?.join('/') || '',
+        organization: customerForm.organization || [],
         ownerUser: customerForm.ownerUser!,
         bank: customerForm.bank,
         bankAccount: customerForm.bankAccount,

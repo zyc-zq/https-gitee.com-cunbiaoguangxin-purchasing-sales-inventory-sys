@@ -363,7 +363,7 @@ interface Props {
 
 interface Emits {
   (e: 'update:visible', value: boolean): void
-  (e: 'save'): void
+  (e: 'save', data: any): void
 }
 
 const props = defineProps<Props>()

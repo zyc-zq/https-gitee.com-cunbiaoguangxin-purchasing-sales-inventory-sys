@@ -1,6 +1,6 @@
-import type { RouteRecordRawArray } from '@/types/Route'
+import type { RouteRecordRaw } from 'vue-router'
 
-const routes: RouteRecordRawArray = [
+const routes: RouteRecordRaw[] = [
   {
     path: '/basicdata',
     name: 'BasicData',

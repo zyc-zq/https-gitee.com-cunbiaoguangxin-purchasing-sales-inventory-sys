@@ -747,6 +747,7 @@ const purchaseReturnFields = [
 // 头部表单数据
 const headerForm = reactive({
   customer: '',
+  supplier: null as string | null,
   documentDate: '2025-11-01',
   documentNumber: 'XSDD2511012119410'
 })
@@ -1422,7 +1423,7 @@ function handleSave() {
   // 保存到 Pinia store
   purchaseStore.savePurchaseReturnData({
     headerForm: {
-      supplier: form.supplier || headerForm.supplier,
+      supplier: (form.supplier || headerForm.supplier) ?? '',
       documentDate: headerForm.documentDate,
       documentNumber: headerForm.documentNumber
     },

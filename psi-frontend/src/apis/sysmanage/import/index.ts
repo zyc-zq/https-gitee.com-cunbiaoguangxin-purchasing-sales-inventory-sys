@@ -96,12 +96,12 @@ export function getTemplateList(params?: PageRequest) {
       // 模拟搜索条件过滤
       if (params?.templateName) {
         filteredData = filteredData.filter(item =>
-          item.templateName.includes(params.templateName)
+          item.templateName.includes(params.templateName!)
         );
       }
       if (params?.templateCode) {
         filteredData = filteredData.filter(item =>
-          item.templateCode.includes(params.templateCode)
+          item.templateCode.includes(params.templateCode!)
         );
       }
       if (params?.saveType) {

@@ -15,8 +15,7 @@ import type {
   DetailPageDTO,
   InventoryDetailDTO,
   DocumentInformation,
-  Organization,
-  DetailRequest
+  Organization
 } from './type'
 
 export interface Request {

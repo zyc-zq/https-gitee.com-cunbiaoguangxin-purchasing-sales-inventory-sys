@@ -36,7 +36,7 @@
         <el-input
           v-model="formData.remark"
           type="textarea"
-          rows="4"
+          :rows="4"
           placeholder="请输入备注信息"
           :maxlength="200"
           show-word-limit
@@ -58,14 +58,16 @@
 <script lang="ts" setup>
 import { ref, reactive, watch, nextTick } from 'vue'
 import type { FormInstance } from 'element-plus'
-import type { Request } from '@/apis/sysmanage/dictionary/type'
+import type { TypeRequest } from '@/apis/sysmanage/dictionary/type'
 
 // 表单数据类型
-interface FormData extends Partial<Request> {}
+interface FormData extends Partial<TypeRequest> {
+  id?: number
+}
 
 const props = defineProps<{
   visible: boolean
-  formData?: Request
+  formData?: TypeRequest & { id?: number }
   mode: 'add' | 'edit'
 }>()
 
@@ -131,7 +133,7 @@ const handleSave = () => {
   formRef.value?.validate((valid) => {
     if (valid) {
       // 在编辑模式下，只提交备注信息，避免提交被禁用的字段
-      const submitData = mode === 'edit'
+      const submitData = props.mode === 'edit'
         ? { id: formData.id, remark: formData.remark }
         : { ...formData }
 

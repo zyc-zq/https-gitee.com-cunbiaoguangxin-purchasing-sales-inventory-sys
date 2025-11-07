@@ -8,6 +8,9 @@
  */
 import type { DicPageRequest, DicRequest, TypePageRequest, TypeRequest } from './type'
 
+// 导出类型
+export type { DicPageRequest, DicRequest, TypePageRequest, TypeRequest }
+
 // 模拟字典类型数据
 const mockDictionaryTypes = [
   {
@@ -158,12 +161,12 @@ export function getDictionaryList(params?: DicPageRequest) {
       // 模拟搜索条件过滤
       if (params?.name) {
         filteredData = filteredData.filter(item =>
-          item.name.includes(params.name)
+          item.name.includes(params.name!)
         )
       }
       if (params?.value) {
         filteredData = filteredData.filter(item =>
-          item.value.includes(params.value)
+          item.value.includes(params.value!)
         )
       }
       if (params?.tid) {
@@ -319,7 +322,7 @@ export function getDictionaryTypeList(params?: TypePageRequest) {
       // 模拟搜索条件过滤
       if (params?.name) {
         filteredData = filteredData.filter(item =>
-          item.name.includes(params.name)
+          item.name.includes(params.name!)
         )
       }
       if (params?.code) {

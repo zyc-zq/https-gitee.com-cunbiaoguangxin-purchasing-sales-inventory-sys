@@ -26,6 +26,7 @@ export interface SearchForm {
   name: string
   type_name: string
   value: string
+  remark?: string
 }
 
 // 定义组件属性

@@ -40,7 +40,7 @@
         <el-input
           v-model="formData.remark"
           type="textarea"
-          rows="4"
+          :rows="4"
           placeholder="请输入字典描述信息"
         />
       </el-form-item>
@@ -60,20 +60,16 @@
 <script lang="ts" setup>
 import { ref, reactive, watch, nextTick } from 'vue'
 import type { FormInstance } from 'element-plus'
-import type { Request } from '@/apis/sysmanage/dictionary/type'
-
-// 字典类型接口
-interface DictionaryType {
-  id: number
-  name: string
-}
+import type { DicRequest, DictionaryType } from '@/apis/sysmanage/dictionary/type'
 
 // 表单数据类型
-interface FormData extends Partial<Request> {}
+interface FormData extends Partial<DicRequest> {
+  id?: number
+}
 
 const props = defineProps<{
   visible: boolean
-  formData?: Request
+  formData?: DicRequest & { id?: number }
   mode: 'add' | 'edit'
   dictionaryTypes?: DictionaryType[]  // 字典类型列表
 }>()

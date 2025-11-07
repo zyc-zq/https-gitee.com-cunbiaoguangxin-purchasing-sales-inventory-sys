@@ -5,7 +5,8 @@
         <div class="toolbar-left">
           <!-- 左上角搜索组件 -->
           <GoodSearchForm
-            v-model="searchModel"
+            :model-value="searchModel"
+            @update:model-value="(val) => Object.assign(searchModel, val)"
             class="mr-8"
             @search="onGoodSearch"
             ref="goodSearchRef"

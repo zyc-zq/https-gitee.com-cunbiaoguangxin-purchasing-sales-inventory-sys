@@ -46,16 +46,24 @@
 import { ref, reactive, computed, watch, nextTick } from 'vue'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
-import type { PageDTO, MyTableColumn } from '@/components/NormalTable/type'
+import type { PageDTO, MyTableColumn } from '@/components/normaltable/type'
 import type { GoodSearchConfig, SearchFormData } from '@/components/goodSearchConpoent/type'
 import { getInventoryDetailList, type DetailRequest } from '@/apis/warehouse/inventory/index'
-import type { InventoryDetailDTO } from '@/apis/warehouse/inventory/type'
+import type { InventoryDetailDTO, InventoryList } from '@/apis/warehouse/inventory/type'
 import { formatDateTime } from '@/utils/time'
+
+// 定义导出数据类型
+interface ExportData {
+  searchParams: Record<string, unknown>
+  tableData: InventoryDetailDTO[]
+  goodsData?: InventoryList
+  formData: SearchFormData
+}
 
 // 定义props
 interface Props {
   visible: boolean
-  goodsData?: any // 商品数据，用于获取库存详情
+  goodsData?: InventoryList // 商品数据，用于获取库存详情
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -67,7 +75,7 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
   (event: 'update:visible', value: boolean): void
   (event: 'closed'): void
-  (event: 'export', data: any): void
+  (event: 'export', data: ExportData): void
 }>()
 
 // 弹窗显示状态
@@ -149,7 +157,7 @@ const columns: MyTableColumn[] = [
     align: 'center',
     minWidth: '150',
     formatter: (row: InventoryDetailDTO) => {
-      return formatDateTime(row.time)
+      return formatDateTime(row.time ?? null)
     }
   },
   {
@@ -204,7 +212,7 @@ const columns: MyTableColumn[] = [
 ]
 
 // 表格数据
-const tableData = reactive<PageDTO<any>>({
+const tableData = reactive<PageDTO<InventoryDetailDTO>>({
   rows: [],
   total: 0,
   pageIndex: 1,
@@ -258,13 +266,13 @@ function handleSearch(formData: SearchFormData) {
 }
 
 // 处理表格数据更新
-function handleTableDataUpdate(newData: PageDTO<any>) {
+function handleTableDataUpdate(newData: PageDTO<InventoryDetailDTO>) {
   Object.assign(tableData, newData)
   loadTableData()
 }
 
 // 处理页面变化
-function handlePageChange(pageData: PageDTO<any>) {
+function handlePageChange(pageData: PageDTO<InventoryDetailDTO>) {
   Object.assign(tableData, pageData)
   loadTableData()
 }
@@ -274,7 +282,7 @@ async function loadTableData() {
   try {
     // 构建请求参数
     const requestParams: DetailRequest = {
-      goodsId: props.goodsData?.id, // 从商品数据获取商品ID
+      goodsId: props.goodsData?.id || '', // 从商品数据获取商品ID
       attrId: '', // 默认查询主商品，不查询具体属性
       pageIndex: tableData.pageIndex,
       pageSize: tableData.pageSize,
@@ -302,9 +310,9 @@ async function loadTableData() {
 
 // 处理导出
 function handleExport() {
-  const exportData = {
+  const exportData: ExportData = {
     searchParams: searchParams.value,
-    tableData: tableData.rows,
+    tableData: tableData.rows || [],
     goodsData: props.goodsData,
     formData: searchFormData.value
   }

@@ -32,8 +32,8 @@
       <template #customercell="{ column, prop, row }">
         <template v-if="prop === 'operate'">
           <el-button-group>
-            <el-button @click="handleDetail(row.id)" size="small">详情</el-button>
-            <el-button @click="handleEdit(row.id)" size="small">编辑</el-button>
+            <el-button @click="row.id !== undefined && handleDetail(row.id)" size="small">详情</el-button>
+            <el-button @click="row.id !== undefined && handleEdit(row.id)" size="small">编辑</el-button>
             <el-button
               @click="handleToggleStatus(row)"
               :style="row.status === 1 ? 'color: #F56C6C;' : 'color: #67C23A;'"
@@ -107,8 +107,8 @@ const currentDetailData = ref<ImportTemplateList>()  // 详情数据
 const searchFrom = ref<SearchForm>({
   templateName: "",
   templateCode: "",
-  saveType: null,
-  status: null
+  saveType: undefined,
+  status: undefined
 })
 
 // 表格分页数据
@@ -150,7 +150,7 @@ const treeData = computed(() => [{
 const fetchMenuData = async (): Promise<void> => {
   try {
     // 构建请求参数 - 使用接口字段名
-    const params = {
+    const params: Record<string, any> = {
       page: tablePageData.value.pageIndex,
       limit: tablePageData.value.pageSize,
       ...searchFrom.value
@@ -163,7 +163,7 @@ const fetchMenuData = async (): Promise<void> => {
       }
     })
 
-    const result = await getTemplateList(params)
+    const result = await getTemplateList(params) as { code: number; message?: string; data?: ImportTemplateList[]; total?: number }
     if (result.code === 200 && result.data) {
       tableData.value = result.data
       // 更新 NormalTable 的数据
@@ -212,10 +212,14 @@ const handlePageChange = (data: PageDTO<ImportTemplateList>): void => {
 const handleTableOperClick = (index: number, row: ImportTemplateList, evtname: string): void => {
   switch (evtname) {
     case 'detail':
-      handleDetail(row.id)
+      if (row.id !== undefined) {
+        handleDetail(row.id)
+      }
       break
     case 'edit':
-      handleEdit(row.id)
+      if (row.id !== undefined) {
+        handleEdit(row.id)
+      }
       break
     case 'delete':
       handleDelete(row.savePath || '')
@@ -270,7 +274,15 @@ const handleToggleStatus = async (row: ImportTemplateList): Promise<void> => {
       savePath: row.savePath
     }
 
-    const result = await updateTemplate(row.id, requestData)
+    if (row.id === undefined) {
+      ElMessage({
+        type: 'warning',
+        message: '模板ID不存在'
+      })
+      return
+    }
+
+    const result = await updateTemplate(row.id, requestData) as { code: number; message?: string }
     if (result.code === 200) {
       await fetchMenuData()
       ElMessage({
@@ -350,7 +362,7 @@ const handleSave = async (formData: any): Promise<void> => {
         remark: formData.remark,
         savePath: formData.file ? `/templates/${formData.file.name}` : ''
       }
-      result = await importTemplate(requestData)
+      result = await importTemplate(requestData) as { code: number; message?: string }
     } else {
       // 修改模板
       const requestData: Request = {
@@ -361,7 +373,14 @@ const handleSave = async (formData: any): Promise<void> => {
         remark: formData.remark,
         savePath: formData.savePath
       }
-      result = await updateTemplate(formData.id, requestData)
+      if (formData.id === undefined) {
+        ElMessage({
+          type: 'warning',
+          message: '模板ID不存在'
+        })
+        return
+      }
+      result = await updateTemplate(formData.id, requestData) as { code: number; message?: string }
     }
 
     if (result.code === 200) {
@@ -394,7 +413,7 @@ const handleDelete = async (savePath: string): Promise<void> => {
       type: 'warning'
     })
 
-    const result = await deleteTemplate(savePath)
+    const result = await deleteTemplate(savePath) as { code: number; message?: string }
     if (result.code === 200) {
       await fetchMenuData()
       ElMessage({

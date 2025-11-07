@@ -15,12 +15,12 @@
       </el-descriptions-item>
 
       <el-descriptions-item label="存储方式">
-        {{ getStorageTypeText(formData.saveType) }}
+        {{ getStorageTypeText(formData.saveType || '') }}
       </el-descriptions-item>
 
       <el-descriptions-item label="数据状态">
         <el-tag :type="formData.status === 1 ? 'success' : 'info'">
-          {{ getDataStatusText(formData.status) }}
+          {{ getDataStatusText(formData.status || 0) }}
         </el-tag>
       </el-descriptions-item>
 
@@ -119,7 +119,7 @@ const handleDownload = async (): Promise<void> => {
   if (!formData.id) return
 
   try {
-    const result = await downloadTemplate(formData.id)
+    const result = await downloadTemplate(formData.id) as { code: number; message?: string }
     if (result.code === 200) {
       ElMessage({
         type: 'success',

@@ -52,20 +52,19 @@ import {
   getDictionaryTypeList,
   addDictionaryType,
   updateDictionaryType,
-  deleteDictionaryType,
-  type TypeRequest
+  deleteDictionaryType
 } from '@/apis/sysmanage/dictionary/index'
-import type { 字典类型查询数据对象 } from '@/apis/sysmanage/dictionary/type'
+import type { 字典类型查询数据对象, TypeRequest, TypePageRequest, DictionaryType } from '@/apis/sysmanage/dictionary/type'
 
-// 使用字典类型查询数据对象作为表格数据类型
-type TableDataItem = 字典类型查询数据对象;
+// 使用字典类型数据模型作为表格数据类型
+type TableDataItem = DictionaryType;
 
 // 响应式数据
 const tableData: Ref<TableDataItem[]> = ref([])
-const dictionaryTypes: Ref<字典类型查询数据对象[]> = ref([]) // 字典类型列表
+const dictionaryTypes: Ref<DictionaryType[]> = ref([]) // 字典类型列表
 const dialogVisible = ref(false)
 const dialogMode = ref<'add' | 'edit'>('add')
-const currentFormData = ref<TypeRequest>()
+const currentFormData = ref<(TypeRequest & { id?: number }) | undefined>()
 
 // 搜索表单 - 调整为字典类型搜索字段
 const searchFrom = ref<SearchForm>({
@@ -103,7 +102,7 @@ const treeData = computed(() => [])
 const fetchDictionaryData = async (): Promise<void> => {
   try {
     // 构建请求参数
-    const params = {
+    const params: Record<string, any> = {
       pageIndex: tablePageData.value.pageIndex.toString(),
       pageSize: tablePageData.value.pageSize.toString(),
       ...searchFrom.value
@@ -116,12 +115,12 @@ const fetchDictionaryData = async (): Promise<void> => {
       }
     })
 
-    const result = await getDictionaryTypeList(params)
+    const result = await getDictionaryTypeList(params as TypePageRequest) as { code: number; message?: string; data?: any[]; total?: number }
     if (result.code === 200 && result.data) {
-      tableData.value = result.data
+      tableData.value = result.data as TableDataItem[]
       // 更新 NormalTable 的数据
-      tablePageData.value.rows = result.data
-      tablePageData.value.total = result.data.length || 0
+      tablePageData.value.rows = result.data as TableDataItem[]
+      tablePageData.value.total = result.total || result.data.length || 0
     } else {
       ElMessage({
         type: 'warning',
@@ -140,7 +139,7 @@ const fetchDictionaryData = async (): Promise<void> => {
 // 加载字典类型（用于弹窗中的字典类型选择，这里可以复用表格数据）
 const loadDictionaryTypes = async (): Promise<void> => {
   try {
-    const result = await getDictionaryTypeList()
+    const result = await getDictionaryTypeList() as { code: number; message?: string; data?: DictionaryType[] }
     if (result.code === 200 && result.data) {
       dictionaryTypes.value = result.data
     }
@@ -193,17 +192,18 @@ const handleAdd = (): void => {
   dialogVisible.value = true
 }
 
-const handleEdit = async (id: string): Promise<void> => {
+const handleEdit = async (id: number): Promise<void> => {
   dialogMode.value = 'edit'
 
   // 从列表数据中查找字典类型
   const dictionaryType = tableData.value.find(item => item.id === id)
   if (dictionaryType) {
-    // 将 字典类型查询数据对象 转换为 TypeRequest 类型
+    // 将 DictionaryType 转换为 TypeRequest 类型
     currentFormData.value = {
       code: dictionaryType.code || '',
       name: dictionaryType.name || '',
-      remark: dictionaryType.remark
+      remark: dictionaryType.remark,
+      id: dictionaryType.id
     }
     dialogVisible.value = true
   } else {
@@ -214,12 +214,12 @@ const handleEdit = async (id: string): Promise<void> => {
   }
 }
 
-const handleSave = async (formData: TypeRequest): Promise<void> => {
+const handleSave = async (formData: Partial<TypeRequest> & { id?: number }): Promise<void> => {
   try {
-    let result
+    let result: { code: number; message?: string }
     if (dialogMode.value === 'add') {
       // 新增字典类型
-      result = await addDictionaryType(formData)
+      result = await addDictionaryType(formData as TypeRequest) as { code: number; message?: string }
     } else {
       // 修改字典类型 - 需要找到对应的ID
       const dictionaryType = tableData.value.find(item =>
@@ -227,7 +227,7 @@ const handleSave = async (formData: TypeRequest): Promise<void> => {
         item.code === formData.code
       )
       if (dictionaryType && dictionaryType.id) {
-        result = await updateDictionaryType(Number(dictionaryType.id), formData)
+        result = await updateDictionaryType(dictionaryType.id, formData as TypeRequest) as { code: number; message?: string }
       } else {
         ElMessage({
           type: 'warning',
@@ -259,7 +259,7 @@ const handleSave = async (formData: TypeRequest): Promise<void> => {
   }
 }
 
-const handleDelete = async (id: string): Promise<void> => {
+const handleDelete = async (id: number): Promise<void> => {
   try {
     await ElMessageBox.confirm('您确定要删除该字典类型吗?', '提示', {
       confirmButtonText: '确定',
@@ -267,7 +267,7 @@ const handleDelete = async (id: string): Promise<void> => {
       type: 'warning'
     })
 
-    const result = await deleteDictionaryType(Number(id))
+    const result = await deleteDictionaryType(id) as { code: number; message?: string }
     if (result.code === 200) {
       await fetchDictionaryData()
       ElMessage({

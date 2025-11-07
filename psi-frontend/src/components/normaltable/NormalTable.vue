@@ -336,10 +336,10 @@ defineExpose({
   tableData: () => props.tabdata.rows,
   tableRef,
   // 树形表格相关方法
-  toggleRowExpansion: (row, expanded) => {
+  toggleRowExpansion: (row: any, expanded?: boolean) => {
     tableRef.value?.toggleRowExpansion(row, expanded)
   },
-  setCurrentRow: (row) => {
+  setCurrentRow: (row: any) => {
     tableRef.value?.setCurrentRow(row)
   },
   clearSelection: () => {

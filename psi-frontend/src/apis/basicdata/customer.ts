@@ -55,42 +55,43 @@ export class CustomerAPI {
     } catch (error) {
       console.error('获取客户列表失败:', error);
       // 返回模拟数据作为兜底
+      const mockData = [
+        {
+          id: '1',
+          name: '测试客户1',
+          code: 'CUST001',
+          contactPerson: '张三',
+          phone: '13800138001',
+          email: 'zhangsan@example.com',
+          address: '北京市朝阳区',
+          level: 'VIP',
+          status: 1,
+          createTime: '2024-01-01 10:00:00',
+          updateTime: '2024-01-01 10:00:00'
+        },
+        {
+          id: '2',
+          name: '测试客户2',
+          code: 'CUST002',
+          contactPerson: '李四',
+          phone: '13800138002',
+          email: 'lisi@example.com',
+          address: '上海市浦东新区',
+          level: '普通',
+          status: 1,
+          createTime: '2024-01-02 10:00:00',
+          updateTime: '2024-01-02 10:00:00'
+        }
+      ]
       return {
         code: 200,
         message: 'success',
         data: {
-          records: [
-            {
-              id: '1',
-              name: '测试客户1',
-              code: 'CUST001',
-              contactPerson: '张三',
-              phone: '13800138001',
-              email: 'zhangsan@example.com',
-              address: '北京市朝阳区',
-              level: 'VIP',
-              status: 1,
-              createTime: '2024-01-01 10:00:00',
-              updateTime: '2024-01-01 10:00:00'
-            },
-            {
-              id: '2',
-              name: '测试客户2',
-              code: 'CUST002',
-              contactPerson: '李四',
-              phone: '13800138002',
-              email: 'lisi@example.com',
-              address: '上海市浦东新区',
-              level: '普通',
-              status: 1,
-              createTime: '2024-01-02 10:00:00',
-              updateTime: '2024-01-02 10:00:00'
-            }
-          ],
           total: 2,
-          size: query.size || 10,
-          current: query.current || 1,
-          pages: 1
+          pageIndex: query.pageIndex || 1,
+          pageSize: query.pageSize || 10,
+          pages: 1,
+          rows: mockData
         }
       };
     }

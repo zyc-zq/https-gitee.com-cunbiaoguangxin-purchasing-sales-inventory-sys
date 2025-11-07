@@ -440,22 +440,23 @@ const handleOrgVisibleChange = (visible: boolean) => {
     setTimeout(() => {
       const input = document.querySelector('.org-select .el-input__inner')
       if (input) {
-        input.addEventListener('keydown', handleOrgInputKeydown)
+        input.addEventListener('keydown', handleOrgInputKeydown as EventListener)
       }
     }, 0)
   } else {
     // 移除键盘事件监听
     const input = document.querySelector('.org-select .el-input__inner')
     if (input) {
-      input.removeEventListener('keydown', handleOrgInputKeydown)
+      input.removeEventListener('keydown', handleOrgInputKeydown as EventListener)
     }
   }
 }
 
 // 组织输入框键盘事件处理
-const handleOrgInputKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Enter') {
-    handleOrgRemoteSearch((event.target as HTMLInputElement).value)
+const handleOrgInputKeydown = (event: Event) => {
+  const keyboardEvent = event as KeyboardEvent
+  if (keyboardEvent.key === 'Enter') {
+    handleOrgRemoteSearch((keyboardEvent.target as HTMLInputElement).value)
   }
 }
 
@@ -503,18 +504,18 @@ function handleResetSearch() {
 }
 
 // 处理选中项变化
-const handleSelectionChange = (val: any[]) => {
+const handleSelectionChange = (val: Account[]) => {
   selectedAccounts.value = val
 }
 
 // 分页处理函数
-const handlePageChange = (data: PageDTO<any>) => {
+const handlePageChange = (data: PageDTO<Account>) => {
   tablePageData.value = data
   updateTableData()
 }
 
 // 表格操作处理函数
-const handleTableOperClick = (index: number, row: any, evtname: string) => {
+const handleTableOperClick = (index: number, row: Account, evtname: string) => {
   if (evtname === 'view') {
     handleView(row)
   } else if (evtname === 'delete') {

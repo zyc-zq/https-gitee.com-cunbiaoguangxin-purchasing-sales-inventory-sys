@@ -111,7 +111,18 @@ import { ElMessage } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
 import SearchPopover from './SearchPopover.vue'
-import type { SearchForm } from './SearchPopover.vue'
+
+// 定义搜索表单类型
+interface SearchForm {
+  goodsName?: string
+  goodsNumber?: string
+  goodsSpec?: string
+  goodsCategoryId?: string
+  goodsBrand?: string
+  goodsCode?: string
+  warehouseId?: string
+  stockState?: string
+}
 import DetailDialog from './DetailDialog.vue'
 import { getInventoryList } from '@/apis/warehouse/inventory/index'
 import type {
@@ -121,7 +132,12 @@ import type {
 } from '@/apis/warehouse/inventory/type'
 
 // 响应式数据
-const tableColumn = ref([])
+interface TableColumn {
+  warehouseId?: string
+  name?: string
+  key?: string
+}
+const tableColumn = ref<TableColumn[]>([])
 
 // 库存详情弹窗
 const stockDetailDialog = reactive({
@@ -165,7 +181,7 @@ const tableOperBtns = ref<MyTableOperationsBtn[]>([
 // 处理数据，将仓库记录转换为表格列数据
 function processInventoryData(data: InventoryList[]) {
   return data.map(function (item) {
-    const processedItem = {
+    const processedItem: Record<string, any> = {
       ...item,
       // 添加商品ID字段，用于详情弹窗
       goodsId: item.id,
@@ -177,14 +193,16 @@ function processInventoryData(data: InventoryList[]) {
     if (item.warehouses && Array.isArray(item.warehouses)) {
       item.warehouses.forEach(function (wh: WarehouseDto) {
         // 为每个仓库创建对应的属性
-        processedItem[`warehouse_${wh.warehouseId}.stockNum`] = wh.stockNum
+        if (wh.warehouseId) {
+          processedItem[`warehouse_${wh.warehouseId}.stockNum`] = wh.stockNum
+        }
       })
     }
 
     // 处理辅助属性的仓库数据
     if (item.attrs && Array.isArray(item.attrs)) {
       processedItem.attrs = item.attrs.map(function (attr: CommodityAttributeDto) {
-        const processedAttr = {
+        const processedAttr: Record<string, any> = {
           ...attr,
           // 设置父级ID用于树形结构
           pid: item.id,
@@ -205,7 +223,9 @@ function processInventoryData(data: InventoryList[]) {
         // 处理辅助属性的仓库数据
         if (attr.warehouses && Array.isArray(attr.warehouses)) {
           attr.warehouses.forEach(function (wh: WarehouseDto) {
-            processedAttr[`warehouse_${wh.warehouseId}.stockNum`] = wh.stockNum
+            if (wh.warehouseId) {
+              processedAttr[`warehouse_${wh.warehouseId}.stockNum`] = wh.stockNum
+            }
           })
         }
 
@@ -223,7 +243,7 @@ function showStockDetail(row: any) {
 
   // 如果是辅助属性，则显示其父级商品的详情
   const goodsData = row.hasOwnProperty('pid')
-    ? tablePageData.rows.find((item) => item.id === row.pid)
+    ? (tablePageData.rows || []).find((item) => item.id === row.pid) || row
     : row
 
   stockDetailDialog.goodsData = {
@@ -263,7 +283,7 @@ function handleDetailExport(exportData: any) {
 // 获取库存数据
 async function fetchInventoryData(): Promise<void> {
   try {
-    const params = {
+    const params: Record<string, any> = {
       pageIndex: tablePageData.pageIndex,
       pageSize: tablePageData.pageSize,
       ...searchFrom.value
@@ -323,7 +343,7 @@ async function fetchInventoryData(): Promise<void> {
 
 // 从数据中提取仓库列信息
 function extractWarehouseColumns(data: InventoryList[]) {
-  const warehouseMap = new Map()
+  const warehouseMap = new Map<string, TableColumn>()
 
   data.forEach(function (item) {
     // 处理主商品的仓库
@@ -357,7 +377,7 @@ function extractWarehouseColumns(data: InventoryList[]) {
     }
   })
 
-  tableColumn.value = Array.from(warehouseMap.values())
+  tableColumn.value = Array.from(warehouseMap.values()) as TableColumn[]
 }
 
 // 搜索方法

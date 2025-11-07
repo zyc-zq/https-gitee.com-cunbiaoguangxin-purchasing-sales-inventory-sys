@@ -49,7 +49,7 @@
       </el-form-item>
 
       <el-form-item label="备注" prop="remark">
-        <el-input v-model="formData.remark" type="textarea" rows="4" placeholder="请输入" />
+        <el-input v-model="formData.remark" type="textarea" :rows="4" placeholder="请输入" />
       </el-form-item>
     </el-form>
 

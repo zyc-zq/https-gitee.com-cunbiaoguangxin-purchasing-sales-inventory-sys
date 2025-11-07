@@ -2,7 +2,7 @@
   <div class="supplier-document-page">
     <div class="page-header">
       <h1>供应商单据展示</h1>
-      <el-button type="primary" @click="fetchData">刷新数据</el-button>
+      <el-button type="primary" @click="() => fetchData()">刷新数据</el-button>
     </div>
 
     <div style="background-color: #fff; padding: 10px 5px">
@@ -35,11 +35,20 @@
 import { ref, onMounted } from 'vue'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import TreeTableExample from './TreeTableExample.vue'
-import { createPageDTO } from '@/components/normaltable/type'
+import { createPageDTO, type MyTableColumn, type PageDTO } from '@/components/normaltable/type'
+
+// 定义供应商单据数据类型
+interface SupplierDocument {
+  id: number
+  belongOrg: string
+  supplier: string
+  documentTime: string
+  documentNo: string
+}
 
 // 表格数据
-const tableData = ref(
-  createPageDTO({
+const tableData = ref<PageDTO<SupplierDocument>>(
+  createPageDTO<SupplierDocument>({
     pageIndex: 1,
     pageSize: 20,
     total: 0,
@@ -48,11 +57,11 @@ const tableData = ref(
 )
 
 // 表格列配置
-const tableColumns = ref([
-  { prop: 'belongOrg', label: '所属组织', minWidth: 120, align: 'center' },
-  { prop: 'supplier', label: '供应商', minWidth: 120, align: 'center' },
-  { prop: 'documentTime', label: '单据时间', minWidth: 120, align: 'center' },
-  { prop: 'documentNo', label: '单据编号', minWidth: 180, align: 'center' }
+const tableColumns = ref<MyTableColumn[]>([
+  { prop: 'belongOrg', label: '所属组织', 'min-width': 120, align: 'center' },
+  { prop: 'supplier', label: '供应商', 'min-width': 120, align: 'center' },
+  { prop: 'documentTime', label: '单据时间', 'min-width': 120, align: 'center' },
+  { prop: 'documentNo', label: '单据编号', 'min-width': 180, align: 'center' }
 ])
 
 // 模拟获取供应商单据数据
@@ -78,15 +87,15 @@ const getSupplierDocuments = async () => {
 }
 
 // 分页变化处理
-const handlePageChange = async (pageInfo: any) => {
+const handlePageChange = async (pageInfo: PageDTO<SupplierDocument>) => {
   console.log('分页变化:', pageInfo)
   await fetchData(pageInfo)
 }
 
 // 获取数据
-const fetchData = async (pageInfo: any = {}) => {
+const fetchData = async (pageInfo: Partial<PageDTO<SupplierDocument>> = {}) => {
   try {
-    const result: any = await getSupplierDocuments()
+    const result = await getSupplierDocuments() as { data: { content: SupplierDocument[]; totalElements: number } }
     const data = result.data
 
     // 更新表格数据
