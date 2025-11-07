@@ -42,8 +42,8 @@
 #include "sales_receipts_table/SalesReceiptsTableController.h"
 #include "supplier_statement/SupplierStatementController.h"
 #include "ApiHelper.h"
-#include "account_payable_aging_report\AccountPayableAgingReportController.h"
-#include "inventory_balance_report\InventoryBalanceReportController.h"
+#include "account_payable_aging_report/AccountPayableAgingReportController.h"
+#include "inventory_balance_report/InventoryBalanceReportController.h"
 
 // ��������˹ر�Swagger�ĵ���
 #ifdef CLOSE_SWAGGER_DOC

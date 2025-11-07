@@ -4,7 +4,7 @@
 #include"domain/vo/BaseJsonVO.h"
 #include"domain/query/PageQuery.h"
 #include"../../Macros.h"
-#include"Serverinfo.h"
+#include"ServerInfo.h"
 #include"ApiHelper.h"
 #include"../../domain/vo/sale_detail/Sale_DetailVO.h"
 #include"../../domain/query/sale_detail/Sale_DetailQuery.h"

@@ -46,7 +46,7 @@ public:
 		API_DEF_ADD_PAGE_PARAMS();
 	}
 	// 3.2 获取报表接口处理
-	ENDPOINT(API_M_GET, "/sales_detail_report", queryProcurementDetailReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/salesDetailReport", queryProcurementDetailReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 解析查询参数为Query领域模型
 		API_HANDLER_QUERY_PARAM(sdrQuery, ProcurementDetailReportQuery, queryParams);
 		// 呼叫执行函数响应结果
@@ -54,7 +54,7 @@ public:
 	}
 	// 3.1 导出接口描述 导出全部不分页
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
-		ZH_WORDS_GETTER("sales_detail_repory.export.xlsx.summary"),
+		ZH_WORDS_GETTER("sales_detail_repory.exportxlsx.summary"),
 		exportSaleDetailReportXlsx,
 		ProcurementDetailReportQuery,
 		Void,
@@ -64,7 +64,7 @@ public:
 	// 3.2 导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(
 		API_M_GET,
-		"/sales_detail_report/export.xlsx",
+		"/salesDetailReport/exportXlsx",
 		exportSaleDetailReportXlsx,
 		QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(sdrQuery, ProcurementDetailReportQuery, queryParams);

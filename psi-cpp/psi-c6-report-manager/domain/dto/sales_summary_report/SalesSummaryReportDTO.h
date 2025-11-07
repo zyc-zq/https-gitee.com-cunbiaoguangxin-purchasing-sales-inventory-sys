@@ -1,7 +1,7 @@
 #pragma once
 
-#ifndef _SAMPLE_DTO_
-#define _SAMPLE_DTO_
+#ifndef _SalesSummaryReport_DTO_
+#define _SalesSummaryReport_DTO_
 #include "../../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
@@ -16,10 +16,10 @@ class SalesSummaryReportDTO : public oatpp::DTO
 
 	/*不向用户展示*/
 	//编号
-	DTO_FIELD(String, id);
+	/*DTO_FIELD(String, id);
 	DTO_FIELD_INFO(id) {
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.id");
-	}
+	}*/
 
 	/*用户可见*/
 	//商品名称
@@ -93,4 +93,4 @@ class SalesSummaryReportPageDTO : public PageDTO<SalesSummaryReportDTO::Wrapper>
 };
 
 #include OATPP_CODEGEN_END(DTO)
-#endif // !_SAMPLE_DTO_
+#endif // !_SalesSummaryReport_DTO_

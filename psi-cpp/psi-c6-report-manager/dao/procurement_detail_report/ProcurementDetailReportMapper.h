@@ -9,35 +9,6 @@
 
 
 /*
-采购明细表字段匹配映射
-*/
-//class ProcurementDetailReportMapper : public Mapper<ProcurementDetailReportViewDO>
-//{
-//public:
-//	ProcurementDetailReportViewDO mapper(ResultSet* resultSet) const override
-//    {
-//        ProcurementDetailReportViewDO data;
-//		data.setId(resultSet->getString("id"));
-//		data.setSource(resultSet->getString("source"));
-//		data.setFrame(resultSet->getString("frame"));
-//		data.setSupplier(resultSet->getString("supplier"));
-//		data.setTime(resultSet->getString("time"));
-//		data.setNumber(resultSet->getString("number"));
-//		data.setGoods(resultSet->getString("goods"));
-//		data.setAttr(resultSet->getString("attr"));
-//		data.setUnit(resultSet->getString("unit"));
-//		data.setWarehouse(resultSet->getString("warehouse"));
-//		data.setNums(resultSet->getDouble("nums"));
-//		data.setDsc(resultSet->getDouble("dsc"));
-//		data.setTotal(resultSet->getDouble("total"));
-//		data.setTat(resultSet->getDouble("tat"));
-//		data.setTpt(resultSet->getDouble("tpt"));
-//		data.setData(resultSet->getString("data"));
-//        return data;
-//    }
-//};
-
-/*
 采购明细表字段匹配映射-创建智能指针对象
 */
 class ProcurementDetailReportWrapperPtr : public Mapper<ProcurementDetailReportViewDOPtr>
@@ -56,6 +27,7 @@ public:
 		data->setAttr(resultSet->getString("attr"));
 		data->setUnit(resultSet->getString("unit"));
 		data->setWarehouse(resultSet->getString("warehouse"));
+		data->setPrice(resultSet->getDouble("price"));
 		data->setNums(resultSet->getDouble("nums"));
 		data->setDsc(resultSet->getDouble("dsc"));
 		data->setTotal(resultSet->getDouble("total"));

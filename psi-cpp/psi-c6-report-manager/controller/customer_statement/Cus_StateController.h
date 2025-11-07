@@ -7,7 +7,7 @@
 #include"domain/vo/BaseJsonVO.h"
 #include"domain/query/PageQuery.h"
 #include"../../Macros.h"
-#include"Serverinfo.h"
+#include"ServerInfo.h"
 #include"../../domain/vo/customer_statement/Cus_StateVO.h"
 #include"../../domain/query/customer_statement/Cus_StateQuery.h"
 #include"../../domain/dto/customer_statement/Cus_StateDTO.h"
