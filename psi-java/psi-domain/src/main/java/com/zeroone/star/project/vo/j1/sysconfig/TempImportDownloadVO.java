@@ -21,7 +21,7 @@ public class TempImportDownloadVO {
     @ApiModelProperty(value = "模板名称", example = "系统参数模板")
     private String templateName;
 
-    @ApiModelProperty(value = "模板编码", example = "UTF-8")
+    @ApiModelProperty(value = "模板编码", example = "17904ad5-f37b-4a87-b69b-85e2a8a146d3")
     private String templateCode;
 
     @ApiModelProperty(value = "文件存储方式", example = "excel")
