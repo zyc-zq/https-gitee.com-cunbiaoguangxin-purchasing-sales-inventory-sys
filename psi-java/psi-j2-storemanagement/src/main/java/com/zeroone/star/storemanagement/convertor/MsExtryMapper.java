@@ -44,4 +44,12 @@ public interface MsExtryMapper {
     ExtryInfoDO addDtoToExtryInfo(OtherOutListDTO dto);
 
     ExtryInfoDO addDetailDtoToExtryInfo(OtherOutListInfoDTO detail);
+
+
+    /**
+     * 映射实体
+     * @param otherOutListDTO OtherOutListDTO
+     * @return 实体
+     */
+    ExtryDO otherOutListDtoToExtry(OtherOutListDTO otherOutListDTO);
 }

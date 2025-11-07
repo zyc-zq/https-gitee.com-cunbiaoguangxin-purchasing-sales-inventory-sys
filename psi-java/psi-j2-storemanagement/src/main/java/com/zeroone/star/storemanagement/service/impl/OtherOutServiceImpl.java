@@ -6,6 +6,7 @@ import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zeroone.star.project.components.user.UserDTO;
 import com.zeroone.star.project.components.user.UserHolder;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j2.store.CostDTO;
@@ -14,7 +15,6 @@ import com.zeroone.star.project.dto.j2.store.OtherOutListInfoDTO;
 import com.zeroone.star.project.query.j2.store.OtherOutQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.storemanagement.convertor.ExtryConverter;
-import com.zeroone.star.storemanagement.convertor.MsEntryMapper;
 import com.zeroone.star.storemanagement.convertor.MsExtryMapper;
 import com.zeroone.star.storemanagement.entity.*;
 import com.zeroone.star.storemanagement.mapper.*;
@@ -70,7 +70,8 @@ public class  OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> i
     private UserHolder userHolder;
     @Resource
     ExtryConverter extryConverter;
-    @Autowired
+
+    @Resource
     MsExtryMapper ms;
     private final Snowflake snowflake = IdUtil.getSnowflake();
     @Override
@@ -482,6 +483,127 @@ public class  OtherOutServiceImpl extends ServiceImpl<OtherOutMapper, ExtryDO> i
         pageDTO.setRows(dtoList);
         log.info("查询其他入库单列表成功, 共{}条记录", doResult.getTotal());
         return JsonVO.success(pageDTO);
+    }
+
+    @Override
+    @Transactional
+    public List<String> deleteOtherOutList(List<Integer> ids) {
+        // 用于记录成功删除的出库单编号
+        List<String> deletedList = new ArrayList<>();
+
+        // 1.判断出库单是否存在
+        List<ExtryDO> existingLists = otherOutMapper.selectBatchIds(ids);
+        if (existingLists.size() != ids.size()) {
+            log.info("部分出库单不存在");
+            return deletedList;
+        }
+
+        // 2.检查用户权限
+        if (!checkPermission()) {
+            log.info("用户无操作权限");
+            return deletedList;
+        }
+
+        //3.判断出库单是否审核并删除未审核的
+        int count = 0;
+        for (ExtryDO extryDO : existingLists) {
+            if (extryDO.getExamine() == 1) {
+                log.info("出库单已审核，不能删除，单号: {}", extryDO.getNumber());
+            } else {
+                // 4.删除出库单
+                otherOutMapper.deleteById(extryDO.getId());
+                // 5.删除出库单详细
+                otherOutInfoMapper.deleteById(extryDO.getId());
+                count++;
+                // 记录成功删除的出库单编号
+                deletedList.add(extryDO.getNumber());
+            }
+        }
+
+        // 5.记录删除结果
+        if (count != ids.size()) {
+            log.info("删除出库单完成，预期删除{}条，实际删除{}条", ids.size(), count);
+        } else {
+            log.info("成功删除{}条出库单", count);
+        }
+        return deletedList;
+    }
+
+    @Override
+    public void updateOtherOutList(OtherOutListDTO otherOutListDTO) {
+        // 1.判断出库单是否存在
+        Integer examine = otherOutMapper.getExamineById(otherOutListDTO.getId());
+        if (examine == null) {
+            throw new RuntimeException("出库单不存在");
+        }
+        if (examine == 1) {
+            throw new RuntimeException("出库单已审核,无法修改");
+        }
+        // 2.更新出库单
+        ExtryDO extry = ms.otherOutListDtoToExtry(otherOutListDTO);
+        otherOutMapper.updateById(extry);
+
+        //3.获取出库单详情列表
+        List<OtherOutListInfoDTO> otherOutListInfoDTOList = otherOutListDTO.getOtherOutListInfoDTOList();
+        //判断是否为空
+        if (otherOutListInfoDTOList == null || otherOutListInfoDTOList.isEmpty()) {
+            throw new RuntimeException("出库单详情列表不能为空");
+        }
+        //4.删除原先的出库单详情数据
+        otherOutInfoMapper.deleteById(otherOutListDTO.getId());
+        //5.插入新的出库单详情数据
+        List<ExtryInfoDO> extryInfoList = new ArrayList<>();
+        for (OtherOutListInfoDTO otherOutListInfoDTO : otherOutListInfoDTOList) {
+            ExtryInfoDO extryInfo = new ExtryInfoDO();
+            BeanUtils.copyProperties(otherOutListInfoDTO, extryInfo);
+            extryInfo.setPid(otherOutListDTO.getId());
+            extryInfoList.add(extryInfo);
+            extryInfo.setId(snowflake.nextIdStr());
+        }
+        otherOutInfoMapper.insertBatch(extryInfoList);
+
+        //6.获取单据花费列表
+        List<CostDTO> costDTOList = otherOutListDTO.getCostDTOList();
+        //7.删除原先的单据花费数据
+        costMapper.deleteBycls(otherOutListDTO.getId());
+
+        //8.插入新的花费单据数据
+        List<CostDO> costList = new ArrayList<>();
+        for (CostDTO costDTO : costDTOList) {
+            CostDO cost = new CostDO();
+            BeanUtils.copyProperties(costDTO, cost);
+            cost.setCls(otherOutListDTO.getId());
+            cost.setType("extry");
+            cost.setTime(extry.getTime());
+            cost.setSettle(BigDecimal.valueOf(0.0000));
+            cost.setState(0);
+            cost.setId(snowflake.nextIdStr());
+            costList.add(cost);
+        }
+        costMapper.insertBatch(costList);
+
+        //9.更新操作日志表和单据记录表
+        UserDTO userDTO = null;
+        try {
+            userDTO = userHolder.getCurrentUser();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        LogDO log = new LogDO();
+        log.setUser(userDTO.getUsername());
+        log.setTime(extry.getTime());
+        log.setInfo("更新其他出库单"+"["+otherOutListDTO.getNumber()+"]");
+        log.setId(snowflake.nextIdStr());
+        logMapper.insert(log);
+        RecordDO record = new RecordDO();
+        record.setUser(userDTO.getUsername());
+        record.setType("extry");
+        record.setSource(otherOutListDTO.getId());
+        record.setTime(extry.getTime());
+        record.setInfo("更新单据");
+        record.setId(snowflake.nextIdStr());
+        recordMapper.insert(record);
+
     }
 
     private ExtryDO convertToEntity(ExtryDO dto) {

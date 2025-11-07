@@ -54,32 +54,21 @@ public class OtherOutController implements OtherOutApis {
         otherOutListService.check(ids);
         return JsonVO.success("success");
     }
+
     @PutMapping("/update")
     @ApiOperation(value = "修改其他出库单")
     @Override
-    public JsonVO<String> updateOtherOutList(OtherOutListDTO otherOutListDTO) {
-        // TODO: 实现修改其他出库单的业务逻辑
-        // 1. 参数验证
-        // 2. 检查出库单是否存在
-        // 3. 检查出库单状态是否允许修改
-        // 4. 更新出库单信息
-        // 5. 更新库存信息
-        // 6. 记录操作日志
-        return JsonVO.success("修改成功");
+    public JsonVO<String> updateOtherOutList(@RequestBody OtherOutListDTO otherOutListDTO) {
+        otherOutListService.updateOtherOutList(otherOutListDTO);
+
+        return JsonVO.success(otherOutListDTO.getId());
     }
+
     @DeleteMapping("/delete")
     @ApiOperation(value = "删除其他出库单")
     @Override
-    public JsonVO<String> deleteOtherOutList(List<Integer> ids) {
-        // TODO: 实现删除其他出库单的业务逻辑
-        // 1. 参数验证
-        // 2. 检查出库单是否存在
-        // 3. 检查出库单状态是否允许删除
-        // 4. 删除出库单明细
-        // 5. 删除出库单主表
-        // 6. 恢复库存信息
-        // 7. 记录操作日志
-        return JsonVO.success("删除成功");
+    public JsonVO<List<String>> deleteOtherOutList(@RequestBody List<Integer> ids) {
+        return JsonVO.success(otherOutListService.deleteOtherOutList(ids));
     }
 
     @GetMapping("/list")

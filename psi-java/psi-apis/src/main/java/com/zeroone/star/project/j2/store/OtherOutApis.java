@@ -44,7 +44,7 @@ public interface OtherOutApis {
      * @param ids 删除的出库单ID列表
      * @return 删除结果
      */
-    JsonVO<String> deleteOtherOutList(List<Integer> ids);
+    JsonVO<List<String>> deleteOtherOutList(List<Integer> ids);
 
     /**
      * 获取其他出库单列表

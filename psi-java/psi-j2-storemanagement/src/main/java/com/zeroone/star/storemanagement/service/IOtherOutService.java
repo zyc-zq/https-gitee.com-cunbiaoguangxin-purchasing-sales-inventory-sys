@@ -28,4 +28,8 @@ public interface IOtherOutService extends IService<ExtryDO> {
     JsonVO<OtherOutListInfoDTO> getOtherOutListInfo(String id);
 
     JsonVO<PageDTO<OtherOutListDTO>> listOtherOut(OtherOutQuery query);
+
+    List<String> deleteOtherOutList(List<Integer> ids);
+
+    void updateOtherOutList(OtherOutListDTO otherOutListDTO);
 }
