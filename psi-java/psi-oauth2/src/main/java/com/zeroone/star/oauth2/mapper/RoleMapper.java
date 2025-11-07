@@ -26,5 +26,5 @@ public interface RoleMapper extends BaseMapper<Role> {
      * @param ids 菜单路径
      * @return 返回所有对应的url
      */
-    List<String> selectUrlByIds(List<Integer> ids);
+    List<String> selectNameByIds(List<Integer> ids);
 }

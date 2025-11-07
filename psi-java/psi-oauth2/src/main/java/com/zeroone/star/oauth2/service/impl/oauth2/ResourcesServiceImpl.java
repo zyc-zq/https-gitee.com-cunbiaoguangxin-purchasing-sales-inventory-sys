@@ -45,83 +45,98 @@ public class ResourcesServiceImpl {
 
     /**
      * 实现角色权限的缓存
+     * Redis 结构：key=RedisConstant.RESOURCE_ROLES_MAP（总Hash键），
+     * field=权限的url，value=对应角色的keyword的集合
      */
     public void loadData(boolean isClearCacheBeforeLoad) {
-        // 1. 清除旧缓存
+        // 1. 清除旧缓存（直接删除总Hash键，一次性清理所有角色权限缓存）
         if (isClearCacheBeforeLoad) {
             redisTemplate.delete(RedisConstant.RESOURCE_ROLES_MAP);
+            log.info("已清除旧缓存：{}", RedisConstant.RESOURCE_ROLES_MAP);
         }
 
         // 2. 批量收集所有角色的 fun id + 角色-Id映射（避免循环查库）
         List<Role> roles = roleService.listRoleByMenuPath(null);
+
         if (CollectionUtils.isEmpty(roles)) {
             log.warn("未查询到任何角色，无需加载缓存");
             return;
         }
 
-        Map<String, List<Integer>> roleToFunIdsMap = new HashMap<>(roles.size()); // 角色名→funId列表
-        Set<Integer> allFunIds = new HashSet<>(); // 所有funId去重（批量查URL用）
+        //keyword->func_perm的ids进行对应，遇见不一样的，将他的url添加到List里，
+        // 然后把当前角色的keyword加到value集合里
+
+        //角色和funid的对应
+        Map<String, List<Integer>> roleToFunIdsMap = new HashMap<>(roles.size()); // 角色keyword→funId列表
+        Set<Integer> allFunIds = new HashSet<>(); // 所有funId去重（批量查name用）
 
         for (Role role : roles) {
-            String roleName = role.getName();
+            String keyword = role.getKeyword();
             String rootJson = role.getRoot();
             List<Integer> funIds = extractFunIdsToIntegerList(rootJson);
 
             if (!CollectionUtils.isEmpty(funIds)) {
-                roleToFunIdsMap.put(roleName, funIds);
+                roleToFunIdsMap.put(keyword, funIds);
                 allFunIds.addAll(funIds);
             }
         }
 
-        // 3. 一次性查询所有funId对应的URL（仅1次SQL，核心优化）
+        // 3. 一次性查询所有funId对应的Name（仅1次SQL，核心优化）
         if (allFunIds.isEmpty()) {
             log.warn("所有角色均无功能权限，未写入Redis");
             return;
         }
-        List<String> allUrls = roleMapper.selectUrlByIds(new ArrayList<>(allFunIds));
+        List<String> allUrls = roleMapper.selectNameByIds(new ArrayList<>(allFunIds));
         if (CollectionUtils.isEmpty(allUrls)) {
-            log.warn("未查询到任何功能权限URL，未写入Redis");
+            log.warn("未查询到任何功能权限name，未写入Redis");
             return;
         }
 
-        // 4. 构建：funId→URL的映射（关键：通过原查询逻辑反向关联，无需新增实体）
-        // 注意：这里需要确保 selectUrlsByIds 返回的URL顺序与idList顺序一致（MyBatis默认一致）
+        // 4. 构建：funId→url的映射（确保顺序一致，MyBatis默认与入参id顺序一致）
         List<Integer> allFunIdList = new ArrayList<>(allFunIds);
         Map<Integer, String> funIdToUrlMap = new HashMap<>(allFunIdList.size());
         for (int i = 0; i < allFunIdList.size() && i < allUrls.size(); i++) {
             Integer funId = allFunIdList.get(i);
-            String url = allUrls.get(i);
-            if (url != null && !url.trim().isEmpty()) {
-                funIdToUrlMap.put(funId, url.trim());
+            String Url = allUrls.get(i);
+            if (Url != null && !Url.trim().isEmpty()) {
+                funIdToUrlMap.put(funId, Url.trim());
             }
         }
 
-        // 5. 构建缓存：key=URL，value=多角色拼接（用"|"分隔，避免覆盖）
-        Map<String, String> resourceRolesMap = new TreeMap<>();
+        //权限的url 对应 role的keyword集合
+        //通过遍历role里的funid去找每一个url，不在Map里作为键的，就加上然后给
+        Map<String, List<String>> rolePermissionHash = new HashMap<>(roleToFunIdsMap.size());
+        //keyword和funid的对应
         for (Map.Entry<String, List<Integer>> entry : roleToFunIdsMap.entrySet()) {
-            String roleName = entry.getKey();
+
             List<Integer> funIds = entry.getValue();
-
+            String key = entry.getKey();
             for (Integer funId : funIds) {
+                //所有符合的键
+                List<String> keys=new ArrayList<>();
                 String url = funIdToUrlMap.get(funId);
-                if (url == null) continue;
-
-                // 多角色拼接：已存在则追加，不存在则直接存
-                resourceRolesMap.put(url, resourceRolesMap.containsKey(url)
-                        ? resourceRolesMap.get(url) + "|" + roleName
-                        : roleName);
+                if ( url!= null && !rolePermissionHash.containsKey(url)) {
+                    keys.add(key);
+                    rolePermissionHash.put(url, keys);
+                }else if (rolePermissionHash.containsKey(url)) {
+                    keys.add(key);
+                }
             }
+
         }
 
-        // 6. 写入Redis（批量写入，仅1次交互）
-        if (!resourceRolesMap.isEmpty()) {
-            redisTemplate.opsForHash().putAll(RedisConstant.RESOURCE_ROLES_MAP, resourceRolesMap);
-//            redisTemplate.expire(RedisConstant.RESOURCE_ROLES_MAP, 8, TimeUnit.HOURS);
-            log.info("缓存加载完成！共缓存{}个URL的权限关系", resourceRolesMap.size());
+        // 6. 写入Redis（核心：单层Hash结构，总键=RESOURCE_ROLES_MAP）
+        if (!rolePermissionHash.isEmpty()) {
+            // 批量写入Hash：key=总键，field=keyword，value=name集合JSON
+            redisTemplate.opsForHash().putAll(RedisConstant.RESOURCE_ROLES_MAP, rolePermissionHash);
+            log.info("缓存加载完成！总Hash键：{}，共缓存{}个角色的权限集合",
+                    RedisConstant.RESOURCE_ROLES_MAP, rolePermissionHash.size());
+
         } else {
-            log.warn("未匹配到任何URL-角色关系，未写入Redis");
+            log.warn("未匹配到任何角色-权限关系，未写入Redis");
         }
     }
+
 
     /**
      * 从 JSON 字符串中提取 fun 数组下的 id，并转换为 List<Integer>
