@@ -51,7 +51,7 @@
         <!-- 操作列 - 使用自定义模板 -->
         <el-table-column label="相关操作" align="center" min-width="100px" fixed="right">
           <template #default="scope">
-            <el-button @click="showStockDetail(scope.row)" size="mini">详情</el-button>
+            <el-button @click="showStockDetail(scope.row)" size="small">详情</el-button>
           </template>
         </el-table-column>
       </template>
@@ -110,7 +110,7 @@ interface SearchForm {
 }
 import DetailDialog from './DetailDialog.vue'
 import { getInventoryList } from '@/apis/warehouse/inventory/index'
-import type { InventoryList, WarehouseDto } from '@/apis/warehouse/inventory/type'
+import type { InventoryList, WarehouseDto, CommodityAttributeDto } from '@/apis/warehouse/inventory/type'
 
 // 响应式数据
 interface TableColumn {
@@ -160,7 +160,7 @@ const tableOperBtns = ref<MyTableOperationsBtn[]>([
 // 处理数据，将仓库记录转换为表格列数据
 const processInventoryData = (data: InventoryList[]) => {
   return data.map((item) => {
-    const processedItem = {
+    const processedItem: any = {
       ...item,
       // 添加商品ID字段，用于详情弹窗
       goodsId: item.id

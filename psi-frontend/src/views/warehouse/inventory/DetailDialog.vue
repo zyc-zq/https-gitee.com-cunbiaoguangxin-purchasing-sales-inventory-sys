@@ -48,8 +48,8 @@ import NormalTable from '@/components/normaltable/NormalTable.vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { PageDTO, MyTableColumn } from '@/components/normaltable/type'
 import type { GoodSearchConfig, SearchFormData } from '@/components/goodSearchConpoent/type'
-import { getInventoryDetailList } from '@/apis/warehouse/inventory/index'
-import type { DetailRequest, InventoryDetailDTO, InventoryList } from '@/apis/warehouse/inventory/type'
+import { getInventoryDetailList, type DetailRequest } from '@/apis/warehouse/inventory/index'
+import type { InventoryDetailDTO, InventoryList } from '@/apis/warehouse/inventory/type'
 import { formatDateTime } from '@/utils/time'
 
 // 定义导出数据类型
@@ -256,7 +256,6 @@ function handleSearch(formData: SearchFormData) {
   searchParams.value = {
     documentNumber: formData.documentNumber,
     documentTypes: formData.documentTypes,
-    direction: formData.direction,
     startDate: formData.startTime ? new Date(formData.startTime) : undefined,
     endDate: formData.endTime ? new Date(formData.endTime) : undefined
   }
