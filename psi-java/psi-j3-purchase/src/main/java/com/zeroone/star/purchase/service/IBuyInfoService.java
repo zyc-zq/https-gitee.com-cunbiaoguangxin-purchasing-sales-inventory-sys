@@ -3,6 +3,8 @@ package com.zeroone.star.purchase.service;
 import com.zeroone.star.purchase.DO.BuyInfoDO;
 import com.baomidou.mybatisplus.extension.service.IService;
 
+import java.util.List;
+
 /**
  * <p>
  * 采购单详情 服务类
@@ -13,4 +15,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IBuyInfoService extends IService<BuyInfoDO> {
 
+    List<BuyInfoDO> selectBatchByPids (List<String> pids);
 }

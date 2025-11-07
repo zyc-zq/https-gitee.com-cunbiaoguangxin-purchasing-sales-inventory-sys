@@ -8,16 +8,38 @@ import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseNoteApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
+
 import com.zeroone.star.purchase.service.PurchaseNoteService;
 import io.swagger.annotations.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+
+import com.zeroone.star.purchase.service.IBuyService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.*;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
 import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+
+import javax.annotation.Resource;
 import javax.validation.Valid;
+import javax.validation.constraints.Pattern;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import static com.zeroone.star.project.vo.JsonVO.create;
@@ -33,10 +55,15 @@ import static com.zeroone.star.project.vo.JsonVO.success;
 @RequestMapping("purchase-note")
 @Api(tags = "采购管理-采购单")
 @Validated
+@Slf4j
 public class PurchaseNoteController implements PurchaseNoteApis {
+
 
     @Autowired
     private PurchaseNoteService purchaseNoteService;
+
+    @Resource
+    private IBuyService buyService;
 
     @ApiOperation("获取采购单列表")
     @GetMapping("/list")
@@ -50,22 +77,112 @@ public class PurchaseNoteController implements PurchaseNoteApis {
         return null;
     }
 
-    @ApiOperation("导入采购单")
+    /**
+     * 导入数据
+     * author: 小阳
+     */
+    @ApiOperation("导入数据")
     @PostMapping("/import")
     public JsonVO<String> importPurchaseNote(MultipartFile excelFile) {
-        return null;
+        log.info("开始导入采购单数据");
+        // 校验是否是excel文件
+        // 是
+        try {
+            return buyService.importPurchaseNote(excelFile);
+        } catch (IOException e) {
+            log.error("导入采购单数据失败", e);
+            return JsonVO.fail("导入采购单数据失败");
+        }
     }
 
-    @ApiOperation("批量导出采购单简易报表")
-    @GetMapping("/export/simple")
-    public ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(@RequestBody List<String> ids) {
-        return null;
+    /**
+     * 导出简易报表
+     * author: 小阳
+     */
+    @ApiOperation("导出简易报表")
+    @GetMapping(value = "/export/simple", produces = "application/octet-stream")
+    public ResponseEntity<byte[]> exportPurchaseNoteSimpleReport(
+            @RequestParam("ids") List< String> ids) {
+        log.info("开始导出采购单simple报表,ids = {}",ids);
+
+        // 在括号里面创造输出流，jvm会自动关闭流
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()){
+            // 1. 调用service把数据写到输出流中
+            buyService.exportPurchaseNoteStreaming(ids, baos);
+            byte[] bytes = baos.toByteArray();
+            // 2.生成唯一文件名（时间戳或 UUID）
+            String filename = "采购订单简易报表-" +
+                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                    + ".xlsx";
+
+            // 3.处理中文文件名兼容性,
+            // 指定处理方式
+            ContentDisposition contentDisposition = ContentDisposition.builder("attachment")
+                    .filename(filename, StandardCharsets.UTF_8)
+                    .build();
+
+            // 响应头
+            HttpHeaders headers = new HttpHeaders();
+
+            headers.setContentDisposition(contentDisposition);
+
+            // 1. 设置响应类型为excel
+            headers.setContentType(MediaType.parseMediaType(
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+            headers.setContentLength(bytes.length);
+
+            // 指定编码
+            headers.set("Content-Encoding", "UTF-8");
+
+            return new ResponseEntity<>(bytes, headers, HttpStatus.OK);
+        } catch (Exception e) {
+            log.error("导出采购单simple报表失败", e);
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
-    @ApiOperation("批量导出采购单详细报表")
+    /**
+     * 导出详细报表
+     * author: 小阳
+     */
+    @ApiOperation("导出详细报表")
     @GetMapping("/export/detail")
-    public ResponseEntity<byte[]> exportPurchaseNoteDetailReport( List<String> ids) {
-        return null;
+    public ResponseEntity<byte[]> exportPurchaseNoteDetailReport(@RequestParam("ids")List<String> ids) {
+        log.info("开始导出采购单detail报表,ids = {}",ids);
+        // TODO 参数校验，只能传数字。
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()){
+            // 1. 调用service把数据写到输出流中
+            buyService.exportPurchaseNoteDetailStreaming(ids, baos);
+
+            // 2.生成唯一文件名（时间戳或 UUID）
+            String filename = "采购单-" +
+                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                    + ".zip";
+
+            // 3.处理中文文件名兼容性
+            String encodedFileName = URLEncoder.encode(filename, "UTF-8")
+                    .replaceAll("\\+", "%20");
+
+            // 4.设置响应头
+            HttpHeaders headers = new HttpHeaders();
+            // 更改编码格式，防止乱码。
+            // 并指定处理方式
+            headers.add("Content-Disposition",
+                    "attachment; filename*=UTF-8''" + encodedFileName);
+            // 设置响应类型
+            headers.setContentType(MediaType.parseMediaType("application/zip"));
+            // 指定数据内容编码
+            headers.set("Content-Encoding", "UTF-8");
+
+            // 5.返回响应数据
+            return new ResponseEntity<>(baos.toByteArray(), headers, HttpStatus.OK);
+        } catch (Exception e) {
+            log.error("导出采购单simple报表失败", e);
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+
     }
 
     /**

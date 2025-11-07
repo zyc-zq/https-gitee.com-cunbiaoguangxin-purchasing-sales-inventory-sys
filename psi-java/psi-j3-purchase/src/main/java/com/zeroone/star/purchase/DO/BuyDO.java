@@ -1,5 +1,6 @@
 package com.zeroone.star.purchase.DO;
 
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -21,12 +22,12 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-@TableName("`buy`")
+
+@TableName("buy")
 public class BuyDO implements Serializable {
 
     private static final long serialVersionUID = 1L;
-
-    @TableId(value = "id", type = IdType.ASSIGN_ID) // 配置自增主键
+    @TableId(value = "id", type = IdType.ASSIGN_UUID)
     private String id;
 
     /**
@@ -114,6 +115,7 @@ public class BuyDO implements Serializable {
      */
     private Integer nucleus;
 
+
     /**
      * 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]
      */
@@ -135,6 +137,5 @@ public class BuyDO implements Serializable {
      */
     @TableField("`user`") // 解决关键字冲突
     private String user;
-
 
 }
