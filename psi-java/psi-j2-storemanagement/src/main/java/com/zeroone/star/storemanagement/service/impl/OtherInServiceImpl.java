@@ -863,7 +863,11 @@ public class OtherInServiceImpl extends ServiceImpl<OtherInMapper, EntryDO>  imp
 
         for(int i=0; i<sumNum; i++){
             //frame
-            String frameCv = frameMapper.selectById(entryDOList.get(i).getFrame()).getName();
+            FrameDO frameDO = frameMapper.selectById(entryDOList.get(i).getFrame());
+            if(frameDO==null){
+                frameDO = new FrameDO();
+            }
+            String frameCv = frameDO.getName();
             otherInEasyExportExcelDTOList.get(i).setFrameCv(frameCv);
 
             // supplier
