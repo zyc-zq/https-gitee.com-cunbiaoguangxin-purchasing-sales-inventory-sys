@@ -32,9 +32,9 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ID
 
     public PageDTO<DictDTO> selectByCondition(DictQuery condition){
         Page<DictDTO> page = new Page<>(condition.getPageIndex(), condition.getPageSize());
-        List<DictDTO> list = baseMapper.selectByCondition(condition);
+        baseMapper.selectPageByCondition(page, condition);
         PageDTO<DictDTO> pageDTO = PageDTO.create(page);
-        pageDTO.setRows(list);
+        System.out.println(pageDTO);
         return pageDTO;
     }
 

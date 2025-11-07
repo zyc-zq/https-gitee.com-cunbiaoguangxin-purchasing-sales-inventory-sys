@@ -1,7 +1,7 @@
 package com.zeroone.star.sysconfig.mapper;
 
 
-import com.zeroone.star.project.dto.PageDTO;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
@@ -24,8 +24,13 @@ import java.util.List;
 @Mapper
 public interface DictMapper extends BaseMapper<Dict> {
     /**
-     * 获取字典列表
+     * 获取字典列表(条件)
      * */
-    List<DictDTO> selectByCondition(DictQuery condition);
+    List<DictDTO> selectByCondition(@Param("condition") DictQuery condition);
+
+    /**
+     * 获取字典列表(分页 + 条件)
+     * */
+    IPage<DictDTO> selectPageByCondition(IPage<DictDTO> page, @Param("condition") DictQuery condition);
 
 }
