@@ -14,5 +14,5 @@ public class DailyGross {
     @ApiModelProperty(value = "总量", example = "4200")
     private Integer amount;
     @ApiModelProperty(value = "比值", example = "2.1")
-    private String rate;
+    private Integer rate;
 }

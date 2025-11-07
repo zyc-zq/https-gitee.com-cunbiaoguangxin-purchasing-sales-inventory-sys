@@ -1,62 +1,35 @@
 package com.zeroone.star.homepage.controller;
 
-
-
 import com.zeroone.star.homepage.service.*;
-import com.zeroone.star.homepage.service.impl.OftenServiceImpl;
-import com.zeroone.star.homepage.service.impl.SellInfoServiceImpl;
-import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
-
-
-import com.zeroone.star.homepage.service.*;
-
 import com.zeroone.star.homepage.service.impl.OftenServiceImpl;
 import com.zeroone.star.homepage.service.impl.SellInfoServiceImpl;
 import com.zeroone.star.homepage.utils.localDate.LocalDateUtil;
 import com.zeroone.star.project.dto.j1.homepage.*;
-
-
-
 import com.zeroone.star.project.dto.ImyOfJson;
 import com.zeroone.star.project.dto.SreOfJson;
-import com.zeroone.star.project.dto.j1.homepage.*;
 import com.zeroone.star.project.j1.homepage.HomepageApis;
 import com.zeroone.star.project.query.j1.homepage.PurchaseDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.PurchaseReturnDailyTotalQuery;
 import com.zeroone.star.project.query.j1.homepage.SalesDailyTotalQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.ResultStatus;
-
-import com.zeroone.star.project.vo.j1.homepage.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-
 import com.zeroone.star.project.vo.j1.homepage.AccountBalanceVO;
-
 import com.zeroone.star.project.vo.j1.homepage.OmyTotalVo;
 import com.zeroone.star.project.vo.j1.homepage.WareHouseRoomVo;
 import com.zeroone.star.project.vo.j1.homepage.BalanceVO;
 import com.zeroone.star.project.vo.j1.homepage.ListVO;
-
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.time.LocalDate;
 import java.util.ArrayList;
-
 import org.springframework.util.StringUtils;
-
-import org.springframework.web.bind.annotation.*;
-
-
-import javax.annotation.Resource;
-import javax.validation.Valid;
-import java.time.LocalDate;
 import java.util.Arrays;
 
 import java.util.List;
@@ -64,6 +37,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/homepage")
 @Api(tags="首页面板")
+@Slf4j
 public class HomepageController implements HomepageApis {
     @Resource
     IOmyService iOmyService;
@@ -124,6 +98,7 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "数据统计")
     @Override
     public JsonVO<DataStatisticsDTO> queryDataStatistics() {
+        log.info("-----数据统计------");
         try{
             DataStatisticsDTO dataStatisticsDTO = sellInfoService.getDataStatisticsDTO();
             return JsonVO.success(dataStatisticsDTO);
@@ -145,6 +120,7 @@ public class HomepageController implements HomepageApis {
     @ApiOperation(value = "常用功能")
     @Override
     public JsonVO<List<CommonMenuDTO>> queryCommonMenus() {
+        log.info("-----常用功能------");
         try{
             List<CommonMenuDTO> commonMenus = oftenService.getCommonMenus();
             return JsonVO.success(commonMenus);
@@ -299,6 +275,7 @@ public class HomepageController implements HomepageApis {
     @ApiOperation("资产数据")
     @Override
     public JsonVO<ListVO<BalanceVO>> queryBalanceSum() {
+        log.info("-----资产数据sum------");
         BalanceVO accountBalanceVO = accountService.queryBalance();
         BalanceVO customerBalanceVO = customerService.queryBalance();
         BalanceVO supplierBalanceVO = supplierService.queryBalance();

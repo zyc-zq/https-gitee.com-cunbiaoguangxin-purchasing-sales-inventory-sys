@@ -81,10 +81,10 @@ public class SellInfoServiceImpl extends ServiceImpl<SellInfoMapper, SellInfo> i
     private DataStatisticsDTO convertStatisticsDTO(DataStastics today, DataStastics yesterday){
 
         // 计算增幅
-        String countRate = getRate(today.getCount(),yesterday.getCount());
-        String incomeRate = getRate(today.getIncome().intValue(),yesterday.getIncome().intValue());
-        String grossRate = getRate(today.getGross().intValue(),yesterday.getGross().intValue());
-        String salesRate = getRate(today.getSales().intValue(),yesterday.getSales().intValue());
+        int countRate = Integer.parseInt(getRate(today.getCount(),yesterday.getCount()));
+        int incomeRate = Integer.parseInt(getRate(today.getIncome().intValue(),yesterday.getIncome().intValue()));
+        int grossRate = Integer.parseInt(getRate(today.getGross().intValue(),yesterday.getGross().intValue()));
+        int salesRate = Integer.parseInt(getRate(today.getSales().intValue(),yesterday.getSales().intValue()));
         // 组装数据
         DailyCount dailyCount = new DailyCount(today.getCount() == null ? 0: today.getCount(), countRate);
         DailyIncome dailyIncome = new DailyIncome(StringUtils.isNotBlank(today.getIncome().toString())? today.getIncome() : BigDecimal.ZERO, incomeRate);

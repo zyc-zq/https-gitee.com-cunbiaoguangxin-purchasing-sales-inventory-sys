@@ -13,6 +13,6 @@ import lombok.NoArgsConstructor;
 public class DailyCount {
     @ApiModelProperty(value = "总量", example = "86")
     private Integer amount;
-    @ApiModelProperty(value = "比值", example = "-1.2")
-    private String rate;
+    @ApiModelProperty(value = "比值", example = "12")
+    private Integer rate;
 }
