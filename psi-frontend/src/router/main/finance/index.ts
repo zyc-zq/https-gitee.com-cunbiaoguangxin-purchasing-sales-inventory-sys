@@ -40,7 +40,7 @@ const routes = [
     meta: {
       label: '其它收入单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/finance/income/OtherIncome.vue')
   },
   {
     path: '/other-expense',
@@ -48,7 +48,7 @@ const routes = [
     meta: {
       label: '其它支出单'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/finance/expense/OtherExpense.vue')
   },
   {
     path: '/purchase-sales-cost',
@@ -56,7 +56,7 @@ const routes = [
     meta: {
       label: '购销费用'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/finance/cost/PurchaseSalesCost.vue')
   },
   {
     path: '/purchase-sales-invoice',
@@ -64,7 +64,7 @@ const routes = [
     meta: {
       label: '购销发票'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/finance/invoice/PurchaseSalesInvoice.vue')
   },
   {
     path: '/receipt-order-report',
@@ -104,7 +104,7 @@ const routes = [
     meta: {
       label: '其它收入单报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/finance/income/OtherIncomeReport.vue')
   },
   {
     path: '/other-expense-report',
@@ -112,7 +112,7 @@ const routes = [
     meta: {
       label: '其它支出单报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/finance/expense/OtherExpenseReport.vue')
   },
   {
     path: '/purchase-sales-cost-report',
@@ -120,7 +120,7 @@ const routes = [
     meta: {
       label: '购销费用报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/finance/cost/PurchaseSalesCostReport.vue')
   },
   {
     path: '/purchase-sales-invoice-report',
@@ -128,9 +128,8 @@ const routes = [
     meta: {
       label: '购销发票报表'
     },
-    component: () => import('@/views/status/404.vue')
+    component: () => import('@/views/finance/invoice/PurchaseSalesInvoiceReport.vue')
   }
 ]
 
 export default routes
-
