@@ -4,10 +4,13 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
 import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseImportResultDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.*;
 import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 import java.util.List;
 
@@ -30,4 +33,14 @@ public interface OtherExpenseService {
 
     ResponseEntity<byte[]> exportDetail(List<String> ids);
 
+    ResponseEntity<byte[]> exportDetail(String date);
+
+    // 新增支出单
+    boolean addOtherExpense(OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList);
+
+    // 修改支出单
+    boolean updateOtherExpense(OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList);
+
+    // 批量审核/反审核
+    boolean examineOtherExpense(List<String> ids, boolean approve);
 }

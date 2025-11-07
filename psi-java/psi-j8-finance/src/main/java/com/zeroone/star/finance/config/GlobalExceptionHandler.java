@@ -34,8 +34,11 @@ public class GlobalExceptionHandler {
      * @param e 异常类型
      * @return 返回异常信息回显数据
      */
+
     @ExceptionHandler(value = Exception.class)
     public JsonVO<String> exceptionHandler(Exception e) {
+
+        e.printStackTrace();// 临时加这一行打印堆栈
         if (e instanceof HttpMediaTypeException) {
             return JsonVO.create(e.getMessage(), ResultStatus.CONTENT_TYPE_ERR);
         }

@@ -36,13 +36,15 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.*;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
-
 
 /**
  * 其它支出单服务实现
@@ -147,15 +149,13 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         return mainDTO;
     }
 
-
     /**
-     * 导出选中ids的其它支出单excel
+     * 8.导出选中ids的其它支出单简表
      *
      * @param ids 支出单ID列表
      * @return ResponseEntity<byte [ ]> excel文件
      */
     @SneakyThrows
-    @Override
     public ResponseEntity<byte[]> export(List<String> ids) {
         List<OceSimpleViewDO> doList = simpleViewMapper.selectByIds(ids);
         List<OtherExpenseDTO> dtoList = doList.stream().map(o -> {
@@ -175,7 +175,7 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
     }
 
     /**
-     * 批量导出其它支出单明细excel
+     * 9. 批量导出其它支出单明细
      *
      * @param ids 支出单ID列表
      * @return ResponseEntity<byte [ ]> excel
@@ -253,6 +253,206 @@ public class OtherExpenseServiceImpl implements OtherExpenseService {
         headers.setContentDispositionFormData("attachment", filename);
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
         return new ResponseEntity<>(bytes, headers, HttpStatus.CREATED);
+    }
+
+
+
+    // 新增支出单
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean addOtherExpense(OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
+        // ===== 基础校验 =====
+        if (otherExpense == null) {
+            throw new RuntimeException("主表对象不能为空");
+        }
+        if (otherExpenseInfoList == null || otherExpenseInfoList.isEmpty()) {
+            throw new RuntimeException("子表明细不能为空");
+        }
+        if (simpleViewMapper == null) {
+            throw new RuntimeException("simpleViewMapper 未注入");
+        }
+        if (infoMapper == null) {
+            throw new RuntimeException("infoMapper 未注入");
+        }
+
+        // ===== 自动生成主表ID =====
+        String mainId = "oce" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
+        otherExpense.setId(mainId);
+
+        // ===== 检查主表主键是否重复 =====
+        OtherExpenseViewDTO existMain = simpleViewMapper.selectById(mainId);
+        if (existMain != null) {
+            throw new RuntimeException("主表主键重复: " + mainId);
+        }
+
+        // 检查account、frame、supplier、user、people字段是否存在于对应的表中
+        if (simpleViewMapper.countAccountById(otherExpense.getAccount()) == 0) {
+            throw new RuntimeException("账户不存在：" + otherExpense.getAccount());
+        }
+        if (simpleViewMapper.countFrameById(otherExpense.getFrame()) == 0) {
+            throw new RuntimeException("组织不存在：" + otherExpense.getFrame());
+        }
+        if (simpleViewMapper.countSupplierById(otherExpense.getSupplier()) == 0) {
+            throw new RuntimeException("供应商不存在：" + otherExpense.getSupplier());
+        }
+        if (simpleViewMapper.countPeopleById(otherExpense.getPeople()) == 0) {
+            throw new RuntimeException("人员不存在：" + otherExpense.getPeople());
+        }
+        if (simpleViewMapper.countUserById(otherExpense.getUser()) == 0) {
+            throw new RuntimeException("用户不存在：" + otherExpense.getUser());
+        }
+
+        // ===== 校验每个子表的 iet 是否存在 =====
+        for (OtherExpenseInfoViewDTO detail : otherExpenseInfoList) {
+            if (infoMapper.countIetById(detail.getIet()) == 0) {
+                throw new RuntimeException("收支类别不存在：" + detail.getIet());
+            }
+        }
+
+        // ===== 校验总金额与主表一致性 =====
+        BigDecimal total = otherExpenseInfoList.stream()
+                .map(i -> i.getMoney() == null ? BigDecimal.ZERO : i.getMoney())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        otherExpense.setTotal(total);
+
+        // ===== 主表和子表金额一致性校验 =====
+        if (otherExpense.getTotal().compareTo(total) != 0 ||
+                otherExpense.getActual().compareTo(total) != 0 ||
+                otherExpense.getMoney().compareTo(total) != 0) {
+            throw new RuntimeException("主表金额不一致：子表金额总和为 " + total +
+                    "，但 单据金额 =" + otherExpense.getTotal() +
+                    "，实际金额 =" + otherExpense.getActual() +
+                    "，实付金额 =" + otherExpense.getMoney());
+        }
+
+        // ===== 主表的金额校验 =====
+        if (otherExpense.getActual().compareTo(total) > 0) {
+            throw new RuntimeException("实际金额不能大于单据金额");
+        }
+        if (otherExpense.getMoney().compareTo(otherExpense.getActual()) > 0) {
+            throw new RuntimeException("实付金额不能大于实际金额");
+        }
+
+        // ===== 默认审核与核销状态 =====
+        otherExpense.setExamine(0);
+        otherExpense.setNucleus(0);
+
+        // ===== 插入主表 =====
+        int r1 = simpleViewMapper.insertOce(otherExpense);
+
+        // ===== 生成并插入子表 =====
+        for (OtherExpenseInfoViewDTO detail : otherExpenseInfoList) {
+            // 子表主键 = 时间戳 + 随机后缀，防止重复
+            String detailId = "oce_info" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"))
+                    + "_" + UUID.randomUUID().toString().substring(0, 6);
+            detail.setId(detailId);
+            detail.setPid(mainId);
+        }
+        int r2 = infoMapper.insertOceInfoView(otherExpenseInfoList);
+
+        return r1 > 0 && r2 > 0;
+    }
+
+    // 修改支出单
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateOtherExpense(OtherExpenseViewDTO otherExpense, List<OtherExpenseInfoViewDTO> otherExpenseInfoList) {
+        // ===== 校验主表存在性 =====
+        OtherExpenseViewDTO origin = simpleViewMapper.selectById(otherExpense.getId());
+        if (origin == null) {
+            throw new RuntimeException("单据不存在");
+        }
+        if (origin.getExamine() != 0) {
+            throw new RuntimeException("单据[" + otherExpense.getId() + "]已审核，不能修改");
+        }
+
+        // ===== 校验子表 =====
+        if (otherExpenseInfoList == null || otherExpenseInfoList.isEmpty()) {
+            throw new RuntimeException("子表明细不能为空");
+        }
+
+        // 检查account、frame、supplier、user、people字段是否存在于对应的表中
+        if (simpleViewMapper.countAccountById(otherExpense.getAccount()) == 0) {
+            throw new RuntimeException("账户不存在：" + otherExpense.getAccount());
+        }
+        if (simpleViewMapper.countFrameById(otherExpense.getFrame()) == 0) {
+            throw new RuntimeException("组织不存在：" + otherExpense.getFrame());
+        }
+        if (simpleViewMapper.countSupplierById(otherExpense.getSupplier()) == 0) {
+            throw new RuntimeException("供应商不存在：" + otherExpense.getSupplier());
+        }
+        if (simpleViewMapper.countPeopleById(otherExpense.getPeople()) == 0) {
+            throw new RuntimeException("人员不存在：" + otherExpense.getPeople());
+        }
+        if (simpleViewMapper.countUserById(otherExpense.getUser()) == 0) {
+            throw new RuntimeException("用户不存在：" + otherExpense.getUser());
+        }
+
+        // ===== 校验每个子表的 iet 是否存在 =====
+        for (OtherExpenseInfoViewDTO detail : otherExpenseInfoList) {
+            if (infoMapper.countIetById(detail.getIet()) == 0) {
+                throw new RuntimeException("收支类别不存在：" + detail.getIet());
+            }
+        }
+
+        // ===== 重新计算总金额 =====
+        BigDecimal total = otherExpenseInfoList.stream()
+                .map(i -> i.getMoney() == null ? BigDecimal.ZERO : i.getMoney())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        otherExpense.setTotal(total);
+
+        // ===== 主表和子表金额一致性校验 =====
+        if (otherExpense.getTotal().compareTo(total) != 0 ||
+                otherExpense.getActual().compareTo(total) != 0 ||
+                otherExpense.getMoney().compareTo(total) != 0) {
+            throw new RuntimeException("主表金额不一致：子表金额总和为 " + total +
+                    "，但 单据金额 =" + otherExpense.getTotal() +
+                    "，实际金额 =" + otherExpense.getActual() +
+                    "，实付金额 =" + otherExpense.getMoney());
+        }
+
+        // ===== 主表的金额校验 =====
+        if (otherExpense.getActual().compareTo(total) > 0) {
+            throw new RuntimeException("实际金额不能大于单据金额");
+        }
+        if (otherExpense.getMoney().compareTo(otherExpense.getActual()) > 0) {
+            throw new RuntimeException("实付金额不能大于实际金额");
+        }
+
+        // ===== 更新主表 =====
+        int r1 = simpleViewMapper.updateOce(otherExpense);
+
+        // ===== 删除旧子表 =====
+        infoMapper.deleteOceInfoView(otherExpense.getId());
+
+        // ===== 新增新子表 =====
+        for (OtherExpenseInfoViewDTO detail : otherExpenseInfoList) {
+            String detailId = "oce_info" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"))
+                    + "_" + UUID.randomUUID().toString().substring(0, 6);
+            detail.setId(detailId);
+            detail.setPid(otherExpense.getId());
+        }
+        int r2 = infoMapper.insertOceInfoView(otherExpenseInfoList);
+
+        return r1 > 0 && r2 > 0;
+    }
+
+    // 批量审核/反审核
+    @Override
+    public boolean examineOtherExpense(List<String> ids, boolean approve) {
+        if (ids == null || ids.isEmpty())
+            throw new RuntimeException("未选择导出数据内容");
+
+        int examine = approve ? 1 : 0; // 1=已审核, 0=未审核
+        int count = simpleViewMapper.updateExamine(ids, examine);
+
+        if (count > 0) {
+            System.out.println("操作单据成功");
+            return true;
+        } else {
+            System.out.println("操作单据失败");
+            return false;
+        }
     }
 
     private void filesToZip(List<String> files, String zipPath) throws IOException {

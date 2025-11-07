@@ -1,10 +1,7 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.AddOtherExpenseDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseImportResultDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.*;
 import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
@@ -29,9 +26,9 @@ import java.util.List;
 public interface OtherExpenseApis {
     JsonVO<PageDTO<OtherExpenseDTO>> getExpenseList(OtherExpenseQuery query);
     JsonVO<OtherExpenseDetailDTO> getDetailById(String id);
-    JsonVO<String> addOtherExpense(AddOtherExpenseDTO dto);
-    JsonVO<String> updateOtherExpense(OtherExpenseDTO otherExpense);
-    JsonVO<String> examineOtherExpense(List<String> ids);
+    JsonVO<String> addOtherExpense(OtherExpenseViewSampleDTO otherExpense);
+    JsonVO<String> updateOtherExpense(OtherExpenseViewSampleDTO otherExpense);
+    JsonVO<String> examineOtherExpense(List<String> ids, boolean approve);
     JsonVO<String> deleteExpenseForm(List<String> ids);
     JsonVO<OtherExpenseImportResultDTO> importExpenseData(MultipartFile file);
     ResponseEntity<byte[]> export(List<String> ids);

@@ -3,13 +3,13 @@ package com.zeroone.star.finance.controller;
 import com.zeroone.star.finance.service.IOceService;
 import com.zeroone.star.finance.service.otherexpense.OtherExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.AddOtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
 import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
 import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseImportResultDTO;
 import com.zeroone.star.project.j8.finance.OtherExpenseApis;
 import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.ResultStatus;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -83,35 +83,65 @@ public class OtherExpenseController implements OtherExpenseApis {
      */
     @PostMapping("/add")
     @ApiOperation("新增支出单")
-    public JsonVO<String> addOtherExpense(@RequestBody AddOtherExpenseDTO dto) {
-        return null;
+    public JsonVO<String> addOtherExpense(@RequestBody @Validated OtherExpenseViewSampleDTO dto) {
+        // dto 内封装了主表与子表数据
+        // 调用 Service 层处理业务逻辑
+        OtherExpenseViewDTO main = dto.getOtherExpense();
+        List<OtherExpenseInfoViewDTO> details = dto.getOtherExpenseInfoList();
+
+        try {
+            boolean ok = otherExpenseService.addOtherExpense(main, details);
+            if (ok) {
+                return JsonVO.success("新增支出单成功");
+            } else {
+                return JsonVO.create("新增支出单失败", ResultStatus.SERVER_ERROR);
+            }
+        } catch (RuntimeException e) {
+            // 捕获 Service 抛出的校验异常，并返回前端
+            return JsonVO.fail(e.getMessage());
+        }
     }
 
     /**
      * 4.修改支出单
      *
-     * @param otherExpense 修改支出单数据
+     * @param dto 修改支出单数据
      * @return 修改是否成功
      */
     @PutMapping("/update")
     @ApiOperation("修改支出单")
-    public JsonVO<String> updateOtherExpense(@RequestBody OtherExpenseDTO otherExpense) {
-        return null;
+    public JsonVO<String> updateOtherExpense(@RequestBody @Validated OtherExpenseViewSampleDTO dto) {
+        OtherExpenseViewDTO main = dto.getOtherExpense();
+        List<OtherExpenseInfoViewDTO> details = dto.getOtherExpenseInfoList();
+
+        try {
+            boolean ok = otherExpenseService.updateOtherExpense(main, details);
+            if (ok) {
+                return JsonVO.success("修改支出单成功");
+            } else {
+                return JsonVO.create("修改支出单失败", ResultStatus.SERVER_ERROR);
+            }
+        } catch (RuntimeException e) {
+            // 捕获 Service 抛出的校验异常，并返回前端
+            return JsonVO.fail(e.getMessage());
+        }
     }
 
     /**
      * 5.审核/反审核支出单（支持批量）
      *
      * @param ids 支出单id
+     * @param approve 是否审核
      * @return 是否成功
      */
     @PostMapping("/examine")
-    @ApiOperation("审核/反审核支出单（支持批量）")
+    @ApiOperation("审核/反审核支出单")
     public JsonVO<String> examineOtherExpense(
             @RequestBody
-            @ApiParam(value = "支出单id列表", required = true, example = "[\"1\",\"2\"]")
-            List<String> ids) {
-        return null;
+            @ApiParam(value = "支出单id列表", required = true, example = "[\"1\",\"2\"]")List<String> ids,
+            @RequestParam("approve") boolean approve) {
+        boolean ok = otherExpenseService.examineOtherExpense(ids, approve);
+        return ok ? JsonVO.success("操作单据成功") : JsonVO.fail("操作单据失败");
     }
 
     /**
@@ -159,8 +189,8 @@ public class OtherExpenseController implements OtherExpenseApis {
     @SneakyThrows
     @PostMapping(value = "/export", produces = "application/octet-stream")
     @ApiOperation(value = "导出其它支出单")
-    public ResponseEntity<byte[]> export(@RequestBody List<String> ids) {
-        return otherExpenseService.export(ids);
+    public ResponseEntity<byte[]> export(String date) {
+        return otherExpenseService.export(date);
     }
 
     /**
