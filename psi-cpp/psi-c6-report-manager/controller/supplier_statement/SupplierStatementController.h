@@ -69,8 +69,6 @@ private:
 	//SupplierStatementPageJsonVO::Wrapper execQueryAll(const SupplierStatementQuery::Wrapper& query, const PayloadDTO& payload);
 };
 
-#undef API_TAG
-
 // 0 取消API控制器使用宏
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen
 #endif // _SUPPLIERSTATEMENTCONTROLLER_

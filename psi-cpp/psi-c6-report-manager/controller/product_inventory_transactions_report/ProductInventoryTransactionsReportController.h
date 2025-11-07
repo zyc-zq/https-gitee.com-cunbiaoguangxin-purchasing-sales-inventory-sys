@@ -67,7 +67,6 @@ private:
 
 };
 
-
 #include OATPP_CODEGEN_END(ApiController)
 
 #endif // !_PRODUCTINVENTORYTRANSACTIONSREPORTCONTRLLER_H_

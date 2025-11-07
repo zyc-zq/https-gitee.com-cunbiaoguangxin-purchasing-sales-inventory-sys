@@ -65,6 +65,6 @@ private:		//定义接口执行函数
 	Cus_State_AllpageJsonVO::Wrapper Cus_StateexecQueryAll(const Cus_StateQuery::Wrapper& query);
 	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execExportAllCus(const Cus_StateQuery::Wrapper& query);
 };
-#undef API_TAG
+
 #include OATPP_CODEGEN_END(ApiController)
 #endif 
