@@ -3,9 +3,7 @@ package com.zeroone.star.finance.controller;
 import com.zeroone.star.finance.service.IOceService;
 import com.zeroone.star.finance.service.otherexpense.OtherExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseDetailDTO;
-import com.zeroone.star.project.dto.j8.finance.otherexpense.OtherExpenseImportResultDTO;
+import com.zeroone.star.project.dto.j8.finance.otherexpense.*;
 import com.zeroone.star.project.j8.finance.OtherExpenseApis;
 import com.zeroone.star.project.query.j8.finance.othexpense.OtherExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -130,7 +128,7 @@ public class OtherExpenseController implements OtherExpenseApis {
     /**
      * 5.审核/反审核支出单（支持批量）
      *
-     * @param ids 支出单id
+     * @param ids     支出单id
      * @param approve 是否审核
      * @return 是否成功
      */
@@ -138,7 +136,7 @@ public class OtherExpenseController implements OtherExpenseApis {
     @ApiOperation("审核/反审核支出单")
     public JsonVO<String> examineOtherExpense(
             @RequestBody
-            @ApiParam(value = "支出单id列表", required = true, example = "[\"1\",\"2\"]")List<String> ids,
+            @ApiParam(value = "支出单id列表", required = true, example = "[\"1\",\"2\"]") List<String> ids,
             @RequestParam("approve") boolean approve) {
         boolean ok = otherExpenseService.examineOtherExpense(ids, approve);
         return ok ? JsonVO.success("操作单据成功") : JsonVO.fail("操作单据失败");
@@ -189,8 +187,8 @@ public class OtherExpenseController implements OtherExpenseApis {
     @SneakyThrows
     @PostMapping(value = "/export", produces = "application/octet-stream")
     @ApiOperation(value = "导出其它支出单")
-    public ResponseEntity<byte[]> export(String date) {
-        return otherExpenseService.export(date);
+    public ResponseEntity<byte[]> export(List<String> ids) {
+        return otherExpenseService.export(ids);
     }
 
     /**
