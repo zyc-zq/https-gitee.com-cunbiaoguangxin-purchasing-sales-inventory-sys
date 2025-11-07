@@ -138,7 +138,7 @@ GoodsCategoryDTO::Wrapper GoodsCategoryService::saveData(const GoodsCategoryAddD
 // 更新商品类型
 GoodsCategoryDTO::Wrapper GoodsCategoryService::updateData(const GoodsCategoryDTO::Wrapper& dto) {
 
-	// 检验DTO字段
+	
 	if (!dto || !dto->id)
 	{
 		std::cout << "参数不全，请输入完整参数" << std::endl;

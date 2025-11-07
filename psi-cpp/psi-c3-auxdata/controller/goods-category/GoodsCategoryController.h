@@ -48,7 +48,7 @@ public:
 		API_DEF_ADD_TAG(API_TAG);
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("goodsCategory.field.id"), "", true);
 	}
-	ENDPOINT(API_M_GET, "/goods-category/tree-json-by-id", getGoodsCategoryTreeJsonById,
+	ENDPOINT(API_M_GET, "/goods-category/treeJsonById", getGoodsCategoryTreeJsonById,
 		QUERY(String, id),
 		API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_RESP_VO(execGetGoodsCategoryTreeJsonById(id));
@@ -73,7 +73,7 @@ public:
 		API_DEF_ADD_PAGE_PARAMS();
 		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("goodsCategory.field.name"), "", false);
 	}
-	ENDPOINT(API_M_GET, "/goods-category/get-page-by-name", queryGoodsCategory, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/goods-category/getPageByName", queryGoodsCategory, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(userQuery, GoodsCategoryQuery, queryParams);
 		API_HANDLER_RESP_VO(execQueryGoodsCategory(userQuery));
 	}
@@ -83,18 +83,18 @@ public:
 		ZH_WORDS_GETTER("goodsCategory.query-by-id.summary"), queryGoodsCategoryById, GoodsCategoryJsonVO::Wrapper, API_TAG,
 		API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("goodsCategory.field.id"), "", true);
 	);
-	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/goods-category/query-by-id", queryGoodsCategoryById, QUERY(String, id), execQueryById(id));
+	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/goods-category/queryById", queryGoodsCategoryById, QUERY(String, id), execQueryById(id));
 	// 添加商品类别
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goodsCategory.post.summary"), addGoodsCategory, GoodsCategoryJsonVO::Wrapper, API_TAG);
 	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/goods-category/add", addGoodsCategory, BODY_DTO(GoodsCategoryAddDTO::Wrapper, dto), execAddGoodsCategory(dto));
 
 	// 修改商品类别
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goodsCategory.put.summary"), modifyGoodsCategory, GoodsCategoryJsonVO::Wrapper, API_TAG);
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/goods-category/update", modifyGoodsCategory, BODY_DTO(GoodsCategoryDTO::Wrapper, dto), execModifyGoodsCategory(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/goods-category/modify", modifyGoodsCategory, BODY_DTO(GoodsCategoryDTO::Wrapper, dto), execModifyGoodsCategory(dto));
 
 	// 通过id主键删除商品类别
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("goodsCategory.deleteById.summary"), removeGoodsCategory, BooleanJsonVO::Wrapper, API_TAG);
-	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/goods-category/deleteById", removeGoodsCategory, BODY_DTO(GoodsCategoryDeleteDTO::Wrapper, dto), execRemoveGoodsCategory(dto));
+	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/goods-category/remove", removeGoodsCategory, BODY_DTO(GoodsCategoryDeleteDTO::Wrapper, dto), execRemoveGoodsCategory(dto));
 
 
 private:
@@ -111,7 +111,7 @@ private:
 	// 通过名字查询实现
 	GoodsCategoryJsonVO::Wrapper execQueryByName(const String& name);
 	// 获取商品类别树实现
-	GoodsCategoryListJsonVO::Wrapper GoodsCategoryController::execGetGoodsCategoryTree();
+	GoodsCategoryListJsonVO::Wrapper execGetGoodsCategoryTree();
 	// 通过根节点ID获取商品类别树实现
 	StringJsonVO::Wrapper execGetGoodsCategoryTreeJsonById(const oatpp::String& rootId);
 };
