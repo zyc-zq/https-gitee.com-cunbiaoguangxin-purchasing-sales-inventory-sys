@@ -1,14 +1,8 @@
 spring:
   datasource:
-<<<<<<< HEAD
-    url: jdbc:mysql://127.0.0.1:3306/zo_psi?useUnicode=true&useSSL=false&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: root
-    password: 1234
-=======
     url: jdbc:mysql://121.40.149.36:3306/zo_psi?useUnicode=true&useSSL=false&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: rE#-pmdQ;5.*
->>>>>>> a30a52dc728537b89bd66ebd71eaaac81437d788
     druid:
      max-active: 5
   redis:
