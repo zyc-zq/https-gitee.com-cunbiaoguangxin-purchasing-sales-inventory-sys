@@ -80,12 +80,9 @@ private:
 };
 
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen
-<<<<<<< HEAD
 
 #undef API_TAG1
 #undef API_TAG2
 
-#endif //_SAMPLE_CONTROLLER_
-=======
 #endif //_SalesSummaryReport_CONTROLLER_
->>>>>>> a30a52dc728537b89bd66ebd71eaaac81437d788
+

@@ -61,7 +61,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Accoun
 			int row = 2;
 			int col = 1;
 			// 填充表数据
-			for (auto item : *(result->rows.get())) {
+			for (const auto& item : *(result->rows.get())) {
 				col = 1;
 				// 基本信息
 				ex->setCellValue(row, col++, item->customer_name ? item->customer_name->c_str() : "");
@@ -105,3 +105,4 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Accoun
 
 	return response;
 }
+#define _CRT_SECURE_NO_WARNINGS

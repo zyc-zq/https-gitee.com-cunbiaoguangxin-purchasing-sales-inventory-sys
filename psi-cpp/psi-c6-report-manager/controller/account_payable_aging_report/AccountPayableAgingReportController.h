@@ -81,6 +81,8 @@ private:
     std::shared_ptr<OutgoingResponse> execQueryAPARX(const AccountPayableAgingReportQuery::Wrapper& query);
 
 };
+#undef API_TAG
+#undef API_TAG2
 
 #include OATPP_CODEGEN_END(ApiController)
 

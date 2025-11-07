@@ -7,10 +7,11 @@
 #include "domain/query/inventory_balance_report/InventoryBalanceReportQuery.h"
 #include "domain/dto/inventory_balance_report/InventoryBalanceReportDTO.h"
 #include "domain/vo/inventory_balance_report/InventoryBalanceReportVO.h"
-#define API_TAG ZH_WORDS_GETTER("inventory_balance_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("inventory_balance_report.tags.t1")
+
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
+#define API_TAG ZH_WORDS_GETTER("inventory_balance_report.tags.t1")
+#define API_TAG2 ZH_WORDS_GETTER("inventory_balance_report.tags.t1")
 //商品库存余额报表
 class InventoryBalanceReportController : public oatpp::web::server::api::ApiController
 {
@@ -81,10 +82,10 @@ private:
     std::shared_ptr<OutgoingResponse> execQueryIBRX(const InventoryBalanceReportQuery::Wrapper& query);
 
 };
-
-#include OATPP_CODEGEN_END(ApiController)
-
 #undef API_TAG
 #undef API_TAG2
+#include OATPP_CODEGEN_END(ApiController)
+
+
 
 #endif // !_INVENTORYBALANCEREPORTCONTROLLER_H
