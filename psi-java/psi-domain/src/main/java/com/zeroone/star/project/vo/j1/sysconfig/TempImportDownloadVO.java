@@ -29,4 +29,10 @@ public class TempImportDownloadVO {
 
     @ApiModelProperty(value = "下载URL", example = "xxx/uploads/templates/param_template.xlsx")
     private String downloadUrl;
+
+    @ApiModelProperty(value = "备注信息", example = "用于用户导入的模板")
+    private String remark;
+
+    @ApiModelProperty(value = "状态（0-禁用，1-启用）", example = "1")
+    private Integer status;
 }

@@ -8,6 +8,8 @@
         <result property="templateCode" column="code"/>
         <result property="saveType" column="save_type"/>
         <result property="downloadUrl" column="save_path"/>
+        <result property="remark" column="remark"/>
+        <result property="status" column="status"/>
     </resultMap>
 
     <select id="selectDownloadInfoById" resultMap="TempImportDownloadVOResultMap">
@@ -16,7 +18,9 @@
             name,
             code,
             save_type,
-            save_path
+            save_path,
+            remark,
+            status
         FROM tmpl_import
         WHERE id = #{id}
     </select>
