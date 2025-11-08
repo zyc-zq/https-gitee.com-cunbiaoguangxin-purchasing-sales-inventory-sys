@@ -202,12 +202,41 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
                     .sheet(0)
                     .doReadSync();
 
+            // 调试：打印所有行的信息
+            System.out.println("总行数：" + allRows.size());
+            for (int i = 0; i < Math.min(allRows.size(), 5); i++) {
+                System.out.println("第" + (i + 1) + "行（索引" + i + "）：" + allRows.get(i));
+            }
+
             // 跳过前2行表头，从第3行开始（索引2）
-            if (allRows.size() < 3) {
+            // 注意：如果EasyExcel跳过了第一行表头（合并单元格），那么：
+            // allRows.get(0) = 第2行表头（列名）
+            // allRows.get(1) = 第3行数据（第一行数据）
+            // allRows.get(2) = 第4行数据（第二行数据）
+            // 所以应该使用 subList(1, ...) 而不是 subList(2, ...)
+            if (allRows.size() < 2) {
                 throw new RuntimeException("导入数据为空，请至少填写一行数据");
             }
 
-            List<Map<Integer, String>> dataRows = allRows.subList(2, allRows.size());
+            // 根据调试信息，如果第一行表头（合并单元格）被跳过，则从索引1开始
+            // 如果第一行表头被读取，则从索引2开始
+            // 先尝试从索引1开始（跳过第一行表头）
+            List<Map<Integer, String>> dataRows = allRows.subList(1, allRows.size());
+            
+            // 检查第一行数据是否包含单据资料（供应商、单据编号等）
+            if (!dataRows.isEmpty()) {
+                Map<Integer, String> firstRow = dataRows.get(0);
+                String firstSupplier = getCellValue(firstRow, 0);
+                String firstOrderNo = getCellValue(firstRow, 2);
+                // 如果第一行数据的单据资料为空，说明可能跳过了第一行表头，需要再跳过一行
+                if (!StringUtils.hasText(firstSupplier) && !StringUtils.hasText(firstOrderNo)) {
+                    // 第一行数据没有单据资料，说明这是第二行表头，需要再跳过一行
+                    if (dataRows.size() > 1) {
+                        dataRows = dataRows.subList(1, dataRows.size());
+                        System.out.println("检测到第一行是表头，已跳过，实际数据从索引2开始");
+                    }
+                }
+            }
 
             // 2. 获取当前登录用户ID
             String currentUserId;
@@ -233,6 +262,7 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
 
             for (Map<Integer, String> row : dataRows) {
                 // 4.1 读取单据资料字段（列0-8）
+                // 注意：如果Excel有合并单元格，列索引可能会错位，需要根据实际情况调整
                 String supplier = getCellValue(row, 0); // 供应商（必填）
                 String orderDate = getCellValue(row, 1); // 单据日期（必填）
                 String orderNo = getCellValue(row, 2); // 单据编号（必填）
@@ -257,6 +287,11 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
                 String taxAmount = getCellValue(row, 19); // 税额
                 String totalAmount = getCellValue(row, 20); // 价税合计
                 String productRemark = getCellValue(row, 21); // 备注信息
+                
+                // 调试：打印第一行数据的所有列，帮助定位问题
+                if (rowIndex == 3) {
+                    System.out.println("第一行数据所有列：" + row);
+                }
 
                 // 4.3 判断是否为同一单据的商品行
                 // 如果单据编号为空，且供应商、单据日期、实际金额都为空，说明这是同一个单据的商品行
@@ -268,13 +303,18 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
                 if (isSameOrderRow) {
                     // 使用上一个有效的单据编号
                     if (currentOrderNo == null) {
-                        errorMessages.add("第" + rowIndex + "行：单据资料为空，但找不到上一个有效的单据编号");
+                        // 如果是第一行数据（rowIndex == 3），说明第一行数据的所有单据资料字段都为空
+                        // 这种情况下，应该提示第一行数据必须有完整的单据资料
+                        if (rowIndex == 3) {
+                            errorMessages.add("第" + rowIndex + "行：第一行数据必须填写完整的单据资料（供应商、单据日期、单据编号、实际金额）");
+                        } else {
+                            errorMessages.add("第" + rowIndex + "行：单据资料为空，但找不到上一个有效的单据编号");
+                        }
                         rowIndex++;
                         continue;
                     }
                     orderNo = currentOrderNo;
                 }
-                // 注意：新单据行的 currentOrderNo 更新应该在成功创建 BorDO 之后
 
                 // 4.4 收集该行的验证错误
                 List<String> rowErrors = new ArrayList<>();
@@ -292,6 +332,12 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
                     }
                     if (!StringUtils.hasText(actualAmount)) {
                         rowErrors.add("实际金额不能为空");
+                    }
+                    
+                    // 关键修复：如果单据编号有效（即使其他字段有错误），也先设置currentOrderNo
+                    // 这样即使当前行处理失败，后续同一单据的商品行也能找到有效的单据编号
+                    if (StringUtils.hasText(orderNo) && currentOrderNo == null) {
+                        currentOrderNo = orderNo;
                     }
                 }
 
@@ -329,6 +375,12 @@ public class BorServiceImpl extends ServiceImpl<BorMapper, BorDO> implements IBo
                     errorMessages.add("第" + rowIndex + "行：单据编号不能为空");
                     rowIndex++;
                     continue;
+                }
+
+                // 如果是新单据行，在验证通过后立即更新currentOrderNo，以便后续同一单据的商品行可以使用
+                // 注意：这里必须在验证通过后立即设置，即使后续处理出错，currentOrderNo也已经设置了
+                if (!isSameOrderRow && StringUtils.hasText(orderNo)) {
+                    currentOrderNo = orderNo;
                 }
 
                 // 4.5 数据类型转换（先解析商品资料字段，用于创建商品）
