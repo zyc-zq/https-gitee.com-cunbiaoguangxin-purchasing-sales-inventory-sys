@@ -4,6 +4,7 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceReportQuery;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
@@ -26,7 +27,7 @@ public interface TradeInvoiceApis {
      * @param tradeInvoiceQuery 查询参数
      * @return 发票列表
      */
-    JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
+    JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
 
     /**
      * 2.开票（新增发票数据）
@@ -60,5 +61,5 @@ public interface TradeInvoiceApis {
      *
      * @return 报表
      */
-    ResponseEntity<byte[]> exportInvoiceReportExcel();
+    ResponseEntity<byte[]> exportInvoiceReportExcel(PurchaseSaleInvoiceReportQuery purchaseSaleInvoiceReportQuery);
 }

@@ -32,10 +32,7 @@ import java.util.List;
 @Slf4j
 public class StockSummaryReportServiceImpl implements StockSummaryReportService {
 
-    @Resource
-    EasyExcelComponent excel;
 
-    final String path = "C:\\test.xlsx";
 
     @Autowired
     private StockSummaryReportMapper stockSummaryReportMapper;
@@ -44,46 +41,21 @@ public class StockSummaryReportServiceImpl implements StockSummaryReportService 
     public JsonVO<PageDTO<StockSummaryReportDTO>> listGoodsReceiptAndDispatchSummary(StockSummaryReportQuery stockSummaryReportQuery) {
         StockSummaryReportDTO stockSummaryReportDTO = new StockSummaryReportDTO();
 
-//        List<Warehouse> warehouses = stockSummaryReportMapper.findWareHouse(stockSummaryReportQuery);
-//          List<BreDTO> breDTO = stockSummaryReportMapper.findBreByGoods();
-//        BuyDTO buyDTO = stockSummaryReportMapper.findBuyByGoods(stockSummaryReportQuery);
-//        EntryDTO entryDTO = stockSummaryReportMapper.findEntryByGoods(stockSummaryReportQuery);
-//        ExtryDTO extryDTO = stockSummaryReportMapper.findExtryByGoods(stockSummaryReportQuery);
-//        RoomDTO roomDTO = stockSummaryReportMapper.findRoomByGoods(stockSummaryReportQuery);
-//        SellDTO sellDTO = stockSummaryReportMapper.findSellByGoods(stockSummaryReportQuery);
-//        SreDTO sreDTO = stockSummaryReportMapper.findSreByGoods(stockSummaryReportQuery);
-//        SwapStorehouseDTO swapStorehouseDTO = stockSummaryReportMapper.findSwapStorehouseByGoods(stockSummaryReportQuery);
-//        SwapWarehouseDTO swapWarehouseDTO = stockSummaryReportMapper.findWarehouseByGoods(stockSummaryReportQuery);
-
-
-//        stockSummaryReportDTO.setWarehouse(stockSummaryReportQuery.getWarehouse());
-//        stockSummaryReportDTO.setBreDTO(breDTO);
-//        stockSummaryReportDTO.setBuyDTO(buyDTO);
-//        stockSummaryReportDTO.setEntryDTO(entryDTO);
-//        stockSummaryReportDTO.setExtryDTO(extryDTO);
-//        stockSummaryReportDTO.setRoomDTO(roomDTO);
-//        stockSummaryReportDTO.setSellDTO(sellDTO);
-//        stockSummaryReportDTO.setSreDTO(sreDTO);
-//        stockSummaryReportDTO.setSwapStorehouseDTO(swapStorehouseDTO);
-//        stockSummaryReportDTO.setSwapWarehouseDTO(swapWarehouseDTO);
-//        stockSummaryReportDTO.setWarehouse(stockSummaryReportQuery.getWarehouse());
         Page<StockSummaryReportDTO> page = Page.of(stockSummaryReportQuery.getPage(), stockSummaryReportQuery.getLimit());
 
         PageDTO<StockSummaryReportDTO> pageDTO = new PageDTO<>();
         pageDTO.setRows(stockSummaryReportMapper.findGoods(stockSummaryReportQuery));
-//        PageDTO.create(page);
-
-
-//        List<StockSummaryReportDTO> pageDTO = stockSummaryReportMapper.findGoods(stockSummaryReportQuery);
-
+        PageDTO.create(page);
 
         return JsonVO.success(pageDTO);
     }
 
+
+
     @SneakyThrows
     @Override
     @GetMapping
-    public ResponseEntity<byte[]> exportWssExcel(StockSummaryReportQuery stockSummaryReportQuery) {
+    public List<StockSummaryReportDTO> exportWssExcel(StockSummaryReportQuery stockSummaryReportQuery) {
         //获取数据
         List<StockSummaryReportDTO> exportData =  stockSummaryReportMapper.findGoods(stockSummaryReportQuery);
 
@@ -91,23 +63,7 @@ public class StockSummaryReportServiceImpl implements StockSummaryReportService 
             exportData = new ArrayList<>();
         }
 
-
-
-        //定义输出流
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-
-        // 生成Excel
-        System.out.println("excel工具类是否为null：" + (excel == null));
-        excel.export("商品收发汇总表", outputStream, StockSummaryReportDTO.class, exportData);
-
-        // 响应给前端
-        HttpHeaders headers = new HttpHeaders();
-        String fileName = "wss-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
-        headers.setContentDispositionFormData("attachment", fileName);
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        ResponseEntity<byte[]> res = new ResponseEntity<>(outputStream.toByteArray(), headers, HttpStatus.CREATED);
-        outputStream.close();
-        return res;
+        return exportData;
     }
 
 

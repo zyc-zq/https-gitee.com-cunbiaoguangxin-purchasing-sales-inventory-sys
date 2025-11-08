@@ -1,5 +1,127 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
 <mapper namespace="com.zeroone.star.finance.mapper.InvoiceMapper">
 
+    <resultMap id="InvoiceSummaryViewResultMap" type="com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceReportDTO">
+        <result column="id" property="id"></result>
+        <result column="doc_type" property="type"/>
+        <result column="org" property="frame"></result>
+        <result column="contact" property="businessUnit"/>
+        <result column="doc_date" property="time"/>
+        <result column="doc_num" property="number"/>
+        <result column="invoiceDate" property="invoiceDate"></result>
+        <result column="invoiceNumber" property="invoiceNumber"></result>
+        <result column="total_amount" property="total"/>
+        <result column="title" property="title"/>
+        <result column="money" property="money"/>
+        <result column="file" property="file"/>
+        <result column="data" property="data"/>
+    </resultMap>
+
+
+<!--    <select id="selectPage" resultMap="InvoiceSummaryViewResultMap">-->
+<!--        SELECT-->
+<!--        doc_type,org,contact,doc_date,doc_num,invoice_status,total_amount,invoiced_amount,uninvoiced_amount &#45;&#45; 建议在这里显式列出所有字段，以提高性能和代码可维护性-->
+<!--        FROM-->
+<!--        invoice_summary_view-->
+<!--        <where>-->
+<!--            &lt;!&ndash; 1. 供应商条件 (精确匹配) &ndash;&gt;-->
+<!--            <if test="supplier != null and supplier != ''">-->
+<!--                AND contact = #{supplier}-->
+<!--            </if>-->
+<!--            &lt;!&ndash; 2. 客户条件 (精确匹配) &ndash;&gt;-->
+<!--            <if test="customer != null and customer != ''">-->
+<!--                AND contact = #{customer}-->
+<!--            </if>-->
+<!--            &lt;!&ndash; 3. 单据编号条件 (模糊匹配) &ndash;&gt;-->
+<!--            <if test="number != null and number != ''">-->
+<!--                AND doc_num LIKE CONCAT('%', #{number}, '%')-->
+<!--            </if>-->
+<!--            &lt;!&ndash; 4. 单据类型条件 (IN 查询) &ndash;&gt;-->
+<!--            <if test="mold != null and mold.size() > 0">-->
+<!--                AND doc_type IN-->
+<!--                <foreach collection="mold" item="item" open="(" separator="," close=")">-->
+<!--                    #{item}-->
+<!--                </foreach>-->
+<!--            </if>-->
+<!--            &lt;!&ndash; 5. 时间范围条件 &ndash;&gt;-->
+<!--            <if test="startDate != null">-->
+<!--                AND doc_date &gt;= #{startDate}-->
+<!--            </if>-->
+<!--            <if test="endDate != null">-->
+<!--                AND doc_date &lt;= #{endDate}-->
+<!--            </if>-->
+<!--        </where>-->
+<!--        ORDER BY doc_date DESC;-->
+
+    <select id="selectPage" resultMap="InvoiceSummaryViewResultMap">
+        SELECT
+            invoice_summary_view_report.uid as id,
+            invoice_summary_view_report.doc_type,
+            invoice_summary_view_report.org,
+            invoice_summary_view_report.contact,
+            invoice_summary_view_report.doc_date,
+            invoice_summary_view_report.doc_num,
+            invoice_summary_view_report.total_amount,
+            invoice.time as invoiceDate,
+            invoice.number as invoiceNumber,
+            invoice.title as title,
+            invoice.money as money,
+            invoice.file as file,
+            invoice.data as data
+        FROM
+            invoice_summary_view_report
+        left join
+            invoice on invoice_summary_view_report.uid = invoice.class
+        <where>
+            <if test="supplier != null and supplier != ''">
+                AND invoice_summary_view_report.contact LIKE concat('%', #{supplier}, '%')
+            </if>
+            <if test="customer != null and customer != ''">
+                AND invoice_summary_view_report.contact LIKE concat('%', #{customer}, '%')
+            </if>
+            <if test="number != null and number != ''">
+                AND invoice_summary_view_report.doc_num LIKE CONCAT('%', #{number}, '%')
+            </if>
+            <if test="mold != null and mold != ''">
+                AND invoice_summary_view_report.doc_type LIKE CONCAT('%', #{mold}, '%')
+            </if>
+            <if test="startDate != null">
+                AND invoice_summary_view_report.doc_date &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND invoice_summary_view_report.doc_date &lt;= #{endDate}
+            </if>
+            <if test="invoiceNumber != null">
+                and invoice.number LIKE concat('%', #{invoiceNumber}, '%')
+            </if>
+            <if test="title != null">
+                and invoice.title LIKE concat('%', #{title}, '%')
+            </if>
+        </where>
+        ORDER BY invoice_summary_view_report.doc_date DESC;
+
+
+
+
+    </select>
+
 </mapper>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

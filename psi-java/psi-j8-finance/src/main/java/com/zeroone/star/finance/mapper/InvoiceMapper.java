@@ -2,7 +2,13 @@ package com.zeroone.star.finance.mapper;
 
 import com.zeroone.star.finance.entity.Invoice;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceReportDTO;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceReportQuery;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * <p>
@@ -14,5 +20,5 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface InvoiceMapper extends BaseMapper<Invoice> {
-
+    List<TradeInvoiceReportDTO> selectPage(PurchaseSaleInvoiceReportQuery purchaseSaleInvoiceReportQuery);
 }

@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -32,16 +33,19 @@ public class PurchaseSaleInvoiceQuery extends PageQuery {
 
     // 开始时间
     @ApiModelProperty(value = "开始时间", example = "2025-09-01")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate startTime;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate startDate;
     // 结束时间
     @ApiModelProperty(value = "结束时间", example = "2025-10-22")
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
-    // 发票号码
+    /*// 发票号码
     @ApiModelProperty(value = "发票号码", example = "2")
-    private String inr;
+    private String inr;*/
+    // 发票状态
+    @ApiModelProperty(value = "发票状态", example="已开票")
+    private String invoice;
     // 发票抬头
-    @ApiModelProperty(value = "发票抬头", example = "3")
-    private String title;
+   /* @ApiModelProperty(value = "发票抬头", example = "3")
+    private String title;*/
 }

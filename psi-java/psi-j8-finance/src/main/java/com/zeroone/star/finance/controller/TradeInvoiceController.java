@@ -1,21 +1,31 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.finance.service.IInvoiceService;
+import com.zeroone.star.finance.service.IInvoiceSummaryViewService;
+import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceReportDTO;
 import com.zeroone.star.project.j8.finance.TradeInvoiceApis;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceReportQuery;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.SneakyThrows;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import java.io.ByteArrayOutputStream;
 import java.util.List;
 
 /**
@@ -38,10 +48,29 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @param tradeInvoiceQuery 查询参数
      * @return 发票列表
      */
+
+    @Resource
+    private EasyExcelComponent excel;
+
+    @Resource
+    IInvoiceService iInvoiceService;
+
+    @Resource
+    IInvoiceSummaryViewService service;
+    /*
+        @Resource
+        IInvoiceSummaryViewService service;
+        @GetMapping("/list/invoice")
+        @ApiOperation("获取全部发票列表")
+        public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
+            //TODO 获取发票列表逻辑
+            return  null;// JsonVO.success(service.getTradeInvoice(tradeInvoiceQuery));
+        }
+    */
     @GetMapping("/list/invoice")
-    @ApiOperation("获取发票列表")
-    public JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
-        //TODO 获取发票列表逻辑
+    @ApiOperation("获取全部发票列表")
+    @Override
+    public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
         return null;
     }
 
@@ -88,9 +117,15 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @param query@return
      */
     @GetMapping("/list/report")
-    @ApiOperation("获取发票列表")
+    @ApiOperation("条件查询获取发票列表")
     public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query) {
-        return null;
+
+        //  // 1. 调用Service层方法执行查询（需注入对应的Service实例）
+        PageDTO<PurchaseSaleInvoiceDTO> pageResult = service.listPurchaseSaleInvoices(query);
+
+        //2. 封装成功响应（假设JsonVO有静态方法success()处理成功场景）
+        return JsonVO.success(pageResult);
+
     }
 
     /**
@@ -98,10 +133,50 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      *
      * @return
      */
-    @GetMapping("/export/report")
+    @SneakyThrows
+    @GetMapping(value = "/export/report", produces = "application/octet-stream")
     @ApiOperation("导出购销发票报表")
-    //TODO ()里面参数的Query等待写查询的人给的补充
-    public ResponseEntity<byte[]> exportInvoiceReportExcel() {
-        return null;
+    public ResponseEntity<byte[]> exportInvoiceReportExcel(PurchaseSaleInvoiceReportQuery purchaseSaleInvoiceReportQuery) {
+        //查询要导出的数据
+        List<TradeInvoiceReportDTO> exportData = iInvoiceService.exportReportExcel(purchaseSaleInvoiceReportQuery);
+
+        //定义输出流
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        // 生成Excel
+        excel.export("购销发票报表", outputStream, TradeInvoiceReportDTO.class, exportData);
+
+        // 响应给前端
+        HttpHeaders headers = new HttpHeaders();
+        String fileName = "invoiceForm" + ".xlsx";
+        headers.setContentDispositionFormData("attachment", fileName);
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        ResponseEntity<byte[]> res = new ResponseEntity<>(outputStream.toByteArray(), headers, HttpStatus.CREATED);
+        outputStream.close();
+        return res;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

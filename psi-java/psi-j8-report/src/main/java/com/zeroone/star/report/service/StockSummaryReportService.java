@@ -8,9 +8,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 
 public interface StockSummaryReportService {
     JsonVO<PageDTO<StockSummaryReportDTO>> listGoodsReceiptAndDispatchSummary(StockSummaryReportQuery stockSummaryReportQuery);
 
-    ResponseEntity<byte[]> exportWssExcel(StockSummaryReportQuery stockSummaryReportQuery);
+    List<StockSummaryReportDTO> exportWssExcel(StockSummaryReportQuery stockSummaryReportQuery);
 }

@@ -20,12 +20,12 @@ public interface StockSummaryReportApis {
      * @return 查询结果
      */
     @ApiModelProperty("查询商品收发汇总表")
-    JsonVO<PageDTO<StockSummaryReportDTO>> listGoodsReceiptAndDispatchSummaryApis(StockSummaryReportQuery stockSummaryReportQuery);
+    JsonVO<PageDTO<StockSummaryReportDTO>> listGoodsReceiptAndDispatchSummary(StockSummaryReportQuery stockSummaryReportQuery);
 
     /**
      * 导出商品收发汇总表报表
      *
-     * @param stockSummaryReportQuery 导出集合
+     * @param date 导出集合
      * @return 导出表格
      */
     @ApiModelProperty("导出商品收发汇总表报表")
