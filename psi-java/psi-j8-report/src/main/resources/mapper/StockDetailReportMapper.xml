@@ -8,13 +8,9 @@
         s.id,
         s.pid,
         s.type,
-        s.class,
-        s.info,
+        s.class AS classs,
         s.time,
-        s.goods,
         s.attr,
-        s.warehouse,
-        s.batch,
         s.mfd,
         s.serial,
         s.direction,
@@ -25,15 +21,17 @@
         s.exist,
         s.balance,
         s.handle,
-        g.name AS goods_name,           -- 商品名称
-        a.name AS attr_name,            -- 辅助属性名称
-        w.name AS warehouse_name,       -- 仓库名称
-        b.name AS batch_name            -- 批次名称
+        su.info AS info,
+        g.name AS goods,           -- 商品名称
+        a.name AS attr,            -- 辅助属性名称
+        w.name AS warehouse,       -- 仓库名称
+        b.name AS batch           -- 批次名称
         FROM summary s
         LEFT JOIN goods g ON s.goods = g.id
         LEFT JOIN attr a ON s.attr = a.id
         LEFT JOIN warehouse w ON s.warehouse = w.id
         LEFT JOIN batch b ON s.batch = b.id
+        LETF JOIN supplier su ON s.info = su.id
         <where>
             <!-- 单据类型查询 -->
             <if test="query.mold != null and query.mold.size() > 0">

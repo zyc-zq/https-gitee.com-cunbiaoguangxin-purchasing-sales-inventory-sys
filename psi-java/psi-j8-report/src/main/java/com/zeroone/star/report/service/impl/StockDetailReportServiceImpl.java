@@ -250,6 +250,7 @@ public class StockDetailReportServiceImpl implements StockDetailReportService {
         vo.setType(src.getType());
         vo.setClasss(src.getClasss());
         vo.setInfo(src.getInfo());
+        //设置时间格式为年月日
         vo.setTimeStr(src.getTime() != null ? src.getTime().toString() : null);
         vo.setPid(src.getPid());
         vo.setGoods(src.getGoods());
