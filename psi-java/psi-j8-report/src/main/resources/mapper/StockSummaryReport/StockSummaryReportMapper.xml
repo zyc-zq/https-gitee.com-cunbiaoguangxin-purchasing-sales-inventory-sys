@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zeroone.star.report.mapper.StockSummaryReport.StockSummaryReportMapper">
+
+
+    <!--    <select id="findGoods" resultMap="StockSummaryReportMap">-->
+    <!--        select-->
+    <!--        goods.name, goods.number, goods.spec, goods.unit, warehouse.number as warehouseNumber-->
+    <!--        from-->
+    <!--        goods-->
+    <!--        left join warehouse on goods.number = (select number from warehouse where warehouse.name = #{warehouse} limit 1)-->
+    <!--        left join summary   on goods.number = summary.goods-->
+    <!--        <where> 1=1-->
+    <!--            <if test="goods != null and goods != ''">-->
+    <!--                and goods.name LIKE concat('%',#{goods},'%')-->
+    <!--            </if>-->
+    <!--            <if test="startTime != null ">-->
+    <!--                AND summary.time >= #{startTime}-->
+    <!--            </if>-->
+    <!--            <if test="endTime != null">-->
+    <!--                AND summary.time &lt;= #{endTime}-->
+    <!--            </if>-->
+    <!--        </where>-->
+    <!--    </select>-->
+
+
+<!--    <select id="findGoods" resultMap="StockSummaryReportMap">-->
+<!--        select distinct-->
+<!--        goods.name,-->
+<!--        goods.number as number,-->
+<!--        goods.spec,-->
+<!--        goods.unit,-->
+<!--        warehouse.number as warehouseNumber-->
+<!--        from-->
+<!--        goods-->
+<!--        left join summary-->
+<!--        on goods.number = summary.goods-->
+<!--        <if test="startTime != null">and summary.time >= #{startTime}</if>-->
+<!--        <if test="endTime != null">and summary.time &lt;= #{endTime}</if>-->
+<!--        left join warehouse-->
+<!--        on  summary.warehouse = (select number from warehouse where warehouse.name = #{warehouse} limit 1)-->
+<!--        <where>-->
+<!--            <if test="goods != null and goods != ''">goods.name LIKE concat('%', #{goods}, '%')</if>-->
+<!--            <if test="warehouse != null and warehouse != ''">and warehouse.name = #{warehouse}</if>-->
+<!--        </where>-->
+<!--    </select>-->
+
+    <select id="findGoods" resultMap="StockSummaryReportMap">
+        select distinct
+        goods.name,
+        goods.number as number,
+        goods.spec,
+        goods.unit,
+        warehouse.number as warehouseNumber
+        from
+        goods
+        left join summary
+        on goods.number = summary.goods
+        <if test="startTime != null">and summary.time >= #{startTime}</if>
+        <if test="endTime != null">and summary.time &lt;= #{endTime}</if>
+        left join warehouse
+        on  goods.number = (select number from warehouse where warehouse.number = summary.warehouse)
+        <where>
+            <if test="goods != null and goods != ''">goods.name LIKE concat('%', #{goods}, '%')</if>
+            <if test="warehouse != null and warehouse != ''">and summary.warehouse = (select number from warehouse where warehouse.name = #{warehouse} limit 1)</if>
+        </where>
+    </select>
+
+<!--    <select id="findGoods" resultMap="StockSummaryReportMap">-->
+<!--        select distinct-->
+<!--        goods.name,-->
+<!--        goods.number as number,-->
+<!--        goods.spec,-->
+<!--        goods.unit,-->
+<!--        warehouse.number as warehouseNumber-->
+<!--        from-->
+<!--        goods-->
+<!--        left join summary on goods.number = summary.goods-->
+<!--        left join warehouse on summary.warehouse = warehouse.number-->
+<!--        <where>-->
+<!--            <if test="goods != null and goods != ''">-->
+<!--                and goods.name LIKE concat('%', #{goods}, '%')-->
+<!--            </if>-->
+<!--            <if test="warehouse != null and warehouse != ''">-->
+<!--                and summary.warehouse = (select number from warehouse where warehouse.name = #{warehouse} limit 1)-->
+<!--            </if>-->
+<!--            <if test="startTime != null">-->
+<!--                and summary.time >= #{startTime}-->
+<!--            </if>-->
+<!--            <if test="endTime != null">-->
+<!--                and summary.time &lt;= #{endTime}-->
+<!--            </if>-->
+<!--        </where>-->
+<!--    </select>-->
+
+
+
+    <select id="findBreByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BreDTO" >
+        select price,nums,total from bre_info
+        <where>
+            bre_info.goods = #{number}
+            <if test="warehouseNumber != null and warehouseNumber != ''">
+                AND bre_info.warehouse = #{warehouseNumber}
+            </if>
+        </where>
+    </select>
+
+    <select id="findBuyByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BuyDTO">
+        select price,nums,total from buy_info
+        <where>
+            buy_info.goods = #{number}
+            <if test="warehouseNumber != null and warehouseNumber != ''">
+                AND buy_info.warehouse = #{warehouseNumber}
+            </if>
+        </where>
+    </select>
+
+    <select id="findEntryByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.EntryDTO">
+        select price,nums,total from entry_info
+        <where>
+            entry_info.goods = #{number}
+            <if test="warehouseNumber != null and warehouseNumber != ''">
+                AND entry_info.warehouse = #{warehouseNumber}
+            </if>
+        </where>
+    </select>
+
+    <select id="findExtryByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.ExtryDTO">
+        select price,nums,total from extry_info
+        <where>
+            extry_info.goods = #{number}
+            <if test="warehouseNumber != null and warehouseNumber != ''">
+                AND extry_info.warehouse = #{warehouseNumber}
+            </if>
+        </where>
+    </select>
+
+    <select id="findRoomByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.RoomDTO">
+        select price,nums,price * nums as total from room_info
+        <where>
+            #{number} = (select goods from room where room_info.pid = room.id)
+            <if test="warehouseNumber != null and warehouseNumber != ''">
+                AND room_info.pid = #{warehouseNumber}
+            </if>
+        </where>
+    </select>
+
+    <select id="findSellByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SellDTO">
+        select price,nums,total from sell_info
+        <where>
+            sell_info.goods = #{number}
+            <if test="warehouseNumber != null and warehouseNumber != ''">
+                AND sell_info.warehouse = #{warehouseNumber}
+            </if>
+        </where>
+    </select>
+
+    <select id="findSreByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SreDTO">
+        select price,nums,total from sre_info
+        <where>
+            sre_info.goods = #{number}
+            <if test="warehouseNumber != null and warehouseNumber != ''">
+                AND sre_info.warehouse = #{warehouseNumber}
+            </if>
+        </where>
+    </select>
+
+    <select id="findSwapStorehouseByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO"
+            resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapStorehouseDTO">
+        select price,nums,total from swap_info
+        <where>
+            swap_info.goods = #{number} and storehouse is not null
+            <if test="warehouseNumber != null and warehouseNumber != ''">
+                AND swap_info.warehouse = #{warehouseNumber}
+            </if>
+        </where>
+    </select>
+
+    <select id="findWarehouseByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO"
+            resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapWarehouseDTO">
+        select price,nums,total from swap_info
+        <where>
+            swap_info.goods = #{number} and warehouse is not null
+            <if test="warehouseNumber != null and warehouseNumber != ''">
+                AND swap_info.warehouse = #{warehouseNumber}
+            </if>
+        </where>
+    </select>
+
+
+
+    <resultMap id="StockSummaryReportMap" type="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO">
+        <result property="name" column="name"/>
+        <result property="number" column="number"/>
+        <result property="spec" column="spec"/>
+        <result property="unit" column="unit"/>
+        <result property="warehouseNumber" column="warehouseNumber"/>
+
+        <association property="breDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BreDTO" select="findBreByGoods" autoMapping="true"></association>
+        <association property="buyDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BuyDTO" select="findBuyByGoods" autoMapping="true"></association>
+        <association property="entryDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.EntryDTO" select="findEntryByGoods" autoMapping="true"></association>
+        <association property="extryDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.ExtryDTO" select="findExtryByGoods" autoMapping="true"></association>
+        <association property="roomDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.RoomDTO" select="findRoomByGoods" autoMapping="true"></association>
+        <association property="sellDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SellDTO" select="findSellByGoods" autoMapping="true"></association>
+        <association property="sreDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SreDTO" select="findSreByGoods" autoMapping="true"></association>
+        <association property="swapStorehouseDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapStorehouseDTO" select="findSwapStorehouseByGoods" autoMapping="true"></association>
+        <association property="swapWarehouseDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapWarehouseDTO" select="findWarehouseByGoods" autoMapping="true"></association>
+
+
+
+    </resultMap>
+</mapper>
+
+
+
+<!--<resultMap id="StockSummaryReportMap" type="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO">-->
+<!--<result property="name" column="name"></result>-->
+<!--<result property="number" column="number"></result>-->
+<!--<result property="spec" column="spec"></result>-->
+<!--<result property="unit" column="unit"></result>-->
+
+<!--<association property="breDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BreDTO" select="com.zeroone.star.report.mapper.StockSummaryReport.findBreByGoods" autoMapping="true"></association>-->
+<!--<association property="buyDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BuyDTO" select="com.zeroone.star.report.mapper.StockSummaryReport.findBuyByGoods" autoMapping="true"></association>-->
+<!--<association property="entryDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.EntryDTO" select="com.zeroone.star.report.mapper.StockSummaryReport.findEntryByGoods" autoMapping="true"></association>-->
+<!--<association property="extryDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.ExtryDTO" select="com.zeroone.star.report.mapper.StockSummaryReport.findExtryByGoods" autoMapping="true"></association>-->
+<!--<association property="roomDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.RoomDTO" select="com.zeroone.star.report.mapper.StockSummaryReport.findRoomByGoods" autoMapping="true"></association>-->
+<!--<association property="sellDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SellDTO" select="com.zeroone.star.report.mapper.StockSummaryReport.findSellByGoods" autoMapping="true"></association>-->
+<!--<association property="sreDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SreDTO" select="com.zeroone.star.report.mapper.StockSummaryReport.findSreByGoods" autoMapping="true"></association>-->
+<!--<association property="swapStorehouseDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapStorehouseDTO" select="com.zeroone.star.report.mapper.StockSummaryReport.findSwapStorehouseByGoods" autoMapping="true"></association>-->
+<!--<association property="swapWarehouseDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapWarehouseDTO" select="com.zeroone.star.report.mapper.StockSummaryReport.findWarehouseByGoods" autoMapping="true"></association>-->
+
+
+
+<!--</resultMap>-->
+
+
+
+        <!--        <association property="breDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BreDTO" autoMapping="true"></association>-->
+        <!--        <association property="buyDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BuyDTO" autoMapping="true"></association>-->
+        <!--        <association property="entryDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.EntryDTO" autoMapping="true"></association>-->
+        <!--        <association property="extryDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.ExtryDTO" autoMapping="true"></association>-->
+        <!--        <association property="roomDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.RoomDTO" autoMapping="true"></association>-->
+        <!--        <association property="sellDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SellDTO" autoMapping="true"></association>-->
+        <!--        <association property="sreDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SreDTO" autoMapping="true"></association>-->
+        <!--        <association property="swapStorehouseDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapStorehouseDTO" autoMapping="true"></association>-->
+        <!--        <association property="swapWarehouseDTO" column="id" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapWarehouseDTO" autoMapping="true"></association>-->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--        #         LIMIT #{ (page - 1) * limit }, #{limit}-->
+
+
+
+
+<!--<result column="" property=""></result>-->
+<!--<result column="" property=""></result>-->
+<!--<result column="" property=""></result>-->
+
+
+
+
+
+
+
+<!--            <select id="listStockSummaryReport" >-->
+<!--                select-->
+<!--                    goods.name,goods.number,goods.spec,goods.unit,-->
+<!--                    sor_info.price,sor_info.nums, sor_info.price * sor_info.nums-->
+<!--                from-->
+<!--                    goods LEFT JOIN-->
+<!--                    sor_info on goods.id = sor_info.goods LEFT JOIN-->
+
+
+<!--            <select id="listStockSummaryReport"-->
+<!--                    resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO">-->
+<!--                select-->
+<!--                    goods.name, goods.number, goods.spec, goods.unit,-->
+<!--                    bor_info.price bor_price, bor_info.nums bor_nums, bor_info.price * bor_info.nums bor_amount,-->
+<!--                    sor_info.price, sor_info.nums, sor_info.price * sor_info.nums sor_amount,-->
+<!--                    sre_info.price sre_price, sre_info.nums sre_nums, sre_info.price * sre_info.nums sre_amount,-->
+<!--                    swap_info.price swap_price, swap_info.nums swap_nums, swap_info.price * swap_info.nums swap_amount,-->
+<!--                    buy_info.price buy_price, buy_info.nums buy_nums, buy_info.price * buy_info.nums buy_amount,-->
+<!--                    bre_info.price bre_price, bre_info.nums bre_nums, bre_info.price * bre_info.nums bre_amount,-->
+<!--                    entry_info.price entry_price, entry_info.nums entry_nums, entry_info.price * entry_info.nums entry_amount,-->
+<!--                    extry_info.price extry_price, extry_info.nums extry_nums, extry_info.price * extry_info.nums extry_amount,-->
+<!--                    summary.time-->
+<!--                from-->
+<!--                    goods-->
+<!--                        LEFT JOIN bor_info on goods.id = bor_info.goods-->
+<!--                        LEFT JOIN sor_info on goods.id = sor_info.goods-->
+<!--                        LEFT JOIN sre_info on goods.id = sre_info.goods-->
+<!--                        LEFT JOIN swap_info on goods.id = swap_info.goods-->
+<!--                        LEFT JOIN buy_info on goods.id = buy_info.goods-->
+<!--                        LEFT JOIN bre_info on goods.id = bre_info.goods-->
+<!--                        LEFT JOIN entry_info on goods.id = entry_info.goods-->
+<!--                        LEFT JOIN extry_info on goods.id = extry_info.goods-->
+<!--                        LEFT JOIN summary on goods.id = summary.goods-->
+<!--                WHERE summary.time between #{startTime} and #{endTime}-->
+<!--                ORDER BY summary.time DESC-->
+<!--            </select>-->
+
+
+
+
+
+
+
+
+
+
+<!--&lt;!&ndash;<select id="findGoods" parameterType="com.zeroone.star.project.query.j8.report.StockSummaryReportQuery"&ndash;&gt;&ndash;&gt;-->
+<!--        &lt;!&ndash;            resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO">&ndash;&gt;-->
+<!--        &lt;!&ndash;        select&ndash;&gt;-->
+<!--        &lt;!&ndash;            goods.name, goods.number, goods.spec, goods.unit&ndash;&gt;-->
+<!--        &lt;!&ndash;        from&ndash;&gt;-->
+<!--        &lt;!&ndash;            goods left join&ndash;&gt;-->
+<!--        &lt;!&ndash;            summary on goods.id = summary.goods&ndash;&gt;-->
+<!--        &lt;!&ndash;        <where>&ndash;&gt;-->
+<!--        &lt;!&ndash;            <if test="goods != null and goods != ''">&ndash;&gt;-->
+<!--        &lt;!&ndash;                AND name LIKE concat('%',#{goods},'%')&ndash;&gt;-->
+<!--        &lt;!&ndash;            </if>&ndash;&gt;-->
+<!--        &lt;!&ndash;            <if test="startTime != null ">&ndash;&gt;-->
+<!--        &lt;!&ndash;                AND summary.time >= #{startTime}&ndash;&gt;-->
+<!--        &lt;!&ndash;            </if>&ndash;&gt;-->
+<!--        &lt;!&ndash;            <if test="endTime != null">&ndash;&gt;-->
+<!--        &lt;!&ndash;                AND summary.time <= #{endTime}&ndash;&gt;-->
+<!--        &lt;!&ndash;            </if>&ndash;&gt;-->
+<!--        &lt;!&ndash;        </where>&ndash;&gt;-->
+<!--        &lt;!&ndash;    </select>-->
+
+
+
+
+

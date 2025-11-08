@@ -1,0 +1,27 @@
+server:
+  port: ${sp.finance}
+spring:
+  application:
+    name: ${sn.finance}
+  datasource:
+    url: jdbc:mysql://localhost:3306/zo_psi?serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+# pdf配置
+pdf:
+  # fop配置文件路径
+  conf: D:\JavaDemo\zero-one-12psi\zero-one-12psi\psi-java\psi-j8-finance\src\main\resources\fop.xconf
+  # xsl-fo模板路径（目录）
+  template: D:\JavaDemo\zero-one-12psi\zero-one-12psi\psi-java\psi-j8-finance\src\main\resources\freemarker
+#fastdfs:
+#  charset: UTF-8
+#  connect-timeout: 5
+#  network-timeout: 30
+#  http-secret-key: FastDFS1234567890
+#  http-anti-steal-token: true
+#  connection-pool-max-idle: 20
+#  connection-pool-max-total: 20
+#  connection-pool-min-idle: 2
+#  nginx-servers: 192.168.8.135:8888
+#  tracker-servers: 192.168.8.135:22122

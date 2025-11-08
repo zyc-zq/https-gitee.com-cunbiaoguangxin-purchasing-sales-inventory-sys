@@ -5,6 +5,5 @@ import lombok.Data;
 
 @Data
 @ApiModel("期初(商品收发汇总表)")
-public class expectDTO extends WarehouseReportCommonDTO{
-
+public class RoomDTO extends WarehouseReportCommonDTO{
 }

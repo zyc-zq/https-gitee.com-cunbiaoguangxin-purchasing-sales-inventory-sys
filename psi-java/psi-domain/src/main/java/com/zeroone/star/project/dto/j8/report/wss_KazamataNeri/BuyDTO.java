@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiModel;
 import lombok.Data;
 
 @Data
-@ApiModel("销售单(商品收发汇总表)")
-public class SorDTO extends WarehouseReportCommonDTO{
+@ApiModel("采购单(商品收发汇总表)")
+public class BuyDTO extends WarehouseReportCommonDTO{
+
 }

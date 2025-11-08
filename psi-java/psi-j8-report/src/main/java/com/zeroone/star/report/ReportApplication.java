@@ -3,6 +3,7 @@ package com.zeroone.star.report;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.springframework.context.annotation.ComponentScan;
 
 /**
  * <p>
@@ -16,6 +17,10 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  */
 @EnableDiscoveryClient
 @SpringBootApplication
+@ComponentScan(basePackages = {
+        "com.zeroone.star.report", // 原有主启动类所在包
+        "com.zeroone.star.project.components.easyexcel" // 新增EasyExcelComponent所在包
+})
 public class ReportApplication {
 
     public static void main(String[] args) {
