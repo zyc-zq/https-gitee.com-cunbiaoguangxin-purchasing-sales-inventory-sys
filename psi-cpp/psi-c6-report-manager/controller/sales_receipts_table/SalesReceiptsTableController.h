@@ -66,7 +66,6 @@ private: // 3.3 定义接口执行函数
 
 };
 
-#undef API_TAG
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen
 
 #endif // !_SALESRECEIPTSTABLECONTROLLER_

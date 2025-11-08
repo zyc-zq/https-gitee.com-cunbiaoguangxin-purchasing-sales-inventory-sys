@@ -2,6 +2,8 @@
 #ifndef _SAMPLE_CONTROLLER1_
 #define _SAMPLE_CONTROLLER1_
 
+//YoAke
+
 /*
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/sample/SampleQuery.h"
@@ -42,17 +44,27 @@ public:
 		API_DEF_ADD_TAG(API_TAG);
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
+
+		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("procurement_tracking.query.customer"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "goods", ZH_WORDS_GETTER("procurement_tracking.query.goods"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("procurement_tracking.query.number"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "warehouse", ZH_WORDS_GETTER("procurement_tracking.query.warehouse"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "startDate", ZH_WORDS_GETTER("procurement_tracking.query.start_date"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "endDate", ZH_WORDS_GETTER("procurement_tracking.query.end_date"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "billType", ZH_WORDS_GETTER("procurement_tracking.query.bill_type"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "datas", ZH_WORDS_GETTER("procurement_tracking.query.data"), "", false);
 	}
 	// 3.2 获取报表接口处理
-	ENDPOINT(API_M_GET, "/sales_detail_report", queryProcurementDetailReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/salesDetailReport", queryProcurementDetailReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 解析查询参数为Query领域模型
 		API_HANDLER_QUERY_PARAM(sdrQuery, ProcurementDetailReportQuery, queryParams);
 		// 呼叫执行函数响应结果
 		API_HANDLER_RESP_VO(execQuerySDR(sdrQuery));
 	}
+
 	// 3.1 导出接口描述 导出全部不分页
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
-		ZH_WORDS_GETTER("sales_detail_repory.export.xlsx.summary"),
+		ZH_WORDS_GETTER("sales_detail_repory.exportxlsx.summary"),
 		exportSaleDetailReportXlsx,
 		ProcurementDetailReportQuery,
 		Void,
@@ -62,7 +74,7 @@ public:
 	// 3.2 导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(
 		API_M_GET,
-		"/sales_detail_report/export.xlsx",
+		"/salesDetailReport/exportXlsx",
 		exportSaleDetailReportXlsx,
 		QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(sdrQuery, ProcurementDetailReportQuery, queryParams);
@@ -75,4 +87,8 @@ private:
 };
 
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen
+
+#undef API_TAG
+#undef API_TAG2
+
 #endif //_SAMPLE_CONTROLLER_

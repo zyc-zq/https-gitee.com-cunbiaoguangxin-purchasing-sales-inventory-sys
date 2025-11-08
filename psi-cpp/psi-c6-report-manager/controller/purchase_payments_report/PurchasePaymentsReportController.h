@@ -67,7 +67,6 @@ private:
 
 };
 
-
 #include OATPP_CODEGEN_END(ApiController)
 
 #endif // !_PURCHASE_PAYMENTS_REPORT_CONTROLLER_H_

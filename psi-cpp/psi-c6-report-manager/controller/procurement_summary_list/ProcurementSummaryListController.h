@@ -35,7 +35,8 @@ private:
     // Ö´ÐÐµ¼³öÂß¼­
     std::shared_ptr<OutgoingResponse> execExportProcurementSummaryList(const ProcurementSummaryListQuery::Wrapper& query);
 };
-
+#undef API_TAG_1
+#undef API_TAG_2
 #include OATPP_CODEGEN_END(ApiController)
 
 #endif // !_PROCUREMENT_SUMMARY_LIST_CONTROLLER_

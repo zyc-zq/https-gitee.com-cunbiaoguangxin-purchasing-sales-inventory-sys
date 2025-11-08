@@ -4,6 +4,14 @@
 ProductInventoryTransactionsReportPageVO::Wrapper ProductInventoryTransactionsReportController::execQueryPITR(const ProductInventoryTransactionsReportQuery::Wrapper& query)
 {
 	auto pageVo = ProductInventoryTransactionsReportPageVO::createShared();
+
+	// 非空校验
+	if (query->end_date || query->start_date)
+	{
+		pageVo->init(nullptr, RS_PARAMS_INVALID);
+		return pageVo;
+	}
+
 	return pageVo;
 }
 // 导出接口

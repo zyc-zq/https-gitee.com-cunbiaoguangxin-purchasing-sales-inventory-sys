@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_QUERY_
-#define _SAMPLE_QUERY_
+#ifndef _SalesSummaryReport_QUERY_
+#define _SalesSummaryReport_QUERY_
 
 #include "../../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
@@ -10,7 +10,7 @@
 /*
 销售汇总表分页查询
 */
-class SalesSummaryReportQuery : public PageQuery  //基于分页查询衍生的根据不同字段的查询（左上角三个点）
+class SalesSummaryReportQuery : public PageQuery  //基于分页查询衍生的根据不同字段的查询
 {
 	DTO_INIT(SalesSummaryReportQuery, PageQuery);
 
@@ -45,12 +45,12 @@ class SalesSummaryReportQuery : public PageQuery  //基于分页查询衍生的根据不同字
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.end_date");
 	}
 	//关联人员
-	DTO_FIELD(String, related);
-	DTO_FIELD_INFO(related) {
-		info->description = ZH_WORDS_GETTER("sales_summary_report.field.related");
+	DTO_FIELD(String, people);
+	DTO_FIELD_INFO(people) {
+		info->description = ZH_WORDS_GETTER("sales_summary_report.field.people");
 	}
-	//按哪个（商品，客户，用户，人员）关键字查询
-	DTO_FIELD(String, according);
+	//按哪个（商品0，客户1，用户2，人员3）关键字查询
+	DTO_FIELD(Int32, according);
 	DTO_FIELD_INFO(according) {
 		info->description = ZH_WORDS_GETTER("sales_summary_report.field.according");
 	}
@@ -58,4 +58,4 @@ class SalesSummaryReportQuery : public PageQuery  //基于分页查询衍生的根据不同字
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif //_SAMPLE_QUERY_
+#endif //_SalesSummaryReport_QUERY_

@@ -58,7 +58,8 @@ private: // 定义接口执行函数
 	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> executeExportAccount_Partners(const Account_PartnersQuery::Wrapper& query);
 };
 
-#undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)
 
-#endif // !_Account_PartnersCONTROLLER_H_#pragma once
+#undef API_TAG
+
+#endif // !_Account_PartnersCONTROLLER_H_

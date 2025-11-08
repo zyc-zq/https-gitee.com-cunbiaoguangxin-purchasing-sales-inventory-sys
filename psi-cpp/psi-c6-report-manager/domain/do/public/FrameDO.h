@@ -1,4 +1,6 @@
 #pragma once
+#ifndef FRAME_DO_H
+#define FRAME_DO_H
 
 #ifndef _FRAMEDO_
 #define _FRAMEDO_
@@ -15,14 +17,14 @@ class FrameDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, data, Data);                // ±¸×¢ÐÅÏ¢
 
 public:
-	FrameDO() : BaseDO("frame")
-	{
-		MYSQL_ADD_FIELD_PK("id", "s", id);
+    FrameDO() : BaseDO("frame")
+    {
+        MYSQL_ADD_FIELD_PK("id", "s", id);
 		MYSQL_ADD_FIELD("pid", "s", pid);
 		MYSQL_ADD_FIELD("name", "s", name);
 		MYSQL_ADD_FIELD("sort", "i", sort);
 		MYSQL_ADD_FIELD("data", "s", data);
-	}
+    }
 };
 
 #endif // !_FRAMEDO_

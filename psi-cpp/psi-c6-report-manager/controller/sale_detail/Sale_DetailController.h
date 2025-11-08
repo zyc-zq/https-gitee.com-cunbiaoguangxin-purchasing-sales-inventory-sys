@@ -4,7 +4,7 @@
 #include"domain/vo/BaseJsonVO.h"
 #include"domain/query/PageQuery.h"
 #include"../../Macros.h"
-#include"Serverinfo.h"
+#include"ServerInfo.h"
 #include"ApiHelper.h"
 #include"../../domain/vo/sale_detail/Sale_DetailVO.h"
 #include"../../domain/query/sale_detail/Sale_DetailQuery.h"
@@ -73,5 +73,5 @@ private:		//定义接口执行函数
 	Sale_DetailpageJsonVO::Wrapper execQuerySale_Detail(const Sale_DetailQuery::Wrapper& query);
 	std::shared_ptr<OutgoingResponse> execExportSa_Detail(const Sale_DetailQuery::Wrapper& query);
 };
-#undef API_TAG
+
 #include OATPP_CODEGEN_END(ApiController)

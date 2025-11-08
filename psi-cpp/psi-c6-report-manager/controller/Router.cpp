@@ -33,7 +33,6 @@
 #include "controller/procurement_summary_list/ProcurementSummaryListController.h"
 #include "controller/procurement_ranking_report/ProcurementRankingReportController.h"
 #include "controller/procurement_order_tracking/ProcurementOrderTrackingController.h"
-
 #include "procurement_detail_report/ProcurementDetailReportController.h"
 #include "customer_statement/Cus_StateController.h"
 #include "sale_detail/Sale_DetailController.h"
@@ -43,8 +42,8 @@
 #include "sales_receipts_table/SalesReceiptsTableController.h"
 #include "supplier_statement/SupplierStatementController.h"
 #include "ApiHelper.h"
-#include "account_payable_aging_report\AccountPayableAgingReportController.h"
-#include "inventory_balance_report\InventoryBalanceReportController.h"
+#include "account_payable_aging_report/AccountPayableAgingReportController.h"
+#include "inventory_balance_report/InventoryBalanceReportController.h"
 
 // ��������˹ر�Swagger�ĵ���
 #ifdef CLOSE_SWAGGER_DOC

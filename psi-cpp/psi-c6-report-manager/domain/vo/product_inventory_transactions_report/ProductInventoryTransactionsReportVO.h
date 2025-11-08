@@ -3,7 +3,7 @@
 #define _PRODUCT_INVENTORY_TRANSACTIONS_REPORT_VO
 
 #include "../../GlobalInclude.h"
-#include "../../dto/product_inventory_transactions_report\ProductInventoryTransactionsReportDTO.h"
+#include "../../dto/product_inventory_transactions_report/ProductInventoryTransactionsReportDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 

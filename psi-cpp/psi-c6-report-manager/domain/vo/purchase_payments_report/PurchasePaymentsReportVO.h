@@ -3,7 +3,7 @@
 #define _PURCHASE_PAYMENTS_REPORT_VO_
 
 #include "../../GlobalInclude.h"
-#include "../../dto/purchase_payments_report\PurchasePaymentsReportDTO.h"
+#include "../../dto/purchase_payments_report/PurchasePaymentsReportDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
