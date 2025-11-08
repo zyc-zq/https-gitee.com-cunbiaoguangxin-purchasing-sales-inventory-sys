@@ -55,6 +55,10 @@ class PersonnelAddDTO : public oatpp::DTO
 class PersonnelListDTO : public oatpp::DTO
 {
 	DTO_INIT(PersonnelListDTO, DTO);
+	// 人员id
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("per.field, id"));
+	// 所属组织
+	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("per.field.frame"));
 	// 人员名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("per.field.name"));
 	// 人员编号
@@ -86,7 +90,7 @@ class PersonnelDetailDTO : public PersonnelListDTO
 {
 	DTO_INIT(PersonnelDetailDTO, PersonnelListDTO);
 	// 客户ID
-	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("per.field.id"));
+	// API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("per.field.id"));
 };
 
 

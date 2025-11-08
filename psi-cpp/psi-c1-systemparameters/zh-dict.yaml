@@ -162,6 +162,7 @@ per:
   frame: 所属组织
   add: 联系地址
   data: 备注信息
+  number: 人员编号
 
 #人员管理
 personnel:
