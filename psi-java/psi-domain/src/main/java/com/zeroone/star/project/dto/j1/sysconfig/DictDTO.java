@@ -21,6 +21,10 @@ public class DictDTO {
     @NotBlank(message = "字典类型名称不能为空")
     String type_name;
 
+    @ApiModelProperty(value = "字典类型唯一标识", example = "f42afd7d846248528fe72d62c01e9d1e", required = true)
+    @NotBlank(message = "字典类型唯一标识不能为空")
+    String tid;
+
     @ApiModelProperty(value = "字典名称", example = "fastdfs", required = true)
     @NotBlank(message = "字典名称不能为空")
     String name;
