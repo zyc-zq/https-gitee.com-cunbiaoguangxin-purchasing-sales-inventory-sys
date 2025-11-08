@@ -1,4 +1,14 @@
+#include "stdafx.h"
+#include "service/purchase_payments_report/PurchasePaymentsReportService.h"
+#include "../ApiDeclarativeServicesHelper.h"
+#include "ExcelComponent.h"
+#include "SimpleDateTimeFormat.h"
+//FastDFS
+#include "ServerInfo.h"
+#include "NacosClient.h"
+#include "FastDfsClient.h"
 #include "PurchasePaymentsReportController.h"
+
 // ²éÑ¯½Ó¿Ú
 PurchasePaymentsReportPageVO::Wrapper PurchasePaymentsReportController::execQueryPPR(const PurchasePaymentsReportQuery::Wrapper& query)
 {
@@ -10,6 +20,11 @@ PurchasePaymentsReportPageVO::Wrapper PurchasePaymentsReportController::execQuer
 		pageVo->init(nullptr, RS_PARAMS_INVALID);
 		return pageVo;
 	}
+	PurchasePaymentsReportService service;
+
+	auto result = service.listAll(query);
+
+	pageVo->success(result);
 
 	return pageVo;
 }

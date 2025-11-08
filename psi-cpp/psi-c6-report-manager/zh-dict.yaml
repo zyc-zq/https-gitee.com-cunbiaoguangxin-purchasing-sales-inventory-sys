@@ -432,6 +432,11 @@ purchase_payments_report:
     stock_receipt: 入库
     stock_issue: 出库
     summary: 汇总
+    point:
+      uct: 成本
+      uns: 数量
+      bct: 总成本
+        
 cashBank:
   tag:
     t1: 现金银行报表查询接口
@@ -497,7 +502,8 @@ procurementSummary:
     relatedPersonnel: 关联人员
     groupingMethod: 分组方式（按商品、供应商、用户、人员）
   export:
-    summary: 采购汇总表导出数据 
+    get:
+      summary: 采购汇总表导出数据 
     
     stock_receipt: 入库
     stock_issue: 出库

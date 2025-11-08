@@ -38,6 +38,13 @@ class PurchasePaymentsReportQuery : public PageQuery
 	DTO_FIELD_INFO(bill_type) {
 		info->description = ZH_WORDS_GETTER("purchase_payments_report.field.bill_type");
 	}
+public:
+
+	// 声明sort_field成员（类型为oatpp::String，字段名sort_field）
+	DTO_FIELD(oatpp::String, sort_field);
+
+	// 同理声明sort_order等其他成员
+	DTO_FIELD(oatpp::String, sort_order);
 };
 
 

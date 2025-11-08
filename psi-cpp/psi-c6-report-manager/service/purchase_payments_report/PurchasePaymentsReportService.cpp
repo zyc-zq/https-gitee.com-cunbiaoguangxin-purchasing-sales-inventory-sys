@@ -1,0 +1,68 @@
+#include "stdafx.h"
+#include "PurchasePaymentsReportService.h"
+#include "id/UuidFacade.h"
+#include "../../dao/purchase_payments_report/PurchasePaymentsReportDAO.h"
+// 放到最后导入防止编译冲突
+#include "SimpleDateTimeFormat.h"
+#include "Macros.h"
+
+
+inline Receipt_Dispatch::Wrapper createReceipt_Dispatch(double cost, int64_t quantity, double tatal_cost) {
+	auto receipt_dispatch = Receipt_Dispatch::createShared();
+	receipt_dispatch->cost = cost;
+	receipt_dispatch->quantity = quantity;
+	receipt_dispatch->tatal_cost = tatal_cost;
+	return receipt_dispatch;
+}
+
+// 内联函数：将DO对象映射为DTO对象
+inline void mapPurchasePaymentsReport(const PtrPprViewDO& source, PurchasePaymentsReportDTO::Wrapper& target) {
+	// 基本商品信息
+	target->bill_type = source->getBillType();
+	target->frame = source->getFrame();
+	target->associated_companies = source->getAssociatedCompanies();
+	target->time = source->getTime();
+	target->number = source->getNumber();
+	target->goods = source->getGoods();
+	target->attr = source->getAttr();
+	target->warehouse = source->getWarehouse();
+	target->unit = source->getUnit();
+
+	// 入库数据
+	target->stock_receipt = createReceipt_Dispatch(source->getStockReceiptUct(), source->getStockReceiptUns(), source->getStockReceiptBct());
+	// 出库数据
+	target->stock_issue = createReceipt_Dispatch(source->getStockIssueUct(), source->getStockIssueUns(), source->getStockIssueBct());
+	// 汇总数据
+	target->summary = createReceipt_Dispatch(source->getSummaryUct(), source->getSummaryUns(), source->getSummaryBct());
+}
+
+
+PurchasePaymentsReportPageDTO::Wrapper PurchasePaymentsReportService::listAll(const PurchasePaymentsReportQuery::Wrapper& query) {
+
+	// 构建返回对象
+	auto page = PurchasePaymentsReportPageDTO::createShared();
+	page->pageIndex = query->pageIndex;
+	page->pageSize = query->pageSize;
+
+	// 查询数据总条数
+	PurchasePaymentsReportDAO dao;
+	uint64_t count = dao.count(query);
+	if (count <= 0)
+	{
+		return page;
+	}
+
+	// 分页查询数据
+	page->total = count;
+	page->calcPages();
+	list<PtrPprViewDO> result = dao.selectWithPage(query, page->pageIndex, page->pageSize);
+	// 将DO转换成DTO
+	for (PtrPprViewDO& sub : result)
+	{
+		auto dto = PurchasePaymentsReportDTO::createShared();
+		mapPurchasePaymentsReport(sub, dto);
+
+		page->addData(dto);
+	}
+	return page;
+}
