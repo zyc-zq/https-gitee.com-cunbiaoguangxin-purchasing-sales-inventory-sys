@@ -81,7 +81,6 @@
     </dependencies>
     <build>
         <plugins>
-<!--            docker maven-->
             <plugin>
                 <groupId>io.fabric8</groupId>
                 <artifactId>docker-maven-plugin</artifactId>

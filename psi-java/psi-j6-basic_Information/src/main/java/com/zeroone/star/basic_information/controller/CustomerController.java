@@ -26,7 +26,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/basic_information/customer")
-@Api(tags = "sample")
+@Api(tags = "customer")
 @Validated
 public class CustomerController implements CustomerAPis {
     @Resource
