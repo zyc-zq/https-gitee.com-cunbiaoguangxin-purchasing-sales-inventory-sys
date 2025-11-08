@@ -11,11 +11,11 @@ SupplierStatementPageJsonVO::Wrapper SupplierStatementController::execQuerySuppl
 	// 供应商（必填）、明细状态（必填）、单据开始日期、单据结束日期
 
 	// 非空校验
-	if (!query->supplier || !query->type)
+	/*if (!query->supplier || !query->type)
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
-	}
+	}*/
 	// 有效值校验
 	/*if (query->supplier->empty() || (query->startTime.getValue("") && query->endTime.getValue("") && (query->startTime.getValue("") > query->endTime.getValue(""))))
 	{

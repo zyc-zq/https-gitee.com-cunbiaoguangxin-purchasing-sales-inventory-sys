@@ -13,10 +13,10 @@ SupplierStatementPageDTO::Wrapper SupplierStatementService::listWithPage(const S
 	// 查询数据总条数
 	SupplierStatementDAO dao;
 	uint64_t count = dao.count(query);
-	if (count <= 0)
+	/*if (count <= 0) //必有一行期初余额
 	{
 		return pages;
-	}
+	}*/
 
 	// 分页查询数据
 	pages->total = count+1;
