@@ -4,9 +4,11 @@ import com.zeroone.star.basic_information.entity.Customer;
 import com.zeroone.star.basic_information.service.ISCustomerService;
 import com.zeroone.star.basic_information.service.impl.CustomerServiceImpl;
 import com.zeroone.star.basic_information.service.impl.MsCustomerMapper;
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j6.basic_information.customer_management.CustomerAddDTO;
 import com.zeroone.star.project.dto.j6.basic_information.customer_management.CustomerDTO;
 import com.zeroone.star.project.j6.basic_information.customer_management.CustomerAPis;
+import com.zeroone.star.project.query.j6.basic_information.customer_management.CustomerQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -36,6 +38,12 @@ public class CustomerController implements CustomerAPis {
     MsCustomerMapper msCustomerMapper;
     @Autowired
     private CustomerServiceImpl customerServiceImpl;
+
+    @GetMapping("/query-all")
+    @ApiOperation(value = "查询所有数据")
+    public JsonVO<PageDTO<CustomerDTO>> queryAll(@Validated CustomerQuery condition) {
+        return JsonVO.success(customerService.listAll(condition));
+    }
 
     @Override
     @GetMapping("/query-one")
