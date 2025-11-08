@@ -43,7 +43,7 @@ public interface TradeExpenseApis {
      *
      * @return 报表
      */
-    ResponseEntity<byte[]> exportBillExcel();
+    ResponseEntity<byte[]> exportBillExcel(List<String> ids);
 
     /**
      * 4. 获取购销费用报表（支持条件查询 + 分页）

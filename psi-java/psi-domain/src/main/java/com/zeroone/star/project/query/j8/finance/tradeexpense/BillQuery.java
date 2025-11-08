@@ -34,6 +34,6 @@ public class BillQuery extends PageQuery {
     @ApiModelProperty(value = "结算状态（0=未结算，1=已结算）", example = "1")
     private Integer settlementStatus;
 
-    @ApiModelProperty(value = "单据类型（如：销售单、采购单、支出单）", example = "销售单")
+    @ApiModelProperty(value = "单据类型（如：销售单、采购单、支出单）", example = "sell")
     private String documentType;
 }

@@ -82,8 +82,8 @@ public class TradeExpenseController implements TradeExpenseApis {
      */
     @GetMapping(value = "/export/expense", produces = "application/octet-stream")
     @ApiOperation("导出数据")
-    public ResponseEntity<byte[]> exportBillExcel() {
-        return tradeExpenseService.exportBillExcel();
+    public ResponseEntity<byte[]> exportBillExcel(@RequestParam List<String> ids) {
+        return tradeExpenseService.exportBillExcel(ids);
     }
 
 

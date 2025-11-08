@@ -15,22 +15,9 @@ import java.util.List;
 
 @Mapper
 public interface TradeExpenseMapper{
-    //PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query);
-    List<TradeExpenseReportDTO> queryTradeExpenseReportPage(@Param("query") BillQuery query,
-                                                            @Param("offset") Long offset,
-                                                            @Param("pageSize") Long pageSize);
-
-    /**
-     * 查询总数
-     */
-    Long countTradeExpenseReport(BillQuery query);
-
-
-    //PageDTO<TradeExpenseReportDTO> queryTradeExpenseReportPage(BillQuery query);
+    Page<TradeExpenseReportDTO> queryTradeExpenseReportPage(@Param("page") Page<TradeExpenseReportDTO> page, @Param("query") BillQuery query);
 
     List<OceInfoDTO> getSettles(@Param("ids") List<String> ids);
-
-    //List<TradeExpenseDO> queryTradeExpenseAll();
 
     Page<TradeExpenseDO> queryTradeExpensePage(@Param("page") Page<TradeExpenseDO> page, @Param("query") TradeExpenseQuery query);
 

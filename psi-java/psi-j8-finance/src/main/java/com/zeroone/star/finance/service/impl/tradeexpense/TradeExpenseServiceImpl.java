@@ -53,47 +53,9 @@ public class TradeExpenseServiceImpl implements TradeExpenseService {
     }*/
     @Override
     public PageDTO<TradeExpenseReportDTO> queryTradeExpenseReportPage(BillQuery query) {
-        // 设置默认分页参数
-        Long pageNum = query.getPageIndex() > 0 ? query.getPageIndex() : 1;
-        Long pageSize = query.getPageSize() > 0 ? query.getPageSize() : 10;
-
-        // 计算offset
-        Long offset = (pageNum - 1) * pageSize;
-
-        // 查询总数
-        Long total = tradeExpenseMapper.countTradeExpenseReport(query);
-
-        // 查询分页数据
-        List<TradeExpenseReportDTO> records = Collections.emptyList();
-        if (total != null && total > 0) {
-            records = tradeExpenseMapper.queryTradeExpenseReportPage(query, offset, pageSize);
-        }
-
-        // 构建分页结果
-        return buildPageDTO(records, total, pageNum, pageSize);
-    }
-
-    private PageDTO<TradeExpenseReportDTO> buildPageDTO(List<TradeExpenseReportDTO> records, Long total,
-                                                        Long pageNum, Long pageSize) {
-        PageDTO<TradeExpenseReportDTO> pageDTO = new PageDTO<>();
-
-        // 设置数据列表 - 使用正确的字段名rows
-        pageDTO.setRows(records);
-
-        // 设置分页信息 - 使用PageDTO中正确的字段名
-        pageDTO.setPageIndex(pageNum != null ? pageNum.longValue() : 1L);
-        pageDTO.setPageSize(pageSize != null ? pageSize.longValue() : 10L);
-        pageDTO.setTotal(total != null ? total : 0L);
-
-        // 修复计算总页数的逻辑
-        if (total != null && pageSize != null && pageSize > 0) {
-            long totalPages = (long) Math.ceil((double) total / pageSize);
-            pageDTO.setPages(totalPages);
-        } else {
-            pageDTO.setPages(0L);
-        }
-
-        return pageDTO;
+        Page<TradeExpenseReportDTO> page=new Page<>(query.getPageIndex(),query.getPageSize());
+        Page<TradeExpenseReportDTO> result = tradeExpenseMapper.queryTradeExpenseReportPage(page, query);
+        return PageDTO.create(result);
     }
 
     @Override
@@ -103,13 +65,13 @@ public class TradeExpenseServiceImpl implements TradeExpenseService {
 
     @Override
     @SneakyThrows
-    public ResponseEntity<byte[]> exportBillExcel() {
+    public ResponseEntity<byte[]> exportBillExcel(List<String> ids) {
         //处理数据
-        long MAX_SIZE = 100_000L;   // 十万条足够就调大
+        long MAX_SIZE = 100_000L;
         Page<TradeExpenseDO> page = new Page<>(1, MAX_SIZE);
-        TradeExpenseQuery query = new TradeExpenseQuery();   // 全默认
-        Page<TradeExpenseDO> allPage = tradeExpenseMapper.queryTradeExpensePage(page, query);
-        List<TradeExpenseDO> TradeExpenseDOs = allPage.getRecords();
+        TradeExpenseQuery query = new TradeExpenseQuery();
+        Page<TradeExpenseDO> result = tradeExpenseMapper.queryTradeExpensePage(page, query);
+        List<TradeExpenseDO> TradeExpenseDOs = result.getRecords();
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
