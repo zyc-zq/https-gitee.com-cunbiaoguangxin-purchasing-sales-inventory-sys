@@ -15,6 +15,8 @@ import javax.validation.constraints.NotBlank;
 @Data
 @ApiModel("客户")
 public class CustomerDTO {
+
+
     @ApiModelProperty(value = "id", required = true)
     private String id;
 
