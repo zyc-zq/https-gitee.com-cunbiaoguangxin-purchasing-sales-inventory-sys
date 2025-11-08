@@ -63,6 +63,10 @@ std::string SupplierStatementDAO::queryCalcConditionBuilder(const SupplierStatem
 		sqlCondition << " AND time < ? ";  
 		SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
 	}
+	else //不设置起始时间 整个余额计算会重复*2
+	{
+		sqlCondition << " AND time < '1970-01-01' ";
+	}
 	return sqlCondition.str();
 }
 
