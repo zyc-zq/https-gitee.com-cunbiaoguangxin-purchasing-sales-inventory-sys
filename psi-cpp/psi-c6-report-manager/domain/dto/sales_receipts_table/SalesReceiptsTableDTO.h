@@ -21,7 +21,7 @@ class SalesReceiptsTableDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(Float64, money, ZH_WORDS_GETTER("sales_receipts_table.field.money"));
 	API_DTO_FIELD_DEFAULT(Float64, balance, ZH_WORDS_GETTER("sales_receipts_table.field.balance"));
 	API_DTO_FIELD_DEFAULT(Float64, rate, ZH_WORDS_GETTER("sales_receipts_table.field.rate"));
-	API_DTO_FIELD_DEFAULT(Int32, nucleus, ZH_WORDS_GETTER("sales_receipts_table.field.nucleus"));
+	API_DTO_FIELD_DEFAULT(String, nucleus, ZH_WORDS_GETTER("sales_receipts_table.field.nucleus"));
 	API_DTO_FIELD_DEFAULT(String, data, ZH_WORDS_GETTER("sales_receipts_table.field.data"));
 	};
 

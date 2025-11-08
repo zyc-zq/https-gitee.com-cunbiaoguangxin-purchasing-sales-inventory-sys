@@ -40,7 +40,7 @@ public: // 3 定义接口
 		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("sales_receipts_table.field.number"), "", false);
 		API_DEF_ADD_QUERY_PARAMS(String, "startTime", ZH_WORDS_GETTER("sales_receipts_table.field.startTime"), "2024-10-01", false);
 		API_DEF_ADD_QUERY_PARAMS(String, "endTime", ZH_WORDS_GETTER("sales_receipts_table.field.endTime"), "2025-10-31", false);
-		API_DEF_ADD_QUERY_PARAMS(String, "nucleus", ZH_WORDS_GETTER("sales_receipts_table.field.nucleus"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(Int32, "nucleus", ZH_WORDS_GETTER("sales_receipts_table.field.nucleus"), 0, false);
 		API_DEF_ADD_QUERY_PARAMS(String, "type", ZH_WORDS_GETTER("sales_receipts_table.field.type"), "", false);
 	}
 	// 3.2 定义查询接口处理
