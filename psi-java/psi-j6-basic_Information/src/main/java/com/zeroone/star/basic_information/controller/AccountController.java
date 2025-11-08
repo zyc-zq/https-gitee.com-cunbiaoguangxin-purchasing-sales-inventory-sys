@@ -9,6 +9,7 @@ import com.zeroone.star.project.j6.basic_information.fund_account.AccountApis;
 import com.zeroone.star.project.query.PageQuery;
 import com.zeroone.star.project.query.j6.basic_information.fund_account.AccountQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,7 @@ import javax.annotation.Resource;
  */
 @RestController
 @RequestMapping("/account")
+@Api(tags = "资金账户")
 public class AccountController implements AccountApis {
 
     @Resource
