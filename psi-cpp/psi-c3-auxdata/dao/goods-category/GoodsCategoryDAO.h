@@ -76,7 +76,7 @@ public:
         return executeQueryOneColumn(sql, params);
     }
     // 在GoodsCategoryDAO.cpp中添加初始化方法（或在服务启动时执行）
-    void GoodsCategoryDAO::initSessionConfig() {
+    void initSessionConfig() {
         std::string setSql = "SET SESSION group_concat_max_len = 1000000;";
         SqlParams params;
         sqlSession->executeUpdate(setSql, params); // 执行更新操作（无返回值）
