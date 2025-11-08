@@ -631,11 +631,34 @@ public class OtherIncomeController implements OtherIncomeApis {
             dto.setAccount(view.getAccount());
             dto.setPeople(view.getPeople());
             dto.setExamine(view.getExamine());
-            dto.setNucleus(view.getNucleus());
+            // 将核销状态从Byte转换为中文描述：0->未核销, 1->部分核销, 2->已核销
+            dto.setNucleus(convertNucleusStatus(view.getNucleus()));
             dto.setUser(view.getUser());
             dto.setData(view.getData());
             return dto;
         }).collect(Collectors.toList());
+    }
+    
+    /**
+     * 将核销状态的Byte值转换为中文描述
+     * 
+     * @param nucleus 核销状态值（0:未核销, 1:部分核销, 2:已核销）
+     * @return 中文描述
+     */
+    private String convertNucleusStatus(Byte nucleus) {
+        if (nucleus == null) {
+            return "";
+        }
+        switch (nucleus) {
+            case 0:
+                return "未核销";
+            case 1:
+                return "部分核销";
+            case 2:
+                return "已核销";
+            default:
+                return "";
+        }
     }
 
     /**
