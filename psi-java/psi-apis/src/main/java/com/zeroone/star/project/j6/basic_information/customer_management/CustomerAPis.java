@@ -1,7 +1,9 @@
 package com.zeroone.star.project.j6.basic_information.customer_management;
 
+import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j6.basic_information.customer_management.CustomerAddDTO;
 import com.zeroone.star.project.dto.j6.basic_information.customer_management.CustomerDTO;
+import com.zeroone.star.project.query.j6.basic_information.customer_management.CustomerQuery;
 import com.zeroone.star.project.query.j6.basic_information.supplier_management.supplierListQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j6.basic_information.customer_management.CustomerVO;
@@ -16,6 +18,14 @@ import java.util.List;
  * 客户API
  */
 public interface CustomerAPis {
+
+    /**
+     * 分页查询所有客户列表
+     * @param condition
+     * @return
+     */
+    JsonVO<PageDTO<CustomerDTO>> queryAll(CustomerQuery condition);
+
     /**
      * 获取指定客户信息
      * @param id 客户ID
