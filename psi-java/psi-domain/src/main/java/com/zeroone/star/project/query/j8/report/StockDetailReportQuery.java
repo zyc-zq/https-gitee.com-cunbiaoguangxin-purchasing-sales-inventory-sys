@@ -19,7 +19,7 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class StockDetailReportQuery extends PageQuery {
-    @ApiModelProperty(value = "单据类型", example = "[\"bre\", \"buy\"]", required = false)
+    @ApiModelProperty(value = "单据类型", example = "销售单，采购单", required = false)
     private List<String> mold;          // 单据类型
 
     @ApiModelProperty(value = "开始时间", example = "2023-01-01", required = false)
@@ -34,5 +34,5 @@ public class StockDetailReportQuery extends PageQuery {
     private List<String> goods;         // 商品
 
     @ApiModelProperty(value = "仓库", example = "北京仓", required = false)
-    private String warehouse;     // 仓库
+    private List<String> warehouse;     // 仓库
 }

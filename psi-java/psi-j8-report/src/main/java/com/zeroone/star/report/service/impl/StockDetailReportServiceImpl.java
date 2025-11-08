@@ -1,13 +1,17 @@
 package com.zeroone.star.report.service.impl;
 
+import cn.hutool.core.date.DateTime;
 import com.zeroone.star.project.dto.DataTransCallBack;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.query.j8.report.StockDetailReportQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.report.StockDetailReportVO;
+import com.zeroone.star.report.entity.OrderDO;
 import com.zeroone.star.report.entity.SummaryDO;
 import com.zeroone.star.report.mapper.StockDetailReportMapper;
 import com.zeroone.star.report.service.StockDetailReportService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hpsf.Decimal;
 import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFRow;
@@ -18,22 +22,32 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
+import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
 
 @Service
+@Slf4j
 public class StockDetailReportServiceImpl implements StockDetailReportService {
 
     private final StockDetailReportMapper stockDetailReportMapper;
 
-    public StockDetailReportServiceImpl(StockDetailReportMapper stockDetailReportMapper) {
+    private final DataSource dataSource;
+
+    public StockDetailReportServiceImpl(StockDetailReportMapper stockDetailReportMapper, DataSource dataSource) {
         this.stockDetailReportMapper = stockDetailReportMapper;
+        this.dataSource = dataSource;
     }
 
 
@@ -60,6 +74,37 @@ public class StockDetailReportServiceImpl implements StockDetailReportService {
         return JsonVO.success(pageDTO);
     }
 
+    //判断表的某列是否存在
+    private boolean checkColumnExists(String tableName, String columnName) {
+        Connection connection = null;
+        ResultSet resultSet = null;
+        try {
+            connection = dataSource.getConnection();
+            DatabaseMetaData metaData = connection.getMetaData();
+
+            // 查询表的列信息
+            resultSet = metaData.getColumns(null, null, tableName, "%");
+
+            while (resultSet.next()) {
+                String column = resultSet.getString("COLUMN_NAME");
+                if (column.equalsIgnoreCase(columnName)) {
+                    return true;
+                }
+            }
+        } catch (SQLException e) {
+            log.error("检查列是否存在时出错", e);
+        } finally {
+            try {
+                if (resultSet != null) resultSet.close();
+                if (connection != null) connection.close();
+            } catch (SQLException e) {
+                log.error("关闭资源时出错", e);
+            }
+        }
+        return false;
+    }
+
+
     /**
      * 导出商品收发明细数据
      *@param response 响应
@@ -70,20 +115,73 @@ public class StockDetailReportServiceImpl implements StockDetailReportService {
 
         //先分页查询
         Page<StockDetailReportVO> page = new Page<>((int) stockDetailReportQuery.getPageIndex(), (int) stockDetailReportQuery.getPageSize());
+        //按照商品查询排序
         Page<SummaryDO> resultPage = stockDetailReportMapper.pageQuery(page, stockDetailReportQuery);
-//        Page<StockDetailReportVO> pageDTO = resultPage.convert(StockDetailReportVO::new);
-        // 使用 PageDTO.create() 方法进行类型转换
-        PageDTO<StockDetailReportVO> pageDTO = PageDTO.create(resultPage, new DataTransCallBack<StockDetailReportVO, SummaryDO>() {
-            @Override
-            public StockDetailReportVO executeTrans(SummaryDO src) {
-                return convertToVO(src);
-            }
-        });
+
         List<SummaryDO> list = resultPage.getRecords();
         List<StockDetailReportVO> listVO = new ArrayList<>();
+        List<StockDetailReportVO> listVO2 = new ArrayList<>();
+        log.info("summary表查询的结果： " + list);
+
         for (SummaryDO summaryDO : list) {
-            listVO.add(convertToVO(summaryDO));
+            listVO2.add(convertToVO(summaryDO));
         }
+        log.info("转换成VO： " + listVO2);
+        String lastGoodName = "";
+        //补充组织，来往单位，编号，加上期初
+        for (StockDetailReportVO stockDetailReportVO : listVO2) {
+            //根据单据类型orderId获取orderType,去对应的表查询组织，来往单位，编号
+            String orderId = stockDetailReportVO.getClasss();
+            String goodName = stockDetailReportVO.getGoods();
+            String orderType = "";
+            for(int i=0; i<orderId.length(); i++){
+                if(orderId.charAt(i) >= '0' && orderId.charAt(i) <= '9') {
+                    orderType = orderId.substring(0, i);
+                    break;
+                }
+            }
+            //新的商品，需要加上期初
+            if(!lastGoodName.equals(goodName)){
+                //查询期初，即查询当前时间段开始前的汇总数据
+                LocalDate startDate = stockDetailReportQuery.getStartTime();
+                //new一个空的，汇总数据全为0
+                StockDetailReportVO stockDetailReportVO1 = new StockDetailReportVO();
+                stockDetailReportVO1.setTotalBct(BigDecimal.valueOf(0L));
+                stockDetailReportVO1.setTotalNums(BigDecimal.valueOf(0L));
+                stockDetailReportVO1.setTotalCost(BigDecimal.valueOf(0L));
+                stockDetailReportVO1.setType("期初");
+                if(startDate!= null){
+                    //查询startDate之前的数据
+                    SummaryDO listBefore = stockDetailReportMapper.getSummaryBefore(goodName, startDate);
+                    log.info("期初数据： " + listBefore);
+                    //设置期初数据
+                    if(listBefore != null) {
+                        BigDecimal uct = listBefore.getUct();
+                        BigDecimal bct = listBefore.getBct();
+                        stockDetailReportVO1.setTotalBct(uct);
+                        stockDetailReportVO1.setTotalNums(bct);
+                        stockDetailReportVO1.setTotalCost(uct.multiply(bct));
+                    }
+                }
+                log.info("期初数据： " + stockDetailReportVO1);
+                listVO.add(stockDetailReportVO1);
+                lastGoodName = goodName;
+            }
+
+            //根据订单类型查询OrderDO
+            // 检查表结构，确定是否包含supplier字段
+            boolean hasSupplierColumn = checkColumnExists(orderType, "supplier");
+            boolean hasCustomerColumn = checkColumnExists(orderType, "customer");
+            // 设置参数
+            OrderDO orderDO = stockDetailReportMapper.getOrderById(orderType, orderId ,hasSupplierColumn ,hasCustomerColumn);
+            stockDetailReportVO.setClasss(orderDO.getFrame());
+            stockDetailReportVO.setInfo(orderDO.getCurrent ());
+            stockDetailReportVO.setPid(orderDO.getNumber());
+            //存入
+            listVO.add(stockDetailReportVO);
+        }
+        log.info("补充组织，来往单位，编号,期初： " + listVO2);
+
 
         //2. 通过POI将数据写入到Excel文件中
         InputStream in = this.getClass().getClassLoader().getResourceAsStream("template/商品收发明细表模板.xlsx");
@@ -249,13 +347,13 @@ public class StockDetailReportServiceImpl implements StockDetailReportService {
         // 字段映射
         vo.setType(src.getType());
         vo.setClasss(src.getClasss());
-        vo.setInfo(src.getInfo());
         //设置时间格式为年月日
         vo.setTimeStr(src.getTime() != null ? src.getTime().toString() : null);
         vo.setPid(src.getPid());
         vo.setGoods(src.getGoods());
         vo.setAttr(src.getAttr());
         vo.setWarehouse(src.getWarehouse());
+        vo.setUnit(src.getUnit());
 
         BigDecimal price = src.getPrice();
         BigDecimal nums = src.getNums();
@@ -266,9 +364,9 @@ public class StockDetailReportServiceImpl implements StockDetailReportService {
             vo.setPrice(nums);
             vo.setBct(bct);
         } else {
-            vo.setOutBct(price);
+            vo.setOutUct(price);
             vo.setOutNums(nums);
-            vo.setOutUct(bct);
+            vo.setOutBct(bct);
         }
 
         vo.setTotalNums(src.getUct());

@@ -27,5 +27,5 @@ public interface StockDetailReportApis {
      *@param response response
      * @return 返回下载链接
      */
-    JsonVO<String> exportDetailData(StockDetailReportQuery stockDetailReportQuery, HttpServletResponse response);
+    void exportDetailData(StockDetailReportQuery stockDetailReportQuery, HttpServletResponse response);
 }

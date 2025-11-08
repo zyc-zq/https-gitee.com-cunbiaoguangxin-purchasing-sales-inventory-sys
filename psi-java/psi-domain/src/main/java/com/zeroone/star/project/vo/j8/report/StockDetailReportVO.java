@@ -20,7 +20,7 @@ public class StockDetailReportVO {
     private String type;           // 单据类型
 
     @ApiModelProperty(value = "所属组织", example = "供应商A", required = false)
-    private String classs = "默认组织";          // 所属组织（对应数据库中的 class 字段）, 对应数据库中的 class 字段
+    private String classs;          // 所属组织（对应数据库中的 class 字段）, 对应数据库中的 class 字段
 
     @ApiModelProperty(value = "往来单位", example = "张三", required = false)
     private String info;           // 往来单位（对应数据库中的 info 字段）
@@ -60,7 +60,7 @@ public class StockDetailReportVO {
     private BigDecimal outNums;    // 出库数量
 
     @ApiModelProperty(value = "出库总成本", example = "4499.95", required = false)
-    private BigDecimal outBct;     // 出库总成本
+    private BigDecimal outBct;     // 出库总成本 = 出库成本 / 出库数量
 
     @ApiModelProperty(value = "汇总成本", example = "5499.95", required = false)
     private BigDecimal totalBct;   // 汇总成本

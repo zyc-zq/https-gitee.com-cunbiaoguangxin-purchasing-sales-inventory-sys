@@ -5,33 +5,22 @@
 
     <select id="pageQuery" resultType="com.zeroone.star.report.entity.SummaryDO">
         SELECT
-        s.id,
-        s.pid,
-        s.type,
         s.class AS classs,
+        s.type,
         s.time,
         s.attr,
-        s.mfd,
-        s.serial,
         s.direction,
         s.price,
         s.nums,
         s.uct,
         s.bct,
-        s.exist,
-        s.balance,
         s.handle,
-        su.info AS info,
-        g.name AS goods,           -- 商品名称
-        a.name AS attr,            -- 辅助属性名称
-        w.name AS warehouse,       -- 仓库名称
-        b.name AS batch           -- 批次名称
+        g.name AS goods,
+        g.unit AS unit,
+        w.name AS warehouse
         FROM summary s
         LEFT JOIN goods g ON s.goods = g.id
-        LEFT JOIN attr a ON s.attr = a.id
         LEFT JOIN warehouse w ON s.warehouse = w.id
-        LEFT JOIN batch b ON s.batch = b.id
-        LETF JOIN supplier su ON s.info = su.id
         <where>
             <!-- 单据类型查询 -->
             <if test="query.mold != null and query.mold.size() > 0">
@@ -43,26 +32,59 @@
 
             <!-- 时间范围查询 -->
             <if test="query.startTime != null">
-                AND s.time >= #{query.startTime}
+                AND s.time &gt;= #{query.startTime}
             </if>
             <if test="query.endTime != null">
-                AND s.time &lt;= #{query.endTime}
+                AND s.time &lt; DATE_ADD(#{query.endTime}, INTERVAL 1 DAY)
             </if>
 
             <!-- 商品查询 -->
             <if test="query.goods != null and query.goods.size() > 0">
-                AND s.goods IN
+                AND g.name IN
                 <foreach collection="query.goods" item="item" open="(" separator="," close=")">
                     #{item}
                 </foreach>
             </if>
 
             <!-- 仓库查询 -->
-            <if test="query.warehouse != null and query.warehouse != ''">
-                AND s.warehouse = #{query.warehouse}
+            <if test="query.warehouse != null and query.warehouse.size() > 0">
+                AND w.name IN
+                <foreach collection="query.warehouse" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
             </if>
+
         </where>
-        ORDER BY s.time DESC
+        ORDER BY s.goods,s.time
+    </select>
+<!--    根据id查询对应表的信息-->
+    <select id="getOrderById" resultType="com.zeroone.star.report.entity.OrderDO">
+        SELECT
+        f.name AS frame,
+        o.number
+        <if test="hasSupplierColumn">
+            ,s.name AS current
+        </if>
+        <if test="hasCustomerColumn">
+            ,c.name AS current
+        </if>
+        FROM ${orderType} o
+        <if test="hasSupplierColumn">
+            LEFT JOIN supplier s ON o.supplier = s.id
+        </if>
+        <if test="hasCustomerColumn">
+            LEFT JOIN customer c ON o.customer = c.id
+        </if>
+        LEFT JOIN frame f ON o.frame = f.id
+        WHERE o.id = #{orderId}
+    </select>
+<!--    查询最好后小于指定时间的商品汇总信息-->
+    <select id="getSummaryBefore" resultType="com.zeroone.star.report.entity.SummaryDO">
+        SELECT uct,bct FROM summary
+        LEFT JOIN goods g ON summary.goods = g.id
+        WHERE g.name = #{goodName} AND time &lt; #{startDate}
+        ORDER BY time DESC
+        LIMIT 1
     </select>
 
 </mapper>

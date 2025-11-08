@@ -8,9 +8,7 @@ import com.zeroone.star.project.vo.j8.report.StockDetailReportVO;
 import com.zeroone.star.report.service.StockDetailReportService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -43,8 +41,7 @@ public class StockDetailReportController implements StockDetailReportApis {
      */
     @GetMapping("/export")
     @ApiOperation("导出商品收发明细数据")
-    public JsonVO<String> exportDetailData(StockDetailReportQuery stockDetailReportQuery,HttpServletResponse response) {
+    public void exportDetailData(StockDetailReportQuery stockDetailReportQuery,HttpServletResponse response) {
         stockDetailReportService.exportDetailData(stockDetailReportQuery, response);
-        return null;
     }
 }
