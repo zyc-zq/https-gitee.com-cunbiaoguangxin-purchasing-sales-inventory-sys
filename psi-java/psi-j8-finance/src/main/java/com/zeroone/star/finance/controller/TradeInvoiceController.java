@@ -1,6 +1,7 @@
 package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.service.IInvoiceService;
+import com.zeroone.star.finance.service.IInvoiceSummaryViewService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
@@ -11,13 +12,11 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -31,11 +30,15 @@ import java.util.List;
  * 5. 导出报表数据（Excel/CSV）
  */
 @RestController
-@RequestMapping("/finance/invoice")
+@RequestMapping("/finance/trade-invoice")
 @Api(tags = "资金管理 - 购销发票接口")
 public class TradeInvoiceController implements TradeInvoiceApis {
-    @Autowired
-    private IInvoiceService iInvoiceService;
+
+    @Resource
+    private IInvoiceService invoiceService;
+    @Resource
+    IInvoiceSummaryViewService summaryViewService;
+
     /**
      * 1.获取发票列表（支持条件查询 + 分页）
      *
@@ -45,9 +48,8 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     @GetMapping("/list/invoice")
     @ApiOperation("获取发票列表")
     public JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
-        //获取发票列表逻辑
-        PageDTO<TradeInvoiceVO> pageDTO= iInvoiceService.listTradeInvoice(tradeInvoiceQuery);
-        return JsonVO.success(pageDTO);
+        //TODO 获取发票列表逻辑
+        return null;
     }
 
     /**
@@ -59,44 +61,50 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     @PostMapping("/add")
     @ApiOperation("开票")
     public JsonVO<String> addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO) {
-        iInvoiceService.addTradeInvoice(tradeInvoiceDTO);
-        return JsonVO.success("开票成功");
-
+        //TODO 开票逻辑
+        return null;
     }
 
     /**
      * 3.导出的购销的发票为excel
      *
-     * @param
-     * @return JsonVO<byte [ ]> 报表下载的路径
+     * @param Ids ID集合
+     * @return 报表文件
      */
     @ApiOperation("导出购销发票（Excel）")
-    @GetMapping(value = "/export/excel", produces = "application/octet-stream")
-    public JsonVO<byte[]> exportExcel() {
-        return null;
+    @PostMapping(value = "/export/excel", produces = "application/octet-stream")
+    public ResponseEntity<Object> exportExcel(@RequestBody List<String> Ids) throws IOException {
+        return invoiceService.exportInvoiceExcel(Ids);
     }
 
     /**
      * 3.导出的购销发票为csv
      *
-     * @param
-     * @return JsonVO<byte [ ]> 报表下载的路径
+     * @param Ids ID集合
+     * @return 报表文件
      */
     @ApiOperation("导出购销发票（CSV）")
-    @GetMapping(value = "/export/CSV", produces = "application/octet-stream")
-    public JsonVO<byte[]> exportCsv() {
-        return null;
+    @PostMapping(value = "/export/csv", produces = "application/octet-stream")
+    public ResponseEntity<Object> exportCsv(@RequestBody List<String> Ids) {
+        return invoiceService.exportInvoiceCsv(Ids);
     }
 
     /**
      * 4. 获取购销发票报表（支持条件查询 + 分页）
      *
-     * @param query@return
+     * @param query
+     * @return
      */
     @GetMapping("/list/report")
-    @ApiOperation("获取发票列表")
+    @ApiOperation("获取购销发票报表(条件+分页)")
     public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query) {
-        return null;
+
+        //  // 1. 调用Service层方法执行查询（需注入对应的Service实例）
+        PageDTO<PurchaseSaleInvoiceDTO> pageResult = summaryViewService.listPurchaseSaleInvoices(query);
+
+        //2. 封装成功响应（假设JsonVO有静态方法success()处理成功场景）
+        return JsonVO.success(pageResult);
+
     }
 
     /**

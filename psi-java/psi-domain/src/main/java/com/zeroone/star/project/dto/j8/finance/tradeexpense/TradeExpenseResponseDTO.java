@@ -11,9 +11,9 @@ import lombok.Data;
 @ApiModel(value = "TradeExpenseResponseDTO", description = "购销费用查询响应DTO")
 public class TradeExpenseResponseDTO{
     @ApiModelProperty(value = "is_record主键ID")
-    private Integer id;
+    private String id;
     @ApiModelProperty(value = "关联单据主键ID")
-    private Integer clazz;
+    private String clazz;
     @ApiModelProperty(value = "单据类型（如：采购订单、销售订单等）")
     private String documentType;
     /** 所属组织 */

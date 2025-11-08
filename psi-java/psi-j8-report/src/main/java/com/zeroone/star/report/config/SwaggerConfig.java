@@ -20,7 +20,7 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 @EnableSwagger2WebMvc
 public class SwaggerConfig {
     @Bean
-    Docket sampleApi() {
+    Docket ReportApi() {
         return SwaggerCore.defaultDocketBuilder("报表管理",
                 "com.zeroone.star.report.controller", "report");
     }

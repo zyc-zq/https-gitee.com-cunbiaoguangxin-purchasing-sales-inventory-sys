@@ -2,6 +2,7 @@ package com.zeroone.star.project.dto;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.dto.j8.report.ProductStockDTO;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -53,6 +54,9 @@ public class PageDTO<T> implements Serializable {
      */
     @ApiModelProperty(value = "当前页数据列表")
     protected List<T> rows;
+//                                                        新增新增新增新增新增新增
+    public PageDTO(Long total, long pageIndex, long pageSize, List<ProductStockDTO> dtoList) {
+    }
 
     /**
      * 静态构建方法，将分页插件的page对象转换成当前pageDto对象

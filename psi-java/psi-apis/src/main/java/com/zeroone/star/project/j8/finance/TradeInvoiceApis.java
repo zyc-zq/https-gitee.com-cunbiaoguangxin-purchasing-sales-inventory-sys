@@ -9,6 +9,9 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import org.springframework.http.ResponseEntity;
 
+import java.io.IOException;
+import java.util.List;
+
 /**
  * 购销发票接口
  * ---------------------------------
@@ -20,45 +23,10 @@ import org.springframework.http.ResponseEntity;
  * 5. 导出报表数据（Excel/CSV）
  */
 public interface TradeInvoiceApis {
-    /**
-     * 1.获取发票列表（支持条件查询 + 分页）
-     *
-     * @param tradeInvoiceQuery 查询参数
-     * @return 发票列表
-     */
     JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
-
-    /**
-     * 2.开票（新增发票数据）
-     *
-     * @param tradeInvoiceDTO 发票数据
-     * @return 新增发票结果
-     */
     JsonVO<String> addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO);
-
-
-    /**
-     * 3.导出发票数据为 Excel
-     */
-    JsonVO<byte[]> exportExcel();
-
-    /**
-     * 3.导出发票数据为 CSV
-     */
-    JsonVO<byte[]> exportCsv();
-
-    /**
-     * 4.获取购销发票报表
-     *
-     * @param query 条件查询
-     * @return 获取购销发票报表
-     */
+    ResponseEntity<Object> exportExcel( List<String> Ids) throws IOException;
+    ResponseEntity<Object> exportCsv( List<String> Ids);
     JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query);
-
-    /**
-     * 5.导出发票报表数据
-     *
-     * @return 报表
-     */
     ResponseEntity<byte[]> exportInvoiceReportExcel();
 }

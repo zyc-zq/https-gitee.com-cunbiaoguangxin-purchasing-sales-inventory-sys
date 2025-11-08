@@ -1,24 +1,26 @@
 package com.zeroone.star.finance.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.zeroone.star.finance.entity.Invoice;
+import com.zeroone.star.finance.entity.InvoiceExportDTO;
 import com.zeroone.star.finance.mapper.InvoiceMapper;
 import com.zeroone.star.finance.service.IInvoiceService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
-import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
-import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
-import org.apache.commons.lang.StringUtils;
-import org.springframework.beans.BeanUtils;
+import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
+import javax.annotation.Resource;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -31,87 +33,96 @@ import java.util.stream.Collectors;
 @Service
 public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> implements IInvoiceService {
 
-    /**
-     * 1.获取发票列表（支持条件查询 + 分页）
-     * @param tradeInvoiceQuery
-     * @return
-     */
-    @Override
-    public PageDTO<TradeInvoiceVO> listTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
-        // 创建分页对象
-        Page<Invoice> page = new Page<>(tradeInvoiceQuery.getPageIndex(), tradeInvoiceQuery.getPageSize());
+    @Resource
+    private EasyExcelComponent excel;
 
-        // 构建查询条件
-        QueryWrapper<Invoice> queryWrapper = new QueryWrapper<>();
+    @Resource
+    private InvoiceMapper invoiceMapper;
 
-        // 添加各种查询条件
-        if (StringUtils.isNotBlank(tradeInvoiceQuery.getSupplier())) {
-            queryWrapper.like("data", tradeInvoiceQuery.getSupplier());
-        }
-        if (StringUtils.isNotBlank(tradeInvoiceQuery.getCustomer())) {
-            queryWrapper.like("data", tradeInvoiceQuery.getCustomer());
-        }
-        if (StringUtils.isNotBlank(tradeInvoiceQuery.getNumber())) {
-            queryWrapper.like("number", tradeInvoiceQuery.getNumber());
-        }
-        if (tradeInvoiceQuery.getStartDate() != null) {
-            queryWrapper.ge("time", tradeInvoiceQuery.getStartDate());
-        }
-        if (tradeInvoiceQuery.getEndDate() != null) {
-            queryWrapper.le("time", tradeInvoiceQuery.getEndDate());
-        }
-//        if (StringUtils.isNotBlank(tradeInvoiceQuery.getInvoiceStatus())) {
-//            queryWrapper.eq("invoice_status", tradeInvoiceQuery.getInvoiceStatus());
-//        }
-        if (StringUtils.isNotBlank(tradeInvoiceQuery.getType())) {
-            queryWrapper.eq("type", tradeInvoiceQuery.getType());
-        }
+    // 日期格式化器
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmssS");
 
-        // 执行分页查询
-        Page<Invoice> resultPage = this.page(page, queryWrapper);
-
-        // 转换结果为VO对象
-        List<TradeInvoiceVO> voList = resultPage.getRecords().stream()
-                .map(record -> {
-                    TradeInvoiceVO vo = new TradeInvoiceVO();
-                    BeanUtils.copyProperties(record, vo);
-                    return vo;
-                })
-                .collect(Collectors.toList());
-
-        // 返回分页结果
-        return new PageDTO<TradeInvoiceVO>(tradeInvoiceQuery.getPageIndex(),tradeInvoiceQuery.getPageSize(),resultPage.getTotal(),resultPage.getPages(),voList  );
-
-    }
 
     /**
-     * 2.开票（新增发票数据）
-     * @param tradeInvoiceDTO
+     * 导出购销发票的数据为excel
+     * @return ResponseEntity<Object> 下载的地址
+     * @throws IOException
      */
     @Override
-    public void addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO) {
-        if (tradeInvoiceDTO == null){
-            //抛出异常
-            throw new RuntimeException("发票数据不能为空");
+    public ResponseEntity<Object> exportInvoiceExcel( List<String> Ids ) throws IOException {
+        // 1. 查询导出数据
+        List<InvoiceExportDTO> exportData = invoiceMapper.getInvoiceExportData(Ids);
+        // 2. 处理空数据
+        if (CollectionUtils.isEmpty(exportData)) {
+            exportData = new ArrayList<>();
         }
-        if(tradeInvoiceDTO.getNumber()==null || tradeInvoiceDTO.getNumber() == ""){
-            throw new RuntimeException("发票号码不能为空");
+        // 3. 生成Excel
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            // EasyExcel导出
+            excel.export("购销发票明细", out, InvoiceExportDTO.class, exportData);
+
+            // 4. 构建响应头
+            HttpHeaders headers = new HttpHeaders();
+            String fileName = "购销发票数据报表" + LocalDateTime.now().format(DATE_FORMATTER) + ".xlsx";
+            headers.setContentDispositionFormData("attachment", fileName);
+            // 指定Excel专用媒体类型
+            headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+            ResponseEntity<Object> response = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.OK);
+            //System.err.println(response);
+            return response;
         }
-        // 创建发票实体对象
-        Invoice invoice = new Invoice();
-
-        BeanUtils.copyProperties(tradeInvoiceDTO, invoice);
-
-        // 设置金额类型转换（tradeInvoiceDTO中的total是String，Invoice中是BigDecimal）
-        if (StringUtils.isNotBlank(tradeInvoiceDTO.getTotal())) {
-            invoice.setMoney(new BigDecimal(tradeInvoiceDTO.getTotal()));
-        }
-
-        // 生成唯一ID（UUID）
-//        invoice.setId(java.util.UUID.randomUUID().toString());
-
-        // 执行插入操作
-        this.save(invoice);
     }
 
+
+    /**
+     *导出发票的数据为cvs
+     * @return ResponseEntity<Object>
+     */
+    @Override
+        public ResponseEntity<Object> exportInvoiceCsv( List<String> Ids) {
+
+        // 1. 查询导出数据
+        List<InvoiceExportDTO> exportData = invoiceMapper.getInvoiceExportData(Ids);
+
+        // 2. 处理空数据
+        if (CollectionUtils.isEmpty(exportData)) {
+            exportData = new ArrayList<>();
+        }
+
+        // 3. 生成 CSV 格式内容
+        StringBuilder csvBuilder = new StringBuilder();
+
+        // 写入表头
+        csvBuilder.append("单据类型,所属组织,往来单位,单据时间,单据编号,发票状态,单据金额（元）,已开票金额（元）,未开票金额（元）\n");
+
+        // 日期格式化工具
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        // 写入数据行
+        for (InvoiceExportDTO dto : exportData) {
+            csvBuilder
+                    .append(dto.getBillType() == null ? "" : dto.getBillType()).append(",")
+                    .append(dto.getOrg() == null ? "" : dto.getOrg()).append(",")
+                    .append(dto.getContactUnit() == null ? "" : dto.getContactUnit()).append(",")
+                    .append(dto.getBillTime() != null ? dto.getBillTime().format(timeFormatter) : "").append(",")
+                    .append(dto.getBillNumber() == null ? "" : dto.getBillNumber()).append(",")
+                    .append(dto.getInvoiceStatus() == null ? "" : dto.getInvoiceStatus()).append(",")
+                    .append(dto.getBillAmount() == null ? "" : dto.getBillAmount()).append(",")
+                    .append(dto.getInvoicedAmount() == null ? "" : dto.getInvoicedAmount()).append(",")
+                    .append(dto.getUninvoicedAmount() == null ? "" : dto.getUninvoicedAmount())
+                    .append("\n");
+        }
+
+        // 4. 构建响应头
+        HttpHeaders headers = new HttpHeaders();
+        String fileName = "发票明细报表_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".csv";
+        headers.setContentDispositionFormData("attachment", fileName);
+        // 明确CSV格式与UTF-8编码
+        headers.setContentType(MediaType.parseMediaType("text/csv; charset=UTF-8"));
+
+        // 5. 返回响应
+        byte[] csvBytes = csvBuilder.toString().getBytes(StandardCharsets.UTF_8);
+        return new ResponseEntity<>(csvBytes, headers, HttpStatus.OK);
+
+    }
 }

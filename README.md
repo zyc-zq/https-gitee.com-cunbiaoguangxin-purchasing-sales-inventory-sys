@@ -206,7 +206,11 @@ https://docs.spring.io/spring-data/mongodb/docs/current/reference/html/#requirem
 - `oatpp`：https://github.com/oatpp/oatpp
 
 同时也感谢其他没有明确写出来的开源组件提供给与维护者。
+<<<<<<< HEAD
 =======
+=======
+
+>>>>>>> j8-finance-infinite
 # 工程简介
 项目架构父模块，用于管理第三方依赖和项目模块
 
@@ -214,15 +218,26 @@ https://docs.spring.io/spring-data/mongodb/docs/current/reference/html/#requirem
 
 # 分层领域模型规约
 
+<<<<<<< HEAD
 领域模型本身有没固定的使用限制，但是在一套项目架构体系中需要有统一的规范。
+=======
+领域模型本身没有固定的使用限制，但是在一套项目架构体系中需要有统一的规范。
+>>>>>>> j8-finance-infinite
 
 领域对象描述：
 
 - DO（Data Object）：此对象与数据库表结构一一对应，通过 `DAO` 层向上传输数据源对象。
+<<<<<<< HEAD
 - `DTO`（Data Transfer Object）：数据传输对象，Service 或 Manager 向外传输的对象。 
 - BO（Business Object）：业务对象，可以由 Service 层输出的封装业务逻辑的对象。
 - Query：数据查询对象，各层接收上层的查询请求。注意超过2个参数的查询封装，禁止使用Map类来传输。
 - `VO`（View Object）：显示层对象，通常是 Web 向模板渲染引擎层传输的对象。
+=======
+- DTO（Data Transfer Object）：数据传输对象，Service 或 Manager 向外传输的对象。
+- BO（Business Object）：业务对象，可以由 Service 层输出的封装业务逻辑的对象。
+- Query：数据查询对象，各层接收上层的查询请求。注意超过2个参数的查询封装，禁止使用Map类来传输。
+- VO（View Object）：显示层对象，通常是 Web 向模板渲染引擎层传输的对象。
+>>>>>>> j8-finance-infinite
 
 各层之间的关系如下图所示，里面包含了领域模型的传递过程。
 
@@ -230,6 +245,7 @@ https://docs.spring.io/spring-data/mongodb/docs/current/reference/html/#requirem
 
 下面是各层命名规范
 
+<<<<<<< HEAD
 - `Controller/Service/DAO` 层方法命名规约
   - 获取单个对象的方法用 `query/get/select` 做前缀。
   - 获取多个对象的方法用 `query/list/select` 做前缀。
@@ -245,6 +261,22 @@ https://docs.spring.io/spring-data/mongodb/docs/current/reference/html/#requirem
   - Query：`xxxQuery`，`xxx`为业务领域相关的名称。
   - VO：`xxxVO`，`xxx` 一般为网页名称。
   - `POJO` 是 `DO/DTO/BO/VO/Query` 的统称，禁止命名成 `xxxPOJO`。
+=======
+- Controller/Service/DAO 层方法命名规约
+  - 获取单个对象的方法用 query/get/select 做前缀。
+  - 获取多个对象的方法用 query/list/select 做前缀。
+  - 获取统计值的方法用 count/count/count 做前缀。
+  - 插入的方法用 add/save/insert 做前缀。
+  - 删除的方法用 remove/remove/delete 做前缀。
+  - 修改的方法用 modify/update/update 做前缀。
+  - API请求路径命名，前缀（如：功能模块名称）+ 功能名称（多个单词使用-连接），比如：`/sys/query-by-name`、`/user/add-user`、`/user/modify-password`。
+- 领域模型命名规约
+  - DO：xxxDO，xxx 即为数据表名。
+  - DTO：xxxDTO，xxx 为业务领域相关的名称。
+  - Query：xxxQuery，xxx为业务领域相关的名称。
+  - VO：xxxVO，xxx 一般为网页名称。
+  - `POJO` 是 DO/DTO/BO/VO/Query 的统称，禁止命名成 xxxPOJO。
+>>>>>>> j8-finance-infinite
 
 # 延伸阅读
 
@@ -389,5 +421,8 @@ spring:
       from: xxxx@163.com
       name: xxxxx
 ```
+<<<<<<< HEAD
 
 >>>>>>> origin/j8-KazamataNeri
+=======
+>>>>>>> j8-finance-infinite

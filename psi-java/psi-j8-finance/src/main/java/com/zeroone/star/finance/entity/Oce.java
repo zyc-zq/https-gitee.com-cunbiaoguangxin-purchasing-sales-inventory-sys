@@ -3,6 +3,8 @@ package com.zeroone.star.finance.entity;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
+import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,82 +22,54 @@ public class Oce implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+
+    @ExcelProperty(value = "单据ID", index = 0)
     private String id;
 
-    /**
-     * 所属组织
-     */
+    @ExcelProperty(value = "所属组织", index = 1)
     private String frame;
 
-    /**
-     * 供应商
-     */
+    @ExcelProperty(value = "供应商", index = 2)
     private String supplier;
 
-    /**
-     * 单据时间
-     */
-    private LocalDateTime time;
+    @ExcelProperty(value = "单据时间", index = 3, format = "yyyy-MM-dd HH:mm:ss")
+    private String time;
 
-    /**
-     * 单据编号
-     */
+    @ExcelProperty(value = "单据编号", index = 4)
     private String number;
 
-    /**
-     * 单据金额
-     */
+    @ExcelProperty(value = "单据金额", index = 5)
     private BigDecimal total;
 
-    /**
-     * 实际金额
-     */
+    @ExcelProperty(value = "实际金额", index = 6)
     private BigDecimal actual;
 
-    /**
-     * 实付金额
-     */
+    @ExcelProperty(value = "实付金额", index = 7)
     private BigDecimal money;
 
-    /**
-     * 结算账户
-     */
+    @ExcelProperty(value = "结算账户", index = 8)
     private String account;
 
-    /**
-     * 关联人员
-     */
+    @ExcelProperty(value = "关联人员", index = 9)
     private String people;
 
-    /**
-     * 单据附件
-     */
+    @ExcelProperty(value = "单据附件", index = 10)
     private String file;
 
-    /**
-     * 备注信息
-     */
+    @ExcelProperty(value = "备注信息", index = 11)
     private String data;
 
-    /**
-     * 扩展信息
-     */
+    @ExcelProperty(value = "扩展信息", index = 12)
     private String more;
 
-    /**
-     * 审核状态[0:未审核|1:已审核]
-     */
-    private Boolean examine;
+    @ExcelProperty(value = "审核状态", index = 13)
+    private Integer examine;
 
-    /**
-     * 核销状态[0:未核销|1:部分核销|2:已核销]
-     */
-    private Boolean nucleus;
+    @ExcelProperty(value = "核销状态", index = 14)
+    private Integer nucleus;
 
-    /**
-     * 制单人
-     */
+
+    @ExcelProperty(value = "制单人", index = 15)
     private String user;
-
 
 }

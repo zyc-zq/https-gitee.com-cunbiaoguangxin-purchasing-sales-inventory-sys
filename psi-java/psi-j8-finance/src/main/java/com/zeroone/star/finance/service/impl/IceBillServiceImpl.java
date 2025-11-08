@@ -1,9 +1,9 @@
 package com.zeroone.star.finance.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.finance.entity.IceBill;
 import com.zeroone.star.finance.mapper.IceBillMapper;
 import com.zeroone.star.finance.service.IIceBillService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**
@@ -16,5 +16,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class IceBillServiceImpl extends ServiceImpl<IceBillMapper, IceBill> implements IIceBillService {
+
 
 }

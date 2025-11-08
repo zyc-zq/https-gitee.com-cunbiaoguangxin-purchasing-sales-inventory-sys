@@ -1,11 +1,12 @@
 package com.zeroone.star.finance.entity;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.TableName;
-import java.io.Serializable;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
 
 /**
  * <p>
@@ -22,32 +23,23 @@ public class OceBill implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+
+    @ExcelProperty(value = "核销ID", index = 0)
     private String id;
 
-    /**
-     * 所属单据
-     */
+    @ExcelProperty(value = "所属单据ID", index = 1)
     private String pid;
 
-    /**
-     * 核销类型
-     */
+    @ExcelProperty(value = "核销类型", index = 2)
     private String type;
 
-    /**
-     * 关联单据
-     */
+    @ExcelProperty(value = "关联单据", index = 3)
     private String source;
 
-    /**
-     * 单据时间
-     */
-    private LocalDateTime time;
+    @ExcelProperty(value = "单据时间", index = 4, format = "yyyy-MM-dd HH:mm:ss")
+    private String time;
 
-    /**
-     * 核销金额
-     */
+    @ExcelProperty(value = "核销金额", index = 5)
     private BigDecimal money;
-
 
 }

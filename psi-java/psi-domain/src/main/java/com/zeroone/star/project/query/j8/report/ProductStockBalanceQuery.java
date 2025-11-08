@@ -11,6 +11,8 @@ import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.util.Date;
+import java.util.List;
+
 /**
  * 商品库存余额查询dto
  * - 获取报表（支持条件查询 + 分页）
@@ -28,8 +30,8 @@ public class ProductStockBalanceQuery extends PageQuery {
     @ApiModelProperty(value = "商品名称",example="小刀")
     private String productName;
     // 仓库信息
-    @ApiModelProperty(value = "仓库信息",example="1号仓库")
-    private String warehouseInfo;
+    @ApiModelProperty(value = "仓库信息",example="仓库id")
+    private List warehouseInfo;
     // 查询日期
     @ApiModelProperty(value = "查询日期",example="2025-10-17")
     @DateTimeFormat(pattern = "yyyy-MM-dd")

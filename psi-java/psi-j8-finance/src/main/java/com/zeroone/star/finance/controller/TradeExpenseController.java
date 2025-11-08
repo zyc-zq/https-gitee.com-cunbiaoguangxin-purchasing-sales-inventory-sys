@@ -30,7 +30,7 @@ import java.util.List;
  * 5. 导出报表数据（Excel/CSV）
  */
 @RestController
-@RequestMapping("/finance/trade/expense")
+@RequestMapping("/finance/trade-expense")
 @Api(tags = "资金管理 - 购销费用接口")
 public class TradeExpenseController implements TradeExpenseApis {
 
