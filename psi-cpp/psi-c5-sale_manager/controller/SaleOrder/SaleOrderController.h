@@ -104,7 +104,7 @@ public:
 		info->addResponse<Object<SorDeleteResultVO>>(Status::CODE_200, "application/json");
 	}
 	// 批量删除销售订单 - 端点
-	ENDPOINT(API_M_POST, "/api/sor/batch-delete", batchDelete,
+	ENDPOINT(API_M_POST, "/sor/api/batch-delete", batchDelete,
 		BODY_DTO(SorDeleteDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		// 调用模拟执行函数，并用 API_HANDLER_RESP_VO 包装返回
 		API_HANDLER_RESP_VO(executeBatchDelete(dto));
@@ -117,7 +117,7 @@ public:
 		info->addTag(API_TAG_SALE_ORDER);
 		info->addResponse<Object<SorAuditResultVO>>(Status::CODE_200, "application/json");
 	}
-	ENDPOINT(API_M_POST, "/api/sor/batch-approve", batchApprove,
+	ENDPOINT(API_M_POST, "/sor/api/batch-approve", batchApprove,
 		BODY_DTO(SorAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_RESP_VO(executeBatchApprove(dto));
 	}
@@ -129,7 +129,7 @@ public:
 		info->addTag(API_TAG_SALE_ORDER);
 		info->addResponse<Object<SorAuditResultVO>>(Status::CODE_200, "application/json");
 	}
-	ENDPOINT(API_M_POST, "/api/sor/batch-unapprove", batchUnapprove,
+	ENDPOINT(API_M_POST, "/sor/api/batch-unapprove", batchUnapprove,
 		BODY_DTO(SorAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_RESP_VO(executeBatchUnapprove(dto));
 	}

@@ -28,7 +28,7 @@ public://定义接口
 		info->addResponse<Object<SalenoteDeleteResultVO>>(Status::CODE_200, "application/json");
 	}
 	// 批量删除销售单 - 接口实现
-	ENDPOINT(API_M_POST, "/api/sales-note/batch-delete", batchDelete,
+	ENDPOINT(API_M_POST, "/sell/sales-note/batch-delete", batchDelete,
 		BODY_DTO(SalenoteDeleteDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		// 调用模拟执行函数，并用 API_HANDLER_RESP_VO 包装返回
 		API_HANDLER_RESP_VO(executeBatchDelete(dto));
@@ -41,7 +41,7 @@ public://定义接口
 		info->addTag(API_TAG_SELL);
 		info->addResponse<Object<SellAuditResultVO>>(Status::CODE_200, "application/json");
 	}
-	ENDPOINT(API_M_POST, "/api/sell/batch-approve", sellBatchApprove,
+	ENDPOINT(API_M_POST, "/sell/api/batch-approve", sellBatchApprove,
 		BODY_DTO(SellAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_RESP_VO(executeBatchApprove(dto));
 	}
@@ -53,7 +53,7 @@ public://定义接口
 		info->addTag(API_TAG_SELL);
 		info->addResponse<Object<SellAuditResultVO>>(Status::CODE_200, "application/json");
 	}
-	ENDPOINT(API_M_POST, "/api/sell/batch-unapprove", sellBatchUnapprove,
+	ENDPOINT(API_M_POST, "/sell/api/batch-unapprove", sellBatchUnapprove,
 		BODY_DTO(SellAuditDTO::Wrapper, dto), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_RESP_VO(executeBatchUnapprove(dto));
 	}
@@ -147,22 +147,22 @@ public://定义接口
 	//修改销售单描述
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.modify"), modifySell, StringJsonVO::Wrapper, API_TAG_SELL);
 	//修改销售单端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/Sell/modify", modifySell, BODY_DTO(SellUpdateDTO::Wrapper, dto), executeModify(dto, authObject->getPayload()));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sell/modify", modifySell, BODY_DTO(SellUpdateDTO::Wrapper, dto), executeModify(dto, authObject->getPayload()));
 	//导出简单报表描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("summary.sell.exportsimple"), exportsample, SellListQuery, Void, API_TAG_SELL);
 	//导出简单报表端点
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/simple", exportsample, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/sell/simple", exportsample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerysimple(userQuery););
 
 	//导出详细报表描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("summary.sell.exportdetail"), querymore, SellListQuery, Void, API_TAG_SELL);
 	//导出详细报表端点
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Sell/Detial", querymore, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/sell/Detial", querymore, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SellListQuery, queryParams); return executequerymore(userQuery););
 
 	//获取生成销售退货单数据,根据单据编号返回
 	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("summary.sell.modifySellGenerateReturn"), modifySellGenerateReturn, SellGenerateReturnDTO::Wrapper, API_TAG_SELL);
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/modifySellGenerateReturn/{number}", modifySellGenerateReturn, PATH(String, number), execSellGenerateReturn(number));
+	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/sell/modifySellGenerateReturn/{number}", modifySellGenerateReturn, PATH(String, number), execSellGenerateReturn(number));
 private://定义接口执行函数
 	// 模拟执行函数（返回 VO）
 	SalenoteDeleteJsonVO::Wrapper executeBatchDelete(const SalenoteDeleteDTO::Wrapper& dto);
