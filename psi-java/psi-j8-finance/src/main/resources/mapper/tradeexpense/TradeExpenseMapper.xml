@@ -103,8 +103,8 @@
         s.total AS amount,
         IFNULL(SUM(b.money), 0) AS settledAmount,
         s.total - IFNULL(SUM(b.money), 0) AS unsettledAmount
-        FROM record ir
-        LEFT JOIN sell s on ir.source = s.source
+        FROM sell s
+        LEFT JOIN record ir on ir.source = s.source
         LEFT JOIN frame f ON s.frame = f.id
         LEFT JOIN sell_bill b ON s.id = b.pid
         <where>
@@ -152,6 +152,43 @@
         <foreach collection="ids" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
+
+    </select>
+
+
+    <select id="queryTradeExpense" resultType="com.zeroone.star.finance.entity.TradeExpenseDO">
+        SELECT
+        ir.id,
+        ir.source as clazz,
+        ir.`type` AS documentType,
+        f.name AS organization,
+        s.customer AS partnerUnit,
+        FROM_UNIXTIME(s.time, '%Y-%m-%d') AS documentDate,
+        s.number AS documentNumber,
+        b.type AS expenseType,
+        CASE s.cse
+        WHEN 0 THEN '未结算'
+        WHEN 1 THEN '部分结算'
+        WHEN 2 THEN '已结算'
+        WHEN 3 THEN '无需结算'
+        ELSE '未知'
+        END AS settlementStatus,
+        s.total AS amount,
+        IFNULL(SUM(b.money), 0) AS settledAmount,
+        s.total - IFNULL(SUM(b.money), 0) AS unsettledAmount,
+        IFNULL(SUM(b.money), 0) AS settlementAmount
+        FROM record ir
+        LEFT JOIN sell s on ir.source = s.source
+        LEFT JOIN frame f ON s.frame = f.id
+        LEFT JOIN sell_bill b ON s.id = b.pid
+        WHERE ir.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        GROUP BY
+        ir.id, ir.source, ir.type, s.id, f.name, s.customer, s.time, s.number, s.cse, s.total, b.type
+        ORDER BY s.time DESC
+
     </select>
 
     <!--

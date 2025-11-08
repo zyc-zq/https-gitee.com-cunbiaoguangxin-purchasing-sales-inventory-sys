@@ -22,4 +22,5 @@ public interface TradeExpenseMapper{
     Page<TradeExpenseDO> queryTradeExpensePage(@Param("page") Page<TradeExpenseDO> page, @Param("query") TradeExpenseQuery query);
 
 
+    List<TradeExpenseDO> queryTradeExpense(List<String> ids);
 }

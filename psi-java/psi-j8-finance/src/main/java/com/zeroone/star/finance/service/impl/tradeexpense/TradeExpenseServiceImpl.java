@@ -66,12 +66,8 @@ public class TradeExpenseServiceImpl implements TradeExpenseService {
     @Override
     @SneakyThrows
     public ResponseEntity<byte[]> exportBillExcel(List<String> ids) {
-        //处理数据
-        long MAX_SIZE = 100_000L;
-        Page<TradeExpenseDO> page = new Page<>(1, MAX_SIZE);
-        TradeExpenseQuery query = new TradeExpenseQuery();
-        Page<TradeExpenseDO> result = tradeExpenseMapper.queryTradeExpensePage(page, query);
-        List<TradeExpenseDO> TradeExpenseDOs = result.getRecords();
+
+        List<TradeExpenseDO> result = tradeExpenseMapper.queryTradeExpense(ids);
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
@@ -110,7 +106,7 @@ public class TradeExpenseServiceImpl implements TradeExpenseService {
             double totalSettledAmount = 0.0;
             double totalUnsettledAmount = 0.0;
 
-            for (TradeExpenseDO item : TradeExpenseDOs) {
+            for (TradeExpenseDO item : result) {
                 List<Object> row = new ArrayList<>();
 
                 // 单据类型映射
@@ -205,7 +201,7 @@ public class TradeExpenseServiceImpl implements TradeExpenseService {
 
             // 添加总计行
             List<Object> totalRow = new ArrayList<>();
-            totalRow.add("总数:" + TradeExpenseDOs.size());
+            totalRow.add("总数:" + result.size());
             totalRow.add("单据总金额:" + totalAmount);
             totalRow.add("已结算总金额:" + totalSettledAmount);
             totalRow.add("未结算总金额:" + totalUnsettledAmount);
