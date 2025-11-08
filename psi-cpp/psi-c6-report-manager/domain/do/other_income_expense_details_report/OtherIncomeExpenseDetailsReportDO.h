@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _OTHERINCOMEEXPENSEDETAILSREPORTDO_H_
-#define _OTHERINCOMEEXPENSEDETAILSREPORTDO_H_
+#ifndef _OTHER_INCOME_EXPENSE_DETAILS_REPORT_DO_
+#define _OTHER_INCOME_EXPENSE_DETAILS_REPORT_DO_
 #include "../DoInclude.h"
 
 /**
@@ -57,4 +57,4 @@ public:
 // 定义一个智能指针别名方便使用
 typedef std::shared_ptr<OtherIncomeExpenseDetailsReportViewDO> PtrOtherIncomeExpenseDetailsReportViewDO;
 
-#endif // !_OTHERINCOMEEXPENSEDETAILSREPORTDO_H_
+#endif // _OTHER_INCOME_EXPENSE_DETAILS_REPORT_DO_

@@ -55,7 +55,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> SalesO
 				ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.unshippedQuantity"),//未出库数量
 				ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.unshippedAmount"),//未出库金额
 				ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrival"),//到货日期
-				ZH_WORDS_GETTER("sales_order_tracking_report.sor.data"),//订单整体备注
+				ZH_WORDS_GETTER("sales_order_tracking_report.sor.data")//订单整体备注
 				});
 			// 写入数据
 			int row = 2;
@@ -110,7 +110,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> SalesO
 	response->putHeader("Content-Disposition", "attachment; filename=" + filename);
 	response->putHeader(Header::CONTENT_TYPE, " application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-	// 影响成功结果
+	// 响应成功结果
 	return response;
 
 	/*auto body = oatpp::String("");

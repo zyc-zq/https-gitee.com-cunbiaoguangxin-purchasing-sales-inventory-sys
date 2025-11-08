@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _OTHERINCOMEEXPENSEDETAILSREPORTSERVICE_H_
-#define _OTHERINCOMEEXPENSEDETAILSREPORTSERVICE_H_
+#ifndef _OTHER_INCOME_EXPENSE_DETAILS_REPORT_SERVICE_
+#define _OTHER_INCOME_EXPENSE_DETAILS_REPORT_SERVICE_
 #include "domain/vo/other_income_expense_details_report/OtherIncomeExpenseDetailsReportVO.h"
 #include "domain/query/other_income_expense_details_report/OtherIncomeExpenseDetailsReportQuery.h"
 #include "domain/dto/other_income_expense_details_report/OtherIncomeExpenseDetailsReportDTO.h"
@@ -16,4 +16,4 @@ public:
 
 };
 
-#endif // !_OTHERINCOMEEXPENSEDETAILSREPORTSERVICE_H_
+#endif // _OTHER_INCOME_EXPENSE_DETAILS_REPORT_SERVICE_

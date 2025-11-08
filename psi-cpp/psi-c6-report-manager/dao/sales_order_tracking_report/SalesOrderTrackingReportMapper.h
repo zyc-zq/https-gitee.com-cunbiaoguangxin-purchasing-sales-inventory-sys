@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#ifndef _SALESORDERTRACKINGREPORTMAPPER_H_
-#define _SALESORDERTRACKINGREPORTMAPPER_H_
+#ifndef _SALES_ORDER_TRACKING_REPORT_MAPPER_
+#define _SALES_ORDER_TRACKING_REPORT_MAPPER_
 
 #include "Mapper.h"
 #include "../../domain/do/sales_order_tracking_report/SalesOrderTrackingReportDO.h"
@@ -82,4 +82,4 @@ public:
 	}
 };
 
-#endif // !_SALESORDERTRACKINGREPORTMAPPER_H_
+#endif // _SALES_ORDER_TRACKING_REPORT_MAPPER_

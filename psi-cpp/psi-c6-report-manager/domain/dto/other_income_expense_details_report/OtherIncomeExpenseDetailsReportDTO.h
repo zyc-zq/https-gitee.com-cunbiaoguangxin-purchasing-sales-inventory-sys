@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_DTO2_
-#define _SAMPLE_DTO2_
+#ifndef _OTHER_INCOME_EXPENSE_DETAILS_REPORT_DTO_
+#define _OTHER_INCOME_EXPENSE_DETAILS_REPORT_DTO_
 #include "../../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
@@ -82,4 +82,4 @@ class OtherIncomeExpenseDetailsReportPageDTO : public PageDTO<OtherIncomeExpense
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif //_SAMPLE_DTO_
+#endif //_OTHER_INCOME_EXPENSE_DETAILS_REPORT_DTO_

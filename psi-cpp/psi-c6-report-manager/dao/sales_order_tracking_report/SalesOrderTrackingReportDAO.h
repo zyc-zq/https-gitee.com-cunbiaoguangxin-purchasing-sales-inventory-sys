@@ -1,7 +1,7 @@
 #pragma once
 
-#ifndef _SALESORDERTRACKINGREPORTDAO_H_
-#define _SALESORDERTRACKINGREPORTDAO_H_
+#ifndef _SALES_ORDER_TRACKING_REPORT_DAO_
+#define _SALES_ORDER_TRACKING_REPORT_DAO_
 #include "BaseDAO.h"
 #include "../../domain/do/sales_order_tracking_report/SalesOrderTrackingReportDO.h"
 #include "../../domain/query/sales_order_tracking_report/SalesOrderTrackingReportQuery.h"
@@ -29,4 +29,4 @@ public:
 	std::list<SalesOrderTrackingReportViewDO> selectWithPage(const SalesOrderTrackingReportQuery::Wrapper& query);
 
 };
-#endif // !_SALESORDERTRACKINGREPORTDAO_H_
+#endif // _SALES_ORDER_TRACKING_REPORT_DAO_

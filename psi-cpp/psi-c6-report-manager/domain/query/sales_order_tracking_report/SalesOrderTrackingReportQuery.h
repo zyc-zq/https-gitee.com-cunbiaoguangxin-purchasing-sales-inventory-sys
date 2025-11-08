@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_QUERY3_
-#define _SAMPLE_QUERY3_
+#ifndef _SALES_ORDER_TRACKING_REPORT_QUERY_
+#define _SALES_ORDER_TRACKING_REPORT_QUERY_
 
 #include "../../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
@@ -68,4 +68,4 @@ class SalesOrderTrackingReportQuery : public PageQuery
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif //_SAMPLE_QUERY_
+#endif //_SALES_ORDER_TRACKING_REPORT_QUERY_

@@ -1,7 +1,7 @@
 #pragma once
 
-#ifndef _OTHERINCOMEEXPENSEDETAILSREPORTMAPPER_H_
-#define _OTHERINCOMEEXPENSEDETAILSREPORTMAPPER_H_
+#ifndef _OTHER_INCOME_EXPENSE_DETAILS_REPORT_MAPPER_
+#define _OTHER_INCOME_EXPENSE_DETAILS_REPORT_MAPPER_
 
 #include "Mapper.h"
 #include "../../domain/do/other_income_expense_details_report/OtherIncomeExpenseDetailsReportDO.h"
@@ -56,4 +56,4 @@ public:
 	}
 };
 
-#endif // !_OTHERINCOMEEXPENSEDETAILSREPORTMAPPER_H_
+#endif // _OTHER_INCOME_EXPENSE_DETAILS_REPORT_MAPPER_

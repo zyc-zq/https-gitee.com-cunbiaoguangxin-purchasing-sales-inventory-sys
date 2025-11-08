@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_CONTROLLER2_
-#define _SAMPLE_CONTROLLER2_
+#ifndef _OTHER_INCOME_EXPENSE_DETAILS_REPORT_CONTROLLER_
+#define _OTHER_INCOME_EXPENSE_DETAILS_REPORT_CONTROLLER_
 
 /*
 #include "domain/vo/BaseJsonVO.h"
@@ -18,7 +18,7 @@
 // 0 定义API控制器使用宏
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
 
-#define API_TAG ZH_WORDS_GETTER("other_income_expense_details_report.tags.t1")
+#define API_TAG2 ZH_WORDS_GETTER("other_income_expense_details_report.tags.t1")
 
 /*
 其他收支明细表控制器
@@ -38,7 +38,7 @@ public:
 		//定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(OtherIncomeExpenseDetailsReportPageVO);
 		//定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(API_TAG2);
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 
@@ -63,7 +63,7 @@ public:
 	// 3.1 导出接口描述 导出全部
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("other_income_expense_details_report.export.summary"),
-		exportOtherIncomeExpenseDetailsReportXlsx, OtherIncomeExpenseDetailsReportQuery, Void, API_TAG
+		exportOtherIncomeExpenseDetailsReportXlsx, OtherIncomeExpenseDetailsReportQuery, Void, API_TAG2
 	);
 	// 3.2 导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/otherIncomeExpenseDetailsReport/export.xlsx", exportOtherIncomeExpenseDetailsReportXlsx, QUERIES(QueryParams, queryParams),
@@ -76,4 +76,4 @@ private:
 };
 
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen
-#endif //_SAMPLE_CONTROLLER_
+#endif //_OTHER_INCOME_EXPENSE_DETAILS_REPORT_CONTROLLER_

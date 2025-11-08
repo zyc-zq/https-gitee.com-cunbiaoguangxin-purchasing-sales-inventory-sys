@@ -1,7 +1,7 @@
 #pragma once
 
-#ifndef _OTHERINCOMEEXPENSEDETAILSREPORTDAO_H_
-#define _OTHERINCOMEEXPENSEDETAILSREPORTDAO_H_
+#ifndef _OTHER_INCOME_EXPENSE_DETAILS_REPORT_DAO_
+#define _OTHER_INCOME_EXPENSE_DETAILS_REPORT_DAO_
 #include "BaseDAO.h"
 #include "../../domain/do/other_income_expense_details_report/OtherIncomeExpenseDetailsReportDO.h"
 #include "../../domain/query/other_income_expense_details_report/OtherIncomeExpenseDetailsReportQuery.h"
@@ -29,4 +29,4 @@ public:
 	std::list<OtherIncomeExpenseDetailsReportViewDO> selectWithPage(const OtherIncomeExpenseDetailsReportQuery::Wrapper& query);
 	
 };
-#endif // !_OTHERINCOMEEXPENSEDETAILSREPORTDAO_H_
+#endif // _OTHER_INCOME_EXPENSE_DETAILS_REPORT_DAO_

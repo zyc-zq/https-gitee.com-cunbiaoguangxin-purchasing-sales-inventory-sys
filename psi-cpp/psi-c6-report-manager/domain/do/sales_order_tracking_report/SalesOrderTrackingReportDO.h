@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SALESORDERTRACKINGREPORTDO_H_
-#define _SALESORDERTRACKINGREPORTDO_H_
+#ifndef  _SALES_ORDER_TRACKING_REPORT_DO_
+#define _SALES_ORDER_TRACKING_REPORT_DO_
 #include "../DoInclude.h"
 
 /**
@@ -93,4 +93,4 @@ public:
 // 定义一个智能指针别名方便使用
 typedef std::shared_ptr<SalesOrderTrackingReportViewDO> PtrSalesOrderTrackingReportViewDO;
 
-#endif // !_SALESORDERTRACKINGREPORTDO_H_
+#endif // _SALES_ORDER_TRACKING_REPORT_DO_

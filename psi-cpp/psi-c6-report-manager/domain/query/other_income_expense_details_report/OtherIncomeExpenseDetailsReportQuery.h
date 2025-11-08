@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_QUERY2_
-#define _SAMPLE_QUERY2_
+#ifndef _OTHER_INCOME_EXPENSE_DETAILS_REPORT_QUERY_
+#define _OTHER_INCOME_EXPENSE_DETAILS_REPORT_QUERY_
 
 #include "../../GlobalInclude.h"
 #include "domain/query/PageQuery.h"
@@ -53,4 +53,4 @@ class OtherIncomeExpenseDetailsReportQuery : public PageQuery
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif //_SAMPLE_QUERY_
+#endif //_OTHER_INCOME_EXPENSE_DETAILS_REPORT_QUERY_

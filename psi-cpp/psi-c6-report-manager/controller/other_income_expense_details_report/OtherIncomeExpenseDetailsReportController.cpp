@@ -48,8 +48,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> OtherI
 				ZH_WORDS_GETTER("other_income_expense_details_report.ioce.iceTotal"),//收入
 				ZH_WORDS_GETTER("other_income_expense_details_report.ioce.oceTotal"),//支出
 				ZH_WORDS_GETTER("other_income_expense_details_report.ioce.account"),//结算账户
-				ZH_WORDS_GETTER("other_income_expense_details_report.ioce.data"),//备注信息
-				
+				ZH_WORDS_GETTER("other_income_expense_details_report.ioce.data")//备注信息
 				});
 			// 写入数据
 			int row = 2;
@@ -94,7 +93,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> OtherI
 	response->putHeader("Content-Disposition", "attachment; filename=" + filename);
 	response->putHeader(Header::CONTENT_TYPE, " application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-	// 影响成功结果
+	// 响应成功结果
 	return response;
 
 	/*auto body = oatpp::String("");

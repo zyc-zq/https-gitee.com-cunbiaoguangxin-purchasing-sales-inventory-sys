@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_DTO3_
-#define _SAMPLE_DTO3_
+#ifndef _SALES_ORDER_TRACKING_REPORT_DTO_
+#define _SALES_ORDER_TRACKING_REPORT_DTO_
 #include "../../GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
@@ -110,4 +110,4 @@ class SalesOrderTrackingReportPageDTO : public PageDTO<SalesOrderTrackingReportD
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif //_SAMPLE_DTO_
+#endif //_SALES_ORDER_TRACKING_REPORT_DTO_

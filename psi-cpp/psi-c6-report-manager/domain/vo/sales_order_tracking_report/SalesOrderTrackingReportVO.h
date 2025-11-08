@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_VO3_
-#define _SAMPLE_VO3_
+#ifndef _SALES_ORDER_TRACKING_REPORT_VO_
+#define _SALES_ORDER_TRACKING_REPORT_VO_
 
 #include "../../GlobalInclude.h"
 #include "../../dto/sales_order_tracking_report/SalesOrderTrackingReportDTO.h"
@@ -25,4 +25,4 @@ class SalesOrderTrackingReportPageVO : public JsonVO<SalesOrderTrackingReportPag
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif //_SAMPLE_VO_
+#endif //_SALES_ORDER_TRACKING_REPORT_VO_

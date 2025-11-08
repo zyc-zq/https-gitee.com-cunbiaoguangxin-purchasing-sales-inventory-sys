@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_CONTROLLER3_
-#define _SAMPLE_CONTROLLER3_
+#ifndef _SALES_ORDER_TRACKING_REPORT_CONTROLLER_
+#define _SALES_ORDER_TRACKING_REPORT_CONTROLLER_
 
 /*
 #include "domain/vo/BaseJsonVO.h"
@@ -79,4 +79,4 @@ private:
 };
 
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen
-#endif //_SAMPLE_CONTROLLER_
+#endif //_SALES_ORDER_TRACKING_REPORT_CONTROLLER_
