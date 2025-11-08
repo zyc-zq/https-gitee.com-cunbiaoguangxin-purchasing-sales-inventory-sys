@@ -1,10 +1,7 @@
 package com.zeroone.star.basic_information.service.impl;
 
 import com.zeroone.star.basic_information.entity.Supplier;
-import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierAddDTO;
-import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierDTO;
-import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierImportAddDTO;
-import com.zeroone.star.project.dto.j6.basic_information.supplier_management.SupplierImportDTO;
+import com.zeroone.star.project.dto.j6.basic_information.supplier_management.*;
 import com.zeroone.star.project.vo.j6.basic_information.supplier_management.SupplierExportVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -20,6 +17,13 @@ import java.time.LocalDateTime;
  */
 @Mapper(componentModel = "spring")
 public interface MsSupplierMapper {
+
+    /**
+     * 映射DTO
+     * @param entity 源实体
+     * @return 映射DTO
+     */
+    querySupplierListDto toDto(Supplier entity);
 
     /**
      * 映射DTO

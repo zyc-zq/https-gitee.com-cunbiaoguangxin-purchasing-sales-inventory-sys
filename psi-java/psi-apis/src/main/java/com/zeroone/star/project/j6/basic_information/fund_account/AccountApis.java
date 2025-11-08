@@ -23,12 +23,11 @@ import java.util.List;
 public interface AccountApis {
 
     /**
-     * 查询资金账户列表
-     * @param accountQuery
-     * @param pageQuery
-     * @return
+     * 查询账户列表
+     * @param query 查询参数
+     * @return 账户列表
      */
-    JsonVO<PageDTO<AccountListDTO>> listAccounts(AccountQuery accountQuery, PageQuery pageQuery);
+    JsonVO<PageDTO<AccountListDTO>> listAccounts(AccountQuery query, PageQuery pageQuery);
 
     /**
      * 获取账户详情
@@ -54,10 +53,10 @@ public interface AccountApis {
     /**
      *  修改账户
      * @param accountDTO 修改账户
-     * @return
      * @return 修改账户的结果
      */
     JsonVO<String> updateAccount(AccountDTO accountDTO);
+
 
 
 }
