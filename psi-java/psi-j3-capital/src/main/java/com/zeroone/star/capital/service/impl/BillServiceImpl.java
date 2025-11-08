@@ -48,16 +48,12 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
     @Transactional
     public JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(VerificationPendingBillQuery query) {
         try{
-            log.info("查询核销单参数：{}", query);
+            log.info("需要核销的单据列表参数：{}", query);
             log.info(query.getData());
             //创建分页对象
             Page<VerificationSheetPendingBillOffDTO> page = new Page<>(query.getPageIndex(), query.getPageSize());
             //执行查询
             Page<VerificationSheetPendingBillOffDTO> resultPage = chooseType2(page, query);
-            //检查是否为空
-            if (resultPage == null) {
-                return JsonVO.fail(null);
-            }
             PageDTO<VerificationSheetPendingBillOffDTO> pageDTO = PageDTO.create(resultPage);
             log.info("查询结果：{}", pageDTO);
             return JsonVO.success(pageDTO);
@@ -96,19 +92,16 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
     @Override
     @Transactional
     public JsonVO<PageDTO<VerificationSheetBillWrittenDTO>> listWrittenOff(VerificationBillWrittenQuery query) {
-        try{//创建分页对象
+        try{
+            log.info("查询核销单参数：{}", query);
+            //创建分页对象
             Page<VerificationSheetBillWrittenDTO> page = new Page<>(query.getPageIndex(), query.getPageSize());
             //执行查询
             Page<VerificationSheetBillWrittenDTO> resultPage = billMapper.listWrittenOff(page, query);
-            log.info("查询核销单结果：{}", resultPage.getRecords());
-            if (resultPage.getRecords() == null || resultPage.getRecords().isEmpty()) {
+            if(resultPage.getRecords()==null||resultPage.getRecords().size()==0){
                 return JsonVO.fail(null);
             }
             PageDTO<VerificationSheetBillWrittenDTO> pageDTO = PageDTO.create(resultPage);
-            //检查是否为空
-            if (pageDTO.getRows().isEmpty()) {
-                return JsonVO.fail(pageDTO);
-            }
             log.info("查询结果；{}", pageDTO);
             return JsonVO.success(pageDTO);
         }catch (Exception e){

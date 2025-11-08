@@ -130,7 +130,7 @@ public class VerificationSheetController implements VerificationSheetApis {
     }
 
     /**
-     * 获取需要核销的单据列表
+     * 获取需要核销的单据列表(条件+分页)
      *
      * @param query 查询参数
      * @return 需要核销的单据列表
@@ -139,14 +139,14 @@ public class VerificationSheetController implements VerificationSheetApis {
      */
     @Override
     @GetMapping("/list/pending-bills")
-    @ApiOperation("获取需要核销的单列表")
+    @ApiOperation("获取需要核销的单据列表(条件+分页)")
     public JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(@ModelAttribute VerificationPendingBillQuery query) {
         log.info("查询核销单参数：{}", query);
         return billService.listPendingWriteOff(query);
     }
 
     /**
-     * 获取核销单列表
+     * 获取核销单列表(条件+分页)
      *
      * @param query 查询参数
      * @return 核销单列表
@@ -155,7 +155,7 @@ public class VerificationSheetController implements VerificationSheetApis {
      */
     @Override
     @GetMapping("/list/bill-written")
-    @ApiOperation("获取核销单据列表")
+    @ApiOperation("获取核销单列表(条件+分页)")
     public JsonVO<PageDTO<VerificationSheetBillWrittenDTO>> listWrittenOff(@ModelAttribute VerificationBillWrittenQuery query) {
         return billService.listWrittenOff(query);
     }
