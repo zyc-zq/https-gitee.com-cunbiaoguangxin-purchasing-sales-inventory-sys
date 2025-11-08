@@ -1,8 +1,10 @@
 sales_detail_repory:
   get:
-    summary: 查询导出
+    summary: 获取报表（条件+分页）
   tags:
-    t1: 采购明细表查询导出
+    t1: 采购明细表
+  exportxlsx:
+    summary: 导出数据
   field:
     id: 编号
     bill_type: 单据类型
@@ -116,14 +118,20 @@ sales_order_tracking_report:
     frame: 所属组织
     customer: 客户
     time: 单据时间
+    orderStartTime: 单据开始时间
+    orderEndTime: 单据结束时间
     number: 单据编号
-    state: 入库状态
+    state: 出库状态
+    state0: 未出库
+    state1: 部分出库
+    state2: 已出库
+    state3: 关闭
     arrival: 到货日期
-    arrival_start: 到货开始日期
-    arrival_end: 到货结束日期
+    arrivalStart: 到货开始日期
+    arrivalEnd: 到货结束日期
     data: 订单整体备注
-    sort_type: 排序方式
-  sorifo:
+    sortType: 排序方式
+  sorinfo:
     goods: 商品名称
     attr: 辅助属性
     warehouse: 仓库
@@ -131,8 +139,8 @@ sales_order_tracking_report:
     price: 单价
     nums: 数量
     total: 金额
-    unstocked_quantity: 未入库数量
-    unstocked_amount: 未入库金额
+    unshippedQuantity: 未出库数量
+    unshippedAmount: 未出库金额
     data: 商品明细备注
 
 goods_summary_report:
@@ -250,6 +258,10 @@ procurement_tracking:
     nmy: 未入库金额
   warehouse:
     name: 仓库
+  status:
+    completed: 已入库
+    partial: 部分入库
+    pending: 未入库
 sales_summary_report:
   tags:
     t1: 销售订单汇总表查询接口
@@ -290,19 +302,19 @@ sales_summary_report:
     user: 用户
     start_date: 开始日期
     end_date: 结束日期
-    related: 关联人员
+    people: 关联人员
     according: 按什么关键字查询（商品、客户、用户、人员）
   sor:
     frame: 所属组织
     customer: 客户
     time: 单据时间
     number: 单据编号
-    state: 入库状态
+    state: 出库状态
     arrival: 到货日期
-    arrival_start: 到货开始日期
-    arrival_end: 到货结束日期
+    arrivalStart: 到货开始日期
+    arrivalEnd: 到货结束日期
     data: 订单整体备注
-    sort_type: 排序方式
+    sortType: 排序方式
   sorinfo:
     goods: 商品名称
     attr: 辅助属性
@@ -311,8 +323,8 @@ sales_summary_report:
     price: 单价
     nums: 数量
     total: 金额
-    unstocked_quantity: 未入库数量
-    unstocked_amount: 未入库金额
+    unshippedQuantity: 未出库数量
+    unshippedAmount: 未出库金额
     data: 商品明细备注
 other_income_expense_details_report:
   tags:
@@ -323,12 +335,16 @@ other_income_expense_details_report:
     summary: 导出其他收入支出明细报表数据
   ioce:
     type: 单据类型
+    type0: 其它收入单
+    type1: 其它支出单
     frame: 所属组织
-    contact_unit: 往来单位
+    contactUnit: 往来单位
     time: 单据时间
+    startTime: 开始单据时间
+    endTime: 结束单据时间
     number: 单据编号
-    ice_total: 收入
-    oce_total: 支出
+    iceTotal: 收入
+    oceTotal: 支出
     account: 结算账户
     data: 备注信息
   ioceinfo:
@@ -364,9 +380,9 @@ inventory_balance_report:
     good_number: "商品编号"
     good_spec: "规格型号"
     good_unit: "单位"
-    room_warehouse: "所属仓库"
-    room_info_price: "成本价"
-    room_info_nums: "数量"
+    warehouse_name: "所属仓库"
+    cost: "成本价"
+    qty: "数量"
     total_cost: "总成本"
     summary_cost: "汇总成本"
     summary_nums: "汇总数量"
@@ -433,21 +449,22 @@ purchase_payments_report:
     stock_issue: 出库
     summary: 汇总
 cashBank:
-  tag:
-    t1: 现金银行报表查询接口
-    t2: 现金银行报表导出接口
+  tag: 现金银行报表
   field:
     accountName: 账户名称
-    formType: 单据类型
-    organization: 所属组织
+    type: 单据类型
+    frame: 所属组织
     businessEntity: 往来单位
-    documentData: 单据时间
-    documentNumber: 单据编号
+    time: 单据时间
+    number: 单据编号
     income: 收入
-    expense: 支出
-    accountBalance: 账户余额
-    documentMaker: 制单人
-    id: 账户ID
+    outcome: 支出
+    balance: 账户余额
+    user: 制单人
+    data: 备注
+    accountTotalIncome: 账户总收入
+    accountTotalOutcome: 账户总支出
+    initial: 期初余额
   page:
     items: 数据列表
     page: 当前页
@@ -460,27 +477,30 @@ cashBank:
     startTime: 开始时间
     endDate: 结束时间
     documentMaker: 制单人
-    fundAccount: 资金账户 
+    accountName: 资金账户 
   export:
     summary: 现金银行报表导出数据   
 procurementSummary:
-  tag: 
-    t1: 采购汇总表查询接口
-    t2: 采购汇总表导出接口
+  tag: 采购汇总表
   field:
-    dynamicField: 动态字段（根据分组方式显示：供应商/用户/人员等）
-    commodityName: 商品名称
-    auxiliaryAttribute: 辅助属性
+    supplier: 供应商
+    user: 用户
+    people: 人员
+    goods: 商品名称
+    attr: 辅助属性
     warehouse: 仓库
     unit: 单位
-    procureOrderUnitPrice: 采购单-单价
-    procureOrderUnitQuantity: 采购单-数量
-    procureOrderAmount: 采购单-金额
-    procureReturnOrderUnitPrice: 采购退货单-单价
-    procureReturnOrderQuantity: 采购退货单-数量
-    procureReturnOrderAmount: 采购退货单-金额
-    summaryQuantity: 汇总-数量
-    summaryAmount: 汇总-金额
+    buyPrice: 采购单-单价
+    buyNums: 采购单-数量
+    buyAmount: 采购单-金额
+    brePrice: 采购退货单-单价
+    breNums: 采购退货单-数量
+    breAmount: 采购退货单-金额
+    totalNums: 汇总-数量
+    totalAmount: 汇总-金额
+    buyTotalAmount: 采购总金额
+    breTotalAmount: 采购退货总金额
+    summaryAmount: 汇总金额
   page:
     items: 数据列表
     page: 当前页
@@ -488,20 +508,20 @@ procurementSummary:
     total: 总条数
   query:
     summary: 采购汇总表获取报表（条件+分页）
-    commodityName: 商品名称
-    warehouseInfo: 仓库信息
+    goods: 商品名称
+    warehouse: 仓库信息
     supplier: 供应商
     user: 用户
     startTime: 开始时间
     endTime: 结束时间
-    relatedPersonnel: 关联人员
-    groupingMethod: 分组方式（按商品、供应商、用户、人员）
+    people: 关联人员
+    orderMethod: 分组方式（按商品、供应商、用户、人员）
   export:
     summary: 采购汇总表导出数据 
     
     stock_receipt: 入库
     stock_issue: 出库
-    summary: 汇总
+
     balance:
       cost: 成本
       quantity: 数量
