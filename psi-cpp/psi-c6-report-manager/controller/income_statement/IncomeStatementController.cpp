@@ -1,4 +1,4 @@
-#include "stdafx.h"
+ï»¿#include "stdafx.h"
 #include "service/income_statement/IncomeStatementService.h"
 #include "../ApiDeclarativeServicesHelper.h"
 #include "ExcelComponent.h"
@@ -9,12 +9,12 @@
 #include "FastDfsClient.h"
 #include "IncomeStatementController.h"
 
-//²éÑ¯½Ó¿Ú
+//æŸ¥è¯¢æ¥å£
 IncomeStatementPageVO::Wrapper IncomeStatementController::execQuerySDR(const IncomeStatementQuery::Wrapper& query)
 {
 	auto jvo = IncomeStatementPageVO::createShared();
 
-	//·Ç¿ÕĞ£Ñé
+	//éç©ºæ ¡éªŒ
 	if (query->end_date || query->start_date)
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
@@ -29,51 +29,49 @@ IncomeStatementPageVO::Wrapper IncomeStatementController::execQuerySDR(const Inc
 
 	return jvo;
 }
-//µ¼³ö½Ó¿Ú
+//å¯¼å‡ºæ¥å£
 std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> IncomeStatementController::execQuerySDRX(const IncomeStatementQuery::Wrapper& query)
 {
-	//¶¨ÒåÒ»¸öService
+	//å®šä¹‰ä¸€ä¸ªService
 	IncomeStatementService service;
 
-	//²éÑ¯Êı¾İ
+	//æŸ¥è¯¢æ•°æ®
 	auto result = service.listAll(query);
 
-	//½«Êı¾İĞ´ÈëexcelÖĞ
+	//å°†æ•°æ®å†™å…¥excelä¸­
 	auto buff = ExcelComponent().writeVectorToBuff(
 		"income_statement",
 		[result](ExcelComponent* ex)
 		{
 			ex->addHeader({
-				ZH_WORDS_GETTER("income_statement.field.id"),
 				ZH_WORDS_GETTER("income_statement.field.serial_number"),
 				ZH_WORDS_GETTER("income_statement.field.item"),
 				ZH_WORDS_GETTER("income_statement.field.amount")
 				});
 
-			//Ğ´ÈëÊı¾İ
+			//å†™å…¥æ•°æ®
 			int row = 2;
 			int col = 1;
 			for (auto item : *(result->rows.get()))
 			{
 				col = 1;
-				ex->setCellValue(row, col++, item->id);
 				ex->setCellValue(row, col++, item->serial_number);
 				ex->setCellValue(row, col++, item->item);
 				ex->setCellValue(row, col++, std::to_string(item->amount));
 				ex->setRowProperties(row++);
 			}// ex->setCellValue(row, col++, std::to_string(item->price));
 		});
-	//×é×°ÏÂ·¢Êı¾İ
+	//ç»„è£…ä¸‹å‘æ•°æ®
 	const char* charData = reinterpret_cast<const char*>(buff.data());
 	auto fstring = String(charData, buff.size());
 
-	//²âÊÔ½«±¨±íÉÏ´«µ½fastdfs
+	//æµ‹è¯•å°†æŠ¥è¡¨ä¸Šä¼ åˆ°fastdfs
 	ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
 	string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
 	string downloadUrl = urlPrefix + filepath;
 	OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
 
-	//´´½¨ÏìÓ¦Í·
+	//åˆ›å»ºå“åº”å¤´
 	auto response = createResponse(Status::CODE_200, fstring);
 	std::string filename = "rp-sales_income_statement-" + SimpleDateTimeFormat::format() + ".xlsx";
 	/*std::string filename = "E://MyTest.xlsx";*/

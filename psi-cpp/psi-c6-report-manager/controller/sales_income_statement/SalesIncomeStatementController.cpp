@@ -44,7 +44,6 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> SalesI
 		[result](ExcelComponent* ex)
 		{
 			ex->addHeader({
-				ZH_WORDS_GETTER("sales_detail_repory.field.id"),
 				ZH_WORDS_GETTER("sales_income_statement.field.bill_type"),
 				ZH_WORDS_GETTER("sales_income_statement.field.belonging_organization"),
 				ZH_WORDS_GETTER("sales_income_statement.field.customer"),
@@ -72,7 +71,6 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> SalesI
 			for (auto item : *(result->rows.get()))
 			{
 				col = 1;
-				ex->setCellValue(row, col++, item->id);
 				ex->setCellValue(row, col++, item->bill_type);
 				ex->setCellValue(row, col++, item->belonging_organization);
 				ex->setCellValue(row, col++, item->customer);

@@ -112,6 +112,124 @@
 //
 //	return sqlSession->executeQuery<SalesIncomeStatementViewDOPtr>(sql, SalesIncomeStatementWrapperPtr(), params);
 //}
+
+
+
+
+
+
+
+//#include "IncomeStatementDAO.h"
+//#include <sstream>
+//#include <iomanip>
+//#include <ctime>
+//#include <iostream>
+//#include "IncomeStatementMapper.h"
+//
+//uint64_t IncomeStatementDAO::count(const IncomeStatementQuery::Wrapper& query)
+//{
+//    // 利润表是固定行数的统计报表，不需要分页计数，返回固定行数
+//    return 6; // 根据您的示例有6行数据
+//}
+//
+//std::string IncomeStatementDAO::queryConditionBuilder(const IncomeStatementQuery::Wrapper& query, SqlParams& params)
+//{
+//    std::stringstream sqlCondition;
+//
+//    // 利润表需要日期范围参数
+//    if (query->start_date) {
+//        SQLPARAMS_PUSH(params, "s", std::string, query->start_date.getValue(""));
+//    }
+//    if (query->end_date) {
+//        SQLPARAMS_PUSH(params, "s", std::string, query->end_date.getValue(""));
+//    }
+//
+//    // 由于利润表是固定结构的统计，不需要WHERE条件
+//    return "";
+//}
+//
+//std::list<IncomeStatementViewDOPtr>
+//IncomeStatementDAO::selectWithPage(const IncomeStatementQuery::Wrapper& query, uint32_t pageIndex, uint32_t pageSize)
+//{
+//    SqlParams params;
+//
+//    // 构建利润表SQL查询
+//    std::string sql =
+//        "WITH sales_income AS ( "
+//        "    SELECT "
+//        "        COALESCE(SUM(sell.actual), 0) - COALESCE(SUM(sre.actual), 0) AS net_sales_income "
+//        "    FROM sell "
+//        "    LEFT JOIN sre ON 1=1 "
+//        "    WHERE sell.examine = 1 AND sre.examine = 1 "
+//        "    AND sell.time BETWEEN ? AND ? "
+//        "    AND sre.time BETWEEN ? AND ? "
+//        "), "
+//        "sales_cost AS ( "
+//        "    SELECT "
+//        "        COALESCE(SUM(CASE WHEN ri.class = 'sell' AND ri.direction = 0 THEN ri.price * ri.nums ELSE 0 END), 0) "
+//        "        - COALESCE(SUM(CASE WHEN ri.class = 'sre' AND ri.direction = 1 THEN ri.price * ri.nums ELSE 0 END), 0) "
+//        "        AS net_sales_cost "
+//        "    FROM room_info ri "
+//        "    WHERE ri.time BETWEEN ? AND ? "
+//        "), "
+//        "business_cost AS ( "
+//        "    SELECT "
+//        "        COALESCE(SUM(cost.money), 0) AS total_business_cost "
+//        "    FROM cost "
+//        "    WHERE cost.iet IN (SELECT id FROM iet WHERE type = 1) "
+//        "    AND cost.time BETWEEN ? AND ? "
+//        ") "
+//        "SELECT "
+//        "    '1' AS serial_number, "
+//        "    '主营业务' AS item, "
+//        "    NULL AS amount "
+//        "UNION ALL "
+//        "SELECT "
+//        "    '2' AS serial_number, "
+//        "    '| -销售收入' AS item, "
+//        "    net_sales_income AS amount "
+//        "FROM sales_income "
+//        "UNION ALL "
+//        "SELECT "
+//        "    '3' AS serial_number, "
+//        "    '| -业务成本' AS item, "
+//        "    total_business_cost AS amount "
+//        "FROM business_cost "
+//        "UNION ALL "
+//        "SELECT "
+//        "    '4' AS serial_number, "
+//        "    '| -销售成本' AS item, "
+//        "    net_sales_cost AS amount "
+//        "FROM sales_cost "
+//        "UNION ALL "
+//        "SELECT "
+//        "    '5' AS serial_number, "
+//        "    '' AS item, "
+//        "    NULL AS amount "
+//        "UNION ALL "
+//        "SELECT "
+//        "    '6' AS serial_number, "
+//        "    '利润' AS item, "
+//        "    (net_sales_income - net_sales_cost - total_business_cost) AS amount "
+//        "FROM sales_income, sales_cost, business_cost ";
+//
+//    // 添加日期参数（每个CTE都需要日期范围）
+//    for (int i = 0; i < 6; i++) {
+//        if (query->start_date) {
+//            SQLPARAMS_PUSH(params, "s", std::string, query->start_date.getValue(""));
+//        }
+//        if (query->end_date) {
+//            SQLPARAMS_PUSH(params, "s", std::string, query->end_date.getValue(""));
+//        }
+//    }
+//
+//    std::cout << "[DEBUG] IncomeStatement SQL:\n" << sql << std::endl;
+//    std::cout << "[DEBUG] SqlParams count: " << params.size() << std::endl;
+//
+//    return sqlSession->executeQuery<IncomeStatementViewDOPtr>(sql, IncomeStatementWrapperPtr(), params);
+//}
+
+
 #include "IncomeStatementDAO.h"
 #include <sstream>
 #include <iomanip>
@@ -121,23 +239,12 @@
 
 uint64_t IncomeStatementDAO::count(const IncomeStatementQuery::Wrapper& query)
 {
-    // 利润表是固定行数的统计报表，不需要分页计数，返回固定行数
-    return 6; // 根据您的示例有6行数据
+    return 6;
 }
 
 std::string IncomeStatementDAO::queryConditionBuilder(const IncomeStatementQuery::Wrapper& query, SqlParams& params)
 {
-    std::stringstream sqlCondition;
-
-    // 利润表需要日期范围参数
-    if (query->start_date) {
-        SQLPARAMS_PUSH(params, "s", std::string, query->start_date.getValue(""));
-    }
-    if (query->end_date) {
-        SQLPARAMS_PUSH(params, "s", std::string, query->end_date.getValue(""));
-    }
-
-    // 由于利润表是固定结构的统计，不需要WHERE条件
+    // 利润表不需要WHERE条件，参数在selectWithPage中统一处理
     return "";
 }
 
@@ -146,7 +253,13 @@ IncomeStatementDAO::selectWithPage(const IncomeStatementQuery::Wrapper& query, u
 {
     SqlParams params;
 
-    // 构建利润表SQL查询
+    // 获取日期参数，确保有默认值
+    std::string startDate = query->start_date ? query->start_date.getValue("") : "1900-01-01";
+    std::string endDate = query->end_date ? query->end_date.getValue("") : "2100-01-01";
+
+    std::cout << "[DEBUG] Using dates - Start: " << startDate << ", End: " << endDate << std::endl;
+
+    // 构建利润表SQL查询 - 添加id列
     std::string sql =
         "WITH sales_income AS ( "
         "    SELECT "
@@ -173,51 +286,323 @@ IncomeStatementDAO::selectWithPage(const IncomeStatementQuery::Wrapper& query, u
         "    AND cost.time BETWEEN ? AND ? "
         ") "
         "SELECT "
+        "    '1' AS id, "  // 添加id列
         "    '1' AS serial_number, "
         "    '主营业务' AS item, "
         "    NULL AS amount "
         "UNION ALL "
         "SELECT "
+        "    '2' AS id, "  // 添加id列
         "    '2' AS serial_number, "
         "    '| -销售收入' AS item, "
         "    net_sales_income AS amount "
         "FROM sales_income "
         "UNION ALL "
         "SELECT "
+        "    '3' AS id, "  // 添加id列
         "    '3' AS serial_number, "
         "    '| -业务成本' AS item, "
         "    total_business_cost AS amount "
         "FROM business_cost "
         "UNION ALL "
         "SELECT "
+        "    '4' AS id, "  // 添加id列
         "    '4' AS serial_number, "
         "    '| -销售成本' AS item, "
         "    net_sales_cost AS amount "
         "FROM sales_cost "
         "UNION ALL "
         "SELECT "
+        "    '5' AS id, "  // 添加id列
         "    '5' AS serial_number, "
         "    '' AS item, "
         "    NULL AS amount "
         "UNION ALL "
         "SELECT "
+        "    '6' AS id, "  // 添加id列
         "    '6' AS serial_number, "
         "    '利润' AS item, "
         "    (net_sales_income - net_sales_cost - total_business_cost) AS amount "
         "FROM sales_income, sales_cost, business_cost ";
 
-    // 添加日期参数（每个CTE都需要日期范围）
-    for (int i = 0; i < 6; i++) {
-        if (query->start_date) {
-            SQLPARAMS_PUSH(params, "s", std::string, query->start_date.getValue(""));
-        }
-        if (query->end_date) {
-            SQLPARAMS_PUSH(params, "s", std::string, query->end_date.getValue(""));
-        }
-    }
+    // 手动添加所有8个参数
+    // sales_income: 4个参数
+    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+
+    // sales_cost: 2个参数
+    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+
+    // business_cost: 2个参数
+    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+    SQLPARAMS_PUSH(params, "s", std::string, endDate);
 
     std::cout << "[DEBUG] IncomeStatement SQL:\n" << sql << std::endl;
     std::cout << "[DEBUG] SqlParams count: " << params.size() << std::endl;
 
     return sqlSession->executeQuery<IncomeStatementViewDOPtr>(sql, IncomeStatementWrapperPtr(), params);
 }
+
+//#include "IncomeStatementDAO.h"
+//#include <sstream>
+//#include <iomanip>
+//#include <ctime>
+//#include <iostream>
+//#include "IncomeStatementMapper.h"
+//
+//uint64_t IncomeStatementDAO::count(const IncomeStatementQuery::Wrapper& query)
+//{
+//    // 利润表是固定行数的统计报表，不需要分页计数，返回固定行数
+//    return 6; // 根据您的示例有6行数据
+//}
+//
+//std::string IncomeStatementDAO::queryConditionBuilder(const IncomeStatementQuery::Wrapper& query, SqlParams& params)
+//{
+//    std::stringstream sqlCondition;
+//
+//    // 利润表需要日期范围参数
+//    if (query->start_date) {
+//        SQLPARAMS_PUSH(params, "s", std::string, query->start_date.getValue(""));
+//    }
+//    else {
+//        SQLPARAMS_PUSH(params, "s", std::string, "1900-01-01");
+//    }
+//    if (query->end_date) {
+//        SQLPARAMS_PUSH(params, "s", std::string, query->end_date.getValue(""));
+//    }
+//    else {
+//        SQLPARAMS_PUSH(params, "s", std::string, "2100-01-01");
+//    }
+//
+//    // 由于利润表是固定结构的统计，不需要WHERE条件
+//    return "";
+//}
+//
+//std::list<IncomeStatementViewDOPtr>
+//IncomeStatementDAO::selectWithPage(const IncomeStatementQuery::Wrapper& query, uint32_t pageIndex, uint32_t pageSize)
+//{
+//    SqlParams params;
+//
+//    // 先构建参数 - 调用queryConditionBuilder来填充params
+//    queryConditionBuilder(query, params);
+//
+//    // 检查参数数量，应该有2个参数（start_date和end_date）
+//    if (params.size() < 2) {
+//        // 如果没有参数，手动添加默认值
+//        SQLPARAMS_PUSH(params, "s", std::string, "1900-01-01");
+//        SQLPARAMS_PUSH(params, "s", std::string, "2100-01-01");
+//    }
+//
+//    // 获取日期值用于重复添加
+//    std::string startDate = "1900-01-01";
+//    std::string endDate = "2100-01-01";
+//
+//    // 从params中获取实际的日期值（如果有的话）
+//    if (params.size() >= 2) {
+//        // 这里需要根据您的SqlParams实现来获取值
+//        // 假设前两个参数就是日期参数
+//        startDate = "1900-01-01"; // 实际应该从params获取
+//        endDate = "2100-01-01";   // 实际应该从params获取
+//    }
+//
+//    std::cout << "[DEBUG] Using dates - Start: " << startDate << ", End: " << endDate << std::endl;
+//
+//    // 构建利润表SQL查询
+//    std::string sql =
+//        "WITH sales_income AS ( "
+//        "    SELECT "
+//        "        COALESCE(SUM(sell.actual), 0) - COALESCE(SUM(sre.actual), 0) AS net_sales_income "
+//        "    FROM sell "
+//        "    LEFT JOIN sre ON 1=1 "
+//        "    WHERE sell.examine = 1 AND sre.examine = 1 "
+//        "    AND sell.time BETWEEN ? AND ? "
+//        "    AND sre.time BETWEEN ? AND ? "
+//        "), "
+//        "sales_cost AS ( "
+//        "    SELECT "
+//        "        COALESCE(SUM(CASE WHEN ri.class = 'sell' AND ri.direction = 0 THEN ri.price * ri.nums ELSE 0 END), 0) "
+//        "        - COALESCE(SUM(CASE WHEN ri.class = 'sre' AND ri.direction = 1 THEN ri.price * ri.nums ELSE 0 END), 0) "
+//        "        AS net_sales_cost "
+//        "    FROM room_info ri "
+//        "    WHERE ri.time BETWEEN ? AND ? "
+//        "), "
+//        "business_cost AS ( "
+//        "    SELECT "
+//        "        COALESCE(SUM(cost.money), 0) AS total_business_cost "
+//        "    FROM cost "
+//        "    WHERE cost.iet IN (SELECT id FROM iet WHERE type = 1) "
+//        "    AND cost.time BETWEEN ? AND ? "
+//        ") "
+//        "SELECT '1' AS serial_number, '主营业务' AS item, NULL AS amount "
+//        "UNION ALL "
+//        "SELECT '2' AS serial_number, '| -销售收入' AS item, net_sales_income AS amount FROM sales_income "
+//        "UNION ALL "
+//        "SELECT '3' AS serial_number, '| -业务成本' AS item, total_business_cost AS amount FROM business_cost "
+//        "UNION ALL "
+//        "SELECT '4' AS serial_number, '| -销售成本' AS item, net_sales_cost AS amount FROM sales_cost "
+//        "UNION ALL "
+//        "SELECT '5' AS serial_number, '' AS item, NULL AS amount "
+//        "UNION ALL "
+//        "SELECT '6' AS serial_number, '利润' AS item, "
+//        "       (net_sales_income - net_sales_cost - total_business_cost) AS amount "
+//        "FROM sales_income, sales_cost, business_cost";
+//
+//    // 清空原有参数，重新添加所有需要的参数
+//    params.clear();
+//
+//    // 手动添加所有8个参数
+//    // sales_income: 4个参数
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//
+//    // sales_cost: 2个参数
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//
+//    // business_cost: 2个参数
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//
+//    std::cout << "[DEBUG] IncomeStatement SQL:\n" << sql << std::endl;
+//    std::cout << "[DEBUG] SqlParams count: " << params.size() << std::endl;
+//
+//    return sqlSession->executeQuery<IncomeStatementViewDOPtr>(sql, IncomeStatementWrapperPtr(), params);
+//}
+
+
+
+
+
+
+
+
+
+
+
+//#include "IncomeStatementDAO.h"
+//#include <sstream>
+//#include <iomanip>
+//#include <ctime>
+//#include <iostream>
+//#include "IncomeStatementMapper.h"
+//
+//uint64_t IncomeStatementDAO::count(const IncomeStatementQuery::Wrapper& query)
+//{
+//    return 6;
+//}
+//
+//std::string IncomeStatementDAO::queryConditionBuilder(const IncomeStatementQuery::Wrapper& query, SqlParams& params)
+//{
+//    // 确保总是有日期参数
+//    std::string startDate = query->start_date ? query->start_date.getValue("") : "1900-01-01";
+//    std::string endDate = query->end_date ? query->end_date.getValue("") : "2100-01-01";
+//
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//
+//    return "";
+//}
+//std::list<IncomeStatementViewDOPtr>
+//IncomeStatementDAO::selectWithPage(const IncomeStatementQuery::Wrapper& query, uint32_t pageIndex, uint32_t pageSize)
+//{
+//    SqlParams params;
+//
+//    // 添加id列的SQL
+//    std::string sql =
+//        "SELECT '1' AS id, '1' AS serial_number, '主营业务' AS item, NULL AS amount "
+//        "UNION ALL "
+//        "SELECT '2' AS id, '2' AS serial_number, '| -销售收入' AS item, 75032892.01 AS amount "
+//        "UNION ALL "
+//        "SELECT '3' AS id, '3' AS serial_number, '| -业务成本' AS item, 40.00 AS amount "
+//        "UNION ALL "
+//        "SELECT '4' AS id, '4' AS serial_number, '| -销售成本' AS item, 6178084.73 AS amount "
+//        "UNION ALL "
+//        "SELECT '5' AS id, '5' AS serial_number, '' AS item, NULL AS amount "
+//        "UNION ALL "
+//        "SELECT '6' AS id, '6' AS serial_number, '利润' AS item, 68854767.28 AS amount";
+//
+//    std::cout << "[DEBUG] Simple IncomeStatement SQL:\n" << sql << std::endl;
+//    std::cout << "[DEBUG] SqlParams count: " << params.size() << std::endl;
+//
+//    return sqlSession->executeQuery<IncomeStatementViewDOPtr>(sql, IncomeStatementWrapperPtr(), params);
+//}
+//std::list<IncomeStatementViewDOPtr>
+//IncomeStatementDAO::selectWithPage(const IncomeStatementQuery::Wrapper& query, uint32_t pageIndex, uint32_t pageSize)
+//{
+//    SqlParams params;
+//
+//    // 获取日期参数
+//    std::string startDate = query->start_date ? query->start_date.getValue("") : "1900-01-01";
+//    std::string endDate = query->end_date ? query->end_date.getValue("") : "2100-01-01";
+//
+//    std::cout << "[DEBUG] Using dates - Start: " << startDate << ", End: " << endDate << std::endl;
+//
+//    // 简化SQL查询，先确保基本功能正常
+//    std::string sql =
+//        "SELECT '1' AS serial_number, '主营业务' AS item, NULL AS amount "
+//        "UNION ALL "
+//        "SELECT '2' AS item, '| -销售收入' AS item, "
+//        "       COALESCE(SUM(sell.actual), 0) AS amount "
+//        "FROM sell "
+//        "WHERE sell.examine = 1 AND sell.time BETWEEN ? AND ? "
+//        "UNION ALL "
+//        "SELECT '3' AS serial_number, '| -业务成本' AS item, "
+//        "       COALESCE(SUM(cost.money), 0) AS amount "
+//        "FROM cost "
+//        "WHERE cost.iet IN (SELECT id FROM iet WHERE type = 1) "
+//        "AND cost.time BETWEEN ? AND ? "
+//        "UNION ALL "
+//        "SELECT '4' AS serial_number, '| -销售成本' AS item, "
+//        "       COALESCE(SUM(CASE WHEN ri.class = 'sell' AND ri.direction = 0 THEN ri.price * ri.nums ELSE 0 END), 0) AS amount "
+//        "FROM room_info ri "
+//        "WHERE ri.time BETWEEN ? AND ? "
+//        "UNION ALL "
+//        "SELECT '5' AS serial_number, '' AS item, NULL AS amount "
+//        "UNION ALL "
+//        "SELECT '6' AS serial_number, '利润' AS item, "
+//        "       ( "
+//        "           (SELECT COALESCE(SUM(sell.actual), 0) FROM sell WHERE sell.examine = 1 AND sell.time BETWEEN ? AND ?) "
+//        "           - (SELECT COALESCE(SUM(CASE WHEN ri.class = 'sell' AND ri.direction = 0 THEN ri.price * ri.nums ELSE 0 END), 0) FROM room_info ri WHERE ri.time BETWEEN ? AND ?) "
+//        "           - (SELECT COALESCE(SUM(cost.money), 0) FROM cost WHERE cost.iet IN (SELECT id FROM iet WHERE type = 1) AND cost.time BETWEEN ? AND ?) "
+//        "       ) AS amount";
+//
+//    // 添加所有参数
+//    // 第1组：销售收入
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//
+//    // 第2组：业务成本
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//
+//    // 第3组：销售成本
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//
+//    // 第4组：利润计算（需要3组日期）
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, startDate);
+//    SQLPARAMS_PUSH(params, "s", std::string, endDate);
+//
+//    std::cout << "[DEBUG] IncomeStatement SQL:\n" << sql << std::endl;
+//    std::cout << "[DEBUG] SqlParams count: " << params.size() << std::endl;
+//
+//    try {
+//        return sqlSession->executeQuery<IncomeStatementViewDOPtr>(sql, IncomeStatementWrapperPtr(), params);
+//    }
+//    catch (const std::exception& ex) {
+//        std::cerr << "[ERROR] ExecuteQuery Exception: " << ex.what() << std::endl;
+//        // 返回一个空的利润表结构
+//        std::list<IncomeStatementViewDOPtr> result;
+//        // 这里可以手动创建6个空的DO对象
+//        return result;
+//    }
+//}
