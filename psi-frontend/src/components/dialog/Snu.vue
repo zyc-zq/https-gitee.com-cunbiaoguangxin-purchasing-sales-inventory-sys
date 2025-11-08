@@ -148,9 +148,9 @@
 
 	//批量添加数据
 	const addSerials = () => {
-		let arr=source.serials.split(/[(\r\n)\r\n]+/).filter(item=>!window.$lib.validate("empty",item));
+		const arr=source.serials.split(/[(\r\n)\r\n]+/).filter(item=>!window.$lib.validate("empty",item));
 		if(arr.length>0){
-			for (let item of arr) {
+			for (const item of arr) {
 				tableData.value.push({
 					serial:item
 				});
@@ -166,7 +166,7 @@
 
 	//获取数据
 	const getSerial = () => {
-		let parm = Object.assign({
+		const parm = Object.assign({
 			page: source.record.page.current,
 			limit: source.record.page.size
 		}, props.config.condition, props.config.record.parm);
@@ -195,8 +195,8 @@
 
 	//选中数据
 	const selectionChange = (parm) => {
-		let data = [];
-		for (let parmVo of parm) {
+		const data = [];
+		for (const parmVo of parm) {
 			data.push(parmVo.number);
 		}
 		source.record.selection=data;
@@ -204,9 +204,9 @@
 
 	//添加选中
 	const addChoice = () => {
-		let selection = source.record.selection;
+		const selection = source.record.selection;
 		if(selection.length>0){
-			for (let item of selection) {
+			for (const item of selection) {
 				tableData.value.push({
 					serial:item
 				});
@@ -238,9 +238,9 @@
 				message: "生成数量不正确!"
 			});
 		}else{
-			for (var i = 0; i < source.auto.count; i++) {
-				let mul=window.$calc.chain(source.auto.plus).multiply(i).done();
-				let number=window.$calc.chain(source.auto.start).add(mul).done();
+			for (let i = 0; i < source.auto.count; i++) {
+				const mul=window.$calc.chain(source.auto.plus).multiply(i).done();
+				const number=window.$calc.chain(source.auto.start).add(mul).done();
 				tableData.value.push({
 					serial:source.auto.text+number
 				});
@@ -261,8 +261,8 @@
 	//保存序列号
 	const save = () => {
 		if(tableData.value.length>0){
-			let serial=tableData.value.map(item=>item.serial);
-			for (var i = 0; i < serial.length; i++) {
+			const serial=tableData.value.map(item=>item.serial);
+			for (let i = 0; i < serial.length; i++) {
 				if(!window.$lib.validate('serial',serial[i])){
 					ElMessage({
 						type: "warning",

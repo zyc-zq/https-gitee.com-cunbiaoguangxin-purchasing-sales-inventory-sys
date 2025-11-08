@@ -13,13 +13,15 @@
           action="#"
           :auto-upload="false"
           :on-change="handleFileChange"
+          :on-remove="handleFileRemove"
           :limit="1"
-          accept=".doc,.docx,.xls,.xlsx,.pdf"
+          accept=".xls,.xlsx"
+          :file-list="fileList"
         >
           <el-button type="primary">选择文件</el-button>
           <template #tip>
             <div class="el-upload__tip">
-              支持 doc、docx、xls、xlsx、pdf 格式，建议选择后编辑类型使模板名称自动加载
+              支持 xls、xlsx 格式，建议选择后编辑类型使模板名称自动加载
             </div>
           </template>
         </el-upload>
@@ -30,15 +32,8 @@
         <el-input v-model="formData.templateName" placeholder="请输入" />
       </el-form-item>
 
-      <el-form-item label="模板编码" prop="templateCode">
-        <el-input v-model="formData.templateCode" placeholder="请输入" />
-      </el-form-item>
-
       <el-form-item label="存储方式" prop="saveType">
-        <el-select v-model="formData.saveType" placeholder="请选择">
-          <el-option label="本地存储" value="local" />
-          <el-option label="云存储" value="cloud" />
-        </el-select>
+        <el-input v-model="formData.saveType" placeholder="请输入" />
       </el-form-item>
 
       <el-form-item v-if="mode === 'edit'" label="数据状态" prop="status">
@@ -78,26 +73,27 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:visible', value: boolean): void
-  (e: 'save', form: ImportTemplateList): void
+  (e: 'save', form: any): void
   (e: 'cancel'): void
 }>()
 
 const visible = ref(props.visible)
 const formRef = ref<FormInstance>()
-const formData = reactive<ImportTemplateList>({
+const fileList = ref<UploadFile[]>([])
+
+const formData = reactive({
   templateName: '',
-  templateCode: '',
   saveType: 'local',
-  status: 1, // 默认启用状态
+  status: 1,
   remark: '',
+  file: null as File | null,
   ...props.formData
 })
 
 const rules = {
-  file: [{ required: true, message: '请选择模板文件', trigger: 'blur' }],
-  templateCode: [{ required: false, message: '请输入模板编码', trigger: 'blur' }],
+  file: [{ required: true, message: '请选择模板文件', trigger: 'change' }],
   templateName: [{ required: true, message: '请输入模板名称', trigger: 'blur' }],
-  saveType: [{ required: false, message: '请选择存储方式', trigger: 'change' }],
+  saveType: [{ required: false, message: '请输入存储方式', trigger: 'blur' }],
   status: [{ required: true, message: '请选择数据状态', trigger: 'change' }]
 }
 
@@ -111,13 +107,13 @@ watch(
       nextTick(() => {
         Object.assign(formData, {
           templateName: '',
-          templateCode: '',
           saveType: 'local',
-          status: 1, // 新增时默认启用
+          status: 1,
           remark: '',
-          file: undefined,
+          file: null,
           ...props.formData
         })
+        fileList.value = []
       })
     }
   }
@@ -140,21 +136,38 @@ watch(visible, (val) => {
 })
 
 const handleFileChange = (file: UploadFile) => {
-  formData.file = file
-  // 尝试从文件名提取模板名称（如果模板名称为空）
-  if (!formData.templateName && file.name) {
-    formData.templateName = file.name.split('.')[0]
+  if (file.raw) {
+    formData.file = file.raw
+    // 尝试从文件名提取模板名称（如果模板名称为空）
+    if (!formData.templateName && file.name) {
+      formData.templateName = file.name.split('.')[0]
+    }
   }
-  // 尝试从文件名提取模板编码（如果模板编码为空）
-  if (!formData.templateCode && file.name) {
-    formData.templateCode = file.name.split('.')[0]
-  }
+}
+
+const handleFileRemove = () => {
+  formData.file = null
+  fileList.value = []
 }
 
 const handleSave = () => {
   formRef.value?.validate((valid) => {
     if (valid) {
-      emit('save', { ...formData })
+      // 构建 FormData 对象
+      const submitData = new FormData()
+
+      // 添加文件
+      if (formData.file) {
+        submitData.append('file', formData.file)
+      }
+
+      // 添加其他字段
+      submitData.append('templateName', formData.templateName)
+      submitData.append('saveType', formData.saveType)
+      submitData.append('status', formData.status.toString())
+      submitData.append('remark', formData.remark || '')
+
+      emit('save', submitData)
     }
   })
 }

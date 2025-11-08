@@ -2,8 +2,8 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-25 13:25:14
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-07 11:26:44
- * @FilePath: \psi-frontend\src\views\sysmanage\import\Import.vue
+ * @LastEditTime: 2025-11-08 18:11:47
+ * @FilePath: \psi-frontend\src\views\sysmanage\import\Index.vue
  * @Description: 系统配置-导入模板主页面
 -->
 <template>
@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted, type Ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { MyTableColumn, MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
@@ -86,23 +86,20 @@ import {
   getTemplateDetail,
   importTemplate,
   updateTemplate,
-  deleteTemplate,
-  type Request
+  deleteTemplate
 } from '@/apis/sysmanage/import/index'
 import type { PageRequest, ImportTemplateList } from '@/apis/sysmanage/import/type'
 
 // 响应式数据
-const tableData: Ref<ImportTemplateList[]> = ref([])
 const createDialogVisible = ref(false) // 新增/编辑弹窗显示状态
 const detailDialogVisible = ref(false) // 详情弹窗显示状态
 const dialogMode = ref<'add' | 'edit'>('add')
-const currentFormData = ref<ImportTemplateList>() // 编辑表单数据
-const currentDetailData = ref<ImportTemplateList>() // 详情数据
+const currentFormData = ref<ImportTemplateList>() // 当前编辑的表单数据
+const currentDetailData = ref<ImportTemplateList>() // 当前详情的表单数据
 
 // 搜索表单 - 根据接口字段结构调整
 const searchFrom = ref<PageRequest>({
   templateName: '',
-  templateCode: '',
   saveType: '',
   status: undefined
 })
@@ -118,7 +115,6 @@ const tablePageData = ref<PageDTO<ImportTemplateList>>({
 // 表格列配置 - 使用接口字段名
 const tableColumns = ref<MyTableColumn[]>([
   { prop: 'templateName', label: '模板名称', 'min-width': '120px', align: 'center' },
-  { prop: 'templateCode', label: '模板编码', 'min-width': '120px', align: 'center' },
   { prop: 'saveType', label: '存储方式', 'min-width': '120px', align: 'center' },
   { prop: 'status', label: '数据状态', 'min-width': '120px', align: 'center' },
   { prop: 'operate', label: '操作', 'min-width': '220px', align: 'center' }
@@ -151,6 +147,22 @@ const fetchMenuData = async () => {
   )
 }
 
+// 获取模板详情
+const fetchTemplateDetail = async (id: string): Promise<ImportTemplateList | null> => {
+  return new Promise((resolve) => {
+    getTemplateDetail(
+      id,
+      (data) => {
+        resolve(data)
+      },
+      (error) => {
+        ElMessage.error('获取模板详情失败: ' + (error as Error).message)
+        resolve(null)
+      }
+    )
+  })
+}
+
 // 搜索方法
 const handleSearch = (currentPage?: number): void => {
   if (currentPage) {
@@ -169,10 +181,10 @@ const handlePageChange = (data: PageDTO<ImportTemplateList>): void => {
 const handleTableOperClick = (index: number, row: ImportTemplateList, evtname: string): void => {
   switch (evtname) {
     case 'detail':
-      handleDetail(row)
+      handleDetail(row.id)
       break
     case 'edit':
-      handleEdit(row)
+      handleEdit(row.id)
       break
     case 'delete':
       handleDelete(row.id)
@@ -240,29 +252,47 @@ const handleAdd = (): void => {
 }
 
 // 编辑模板
-const handleEdit = async (row: ImportTemplateList): Promise<void> => {
-  dialogMode.value = 'edit'
-  if (row) {
-    currentFormData.value = { ...row }
-    createDialogVisible.value = true
-  } else {
-    ElMessage({
-      type: 'warning',
-      message: '未找到模板信息'
-    })
+const handleEdit = async (id?: string): Promise<void> => {
+  if (!id) {
+    ElMessage.warning('模板ID不存在')
+    return
+  }
+
+  try {
+    const templateDetail = await fetchTemplateDetail(id)
+
+    if (templateDetail) {
+      dialogMode.value = 'edit'
+      currentFormData.value = { ...templateDetail }
+      createDialogVisible.value = true
+    } else {
+      ElMessage.warning('未找到模板信息')
+    }
+  } catch (error) {
+    ElMessage.error('加载模板信息失败')
+    console.error('Error loading template detail:', error)
   }
 }
 
 // 查看详情
-const handleDetail = async (row: ImportTemplateList): Promise<void> => {
-  if (row) {
-    currentDetailData.value = { ...row }
-    detailDialogVisible.value = true
-  } else {
-    ElMessage({
-      type: 'warning',
-      message: '未找到模板信息'
-    })
+const handleDetail = async (id?: string): Promise<void> => {
+  if (!id) {
+    ElMessage.warning('模板ID不存在')
+    return
+  }
+
+  try {
+    const templateDetail = await fetchTemplateDetail(id)
+
+    if (templateDetail) {
+      currentDetailData.value = { ...templateDetail }
+      detailDialogVisible.value = true
+    } else {
+      ElMessage.warning('未找到模板信息')
+    }
+  } catch (error) {
+    ElMessage.error('加载模板详情失败')
+    console.error('Error loading template detail:', error)
   }
 }
 
@@ -272,12 +302,10 @@ const handleDetailClose = (): void => {
   currentDetailData.value = undefined
 }
 
-// 保存模板（新增/编辑）
 const handleSave = (formData: any) => {
   if (dialogMode.value === 'add') {
-    console.log('add')
     importTemplate(
-      formData,
+      formData, // 这里直接传递 FormData 对象
       () => {
         createDialogVisible.value = false
         ElMessage.success('新增成功')
@@ -288,10 +316,17 @@ const handleSave = (formData: any) => {
       }
     )
   } else if (dialogMode.value === 'edit' && formData.id) {
-    console.log('edit')
+    // 编辑时需要特殊处理，因为需要传递 ID
+    const editFormData = new FormData()
+    if (formData.file) editFormData.append('file', formData.file)
+    editFormData.append('templateName', formData.templateName)
+    editFormData.append('saveType', formData.saveType)
+    editFormData.append('status', formData.status.toString())
+    editFormData.append('remark', formData.remark || '')
+
     updateTemplate(
       formData.id,
-      formData,
+      editFormData,
       () => {
         createDialogVisible.value = false
         ElMessage.success('编辑成功')

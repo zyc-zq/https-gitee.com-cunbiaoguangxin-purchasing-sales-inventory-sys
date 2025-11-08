@@ -117,7 +117,7 @@
 	//获取数据
 	const init = () => {
 		let data=[];
-		let type=props.parm.type;
+		const type=props.parm.type;
 		if(type==0){
 			data=[{name:"预收",type:"cia",list:[{name:"收款单",type:"imy"}]},{name:"应收",type:"re",list:[{name:"销售单",type:"sell"},{name:"销售退货单",type:"sre"},{name:"其它收入单",type:"ice"}]}];
 		}else if(type==1){
@@ -155,7 +155,7 @@
 	//搜索单据
 	const record = (pageNum) => {
 		pageNum==0||(page.current=pageNum);
-		let parm = Object.assign({
+		const parm = Object.assign({
 			page: page.current,
 			limit: page.size
 		}, searchFrom, props.parm, {mold: group.mold.type});
@@ -183,12 +183,12 @@
 	//选择单据
 	const choice = () => {
 		//获取选中数据
-		let selection=dataTable.value.selection;
+		const selection=dataTable.value.selection;
 		if(selection.length>0){
 			//数据处理
-			let source=[];
-			for (let item of selection) {
-				let row = window.$lib.extend(true,{},item,{bill:group.bill,mold:group.mold});
+			const source=[];
+			for (const item of selection) {
+				const row = window.$lib.extend(true,{},item,{bill:group.bill,mold:group.mold});
 				source.push(row);
 			}
 			ElMessage({

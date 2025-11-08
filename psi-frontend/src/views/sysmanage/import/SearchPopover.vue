@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-24 13:30:12
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-07 10:50:40
+ * @LastEditTime: 2025-11-08 17:01:18
  * @FilePath: \src\views\template\SearchPopover.vue
  * @Description: 模板管理-搜索弹出框组件
 -->
@@ -63,30 +63,17 @@ const searchConfig = computed<GoodSearchConfig>(() => ({
     {
       key: 'templateName',
       label: '请输入模板名称',
-      type: 'input',
-      placeholder: '请输入模板名称'
-    },
-    {
-      key: 'templateCode',
-      label: '请输入模板编码',
-      type: 'input',
-      placeholder: '请输入模板编码'
+      type: 'input'
     },
     {
       key: 'saveType',
-      label: '请选择文件存储方式',
-      type: 'select',
-      placeholder: '请选择文件存储方式',
-      options: [
-        { label: '本地存储', value: 'local' },
-        { label: 'OSS存储', value: 'oss' }
-      ]
+      label: '请输入文件存储方式',
+      type: 'input'
     },
     {
       key: 'status',
       label: '请选择状态',
       type: 'select',
-      placeholder: '请选择状态',
       options: [
         { label: '未使用', value: 0 },
         { label: '使用中', value: 1 }
@@ -97,7 +84,6 @@ const searchConfig = computed<GoodSearchConfig>(() => ({
 
 // 本地搜索表单数据 - 适配 GoodSearchForm 的数据结构
 const searchForm = ref<SearchFormData>({
-  templateCode: '',
   templateName: '',
   saveType: '',
   status: '',
@@ -126,7 +112,6 @@ watch(
     if (newValue) {
       searchForm.value = {
         ...searchForm.value,
-        templateCode: newValue.templateCode || '',
         templateName: newValue.templateName || '',
         saveType: newValue.saveType || '',
         status: newValue.status || ''
@@ -140,7 +125,6 @@ watch(
 const handleFormUpdate = (value: SearchFormData) => {
   // 只提取模板相关的字段传递给父组件
   const templateForm: PageRequest = {
-    templateCode: value.templateCode,
     templateName: value.templateName,
     saveType: value.saveType,
     status: value.status ? Number(value.status) : undefined
@@ -159,7 +143,6 @@ defineExpose({
   getFormData: () => {
     const formData = goodSearchFormRef.value?.formData || searchForm.value
     return {
-      templateCode: formData.templateCode,
       templateName: formData.templateName,
       saveType: formData.saveType,
       status: formData.status ? Number(formData.status) : undefined

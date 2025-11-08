@@ -15,21 +15,21 @@
       border
     >
       <el-table-column prop="name" label="菜单名称" width="220px" />
-      <el-table-column prop="key" label="菜单标识" align="center" width="120px" />
-      <el-table-column prop="model" label="菜单模式" align="center" width="120px">
+      <el-table-column prop="key" label="菜单标识" width="120px" />
+      <el-table-column prop="model" label="菜单模式" width="120px">
         <template #default="scope">
           {{ getModelText(scope.row.model) }}
         </template>
       </el-table-column>
-      <el-table-column prop="type" label="菜单类型" align="center" width="120px">
+      <el-table-column prop="type" label="菜单类型" width="120px">
         <template #default="scope">
           {{ getTypeText(scope.row.type) }}
         </template>
       </el-table-column>
-      <el-table-column prop="resource" label="菜单地址" align="center" width="160px" />
-      <el-table-column prop="sort" label="菜单排序" align="center" width="90px" />
-      <el-table-column prop="data" label="备注信息" align="center" width="160px" />
-      <el-table-column label="相关操作" align="center" width="160px">
+      <el-table-column prop="resource" label="菜单地址" width="160px" />
+      <el-table-column prop="sort" label="菜单排序" width="90px" />
+      <el-table-column prop="data" label="备注信息" width="160px" />
+      <el-table-column label="相关操作" width="160px">
         <template #default="scope">
           <el-button-group>
             <el-button @click="handleEdit(scope.row.id)" size="small">详情</el-button>
@@ -52,83 +52,83 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, type Ref } from 'vue'
+import { ref, onMounted, type Ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AddDialog from './AddDialog.vue'
-import type { MenuItem } from '@/apis/sysmanage/menu/type'
-import { 
-  getMenuList, 
-  getMenuDetail, 
-  addMenu, 
-  updateMenu, 
+import type { MenuItem, MenuNameTreeVO } from '@/apis/sysmanage/menu/type'
+import {
+  getMenuList,
+  getMenuTree,
+  getMenuDetail,
+  addMenu,
+  updateMenu,
   deleteMenu,
   MenuType,
-  MenuModel,
-  type Request 
+  MenuModel
 } from '@/apis/sysmanage/menu/index'
 
 // 响应式数据
 const tableData: Ref<MenuItem[]> = ref([])
+const treeData: Ref<MenuNameTreeVO[]> = ref([])
 const dialogVisible = ref(false)
 const dialogMode = ref<'add' | 'edit'>('add')
 const currentFormData = ref<MenuItem>()
 
-// 获取子菜单
-const getChildren = (pid: number): Array<{ id?: number; name?: string; children: Array<{ id?: number; name?: string; children: any[]; pid?: number }>; pid?: number }> => {
-  return tableData.value.filter(item => item.pid === pid).map(item => ({
-    id: item.id,
-    name: item.name,
-    children: item.id !== undefined ? getChildren(item.id) : [],
-    pid: item.pid
-  }))
-}
-
-// 计算属性 - 生成树形数据
-const treeData = computed(() => {
-  return tableData.value.filter(item => item.pid === 0).map(item => ({
-    id: item.id,
-    name: item.name,
-    children: item.id !== undefined ? getChildren(item.id) : [],
-    pid: item.pid
-  }))
-})
-
 // 菜单模式文本映射
-const getModelText = (model: number) => {
-  const modelMap: { [key: number]: string } = {
-    [MenuModel.INDEPENDENT]: '独立菜单',
-    [MenuModel.AFFILIATED]: '附属菜单'
+const getModelText = (model: number | undefined) => {
+  if (model === undefined) return '未知'
+  const modelMap: { [key in keyof typeof MenuModel]: string } = {
+    [MenuModel.TAB]: '标签模式',
+    [MenuModel.NEW_PAGE]: '新页模式'
   }
-  return modelMap[model] || '未知'
+  return modelMap[model as keyof typeof MenuModel] || '未知'
 }
 
 // 菜单类型文本映射
-const getTypeText = (type: number) => {
-  const typeMap: { [key: number]: string } = {
-    [MenuType.TAB]: '标签模式'
+const getTypeText = (type: number | undefined) => {
+  if (type === undefined) return '未知'
+  const typeMap: { [key in keyof typeof MenuType]: string } = {
+    [MenuType.INDEPENDENT]: '独立菜单',
+    [MenuType.AFFILIATED]: '附属菜单'
   }
-  return typeMap[type] || '未知'
+  return typeMap[type as keyof typeof MenuType] || '未知'
 }
 
-// 方法
+// 获取菜单列表数据
 const fetchMenuData = async (): Promise<void> => {
-  try {
-    const result = await getMenuList()
-    if (result.code === 200) {
-      tableData.value = result.data || []
-    } else {
+  getMenuList(
+    (data) => {
+      tableData.value = data || []
+    },
+    (err) => {
       ElMessage({
-        type: 'warning',
-        message: result.message || '获取数据失败'
+        type: 'error',
+        message: err instanceof Error ? err.message : '获取数据失败'
       })
+      console.error('Error fetching menu data:', err)
     }
-  } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '服务器响应超时!'
-    })
-    console.error('Error fetching menu data:', error)
-  }
+  )
+}
+
+// 获取菜单树数据
+const fetchMenuTree = async (): Promise<void> => {
+  getMenuTree(
+    (data) => {
+      treeData.value = data || []
+    },
+    (err) => {
+      ElMessage({
+        type: 'error',
+        message: err instanceof Error ? err.message : '获取菜单树失败'
+      })
+      console.error('Error fetching menu tree:', err)
+    }
+  )
+}
+
+// 刷新数据
+const refreshData = async (): Promise<void> => {
+  await Promise.all([fetchMenuData(), fetchMenuTree()])
 }
 
 const handleAdd = (): void => {
@@ -137,73 +137,72 @@ const handleAdd = (): void => {
   dialogVisible.value = true
 }
 
-const handleEdit = async (id: number): Promise<void> => {
+const handleEdit = async (id: number | undefined): Promise<void> => {
+  if (!id) return
+
   dialogMode.value = 'edit'
-  
-  try {
-    const result = await getMenuDetail(id)
-    if (result.code === 200) {
-      currentFormData.value = result.data
+  getMenuDetail(
+    id.toString(),
+    (data) => {
+      currentFormData.value = data
       dialogVisible.value = true
-    } else {
+    },
+    (err) => {
       ElMessage({
-        type: 'warning',
-        message: result.message || '获取详情失败'
+        type: 'error',
+        message: err instanceof Error ? err.message : '获取详情失败'
       })
+      console.error('Error fetching menu detail:', err)
     }
-  } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '服务器响应超时!'
-    })
-    console.error('Error fetching menu detail:', error)
-  }
+  )
 }
 
 const handleSave = async (formData: MenuItem): Promise<void> => {
-  try {
-    let result
-    if (dialogMode.value === 'add') {
-      // 新增菜单
-      result = await addMenu(formData as Request)
-    } else {
-      // 编辑菜单
-      if (formData.id) {
-        result = await updateMenu(formData.id, formData as Request)
-      } else {
+  if (dialogMode.value === 'add') {
+    // 新增菜单
+    addMenu(
+      formData,
+      async () => {
+        await refreshData()
+        dialogVisible.value = false
+        ElMessage({ type: 'success', message: '新增成功!' })
+      },
+      (err) => {
         ElMessage({
-          type: 'warning',
-          message: '菜单ID不存在'
+          type: 'error',
+          message: err instanceof Error ? err.message : '新增失败'
         })
-        return
+        console.error('Error adding menu:', err)
       }
-    }
-
-    if (result.code === 200) {
-      await fetchMenuData()
-      dialogVisible.value = false
-      ElMessage({
-        type: 'success',
-        message: result.message || '操作成功!'
-      })
-      // 这里可以调用更新 store 的方法
-      // updateStore()
+    )
+  } else {
+    // 编辑菜单
+    if (formData.id) {
+      updateMenu(
+        formData.id.toString(),
+        formData,
+        async () => {
+          await refreshData()
+          dialogVisible.value = false
+          ElMessage({ type: 'success', message: '编辑成功!' })
+        },
+        (err) => {
+          ElMessage({
+            type: 'error',
+            message: err instanceof Error ? err.message : '编辑失败'
+          })
+          console.error('Error updating menu:', err)
+        }
+      )
     } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '操作失败'
-      })
+      ElMessage({ type: 'warning', message: '菜单ID不存在' })
     }
-  } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '服务器响应超时!'
-    })
-    console.error('Error saving menu:', error)
   }
 }
 
-const handleDelete = async (id: number): Promise<void> => {
+const handleDelete = async (id: number | undefined): Promise<void> => {
+  if (!id) return
+
   try {
     await ElMessageBox.confirm('您确定要删除该数据吗?', '提示', {
       confirmButtonText: '确定',
@@ -211,38 +210,30 @@ const handleDelete = async (id: number): Promise<void> => {
       type: 'warning'
     })
 
-    const result = await deleteMenu(id)
-    if (result.code === 200) {
-      await fetchMenuData()
-      ElMessage({
-        type: 'success',
-        message: result.message || '删除成功!'
-      })
-      // 这里可以调用更新 store 的方法
-      // updateStore()
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '删除失败'
-      })
-    }
+    deleteMenu(
+      id.toString(),
+      async () => {
+        await refreshData()
+        ElMessage({ type: 'success', message: '删除成功!' })
+      },
+      (err) => {
+        ElMessage({
+          type: 'error',
+          message: err instanceof Error ? err.message : '删除失败'
+        })
+        console.error('Error deleting menu:', err)
+      }
+    )
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage({
-        type: 'error',
-        message: '服务器响应超时!'
-      })
-      console.error('Error deleting menu:', error)
+      ElMessage({ type: 'error', message: '操作取消或失败' })
     }
   }
 }
 
 const handleReload = (): void => {
-  fetchMenuData()
-  ElMessage({
-    type: 'success',
-    message: '页面刷新成功!'
-  })
+  refreshData()
+  ElMessage({ type: 'success', message: '页面刷新成功!' })
 }
 
 const handleDialogCancel = (): void => {
@@ -252,7 +243,7 @@ const handleDialogCancel = (): void => {
 
 // 生命周期
 onMounted(() => {
-  fetchMenuData()
+  refreshData()
 })
 </script>
 

@@ -3,15 +3,11 @@
   <el-dialog v-model="visible" title="模板详情" width="500px">
     <el-descriptions :column="1" border>
       <el-descriptions-item label="模板名称">
-        {{ formData.templateName || '-' }}
-      </el-descriptions-item>
-
-      <el-descriptions-item label="模板编码">
-        {{ formData.templateCode || '-' }}
+        {{ formData.templateName || '' }}
       </el-descriptions-item>
 
       <el-descriptions-item label="存储方式">
-        {{ getStorageTypeText(formData.saveType || '') }}
+        {{ formData.saveType || '' }}
       </el-descriptions-item>
 
       <el-descriptions-item label="数据状态">
@@ -20,31 +16,18 @@
         </el-tag>
       </el-descriptions-item>
 
-      <el-descriptions-item label="文件路径">
-        {{ formData.savePath || '-' }}
-      </el-descriptions-item>
-
-      <el-descriptions-item label="创建时间">
-        {{ formData.createTime || '-' }}
-      </el-descriptions-item>
-
       <el-descriptions-item label="备注">
-        {{ formData.remark || '无' }}
+        {{ formData.remark || '' }}
       </el-descriptions-item>
     </el-descriptions>
 
     <!-- 文件预览区域 -->
-    <div class="file-preview" v-if="formData.savePath">
-      <div class="preview-title">文件预览</div>
-      <div class="preview-content">
-        <el-button type="primary" link @click="handleDownload" :disabled="!formData.id">
-          <el-icon><Download /></el-icon>
-          下载文件
-        </el-button>
-        <div class="file-info">
-          <span class="file-name">文件: {{ getFileName(formData.savePath) }}</span>
-        </div>
-      </div>
+    <div class="file-preview" v-if="formData.savePath || formData.downloadUrl">
+      <div class="preview-title">文件操作</div>
+      <el-button type="primary" @click="handleDownload" :disabled="!formData.downloadUrl">
+        <el-icon><Download /></el-icon>
+        下载文件
+      </el-button>
     </div>
 
     <template #footer>
@@ -76,17 +59,6 @@ const formData = reactive<ImportTemplateList>({
   ...props.formData
 })
 
-// 存储方式文本转换
-const getStorageTypeText = (saveType: string): string => {
-  const storageTypeMap: { [key: string]: string } = {
-    local: '本地存储',
-    cloud: '云存储',
-    database: '数据库存储',
-    filesystem: '文件系统'
-  }
-  return storageTypeMap[saveType] || saveType || '未知'
-}
-
 // 数据状态文本转换
 const getDataStatusText = (status: number): string => {
   const dataStatusMap: { [key: number]: string } = {
@@ -96,39 +68,32 @@ const getDataStatusText = (status: number): string => {
   return dataStatusMap[status] || '未知'
 }
 
-// 从文件路径中提取文件名
-const getFileName = (filePath: string): string => {
-  if (!filePath) return '-'
-  return filePath.split('/').pop() || filePath.split('\\').pop() || filePath
-}
-
 // 下载文件
 const handleDownload = async (): Promise<void> => {
-  if (!formData.id) return
-  console.log('逻辑等待重写')
+  if (formData.downloadUrl) {
+    try {
+      // 创建隐藏的a标签进行下载
+      const link = document.createElement('a')
+      link.href = formData.downloadUrl
+      link.target = '_blank'
 
-  // try {
-  //   const result = await downloadTemplate(formData.id)
-  //   if (result.code === 200) {
-  //     ElMessage({
-  //       type: 'success',
-  //       message: '文件下载成功!'
-  //     })
-  //     // 这里可以添加实际的文件下载逻辑
-  //     console.log('下载文件:', formData.savePath)
-  //   } else {
-  //     ElMessage({
-  //       type: 'warning',
-  //       message: result.message || '下载失败'
-  //     })
-  //   }
-  // } catch (error) {
-  //   ElMessage({
-  //     type: 'error',
-  //     message: '下载失败，请重试!'
-  //   })
-  //   console.error('Error downloading file:', error)
-  // }
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+
+      ElMessage.success('开始下载文件')
+    } catch (error) {
+      console.error('下载失败:', error)
+      ElMessage.error('下载失败，请重试')
+    }
+    return
+  }
+
+  // 如果没有 downloadUrl，使用原有的逻辑
+  if (!formData.id) {
+    ElMessage.warning('无法下载：缺少文件信息')
+    return
+  }
 }
 
 watch(
@@ -181,18 +146,19 @@ const handleClose = () => {
 .preview-content {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .file-info {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
 }
 
 .file-name {
   font-size: 14px;
   color: #909399;
+  word-break: break-all;
 }
 
 :deep(.el-descriptions) {

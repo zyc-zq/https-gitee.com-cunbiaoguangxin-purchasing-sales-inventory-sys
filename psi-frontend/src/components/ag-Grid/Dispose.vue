@@ -70,7 +70,7 @@
 		allColumns.value = tempAllColumns
 		
 		// 尝试加载本地存储的配置
-		let storage = localStorage.getItem(props.params.dispose.key)
+		const storage = localStorage.getItem(props.params.dispose.key)
 		if(storage){
 			try {
 				const storedConfig = JSON.parse(storage)

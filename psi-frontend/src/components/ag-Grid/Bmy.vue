@@ -63,10 +63,10 @@
 	 */
 	function auto() {
 		// 基础数据汇总 [+,-] 分别表示正数和负数
-		let summary = [[0, 0], [0, 0]]
+		const summary = [[0, 0], [0, 0]]
 		
 		// 业务类型映射配置
-		let obj = [
+		const obj = [
 			{ imy: 0, sell: 1, sre: 1, ice: 1 },      // 收入类
 			{ omy: 0, buy: 1, bre: 1, oce: 1 },       // 支出类
 			{ sell: 0, sre: 0, ice: 0, buy: 1, bre: 1, oce: 1 }, // 混合类
@@ -75,30 +75,30 @@
 		][props.params.dispose.type()]
 		
 		// 获取表格数据
-		let data = (typeof window !== 'undefined' && window.$grid && window.$grid.getGridData)
+		const data = (typeof window !== 'undefined' && window.$grid && window.$grid.getGridData)
 			? window.$grid.getGridData(props.params)
 			: []
 		
 		// 第一遍遍历：汇总各类别的正负金额
-		for (var i = 0; i < data.length; i++) {
+		for (let i = 0; i < data.length; i++) {
 			if (data[i].key != null) {
-				let mold = obj[data[i].moldType]  // 获取业务类型索引
-				let seat = data[i].total - 0 > 0 ? 0 : 1  // 0为正数，1为负数
+				const mold = obj[data[i].moldType]  // 获取业务类型索引
+				const seat = data[i].total - 0 > 0 ? 0 : 1  // 0为正数，1为负数
 				summary[mold][seat] = add(summary[mold][seat], data[i].anwo)
 			}
 		}
 		
 		// 计算核销金额 [+,-]
-		let record = [
+		const record = [
 			[Math.min(summary[0][0], summary[1][0]), Math.max(summary[0][1], summary[1][1])],
 			[Math.min(summary[0][0], summary[1][0]), Math.max(summary[0][1], summary[1][1])]
 		]
 		
 		// 第二遍遍历：分配核销金额到各行
-		for (var j = 0; j < data.length; j++) {
+		for (let j = 0; j < data.length; j++) {
 			if (data[j].key != null) {
-				let mold = obj[data[j].moldType]
-				let seat = data[j].total - 0 > 0 ? 0 : 1
+				const mold = obj[data[j].moldType]
+				const seat = data[j].total - 0 > 0 ? 0 : 1
 				let money = record[mold][seat]
 				
 				if (money == 0) {

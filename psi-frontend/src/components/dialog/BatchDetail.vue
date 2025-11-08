@@ -159,7 +159,7 @@ const storeState = computed(() => store.state)
 
 //获取数据
 const record = () => {
-  let parm = Object.assign(
+  const parm = Object.assign(
     {
       page: page.current,
       limit: page.size,
@@ -196,7 +196,7 @@ const exports = () => {
     type: "success",
     message: "[ 导出数据 ] 请求中...",
   })
-  let parm = window.$lib.objToParm(
+  const parm = window.$lib.objToParm(
     Object.assign({}, searchFrom, props.condition),
     true
   )

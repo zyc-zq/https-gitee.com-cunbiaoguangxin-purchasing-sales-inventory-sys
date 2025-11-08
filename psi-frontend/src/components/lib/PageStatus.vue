@@ -33,9 +33,9 @@ const $calc = instance?.appContext.config.globalProperties.$calc
 
 // 处理数据
 const handle = () => {
-	let arr = []
+	const arr = []
 	//循环配置项
-	for (let configVo of props.config) {
+	for (const configVo of props.config) {
 		let textStr = ""
 		if (configVo.type == 'text') {
 			//文本类型
@@ -45,7 +45,7 @@ const handle = () => {
 			textStr = configVo.text + ':' + props.model.length
 		} else if (configVo.type == 'sum') {
 			//总和统计
-			let number = $calc?.chain(0)
+			const number = $calc?.chain(0)
 			props.model.map((modelVo) => {
 				number.add(eval('modelVo.' + configVo.key))
 			})

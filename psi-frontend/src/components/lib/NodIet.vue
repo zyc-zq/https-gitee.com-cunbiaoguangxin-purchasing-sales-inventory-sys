@@ -86,8 +86,8 @@ const delIet = (index) => {
 
 // 数据改变
 const change = () => {
-	let textCalc = $calc?.chain(0)
-	for (let row of table.value) {
+	const textCalc = $calc?.chain(0)
+	for (const row of table.value) {
 		if ($lib?.synValidate('numerical', row.money)) {
 			textCalc.add(row.money)
 		}

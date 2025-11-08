@@ -71,7 +71,7 @@
 	//获取数据
 	const record = (pageNum) => {
 		pageNum==0||(page.current=pageNum);
-		let parm = Object.assign({
+		const parm = Object.assign({
 			page: page.current,
 			limit: page.size
 		}, searchFrom, props.condition);

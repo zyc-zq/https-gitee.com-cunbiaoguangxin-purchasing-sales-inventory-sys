@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-25 22:59:12
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-07 11:30:59
+ * @LastEditTime: 2025-11-07 12:23:57
  * @FilePath: \psi-frontend\src\apis\sysmanage\dictionary\index.ts
  * @Description: 系统配置-字典管理相关接口
  */
@@ -211,7 +211,7 @@ export const deleteDictionaryType = async (
   fail: RequestCallback
 ) => {
   return handleRequest(
-    http.delete<string>(`${currBaseUrl}/remove-dict-type/${id}`, {}, { showLoading: true }),
+    http.delete<string>(`${currBaseUrl}/remove-dict-type${id}`, {}, { showLoading: true }),
     success,
     fail
   )

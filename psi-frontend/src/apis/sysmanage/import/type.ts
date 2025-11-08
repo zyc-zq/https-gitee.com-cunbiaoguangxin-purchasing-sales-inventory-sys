@@ -87,7 +87,7 @@ export interface ImportTemplateForm {
   /**
    * 文件
    */
-  file?: string
+  file?: File
   [property: string]: any
 }
 

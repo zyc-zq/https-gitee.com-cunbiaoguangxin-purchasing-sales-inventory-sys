@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-25 22:59:12
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-07 11:31:22
+ * @LastEditTime: 2025-11-08 18:12:50
  * @FilePath: \psi-frontend\src\apis\sysmanage\import\index.ts
  * @Description: 系统配置-导入模板相关接口
  */
@@ -15,7 +15,6 @@ import type {
   ImportTemplateDetail
 } from './type'
 
-// 定义一个功能模块基础url，方便替换
 const currBaseUrl = '/j1-sysc/import-template'
 const http = useHttp()
 
@@ -75,30 +74,15 @@ export const getTemplateDetail = async (
 
 /**
  * @description 新增模板
- * @param params 模板数据对象
+ * @param formData FormData 对象
  * @param success 成功回调
  * @param fail 失败回调
  */
 export const importTemplate = async (
-  params: ImportTemplateForm,
+  formData: FormData,
   success: RequestCallback,
   fail: RequestCallback
 ) => {
-  // 使用 FormData 处理文件上传
-  const formData = new FormData()
-
-  // 添加文件
-  if (params.file) {
-    formData.append('file', params.file)
-  }
-
-  // 添加其他字段
-  if (params.templateName) formData.append('templateName', params.templateName)
-  if (params.templateCode) formData.append('templateCode', params.templateCode)
-  if (params.saveType) formData.append('saveType', params.saveType)
-  if (params.remark) formData.append('remark', params.remark)
-  if (params.status !== undefined) formData.append('status', params.status.toString())
-
   return handleRequest(
     http.post<string>(`${currBaseUrl}/import`, formData, {
       showLoading: true,
@@ -114,32 +98,16 @@ export const importTemplate = async (
 /**
  * @description 修改指定模板
  * @param id 模板ID
- * @param params 模板数据对象
+ * @param formData FormData 对象
  * @param success 成功回调
  * @param fail 失败回调
  */
 export const updateTemplate = async (
   id: string,
-  params: ImportTemplateForm,
+  formData: FormData,
   success: RequestCallback,
   fail: RequestCallback
 ) => {
-  // 使用 FormData 处理文件上传
-  const formData = new FormData()
-
-  // 添加文件
-  if (params.file) {
-    formData.append('file', params.file)
-  }
-
-  // 添加其他字段
-  if (params.templateName) formData.append('templateName', params.templateName)
-  if (params.templateCode) formData.append('templateCode', params.templateCode)
-  if (params.saveType) formData.append('saveType', params.saveType)
-  if (params.remark) formData.append('remark', params.remark)
-  if (params.status !== undefined) formData.append('status', params.status.toString())
-  if (params.savePath) formData.append('savePath', params.savePath)
-
   return handleRequest(
     http.put<string>(`${currBaseUrl}/update/${id}`, formData, {
       showLoading: true,
