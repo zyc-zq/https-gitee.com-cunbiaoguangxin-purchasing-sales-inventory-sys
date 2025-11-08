@@ -37,52 +37,52 @@ class SalesIncomeStatementDTO : public oatpp::DTO//销售利润表传输对象
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.bill_number");
 	}
 	//单据金额
-	DTO_FIELD(String, bill_amount);
+	DTO_FIELD(Float64, bill_amount);
 	DTO_FIELD_INFO(bill_amount) {
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.bill_amount");
 	}
 	//优惠金额
-	DTO_FIELD(String, discount_amount);
+	DTO_FIELD(Float64, discount_amount);
 	DTO_FIELD_INFO(discount_amount) {
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.discount_amount");
 	}
 	//实际金额
-	DTO_FIELD(String, actual_amount);
+	DTO_FIELD(Float64, actual_amount);
 	DTO_FIELD_INFO(actual_amount) {
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.actual_amount");
 	}
 	//成本
-	DTO_FIELD(String, cost);
+	DTO_FIELD(Float64, cost);
 	DTO_FIELD_INFO(cost) {
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.cost");
 	}
 	//毛利润
-	DTO_FIELD(String, gross_profit);
+	DTO_FIELD(Float64, gross_profit);
 	DTO_FIELD_INFO(gross_profit) {
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.gross_profit");
 	}
 	//毛利率
-	DTO_FIELD(String, gross_profit_margin);
+	DTO_FIELD(Float64, gross_profit_margin);
 	DTO_FIELD_INFO(gross_profit_margin) {
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.gross_profit_margin");
 	}
 	//单据费用
-	DTO_FIELD(String, bill_fee);
+	DTO_FIELD(Float64, bill_fee);
 	DTO_FIELD_INFO(bill_fee) {
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.bill_fee");
 	}
 	//净利润
-	DTO_FIELD(String, net_profit);
+	DTO_FIELD(Float64, net_profit);
 	DTO_FIELD_INFO(net_profit) {
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.net_profit");
 	}
 	//净利率
-	DTO_FIELD(String, net_profit_margin);
+	DTO_FIELD(Float64, net_profit_margin);
 	DTO_FIELD_INFO(net_profit_margin) {
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.net_profit_margin");
 	}
 	//核销金额
-	DTO_FIELD(String, write_off_amount);
+	DTO_FIELD(Float64, write_off_amount);
 	DTO_FIELD_INFO(write_off_amount) {
 		info->description = ZH_WORDS_GETTER("sales_income_statement.field.write_off_amount");
 	}
