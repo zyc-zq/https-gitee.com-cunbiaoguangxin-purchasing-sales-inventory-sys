@@ -2,18 +2,20 @@ package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.service.tradeexpense.TradeExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeexpense.BillDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeexpense.BillInfoDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.CostDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseReportDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
 import com.zeroone.star.project.j8.finance.TradeExpenseApis;
-import com.zeroone.star.project.query.j8.finance.tradeexpense.BillQuery;
+import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseReportQuery;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -57,32 +59,33 @@ public class TradeExpenseController implements TradeExpenseApis {
      */
     @GetMapping("/getSettles")
     @ApiOperation("获取结算单数据")
-    public JsonVO<List<BillInfoDTO>> getSettles(List<Integer> ids) {
-        return null;
+    public JsonVO<List<CostDTO>> getSettles(@RequestParam List<String> ids) {
+        return JsonVO.success(tradeExpenseService.getSettles(ids));
     }
 
 
     /**
-     * 获取购销费用报表（支持条件查询 + 分页）
+     * 3.导出费用数据（Excel/CSV）
+     *
+     * @return 报表
+     */
+    @GetMapping(value = "/export/expense", produces = "application/octet-stream")
+    @ApiOperation("导出数据(购销费用)")
+    public ResponseEntity<byte[]> exportBillExcel(
+            @ApiParam(value = "cost的id集合") @RequestParam List<String> ids) {
+        return tradeExpenseService.exportBillExcel(ids);
+    }
+
+    /**
+     * 4.获取购销费用报表（支持条件查询 + 分页）
      *
      * @param query 查询参数
      * @return 购销费用列表
      */
     @GetMapping("/list")
-    @ApiOperation(value = "获取购销费用报表")
-    public JsonVO<PageDTO<BillDTO>> listBill(BillQuery query) {
-        return null;
-    }
-
-    /**
-     * 导出费用数据（Excel/CSV）
-     *
-     * @return 报表
-     */
-    @GetMapping(value = "/export/expense", produces = "application/octet-stream")
-    @ApiOperation("导出Excel")
-    public ResponseEntity<byte[]> exportBillExcel() {
-        return null;
+    @ApiOperation(value = "购销费用报表(条件+分页)")
+    public JsonVO<PageDTO<TradeExpenseReportDTO>> listBill(TradeExpenseReportQuery query) {
+        return JsonVO.success(tradeExpenseService.queryTradeExpenseReportPage(query));
     }
 
 

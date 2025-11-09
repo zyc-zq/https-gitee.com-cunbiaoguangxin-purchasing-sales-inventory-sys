@@ -3,7 +3,11 @@ package com.zeroone.star.finance.entity;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-/** 购销费用-数据对象（与查询列一致） */
+import java.math.BigDecimal;
+
+/**
+ * 购销费用-数据对象（与查询列一致）
+ */
 @Data
 public class TradeExpenseDO {
     @ApiModelProperty(value = "cost 主键ID")
@@ -11,6 +15,9 @@ public class TradeExpenseDO {
 
     @ApiModelProperty(value = "所属组织")
     private String organization;
+
+    @ApiModelProperty(value = "单据类型")
+    private String documentType;
 
     @ApiModelProperty(value = "往来单位（供应商/客户）")
     private String partnerUnit;
@@ -28,14 +35,14 @@ public class TradeExpenseDO {
     private String settlementStatus;
 
     @ApiModelProperty(value = "金额（费用应结）")
-    private Double amount;
+    private BigDecimal amount;
 
     @ApiModelProperty(value = "已结算金额")
-    private Double settledAmount;
+    private BigDecimal settledAmount;
 
     @ApiModelProperty(value = "未结算金额")
-    private Double unsettledAmount;
+    private BigDecimal unsettledAmount;
 
     @ApiModelProperty(value = "结算金额（=已结算金额）")
-    private Double settlementAmount;
+    private BigDecimal settlementAmount;
 }
