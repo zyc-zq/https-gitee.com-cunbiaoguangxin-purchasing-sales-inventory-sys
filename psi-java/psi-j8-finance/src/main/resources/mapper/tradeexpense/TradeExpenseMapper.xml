@@ -1,149 +1,134 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.finance.mapper.tradeexpense.TradeExpenseMapper">
+
     <select id="queryTradeExpensePage"
             resultType="com.zeroone.star.finance.entity.TradeExpenseDO">
         SELECT
-        ir.id,
-        ir.source as clazz,
-        ir.`type` AS documentType,
-        f.name AS organization,
-        COALESCE(
-        c1.name,
-        c2.name,
-        c3.name,
-        sp1.name,
-        sp2.name,
-        sp3.name
-        ) AS partnerUnit,
-        FROM_UNIXTIME(COALESCE(s.time, b2.time, sr.time, br.time, tr.time, oi.time, oo.time), '%Y-%m-%d') AS documentDate,
-        COALESCE(s.number, b2.number, sr.number, br.number, tr.number, oi.number, oo.number) AS documentNumber,
-        COALESCE(sb.type, b2b.type, srb.type, brb.type) AS expenseType,
-        CASE COALESCE(s.cse, b2.cse, sr.cse, br.cse, tr.cse, oi.cse, oo.cse)
-        WHEN 0 THEN '未结算'
-        WHEN 1 THEN '部分结算'
-        WHEN 2 THEN '已结算'
-        WHEN 3 THEN '无需结算'
-        ELSE '未知'
+        c.id,
+
+        -- 组织、往来单位
+        fr.name AS organization,
+        COALESCE(sp.name, cu.name) AS partnerUnit,
+
+        -- 单据日期 / 编号（取对应 type 的抬头）
+        DATE_FORMAT(COALESCE(buy.time, bre.time, sel.time, sre.time, ent.time, ext.time, swp.time), '%Y-%m-%d') AS
+        documentDate,
+        COALESCE(buy.number, bre.number, sel.number, sre.number, ent.number, ext.number, swp.number) AS documentNumber,
+
+        -- 费用类别
+        iet.name AS expenseType,
+
+        -- 结算状态与金额
+        CASE
+        WHEN IFNULL(SUM(ci.money),0) = 0 THEN '未结算'
+        WHEN IFNULL(SUM(ci.money),0) &lt; c.money THEN '部分结算'
+        ELSE '已结算'
         END AS settlementStatus,
-        COALESCE(s.total, b2.total, sr.total, br.total, tr.total, oi.total, oo.total) AS amount,
-        IFNULL(SUM(COALESCE(sb.money, b2b.money, srb.money, brb.money)), 0) AS settledAmount,
-        COALESCE(s.total, b2.total, sr.total, br.total, tr.total, oi.total, oo.total) - IFNULL(SUM(COALESCE(sb.money, b2b.money, srb.money, brb.money)), 0) AS unsettledAmount,
-        IFNULL(SUM(COALESCE(sb.money, b2b.money, srb.money, brb.money)), 0) AS settlementAmount
-        FROM record ir
-        <!-- 销售单 -->
-        LEFT JOIN sell s ON ir.source = s.source AND ir.type = '销售单'
-        LEFT JOIN sell_bill sb ON s.id = sb.pid
-        <!-- 采购单 -->
-        LEFT JOIN buy b2 ON ir.source = b2.source AND ir.type = '采购单'
-        LEFT JOIN buy_bill b2b ON b2.id = b2b.pid
-        <!-- 销售退货单 -->
-        LEFT JOIN sre sr ON ir.source = sr.source AND ir.type = '销售退货单'
-        LEFT JOIN sre_bill srb ON sr.id = srb.pid
-        <!-- 采购退货单 -->
-        LEFT JOIN bre br ON ir.source = br.source AND ir.type = '采购退货单'
-        LEFT JOIN bre_bill brb ON br.id = brb.pid
-        <!-- 调拨单 -->
-        LEFT JOIN swap tr ON ir.source = tr.id AND ir.type = '调拨单'
-        <!-- 其它入库单 -->
-        LEFT JOIN entry oi ON ir.source = oi.id AND ir.type = '其它入库单'
-        <!-- 其它出库单 -->
-        LEFT JOIN extry oo ON ir.source = oo.id AND ir.type = '其它出库单'
-        <!-- 组织表 -->
-        LEFT JOIN frame f ON (
-            (s.frame IS NOT NULL AND f.id = s.frame)
-            OR (b2.frame IS NOT NULL AND f.id = b2.frame)
-            OR (sr.frame IS NOT NULL AND f.id = sr.frame)
-            OR (br.frame IS NOT NULL AND f.id = br.frame)
-            OR (tr.frame IS NOT NULL AND f.id = tr.frame)
-            OR (oi.frame IS NOT NULL AND f.id = oi.frame)
-            OR (oo.frame IS NOT NULL AND f.id = oo.frame)
-        )
-        LEFT JOIN customer c1 ON c1.id = s.customer
-        LEFT JOIN customer c2 ON c2.id = sr.customer
-        LEFT JOIN customer c3 ON c3.id = oo.customer
-        LEFT JOIN supplier sp1 ON sp1.id = b2.supplier
-        LEFT JOIN supplier sp2 ON sp2.id = br.supplier
-        LEFT JOIN supplier sp3 ON sp3.id = oi.supplier
+
+        c.money AS amount,
+        IFNULL(SUM(ci.money),0) AS settledAmount,
+        (c.money - IFNULL(SUM(ci.money),0)) AS unsettledAmount,
+        IFNULL(SUM(ci.money),0) AS settlementAmount
+
+        FROM cost c
+        LEFT JOIN iet ON iet.id = c.iet
+
+        /* 6 类上游抬头：用 c.class 关联 */
+        LEFT JOIN buy ON c.type='buy' AND buy.id = c.class
+        LEFT JOIN bre ON c.type='bre' AND bre.id = c.class
+        LEFT JOIN sell sel ON c.type='sell' AND sel.id = c.class
+        LEFT JOIN sre ON c.type='sre' AND sre.id = c.class
+        LEFT JOIN entry ent ON c.type='entry' AND ent.id = c.class
+        LEFT JOIN extry ext ON c.type='extry' AND ext.id = c.class
+        LEFT JOIN swap swp ON c.type='swap' AND swp.id = c.class
+
+        /* 组织、往来 */
+        LEFT JOIN frame fr ON fr.id = COALESCE(buy.frame, bre.frame, sel.frame, sre.frame, ent.frame, ext.frame,
+        swp.frame)
+        LEFT JOIN supplier sp ON sp.id = COALESCE(buy.supplier, bre.supplier, ent.supplier)
+        LEFT JOIN customer cu ON cu.id = COALESCE(sel.customer, sre.customer, ext.customer)
+
+        /* 费用结算明细 */
+        LEFT JOIN cost_info ci ON ci.pid = c.id
+
         <where>
-            <!-- 按供应商过滤（单值）- 适用于采购单、采购退货单、其它入库单 -->
-            <if test="query.supplierId != null">
-                AND (b2.supplier = #{query.supplierId} OR br.supplier = #{query.supplierId} OR oi.supplier = #{query.supplierId})
-            </if>
-
-            <!-- 按客户过滤（单值）- 适用于销售单、销售退货单、其它出库单 -->
-            <if test="query.customerId != null">
-                AND (s.customer = #{query.customerId} OR sr.customer = #{query.customerId} OR oo.customer = #{query.customerId})
-            </if>
-
-            <!-- 单据编号模糊查询（单值：orderNumber） -->
-            <if test="query.orderNumber != null and query.orderNumber != ''">
-                AND (s.number LIKE CONCAT('%', #{query.orderNumber}, '%')
-                OR b2.number LIKE CONCAT('%', #{query.orderNumber}, '%')
-                OR sr.number LIKE CONCAT('%', #{query.orderNumber}, '%')
-                OR br.number LIKE CONCAT('%', #{query.orderNumber}, '%')
-                OR tr.number LIKE CONCAT('%', #{query.orderNumber}, '%')
-                OR oi.number LIKE CONCAT('%', #{query.orderNumber}, '%')
-                OR oo.number LIKE CONCAT('%', #{query.orderNumber}, '%'))
-            </if>
-
-            <!-- 支出类别（数组：expenseCategoryId） -->
-            <if test="query.expenseCategoryId != null and query.expenseCategoryId.size > 0">
-                AND (
-                <foreach collection="query.expenseCategoryId" item="et" separator=" OR ">
-                    sb.type = #{et} OR b2b.type = #{et} OR srb.type = #{et} OR brb.type = #{et}
-                </foreach>
-                )
-            </if>
-
-            <!-- 按时间区间过滤 -->
-            <if test="query.startDate != null">
-                AND (DATE(s.time) &gt;= #{query.startDate}
-                OR DATE(b2.time) &gt;= #{query.startDate}
-                OR DATE(sr.time) &gt;= #{query.startDate}
-                OR DATE(br.time) &gt;= #{query.startDate}
-                OR DATE(tr.time) &gt;= #{query.startDate}
-                OR DATE(oi.time) &gt;= #{query.startDate}
-                OR DATE(oo.time) &gt;= #{query.startDate})
-            </if>
-            <if test="query.endDate != null">
-                AND (DATE(s.time) &lt;= #{query.endDate}
-                OR DATE(b2.time) &lt;= #{query.endDate}
-                OR DATE(sr.time) &lt;= #{query.endDate}
-                OR DATE(br.time) &lt;= #{query.endDate}
-                OR DATE(tr.time) &lt;= #{query.endDate}
-                OR DATE(oi.time) &lt;= #{query.endDate}
-                OR DATE(oo.time) &lt;= #{query.endDate})
-            </if>
-
-            <!-- 结算状态（数组：settleStatus） -->
-            <if test="query.settleStatus != null and query.settleStatus.size > 0">
-                AND (
-                <foreach collection="query.settleStatus" item="ss" separator=" OR ">
-                    s.cse = #{ss} OR b2.cse = #{ss} OR sr.cse = #{ss} OR br.cse = #{ss}
-                    OR tr.cse = #{ss} OR oi.cse = #{ss} OR oo.cse = #{ss}
-                </foreach>
-                )
-            </if>
-
-            <!-- 单据类型（数组：documentType） -->
+            <!-- 单据类型过滤（如不需要可整段删除） -->
             <if test="query.documentType != null and query.documentType.size > 0">
-                AND ir.type IN
+                AND c.type IN
                 <foreach collection="query.documentType" item="dt" open="(" separator="," close=")">
                     #{dt}
                 </foreach>
             </if>
+
+            <!-- 费用类别 -->
+            <if test="query.expenseCategoryId != null and query.expenseCategoryId.size > 0">
+                AND c.iet IN
+                <foreach collection="query.expenseCategoryId" item="et" open="(" separator="," close=")">
+                    #{et}
+                </foreach>
+            </if>
+
+            <!-- 供应商（buy/bre/entry） -->
+            <if test="query.supplierId != null and query.supplierId != ''">
+                AND (
+                (c.type='buy' AND buy.supplier = #{query.supplierId}) OR
+                (c.type='bre' AND bre.supplier = #{query.supplierId}) OR
+                (c.type='entry' AND ent.supplier = #{query.supplierId})
+                )
+            </if>
+
+            <!-- 客户（sell/sre/extry） -->
+            <if test="query.customerId != null and query.customerId != ''">
+                AND (
+                (c.type='sell' AND sel.customer = #{query.customerId}) OR
+                (c.type='sre' AND sre.customer = #{query.customerId}) OR
+                (c.type='extry' AND ext.customer = #{query.customerId})
+                )
+            </if>
+
+            <!-- 单据编号模糊 -->
+            <if test="query.orderNumber != null and query.orderNumber != ''">
+                AND (
+                buy.number LIKE CONCAT('%', #{query.orderNumber}, '%') OR
+                bre.number LIKE CONCAT('%', #{query.orderNumber}, '%') OR
+                sel.number LIKE CONCAT('%', #{query.orderNumber}, '%') OR
+                sre.number LIKE CONCAT('%', #{query.orderNumber}, '%') OR
+                ent.number LIKE CONCAT('%', #{query.orderNumber}, '%') OR
+                ext.number LIKE CONCAT('%', #{query.orderNumber}, '%')
+                )
+            </if>
+
+            <!-- 单据日期区间（取上游抬头时间；若想直接用 cost.time，把两处 COALESCE 换成 c.time） -->
+            <if test="query.startDate != null">
+                AND DATE(COALESCE(buy.time, bre.time, sel.time, sre.time, ent.time, ext.time)) &gt;= #{query.startDate}
+            </if>
+            <if test="query.endDate != null">
+                AND DATE(COALESCE(buy.time, bre.time, sel.time, sre.time, ent.time, ext.time)) &lt;= #{query.endDate}
+            </if>
+
+            <!-- 结算状态（0/1/2） -->
+            <if test="query.settleStatus != null and query.settleStatus.size > 0">
+                AND (
+                <foreach collection="query.settleStatus" item="ss" separator=" OR ">
+                    (
+                    (#{ss} = 0 AND IFNULL((SELECT SUM(x.money) FROM cost_info x WHERE x.pid=c.id),0) = 0) OR
+                    (#{ss} = 1 AND IFNULL((SELECT SUM(x.money) FROM cost_info x WHERE x.pid=c.id),0) BETWEEN 0.0000001
+                    AND c.money-0.0000001) OR
+                    (#{ss} = 2 AND IFNULL((SELECT SUM(x.money) FROM cost_info x WHERE x.pid=c.id),0) &gt;= c.money)
+                    )
+                </foreach>
+                )
+            </if>
         </where>
+
         GROUP BY
-        ir.id, ir.source, ir.type,
-        s.id, b2.id, sr.id, br.id, tr.id, oi.id, oo.id,
-        f.name,
-        s.customer, b2.supplier, sr.customer, br.supplier, oi.supplier, oo.customer,
-        s.time, b2.time, sr.time, br.time, tr.time, oi.time, oo.time,
-        s.number, b2.number, sr.number, br.number, tr.number, oi.number, oo.number,
-        s.cse, b2.cse, sr.cse, br.cse, tr.cse, oi.cse, oo.cse,
-        s.total, b2.total, sr.total, br.total, tr.total, oi.total, oo.total,
-        sb.type, b2b.type, srb.type, brb.type
-        ORDER BY COALESCE(s.time, b2.time, sr.time, br.time, tr.time, oi.time, oo.time) DESC
+        c.id, c.money,
+        fr.name, sp.name, cu.name, iet.name,
+        buy.id, bre.id, sel.id, sre.id, ent.id, ext.id, swp.id,
+        buy.time, bre.time, sel.time, sre.time, ent.time, ext.time, swp.time,
+        buy.number, bre.number, sel.number, sre.number, ent.number, ext.number, swp.number
+
+        ORDER BY COALESCE(buy.time, bre.time, sel.time, sre.time, ent.time, ext.time) DESC, c.id DESC
     </select>
 </mapper>

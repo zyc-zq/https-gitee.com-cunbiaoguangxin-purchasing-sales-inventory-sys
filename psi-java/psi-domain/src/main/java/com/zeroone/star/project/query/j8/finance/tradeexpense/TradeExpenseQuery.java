@@ -32,9 +32,9 @@ public class TradeExpenseQuery extends PageQuery {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
 
-    @ApiModelProperty(value = "结算状态（0=未结算，1=已结算）", example = "1")
+    @ApiModelProperty(value = "结算状态（0=未结算,1=部分结算,2=已结算）", example = "1")
     private List<Integer> settleStatus;
 
-    @ApiModelProperty(value = "单据类型（如：销售单、采购单、支出单）", example = "销售单")
+    @ApiModelProperty(value = "单据类型（如:sell,buy,bre,sre,entry,extry,swap）", example = "buy")
     private List<String> documentType;
 }
