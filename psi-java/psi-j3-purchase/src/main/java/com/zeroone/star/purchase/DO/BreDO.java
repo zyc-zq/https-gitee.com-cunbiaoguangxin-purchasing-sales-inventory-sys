@@ -1,23 +1,20 @@
 package com.zeroone.star.purchase.DO;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 /**
  * @author 斗气化码
- * @Data 2025/10/26
+ * @Data 2025/10/30
  * @Description: 采购退货单
  */
 @Getter
 @Setter
+@TableName("bre")
 public class BreDO implements Serializable {
 
     /**
@@ -45,7 +42,7 @@ public class BreDO implements Serializable {
      * 单据时间
      */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime time;
+    private String time;
 
     /**
      * 单据编号
@@ -125,6 +122,7 @@ public class BreDO implements Serializable {
     /**
      * 核对状态[0:未核对|1:已核对]
      */
+    @TableField("`check`")
     private Integer check;
 
     /**
