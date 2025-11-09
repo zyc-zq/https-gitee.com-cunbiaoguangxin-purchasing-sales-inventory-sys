@@ -28,6 +28,7 @@ public class SummaryServiceImpl implements ISummaryService {
      */
     @Override
     public ArrayList<SummaryDTO> getSummaryInfo() {
+        // 声明变量，但此处在try块外声明，是为了避免在catch块或后续逻辑中无法访问
         String cur_userID;
         String framePID;
         try {
@@ -57,13 +58,13 @@ public class SummaryServiceImpl implements ISummaryService {
 
         // 3. 将每一项数据分别封装成一个 SummaryDTO 对象并添加到列表中
         // 注意：DTO 中的 value 是 Integer, 需要进行类型转换
-        // "to" 字段的值需要你根据前端路由来确定，这里我先提供一些示例值
-        resultList.add(new SummaryDTO("商品总数", totalGoods.intValue(), "/goods"));
-        resultList.add(new SummaryDTO("库存总数", totalStock.intValue(), "/stock")); // 假设路由为 /stock
-        resultList.add(new SummaryDTO("客户总数", totalCustomers.intValue(), "/customer"));
-        resultList.add(new SummaryDTO("供应商总数", totalSuppliers.intValue(), "/supplier"));
-        resultList.add(new SummaryDTO("库存预警", stockWarnings.intValue(), "/warnings/stock")); // 假设路由
-        resultList.add(new SummaryDTO("保质期预警", expiryWarnings.intValue(), "/warnings/expiry")); // 假设路由
+        // **已根据你的要求更新了 'to' 字段的值（路由）**
+        resultList.add(new SummaryDTO("商品总数", totalGoods.intValue(), "/basicdata/product"));
+        resultList.add(new SummaryDTO("库存总数", totalStock.intValue(), "/inventory-query"));
+        resultList.add(new SummaryDTO("客户总数", totalCustomers.intValue(), "/basicdata/customer"));
+        resultList.add(new SummaryDTO("供应商总数", totalSuppliers.intValue(), "/basicdata/supplier"));
+        resultList.add(new SummaryDTO("库存预警", stockWarnings.intValue(), "/inventory-query"));
+        resultList.add(new SummaryDTO("保质期预警", expiryWarnings.intValue(), "/batch-query"));
 
         // 4. 返回最终的列表
         return resultList;
