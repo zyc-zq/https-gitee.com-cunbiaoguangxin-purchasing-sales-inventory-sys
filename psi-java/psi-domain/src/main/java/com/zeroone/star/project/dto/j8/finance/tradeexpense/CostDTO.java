@@ -7,9 +7,9 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@ApiModel(value = "OceInfoDTO", description = "获取结算单数据DTO")
-public class OceInfoDTO {
-    @ApiModelProperty(value = "oce_info主键")
+@ApiModel(value = "CostDTO", description = "获取结算单数据DTO")
+public class CostDTO {
+    @ApiModelProperty(value = "cost主键")
     private String id;
 
     @ApiModelProperty(value = "支出类别",example = "生活")

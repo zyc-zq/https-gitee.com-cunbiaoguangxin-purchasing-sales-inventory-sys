@@ -1,12 +1,12 @@
 package com.zeroone.star.finance.mapper.tradeexpense;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.TradeExpenseDO;
-import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeexpense.OceInfoDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.CostDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.ReportInfoDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseReportDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
-import com.zeroone.star.project.query.j8.finance.tradeexpense.BillQuery;
+import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseReportQuery;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -14,13 +14,14 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 @Mapper
-public interface TradeExpenseMapper{
-    Page<TradeExpenseReportDTO> queryTradeExpenseReportPage(@Param("page") Page<TradeExpenseReportDTO> page, @Param("query") BillQuery query);
+public interface TradeExpenseMapper {
+    IPage<TradeExpenseReportDTO> queryTradeExpenseReportPage(@Param("page") Page<TradeExpenseReportDTO> page, @Param("query") TradeExpenseReportQuery query);
 
-    List<OceInfoDTO> getSettles(@Param("ids") List<String> ids);
+    List<ReportInfoDTO> selectInfosById(String id);
+
+    List<CostDTO> getSettles(@Param("ids") List<String> ids);
 
     Page<TradeExpenseDO> queryTradeExpensePage(@Param("page") Page<TradeExpenseDO> page, @Param("query") TradeExpenseQuery query);
-
 
     List<TradeExpenseDO> queryTradeExpense(List<String> ids);
 }
