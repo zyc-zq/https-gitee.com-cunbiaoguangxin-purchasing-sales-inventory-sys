@@ -53,7 +53,7 @@ public interface MenuService extends IService<MenuDO> {
      * @param id
      * @return
      */
-    String deleteMenu(Integer id);
+    String deleteMenu(String id);
 
     MenuDetailVO getMenuById(String id);
 

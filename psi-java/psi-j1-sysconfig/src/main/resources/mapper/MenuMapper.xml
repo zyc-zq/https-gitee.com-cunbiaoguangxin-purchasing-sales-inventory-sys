@@ -6,7 +6,7 @@
     <update id="setRecursionDepth">
         SET SESSION cte_max_recursion_depth = 10000;
     </update>
-    <select id="selectAllChildIds" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+    <select id="selectAllChildIds" parameterType="java.lang.String" resultType="java.lang.Integer">
         WITH RECURSIVE child_menus AS (
             -- 初始查询：直接子节点（pid = 传入的parentId）
             SELECT id

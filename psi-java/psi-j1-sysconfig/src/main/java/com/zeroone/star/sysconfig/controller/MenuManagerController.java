@@ -116,7 +116,7 @@ public class MenuManagerController implements MenuManagerApis {
     @DeleteMapping("/delete-menu/{id}")
     @ApiOperation(value = "删除指定菜单")
     @Override
-    public JsonVO<String> deleteMenu(@PathVariable("id") Integer id) {
+    public JsonVO<String> deleteMenu(@PathVariable("id") String id) {
         if(id==null){
             return JsonVO.fail("删除id不存在");
         }

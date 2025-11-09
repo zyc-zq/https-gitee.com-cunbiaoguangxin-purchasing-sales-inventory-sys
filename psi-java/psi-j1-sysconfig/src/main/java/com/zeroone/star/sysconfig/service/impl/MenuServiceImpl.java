@@ -364,14 +364,14 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuDO> implements 
      * @return
      */
     @Override
-    public String deleteMenu(Integer id) {
+    public String deleteMenu(String id) {
         // 1. 获取要删除的本节点ID（目标节点）
 
         // 2. 递归查询所有子节点ID（以targetId为父id的所有子节点）
-        List<Integer> allChildIds = menuMapper.selectAllChildIds(id);
+        List<String> allChildIds = menuMapper.selectAllChildIds(id);
 
         // 3. 关键：将本节点ID加入待删除集合（一起删除）
-        List<Integer> idsToDelete = new ArrayList<>();
+        List<String> idsToDelete = new ArrayList<>();
         idsToDelete.add(id); // 加入本节点
         if (allChildIds != null && !allChildIds.isEmpty()) {
             idsToDelete.addAll(allChildIds); // 加入所有子节点

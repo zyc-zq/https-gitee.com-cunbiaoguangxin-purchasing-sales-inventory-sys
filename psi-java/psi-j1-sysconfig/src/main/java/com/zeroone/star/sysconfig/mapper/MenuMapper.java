@@ -15,7 +15,7 @@ public interface MenuMapper  extends BaseMapper<MenuDO> {
      * @param parentId 父节点 ID（对应 XML 中的 #{parentId}）
      * @return 所有子节点 ID 的集合
      */
-    List<Integer> selectAllChildIds(@Param("parentId") Integer parentId);
+    List<String> selectAllChildIds(@Param("parentId") String parentId);
 
     void setRecursionDepth();
 
