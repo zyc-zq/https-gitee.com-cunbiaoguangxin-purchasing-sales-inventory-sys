@@ -18,4 +18,6 @@ public interface TradeExpenseService {
     List<CostDTO> getSettles(List<String> ids);
 
     ResponseEntity<byte[]> exportBillExcel(List<String> ids);
+
+    ResponseEntity<byte[]> exportReportData(TradeExpenseReportQuery query);
 }

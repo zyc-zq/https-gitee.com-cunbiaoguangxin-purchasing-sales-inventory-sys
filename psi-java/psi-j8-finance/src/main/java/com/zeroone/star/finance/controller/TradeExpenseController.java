@@ -96,8 +96,7 @@ public class TradeExpenseController implements TradeExpenseApis {
      */
     @GetMapping("/export/report")
     @ApiOperation("导出报表数据")
-    public ResponseEntity<byte[]> exportReportData() {
-        // TODO: 导出报表数据逻辑
-        return null;
+    public ResponseEntity<byte[]> exportReportData(TradeExpenseReportQuery query) {
+        return tradeExpenseService.exportReportData(query);
     }
 }

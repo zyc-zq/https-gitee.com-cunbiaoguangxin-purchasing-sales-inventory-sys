@@ -26,5 +26,5 @@ public interface TradeExpenseApis {
     JsonVO<List<CostDTO>> getSettles(List<String> ids);
     ResponseEntity<byte[]> exportBillExcel(List<String> ids);
     JsonVO<PageDTO<TradeExpenseReportDTO>> listBill(TradeExpenseReportQuery query);
-    ResponseEntity<byte[]> exportReportData();
+    ResponseEntity<byte[]> exportReportData(TradeExpenseReportQuery query);
 }

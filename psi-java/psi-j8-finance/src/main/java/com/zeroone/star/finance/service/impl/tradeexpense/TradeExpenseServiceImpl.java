@@ -7,16 +7,14 @@ import com.zeroone.star.finance.mapper.tradeexpense.TradeExpenseMapper;
 import com.zeroone.star.finance.service.tradeexpense.TradeExpenseService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.CostDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeexpense.ReportInfoDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseReportDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponseDTO;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
 import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseReportQuery;
 import lombok.SneakyThrows;
 import org.apache.commons.io.output.ByteArrayOutputStream;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -229,4 +227,191 @@ public class TradeExpenseServiceImpl implements TradeExpenseService {
         return PageDTO.create((Page<TradeExpenseReportDTO>) page);
     }
 
+    @SneakyThrows
+    public ResponseEntity<byte[]> exportReportData(TradeExpenseReportQuery query) {
+        // 1) 不分页查询所有数据（与 listBill 同条件）
+        Page<TradeExpenseReportDTO> big = new Page<>(1, 100000L, false);
+        Page<TradeExpenseReportDTO> page = (Page<TradeExpenseReportDTO>) tradeExpenseMapper.queryTradeExpenseReportPage(big, query);
+
+        // 组装一对多 infos
+        List<TradeExpenseReportDTO> data = page.getRecords();
+        if (data != null && !data.isEmpty()) {
+            for (TradeExpenseReportDTO dto : data) {
+                List<ReportInfoDTO> infos = tradeExpenseMapper.selectInfosById(dto.getId());
+                dto.setInfos(infos);
+            }
+        }
+
+        // 2) 生成 Excel（Apache POI）
+        try (org.apache.poi.xssf.usermodel.XSSFWorkbook wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+             java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream()) {
+
+            org.apache.poi.ss.usermodel.Sheet sheet = wb.createSheet("购销费用报表");
+
+            // 列宽
+            int[] widths = {16, 16, 24, 18, 22, 14, 14, 12};
+            for (int i = 0; i < widths.length; i++) {
+                sheet.setColumnWidth(i, widths[i] * 256);
+            }
+
+            // 样式
+            org.apache.poi.ss.usermodel.Font titleFont = wb.createFont();
+            titleFont.setBold(true);
+            titleFont.setFontHeightInPoints((short) 14);
+            org.apache.poi.ss.usermodel.CellStyle titleStyle = wb.createCellStyle();
+            titleStyle.setAlignment(org.apache.poi.ss.usermodel.HorizontalAlignment.CENTER);
+            titleStyle.setVerticalAlignment(org.apache.poi.ss.usermodel.VerticalAlignment.CENTER);
+            titleStyle.setFont(titleFont);
+
+            org.apache.poi.ss.usermodel.Font headFont = wb.createFont();
+            headFont.setBold(true);
+            org.apache.poi.ss.usermodel.CellStyle headStyle = wb.createCellStyle();
+            headStyle.setAlignment(org.apache.poi.ss.usermodel.HorizontalAlignment.CENTER);
+            headStyle.setVerticalAlignment(org.apache.poi.ss.usermodel.VerticalAlignment.CENTER);
+            headStyle.setBorderBottom(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+            headStyle.setBorderTop(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+            headStyle.setBorderLeft(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+            headStyle.setBorderRight(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+            headStyle.setFont(headFont);
+            headStyle.setWrapText(true);
+
+            org.apache.poi.ss.usermodel.CellStyle textStyle = wb.createCellStyle();
+            textStyle.setVerticalAlignment(org.apache.poi.ss.usermodel.VerticalAlignment.CENTER);
+            textStyle.setBorderBottom(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+            textStyle.setBorderTop(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+            textStyle.setBorderLeft(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+            textStyle.setBorderRight(org.apache.poi.ss.usermodel.BorderStyle.THIN);
+            textStyle.setWrapText(true);
+
+            // 标题行（合并 A1:H1）
+            org.apache.poi.ss.usermodel.Row r0 = sheet.createRow(0);
+            r0.setHeightInPoints(28);
+            org.apache.poi.ss.usermodel.Cell t0 = r0.createCell(0);
+            t0.setCellValue("购销费用报表");
+            t0.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(0, 0, 0, 7));
+
+            // 表头
+            String[] heads = {"单据类型", "所属组织", "往来单位", "单据时间", "单据编号", "支出类别", "结算状态", "金额"};
+            org.apache.poi.ss.usermodel.Row r1 = sheet.createRow(1);
+            for (int i = 0; i < heads.length; i++) {
+                org.apache.poi.ss.usermodel.Cell c = r1.createCell(i);
+                c.setCellValue(heads[i]);
+                c.setCellStyle(headStyle);
+            }
+
+            // 数据：每个 cost 先 1 行，再写 infos
+            int rowIdx = 2;
+            int totalLines = 0;
+
+            if (data != null) {
+                for (TradeExpenseReportDTO dto : data) {
+                    // cost 汇总行
+                    org.apache.poi.ss.usermodel.Row rc = sheet.createRow(rowIdx++);
+                    totalLines++;
+
+                    org.apache.poi.ss.usermodel.Cell c0 = rc.createCell(0);
+                    c0.setCellValue(dto.getDocumentType() == null ? "" : dto.getDocumentType());
+                    c0.setCellStyle(textStyle);
+
+                    org.apache.poi.ss.usermodel.Cell c1 = rc.createCell(1);
+                    c1.setCellValue(dto.getOrganization() == null ? "" : dto.getOrganization());
+                    c1.setCellStyle(textStyle);
+
+                    org.apache.poi.ss.usermodel.Cell c2 = rc.createCell(2);
+                    c2.setCellValue(dto.getPartnerUnit() == null ? "" : dto.getPartnerUnit());
+                    c2.setCellStyle(textStyle);
+
+                    org.apache.poi.ss.usermodel.Cell c3 = rc.createCell(3);
+                    c3.setCellValue(dto.getDocumentDate() == null ? "" : dto.getDocumentDate());
+                    c3.setCellStyle(textStyle);
+
+                    org.apache.poi.ss.usermodel.Cell c4 = rc.createCell(4);
+                    c4.setCellValue(dto.getDocumentNumber() == null ? "" : dto.getDocumentNumber());
+                    c4.setCellStyle(textStyle);
+
+                    org.apache.poi.ss.usermodel.Cell c5 = rc.createCell(5);
+                    c5.setCellValue(dto.getExpenseType() == null ? "" : dto.getExpenseType());
+                    c5.setCellStyle(textStyle);
+
+                    org.apache.poi.ss.usermodel.Cell c6 = rc.createCell(6);
+                    c6.setCellValue(dto.getSettlementStatus() == null ? "" : dto.getSettlementStatus());
+                    c6.setCellStyle(textStyle);
+
+                    org.apache.poi.ss.usermodel.Cell c7 = rc.createCell(7);
+                    c7.setCellValue(dto.getAmount() == null ? "" : dto.getAmount().stripTrailingZeros().toPlainString());
+                    c7.setCellStyle(textStyle);
+
+                    // 子单据行
+                    List<ReportInfoDTO> infos = dto.getInfos();
+                    if (infos != null && !infos.isEmpty()) {
+                        for (ReportInfoDTO info : infos) {
+                            org.apache.poi.ss.usermodel.Row ri = sheet.createRow(rowIdx++);
+                            totalLines++;
+
+                            org.apache.poi.ss.usermodel.Cell ia = ri.createCell(0);
+                            ia.setCellValue(info.getDocumentType() == null ? "" : info.getDocumentType());
+                            ia.setCellStyle(textStyle);
+
+                            org.apache.poi.ss.usermodel.Cell ib = ri.createCell(1);
+                            ib.setCellValue("");
+                            ib.setCellStyle(textStyle);
+
+                            org.apache.poi.ss.usermodel.Cell ic = ri.createCell(2);
+                            ic.setCellValue(info.getPartnerUnit() == null ? "" : info.getPartnerUnit());
+                            ic.setCellStyle(textStyle);
+
+                            org.apache.poi.ss.usermodel.Cell id = ri.createCell(3);
+                            id.setCellValue(info.getDocumentDate() == null ? "" : info.getDocumentDate());
+                            id.setCellStyle(textStyle);
+
+                            org.apache.poi.ss.usermodel.Cell ie = ri.createCell(4);
+                            ie.setCellValue(info.getDocumentNumber() == null ? "" : info.getDocumentNumber());
+                            ie.setCellStyle(textStyle);
+
+                            org.apache.poi.ss.usermodel.Cell iF = ri.createCell(5);
+                            iF.setCellValue("-");
+                            iF.setCellStyle(textStyle);
+
+                            org.apache.poi.ss.usermodel.Cell ig = ri.createCell(6);
+                            ig.setCellValue("-");
+                            ig.setCellStyle(textStyle);
+
+                            org.apache.poi.ss.usermodel.Cell ih = ri.createCell(7);
+                            ih.setCellValue(info.getAmount() == null ? "" : info.getAmount().stripTrailingZeros().toPlainString());
+                            ih.setCellStyle(textStyle);
+                        }
+                    }
+                }
+            }
+
+            // 底部“总数:n”（合并 A~H）
+            org.apache.poi.ss.usermodel.Row tail = sheet.createRow(rowIdx);
+            org.apache.poi.ss.usermodel.Cell t = tail.createCell(0);
+            t.setCellValue("总数:" + totalLines);
+            t.setCellStyle(textStyle);
+            sheet.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(rowIdx, rowIdx, 0, 7));
+
+            // 输出
+            wb.write(bos);
+
+            String fileName = "购销费用报表-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".xlsx";
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.parseMediaType(
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+
+            ContentDisposition cd = ContentDisposition
+                    .builder("attachment")
+                    .filename(fileName, java.nio.charset.StandardCharsets.UTF_8) // 带编码的重载
+                    .build();
+
+// 如果你项目里没有 HttpHeaders#setContentDisposition(ContentDisposition) 这个方法：
+            headers.set(HttpHeaders.CONTENT_DISPOSITION, cd.toString());
+// 如果有该方法（Spring 5.3+）也可以：headers.setContentDisposition(cd);
+
+            return new org.springframework.http.ResponseEntity<>(bos.toByteArray(), headers, org.springframework.http.HttpStatus.OK);
+        } catch (Exception e) {
+            return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
+    }
 }
