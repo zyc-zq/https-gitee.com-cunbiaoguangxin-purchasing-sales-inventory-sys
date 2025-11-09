@@ -20,7 +20,34 @@
       ></el-button>
     </div>
     <!-- 导航栏 -->
-    <div class="header-nav"><el-avatar :size="30" :src="user?.avatar" />{{ userInfo }}</div>
+    <div class="header-nav">
+      <el-tooltip content="刷新Token" effect="light" placement="bottom">
+        <el-button link class="nav-btn" @click="handleReload">
+          <el-icon size="18">
+            <IconReset />
+          </el-icon>
+        </el-button>
+      </el-tooltip>
+      <el-dropdown trigger="click" @command="handleCommand">
+        <span class="user-dropdown">
+          <el-avatar :size="30" :src="user?.avatar" />
+          <span class="user-name">{{ user?.username || '游客' }}</span>
+          <el-icon class="el-icon--right">
+            <ArrowDown />
+          </el-icon>
+        </span>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="logout" divided>
+              <el-icon>
+                <IconSwitchButton />
+              </el-icon>
+              <span style="margin-left: 8px">退出登录</span>
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+    </div>
   </div>
   <div class="content-row">
     <!-- 侧边菜单栏 -->
@@ -39,6 +66,13 @@
           <IconHomeFilled />
         </el-icon>
         <span>首页</span>
+      </el-menu-item>
+      <!-- 菜单为空时的提示 -->
+      <el-menu-item v-if="menus.length === 0" disabled>
+        <el-icon>
+          <IconWarning />
+        </el-icon>
+        <span style="color: #909399; font-size: 12px;">暂无菜单权限</span>
       </el-menu-item>
       <el-sub-menu v-for="item in menus" :key="item.id" :index="item.id + 'submenu'">
         <template #title>
@@ -166,23 +200,35 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useUserStore } from '@/stores/user'
 import { useTabStore } from '@/stores/tab'
+import { ElMessage } from 'element-plus'
+import { ArrowDown } from '@element-plus/icons-vue'
 import type { TabPaneName, TabsPaneContext } from 'element-plus'
 // 应用名称
 const appName = import.meta.env.VITE_APP_TITLE
 // 当前用户信息
 const ustore = useUserStore()
 // 用户信息提示
-const { user } = storeToRefs(ustore)
+const { user, menus } = storeToRefs(ustore)
 const userInfo = ref('欢迎用户：' + (user.value === null ? '游客' : user.value.username))
-// 菜单数据
-const menus = ustore.getMenus
 // 菜单是是否折叠
 const isCollapse = ref(false)
+// 监听菜单变化，如果菜单为空则提示用户
+const hasShownEmptyMenuWarning = ref(false)
+watch(menus, (newMenus) => {
+  // 只在菜单加载完成且为空时提示一次
+  if (newMenus.length === 0 && ustore.isLoaded && !hasShownEmptyMenuWarning.value) {
+    ElMessage.warning({
+      message: '当前用户暂无菜单权限，请联系管理员分配权限',
+      duration: 5000
+    })
+    hasShownEmptyMenuWarning.value = true
+  }
+}, { immediate: true })
 // 路由数据
 const router = useRouter()
 // 标签页数据
@@ -253,6 +299,60 @@ function openReport(menuItem: any) {
   // 路由跳转
   router.push({ path: reportPath })
 }
+
+/** 刷新token */
+async function handleReload() {
+  try {
+    // 调用 store 的刷新 token 方法
+    await ustore.reloadToken()
+    // 注意：不在这里调用 loadUser()，因为页面刷新后路由守卫会自动调用
+    ElMessage({
+      type: 'success',
+      message: 'Token刷新成功，正在刷新页面...',
+      duration: 1000
+    })
+    // 延迟一下让用户看到成功消息，然后刷新页面
+    // 页面刷新后，路由守卫会自动调用 loadUser() 加载用户信息
+    setTimeout(() => {
+      window.location.reload()
+    }, 500)
+  } catch (err) {
+    ElMessage({
+      type: 'error',
+      message: 'Token刷新失败，请重新登录!'
+    })
+    // 如果刷新失败，跳转到登录页
+    router.push({ name: 'Login' })
+  }
+}
+
+/** 处理下拉菜单命令 */
+function handleCommand(command: string) {
+  if (command === 'logout') {
+    handleLogout()
+  }
+}
+
+/** 退出登录 */
+async function handleLogout() {
+  try {
+    // 调用 store 的退出登录方法（会自动调用后端接口）
+    await ustore.resetSaveData()
+    // 跳转到登录页
+    router.push({ name: 'Login' })
+    ElMessage({
+      type: 'success',
+      message: '退出登录成功!'
+    })
+  } catch (err) {
+    // 即使后端接口失败，也继续清理前端数据并跳转
+    router.push({ name: 'Login' })
+    ElMessage({
+      type: 'warning',
+      message: '退出登录时出现异常，但已清理本地数据'
+    })
+  }
+}
 </script>
 
 <style>
@@ -312,6 +412,34 @@ function openReport(menuItem: any) {
     padding-right: 15px;
     color: #f8f8f8;
     text-align: right;
+
+    .nav-btn {
+      color: #f8f8f8;
+      padding: 8px;
+    }
+
+    .nav-btn:hover {
+      color: #409eff;
+    }
+
+    .user-dropdown {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #f8f8f8;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background-color 0.3s;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .user-name {
+        font-size: 14px;
+      }
+    }
   }
 }
 .content-row {

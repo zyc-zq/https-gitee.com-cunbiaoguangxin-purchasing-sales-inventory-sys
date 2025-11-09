@@ -15,10 +15,19 @@ export const login = async (data: LoginDTO, success: RequestCallback, fail: Requ
   const us = useUserStore()
   const http = useHttp()
   try {
+    // 开发环境下输出调试信息
+    if (import.meta.env.DEV) {
+      console.log('[登录接口] 请求参数:', { ...data, password: '***' })
+      console.log('[登录接口] 请求URL:', currBaseUrl + '/auth-login')
+    }
     // 发送登录请求
     const res = await http.post<Oauth2TokenDTO>(currBaseUrl + '/auth-login', data, {
       upType: DataUpType.form
     })
+    // 开发环境下输出响应信息
+    if (import.meta.env.DEV) {
+      console.log('[登录接口] 响应数据:', res)
+    }
     // 记录Token到本地
     if (res.data) {
       us.setToken(res.data)
@@ -27,9 +36,42 @@ export const login = async (data: LoginDTO, success: RequestCallback, fail: Requ
       return
     }
     // 执行失败回调
+    if (import.meta.env.DEV) {
+      console.warn('[登录接口] 响应数据为空:', res)
+    }
     fail(res)
   } catch (err) {
+    // 开发环境下输出错误信息
+    if (import.meta.env.DEV) {
+      console.error('[登录接口] 请求失败:', err)
+    }
     // 执行失败回调
     fail(err)
+  }
+}
+
+/**
+ * 退出登录接口
+ * @returns Promise<void>
+ */
+export const logout = async (): Promise<void> => {
+  const http = useHttp()
+  try {
+    // 开发环境下输出调试信息
+    if (import.meta.env.DEV) {
+      console.log('[退出登录接口] 请求URL:', currBaseUrl + '/logout')
+    }
+    // 发送退出登录请求
+    const res = await http.get(currBaseUrl + '/logout')
+    // 开发环境下输出响应信息
+    if (import.meta.env.DEV) {
+      console.log('[退出登录接口] 响应数据:', res)
+    }
+  } catch (err) {
+    // 开发环境下输出错误信息
+    if (import.meta.env.DEV) {
+      console.error('[退出登录接口] 请求失败:', err)
+    }
+    // 退出登录失败不影响前端清理，继续执行
   }
 }

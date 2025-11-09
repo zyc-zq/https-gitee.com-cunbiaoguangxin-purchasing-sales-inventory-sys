@@ -5,6 +5,7 @@ import { Setting, Operation } from '@element-plus/icons-vue'
 import { User } from '@element-plus/icons-vue'
 import { Tickets } from '@element-plus/icons-vue'
 import { UploadFilled, Download } from '@element-plus/icons-vue'
+import { SwitchButton } from '@element-plus/icons-vue'
 // 表格中常用图标
 import {
   Message,
@@ -23,7 +24,8 @@ import {
   Minus,
   ArrowUpBold,
   ArrowDownBold,
-  RefreshRight
+  RefreshRight,
+  Warning
 } from '@element-plus/icons-vue'
 import type { App } from 'vue'
 
@@ -61,6 +63,8 @@ export default {
     app.component('IconArrowUpBold', ArrowUpBold)
     app.component('IconArrowDownBold', ArrowDownBold)
     app.component('IconReset', RefreshRight)
+    app.component('IconSwitchButton', SwitchButton)
+    app.component('IconWarning', Warning)
 
     console.log('El icon is installed.')
   }
