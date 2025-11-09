@@ -5,8 +5,10 @@ import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseResponse
 import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
 import org.springframework.http.ResponseEntity;
 
+import java.io.IOException;
+
 public interface TradeExpenseService {
     PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query);
 
-    ResponseEntity<byte[]> exportReportData(String date);
+    ResponseEntity<byte[]> exportReportData() throws IOException;
 }

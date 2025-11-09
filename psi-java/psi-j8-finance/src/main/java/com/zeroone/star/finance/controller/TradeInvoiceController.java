@@ -45,24 +45,26 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @param tradeInvoiceQuery 查询参数
      * @return 发票列表
      */
-    @GetMapping("/list/invoice")
+    @PostMapping("/list/invoice")
     @ApiOperation("获取发票列表")
-    public JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
-        //TODO 获取发票列表逻辑
-        return null;
+    public JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(@RequestBody TradeInvoiceQuery tradeInvoiceQuery) {
+         //获取发票列表逻辑
+        PageDTO<TradeInvoiceVO> pageDTO= invoiceService.listTradeInvoice(tradeInvoiceQuery);
+        return JsonVO.success(pageDTO);
     }
 
     /**
-     * 2.开票（新增发票数据）
-     *
-     * @param tradeInvoiceDTO 发票数据
+            * 2.开票（新增发票数据）
+            *
+            * @param tradeInvoiceDTO 发票数据
      * @return 新增发票结果
      */
     @PostMapping("/add")
     @ApiOperation("开票")
     public JsonVO<String> addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO) {
-        //TODO 开票逻辑
-        return null;
+        invoiceService.addTradeInvoice(tradeInvoiceDTO);
+        return JsonVO.success("开票成功");
+
     }
 
     /**

@@ -1,26 +1,39 @@
 package com.zeroone.star.finance.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.zeroone.star.finance.entity.Invoice;
 import com.zeroone.star.finance.entity.InvoiceExportDTO;
 import com.zeroone.star.finance.mapper.InvoiceMapper;
+import com.zeroone.star.finance.mapper.SellMapper;
 import com.zeroone.star.finance.service.IInvoiceService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
+import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -38,6 +51,8 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
 
     @Resource
     private InvoiceMapper invoiceMapper;
+    @Resource
+    private SellMapper sellMapper;
 
     // 日期格式化器
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmssS");
@@ -123,6 +138,61 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
         // 5. 返回响应
         byte[] csvBytes = csvBuilder.toString().getBytes(StandardCharsets.UTF_8);
         return new ResponseEntity<>(csvBytes, headers, HttpStatus.OK);
+
+    }
+
+    /**
+     * 获取发票列表（支持条件查询+分页）
+     * @param tradeInvoiceQuery 查询参数
+     * @return PageDTO<TradeInvoiceVO> 列表
+     */
+    @Override
+    public PageDTO<TradeInvoiceVO> listTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
+
+        // 创建分页对象
+        PageHelper.startPage((int) tradeInvoiceQuery.getPageIndex(), (int) tradeInvoiceQuery.getPageSize());
+
+        // 调用自定义的 MyBatis 查询方法
+        Page<TradeInvoiceVO> resultPage = invoiceMapper.selectInvoiceWithConditions(tradeInvoiceQuery);
+
+
+
+        // 返回分页结果
+        return new PageDTO<>(
+                tradeInvoiceQuery.getPageIndex(),
+                tradeInvoiceQuery.getPageSize(),
+                resultPage.getTotal(),
+                (long) resultPage.getPages(),
+                resultPage.getResult()
+                );
+    }
+
+    /**
+     * 2.开票（新增发票数据）
+     * @param tradeInvoiceDTO
+     */
+    @Override
+    @Transactional
+    public void addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO) {
+        if (tradeInvoiceDTO == null) {
+            //抛出异常
+            throw new RuntimeException("发票数据不能为空");
+        }
+        if(tradeInvoiceDTO.getNumber()==null || tradeInvoiceDTO.getNumber() == ""){
+            throw new RuntimeException("发票号码不能为空");
+        }
+
+        // 创建发票实体对象
+        Invoice invoice = new Invoice();
+
+        BeanUtils.copyProperties(tradeInvoiceDTO, invoice);
+        // 执行插入操作
+        this.save(invoice);
+
+        //class和单据里面的number产生关联
+        //根据type(单据类型(sell/sre/buy/bre))和开票金额去不同表更新里面的invoice字段（通过比较开票金额和单据费用cost的大小）（0:未开票|1:部分开票|2:已开票）
+        invoiceMapper.updateOrderWithInvoice(invoice.getClazz(),invoice.getType(),invoice.getMoney());
+
 
     }
 }

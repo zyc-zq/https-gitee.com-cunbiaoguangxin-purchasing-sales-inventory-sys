@@ -9,6 +9,7 @@ import com.zeroone.star.project.query.j8.finance.tradeexpense.TradeExpenseQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -26,5 +27,5 @@ public interface TradeExpenseApis {
     JsonVO<List<BillInfoDTO>> getSettles(List<Integer> ids);
     ResponseEntity<byte[]> exportBillExcel();
     JsonVO<PageDTO<BillDTO>> listBill(BillQuery query);
-    ResponseEntity<byte[]> exportReportData();
+    ResponseEntity<byte[]> exportReportData() throws IOException;
 }

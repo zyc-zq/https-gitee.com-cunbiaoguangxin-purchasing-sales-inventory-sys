@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -93,8 +94,8 @@ public class TradeExpenseController implements TradeExpenseApis {
      */
     @GetMapping(value = "/export/report", produces = "application/octet-stream")
     @ApiOperation("导出报表数据")
-    public ResponseEntity<byte[]> exportReportData(String date) {
+    public ResponseEntity<byte[]> exportReportData() throws IOException {
 
-        return tradeExpenseService.exportReportData(date);
+        return tradeExpenseService.exportReportData();
     }
 }

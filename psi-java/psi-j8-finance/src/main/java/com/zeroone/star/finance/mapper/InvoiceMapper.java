@@ -1,11 +1,15 @@
 package com.zeroone.star.finance.mapper;
 
+
 import com.zeroone.star.finance.entity.Invoice;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-
+import com.github.pagehelper.Page;
 import com.zeroone.star.finance.entity.InvoiceExportDTO;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
+import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -24,4 +28,18 @@ public interface InvoiceMapper extends BaseMapper<Invoice> {
      * @return List<InvoiceExportDTO>
      */
     List<InvoiceExportDTO> getInvoiceExportData(List<String> ids);
+
+    /**
+     * 更新订单表的开发票状态
+     * @param type 单据类型
+     * @param money 金额
+     */
+    void updateOrderWithInvoice(String clazz,String type, BigDecimal money);
+
+    /**
+     * 查询发票列表（支持条件查询+分页）
+     * @param query 查询参数
+     * @return Page<Invoice>
+     */
+    Page<TradeInvoiceVO> selectInvoiceWithConditions(TradeInvoiceQuery query);
 }

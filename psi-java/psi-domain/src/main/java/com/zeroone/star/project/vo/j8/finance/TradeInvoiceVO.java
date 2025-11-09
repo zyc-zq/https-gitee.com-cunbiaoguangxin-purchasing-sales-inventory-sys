@@ -1,10 +1,16 @@
 package com.zeroone.star.project.vo.j8.finance;
 
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class TradeInvoiceVO {
     @ApiModelProperty(value = "发票ID", example = "invoice1")
     private String id;
@@ -12,7 +18,6 @@ public class TradeInvoiceVO {
     private String type;
     @ApiModelProperty(value = "所属组织", example = "0")
     private String frame;
-
     @ApiModelProperty(value = "单据时间", example = "2025-10-20 15:23:00")
     private LocalDateTime time;
     @ApiModelProperty(value = "单据编号", example = "QTZCD2510201810404")
