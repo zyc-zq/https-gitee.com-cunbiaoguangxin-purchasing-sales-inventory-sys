@@ -23,7 +23,7 @@
         and t.nums = #{swapInfoDO.nums}
         and t.total= #{swapInfoDO.total}
         <if test="swapInfoDO.data != null and swapInfoDO.data != ''">
-            t.data = #{swapInfoDO.data}
+        and t.data = #{swapInfoDO.data}
         </if>
     </select>
 
@@ -48,21 +48,21 @@
         t1.total,
         t1.data,
         t3.time,
-        t3.number AS swapNumber,
-        t3.total AS swapTotal,
+        t3.number,
+        t3.total,
         t3.cost,
         t3.people,
-        t3.data AS swapData
+        t3.data
         FROM swap_info t1
         LEFT JOIN goods t2 ON t1.goods = t2.id
         LEFT JOIN swap t3 ON t1.pid = t3.id
-        WHERE t1.pid = #{id}
+        WHERE t1.id = #{id}
     </select>
 
     <!--swap_info表的key字段-->
     <sql id="key">
         <trim suffixOverrides=",">
-            <if test="id != null and id != ''">id,</if>
+            id,
             <if test="pid != null and pid != ''">pid,</if>
             <if test="goods != null and goods != ''">goods,</if>
             <if test="attr != null and attr != ''">attr,</if>
@@ -80,7 +80,7 @@
     <!--插入swap_info表的value字段-->
     <sql id="value">
         <trim suffixOverrides=",">
-            <if test="id != null and id != ''">#{id},</if>
+            #{id},
             <if test="pid != null and pid != ''">#{pid},</if>
             <if test="goods != null and goods != ''">#{goods},</if>
             <if test="attr != null and attr != ''">#{attr},</if>

@@ -20,7 +20,7 @@ import java.util.List;
 public interface TransferApis {
     /**
      * 查看调拨单详细信息
-     * @param id  调拨单id，然后根据此信息去查并返回调拨单详细信息
+     * @param id  调拨单详细id，然后根据此信息去查并返回调拨单详细信息
      * @return 包含调拨单详细信息的JsonVO对象
      */
     JsonVO<TransferDetailListDTO> detailTransferList(String id);

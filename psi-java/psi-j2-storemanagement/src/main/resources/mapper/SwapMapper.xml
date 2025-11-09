@@ -84,7 +84,10 @@
             <if test="total != null">total,</if>
             <if test="cost != null">cost,</if>
             <if test="people != null and people != ''">people,</if>
-            <if test="swapData != null and swapData != ''">data,</if>
+            <if test="logistics != null">logistics,</if>
+            <if test="file != null and file != ''">file,</if>
+            <if test="data != null and data != ''">data,</if>
+            id,
             frame,
             user
         </trim>
@@ -97,7 +100,10 @@
             <if test="total != null">#{total},</if>
             <if test="cost != null">#{cost},</if>
             <if test="people != null and people != ''">#{people},</if>
-            <if test="swapData != null and swapData != ''">#{swapData}</if>
+            <if test="logistics != null">#{logistics,typeHandler=com.zeroone.star.storemanagement.handler.JacksonTypeHandler},</if>
+            <if test="file != null and file != ''">#{file},</if>
+            <if test="data != null and data != ''">#{data},</if>
+            #{id},
             #{frame},
             #{user}
         </trim>

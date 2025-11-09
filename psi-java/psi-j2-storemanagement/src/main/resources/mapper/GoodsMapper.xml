@@ -20,6 +20,7 @@
             <if test="name != null and name != ''">name,</if>
             <if test="number != null and number != ''">number,</if>
             <if test="spec != null and spec != ''">spec,</if>
+            id,
             py,
             category,
             unit,
@@ -36,6 +37,7 @@
             <if test="name != null and name != ''">#{name},</if>
             <if test="number != null and number != ''">#{number},</if>
             <if test="spec != null and spec != ''">#{spec},</if>
+            #{id},
             #{py},
             #{category},
             #{unit},

@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @TableName("goods")
 public class GoodsDO {
 
-    @TableId(value = "id",type = IdType.ASSIGN_ID)
+    @TableId(value = "id",type = IdType.NONE)
     private String id;
 
     private String name;

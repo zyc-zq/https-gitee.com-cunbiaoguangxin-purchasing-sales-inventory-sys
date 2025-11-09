@@ -35,17 +35,10 @@ public class MpConfig {
             final IdentifierGenerator idGenerator = new DefaultIdentifierGenerator();
             @Override
             public void insertFill(MetaObject metaObject) {
-                // 处理id字段
+                // 1. 处理 id：Long → String 明确转换，避免类型冲突
                 if (getFieldValByName("id", metaObject) == null) {
-                    setFieldValByName("id", idGenerator.nextId(null), metaObject);
-                }
-                // 处理pid字段
-                if (getFieldValByName("pid", metaObject) == null) {
-                    setFieldValByName("pid", idGenerator.nextId(null), metaObject);
-                }
-                // 处理goods字段
-                if (getFieldValByName("goods", metaObject) == null) {
-                    setFieldValByName("goods", idGenerator.nextId(null), metaObject);
+                    String idStr = String.valueOf(idGenerator.nextId(null)); // 强制转 String
+                    setFieldValByName("id", idStr, metaObject);
                 }
 
                 this.strictInsertFill(metaObject, "createTime", LocalDateTime.class, LocalDateTime.now());

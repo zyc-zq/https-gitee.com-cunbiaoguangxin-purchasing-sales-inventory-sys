@@ -1,8 +1,11 @@
 package com.zeroone.star.project.dto.j2.store;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -23,17 +26,20 @@ public class TransferDetailListDTO {
     private String number;
     @ApiModelProperty(value = "规格型号，goods表里", example = "DJ-0001")
     private String spec;
-    @ApiModelProperty(value = "辅助属性", example = "null")
+    @ApiModelProperty(value = "辅助属性", example = "测试")
     private String attr;
-    @ApiModelProperty(value = "单位", required = true , example = "null")
+    @ApiModelProperty(value = "单位", required = true , example = "个")
     private String unit;
-    @ApiModelProperty(value = "调出仓库",required = true, example = "null")
+    @ApiModelProperty(value = "调出仓库",required = true, example = "测试仓库1")
     private String warehouse;
-    @ApiModelProperty(value = "调入仓库",required = true, example = "null")
+    @ApiModelProperty(value = "调入仓库",required = true, example = "测试仓库2")
     private String storehouse;
-    @ApiModelProperty(value = "批次", example = "null")
+    @ApiModelProperty(value = "批次", example = "1")
     private String batch;
-    @ApiModelProperty(value = "生产日期", example = "null")
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd") // Spring 框架解析用（如接收请求参数）
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8") // Jackson 序列化/反序列化用
+    @ApiModelProperty(value = "生产日期", example = "2025-10-18")
     private Date mfd;
     @ApiModelProperty(value = "成本",required = true,example = "2")
     private BigDecimal price;
@@ -41,10 +47,13 @@ public class TransferDetailListDTO {
     private BigDecimal nums;
     @ApiModelProperty(value = "总成本",required = true, example = "2")
     private BigDecimal total;
-    @ApiModelProperty(value = "备注信息", example = "null")
+    @ApiModelProperty(value = "备注信息", example = "测试备注信息")
     private String data;
+
     //扩展,以下数据来自swap表
-    @ApiModelProperty(value = "单据日期（时间）",required = true , example = "2025-10-18")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8") // 处理 JSON 格式请求
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") // 处理表单格式请求（若有）
+    @ApiModelProperty(value = "单据日期（时间）",required = true , example = "2025-10-18 00:00:00")
     private LocalDateTime time;
     @ApiModelProperty(value = "单据编号，需要映射",required = true , example = "DJ20251018001")
     private String swapNumber;
@@ -52,8 +61,24 @@ public class TransferDetailListDTO {
     private BigDecimal swapTotal;
     @ApiModelProperty(value = "单据费用",required = true , example = "0")
     private BigDecimal cost;
-    @ApiModelProperty(value = "关联人员", example = "")
+    @ApiModelProperty(value = "关联人员", example = "张三")
     private String people;
-    @ApiModelProperty(value = "备注信息,需要映射", example = "")
+    @ApiModelProperty(value = "物流信息", example = "")
+    private LogisticsDTO logistics;
+    @ApiModelProperty(value = "单据附件", example = "测试数据3")
+    private String file;
+    @ApiModelProperty(value = "备注信息,需要映射", example = "测试数据2")
     private String swapData;
+
+    @Data
+    @ApiModel("物流信息实体")
+    public static class LogisticsDTO {
+        @ApiModelProperty(value = "物流标识", example = "auto")
+        private String key;
+        @ApiModelProperty(value = "物流名称", example = "自动识别")
+        private String name;
+        @ApiModelProperty(value = "物流编号", example = "123456")
+        private String number;
+    }
 }
+
