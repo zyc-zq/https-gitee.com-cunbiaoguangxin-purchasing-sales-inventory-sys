@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.TradeExpenseDO;
 import com.zeroone.star.finance.mapper.tradeexpense.TradeExpenseMapper;
 import com.zeroone.star.finance.service.tradeexpense.TradeExpenseService;
-import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.CostDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeexpense.TradeExpenseReportDTO;
@@ -29,8 +28,6 @@ public class TradeExpenseServiceImpl implements TradeExpenseService {
     private TradeExpenseMapper tradeExpenseMapper;
     @Resource
     private MsTradeExpense msTradeExpense;
-    @Resource
-    private EasyExcelComponent excel;
 
     public PageDTO<TradeExpenseResponseDTO> queryTradeExpensePage(TradeExpenseQuery query) {
         Page<TradeExpenseDO> page = new Page<>(query.getPageIndex(), query.getPageSize());

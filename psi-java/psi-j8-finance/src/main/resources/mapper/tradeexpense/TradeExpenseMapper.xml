@@ -151,6 +151,17 @@
         /* 主键 */
         c.id,
 
+        CASE c.type
+        WHEN 'buy' THEN '采购单'
+        WHEN 'bre' THEN '采购退货单'
+        WHEN 'sell' THEN '销售单'
+        WHEN 'sre' THEN '销售退货单'
+        WHEN 'entry' THEN '其它入库单'
+        WHEN 'extry' THEN '其它出库单'
+        WHEN 'swap' THEN '调拨单'
+        ELSE c.type
+        END AS documentType,
+
         /* 组织 , 往来 */
         fr.name AS organization,
         IF(c.type = 'swap', '-', COALESCE(sp.name, cu.name)) AS partnerUnit,

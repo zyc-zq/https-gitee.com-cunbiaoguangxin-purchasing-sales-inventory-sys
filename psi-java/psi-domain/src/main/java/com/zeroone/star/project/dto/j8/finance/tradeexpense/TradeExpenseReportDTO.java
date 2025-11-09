@@ -12,6 +12,10 @@ import java.util.List;
 public class TradeExpenseReportDTO {
     @ApiModelProperty(value = "cost主键ID")
     private String id;
+
+    @ApiModelProperty(value = "单据类型")
+    private String documentType;
+
     @ApiModelProperty(value = "所属组织")
     private String organization;
 

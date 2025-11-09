@@ -10,6 +10,9 @@ public class TradeExpenseResponseDTO {
     @ApiModelProperty(value = "cost 主键ID")
     private String id;
 
+    @ApiModelProperty(value = "单据类型")
+    private String documentType;
+
     @ApiModelProperty(value = "所属组织")
     private String organization;
 
