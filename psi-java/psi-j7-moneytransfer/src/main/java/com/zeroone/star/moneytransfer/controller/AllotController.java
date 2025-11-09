@@ -1,6 +1,7 @@
 package com.zeroone.star.moneytransfer.controller;
 
 import cn.hutool.core.date.DateTime;
+import cn.hutool.json.JSONUtil;
 import com.zeroone.star.moneytransfer.service.IAllotExportImportService;
 import com.zeroone.star.moneytransfer.service.IAllotInfoService;
 import com.zeroone.star.moneytransfer.service.IAllotService;
@@ -10,6 +11,7 @@ import com.zeroone.star.project.j7.money.transfer.AllotApis;
 import com.zeroone.star.project.query.j7.money.transfer.AllotExamineQuery;
 import com.zeroone.star.project.query.j7.money.transfer.AllotQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.ResultStatus;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -24,7 +26,9 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.Resource;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 类名：AllotController
@@ -47,7 +51,7 @@ public class AllotController implements AllotApis {
     @Resource
     private IAllotExportImportService allotExportImportService;
     @PostMapping("/import")
-    @ApiOperation(value = "导入数据")
+    @ApiOperation(value = "导入转账报表")
     public JsonVO<Object> importAllot(@ApiParam(value = "上传的文件", required = true) @RequestPart("file") MultipartFile  file) {
         if (file.isEmpty()) {
             return JsonVO.fail("请选择文件");
@@ -55,19 +59,22 @@ public class AllotController implements AllotApis {
         try {
             allotExportImportService.importAllot(file);
         }catch (Exception e){
-            return JsonVO.fail("导入失败,失败原因为:"+ e.getMessage());
+            return JsonVO.create("导入失败,失败原因为:"+ e.getMessage(), ResultStatus.PARAMS_INVALID);
         }
         return JsonVO.success("导入成功");
     }
 
-    @GetMapping("/export/detail")
-    @ApiOperation(value = "导出详细报表")
-    public ResponseEntity<byte[]> exportAllotDetail(@Validated @NotNull @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
+    @PostMapping("/export/detail")
+    @ApiOperation(value = "导出转账单详情报表")
+    public ResponseEntity<byte[]> exportAllotDetail(@Validated @NotNull @ApiParam(value = "转账单ID列表", required = true, example = "[\"1\",\"2\"]")@RequestBody List<String> ids) {
         byte[] bytes = null;
         try {
             bytes = allotExportImportService.exportAllotDetail(ids);
         } catch (Exception e) {
-            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+            String errorMessage = makeJsonStr("导出失败", 400, e.getMessage());
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON); // 设置为 JSON 类型
+            return new ResponseEntity<>(errorMessage.getBytes(), headers, HttpStatus.INTERNAL_SERVER_ERROR);
         }
         HttpHeaders headers= new HttpHeaders();
         ResponseEntity<byte[]> res;
@@ -78,16 +85,32 @@ public class AllotController implements AllotApis {
         return res;
     }
 
+    /**
+     *
+     * @param data 响应数据
+     * @param code 响应码
+     * @param message 错误信息
+     * @return
+     */
+    private String makeJsonStr (String data,int code,String message) {
+        Map<String,Object> map = new HashMap<>();
+        map.put("data", data);
+        map.put("code", code);
+        map.put("message", message);
+        return JSONUtil.toJsonStr(map);
+    }
 
-
-    @GetMapping("/export")
-    @ApiOperation(value = "导出简单报表")
-    public ResponseEntity<byte[]> exportAllot(@Validated @NotNull @ApiParam(value = "转账单ID列表", required = true, example = "1,2,3")@RequestParam List<String> ids) {
+    @PostMapping("/export")
+    @ApiOperation(value = "导出简略转账单报表")
+    public ResponseEntity<byte[]> exportAllot(@Validated @NotNull @ApiParam(value = "转账单ID列表", required = true, example = "[\"1\",\"2\"]")@RequestBody List<String> ids) {
         byte[] bytes = null;
         try {
             bytes = allotExportImportService.exportAllot(ids);
         } catch (Exception e) {
-            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+            String errorMessage = makeJsonStr("导出失败", 400, e.getMessage());
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON); // 设置为 JSON 类型
+            return new ResponseEntity<>(errorMessage.getBytes(), headers, HttpStatus.INTERNAL_SERVER_ERROR);
         }
         HttpHeaders headers= new HttpHeaders();
         ResponseEntity<byte[]> res;
@@ -138,8 +161,9 @@ public class AllotController implements AllotApis {
         if(allotService.removeAllots(ids)) {
             return JsonVO.success(ids);
         }
-        return JsonVO.fail(ids);
-    }
+//        return JsonVO.fail(ids);
+        return  JsonVO.create(null, ResultStatus.FAIL.getCode(),"操作失败");
+        }
 
     @ApiOperation("审核/反审核（支持批量）")
     @PutMapping("/examineAllots")
@@ -160,16 +184,4 @@ public class AllotController implements AllotApis {
         }
         return JsonVO.fail("修改失败");
     }
-
-
-//    //获取账户名称列表
-//    @GetMapping("/accountList")
-//    public JsonVO<List<String>> getAccounts(){
-//        return JsonVO.success(allotService.getAccounts());
-//    }
-//
-//    @GetMapping("/peopleList")
-//    public JsonVO<List<String>> getPeople(){
-//        return JsonVO.success(allotService.getPeopleList());
-//    }
 }

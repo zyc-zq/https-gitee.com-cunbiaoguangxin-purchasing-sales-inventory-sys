@@ -19,7 +19,7 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 public class SwaggerConfig {
     @Bean
     Docket sampleApi() {
-        return SwaggerCore.defaultDocketBuilder("示例服务",
+        return SwaggerCore.defaultDocketBuilder("转账单",
                 "com.zeroone.star.moneytransfer.controller", "moneytransfer");
     }
 }
