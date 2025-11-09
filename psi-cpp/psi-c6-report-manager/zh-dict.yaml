@@ -1,8 +1,10 @@
 sales_detail_repory:
   get:
-    summary: 查询导出
+    summary: 获取报表（条件+分页）
   tags:
-    t1: 采购明细表查询导出
+    t1: 采购明细表
+  exportxlsx:
+    summary: 导出数据
   field:
     id: 编号
     bill_type: 单据类型
@@ -256,6 +258,10 @@ procurement_tracking:
     nmy: 未入库金额
   warehouse:
     name: 仓库
+  status:
+    completed: 已入库
+    partial: 部分入库
+    pending: 未入库
 sales_summary_report:
   tags:
     t1: 销售订单汇总表查询接口
@@ -296,7 +302,7 @@ sales_summary_report:
     user: 用户
     start_date: 开始日期
     end_date: 结束日期
-    related: 关联人员
+    people: 关联人员
     according: 按什么关键字查询（商品、客户、用户、人员）
   sor:
     frame: 所属组织
@@ -374,9 +380,9 @@ inventory_balance_report:
     good_number: "商品编号"
     good_spec: "规格型号"
     good_unit: "单位"
-    room_warehouse: "所属仓库"
-    room_info_price: "成本价"
-    room_info_nums: "数量"
+    warehouse_name: "所属仓库"
+    cost: "成本价"
+    qty: "数量"
     total_cost: "总成本"
     summary_cost: "汇总成本"
     summary_nums: "汇总数量"
@@ -623,6 +629,7 @@ income_statement:
   t2: xlsx导出
  field:
   id: 编号
+  serial_number: 
   item: 项目
   amount: 金额
   start_date: 起始日期

@@ -20,6 +20,8 @@ public:
 		API_DEF_ADD_RSP_JSON_WRAPPER(IncomeStatementPageVO);
 		API_DEF_ADD_TAG(API_TAG1);
 		API_DEF_ADD_PAGE_PARAMS();
+		API_DEF_ADD_QUERY_PARAMS(String, "start_date", ZH_WORDS_GETTER("income_statement.field.start_date"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "end_date", ZH_WORDS_GETTER("income_statement.field.end_date"), "", false);
 	}
 	ENDPOINT(API_M_GET, "/income_statement", queryIncomeStatement, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME)
 	{

@@ -20,6 +20,14 @@ public:
 		API_DEF_ADD_RSP_JSON_WRAPPER(SalesIncomeStatementPageVO);
 		API_DEF_ADD_TAG(API_TAG3);
 		API_DEF_ADD_PAGE_PARAMS();
+		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sales_income_statement.field.customer"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "bill_number", ZH_WORDS_GETTER("sales_income_statement.field.bill_number"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "start_date", ZH_WORDS_GETTER("sales_income_statement.field.start_date"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "end_date", ZH_WORDS_GETTER("sales_income_statement.field.end_date"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "bill_preparer", ZH_WORDS_GETTER("sales_income_statement.field.bill_preparer"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "relevant_personnel", ZH_WORDS_GETTER("sales_income_statement.field.relevant_personnel"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "bill_type", ZH_WORDS_GETTER("sales_income_statement.field.bill_type"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "show_or_hide_details", ZH_WORDS_GETTER("sales_income_statement.field.show_or_hide_details"), "", false);
 	}
 	ENDPOINT(API_M_GET, "/sales_income_statement", querySalesIncomeStatement, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME)
 	{

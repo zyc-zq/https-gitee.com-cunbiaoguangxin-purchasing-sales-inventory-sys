@@ -82,8 +82,5 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("more", "s", more, true);
     }
 };
-
-// 定义一个智能指针别名方便使用
 typedef std::shared_ptr<SreDO> PtrSreDO;
-
-#endif // !_SREDO_H_
+#endif // SRE_DO_H

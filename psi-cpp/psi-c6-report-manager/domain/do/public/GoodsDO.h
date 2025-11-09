@@ -91,6 +91,5 @@ public:
         MYSQL_ADD_FIELD("more", "s", more);
     }
 };
-
 typedef std::shared_ptr<GoodsDO> PtrGoodsDO;
-#endif // !_GOODS_DO_
+#endif // GOODS_DO_H

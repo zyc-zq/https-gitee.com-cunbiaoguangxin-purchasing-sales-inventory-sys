@@ -18,5 +18,5 @@ public:
         MYSQL_ADD_FIELD("name", "s", name);  // ¿Í»§Ãû³Æ
     }
 };
-
+typedef std::shared_ptr<CustomerDO> PtrCustomerDO;
 #endif // CUSTOMER_DO_H

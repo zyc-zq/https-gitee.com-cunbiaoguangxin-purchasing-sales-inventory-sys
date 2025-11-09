@@ -83,8 +83,5 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("more", "s", more, true);
     }
 };
-
-// 定义一个智能指针别名方便使用
 typedef std::shared_ptr<SellDO> PtrSellDO;
-
-#endif // !_SELLDO_H_
+#endif // SELL_DO_H

@@ -36,8 +36,6 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("money", "d", money, false);
     }
 };
-
-// 定义一个智能指针别名方便使用
+};
 typedef std::shared_ptr<SellBillDO> PtrSellBillDO;
-
-#endif // !_SELLBILLDO_H_
+#endif // SELL_BILL_DO_H

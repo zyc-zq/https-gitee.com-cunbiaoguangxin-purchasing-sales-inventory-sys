@@ -91,7 +91,5 @@ public:
 		MYSQL_ADD_FIELD("handle", "d", handle);
     }
 };
-
-// 给SummaryDO智能指针设定一个别名方便使用
 typedef std::shared_ptr<SummaryDO> PtrSummaryDO;
-#endif // !_SUMMARY_DO_
+#endif // SUMMARY_DO_H

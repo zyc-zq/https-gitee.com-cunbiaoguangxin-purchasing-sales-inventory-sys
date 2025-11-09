@@ -18,5 +18,5 @@ public:
         MYSQL_ADD_FIELD("name", "s", name);  // 制单人姓名
     }
 };
-
+typedef std::shared_ptr<UserDO> PtrUserDO;
 #endif // USER_DO_H

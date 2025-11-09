@@ -26,5 +26,5 @@ public:
 		MYSQL_ADD_FIELD("data", "s", data);
     }
 };
-
-#endif // !_FRAMEDO_
+typedef std::shared_ptr<FrameDO> PtrFrameDO;
+#endif // FRAME_DO_H
