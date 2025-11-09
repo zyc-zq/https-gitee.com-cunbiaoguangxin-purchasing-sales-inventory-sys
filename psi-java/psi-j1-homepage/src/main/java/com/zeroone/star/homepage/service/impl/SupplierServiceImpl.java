@@ -31,7 +31,7 @@ public class SupplierServiceImpl extends ServiceImpl<SupplierMapper, Supplier> i
         }else{
             vo.setValue(balanceSum.setScale(2, RoundingMode.HALF_UP).toString()+"元");
         }
-        vo.setTo("/assets/payable");
+        vo.setTo("/report/fund/payable-detail");
         return vo;
     }
 }

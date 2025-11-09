@@ -38,7 +38,7 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
         }else{
             vo.setValue(balanceSum.setScale(2, RoundingMode.HALF_UP).toString()+"元");
         }
-        vo.setTo("/assets/balance");
+        vo.setTo("/report/fund/current-account");
         return vo;
     }
 

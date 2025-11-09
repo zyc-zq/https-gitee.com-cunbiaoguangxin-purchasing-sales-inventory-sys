@@ -31,7 +31,7 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
         }else{
             vo.setValue(balanceSum.setScale(2, RoundingMode.HALF_UP).toString()+"元");
         }
-        vo.setTo("/assets/receivable");
+        vo.setTo("/report/fund/receivable-detail");
         return vo;
     }
 }

@@ -118,7 +118,7 @@ public interface HomepageApis {
 
     /**
      * 资金数据
-     * @auther Duuuuuu
+     * @author Duuuuuu
      * @return
      */
     JsonVO<ListVO<AccountBalanceVO>> queryAccountBalance();

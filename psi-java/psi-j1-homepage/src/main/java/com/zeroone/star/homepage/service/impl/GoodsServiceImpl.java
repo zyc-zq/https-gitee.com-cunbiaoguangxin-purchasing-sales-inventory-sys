@@ -31,7 +31,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
         }else{
             vo.setValue(balanceSum.setScale(2, RoundingMode.HALF_UP).toString()+"元");
         }
-        vo.setTo("/assets/inventory");
+        vo.setTo("/report/warehouse/inventory-summary");
         return vo;
     }
 }
