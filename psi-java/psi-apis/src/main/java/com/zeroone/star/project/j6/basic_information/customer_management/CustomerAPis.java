@@ -31,7 +31,7 @@ public interface CustomerAPis {
      * @param id 客户ID
      * @return 客户信息
      */
-    JsonVO<CustomerDTO> queryCustomerById(Integer id);
+    JsonVO<CustomerDTO> queryCustomerById(String id);
 
     /**
      * 添加客户
@@ -52,7 +52,7 @@ public interface CustomerAPis {
      * @param ids 供应商ID列表
      * @return 删除结果
      */
-    JsonVO<String> deleteCustomer(List<Integer> ids);
+    JsonVO<List<String>> deleteCustomer(List<String> ids);
 
 
 }

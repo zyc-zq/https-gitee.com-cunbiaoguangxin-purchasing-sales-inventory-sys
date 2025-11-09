@@ -49,40 +49,39 @@ public class CustomerController implements CustomerAPis {
     @GetMapping("/query-one")
     @ApiOperation("查询客户信息")
     @ApiImplicitParam(name = "id", value = "客户ID", required = true)
-    public JsonVO<CustomerDTO> queryCustomerById(@PathVariable Integer id)
+    public JsonVO<CustomerDTO> queryCustomerById(String id)
     {
         return JsonVO.success(customerService.getById(id));
     }
 
-    @PostMapping("/add")
+    @PostMapping("/add-customer")
     @ApiOperation("添加客户")
     @Override
     public JsonVO<String> addCustomer(@Validated @RequestBody CustomerAddDTO customerAddDTO) {
         Customer customer = msCustomerMapper.addDtoToCustomer(customerAddDTO);
         if(customerService.save(customer))
         {
-            return JsonVO.success(customer.getId().toString());
+            return JsonVO.success(customer.getId());
         }
         return JsonVO.fail(null);
     }
 
-    @PutMapping("/update")
+    @PutMapping("/update-customer")
     @ApiOperation("修改客户信息")
     @Override
     public JsonVO<String> updateCustomer(@Validated @RequestBody CustomerDTO customerDTO) {
         if(customerService.updateById(msCustomerMapper.customerDtoToCustomer(customerDTO))){
-            return JsonVO.success(customerDTO.getId().toString());
+            return JsonVO.success(customerDTO.getId());
         }
         return JsonVO.fail(null);
     }
 
-    @DeleteMapping("/delete")
+    @DeleteMapping("/delete-customer-list")
     @ApiOperation("删除客户")
     @Override
-
-    public JsonVO<String> deleteCustomer( @ApiParam(value = "客户ID列表", required = true, example = "[\"1\", \"2\"]") @RequestBody List<Integer> ids) {
+    public JsonVO<List<String>> deleteCustomer( @ApiParam(value = "客户ID列表", required = true, example = "[\"1\", \"2\"]") @RequestBody List<String> ids) {
         if(customerService.removeByIds(ids)){
-            return JsonVO.success(ids.toString());
+            return JsonVO.success(ids);
         }
         return JsonVO.fail(null);
     }
