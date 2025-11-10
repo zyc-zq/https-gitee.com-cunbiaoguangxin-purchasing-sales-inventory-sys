@@ -1,14 +1,14 @@
-server:
-  port: ${sp.doc}
-spring:
-  application:
-    name: ${sn.doc}
-knife4j:
-  enableAggregation: true
-  nacos:
-    enable: true
-    serviceUrl: http://${nacos.addr}/${nacos.contextPath}/
-    # 注意：这里的路径配置需要配置到nacos配置中心system.yaml中
+#server:
+#  port: ${sp.doc}
+#spring:
+#  application:
+#    name: ${sn.doc}
+#knife4j:
+#  enableAggregation: true
+#  nacos:
+#    enable: true
+#    serviceUrl: http://${nacos.addr}/${nacos.contextPath}/
+#    # 注意：这里的路径配置需要配置到nacos配置中心system.yaml中
 #    routes:
 #      - name: 示例服务
 #        serviceName: ${sn.sample}
@@ -22,3 +22,17 @@ knife4j:
 #        serviceName: ${sn.login}
 #        namespaceId: ${nacos.namespace}
 #        location: /v2/api-docs?group=login
+server:
+  port: ${sp.doc}
+spring:
+  application:
+    name: ${sn.doc}
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+knife4j:
+  enableAggregation: true
+  nacos:
+    enable: true
+    serviceUrl: http://${nacos.addr}/${nacos.contextPath}/

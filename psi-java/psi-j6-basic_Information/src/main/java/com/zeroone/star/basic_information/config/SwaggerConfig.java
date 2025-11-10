@@ -1,14 +1,9 @@
 package com.zeroone.star.basic_information.config;
 
 
+import com.zeroone.star.project.config.swagger.SwaggerCore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import springfox.documentation.builders.ApiInfoBuilder;
-import springfox.documentation.builders.PathSelectors;
-import springfox.documentation.builders.RequestHandlerSelectors;
-import springfox.documentation.service.ApiInfo;
-import springfox.documentation.spi.DocumentationType;
 import springfox.documentation.spring.web.plugins.Docket;
 import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 
@@ -24,35 +19,9 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 @Configuration
 @EnableSwagger2WebMvc
 public class SwaggerConfig {
-
     @Bean
-    public Docket docket(){
-        ApiInfo apiInfo = new ApiInfoBuilder()
-                .title("j6小组接口文档")
-                .version("1.0")
-                .description("j6小组接口文档")
-                .build();
-
-        Docket docket = new Docket(DocumentationType.SWAGGER_2)
-                .apiInfo(apiInfo)
-                .select()
-                //指定生成接口需要扫描的包
-                .apis(RequestHandlerSelectors.basePackage("com.zeroone.star.basic_information.controller"))
-                .paths(PathSelectors.any())
-                .build();
-
-        return docket;
+    Docket sampleApi() {
+        return SwaggerCore.defaultDocketBuilder("导入数据接口测试",
+                "com.zeroone.star.basic_information.controller", "basic_information");
     }
-
-    protected void addResourceHandlers(ResourceHandlerRegistry registry) {
-
-        registry.addResourceHandler("/doc.html")
-                .addResourceLocations("classpath:/META-INF/resources/");
-
-        // 配置 webjars 的静态资源路径
-        registry.addResourceHandler("/webjars/**")
-                .addResourceLocations("classpath:/META-INF/resources/webjars/");
-    }
-
-
 }
