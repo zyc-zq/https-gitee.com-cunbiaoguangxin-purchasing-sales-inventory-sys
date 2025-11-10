@@ -3,7 +3,7 @@ package com.zeroone.star.purchase.controller;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.j3.purchase.PurchaseNoteApis;
-import com.zeroone.star.project.query.j3.purchase.PurchaseNoteQuery;
+import com.zeroone.star.project.query.j3.capital.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
 
@@ -24,8 +24,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
-import com.zeroone.star.project.dto.j3.purchase.WriteOffDetailDTO;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import javax.annotation.Resource;
 
@@ -37,10 +35,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+
 import java.util.List;
 
-import static com.zeroone.star.project.vo.JsonVO.create;
-import static com.zeroone.star.project.vo.JsonVO.success;
 
 /**
  * @Author: 小夏

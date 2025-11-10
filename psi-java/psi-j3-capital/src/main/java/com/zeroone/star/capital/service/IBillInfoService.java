@@ -3,6 +3,10 @@ package com.zeroone.star.capital.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zeroone.star.capital.DO.BillInfoDO;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.capital.VerificationSheetPendingBillOffDTO;
+import com.zeroone.star.project.query.j3.capital.VerificationPendingBillQuery;
+import com.zeroone.star.project.vo.JsonVO;
 
 /**
  * <p>
@@ -13,5 +17,6 @@ import com.zeroone.star.capital.DO.BillInfoDO;
  * @since 2025-10-27
  */
 public interface IBillInfoService extends IService<BillInfoDO> {
+
 
 }

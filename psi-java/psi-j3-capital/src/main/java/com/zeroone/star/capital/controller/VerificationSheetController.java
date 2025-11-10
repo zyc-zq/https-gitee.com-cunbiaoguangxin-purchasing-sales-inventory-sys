@@ -1,5 +1,6 @@
 package com.zeroone.star.capital.controller;
 
+import com.zeroone.star.capital.service.IBillService;
 import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
 import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
@@ -10,12 +11,11 @@ import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
 import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
 
-import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
@@ -40,7 +39,11 @@ import java.util.List;
 @Api(tags = "资金管理-核销单")
 @Slf4j
 @Validated
+@SuppressWarnings("all")
 public class VerificationSheetController implements VerificationSheetApis {
+
+    @Autowired
+    private IBillService billService;
 
     /**
      * 批量审核与反审核核销单
@@ -127,29 +130,23 @@ public class VerificationSheetController implements VerificationSheetApis {
     }
 
     /**
-     * 获取待核销单列表
+     * 获取需要核销的单据列表(条件+分页)
      *
      * @param query 查询参数
-     * @return 待核销单列表
+     * @return 需要核销的单据列表
      * @author: 简单点
      * @date: 2025/10/19
      */
     @Override
     @GetMapping("/list/pending-bills")
-    @ApiOperation("获取需要核销的单列表")
+    @ApiOperation("获取需要核销的单据列表(条件+分页)")
     public JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(@ModelAttribute VerificationPendingBillQuery query) {
-        return null;
-    }
-
-    @PostMapping("/export-billInfo")
-    @ApiOperation("导出详细报表")
-    @Override
-    public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<String> ids) {
-        return null;
+        log.info("查询核销单参数：{}", query);
+        return billService.listPendingWriteOff(query);
     }
 
     /**
-     * 获取核销单列表
+     * 获取核销单列表(条件+分页)
      *
      * @param query 查询参数
      * @return 核销单列表
@@ -158,15 +155,24 @@ public class VerificationSheetController implements VerificationSheetApis {
      */
     @Override
     @GetMapping("/list/bill-written")
-    @ApiOperation("获取核销单据列表")
+    @ApiOperation("获取核销单列表(条件+分页)")
     public JsonVO<PageDTO<VerificationSheetBillWrittenDTO>> listWrittenOff(@ModelAttribute VerificationBillWrittenQuery query) {
-        return null;
+        return billService.listWrittenOff(query);
     }
 
     @PostMapping("/export-bill")
     @ApiOperation("导出简单报表")
     @Override
     public ResponseEntity<byte[]> exportBill(@RequestBody List<String> ids) {
+        return null;
+    }
+
+
+
+    @PostMapping("/export-billInfo")
+    @ApiOperation("导出详细报表")
+    @Override
+    public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<String> ids) {
         return null;
     }
 }

@@ -1,8 +1,11 @@
 package com.zeroone.star.purchase.mapper;
 
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailReportDTO;
 import com.zeroone.star.purchase.DO.BreDO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * <p>
@@ -15,4 +18,13 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface BreMapper extends BaseMapper<BreDO> {
 
+
+    /**
+     * 导出采购退货单详细报表
+     * @param ids 采购退货单id
+     * @return 带有导出报表信息的响应实体
+     * @author 简单点
+     * @date 2025/10/27
+     */
+    List<PurchaseReturnDetailReportDTO> exportBreInfo(List<String> ids);
 }

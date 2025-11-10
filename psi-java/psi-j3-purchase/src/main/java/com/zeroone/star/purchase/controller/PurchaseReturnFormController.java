@@ -3,6 +3,7 @@ package com.zeroone.star.purchase.controller;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.purchase.service.IBreService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
@@ -22,6 +23,7 @@ import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -34,6 +36,10 @@ import java.util.List;
 @RequestMapping("purchase-return-form")
 @Api(tags = "采购管理-采购退货单")
 public class PurchaseReturnFormController implements PurchaseReturnFormApis {
+
+    @Resource
+    private IBreService breService;
+
     /**
      * 删除采购退货单接口
      * @param pid 需要删除的订单 id
@@ -152,16 +158,17 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     }
 
     /**
-     * @author 斗气化码
      * 导出详细报表
-     * @param breInfoDTOList 导出采购退货单详细报表列表
+     * @param ids 导出采购退货单详细报表列表
      * @return 带有导出报表信息的响应实体
+     * @author 简单点
+     * @since 2025-10-20
      */
     @GetMapping("/breInfo-export")
-    @ApiOperation(value = "导出详细报表")
-    @ApiImplicitParam(name = "breInfoDTOList", value = "导出采购退货单详细报表列表", required = true)
+    @ApiOperation(value = "采购退货单的详细报表")
+//    @ApiImplicitParam(name = "breInfoDTOList", value = "导出采购退货单详细报表列表", required = true)
     @Override
-    public ResponseEntity<byte[]> exportBreInfo(List<PurchaseReturnBreInfoDTO> breInfoDTOList) {
-        return null;
+    public ResponseEntity<byte[]> exportBreInfo(@RequestParam List<String> ids) {
+        return breService.exportBreInfo(ids);
     }
 }
