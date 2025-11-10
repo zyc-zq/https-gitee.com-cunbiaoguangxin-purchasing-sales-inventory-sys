@@ -59,10 +59,10 @@ public class SummaryServiceImpl implements ISummaryService {
         // 3. 将每一项数据分别封装成一个 SummaryDTO 对象并添加到列表中
         // 注意：DTO 中的 value 是 Integer, 需要进行类型转换
         // **已根据你的要求更新了 'to' 字段的值（路由）**
-        resultList.add(new SummaryDTO("商品总数", totalGoods.intValue(), "/basicdata/product"));
+        resultList.add(new SummaryDTO("商品总数", totalGoods.intValue(), "/product-manage"));
         resultList.add(new SummaryDTO("库存总数", totalStock.intValue(), "/inventory-query"));
-        resultList.add(new SummaryDTO("客户总数", totalCustomers.intValue(), "/basicdata/customer"));
-        resultList.add(new SummaryDTO("供应商总数", totalSuppliers.intValue(), "/basicdata/supplier"));
+        resultList.add(new SummaryDTO("客户总数", totalCustomers.intValue(), "/customer-manage"));
+        resultList.add(new SummaryDTO("供应商总数", totalSuppliers.intValue(), "/supplier-manage"));
         resultList.add(new SummaryDTO("库存预警", stockWarnings.intValue(), "/inventory-query"));
         resultList.add(new SummaryDTO("保质期预警", expiryWarnings.intValue(), "/batch-query"));
 
