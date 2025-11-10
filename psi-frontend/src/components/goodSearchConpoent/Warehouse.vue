@@ -25,6 +25,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:pagination': [value: PaginationModel]
   search: [params: any]
+  confirm: [params: any]
 }>()
 
 /**
@@ -90,6 +91,9 @@ function handleSearch(formData: SearchFormData) {
 
   // 触发搜索事件，将参数传递给父组件
   emit('search', searchParams)
+  
+  // 触发确认事件，将参数传递给父组件
+  emit('confirm', searchParams)
 
   // 调用搜索API
   // searchWarehouse(searchParams)
