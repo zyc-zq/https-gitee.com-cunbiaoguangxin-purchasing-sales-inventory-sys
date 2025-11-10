@@ -6,6 +6,8 @@
 
 Sale_DetailpageJsonVO::Wrapper Sale_DetailController::execQuerySale_Detail(const Sale_DetailQuery::Wrapper& query)
 {
+	//校验数据
+	//sale_detail无必要传递参数
 	return {};
 }
 
