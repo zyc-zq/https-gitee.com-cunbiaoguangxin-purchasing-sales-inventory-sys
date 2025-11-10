@@ -185,6 +185,7 @@ const handleEdit = async (row: DictDTO): Promise<void> => {
       id: row.id,
       name: row.name,
       type_name: row.type_name,
+      tid: row.tid,
       value: row.value,
       remark: row.remark
     }

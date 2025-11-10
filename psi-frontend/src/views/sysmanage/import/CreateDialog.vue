@@ -8,7 +8,34 @@
   >
     <el-form ref="formRef" :model="formData" :rules="rules" label-width="100px">
       <el-form-item label="选择文件" prop="file">
+        <!-- 编辑模式且已有文件时的显示 -->
+        <div v-if="mode === 'edit' && hasExistingFile" class="existing-file">
+          <div class="file-info">
+            <el-icon><Document /></el-icon>
+            <span class="file-name">{{ getFileNameFromUrl(formData.downloadUrl) }}</span>
+            <el-button
+              type="primary"
+              link
+              @click="handleDownloadExistingFile"
+              :disabled="isUploading"
+            >
+              下载
+            </el-button>
+          </div>
+          <el-button
+            type="danger"
+            size="small"
+            @click="handleRemoveExistingFile"
+            :disabled="isUploading"
+          >
+            删除文件
+          </el-button>
+          <div class="file-tip">已存在文件，如需更换请先删除当前文件</div>
+        </div>
+
+        <!-- 文件上传组件（没有已有文件或已删除时显示） -->
         <el-upload
+          v-if="mode === 'add' || !hasExistingFile"
           class="upload-demo"
           action="#"
           :auto-upload="false"
@@ -17,15 +44,20 @@
           :limit="1"
           accept=".xls,.xlsx"
           :file-list="fileList"
+          :disabled="isUploading"
         >
-          <el-button type="primary">选择文件</el-button>
+          <el-button type="primary" :disabled="isUploading">选择文件</el-button>
           <template #tip>
             <div class="el-upload__tip">
               支持 xls、xlsx 格式，建议选择后编辑类型使模板名称自动加载
             </div>
           </template>
         </el-upload>
-        <div v-if="formData.file" class="mt-2">已选文件：{{ formData.file.name }}</div>
+
+        <!-- 新增模式下显示已选文件 -->
+        <div v-if="mode === 'add' && formData.file" class="mt-2">
+          已选文件：{{ formData.file.name }}
+        </div>
       </el-form-item>
 
       <el-form-item label="模板名称" prop="templateName">
@@ -50,8 +82,8 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="handleCancel">取消</el-button>
-        <el-button type="primary" @click="handleSave">
+        <el-button @click="handleCancel" :disabled="isUploading">取消</el-button>
+        <el-button type="primary" @click="handleSave" :loading="isUploading">
           {{ mode === 'add' ? '添加' : '保存' }}
         </el-button>
       </div>
@@ -60,8 +92,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, watch, nextTick } from 'vue'
-import type { FormInstance, UploadFile } from 'element-plus'
+import { ref, reactive, watch, nextTick, computed } from 'vue'
+import { ElMessage, type FormInstance, type UploadFile } from 'element-plus'
+import { Document } from '@element-plus/icons-vue'
 import type { ImportTemplateList } from '@/apis/sysmanage/import/type'
 
 const props = defineProps<{
@@ -80,6 +113,10 @@ const emit = defineEmits<{
 const visible = ref(props.visible)
 const formRef = ref<FormInstance>()
 const fileList = ref<UploadFile[]>([])
+const isUploading = ref(false)
+
+// 标记是否删除了原有文件
+const isExistingFileRemoved = ref(false)
 
 const formData = reactive({
   templateName: '',
@@ -90,11 +127,45 @@ const formData = reactive({
   ...props.formData
 })
 
+// 计算属性：判断是否有已有文件
+const hasExistingFile = computed(() => {
+  return props.mode === 'edit' && props.formData?.downloadUrl && !isExistingFileRemoved.value
+})
+
 const rules = {
-  file: [{ required: true, message: '请选择模板文件', trigger: 'change' }],
+  file: [
+    {
+      required: true,
+      message: '请选择模板文件',
+      trigger: 'change',
+      validator: (rule: any, value: any, callback: any) => {
+        // 编辑模式下，如果有已有文件或者新选择了文件，都算通过
+        if (props.mode === 'edit' && (hasExistingFile.value || formData.file)) {
+          callback()
+        }
+        // 新增模式下必须选择文件
+        else if (props.mode === 'add' && formData.file) {
+          callback()
+        } else {
+          callback(new Error('请选择模板文件'))
+        }
+      }
+    }
+  ],
   templateName: [{ required: true, message: '请输入模板名称', trigger: 'blur' }],
   saveType: [{ required: false, message: '请输入存储方式', trigger: 'blur' }],
   status: [{ required: true, message: '请选择数据状态', trigger: 'change' }]
+}
+
+// 从URL中提取文件名
+const getFileNameFromUrl = (url: string | undefined): string => {
+  if (!url) return '未知文件'
+  try {
+    const urlObj = new URL(url)
+    return urlObj.pathname.split('/').pop() || '未知文件'
+  } catch {
+    return url.split('/').pop() || '未知文件'
+  }
 }
 
 // 监听 visible 变化
@@ -105,15 +176,7 @@ watch(
     if (val) {
       // 显示弹窗时重置表单数据
       nextTick(() => {
-        Object.assign(formData, {
-          templateName: '',
-          saveType: 'local',
-          status: 1,
-          remark: '',
-          file: null,
-          ...props.formData
-        })
-        fileList.value = []
+        resetFormData()
       })
     }
   }
@@ -127,13 +190,27 @@ watch(
       Object.assign(formData, newFormData)
     }
   },
-  { deep: true }
+  { deep: true, immediate: true }
 )
 
 // 同步 visible 变化到父组件
 watch(visible, (val) => {
   emit('update:visible', val)
 })
+
+// 重置表单数据
+const resetFormData = () => {
+  Object.assign(formData, {
+    templateName: '',
+    saveType: 'local',
+    status: 1,
+    remark: '',
+    file: null,
+    ...props.formData
+  })
+  fileList.value = []
+  isExistingFileRemoved.value = false
+}
 
 const handleFileChange = (file: UploadFile) => {
   if (file.raw) {
@@ -150,31 +227,83 @@ const handleFileRemove = () => {
   fileList.value = []
 }
 
+// 下载已有文件
+const handleDownloadExistingFile = () => {
+  if (formData.downloadUrl) {
+    window.open(formData.downloadUrl, '_blank')
+  }
+}
+
+// 删除已有文件
+const handleRemoveExistingFile = () => {
+  ElMessageBox.confirm('确定要删除已上传的文件吗？删除后需要重新上传文件。', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    isExistingFileRemoved.value = true
+    ElMessage.success('文件已删除，现在可以上传新文件')
+  })
+}
+
 const handleSave = () => {
   formRef.value?.validate((valid) => {
     if (valid) {
-      // 构建 FormData 对象
-      const submitData = new FormData()
-
-      // 添加文件
-      if (formData.file) {
-        submitData.append('file', formData.file)
+      // 确保文件存在（新增时必填，编辑时可选但至少要有已有文件或新文件）
+      if (props.mode === 'add' && !formData.file) {
+        ElMessage.error('请选择模板文件')
+        return
       }
 
-      // 添加其他字段
-      submitData.append('templateName', formData.templateName)
-      submitData.append('saveType', formData.saveType)
-      submitData.append('status', formData.status.toString())
-      submitData.append('remark', formData.remark || '')
+      if (props.mode === 'edit' && !hasExistingFile.value && !formData.file) {
+        ElMessage.error('请选择模板文件或保留已有文件')
+        return
+      }
+
+      isUploading.value = true
+
+      // 构建提交数据
+      const submitData = {
+        ...formData,
+        // 文件处理逻辑：
+        // - 新增模式：必须传入文件
+        // - 编辑模式：
+        //   - 如果删除了原有文件并上传了新文件：传入新文件
+        //   - 如果保留了原有文件：不传入文件（file = null）
+        //   - 如果保留了原有文件但上传了新文件：传入新文件（覆盖原有文件）
+        file:
+          props.mode === 'add'
+            ? formData.file
+            : isExistingFileRemoved.value || formData.file
+              ? formData.file
+              : null,
+        // 标记是否删除了原有文件
+        isExistingFileRemoved: isExistingFileRemoved.value
+      }
+
+      console.log('提交数据:', {
+        mode: props.mode,
+        hasExistingFile: hasExistingFile.value,
+        isExistingFileRemoved: isExistingFileRemoved.value,
+        hasNewFile: !!formData.file,
+        file: submitData.file ? submitData.file.name : 'null'
+      })
 
       emit('save', submitData)
+
+      // 3秒后重置上传状态，防止一直loading
+      setTimeout(() => {
+        isUploading.value = false
+      }, 3000)
     }
   })
 }
 
 const handleCancel = () => {
-  visible.value = false
-  emit('cancel')
+  if (!isUploading.value) {
+    visible.value = false
+    emit('cancel')
+  }
 }
 </script>
 
@@ -185,5 +314,39 @@ const handleCancel = () => {
 }
 .mt-2 {
   margin-top: 8px;
+}
+
+.existing-file {
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+  padding: 12px;
+  background-color: #fafafa;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.file-name {
+  font-size: 14px;
+  color: #606266;
+  flex: 1;
+}
+
+.file-tip {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 8px;
+}
+
+:deep(.el-upload) {
+  width: 100%;
+}
+
+:deep(.el-upload .el-button) {
+  width: 100%;
 }
 </style>

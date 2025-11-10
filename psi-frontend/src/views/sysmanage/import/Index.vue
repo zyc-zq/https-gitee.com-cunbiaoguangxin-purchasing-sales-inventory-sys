@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-25 13:25:14
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-08 18:11:47
+ * @LastEditTime: 2025-11-10 19:48:36
  * @FilePath: \psi-frontend\src\views\sysmanage\import\Index.vue
  * @Description: 系统配置-导入模板主页面
 -->
@@ -38,7 +38,7 @@
             >
               {{ row.status === 1 ? '停用' : '启用' }}
             </el-button>
-            <el-button @click="handleDelete(row.savePath)" size="small">删除</el-button>
+            <el-button @click="handleDelete(row.id)" size="small">删除</el-button>
           </el-button-group>
         </template>
         <template v-else-if="prop === 'saveType'">
@@ -214,7 +214,7 @@ const getDataStatusText = (status: number): string => {
   return dataStatusMap[status] || '未知'
 }
 
-// 启用/停用模板
+// 启用/停用模板 - 直接构建 FormData
 const handleToggleStatus = (row: ImportTemplateList) => {
   if (!row.id) return
   const newStatus = row.status === 1 ? 0 : 1
@@ -225,14 +225,14 @@ const handleToggleStatus = (row: ImportTemplateList) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    // 二次检查防止判错
-    if (!row.id) {
-      ElMessage.error('模板ID不存在')
-      return
-    }
+    if (!row.id) return
+    // 直接构建 FormData
+    const formData = new FormData()
+    formData.append('status', newStatus.toString())
+
     updateTemplate(
       row.id,
-      { ...row, status: newStatus },
+      formData,
       () => {
         ElMessage.success(`${confirmText}成功`)
         fetchMenuData()
@@ -302,10 +302,55 @@ const handleDetailClose = (): void => {
   currentDetailData.value = undefined
 }
 
+const buildFormData = (formData: any, includeFile: boolean = true): FormData => {
+  const submitFormData = new FormData()
+
+  // 添加文件（如果存在且需要包含文件）
+  if (includeFile && formData.file) {
+    if (formData.file.raw) {
+      submitFormData.append('file', formData.file.raw)
+    } else if (formData.file instanceof File) {
+      submitFormData.append('file', formData.file)
+    }
+  }
+
+  // 添加其他字段
+  if (formData.templateName) {
+    submitFormData.append('templateName', formData.templateName)
+  }
+  if (formData.saveType) {
+    submitFormData.append('saveType', formData.saveType)
+  }
+  if (formData.status !== undefined) {
+    submitFormData.append('status', formData.status.toString())
+  }
+  if (formData.remark) {
+    submitFormData.append('remark', formData.remark)
+  }
+  if (formData.templateCode) {
+    submitFormData.append('templateCode', formData.templateCode)
+  }
+
+  // 调试：查看 FormData 内容
+  console.log('构建的 FormData 内容:')
+  for (const [key, value] of submitFormData.entries()) {
+    console.log(`${key}:`, value)
+  }
+
+  return submitFormData
+}
+
 const handleSave = (formData: any) => {
+  // 调试信息，查看传递的数据
+  console.log('接收到的表单数据:', formData)
+
+  // 使用通用的构建函数创建 FormData
+  const submitFormData = buildFormData(formData)
+
   if (dialogMode.value === 'add') {
+    // 新增模板
     importTemplate(
-      formData, // 这里直接传递 FormData 对象
+      submitFormData,
       () => {
         createDialogVisible.value = false
         ElMessage.success('新增成功')
@@ -316,17 +361,10 @@ const handleSave = (formData: any) => {
       }
     )
   } else if (dialogMode.value === 'edit' && formData.id) {
-    // 编辑时需要特殊处理，因为需要传递 ID
-    const editFormData = new FormData()
-    if (formData.file) editFormData.append('file', formData.file)
-    editFormData.append('templateName', formData.templateName)
-    editFormData.append('saveType', formData.saveType)
-    editFormData.append('status', formData.status.toString())
-    editFormData.append('remark', formData.remark || '')
-
+    // 编辑模板 - 添加 ID 到路径中
     updateTemplate(
       formData.id,
-      editFormData,
+      submitFormData,
       () => {
         createDialogVisible.value = false
         ElMessage.success('编辑成功')

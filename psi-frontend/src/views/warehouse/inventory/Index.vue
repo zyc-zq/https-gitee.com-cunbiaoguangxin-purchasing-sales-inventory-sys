@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-26 01:49:50
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-03 20:56:20
+ * @LastEditTime: 2025-11-09 14:35:43
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\InventoryQuery.vue
  * @Description: 仓库管理-库存查询主页面
 -->
@@ -42,7 +42,7 @@
         <el-table-column prop="threshold" label="预警阈值" min-width="120px" />
         <el-table-column prop="number" label="商品编号" min-width="160px" />
         <el-table-column prop="spec" label="规格型号" min-width="160px" />
-        <el-table-column prop="categoryData.name" label="商品分类" min-width="120px" />
+        <el-table-column prop="categoryName" label="商品分类" min-width="120px" />
         <el-table-column prop="brand" label="商品品牌" min-width="120px" />
         <el-table-column prop="unit" label="商品单位" min-width="120px" />
         <el-table-column prop="code" label="商品条码" min-width="160px" />
@@ -69,8 +69,8 @@
         </template>
 
         <!-- 商品分类显示 -->
-        <template v-else-if="prop === 'categoryData.name'">
-          {{ row.categoryData?.name || '-' }}
+        <template v-else-if="prop === 'categoryName'">
+          {{ row.categoryName || '-' }}
         </template>
 
         <!-- 辅助属性名称显示 -->
@@ -111,24 +111,13 @@ import { ElMessage } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
 import SearchPopover from './SearchPopover.vue'
-
-// 定义搜索表单类型
-interface SearchForm {
-  goodsName?: string
-  goodsNumber?: string
-  goodsSpec?: string
-  goodsCategoryId?: string
-  goodsBrand?: string
-  goodsCode?: string
-  warehouseId?: string
-  stockState?: string
-}
 import DetailDialog from './DetailDialog.vue'
-import { getInventoryList } from '@/apis/warehouse/inventory/index'
+import { getInventoryList, exportInventoryExcel } from '@/apis/warehouse/inventory/index'
 import type {
   InventoryList,
-  WarehouseDto,
-  CommodityAttributeDto
+  AttrStockDTO,
+  WarehouseStockDTO,
+  InventoryListRequest
 } from '@/apis/warehouse/inventory/type'
 
 // 响应式数据
@@ -154,23 +143,24 @@ const tablePageData = reactive<PageDTO<any>>({
 })
 
 // 搜索表单
-const searchFrom = ref<SearchForm>({
+const searchFrom = ref<InventoryListRequest>({
   goodsName: '',
   goodsNumber: '',
   goodsSpec: '',
   goodsCategoryId: '',
   goodsBrand: '',
   goodsCode: '',
-  warehouseId: '',
-  stockState: ''
+  goodsRemark: '',
+  warehouseId: [],
+  stockState: undefined
 })
 
 // 表格属性配置
 const tableAttr = reactive({
   'header-cell-style': { textAlign: 'center', backgroundColor: '#f5f7fa' },
   'cell-style': { textAlign: 'center' },
-  'tree-props': { children: 'attrs' }, // 修改为 attrs，匹配接口字段名
-  'row-key': 'id' // 设置行key为id
+  'tree-props': { children: 'attrs' },
+  'row-key': 'id'
 })
 
 // 表格操作按钮配置
@@ -189,9 +179,9 @@ function processInventoryData(data: InventoryList[]) {
       attrs: item.attrs || []
     }
 
-    // 处理仓库数据
-    if (item.warehouses && Array.isArray(item.warehouses)) {
-      item.warehouses.forEach(function (wh: WarehouseDto) {
+    // 处理仓库数据 - 使用新的 goodsWarehouses 字段
+    if (item.goodsWarehouses && Array.isArray(item.goodsWarehouses)) {
+      item.goodsWarehouses.forEach(function (wh: WarehouseStockDTO) {
         // 为每个仓库创建对应的属性
         if (wh.warehouseId) {
           processedItem[`warehouse_${wh.warehouseId}.stockNum`] = wh.stockNum
@@ -201,17 +191,15 @@ function processInventoryData(data: InventoryList[]) {
 
     // 处理辅助属性的仓库数据
     if (item.attrs && Array.isArray(item.attrs)) {
-      processedItem.attrs = item.attrs.map(function (attr: CommodityAttributeDto) {
+      processedItem.attrs = item.attrs.map(function (attr: AttrStockDTO) {
         const processedAttr: Record<string, any> = {
           ...attr,
           // 设置父级ID用于树形结构
           pid: item.id,
           // 辅助属性使用attrName作为显示名称
           name: attr.attrName,
-          // 辅助属性使用attrCode作为编号
-          number: attr.attrCode,
           // 辅助属性没有分类、品牌等信息
-          categoryData: null,
+          categoryName: '-',
           brand: '-',
           spec: '-',
           unit: '-',
@@ -222,7 +210,7 @@ function processInventoryData(data: InventoryList[]) {
 
         // 处理辅助属性的仓库数据
         if (attr.warehouses && Array.isArray(attr.warehouses)) {
-          attr.warehouses.forEach(function (wh: WarehouseDto) {
+          attr.warehouses.forEach(function (wh: WarehouseStockDTO) {
             if (wh.warehouseId) {
               processedAttr[`warehouse_${wh.warehouseId}.stockNum`] = wh.stockNum
             }
@@ -251,7 +239,7 @@ function showStockDetail(row: any) {
     name: goodsData.name,
     number: goodsData.number,
     spec: goodsData.spec,
-    categoryName: goodsData.categoryData?.name,
+    categoryName: goodsData.categoryName,
     brand: goodsData.brand,
     unit: goodsData.unit,
     code: goodsData.code,
@@ -283,61 +271,68 @@ function handleDetailExport(exportData: any) {
 // 获取库存数据
 async function fetchInventoryData(): Promise<void> {
   try {
-    const params: Record<string, any> = {
+    const params: InventoryListRequest = {
       pageIndex: tablePageData.pageIndex,
       pageSize: tablePageData.pageSize,
       ...searchFrom.value
     }
 
-    console.log('请求参数:', params) // 添加调试日志
+    console.log('请求参数:', params)
 
     // 清理空值参数
     Object.keys(params).forEach(function (key) {
-      if (params[key] === '' || params[key] === null || params[key] === undefined) {
-        delete params[key]
+      if (
+        params[key as keyof InventoryListRequest] === '' ||
+        params[key as keyof InventoryListRequest] === null ||
+        params[key as keyof InventoryListRequest] === undefined
+      ) {
+        delete params[key as keyof InventoryListRequest]
       }
     })
 
-    console.log('清理后的参数:', params) // 添加调试日志
+    // 使用新的API调用方式
+    await new Promise((resolve, reject) => {
+      getInventoryList(
+        params,
+        (data) => {
+          console.log('API响应数据:', data)
 
-    const result = await getInventoryList(params)
-    console.log('API响应:', result) // 添加调试日志
+          // 处理数据格式
+          const processedData = processInventoryData(data.rows || [])
 
-    if (result.code === 200 && result.data) {
-      // 处理数据格式
-      const processedData = processInventoryData(result.data.rows || [])
+          // 转换数据格式适配 NormalTable
+          tablePageData.rows = processedData
+          tablePageData.total = data.total || 0
 
-      // 转换数据格式适配 NormalTable
-      tablePageData.rows = processedData
-      tablePageData.total = result.data.total || 0
+          console.log('更新后的表格数据:', {
+            pageIndex: tablePageData.pageIndex,
+            pageSize: tablePageData.pageSize,
+            total: tablePageData.total,
+            rowsCount: tablePageData.rows.length,
+            hasAttrs: processedData.some((item) => item.attrs && item.attrs.length > 0)
+          })
 
-      console.log('更新后的表格数据:', {
-        pageIndex: tablePageData.pageIndex,
-        pageSize: tablePageData.pageSize,
-        total: tablePageData.total,
-        rowsCount: tablePageData.rows.length,
-        hasAttrs: processedData.some((item) => item.attrs && item.attrs.length > 0)
-      }) // 添加调试日志
+          // 设置表格列（仓库列）
+          extractWarehouseColumns(data.rows || [])
 
-      // 设置表格列（仓库列）
-      if (result.data.warehouseColumns) {
-        tableColumn.value = result.data.warehouseColumns
-      } else {
-        // 如果没有返回仓库列，从数据中提取
-        extractWarehouseColumns(result.data.rows || [])
-      }
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '获取库存数据失败'
-      })
-    }
+          resolve(data)
+        },
+        (error) => {
+          console.error('API请求失败:', error)
+          ElMessage({
+            type: 'error',
+            message: '获取库存数据失败'
+          })
+          reject(error)
+        }
+      )
+    })
   } catch (error) {
+    console.error('Error fetching inventory data:', error)
     ElMessage({
       type: 'error',
       message: '服务器响应超时!'
     })
-    console.error('Error fetching inventory data:', error)
   }
 }
 
@@ -346,9 +341,9 @@ function extractWarehouseColumns(data: InventoryList[]) {
   const warehouseMap = new Map<string, TableColumn>()
 
   data.forEach(function (item) {
-    // 处理主商品的仓库
-    if (item.warehouses && Array.isArray(item.warehouses)) {
-      item.warehouses.forEach(function (wh) {
+    // 处理主商品的仓库 - 使用新的 goodsWarehouses 字段
+    if (item.goodsWarehouses && Array.isArray(item.goodsWarehouses)) {
+      item.goodsWarehouses.forEach(function (wh) {
         if (wh.warehouseId && wh.warehouseName) {
           warehouseMap.set(wh.warehouseId, {
             warehouseId: wh.warehouseId,
@@ -377,7 +372,7 @@ function extractWarehouseColumns(data: InventoryList[]) {
     }
   })
 
-  tableColumn.value = Array.from(warehouseMap.values()) as TableColumn[]
+  tableColumn.value = Array.from(warehouseMap.values())
 }
 
 // 搜索方法
@@ -390,7 +385,6 @@ function handleSearch(resetPage?: number): void {
 
 // NormalTable 分页变化处理
 function handlePageChange(data: PageDTO<any>): void {
-  // 直接更新分页参数，然后调用数据加载
   tablePageData.pageIndex = data.pageIndex
   tablePageData.pageSize = data.pageSize
   fetchInventoryData()
@@ -409,10 +403,129 @@ function handleTableOperClick(index: number, row: any, evtname: string): void {
 
 // 导出主表格数据
 function handleExport(): void {
+  // 构建导出参数，使用当前的搜索条件
+  const exportParams: InventoryListRequest = {
+    ...searchFrom.value
+  }
+
+  // 深度清理空值参数，处理 Proxy 对象
+  Object.keys(exportParams).forEach(function (key) {
+    const paramKey = key as keyof InventoryListRequest
+    const value = exportParams[paramKey]
+
+    // 处理数组类型的参数
+    if (Array.isArray(value)) {
+      // 如果是空数组，删除该参数
+      if (value.length === 0) {
+        delete exportParams[paramKey]
+      }
+    }
+    // 处理字符串和数字类型的参数
+    else if (value === '' || value === null || value === undefined) {
+      delete exportParams[paramKey]
+    }
+  })
+
+  // 特别处理 warehouseId 参数，确保它是普通数组而不是 Proxy
+  if (exportParams.warehouseId && Array.isArray(exportParams.warehouseId)) {
+    exportParams.warehouseId = [...exportParams.warehouseId] // 转换为普通数组
+  }
+
+  console.log('清理后的导出参数:', JSON.parse(JSON.stringify(exportParams)))
+
   ElMessage({
     type: 'info',
-    message: '导出功能开发中...'
+    message: '正在导出数据...'
   })
+
+  // 调用导出API
+  exportInventoryExcel(
+    exportParams,
+    (blobData) => {
+      console.log('导出返回的Blob数据:', blobData)
+
+      // 检查文件大小，如果太小可能是错误信息
+      if (blobData.size < 5000) {
+        // 正常Excel文件通常大于5KB
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          const text = e.target?.result as string
+          console.log('Blob文本内容:', text)
+
+          try {
+            const errorData = JSON.parse(text)
+            ElMessage({
+              type: 'error',
+              message: errorData.message || '导出失败，请检查参数'
+            })
+          } catch {
+            ElMessage({
+              type: 'error',
+              message: '导出失败：返回数据异常'
+            })
+          }
+        }
+        reader.readAsText(blobData)
+        return
+      }
+
+      // 正常下载文件
+      try {
+        const blob = new Blob([blobData], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        })
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `库存列表_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+
+        ElMessage({
+          type: 'success',
+          message: '导出成功'
+        })
+      } catch (error) {
+        console.error('文件下载错误:', error)
+        ElMessage({
+          type: 'error',
+          message: '文件下载失败'
+        })
+      }
+    },
+    (error) => {
+      console.error('导出API调用失败:', error)
+
+      // 处理 Blob 类型的错误响应
+      if (error instanceof Blob) {
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          const text = e.target?.result as string
+          console.log('错误Blob内容:', text)
+          try {
+            const errorData = JSON.parse(text)
+            ElMessage({
+              type: 'error',
+              message: errorData.message || '导出服务返回错误'
+            })
+          } catch {
+            ElMessage({
+              type: 'error',
+              message: '导出失败：服务器返回异常数据'
+            })
+          }
+        }
+        reader.readAsText(error)
+      } else {
+        ElMessage({
+          type: 'error',
+          message: error?.message || '导出失败，请稍后重试'
+        })
+      }
+    }
+  )
 }
 
 // 刷新

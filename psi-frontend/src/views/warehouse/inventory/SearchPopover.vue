@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-29 07:56:03
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-03 20:58:25
+ * @LastEditTime: 2025-11-09 14:25:48
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\SearchPopover.vue
  * @Description: 仓库管理-库存查询-搜索弹窗
 -->
@@ -14,6 +14,7 @@
 import { reactive, ref } from 'vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { GoodSearchConfig, SearchFormData } from '@/components/goodSearchConpoent/type'
+import type { InventoryListRequest } from '@/apis/warehouse/inventory/type'
 
 // 定义分页数据类型
 interface PaginationModel {
@@ -29,7 +30,7 @@ const props = defineProps<{
 // 定义 emits
 const emit = defineEmits<{
   'update:pagination': [value: PaginationModel]
-  search: [params: any]
+  search: [params: InventoryListRequest]
 }>()
 
 // 搜索表单数据
@@ -123,7 +124,11 @@ const searchConfig = reactive<GoodSearchConfig>({
       label: '请输入商品条码',
       type: 'input'
     },
-    // 移除原来的 warehouseId 自定义字段，因为现在使用组件内置的仓库搜索
+    {
+      key: 'goodsRemark',
+      label: '请输入商品备注',
+      type: 'input'
+    },
     {
       key: 'stockState',
       label: '请选择库存类型',
@@ -139,18 +144,32 @@ const searchConfig = reactive<GoodSearchConfig>({
 
 // 处理搜索事件
 function handleSearch(formData: SearchFormData) {
-  const searchParams = {
+  const searchParams: InventoryListRequest = {
     goodsName: formData.goods, // 注意：组件内置的商品名称字段是 goods
     goodsNumber: formData.goodsNumber,
     goodsSpec: formData.goodsSpec,
     goodsCategoryId: formData.goodsCategoryId,
     goodsBrand: formData.goodsBrand,
     goodsCode: formData.goodsCode,
-    warehouseName: formData.warehouse, // 使用组件内置的仓库字段
+    goodsRemark: formData.goodsRemark,
+    warehouseId: formData.warehouse ? [formData.warehouse] : undefined, // 转换为数组格式
     stockState: formData.stockState ? Number(formData.stockState) : undefined,
     pageIndex: props.pagination?.pageIndex || 1,
     pageSize: props.pagination?.pageSize || 20
   }
+
+  // 清理空值参数
+  Object.keys(searchParams).forEach((key) => {
+    const paramKey = key as keyof InventoryListRequest
+    if (
+      searchParams[paramKey] === '' ||
+      searchParams[paramKey] === null ||
+      searchParams[paramKey] === undefined ||
+      (Array.isArray(searchParams[paramKey]) && (searchParams[paramKey] as any[]).length === 0)
+    ) {
+      delete searchParams[paramKey]
+    }
+  })
 
   console.log('搜索参数：', searchParams)
   emit('search', searchParams)

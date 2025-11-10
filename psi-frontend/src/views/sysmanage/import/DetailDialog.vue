@@ -3,28 +3,28 @@
   <el-dialog v-model="visible" title="模板详情" width="500px">
     <el-descriptions :column="1" border>
       <el-descriptions-item label="模板名称">
-        {{ formData.templateName || '' }}
+        {{ currentFormData.templateName || '' }}
       </el-descriptions-item>
 
       <el-descriptions-item label="存储方式">
-        {{ formData.saveType || '' }}
+        {{ currentFormData.saveType || '' }}
       </el-descriptions-item>
 
       <el-descriptions-item label="数据状态">
-        <el-tag :type="formData.status === 1 ? 'success' : 'info'">
-          {{ getDataStatusText(formData.status || 0) }}
+        <el-tag :type="currentFormData.status === 1 ? 'success' : 'info'">
+          {{ getDataStatusText(currentFormData.status || 0) }}
         </el-tag>
       </el-descriptions-item>
 
       <el-descriptions-item label="备注">
-        {{ formData.remark || '' }}
+        {{ currentFormData.remark || '' }}
       </el-descriptions-item>
     </el-descriptions>
 
     <!-- 文件预览区域 -->
-    <div class="file-preview" v-if="formData.savePath || formData.downloadUrl">
+    <div class="file-preview" v-if="currentFormData.savePath || currentFormData.downloadUrl">
       <div class="preview-title">文件操作</div>
-      <el-button type="primary" @click="handleDownload" :disabled="!formData.downloadUrl">
+      <el-button type="primary" @click="handleDownload" :disabled="!currentFormData.downloadUrl">
         <el-icon><Download /></el-icon>
         下载文件
       </el-button>
@@ -39,7 +39,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
 import type { ImportTemplateList } from '@/apis/sysmanage/import/type'
@@ -55,8 +55,16 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(props.visible)
-const formData = reactive<ImportTemplateList>({
-  ...props.formData
+
+// 使用 computed 属性来确保数据实时更新
+const currentFormData = computed<ImportTemplateList>(() => {
+  return {
+    templateName: '',
+    saveType: '',
+    status: 0,
+    remark: '',
+    ...props.formData
+  }
 })
 
 // 数据状态文本转换
@@ -70,11 +78,11 @@ const getDataStatusText = (status: number): string => {
 
 // 下载文件
 const handleDownload = async (): Promise<void> => {
-  if (formData.downloadUrl) {
+  if (currentFormData.value.downloadUrl) {
     try {
       // 创建隐藏的a标签进行下载
       const link = document.createElement('a')
-      link.href = formData.downloadUrl
+      link.href = currentFormData.value.downloadUrl
       link.target = '_blank'
 
       document.body.appendChild(link)
@@ -90,35 +98,27 @@ const handleDownload = async (): Promise<void> => {
   }
 
   // 如果没有 downloadUrl，使用原有的逻辑
-  if (!formData.id) {
+  if (!currentFormData.value.id) {
     ElMessage.warning('无法下载：缺少文件信息')
     return
   }
 }
 
+// 监听 visible 变化
 watch(
   () => props.visible,
   (val) => {
     visible.value = val
-    if (val && props.formData) {
-      Object.assign(formData, props.formData)
-    }
   }
 )
 
-// 监听formData变化
-watch(
-  () => props.formData,
-  (newFormData) => {
-    if (newFormData) {
-      Object.assign(formData, newFormData)
-    }
-  },
-  { deep: true }
-)
+// 同步 visible 变化到父组件
+watch(visible, (val) => {
+  emit('update:visible', val)
+})
 
 const handleClose = () => {
-  emit('update:visible', false)
+  visible.value = false
   emit('close')
 }
 </script>

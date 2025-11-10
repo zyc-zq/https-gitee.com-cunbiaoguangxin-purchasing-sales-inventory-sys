@@ -1,7 +1,7 @@
 /**
- * PageDTO«库存列表对象»
+ * PageDTO«InventoryListDTO»
  */
-export interface PageDTO {
+export interface PageDTO<T = any> {
   /**
    * 当前页码
    */
@@ -17,7 +17,7 @@ export interface PageDTO {
   /**
    * 当前页数据列表
    */
-  rows?: InventoryList[]
+  rows?: T[]
   /**
    * 总条数
    */
@@ -32,21 +32,29 @@ export interface InventoryList {
   /**
    * 商品辅助属性信息
    */
-  attrs?: CommodityAttributeDto[]
+  attrs?: AttrStockDTO[]
   /**
    * 商品品牌
    */
   brand?: string
   /**
+   * 商品分类id（内部使用）
+   */
+  categoryId?: string
+  /**
    * 商品分类
    */
-  categoryData?: CommodityType
+  categoryName?: string
   /**
    * 商品条码
    */
   code?: string
   /**
-   * 商品ID
+   * 商品仓库库存明细信息
+   */
+  goodsWarehouses?: WarehouseStockDTO[]
+  /**
+   * 商品ID（内部使用）
    */
   id?: string
   /**
@@ -70,73 +78,49 @@ export interface InventoryList {
    */
   threshold?: number
   /**
-   * 商品总库存数量
+   * 库存数量
    */
   totalStock?: number
   /**
    * 商品单位
    */
   unit?: string
-  /**
-   * 仓库库存明细信息（没有辅助属性时）
-   */
-  warehouses?: WarehouseDto[]
   [property: string]: any
 }
 
 /**
- * 商品辅助属性对象
+ * 商品辅助属性库存对象
  */
-export interface CommodityAttributeDto {
-  /**
-   * 商品属性条形码
-   */
-  attrCode?: string
+export interface AttrStockDTO {
   /**
    * 商品辅助属性ID（内部使用）
    */
   attrId?: string
   /**
-   * 商品属性名称
+   * 商品属性
    */
   attrName?: string
   /**
-   * 所属商品ID（内部使用）
-   */
-  pid?: string
-  /**
-   * 该商品属性的总库存
+   * 库存数量
    */
   totalStock?: number
   /**
    * 辅助属性的仓库库存明细
    */
-  warehouses?: WarehouseDto[]
+  warehouses?: WarehouseStockDTO[]
   [property: string]: any
 }
 
 /**
- * 存储信息对象
+ * 仓库库存对象
  */
-export interface WarehouseDto {
-  /**
-   * 商品辅助属性ID（内部使用）
-   */
-  attrId?: string
-  /**
-   * 所属商品ID（内部使用）
-   */
-  goodsId?: string
+export interface WarehouseStockDTO {
   /**
    * 库存数量
    */
   stockNum?: number
   /**
-   * 所属存储ID
-   */
-  storedRecordId?: string
-  /**
-   * 所属仓库ID
+   * 所属仓库ID（内部使用）
    */
   warehouseId?: string
   /**
@@ -147,36 +131,9 @@ export interface WarehouseDto {
 }
 
 /**
- * 商品类别
+ * PageDTO«InventoryDetailDTO»
  */
-export interface CommodityType {
-  /**
-   * 备注信息
-   */
-  data?: string
-  /**
-   * 商品类别id
-   */
-  id?: string
-  /**
-   * 类别名称
-   */
-  name?: string
-  /**
-   * 所属类别
-   */
-  pid?: string
-  /**
-   * 类别排序
-   */
-  sort?: number
-  [property: string]: any
-}
-
-/**
- * PageDTO«商品库存详情数据对象»
- */
-export interface DetailPageDTO {
+export interface DetailPageDTO<T = any> {
   /**
    * 当前页码
    */
@@ -192,7 +149,7 @@ export interface DetailPageDTO {
   /**
    * 当前页数据列表
    */
-  rows?: InventoryDetailDTO[]
+  rows?: T[]
   /**
    * 总条数
    */
@@ -205,17 +162,25 @@ export interface DetailPageDTO {
  */
 export interface InventoryDetailDTO {
   /**
-   * 单据信息
-   */
-  costData?: DocumentInformation
-  /**
    * 操作类型[0:减少|1:增加]
    */
   direction?: number
   /**
-   * 仓储详情id
+   * 组织ID（内部使用）
+   */
+  frameId?: string
+  /**
+   * 所属组织
+   */
+  frameName?: string
+  /**
+   * 单据ID（内部使用）
    */
   id?: string
+  /**
+   * 单据编号
+   */
+  number?: string
   /**
    * 操作数量
    */
@@ -223,7 +188,7 @@ export interface InventoryDetailDTO {
   /**
    * 操作时间
    */
-  time?: Date
+  time?: string
   /**
    * 单据类型
    */
@@ -231,33 +196,90 @@ export interface InventoryDetailDTO {
   [property: string]: any
 }
 
-/**
- * 单据信息
- */
-export interface DocumentInformation {
-  frameData?: Organization
+export interface InventoryListRequest {
   /**
-   * 单据ID
+   * 商品品牌
    */
-  id?: string
+  goodsBrand?: string
   /**
-   * 单据编号
+   * 商品类别
    */
-  number?: string
+  goodsCategoryId?: string
+  /**
+   * 商品条码
+   */
+  goodsCode?: string
+  /**
+   * 商品名称
+   */
+  goodsName?: string
+  /**
+   * 商品编号
+   */
+  goodsNumber?: string
+  /**
+   * 商品备注
+   */
+  goodsRemark?: string
+  /**
+   * 商品型号
+   */
+  goodsSpec?: string
+  /**
+   * 查询页码
+   */
+  pageIndex?: number
+  /**
+   * 查询条数
+   */
+  pageSize?: number
+  /**
+   * 库存类型：0-常规库存，1-非零库存，2-预警库存
+   */
+  stockState?: number
+  /**
+   * 仓库信息
+   */
+  warehouseId?: string[]
   [property: string]: any
 }
 
-/**
- * 组织信息
- */
-export interface Organization {
+export interface InventoryDetailRequest {
   /**
-   * 组织ID
+   * 商品ID(点开详情时的查询条件,内部使用)
    */
-  id?: string
+  goodsId: string
   /**
-   * 组织名称
+   * 商品属性(点开详情时的查询条件,内部使用)
    */
-  name?: string
+  attrName?: string
+  /**
+   * 单据编号
+   */
+  documentNumber?: string
+  /**
+   * 单据类型
+   */
+  documentTypes?: string[]
+  /**
+   * 结束日期
+   */
+  endDate?: string
+  /**
+   * 查询页码
+   */
+  pageIndex?: number
+  /**
+   * 查询条数
+   */
+  pageSize?: number
+  /**
+   * 开始日期
+   */
+  startDate?: string
+  /**
+   * 仓库ID列表(点开详情时的查询条件,内部使用)
+   */
+  warehouseIds?: string[]
   [property: string]: any
 }
