@@ -2,11 +2,11 @@ package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.AddTradeInvoiceDTO;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
@@ -23,8 +23,8 @@ import java.util.List;
  * 5. 导出报表数据（Excel/CSV）
  */
 public interface TradeInvoiceApis {
-    JsonVO<PageDTO<TradeInvoiceVO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
-    JsonVO<String> addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO);
+    JsonVO<PageDTO<TradeInvoiceDTO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
+    JsonVO<String> addTradeInvoice(AddTradeInvoiceDTO addTradeInvoiceDTO);
     ResponseEntity<Object> exportExcel( List<String> Ids) throws IOException;
     ResponseEntity<Object> exportCsv( List<String> Ids);
     JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query);
