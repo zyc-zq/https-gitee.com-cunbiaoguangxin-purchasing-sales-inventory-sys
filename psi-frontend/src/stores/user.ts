@@ -42,43 +42,162 @@ export const useUserStore = defineStore('user', {
     // 加载菜单
     async loadMenus() {
       try {
-        // 发送获取菜单请求
+      // 发送获取菜单请求
         const response = await useHttp().get<Array<MenuTreeVO>>('/login/get-menus')
         // 开发环境下输出调试信息
         if (import.meta.env.DEV) {
-          console.log('[加载菜单] API响应:', response)
-          console.log('[加载菜单] 原始数据:', response.data)
+          console.group('🔍 [加载菜单] 开始加载菜单数据')
+          console.log('[加载菜单] API响应完整对象:', response)
+          console.log('[加载菜单] 原始数据 (response.data):', response.data)
+          console.log('[加载菜单] 数据类型:', typeof response.data, Array.isArray(response.data) ? '(数组)' : '(非数组)')
+          
           // 详细分析每个菜单项的结构
           if (response.data && Array.isArray(response.data)) {
             console.log('[加载菜单] 菜单项数量:', response.data.length)
+            console.log('[加载菜单] 完整菜单树结构 (JSON):', JSON.stringify(response.data, null, 2))
+            
             response.data.forEach((menuItem, index) => {
-              console.log(`[加载菜单] 菜单项 ${index + 1} (${menuItem.name}):`, {
-                id: menuItem.id,
-                name: menuItem.name,
-                hasChildren: !!(menuItem.children && menuItem.children.length > 0),
-                childrenCount: menuItem.children?.length || 0,
-                // 检查所有可能的路径字段
-                pathFields: {
-                  href: menuItem.href,
-                  resource: menuItem.resource,
-                  path: (menuItem as any).path,
-                  url: (menuItem as any).url,
-                  route: (menuItem as any).route,
-                  link: (menuItem as any).link
-                },
-                // 列出所有字段
-                allFields: Object.keys(menuItem),
-                // 完整数据
-                fullData: menuItem
-              })
+              console.group(`[加载菜单] 菜单项 ${index + 1}: ${menuItem.name || '(未命名)'}`)
+              console.log('ID:', menuItem.id)
+              console.log('名称:', menuItem.name)
+              console.log('是否有子菜单:', !!(menuItem.children && menuItem.children.length > 0))
+              console.log('子菜单数量:', menuItem.children?.length || 0)
+              console.log('所有字段名:', Object.keys(menuItem))
+              console.log('完整数据对象:', menuItem)
+              
+              // 递归打印子菜单
+              if (menuItem.children && menuItem.children.length > 0) {
+                console.group('子菜单:')
+                menuItem.children.forEach((child, childIndex) => {
+                  console.group(`子菜单 ${childIndex + 1}: ${child.name || '(未命名)'}`)
+                  console.log('ID:', child.id)
+                  console.log('名称:', child.name)
+                  console.log('是否有子菜单:', !!(child.children && child.children.length > 0))
+                  console.log('子菜单数量:', child.children?.length || 0)
+                  console.log('完整数据对象:', child)
+                  
+                  // 三级菜单
+                  if (child.children && child.children.length > 0) {
+                    console.group('三级菜单:')
+                    child.children.forEach((grandchild, grandchildIndex) => {
+                      console.log(`三级菜单 ${grandchildIndex + 1}:`, grandchild.name || '(未命名)', grandchild)
+                    })
+                    console.groupEnd()
+                  }
+                  console.groupEnd()
+                })
+                console.groupEnd()
+              }
+              console.groupEnd()
             })
+          } else {
+            console.warn('[加载菜单] ⚠️ 响应数据不是数组或为空:', response.data)
           }
+          console.groupEnd()
         }
         if (response.data) {
           // 将后端返回的 MenuTreeVO 转换为前端需要的 Menu 格式
           const transformedMenus = this.transformMenuTree(response.data)
           if (import.meta.env.DEV) {
-            console.log('[加载菜单] 转换后的菜单数据:', transformedMenus)
+            console.group('🔄 [加载菜单] 转换后的菜单数据')
+            console.log('[加载菜单] 转换后的菜单数组:', transformedMenus)
+            console.log('[加载菜单] 转换后的菜单数量:', transformedMenus.length)
+            console.log('[加载菜单] 转换后的完整菜单树 (JSON):', JSON.stringify(transformedMenus, null, 2))
+            
+            // 详细检查每个转换后的菜单项
+            transformedMenus.forEach((menu, index) => {
+              console.group(`[加载菜单] 转换后菜单项 ${index + 1}: ${menu.text || '(未命名)'}`)
+              console.log('ID:', menu.id)
+              console.log('文本:', menu.text)
+              console.log('图标:', menu.icon)
+              console.log('路径:', menu.href)
+              console.log('父ID:', menu.pid)
+              console.log('是否有子菜单:', !!(menu.children && menu.children.length > 0))
+              console.log('子菜单数量:', menu.children?.length || 0)
+              console.log('完整数据对象:', menu)
+              
+              // 递归打印子菜单
+              if (menu.children && menu.children.length > 0) {
+                console.group('转换后的子菜单:')
+                menu.children.forEach((child, childIndex) => {
+                  console.group(`子菜单 ${childIndex + 1}: ${child.text || '(未命名)'}`)
+                  console.log('ID:', child.id)
+                  console.log('文本:', child.text)
+                  console.log('路径:', child.href)
+                  console.log('是否有子菜单:', !!(child.children && child.children.length > 0))
+                  console.log('子菜单数量:', child.children?.length || 0)
+                  console.log('完整数据对象:', child)
+                  
+                  // 三级菜单
+                  if (child.children && child.children.length > 0) {
+                    console.group('转换后的三级菜单:')
+                    child.children.forEach((grandchild, grandchildIndex) => {
+                      console.log(`三级菜单 ${grandchildIndex + 1}:`, {
+                        id: grandchild.id,
+                        text: grandchild.text,
+                        href: grandchild.href,
+                        fullData: grandchild
+                      })
+                    })
+                    console.groupEnd()
+                  }
+                  console.groupEnd()
+                })
+                console.groupEnd()
+              }
+              console.groupEnd()
+            })
+            
+            // 详细检查采购相关的菜单 - 递归查找
+            const findMenuRecursive = (menus: any[], text: string): any => {
+              for (const menu of menus) {
+                if (menu.text === text || menu.text?.includes(text)) {
+                  return menu
+                }
+                if (menu.children && menu.children.length > 0) {
+                  const found = findMenuRecursive(menu.children, text)
+                  if (found) return found
+                }
+              }
+              return null
+            }
+            const purchaseMenu = findMenuRecursive(transformedMenus, '采购')
+            if (purchaseMenu) {
+              console.group('🛒 [加载菜单] 采购菜单详情')
+              console.log('采购菜单完整数据:', purchaseMenu)
+              if (purchaseMenu.children) {
+                console.log('采购菜单子菜单数量:', purchaseMenu.children.length)
+                purchaseMenu.children.forEach((child: any, index: number) => {
+                  console.group(`采购子菜单 ${index + 1}: "${child.text}"`)
+                  console.log('完整数据:', {
+                    id: child.id,
+                    text: child.text,
+                    href: child.href,
+                    hasChildren: !!(child.children && child.children.length > 0),
+                    childrenCount: child.children?.length || 0,
+                    children: child.children
+                  })
+                  if (child.children && child.children.length > 0) {
+                    console.log('三级菜单列表:')
+                    child.children.forEach((grandchild: any, gcIndex: number) => {
+                      console.log(`  三级菜单 ${gcIndex + 1}:`, {
+                        id: grandchild.id,
+                        text: grandchild.text,
+                        href: grandchild.href,
+                        fullData: grandchild
+                      })
+                    })
+                  }
+                  console.groupEnd()
+                })
+              } else {
+                console.warn('⚠️ 采购菜单没有子菜单!')
+              }
+              console.groupEnd()
+            } else {
+              console.warn('⚠️ 未找到采购菜单!')
+            }
+            console.groupEnd()
           }
           this.menus = transformedMenus
         } else {
@@ -136,9 +255,12 @@ export const useUserStore = defineStore('user', {
           hideReport: item.hideReport || false
         }
         
-        // 递归转换子菜单
-        if (item.children && item.children.length > 0) {
-          menu.children = this.transformMenuTree(item.children)
+        // 递归转换子菜单（即使 children 是空数组也要处理，确保结构完整）
+        if (item.children && Array.isArray(item.children)) {
+          if (item.children.length > 0) {
+            menu.children = this.transformMenuTree(item.children)
+          }
+          // 注意：如果 children 是空数组，不设置 menu.children，表示这是叶子节点
         }
         
         // 开发环境下，如果叶子节点仍然没有路径，输出警告
