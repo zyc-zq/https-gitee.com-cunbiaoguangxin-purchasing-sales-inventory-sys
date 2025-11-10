@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-26 01:49:50
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-09 14:35:43
+ * @LastEditTime: 2025-11-10 20:08:17
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\InventoryQuery.vue
  * @Description: 仓库管理-库存查询主页面
 -->
@@ -28,14 +28,14 @@
     >
       <!-- 多级表头定义 -->
       <template #columns>
-        <el-table-column prop="name" label="商品名称" min-width="220px" fixed="left" />
-        <el-table-column prop="totalStock" label="库存数量" min-width="120px" />
+        <el-table-column prop="name" label="商品名称" width="160px" fixed="left" />
+        <el-table-column prop="totalStock" label="库存数量" width="120px" />
         <el-table-column label="仓库">
           <template v-for="wh in tableColumn" :key="wh.warehouseId">
             <el-table-column
               :prop="`warehouse_${wh.warehouseId}.stockNum`"
               :label="wh.name"
-              min-width="90px"
+              width="90px"
             />
           </template>
         </el-table-column>
@@ -49,9 +49,9 @@
         <el-table-column prop="remark" label="商品备注" min-width="160px" />
 
         <!-- 操作列 - 使用自定义模板 -->
-        <el-table-column label="相关操作" min-width="100px" fixed="right">
+        <el-table-column label="相关操作" align="center" min-width="100px" fixed="right">
           <template #default="scope">
-            <el-button @click="showStockDetail(scope.row)">详情</el-button>
+            <el-button @click="showStockDetail(scope.row)" size="small">详情</el-button>
           </template>
         </el-table-column>
       </template>
@@ -60,7 +60,7 @@
       <template #customercell="{ column, prop, row }">
         <!-- 仓库库存显示 -->
         <template v-if="prop.startsWith('warehouse_') && prop.endsWith('.stockNum')">
-          <template v-if="row.hasOwnProperty('attrs') && row.attrs && row.attrs.length > 0">
+          <template v-if="row.attrs && row.attrs.length > 0">
             <span>-</span>
           </template>
           <template v-else>
@@ -69,8 +69,8 @@
         </template>
 
         <!-- 商品分类显示 -->
-        <template v-else-if="prop === 'categoryName'">
-          {{ row.categoryName || '-' }}
+        <template v-else-if="prop === 'categoryData.name'">
+          {{ row.categoryData?.name || '-' }}
         </template>
 
         <!-- 辅助属性名称显示 -->
@@ -169,14 +169,12 @@ const tableOperBtns = ref<MyTableOperationsBtn[]>([
 ])
 
 // 处理数据，将仓库记录转换为表格列数据
-function processInventoryData(data: InventoryList[]) {
-  return data.map(function (item) {
-    const processedItem: Record<string, any> = {
+const processInventoryData = (data: InventoryList[]) => {
+  return data.map((item) => {
+    const processedItem: any = {
       ...item,
       // 添加商品ID字段，用于详情弹窗
-      goodsId: item.id,
-      // 确保attrs存在
-      attrs: item.attrs || []
+      goodsId: item.id
     }
 
     // 处理仓库数据 - 使用新的 goodsWarehouses 字段
@@ -226,7 +224,7 @@ function processInventoryData(data: InventoryList[]) {
 }
 
 // 显示库存详情
-function showStockDetail(row: any) {
+const showStockDetail = (row: any) => {
   console.log('显示详情:', row)
 
   // 如果是辅助属性，则显示其父级商品的详情
@@ -254,13 +252,13 @@ function showStockDetail(row: any) {
 }
 
 // 处理弹窗关闭
-function handleDetailDialogClose() {
+const handleDetailDialogClose = () => {
   stockDetailDialog.visible = false
   stockDetailDialog.goodsData = null
 }
 
 // 处理详情弹窗的导出事件
-function handleDetailExport(exportData: any) {
+const handleDetailExport = (exportData: any) => {
   console.log('处理详情导出:', exportData)
   ElMessage({
     type: 'info',
@@ -269,7 +267,7 @@ function handleDetailExport(exportData: any) {
 }
 
 // 获取库存数据
-async function fetchInventoryData(): Promise<void> {
+const fetchInventoryData = async (): Promise<void> => {
   try {
     const params: InventoryListRequest = {
       pageIndex: tablePageData.pageIndex,
@@ -376,7 +374,7 @@ function extractWarehouseColumns(data: InventoryList[]) {
 }
 
 // 搜索方法
-function handleSearch(resetPage?: number): void {
+const handleSearch = (resetPage?: number): void => {
   if (resetPage) {
     tablePageData.pageIndex = 1
   }
@@ -391,7 +389,7 @@ function handlePageChange(data: PageDTO<any>): void {
 }
 
 // NormalTable 操作按钮点击处理
-function handleTableOperClick(index: number, row: any, evtname: string): void {
+const handleTableOperClick = (index: number, row: any, evtname: string): void => {
   switch (evtname) {
     case 'detail':
       showStockDetail(row)
@@ -529,7 +527,7 @@ function handleExport(): void {
 }
 
 // 刷新
-function handleReload(): void {
+const handleReload = (): void => {
   fetchInventoryData()
   ElMessage({
     type: 'success',
@@ -548,10 +546,5 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-/* 覆盖表格样式，让第一列居左，其他列居中 */
-:deep(.el-table .el-table__header-wrapper .el-table__header .el-table__cell:first-child),
-:deep(.el-table .el-table__body-wrapper .el-table__body .el-table__cell:first-child) {
-  text-align: left !important;
 }
 </style>

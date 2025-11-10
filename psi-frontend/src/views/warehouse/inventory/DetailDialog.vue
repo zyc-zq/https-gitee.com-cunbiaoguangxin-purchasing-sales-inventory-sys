@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-29 07:56:03
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-09 14:25:06
+ * @LastEditTime: 2025-11-10 20:05:29
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\DetailDialog.vue
  * @Description: 仓库管理-库存详情弹窗
 -->
@@ -237,8 +237,8 @@ function handleSearch(formData: SearchFormData) {
   searchParams.value = {
     documentNumber: formData.documentNumber,
     documentTypes: formData.documentTypes,
-    startDate: formData.startDate,
-    endDate: formData.endDate
+    startDate: formData.startTime ? new Date(formData.startTime) : undefined,
+    endDate: formData.endTime ? new Date(formData.endTime) : undefined
   }
 
   tableData.pageIndex = 1 // 搜索时重置到第一页

@@ -15,7 +15,8 @@ import {
   getOverviewStock,
   getAssets,
   getFunds
-} from '@/apis/dashboard'
+} from '@/apis/dashboard/dashboard'
+import dayjs from 'dayjs'
 
 type FundItem = { name: string; value: number }
 
@@ -68,6 +69,7 @@ const COLOR_POS = '#52c41a'
 // 顶部四项
 async function fetchStatistics() {
   const { data } = await getStatistics()
+  if (!data) return
   kpis.value = [
     {
       key: 'sales',
@@ -107,29 +109,54 @@ async function fetchStatistics() {
 // 常用功能
 async function fetchShortcuts() {
   const { data } = await getFunctions()
+  if (!data) return
   shortcuts.value = data
 }
 
 // 汇总信息
 async function fetchSummary() {
   const { data } = await getSummary()
+  if (!data) return
   summary.value = data
 }
 
 // 数据概览
-async function fetchOverviewData(i = activeDot.value) {
-  const funcs = [
-    getOverviewPurchase,
-    getOverviewPurchaseReturn,
-    getOverviewSale,
-    getOverviewSaleReturn,
-    getOverviewReceipt,
-    getOverviewPayment,
-    getOverviewStock
-  ]
-  const func = funcs[i]
-  const { data } = await func()
+const today = dayjs().format('YYYY-MM-DD')
+const thirtyDaysAgo = dayjs().subtract(29, 'day').format('YYYY-MM-DD')
+const defaultRange = { startDate: thirtyDaysAgo, endDate: today } //采购单
+const purchaseReturnParams = {
+  type: '采购退货单', // 采购退货单
+  startDate: thirtyDaysAgo, // 复用已有的日期
+  endDate: today
+}
+const saleParams = {
+  type: '销售单', //销售单
+  startDate: thirtyDaysAgo,
+  endDate: today
+}
+const saleReturnParams = { type: '销售退货单' } //销售退货单
+const receiptParams = { type: '收款单' } // 收款单
+const defaultPaymentParams = { type: '付款单', from: thirtyDaysAgo, to: today }
 
+async function fetchOverviewData(i = activeDot.value) {
+  const overviewFetchers = [
+    () => getOverviewPurchase(defaultRange),
+    () => getOverviewPurchaseReturn(purchaseReturnParams),
+    () => getOverviewSale(saleParams),
+    () => getOverviewSaleReturn(saleReturnParams),
+    () => getOverviewReceipt(receiptParams),
+    () => getOverviewPayment(defaultPaymentParams),
+    getOverviewStock
+    // () => getOverviewStock(defaultRange),
+  ]
+
+  const fetcher = overviewFetchers[i]
+  const { data } = await fetcher()
+  if (!data) {
+    if (i < 6) overviewData.value = []
+    else stockData.value = []
+    return
+  }
   if (i < 6) {
     // 折线图：date-value 对应
     overviewData.value = data.list as { date: string; value: number }[]
@@ -144,12 +171,14 @@ async function fetchOverviewData(i = activeDot.value) {
 // 资产数据
 async function fetchAssets() {
   const { data } = await getAssets()
+  if (!data) return
   assets.value = data.list
 }
 
 // 资金数据
 async function fetchFundsData() {
   const { data } = await getFunds()
+  if (!data) return
   fundsData.value = data.list
   drawFunds()
 }
