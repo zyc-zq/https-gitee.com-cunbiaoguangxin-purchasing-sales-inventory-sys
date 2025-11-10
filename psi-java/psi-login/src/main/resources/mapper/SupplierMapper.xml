@@ -6,9 +6,10 @@
         <id column="id" jdbcType="VARCHAR" property="id" />
         <result column="pid" jdbcType="VARCHAR" property="pid" />
         <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="resource" jdbcType="VARCHAR" property="href" />
     </resultMap>
 
     <select id="selectAllMenu" resultMap="BaseResultMap">
-        SELECT id,name,pid FROM menu
+        SELECT id,name,pid,resource FROM menu
     </select>
 </mapper>

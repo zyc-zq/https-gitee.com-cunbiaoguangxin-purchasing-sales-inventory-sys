@@ -32,9 +32,9 @@ public class Menu implements Serializable {
      */
     private String name;
     /**
-     * 功能
+     * 路由路劲
      */
-    private List<Fun> fun = new ArrayList<>();
+    private String href;
     /**
      * 子菜单
      */
