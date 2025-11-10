@@ -261,128 +261,100 @@
         </where>
         GROUP BY sr.id, f.name, cus.name, sr.total
         ) AS totalSum;
-
     </select>
-    <select id="selectInvoiceWithConditions" resultType="com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO">
+
+    <select id="selectInvoiceWithConditions"
+            resultType="com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO">
         SELECT
-        i.id,
-        i.type,
-        -- 取所属组织frame
+        bill.id AS id,
+        bill.type AS type,
+        f.name AS frame,
+        IF(bill.type IN ('sell','sre'), cu.name, su.name) AS unit,
+        bill.time AS time,
+        bill.number AS number,
         CASE
-            <!--[][]具体用buy 还是 采购，看数据库-->
-            WHEN i.type = '采购' THEN b.frame
-            WHEN i.type = '采购退货' THEN br.frame
-            WHEN i.type = '销售' THEN s.frame
-            WHEN i.type = '销售退货' THEN sr.frame
-            ELSE NULL
-        END AS frame,
-        i.time,
-        i.class AS number,
-        -- 【取开票状态】
-        CASE
-            WHEN i.type = '采购' THEN b.invoice
-            WHEN i.type = '采购退货' THEN br.invoice
-            WHEN i.type = '销售' THEN s.invoice
-            WHEN i.type = '销售退货' THEN sr.invoice
-            ELSE NULL
-            END AS invoiceStatus,
-        -- 【取单据金额】根据 type 判断从哪个表取数据
-        CASE
-            WHEN i.type IN ('采购', '采购退货') THEN
-                        CASE
-                            WHEN i.type = '采购' THEN b.total
-                            ELSE br.total
-                            END
-            WHEN i.type IN ('销售', '销售退货') THEN
-                        CASE
-                            WHEN i.type = '销售' THEN s.total
-                            ELSE sr.total
-                            END
-            ELSE 0
-        END AS total,
-        -- 【取开票金额,未开票金额】
-        -- [][]已开票金额（即 invoice.money）
-        i.money AS invoicedCount,
-        -- 未开票金额 = total - invoicedCount
-        (CASE
-            WHEN i.type IN ('采购', '采购退货') THEN
-                CASE
-                    WHEN i.type = '采购' THEN b.total
-                    ELSE br.total
-                    END
-            WHEN i.type IN ('销售', '销售退货') THEN
-                CASE
-                    WHEN i.type = '销售' THEN s.total
-                    ELSE sr.total
-                    END
-        END - i.money) AS disinvoicedCount,
-        -- 已开票金额 = invoice.money
-        i.money AS invoiceTotal
+        WHEN bill.inv_status = 3 THEN '无需开具'
+        WHEN IFNULL(inv.opened_amount,0) = 0 THEN '未开票'
+        WHEN IFNULL(inv.opened_amount,0) &lt; bill.total THEN '部分开票'
+        ELSE '已开票'
+        END AS status,
+        bill.total AS total,
+        IFNULL(inv.opened_amount,0) AS invoicedCount,
+        GREATEST(bill.total - IFNULL(inv.opened_amount,0), 0) AS disinvoicedCount,
+        CAST(0 AS DECIMAL(16,2)) AS invoiceTotal
+        FROM
+        (
+        /* 统一成一张“单据基表” */
+        SELECT 'buy' AS type, b.id, b.frame, b.supplier AS unit_id,
+        b.time, b.number, b.actual AS total, b.invoice AS inv_status
+        FROM buy b
+        UNION ALL
+        SELECT 'bre' AS type, br.id, br.frame, br.supplier AS unit_id,
+        br.time, br.number, br.actual AS total, br.invoice AS inv_status
+        FROM bre br
+        UNION ALL
+        SELECT 'sell' AS type, s.id, s.frame, s.customer AS unit_id,
+        s.time, s.number, s.actual AS total, s.invoice AS inv_status
+        FROM sell s
+        UNION ALL
+        SELECT 'sre' AS type, sr.id, sr.frame, sr.customer AS unit_id,
+        sr.time, sr.number, sr.actual AS total, sr.invoice AS inv_status
+        FROM sre sr
+        ) bill
+        /* 发票金额汇总 */
+        LEFT JOIN (
+        SELECT `type`, `class` AS bill_id, SUM(money) AS opened_amount
+        FROM invoice
+        GROUP BY `type`, `class`
+        ) inv
+        ON inv.`type` = bill.type AND inv.bill_id = bill.id
+        /* 组织与往来单位名称 */
+        LEFT JOIN frame f ON f.id = bill.frame
+        LEFT JOIN customer cu ON (bill.type IN ('sell','sre') AND cu.id = bill.unit_id)
+        LEFT JOIN supplier su ON (bill.type IN ('buy','bre') AND su.id = bill.unit_id)
 
-        FROM invoice i
-        LEFT JOIN buy b ON b.number = i.class AND i.type = '采购'
-        LEFT JOIN bre br ON br.number = i.class AND i.type = '采购退货'
-        LEFT JOIN sell s ON s.number = i.class AND i.type = '销售'
-        LEFT JOIN sre sr ON sr.number = i.class AND i.type = '销售退货'
         <where>
-            <if test="supplier != null and supplier != ''  and (type = 'buy' or type = 'bre')">
-                <!--如果type是buy，去buy查出和supplier模糊匹配的条目-->
-                <!--如果type是bre，去bre查出和supplier模糊匹配的条目-->
-                AND `class` IN (
-                <!--[][]这里应该是number-->
-                SELECT `number` FROM (
-                    <choose>
-                        <when test="'buy'.equals(type)">
-                            SELECT `number` FROM buy WHERE supplier IN (
-                            SELECT id FROM supplier WHERE name LIKE CONCAT('%', #{supplier}, '%')
-                            )
-                        </when>
-                        <otherwise>
-                            SELECT `number` FROM bre WHERE supplier IN (
-                            SELECT id FROM supplier WHERE name LIKE CONCAT('%', #{supplier}, '%')
-                            )
-                        </otherwise>
-                    </choose>
-                    )AS sub_query
-                )
+            <!-- 单据编号 模糊 -->
+            <if test="q.number != null and q.number != ''">
+                AND bill.number LIKE CONCAT('%', #{q.number}, '%')
             </if>
 
-            <if test="customer != null and customer != ''  and (type = 'sell' or type = 'sre')">
-                <!--如果type是sell，去sell查出和customer模糊匹配的条目-->
-
-                <!--如果type是sre，去sre查出和customer模糊匹配的条目-->
-                AND `class` IN (
-                    <!--[][]这里应该是number-->
-                    SELECT `number` FROM (
-                    <choose>
-                        <when test='type == "sell"'>
-                            SELECT number FROM sell WHERE customer IN (
-                            SELECT id FROM customer WHERE name LIKE CONCAT('%', #{customer}, '%')
-                            )
-                        </when>
-                        <otherwise>
-                            SELECT number FROM sre WHERE customer IN (
-                            SELECT id FROM customer WHERE name LIKE CONCAT('%', #{customer}, '%')
-                            )
-                        </otherwise>
-                    </choose>
-                    ) AS sub_query
-                )
+            <!-- 单据类型 多选 -->
+            <if test="q.type != null and q.type.size > 0">
+                AND bill.type IN
+                <foreach collection="q.type" item="t" open="(" separator="," close=")">
+                    #{t}
+                </foreach>
             </if>
 
-            <if test="number != null and number != ''">
-                AND `class` LIKE CONCAT('%', #{number}, '%')
+            <!-- 发票状态 多选（使用主表枚举 0/1/2/3） -->
+            <if test="q.status != null and q.status.size > 0">
+                AND bill.inv_status IN
+                <foreach collection="q.status" item="s" open="(" separator="," close=")">
+                    #{s}
+                </foreach>
             </if>
-            <if test="startDate != null">
-                AND i.time &gt; #{startDate}
+
+            <!-- 供应商过滤：仅对 buy/bre 生效 -->
+            <if test="q.supplier != null and q.supplier != ''">
+                AND (bill.type IN ('buy','bre') AND su.id = #{q.supplier})
             </if>
-            <if test="endDate != null">
-                AND i.time &lt; #{endDate}
+
+            <!-- 客户过滤：仅对 sell/sre 生效 -->
+            <if test="q.customer != null and q.customer != ''">
+                AND (bill.type IN ('sell','sre') AND cu.id = #{q.customer})
             </if>
-            <if test="type != null and type != ''">
-                AND i.type = #{type}
+
+            <!-- 起止日期（LocalDate，拼成一整天） -->
+            <if test="q.startDate != null">
+                AND bill.time &gt;= CONCAT(#{q.startDate}, ' 00:00:00')
+            </if>
+            <if test="q.endDate != null">
+                AND bill.time &lt;= CONCAT(#{q.endDate}, ' 23:59:59')
             </if>
         </where>
+
+        ORDER BY bill.time DESC, bill.number DESC
     </select>
 
 </mapper>

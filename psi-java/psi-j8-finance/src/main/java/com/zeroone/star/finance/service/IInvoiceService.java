@@ -3,9 +3,9 @@ package com.zeroone.star.finance.service;
 import com.zeroone.star.finance.entity.Invoice;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.AddTradeInvoiceDTO;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
-import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
@@ -28,7 +28,7 @@ public interface IInvoiceService extends IService<Invoice> {
 
     ResponseEntity<Object> exportInvoiceCsv( List<String> Ids);
 
-    PageDTO<TradeInvoiceVO> listTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
+    PageDTO<TradeInvoiceDTO> listTradeInvoice(TradeInvoiceQuery query);
 
-    void addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO);
+    void addTradeInvoice(AddTradeInvoiceDTO addTradeInvoiceDTO);
 }

@@ -1,6 +1,6 @@
 package com.zeroone.star.finance.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -12,10 +12,9 @@ import com.zeroone.star.finance.service.IInvoiceService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.AddTradeInvoiceDTO;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
-import com.zeroone.star.project.vo.j8.finance.TradeInvoiceVO;
-import org.apache.commons.lang.StringUtils;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -27,13 +26,11 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -60,11 +57,12 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
 
     /**
      * 导出购销发票的数据为excel
+     *
      * @return ResponseEntity<Object> 下载的地址
      * @throws IOException
      */
     @Override
-    public ResponseEntity<Object> exportInvoiceExcel( List<String> Ids ) throws IOException {
+    public ResponseEntity<Object> exportInvoiceExcel(List<String> Ids) throws IOException {
         // 1. 查询导出数据
         List<InvoiceExportDTO> exportData = invoiceMapper.getInvoiceExportData(Ids);
         // 2. 处理空数据
@@ -90,11 +88,12 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
 
 
     /**
-     *导出发票的数据为cvs
+     * 导出发票的数据为cvs
+     *
      * @return ResponseEntity<Object>
      */
     @Override
-        public ResponseEntity<Object> exportInvoiceCsv( List<String> Ids) {
+    public ResponseEntity<Object> exportInvoiceCsv(List<String> Ids) {
 
         // 1. 查询导出数据
         List<InvoiceExportDTO> exportData = invoiceMapper.getInvoiceExportData(Ids);
@@ -115,17 +114,7 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
 
         // 写入数据行
         for (InvoiceExportDTO dto : exportData) {
-            csvBuilder
-                    .append(dto.getBillType() == null ? "" : dto.getBillType()).append(",")
-                    .append(dto.getOrg() == null ? "" : dto.getOrg()).append(",")
-                    .append(dto.getContactUnit() == null ? "" : dto.getContactUnit()).append(",")
-                    .append(dto.getBillTime() != null ? dto.getBillTime().format(timeFormatter) : "").append(",")
-                    .append(dto.getBillNumber() == null ? "" : dto.getBillNumber()).append(",")
-                    .append(dto.getInvoiceStatus() == null ? "" : dto.getInvoiceStatus()).append(",")
-                    .append(dto.getBillAmount() == null ? "" : dto.getBillAmount()).append(",")
-                    .append(dto.getInvoicedAmount() == null ? "" : dto.getInvoicedAmount()).append(",")
-                    .append(dto.getUninvoicedAmount() == null ? "" : dto.getUninvoicedAmount())
-                    .append("\n");
+            csvBuilder.append(dto.getBillType() == null ? "" : dto.getBillType()).append(",").append(dto.getOrg() == null ? "" : dto.getOrg()).append(",").append(dto.getContactUnit() == null ? "" : dto.getContactUnit()).append(",").append(dto.getBillTime() != null ? dto.getBillTime().format(timeFormatter) : "").append(",").append(dto.getBillNumber() == null ? "" : dto.getBillNumber()).append(",").append(dto.getInvoiceStatus() == null ? "" : dto.getInvoiceStatus()).append(",").append(dto.getBillAmount() == null ? "" : dto.getBillAmount()).append(",").append(dto.getInvoicedAmount() == null ? "" : dto.getInvoicedAmount()).append(",").append(dto.getUninvoicedAmount() == null ? "" : dto.getUninvoicedAmount()).append("\n");
         }
 
         // 4. 构建响应头
@@ -143,55 +132,43 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
 
     /**
      * 获取发票列表（支持条件查询+分页）
-     * @param tradeInvoiceQuery 查询参数
+     *
+     * @param query 查询参数
      * @return PageDTO<TradeInvoiceVO> 列表
      */
     @Override
-    public PageDTO<TradeInvoiceVO> listTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery) {
-
-        // 创建分页对象
-        PageHelper.startPage((int) tradeInvoiceQuery.getPageIndex(), (int) tradeInvoiceQuery.getPageSize());
-
-        // 调用自定义的 MyBatis 查询方法
-        Page<TradeInvoiceVO> resultPage = invoiceMapper.selectInvoiceWithConditions(tradeInvoiceQuery);
-
-
-
-        // 返回分页结果
-        return new PageDTO<>(
-                tradeInvoiceQuery.getPageIndex(),
-                tradeInvoiceQuery.getPageSize(),
-                resultPage.getTotal(),
-                (long) resultPage.getPages(),
-                resultPage.getResult()
-                );
+    public PageDTO<TradeInvoiceDTO> listTradeInvoice(TradeInvoiceQuery query) {
+        Page<TradeInvoiceDTO> page = new Page<>((int) query.getPageIndex(), (int) query.getPageSize());
+        IPage<TradeInvoiceDTO> result = invoiceMapper.selectInvoiceWithConditions(page, query);
+        return PageDTO.create((com.baomidou.mybatisplus.extension.plugins.pagination.Page<TradeInvoiceDTO>) result);
     }
 
     /**
      * 2.开票（新增发票数据）
-     * @param tradeInvoiceDTO
+     *
+     * @param addTradeInvoiceDTO
      */
     @Override
     @Transactional
-    public void addTradeInvoice(TradeInvoiceDTO tradeInvoiceDTO) {
-        if (tradeInvoiceDTO == null) {
+    public void addTradeInvoice(AddTradeInvoiceDTO addTradeInvoiceDTO) {
+        if (addTradeInvoiceDTO == null) {
             //抛出异常
             throw new RuntimeException("发票数据不能为空");
         }
-        if(tradeInvoiceDTO.getNumber()==null || tradeInvoiceDTO.getNumber() == ""){
+        if (addTradeInvoiceDTO.getNumber() == null || addTradeInvoiceDTO.getNumber() == "") {
             throw new RuntimeException("发票号码不能为空");
         }
 
         // 创建发票实体对象
         Invoice invoice = new Invoice();
 
-        BeanUtils.copyProperties(tradeInvoiceDTO, invoice);
+        BeanUtils.copyProperties(addTradeInvoiceDTO, invoice);
         // 执行插入操作
         this.save(invoice);
 
         //class和单据里面的number产生关联
         //根据type(单据类型(sell/sre/buy/bre))和开票金额去不同表更新里面的invoice字段（通过比较开票金额和单据费用cost的大小）（0:未开票|1:部分开票|2:已开票）
-        invoiceMapper.updateOrderWithInvoice(invoice.getClazz(),invoice.getType(),invoice.getMoney());
+        invoiceMapper.updateOrderWithInvoice(invoice.getClazz(), invoice.getType(), invoice.getMoney());
 
 
     }
