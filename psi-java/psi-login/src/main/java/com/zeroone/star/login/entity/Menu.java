@@ -36,6 +36,10 @@ public class Menu implements Serializable {
      */
     private String href;
     /**
+     * 菜单类型
+     */
+    private boolean hasReport;
+    /**
      * 子菜单
      */
     private List<MenuTreeVO> children = new ArrayList<>();

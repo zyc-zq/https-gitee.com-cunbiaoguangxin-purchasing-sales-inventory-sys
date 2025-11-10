@@ -23,6 +23,8 @@ public class MenuTreeVO{
     private String name;
     @ApiModelProperty(value = "路由路径", example = "/home")
     private String href;
+    @ApiModelProperty(value = "菜单类型", example = "true")
+    private boolean hasReport;
     @ApiModelProperty(value = "节点包含的子节点")
     private List<MenuTreeVO> children = new ArrayList<>();
 

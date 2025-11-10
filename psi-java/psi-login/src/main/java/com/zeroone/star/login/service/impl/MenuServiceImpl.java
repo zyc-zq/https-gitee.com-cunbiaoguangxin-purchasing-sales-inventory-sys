@@ -47,6 +47,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
             m.setId(menu.getValue().getId());
             m.setName(menu.getValue().getName());
             m.setHref(menu.getValue().getHref());
+            m.setHasReport(menu.getValue().isHasReport());
             temp.put(menu.getKey(),m);
         }
         //找到默认菜单，根节点pid为-1
