@@ -8,11 +8,11 @@
             <when test='type == "销售"'>
                 UPDATE sell
                 SET invoice =
-                    CASE
-                        WHEN cost > #{money} THEN 1
-                        WHEN cost = #{money} THEN 2
-                        ELSE 0
-                        END
+                CASE
+                WHEN cost > #{money} THEN 1
+                WHEN cost = #{money} THEN 2
+                ELSE 0
+                END
                 WHERE number = #{clazz}
             </when>
 
@@ -20,11 +20,11 @@
             <when test='type == "销售退货"'>
                 UPDATE sre
                 SET invoice =
-                    CASE
-                        WHEN cost > #{money} THEN 1
-                        WHEN cost = #{money} THEN 2
-                        ELSE 0
-                        END
+                CASE
+                WHEN cost > #{money} THEN 1
+                WHEN cost = #{money} THEN 2
+                ELSE 0
+                END
                 WHERE number = #{clazz}
             </when>
 
@@ -32,11 +32,11 @@
             <when test='type == "采购"'>
                 UPDATE buy
                 SET invoice =
-                    CASE
-                        WHEN cost > #{money} THEN 1
-                        WHEN cost = #{money} THEN 2
-                        ELSE 0
-                        END
+                CASE
+                WHEN cost > #{money} THEN 1
+                WHEN cost = #{money} THEN 2
+                ELSE 0
+                END
                 WHERE number = #{clazz}
             </when>
 
@@ -44,11 +44,11 @@
             <when test='type == "采购退货"'>
                 UPDATE bre
                 SET invoice =
-                    CASE
-                        WHEN cost > #{money} THEN 1
-                        WHEN cost = #{money} THEN 2
-                        ELSE 0
-                        END
+                CASE
+                WHEN cost > #{money} THEN 1
+                WHEN cost = #{money} THEN 2
+                ELSE 0
+                END
                 WHERE number = #{clazz}
             </when>
         </choose>
@@ -278,7 +278,7 @@
         WHEN IFNULL(inv.opened_amount,0) &lt; bill.total THEN '部分开票'
         ELSE '已开票'
         END AS status,
-        bill.total AS total,
+        bill.total AS totalCount,
         IFNULL(inv.opened_amount,0) AS invoicedCount,
         GREATEST(bill.total - IFNULL(inv.opened_amount,0), 0) AS disinvoicedCount,
         CAST(0 AS DECIMAL(16,2)) AS invoiceTotal
@@ -355,6 +355,47 @@
         </where>
 
         ORDER BY bill.time DESC, bill.number DESC
+    </select>
+
+    <select id="selectBillSnapshot" resultType="com.zeroone.star.finance.entity.BillSnapshot">
+        SELECT b.type, b.id, b.actual, b.inv_status AS invStatus,
+        IFNULL(i.opened_amount, 0) AS openedAmount
+        FROM (
+        <trim suffixOverrides="UNION ALL">
+            <if test="buyIds != null and buyIds.size() > 0">
+                SELECT 'buy' AS type, id, actual, invoice AS inv_status
+                FROM buy
+                WHERE id IN
+                <foreach collection="buyIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+                UNION ALL
+            </if>
+            <if test="breIds != null and breIds.size() > 0">
+                SELECT 'bre' AS type, id, actual, invoice AS inv_status
+                FROM bre
+                WHERE id IN
+                <foreach collection="breIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+                UNION ALL
+            </if>
+            <if test="sellIds != null and sellIds.size() > 0">
+                SELECT 'sell' AS type, id, actual, invoice AS inv_status
+                FROM sell
+                WHERE id IN
+                <foreach collection="sellIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+                UNION ALL
+            </if>
+            <if test="sreIds != null and sreIds.size() > 0">
+                SELECT 'sre' AS type, id, actual, invoice AS inv_status
+                FROM sre
+                WHERE id IN
+                <foreach collection="sreIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+            </if>
+        </trim>
+        ) b
+        LEFT JOIN (
+        SELECT `type`, `class` AS bill_id, SUM(money) AS opened_amount
+        FROM invoice
+        GROUP BY `type`, `class`
+        ) i ON i.`type` = b.type AND i.bill_id = b.id
     </select>
 
 </mapper>

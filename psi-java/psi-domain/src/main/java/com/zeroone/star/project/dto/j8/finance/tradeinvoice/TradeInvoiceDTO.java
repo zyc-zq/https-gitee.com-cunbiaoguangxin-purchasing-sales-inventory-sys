@@ -27,7 +27,7 @@ public class TradeInvoiceDTO {
     @ApiModelProperty(value = "发票状态", example = "已开票")
     private String status;
     @ApiModelProperty(value = "单据金额", example = "12345.67")
-    private BigDecimal total;
+    private BigDecimal totalCount;
     @ApiModelProperty(value = "已开票金额", example = "12345.67")
     private BigDecimal invoicedCount;
     @ApiModelProperty(value = "未开票金额", example = "0.00")

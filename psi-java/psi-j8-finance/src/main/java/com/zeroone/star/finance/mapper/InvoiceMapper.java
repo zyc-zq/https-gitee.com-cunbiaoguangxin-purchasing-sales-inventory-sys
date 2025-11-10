@@ -1,13 +1,14 @@
 package com.zeroone.star.finance.mapper;
 
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.zeroone.star.finance.entity.Invoice;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.github.pagehelper.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.finance.entity.BillSnapshot;
+import com.zeroone.star.finance.entity.Invoice;
 import com.zeroone.star.finance.entity.InvoiceExportDTO;
-import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -44,7 +45,13 @@ public interface InvoiceMapper extends BaseMapper<Invoice> {
      * 查询发票列表（支持条件查询+分页）
      *
      * @param query 查询参数
-     * @return Page<Invoice>
+     * @return IPage<Invoice>
      */
     IPage<TradeInvoiceDTO> selectInvoiceWithConditions(Page<TradeInvoiceDTO> page, @Param("q") TradeInvoiceQuery query);
+
+
+    List<BillSnapshot> selectBillSnapshot(@Param("buyIds") List<String> buyIds,
+                                          @Param("breIds") List<String> breIds,
+                                          @Param("sellIds") List<String> sellIds,
+                                          @Param("sreIds") List<String> sreIds);
 }

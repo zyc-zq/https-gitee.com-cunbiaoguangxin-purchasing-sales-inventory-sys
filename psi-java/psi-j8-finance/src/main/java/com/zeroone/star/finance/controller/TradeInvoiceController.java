@@ -3,16 +3,19 @@ package com.zeroone.star.finance.controller;
 import com.zeroone.star.finance.service.IInvoiceService;
 import com.zeroone.star.finance.service.IInvoiceSummaryViewService;
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.AddTradeInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import com.zeroone.star.project.j8.finance.TradeInvoiceApis;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -56,15 +59,19 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     /**
      * 2.开票（新增发票数据）
      *
-     * @param addTradeInvoiceDTO 发票数据
+     * @param dto 发票数据
      * @return 新增发票结果
      */
-    @PostMapping("/add")
-    @ApiOperation("开票")
-    public JsonVO<String> addTradeInvoice(AddTradeInvoiceDTO addTradeInvoiceDTO) {
-        invoiceService.addTradeInvoice(addTradeInvoiceDTO);
-        return JsonVO.success("开票成功");
-
+    @ApiOperation(value = "开票", notes = "批量为 buy/bre/sell/sre 单据开具发票")
+    @ApiResponses({
+            @ApiResponse(code = 200, message = "OK"),
+            @ApiResponse(code = 400, message = "参数校验失败"),
+            @ApiResponse(code = 500, message = "服务器内部错误")
+    })
+    @PostMapping(value = "/add")
+    public JsonVO<String> addTradeInvoice(@Validated @RequestBody AddTradeInvoiceDTO dto) {
+        invoiceService.addTradeInvoice(dto);
+        return JsonVO.success("OK");
     }
 
     /**
