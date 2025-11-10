@@ -53,13 +53,30 @@ public:			//定义接口
 	}
 
 
-
-
 	// 3.1 定义导出接口描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Cus_State.export.summary"), exportSample, Cus_StateQuery, Void, API_TAG2);
+	ENDPOINT_INFO(exportSample) {
+		API_DEF_ADD_AUTH();
+		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("Cus_State.export.summary"));
+		API_DEF_ADD_TAG(API_TAG2);
+		API_DEF_ADD_RSP_JSON(Void);
+		API_DEF_QUERY_PARAM_BUILD(Cus_StateQuery);
+		// 定义其他查询参数描述
+		API_DEF_ADD_QUERY_PARAMS(String, "starttime", ZH_WORDS_GETTER("Cus_State.field.starttime"), "2024-10-10", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "endtime", ZH_WORDS_GETTER("Cus_State.field.endtime"), "2025-10-10", false);
+		API_DEF_ADD_QUERY_PARAMS(Boolean, "is_detail", ZH_WORDS_GETTER("Cus_State.field.is_detail"), "false", true);
+		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("Cus_State.field.name"), ZH_WORDS_GETTER("Cus_State.field.sample"), true);
+	}
+
+	//API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Cus_State.export.summary"), exportSample, Cus_StateQuery, Void,API_TAG2);
+
 	// 3.2 定义导出接口处理
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/customerState/export", exportSample, QUERIES(QueryParams, queryParams),
-		API_HANDLER_QUERY_PARAM(Cus_AllQuery, Cus_StateQuery, queryParams); return execExportAllCus(Cus_AllQuery););
+	ENDPOINT(API_M_GET, "/customerState/export", exportSample, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+		API_HANDLER_QUERY_PARAM(Cus_AllQuery, Cus_StateQuery, queryParams);
+		return execExportAllCus(Cus_AllQuery);
+	}
+
+	//API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/customerState/export", exportSample, QUERIES(QueryParams, queryParams),
+	//	API_HANDLER_QUERY_PARAM(Cus_AllQuery, Cus_StateQuery, queryParams); return execExportAllCus(Cus_AllQuery););
 
 
 private:		//定义接口执行函数
