@@ -28,8 +28,8 @@ public class SaleDTO {
     @ApiModelProperty(value = "客户", example = "3001")
     private String customer;
 
-    @ApiModelProperty(value = "单据时间", example = "2025-10-18 16:30:00")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @ApiModelProperty(value = "单据时间", example = "2025-10-18")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
     private Date time;
 
     @ApiModelProperty(value = "单据编号", example = "SELL202504050001", allowableValues = "length <= 32")

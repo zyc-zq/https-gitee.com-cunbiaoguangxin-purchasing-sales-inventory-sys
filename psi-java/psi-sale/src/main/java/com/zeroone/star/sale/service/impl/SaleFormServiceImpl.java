@@ -27,11 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -136,6 +134,7 @@ public class SaleFormServiceImpl implements SaleFormService {
         SaleDO sale = new SaleDO();
         BeanUtils.copyProperties(saleDTO, sale);
         sale.setId(saleId);
+        saleDTO.setId(saleId);
         /// 遍历销售单详情 赋值所属ID
         List<SaleInfoDO> details = saleDTO.getItems().stream().map(item -> {
             SaleInfoDO saleInfo = new SaleInfoDO();
