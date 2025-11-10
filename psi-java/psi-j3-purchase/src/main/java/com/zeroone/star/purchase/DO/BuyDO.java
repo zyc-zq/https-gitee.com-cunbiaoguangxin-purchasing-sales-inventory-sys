@@ -1,11 +1,11 @@
 package com.zeroone.star.purchase.DO;
 
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import lombok.Getter;
-import lombok.Setter;
+
 import lombok.*;
 
 import java.io.Serializable;
@@ -21,10 +21,12 @@ import java.time.LocalDateTime;
  * @since 2025-10-24
  */
 
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+
 @TableName("buy")
 public class BuyDO implements Serializable {
 
@@ -131,8 +133,9 @@ public class BuyDO implements Serializable {
     /**
      * 核对状态[0:未核对|1:已核对]
      */
-    @TableField("`check`") // 解决关键字冲突
-    private Integer check;
+
+    @TableField("`check`")
+    private Boolean check;
 
     /**
      * 制单人

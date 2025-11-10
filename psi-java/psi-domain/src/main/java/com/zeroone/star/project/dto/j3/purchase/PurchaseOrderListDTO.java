@@ -5,10 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import javax.validation.constraints.Digits;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import javax.validation.constraints.*;
 
 /**
  * @Author 唐怀瑟
@@ -25,7 +22,7 @@ public class PurchaseOrderListDTO {
     @NotBlank(message = "商品名称不能为空")
     @Size(max = 32, message = "商品名称长度不能超过32个字符")
     @ApiModelProperty(value = "商品名称", example = "小刀")
-    private String goods;
+    private String name;
     @ApiModelProperty(value = "所属组织", example = "默认组织")
     @NotBlank(message = "所属组织不能为空")
     @Size(max = 32, message = "所属组织长度不能超过32个字符")
@@ -69,4 +66,9 @@ public class PurchaseOrderListDTO {
     @NotBlank(message = "实际金额不能为空")
     @Digits(integer = 12, fraction = 4, message = "实际金额整数部分最多12位，小数部分最多4位")
     private String actual;
+
+    @ApiModelProperty(value = "采购订单id", example = "1985230309322948610")
+    @NotEmpty(message = "采购订单id不能为空")
+    @Size(max = 32, message = "采购订单id长度不能超过32个字符")
+    private String id;
 }

@@ -23,11 +23,11 @@ public class PurchaseOrderDetailDTO {
     @ApiModelProperty(value = "商品编号", example = "123456")
     @NotBlank(message = "商品编号不能为空")
     @Size(max = 32, message = "商品编号长度不能超过32个字符")
-    private String pid;
+    private String goods;
     @ApiModelProperty(value = "商品名称", example = "小刀")
     @NotBlank(message = "商品名称不能为空")
     @Size(max = 32, message = "商品名称长度不能超过32个字符")
-    private String goods;
+    private String name;
     @ApiModelProperty(value = "规格型号", example = "qqq")
     @Size(max = 32, message = "规格型号长度不能超过32个字符")
     private String spec;
@@ -71,4 +71,6 @@ public class PurchaseOrderDetailDTO {
     @ApiModelProperty(value = "备注信息", example = "六百六十六")
     @Size(max = 256, message = "备注信息长度不能超过256个字符")
     private String data;
+    @ApiModelProperty(value = "获取指定采购订单其他部分详情", example = "略")
+    private PurchaseOrderOtherDetailDTO purchaseOrderOtherDetailDTO;
 }

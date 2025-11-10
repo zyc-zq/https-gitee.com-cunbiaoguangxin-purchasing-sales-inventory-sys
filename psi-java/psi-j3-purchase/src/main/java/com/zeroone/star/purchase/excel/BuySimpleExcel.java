@@ -66,7 +66,7 @@ public class BuySimpleExcel implements Serializable {
     private Integer invoice;
 
     @ExcelProperty(value = "核对状态", converter = StatusToStringConverter.class)
-    private Integer check;
+    private Boolean check;
 
     @ExcelProperty("制单人")
     private String user;

@@ -161,7 +161,7 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
         buyDO.setNucleus(0);
         buyDO.setCse(0);
         buyDO.setInvoice(0);
-        buyDO.setCheck(0);
+        buyDO.setCheck(false);
 //        buyDO.setUser("System");
         // 用户ID 通过负载信息获取
 
@@ -192,7 +192,7 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
             buyInfoDO.setUnit(infoDTO.getUnit());
             buyInfoDO.setWarehouse(String.valueOf(infoDTO.getWarehouse()));
             buyInfoDO.setBatch(infoDTO.getBatch());
-            buyInfoDO.setMfd(convertDateStringToLocalDateTime(infoDTO.getMfd()));
+            buyInfoDO.setMfd(LocalDate.from(convertDateStringToLocalDateTime(infoDTO.getMfd())));
             buyInfoDO.setPrice(infoDTO.getPrice());
             buyInfoDO.setNums(infoDTO.getNums());
             buyInfoDO.setDiscount(infoDTO.getDiscount());
@@ -406,7 +406,7 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
             }
 
             // 检查核对状态 [0:未核对|1:已核对]
-            if (purchase.getCheck() != null && purchase.getCheck() == 1) {
+            if (purchase.getCheck() != null && purchase.getCheck() == true) {
                 errorMsg.append("已核对; ");
                 hasError = true;
             }

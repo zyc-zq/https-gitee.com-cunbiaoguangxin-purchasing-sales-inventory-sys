@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
 import lombok.Getter;
@@ -17,7 +16,9 @@ import lombok.NoArgsConstructor;
 
 
 import javax.validation.constraints.*;
+import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -30,11 +31,11 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @TableName("buy_info")
-@ApiModel(value = "BuyInfoDO对象", description = "采购单详情")
+
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class BuyInfoDO {
+public class BuyInfoDO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -84,7 +85,7 @@ public class BuyInfoDO {
 
     @ApiModelProperty(value = "生产日期")
     @TableField("mfd")
-    private LocalDateTime mfd;
+    private LocalDate mfd;
 
     @ApiModelProperty(value = "单价", required = true)
     @NotNull(message = "单价不能为空")
