@@ -1,12 +1,12 @@
 package com.zeroone.star.purchase.DO;
 
-
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.*;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -20,9 +20,11 @@ import java.time.LocalDateTime;
  * @author xiaoliu
  * @since 2025-10-24
  */
-@Getter
-@Setter
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 @TableName("buy")
 public class BuyDO implements Serializable {
 
@@ -137,5 +139,6 @@ public class BuyDO implements Serializable {
      */
     @TableField("`user`") // 解决关键字冲突
     private String user;
+
 
 }

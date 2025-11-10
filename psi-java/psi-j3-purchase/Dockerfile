@@ -1,4 +1,4 @@
-FROM openjdk:8
+FROM adoptopenjdk:8-jdk-hotspot
 MAINTAINER 01star
 ADD target/psi-doc-1.0.0-SNAPSHOT.jar app.jar
 ENV JAVA_OPTS="-Xms256m -Xmx256m"

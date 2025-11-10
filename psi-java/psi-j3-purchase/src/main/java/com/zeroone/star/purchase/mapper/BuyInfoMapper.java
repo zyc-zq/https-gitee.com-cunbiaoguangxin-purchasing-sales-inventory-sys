@@ -3,6 +3,9 @@ package com.zeroone.star.purchase.mapper;
 import com.zeroone.star.purchase.DO.BuyInfoDO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * <p>
@@ -14,5 +17,19 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface BuyInfoMapper extends BaseMapper<BuyInfoDO> {
+
+    /**
+     * @Description: 删除没有的商品数目
+     * @Author: 正念
+     */
+    int deleteByPidAndIdNotIn(@Param("pid") String pid,
+                              @Param("ids") List<String> ids);
+
+    /**
+     * 查询出采购单详情
+     * @param pid
+     * @return
+     */
+    List<BuyInfoDO> selectByPid(@Param("pid") String pid);
 
 }

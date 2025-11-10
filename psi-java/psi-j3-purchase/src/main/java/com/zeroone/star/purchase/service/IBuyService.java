@@ -1,5 +1,6 @@
 package com.zeroone.star.purchase.service;
 
+
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.purchase.DO.BuyDO;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -11,6 +12,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
+
+import com.zeroone.star.project.dto.j3.purchase.PurchaseAuditDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseCheckDTO;
+import com.zeroone.star.project.dto.j3.purchase.RevisePurchaseDTO;
+import com.zeroone.star.project.vo.JsonVO;
 
 /**
  * <p>
@@ -28,4 +34,24 @@ public interface IBuyService extends IService<BuyDO> {
     void exportPurchaseNoteDetailStreaming(List<String> ids, ByteArrayOutputStream baos);
 
     JsonVO<String> importPurchaseNote(MultipartFile excelFile) throws IOException;
+    /**
+     * @Description: 修改采购单
+     * @Author: 正念
+     */
+    JsonVO<String> updateBuy(RevisePurchaseDTO revisePurchaseDTO);
+
+    /**
+     * 核对反核对（批量）
+     * @param checkList
+     * @return
+     */
+    JsonVO<String> checkStatus(PurchaseCheckDTO checkList);
+
+    /**
+     * 审核反审核（批量）
+     * @param auditList
+     * @return
+     */
+    JsonVO<String> examineStatus(PurchaseAuditDTO auditList);
+
 }

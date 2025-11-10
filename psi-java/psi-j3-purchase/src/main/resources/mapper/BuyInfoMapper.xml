@@ -2,4 +2,40 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.purchase.mapper.BuyInfoMapper">
 
+    <delete id="deleteByPidAndIdNotIn">
+        DELETE FROM `buy_info`
+        WHERE `pid` = #{pid}
+        <if test="ids != null and ids.size() > 0">
+            AND `id` NOT IN
+            <foreach collection="ids" item="id" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+    </delete>
+    <select id="selectByPid" resultType="com.zeroone.star.purchase.DO.BuyInfoDO">
+        SELECT
+            `id`,
+            `pid`,
+            `source`,
+            `goods`,
+            `attr`,
+            `unit`,
+            `warehouse`,
+            `batch`,
+            `mfd`,
+            `price`,
+            `nums`,
+            `serial`,
+            `discount`,
+            `dsc`,
+            `total`,
+            `tax`,
+            `tat`,
+            `tpt`,
+            `data`,
+            `retreat`
+        FROM `buy_info`
+        WHERE `pid` = #{pid}
+    </select>
+
 </mapper>

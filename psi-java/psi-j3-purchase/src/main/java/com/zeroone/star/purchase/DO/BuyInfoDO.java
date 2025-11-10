@@ -6,8 +6,15 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+
 import lombok.Getter;
 import lombok.Setter;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+
+import lombok.NoArgsConstructor;
+
 
 import javax.validation.constraints.*;
 import java.math.BigDecimal;
@@ -24,6 +31,9 @@ import java.time.LocalDateTime;
 @Setter
 @TableName("buy_info")
 @ApiModel(value = "BuyInfoDO对象", description = "采购单详情")
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class BuyInfoDO {
 
     private static final long serialVersionUID = 1L;
