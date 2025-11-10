@@ -1,4 +1,4 @@
-sales_detail_repory:
+﻿sales_detail_repory:
   get:
     summary: 查询导出
   tags:
@@ -25,14 +25,25 @@ sales_detail_repory:
     end_date: 结束日期
 
 Cus_State_AllDTO:
-  all_name: 名称
-  all_from: 属性
-  all_dept: 单位
-  all_count: 数量
-  all_discount: 折扣额
-  all_money: 金额
-  all_tex: 税额
-  all_total: 价税合计
+  goods: 名称
+  attr: 属性
+  unit: 单位
+  nums: 数量
+  dsc: 折扣额
+  total: 金额
+  tat: 税额
+  tpt: 价税合计
+
+Cus_State_OneDTO:
+  mold: 单据类型 
+  frame: 所属组织  
+  time: 单据时间
+  number: 单据编号  
+  cost: 优惠金额
+  actual: 应收金额
+  money: 实收金额
+  data: 备注
+
  
 Cus_StateQuery:
   name: 客户名称
@@ -43,6 +54,22 @@ Cus_StateQuery:
 Cus_StateController:
   tags: 
     t1: 客户对账单查询接口
+  goods: 名称
+  attr: 属性
+  unit: 单位
+  nums: 数量
+  dsc: 折扣额
+  total: 金额
+  tat: 税额
+  tpt: 价税合计
+  mold: 单据类型 
+  frame: 所属组织  
+  time: 单据时间
+  number: 单据编号  
+  cost: 优惠金额
+  actual: 应收金额
+  money: 实收金额
+  data: 备注
 
 
 Cus_State:
@@ -57,7 +84,6 @@ Cus_State:
   export:
     summary: 客户对账单导出
 
-
 Sale_Detail_Query:
   name: 客户名称
   object: 商品名称
@@ -68,26 +94,30 @@ Sale_Detail_Query:
   type: 单据类型
   data: 备注信息
 
-Cus_State_OneDTO:
-  type: 单据类型
-  belong: 所属组织
-  name: 客户
+
+Sale_DetailDTO:
+  mold: 单据类型
+  frame: 所属组织
+  customer: 客户
   time: 单据时间
   number: 单据编号
-  object: 商品名称
-  assistant: 辅助类型
+  goods: 商品名称
+  attr: 辅助类型
   warehouse: 仓库
   price: 单价
-  Unit: 单位
-  count: 数量
-  discount: 折扣额
-  money: 金额
-  tex: 税额
-  total: 价税合计
+  unit: 单位
+  nums: 数量
+  dsc: 折扣额
+  total: 金额
+  tat: 税额
+  tpt: 价税合计
   data: 备注
+
+
 
 Sale_DetailController:
   tags: 销售明细单
+
 
 Sale_Detail:
   get:
@@ -104,7 +134,6 @@ Sale_Detail:
   export:
     summary: 销售明细表导出  
 
- 
 sales_order_tracking_report:
   tags:
     t1: 销售订单跟踪表查询接口

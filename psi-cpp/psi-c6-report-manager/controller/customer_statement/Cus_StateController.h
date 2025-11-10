@@ -44,11 +44,12 @@ public:			//定义接口
 		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("Cus_State.field.name"), ZH_WORDS_GETTER("Cus_State.field.sample"), true);
 	}
 	//定义客户查询接口处理
-	ENDPOINT(API_M_GET, "/Cus_State", querySample, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/customerState", querySample, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 解析查询参数为Query领域模型
 		API_HANDLER_QUERY_PARAM(Cus_AllQuery, Cus_StateQuery, queryParams);
 		// 呼叫执行函数响应结果
-		API_HANDLER_RESP_VO(Cus_StateexecQueryAll(Cus_AllQuery));
+		if(Cus_AllQuery->is_detail) API_HANDLER_RESP_VO(Cus_StateexecQueryAll(Cus_AllQuery));
+		else API_HANDLER_RESP_VO(Cus_StateexecQueryOne(Cus_AllQuery));
 	}
 
 
@@ -57,12 +58,13 @@ public:			//定义接口
 	// 3.1 定义导出接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Cus_State.export.summary"), exportSample, Cus_StateQuery, Void, API_TAG2);
 	// 3.2 定义导出接口处理
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Cus_export", exportSample, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/customerState/export", exportSample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(Cus_AllQuery, Cus_StateQuery, queryParams); return execExportAllCus(Cus_AllQuery););
 
 
 private:		//定义接口执行函数
 	Cus_State_AllpageJsonVO::Wrapper Cus_StateexecQueryAll(const Cus_StateQuery::Wrapper& query);
+	Cus_State_OnepageJsonVO::Wrapper Cus_StateexecQueryOne(const Cus_StateQuery::Wrapper& query);
 	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execExportAllCus(const Cus_StateQuery::Wrapper& query);
 };
 #undef API_TAG
