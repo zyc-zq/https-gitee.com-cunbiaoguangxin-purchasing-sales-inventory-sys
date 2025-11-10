@@ -23,7 +23,7 @@ public class AllotModifyDTO {
     @ApiModelProperty(value = "转账单id",example = "1",required = true)
     private String id;
 
-    @ApiModelProperty(value = "单据时间", example = "2025-10-21")
+    @ApiModelProperty(value = "单据时间", example = "2025-10-21",required = true)
     private LocalDate time;
 
     @NotBlank(message = "单据编号不能为空")
@@ -35,8 +35,7 @@ public class AllotModifyDTO {
     @ApiModelProperty(value = "单据金额", example = "1890.50",required = true)
     private BigDecimal total;
 
-    @NotBlank(message = "关联人员不能为空")
-    @ApiModelProperty(value = "关联人员名称", example = "张三",required = true)
+    @ApiModelProperty(value = "关联人员名称", example = "张三")
     private String people;
 
     @Min(value = 0, message = "审核状态不能小于0")

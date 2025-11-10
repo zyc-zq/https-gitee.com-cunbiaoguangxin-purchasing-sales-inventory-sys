@@ -112,7 +112,7 @@
 
                     <images>
                         <image>
-                            <name>01star/${project.artifactId}/test1:${project.version}</name>
+                            <name>01star/${project.artifactId}/test2:${project.version}</name>
                             <build>
                                 <contextDir>${project.basedir}</contextDir>
                             </build>
