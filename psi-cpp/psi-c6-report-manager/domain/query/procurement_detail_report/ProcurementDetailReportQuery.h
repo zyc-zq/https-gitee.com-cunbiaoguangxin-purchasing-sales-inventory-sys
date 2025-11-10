@@ -35,23 +35,23 @@ class ProcurementDetailReportQuery : public PageQuery
 		info->description = ZH_WORDS_GETTER("sales_detail_repory.field.warehouse");
 	}
 	//起始日期 start_date
-	DTO_FIELD(String, start_date);
-	DTO_FIELD_INFO(start_date) {
+	DTO_FIELD(String, startDate);
+	DTO_FIELD_INFO(startDate) {
 		info->description = ZH_WORDS_GETTER("sales_detail_repory.field.start_date");
 	}
 	//结束日期 end_date
-	DTO_FIELD(String, end_date);
-	DTO_FIELD_INFO(end_date) {
+	DTO_FIELD(String, endDate);
+	DTO_FIELD_INFO(endDate) {
 		info->description = ZH_WORDS_GETTER("sales_detail_repory.field.end_date");
 	}
 	//单据类型 bill_type
-	DTO_FIELD(String, bill_type);
-	DTO_FIELD_INFO(bill_type) {
+	DTO_FIELD(String, billType);
+	DTO_FIELD_INFO(billType) {
 		info->description = ZH_WORDS_GETTER("sales_detail_repory.field.bill_type");
 	}
 	//备注信息 data
-	DTO_FIELD(String, data);
-	DTO_FIELD_INFO(data) {
+	DTO_FIELD(String, datas);
+	DTO_FIELD_INFO(datas) {
 		info->description = ZH_WORDS_GETTER("sales_detail_repory.field.data");
 	}
 };

@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_VO2_
-#define _SAMPLE_VO2_
+#ifndef _OTHER_INCOME_EXPENSE_DETAILS_REPORT_VO_
+#define _OTHER_INCOME_EXPENSE_DETAILS_REPORT_VO_
 
 #include "../../GlobalInclude.h"
 #include "../../dto/other_income_expense_details_report/OtherIncomeExpenseDetailsReportDTO.h"
@@ -25,4 +25,4 @@ class OtherIncomeExpenseDetailsReportPageVO : public JsonVO<OtherIncomeExpenseDe
 
 #include OATPP_CODEGEN_END(DTO)
 
-#endif //_SAMPLE_VO_
+#endif //_OTHER_INCOME_EXPENSE_DETAILS_REPORT_VO_

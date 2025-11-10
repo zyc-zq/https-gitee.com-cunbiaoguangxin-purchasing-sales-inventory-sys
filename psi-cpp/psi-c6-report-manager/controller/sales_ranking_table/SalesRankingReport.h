@@ -22,6 +22,7 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sales_ranking_report.summary"), getSalesRankingTable, SalesRankingTableQuery, SalesRankingReportJsonVO::Wrapper, API_TAG_1);
 	ENDPOINT(API_M_GET, "report/sor-ranking", getSalesRankingTable,QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, SalesRankingTableQuery, queryParams);
+
 		API_HANDLER_RESP_VO(execSalesRankingTableQuery(query));
 	};
 
@@ -29,8 +30,7 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sales_ranking_report.export.summary"), exportSalesRankingTable, SalesRankingTableQuery, Void, API_TAG_2);
 	ENDPOINT(API_M_GET, "report/sor-ranking/export", exportSalesRankingTable, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, SalesRankingTableQuery, queryParams);
-		execExportSalesRankingTableQuery(query);
-		return nullptr;
+		return execExportSalesRankingTableQuery(query);
 	};
 
 private:
@@ -38,6 +38,7 @@ private:
 	SalesRankingReportJsonVO::Wrapper execSalesRankingTableQuery(const SalesRankingTableQuery::Wrapper&query);
 	std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> execExportSalesRankingTableQuery(const SalesRankingTableQuery::Wrapper& query);
 };
-
+#undef API_TAG_2 
+#undef API_TAG_1 
 #include OATPP_CODEGEN_END(ApiController)
 #endif // !_SALES_RANKING_TABLE_CONTROLLER_H

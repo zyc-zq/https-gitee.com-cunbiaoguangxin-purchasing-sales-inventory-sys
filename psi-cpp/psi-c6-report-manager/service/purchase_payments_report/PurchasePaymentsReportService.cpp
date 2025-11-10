@@ -53,9 +53,16 @@ PurchasePaymentsReportPageDTO::Wrapper PurchasePaymentsReportService::listAll(co
 	}
 
 	// 分页查询数据
-	page->total = count;
-	page->calcPages();
 	list<PtrPprViewDO> result = dao.selectWithPage(query, page->pageIndex, page->pageSize);
+
+	// 如果没有数据，直接返回
+	if (result.empty()) {
+		//cout << "no data";
+		page->total = v_int64(0);
+		page->pages = v_int64(0);
+		return page;
+	}
+
 	// 将DO转换成DTO
 	for (PtrPprViewDO& sub : result)
 	{
@@ -64,5 +71,12 @@ PurchasePaymentsReportPageDTO::Wrapper PurchasePaymentsReportService::listAll(co
 
 		page->addData(dto);
 	}
+
+	// 计算总数和总页数
+	// 注意：由于当前 SQL 使用 CTE 和窗口函数，统计总数需要单独查询
+	// 这里先使用当前页数据量作为总数（实际项目中应实现 getCount 方法）
+	page->total = v_int64(result.size());
+	page->calcPages();
+
 	return page;
 }

@@ -116,14 +116,20 @@ sales_order_tracking_report:
     frame: 所属组织
     customer: 客户
     time: 单据时间
+    orderStartTime: 单据开始时间
+    orderEndTime: 单据结束时间
     number: 单据编号
-    state: 入库状态
+    state: 出库状态
+    state0: 未出库
+    state1: 部分出库
+    state2: 已出库
+    state3: 关闭
     arrival: 到货日期
-    arrival_start: 到货开始日期
-    arrival_end: 到货结束日期
+    arrivalStart: 到货开始日期
+    arrivalEnd: 到货结束日期
     data: 订单整体备注
-    sort_type: 排序方式
-  sorifo:
+    sortType: 排序方式
+  sorinfo:
     goods: 商品名称
     attr: 辅助属性
     warehouse: 仓库
@@ -131,8 +137,8 @@ sales_order_tracking_report:
     price: 单价
     nums: 数量
     total: 金额
-    unstocked_quantity: 未入库数量
-    unstocked_amount: 未入库金额
+    unshippedQuantity: 未出库数量
+    unshippedAmount: 未出库金额
     data: 商品明细备注
 
 goods_summary_report:
@@ -297,12 +303,12 @@ sales_summary_report:
     customer: 客户
     time: 单据时间
     number: 单据编号
-    state: 入库状态
+    state: 出库状态
     arrival: 到货日期
-    arrival_start: 到货开始日期
-    arrival_end: 到货结束日期
+    arrivalStart: 到货开始日期
+    arrivalEnd: 到货结束日期
     data: 订单整体备注
-    sort_type: 排序方式
+    sortType: 排序方式
   sorinfo:
     goods: 商品名称
     attr: 辅助属性
@@ -311,8 +317,8 @@ sales_summary_report:
     price: 单价
     nums: 数量
     total: 金额
-    unstocked_quantity: 未入库数量
-    unstocked_amount: 未入库金额
+    unshippedQuantity: 未出库数量
+    unshippedAmount: 未出库金额
     data: 商品明细备注
 other_income_expense_details_report:
   tags:
@@ -323,12 +329,16 @@ other_income_expense_details_report:
     summary: 导出其他收入支出明细报表数据
   ioce:
     type: 单据类型
+    type0: 其它收入单
+    type1: 其它支出单
     frame: 所属组织
-    contact_unit: 往来单位
+    contactUnit: 往来单位
     time: 单据时间
+    startTime: 开始单据时间
+    endTime: 结束单据时间
     number: 单据编号
-    ice_total: 收入
-    oce_total: 支出
+    iceTotal: 收入
+    oceTotal: 支出
     account: 结算账户
     data: 备注信息
   ioceinfo:
@@ -507,7 +517,7 @@ procurementSummary:
     
     stock_receipt: 入库
     stock_issue: 出库
-    summary: 汇总
+
     balance:
       cost: 成本
       quantity: 数量
@@ -570,38 +580,47 @@ supplier_statement:
   tat: 税额
   tpt: 价税合计
 
+
+accounts_receivable_detail_report:
+  tag: 应收账款明细表
+  get:
+    summary: 分页查询应收账款明细报表数据
+  export:
+    summary: 导出应收账款明细报表数据
+  imy:
+    customer: 客户
+    custType: 客户类型
+    type: 单据类型
+    type0: 销售单
+    type1: 销售退货单
+    type2: 收款单
+    type3: 其它收入单
+    frame: 所属组织
+    time: 单据时间
+    startTime: 单据开始时间
+    endTime: 单据结束时间
+    number: 单据编号
+    addReceivable: 增加应收款
+    addAdvance: 增加预收款
+    arBalance: 应收款余额
+    data: 备注
+
+contact_unit_arrears_report:
+  tag: 往来单位欠款表
+  get:
+    summary: 分页查询往来单位欠款报表数据
+  export:
+    summary: 导出往来单位欠款报表数据
+  cs:
+    contactType: 单位类型
+    contactType0: 客户
+    contactType1: 供应商
+    name: 单位名称
+    number: 单位编号
+    receivableBal: 应收款余额
+    payableBal: 应付款余额
+    data: 备注信息
     
-
-Account:
-  tag: 应收款明细表接口
-  query-all:
-    summary: 获取报表（条件+分页）
-  field:
-    customerName: 客户
-    documentType: 单据类型
-    organization: 所属组织
-    documentDate: 单据时间
-    documentNumber: 单据编号
-    nickname: 昵称
-    customerType: 客户类别
-    startDate: 单据开始日期
-    endDate: 单据结束日期
-  export:
-    summary: 导出报表
-
-Account_Partners:
-  tag: 往来单位欠款表接口
-  query-all:
-    summary: 获取往来单位列表（条件+分页）
-  field:
-    unitType: 单位类型
-    unitName: 单位名称
-    unitCode: 单位编号
-    receivableBalance: 应收款余额
-    payableBalance: 应付款余额
-    remarks: 备注信息
-  export:
-    summary: 导出往来单位欠款表  
 income_statement:
  get:
   summary: 利润表

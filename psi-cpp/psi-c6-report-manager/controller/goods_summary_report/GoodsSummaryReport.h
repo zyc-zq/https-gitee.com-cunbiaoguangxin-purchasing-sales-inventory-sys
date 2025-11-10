@@ -31,8 +31,7 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods_summary_report.export.summary"), exportGoodsSummaryReport, GoodsSummaryReportQuery, Void, API_TAG_GOODS_RECEIPT_DISPATCH2);
 	ENDPOINT(API_M_GET, "report/goods-summary/export", exportGoodsSummaryReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, GoodsSummaryReportQuery, queryParams);
-		execExportGoodsSummaryReportQuery(query);
-		return nullptr;
+		return execExportGoodsSummaryReportQuery(query);
 	};
 
 private:

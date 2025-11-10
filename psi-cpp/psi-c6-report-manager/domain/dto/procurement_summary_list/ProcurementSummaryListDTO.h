@@ -3,7 +3,7 @@
 #ifndef _PROCUREMENT_SUMMARY_LIST_DTO_
 #define _PROCUREMENT_SUMMARY_LIST_DTO_
 #include "../../GlobalInclude.h"
-#include "../../../lib-oatpp/include/ApiHelper.h"
+#include "ApiHelper.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 class ProcurementSummaryListDTO : public oatpp::DTO {

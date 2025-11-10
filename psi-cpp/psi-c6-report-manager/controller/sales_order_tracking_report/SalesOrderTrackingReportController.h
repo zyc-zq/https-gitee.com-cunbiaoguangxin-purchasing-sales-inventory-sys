@@ -1,6 +1,6 @@
 #pragma once
-#ifndef _SAMPLE_CONTROLLER3_
-#define _SAMPLE_CONTROLLER3_
+#ifndef _SALES_ORDER_TRACKING_REPORT_CONTROLLER_
+#define _SALES_ORDER_TRACKING_REPORT_CONTROLLER_
 
 /*
 #include "domain/vo/BaseJsonVO.h"
@@ -19,7 +19,6 @@
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
 
 #define API_TAG ZH_WORDS_GETTER("sales_order_tracking_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("sales_order_tracking_report.tags.t1")
 
 /*
 销售订单跟踪表控制器
@@ -45,37 +44,34 @@ public:
 
 		// 定义其他查询参数描述      暂时放着需要补充完整，已补充
 		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sales_order_tracking_report.sor.customer"), "", false);//客户
-		API_DEF_ADD_QUERY_PARAMS(String, "product_name", ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.goods"), "", false);//商品名称
-		API_DEF_ADD_QUERY_PARAMS(String, "order_no", ZH_WORDS_GETTER("sales_order_tracking_report.sor.number"), "", false);//订单编号
-		API_DEF_ADD_QUERY_PARAMS(Int32, "warehouse_status", ZH_WORDS_GETTER("sales_order_tracking_report.sor.state"), , false);//入库状态 0未入库 1部分入库 2已入库
-		API_DEF_ADD_QUERY_PARAMS(String, "order_start_date", ZH_WORDS_GETTER("sales_order_tracking_report.sor.time"), "", false);//订单开始日期 点击展开日历
-		API_DEF_ADD_QUERY_PARAMS(String, "order_end_date", ZH_WORDS_GETTER("sales_order_tracking_report.sor.time"), "", false);//订单结束日期 点击展开日历
-		API_DEF_ADD_QUERY_PARAMS(String, "arrival_start_date", ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrival_start"), "", false);//到货开始日期 点击展开日历
-		API_DEF_ADD_QUERY_PARAMS(String, "arrival_end_date", ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrival_end"), "", false);//到货结束日期 点击展开日历
-		API_DEF_ADD_QUERY_PARAMS(Int32, "warehouse_info", ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.warehouse"), , false);//仓库信息 有所有仓库的名称供选择
-		API_DEF_ADD_QUERY_PARAMS(Int32, "sort_type", ZH_WORDS_GETTER("sales_order_tracking_report.sor.sort_type"), 0, false);//排序方式默认是0单据排序,还有1商品排序
+		API_DEF_ADD_QUERY_PARAMS(String, "goods", ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.goods"), "", false);//商品名称
+		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("sales_order_tracking_report.sor.number"), "", false);//订单编号
+		API_DEF_ADD_QUERY_PARAMS(Int32, "state", ZH_WORDS_GETTER("sales_order_tracking_report.sor.state"), 4, false);//出库状态(0:未出库|1:部分出库|2:已出库|3:关闭  默认4或其他值都查询)
+		API_DEF_ADD_QUERY_PARAMS(String, "orderStartTime", ZH_WORDS_GETTER("sales_order_tracking_report.sor.orderStartTime"), "", false);//订单开始日期 点击展开日历
+		API_DEF_ADD_QUERY_PARAMS(String, "orderEndTime", ZH_WORDS_GETTER("sales_order_tracking_report.sor.orderEndTime"), "", false);//订单结束日期 点击展开日历
+		API_DEF_ADD_QUERY_PARAMS(String, "arrivalStart", ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrivalStart"), "", false);//到货开始日期 点击展开日历
+		API_DEF_ADD_QUERY_PARAMS(String, "arrivalEnd", ZH_WORDS_GETTER("sales_order_tracking_report.sor.arrivalEnd"), "", false);//到货结束日期 点击展开日历
+		API_DEF_ADD_QUERY_PARAMS(String, "warehouse", ZH_WORDS_GETTER("sales_order_tracking_report.sorinfo.warehouse"), , false);//仓库信息 有所有仓库的名称供选择
+		API_DEF_ADD_QUERY_PARAMS(Int32, "sortType", ZH_WORDS_GETTER("sales_order_tracking_report.sor.sortType"), 0, false);//排序方式(0:单据排序：按单据时间降序，再按订单ID降序|1:商品排序：按商品名称升序，再按单据时间降序  默认0或其他值都按单据排序)
 	}
 	// 3.2 获取查询接口处理
-	ENDPOINT(API_M_GET, "/sales_order_tracking_report", querySalesOrderTrackingReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/salesOrderTrackingReport", querySalesOrderTrackingReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 解析查询参数为Query领域模型
 		API_HANDLER_QUERY_PARAM(sotrQuery, SalesOrderTrackingReportQuery, queryParams);
 		// 呼叫执行函数响应结果
 		API_HANDLER_RESP_VO(execQuerySOTR(sotrQuery));
 	}
+
+
 	// 3.1 导出接口描述 导出全部
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("sales_order_tracking_report.export.summary"),
-		exportSalesOrderTrackingReportXlsx,SalesOrderTrackingReportQuery,Void,API_TAG2
+		exportSalesOrderTrackingReportXlsx,SalesOrderTrackingReportQuery,Void,API_TAG
 	);
-
 	// 3.2 导出接口处理
-	API_HANDLER_ENDPOINT_OPTION_AUTH(
-		API_M_GET,
-		"/sales_order_tracking_report/export.xlsx",
-		exportSalesOrderTrackingReportXlsx,QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/salesOrderTrackingReport/export.xlsx", exportSalesOrderTrackingReportXlsx,QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(sotrQuery, SalesOrderTrackingReportQuery, queryParams);
-		return execQuerySOTRX(sotrQuery);
-		)
+		return execQuerySOTRX(sotrQuery);)
 
 private:
 	SalesOrderTrackingReportPageVO::Wrapper execQuerySOTR(const SalesOrderTrackingReportQuery::Wrapper& query);
@@ -83,4 +79,4 @@ private:
 };
 
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen
-#endif //_SAMPLE_CONTROLLER_
+#endif //_SALES_ORDER_TRACKING_REPORT_CONTROLLER_

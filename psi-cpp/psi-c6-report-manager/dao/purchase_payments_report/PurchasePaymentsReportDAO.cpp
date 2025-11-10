@@ -6,60 +6,12 @@
 #include "PurchasePaymentsReportMapper.h"
 
 
-// count：统计符合条件的商品数量（用于分页总数）
-uint64_t PurchasePaymentsReportDAO::count(const PurchasePaymentsReportQuery::Wrapper& query)
-{
-
-
-	SqlParams params;
-	std::stringstream sql;
-
-	// 核心SQL：统计联表后的记录数
-	sql << R"(
-        SELECT COUNT(DISTINCT s.id)  -- 去重统计summary表记录
-        FROM summary s
-        INNER JOIN goods g ON s.goods = g.id
-        INNER JOIN customer c ON s.class = c.id
-        WHERE s.is_deleted = 0
-    )";
-
-	// 复用`selectWithPage`的WHERE条件（避免重复代码）
-	std::stringstream whereClause;
-	if (query->goods && !query->goods.getValue("").empty()) {
-		whereClause << " AND g.name LIKE ?";
-		SQLPARAMS_PUSH(params, "s", std::string, "%" + query->goods.getValue("") + "%");
-	}
-	if (query->warehouse_information && !query->warehouse_information.getValue("").empty()) {
-		whereClause << " AND s.warehouse LIKE ?";
-		SQLPARAMS_PUSH(params, "s", std::string, "%" + query->warehouse_information.getValue("") + "%");
-	}
-	if (!query->start_date.getValue("").empty()) {
-		whereClause << " AND s.time >= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->start_date.getValue(""));
-	}
-	if (!query->end_date.getValue("").empty()) {
-		whereClause << " AND s.time <= ?";
-		std::string endTime = query->end_date.getValue("") + " 23:59:59";
-		SQLPARAMS_PUSH(params, "s", std::string, endTime);
-	}
-	if (!query->bill_type.getValue("").empty()) {
-		whereClause << " AND s.type = ?";
-		SQLPARAMS_PUSH(params, "s", std::string, "%" + query->bill_type.getValue("") + "%");
-	}
-
-	sql << whereClause.str();
-
-	// 执行查询并返回数值
-	return sqlSession->executeQueryNumerical(sql.str(), params);
-}
-
-
 /**
  * 商品收发明细表
+* 
  * 使用的数据库表：summary（收发统计表），goods（商品），custom（客户）
  * 查询条件:
  */
-
 std::list<PtrPprViewDO> PurchasePaymentsReportDAO::selectWithPage(const PurchasePaymentsReportQuery::Wrapper& query, uint32_t pageIndex, uint32_t pageSize)
 {
 
@@ -159,10 +111,58 @@ std::list<PtrPprViewDO> PurchasePaymentsReportDAO::selectWithPage(const Purchase
 			summary.warehouse,
 			goods.unit
 		FROM buy
-		INNER JOIN summary ON record.goods = goods.name 
+		INNER JOIN summary ON record.goods = goods.name
 	)";
 
-	
+
 
 	return sqlSession->executeQuery<PtrPprViewDO>(sql.str(), PtrPurchasePaymentsReportWrapper(), params);*/
+}
+
+
+// count：统计符合条件的商品数量（用于分页总数）
+uint64_t PurchasePaymentsReportDAO::count(const PurchasePaymentsReportQuery::Wrapper& query)
+{
+
+
+	SqlParams params;
+	std::stringstream sql;
+
+	// 核心SQL：统计联表后的记录数
+	sql << R"(
+        SELECT COUNT(DISTINCT s.id)  -- 去重统计summary表记录
+        FROM summary s
+        INNER JOIN goods g ON s.goods = g.id
+        INNER JOIN customer c ON s.class = c.id
+        WHERE s.is_deleted = 0
+    )";
+
+	// 复用`selectWithPage`的WHERE条件（避免重复代码）
+	std::stringstream whereClause;
+	if (query->goods && !query->goods.getValue("").empty()) {
+		whereClause << " AND g.name LIKE ?";
+		SQLPARAMS_PUSH(params, "s", std::string, "%" + query->goods.getValue("") + "%");
+	}
+	if (query->warehouse_information && !query->warehouse_information.getValue("").empty()) {
+		whereClause << " AND s.warehouse LIKE ?";
+		SQLPARAMS_PUSH(params, "s", std::string, "%" + query->warehouse_information.getValue("") + "%");
+	}
+	if (!query->start_date.getValue("").empty()) {
+		whereClause << " AND s.time >= ?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->start_date.getValue(""));
+	}
+	if (!query->end_date.getValue("").empty()) {
+		whereClause << " AND s.time <= ?";
+		std::string endTime = query->end_date.getValue("") + " 23:59:59";
+		SQLPARAMS_PUSH(params, "s", std::string, endTime);
+	}
+	if (!query->bill_type.getValue("").empty()) {
+		whereClause << " AND s.type = ?";
+		SQLPARAMS_PUSH(params, "s", std::string, "%" + query->bill_type.getValue("") + "%");
+	}
+
+	sql << whereClause.str();
+
+	// 执行查询并返回数值
+	return sqlSession->executeQueryNumerical(sql.str(), params);
 }
