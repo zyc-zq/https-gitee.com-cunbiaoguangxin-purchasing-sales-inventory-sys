@@ -22,14 +22,14 @@ public class MenuUpdateDTO {
      */
     @ApiModelProperty(value = "目录id",example = "70", required = true)
     @NotBlank(message = "未识别到当前目录id")
-    private Integer id;
+    private String id;
 
     /**
      * 所属菜单id
      */
     @ApiModelProperty(value = "所属菜单id",example = "11",required = true)
     @NotBlank(message = "未识别到所属菜单的id")
-    private Integer pid;
+    private String pid;
 
     /**
      * 菜单名称
