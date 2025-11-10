@@ -48,6 +48,31 @@ export const useUserStore = defineStore('user', {
         if (import.meta.env.DEV) {
           console.log('[加载菜单] API响应:', response)
           console.log('[加载菜单] 原始数据:', response.data)
+          // 详细分析每个菜单项的结构
+          if (response.data && Array.isArray(response.data)) {
+            console.log('[加载菜单] 菜单项数量:', response.data.length)
+            response.data.forEach((menuItem, index) => {
+              console.log(`[加载菜单] 菜单项 ${index + 1} (${menuItem.name}):`, {
+                id: menuItem.id,
+                name: menuItem.name,
+                hasChildren: !!(menuItem.children && menuItem.children.length > 0),
+                childrenCount: menuItem.children?.length || 0,
+                // 检查所有可能的路径字段
+                pathFields: {
+                  href: menuItem.href,
+                  resource: menuItem.resource,
+                  path: (menuItem as any).path,
+                  url: (menuItem as any).url,
+                  route: (menuItem as any).route,
+                  link: (menuItem as any).link
+                },
+                // 列出所有字段
+                allFields: Object.keys(menuItem),
+                // 完整数据
+                fullData: menuItem
+              })
+            })
+          }
         }
         if (response.data) {
           // 将后端返回的 MenuTreeVO 转换为前端需要的 Menu 格式
@@ -71,14 +96,42 @@ export const useUserStore = defineStore('user', {
         throw error
       }
     },
+    // 菜单名称到路径的映射表（使用现有的前端路由）
+    getMenuPathMap(): Record<string, string> {
+      return {
+        // 暂时未实现的功能，映射到404页面或最接近的现有路由
+        '数据备份': '/system-settings', // 映射到系统设置
+        '数据核准': '/operation-log', // 映射到操作日志
+        '表单字段': '/sysmanage/menu', // 映射到菜单管理
+        '序列查询': '/batch-query', // 映射到批次查询
+        'test2': '/dashboard', // 映射到首页
+        // 首页
+        '首页': '/dashboard'
+      }
+    },
     // 将后端菜单树转换为前端菜单格式
     transformMenuTree(menuTree: Array<MenuTreeVO>): Array<Menu> {
       return menuTree.map((item) => {
+        // 优先使用后端提供的路径（检查多个可能的字段名）
+        let href = item.href || 
+                   item.resource || 
+                   (item as any).path || 
+                   (item as any).url || 
+                   (item as any).route || 
+                   (item as any).link ||
+                   undefined
+        
+        // 如果后端没有提供路径，尝试从映射表中查找
+        if (!href && item.name) {
+          const pathMap = this.getMenuPathMap()
+          href = pathMap[item.name]
+        }
+        
         const menu: Menu = {
           id: String(item.id),
           text: item.name || '',
           icon: item.icon || 'IconMenu', // 默认图标，如果后端没有提供
-          href: item.href || item.resource || undefined, // 优先使用 href，其次 resource
+          href: href,
           pid: item.pid ? String(item.pid) : undefined,
           hideReport: item.hideReport || false
         }
@@ -86,6 +139,28 @@ export const useUserStore = defineStore('user', {
         // 递归转换子菜单
         if (item.children && item.children.length > 0) {
           menu.children = this.transformMenuTree(item.children)
+        }
+        
+        // 开发环境下，如果叶子节点仍然没有路径，输出警告
+        const isLeafNode = !item.children || item.children.length === 0
+        if (import.meta.env.DEV && !href && isLeafNode) {
+          console.warn('[菜单转换] 叶子菜单项缺少路径字段:', {
+            id: item.id,
+            name: item.name,
+            availableFields: Object.keys(item),
+            fullData: item,
+            // 详细列出所有可能的路径字段
+            pathFields: {
+              href: item.href,
+              resource: item.resource,
+              path: item.path,
+              url: item.url,
+              route: item.route,
+              link: item.link
+            },
+            // 提示：这是后端问题，需要后端在返回数据时提供 href 或 resource 字段
+            suggestion: '后端返回的菜单数据缺少路径字段（href 或 resource），请联系后端开发人员添加该字段'
+          })
         }
         
         return menu

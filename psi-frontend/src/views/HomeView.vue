@@ -59,7 +59,7 @@
       background-color="#545c64"
       unique-opened
       :collapse-transition="false"
-      router
+      @select="handleMenuSelect"
     >
       <el-menu-item :index="indexPath">
         <el-icon>
@@ -93,7 +93,7 @@
                 <span>{{ i.text }}</span>
               </template>
               <!-- 三级菜单项 -->
-              <el-menu-item v-for="j in i.children" :key="j.id" :index="j.href">
+              <el-menu-item v-for="j in i.children" :key="j.id" :index="j.href || ''" :disabled="!j.href">
                 <el-icon>
                   <component :is="j.icon" />
                 </el-icon>
@@ -101,7 +101,7 @@
               </el-menu-item>
             </el-sub-menu>
             <!-- 如果没有子菜单，直接渲染为 menu-item -->
-            <el-menu-item v-else :index="i.href" :class="i.hideReport ? 'menu-item-centered' : 'menu-item-with-report'">
+            <el-menu-item v-else :index="i.href || ''" :disabled="!i.href" :class="i.hideReport ? 'menu-item-centered' : 'menu-item-with-report'">
               <div class="menu-item-content">
                 <div class="menu-item-left">
                   <el-icon>
@@ -208,6 +208,7 @@ import { useTabStore } from '@/stores/tab'
 import { ElMessage } from 'element-plus'
 import { ArrowDown } from '@element-plus/icons-vue'
 import type { TabPaneName, TabsPaneContext } from 'element-plus'
+import type { Menu } from '@/apis/login/type'
 // 应用名称
 const appName = import.meta.env.VITE_APP_TITLE
 // 当前用户信息
@@ -284,6 +285,33 @@ function handleClose(type: number) {
     default:
       break
   }
+}
+
+/** 菜单点击事件处理 */
+function handleMenuSelect(index: string) {
+  // 如果 index 为空或 undefined，不处理
+  if (!index || index.trim() === '') {
+    console.warn('[菜单点击] 菜单项路径为空，无法跳转')
+    return
+  }
+
+  // 如果是首页路径，直接跳转（路由守卫会自动处理标签页）
+  if (index === indexPath.value) {
+    router.push({ path: index })
+    return
+  }
+
+  // 直接进行路由跳转，路由守卫会自动处理标签页的添加和激活
+  // 路由守卫会根据路由的 meta.label 自动添加标签页
+  router.push({ path: index }).catch((err) => {
+    // 如果路由不存在，给出提示
+    if (err.name === 'NavigationFailure' || err.message?.includes('No match')) {
+      ElMessage.warning(`路由 ${index} 不存在，请检查菜单配置`)
+      console.error('[菜单点击] 路由跳转失败:', err)
+    } else {
+      console.error('[菜单点击] 路由跳转异常:', err)
+    }
+  })
 }
 
 /** 打开报表页面 */
