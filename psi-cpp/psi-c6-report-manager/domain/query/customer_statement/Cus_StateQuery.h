@@ -1,7 +1,8 @@
 ﻿#ifndef _CUS_STATEQUERY_H_
 #define _CUS_STATEQUERY_H_
 
-#include "../../GlobalInclude.h"
+#include"../../GlobalInclude.h"
+#include"domain/query/PageQuery.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
 class Cus_StateQuery :public PageQuery
 {

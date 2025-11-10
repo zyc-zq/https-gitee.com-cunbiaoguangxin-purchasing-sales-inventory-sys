@@ -55,7 +55,7 @@ public:			//定义接口
 		API_DEF_ADD_QUERY_PARAMS(String, "data", ZH_WORDS_GETTER("Sale_Detail.field.data"), "data", false);
 	}
 	// 3.2 定义查询接口处理
-	ENDPOINT(API_M_GET, "/Sale_Detail", querySample, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/saleDetail", querySample, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 解析查询参数为Query领域模型
 		API_HANDLER_QUERY_PARAM(sa_DeQuery, Sale_DetailQuery, queryParams);
 		// 呼叫执行函数响应结果
@@ -65,7 +65,7 @@ public:			//定义接口
 	// 3.1 定义导出接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sale_Detail.export.summary"), exportSample, Sale_DetailQuery, Void, API_TAG);
 	// 3.2 定义导出接口处理
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/SaleDetail_export", exportSample, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/saleDetail/export", exportSample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(saDetailQuery, Sale_DetailQuery, queryParams); return execExportSa_Detail(saDetailQuery););
 
 
