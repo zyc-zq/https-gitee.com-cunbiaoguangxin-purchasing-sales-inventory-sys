@@ -21,7 +21,7 @@
             parameterType="com.zeroone.star.project.query.j2.store.TransferQuery"
             resultType="com.zeroone.star.project.dto.j2.store.TransferListDTO">
         select
-        t1.id,
+        t2.id,
         t1.frame,
         t3.name, <!--用别名获取goods表里的字段-->
         t1.time,

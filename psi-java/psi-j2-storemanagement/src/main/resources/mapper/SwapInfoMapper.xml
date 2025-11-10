@@ -47,11 +47,14 @@
         t1.nums,
         t1.total,
         t1.data,
+
         t3.time,
         t3.number,
         t3.total,
         t3.cost,
-        t3.people,
+        t3.people
+        t3.logistics,
+        t3.file,
         t3.data
         FROM swap_info t1
         LEFT JOIN goods t2 ON t1.goods = t2.id
