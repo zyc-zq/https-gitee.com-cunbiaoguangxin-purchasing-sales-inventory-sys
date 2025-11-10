@@ -10,6 +10,7 @@
 #include "gtest/gtest.h"
 #include "FastDfsClient.h"
 
+
 Cus_State_AllpageJsonVO::Wrapper Cus_StateController::Cus_StateexecQueryAll(const Cus_StateQuery::Wrapper& query)
 {
     //定义一个Service
@@ -160,6 +161,7 @@ Cus_State_AllpageJsonVO::Wrapper Cus_StateController::Cus_StateexecQueryAll(cons
 		 return response;
 	 }
  }
+
 
  Cus_State_OnepageJsonVO::Wrapper Cus_StateController::Cus_StateexecQueryOne(const Cus_StateQuery::Wrapper& query)
  {

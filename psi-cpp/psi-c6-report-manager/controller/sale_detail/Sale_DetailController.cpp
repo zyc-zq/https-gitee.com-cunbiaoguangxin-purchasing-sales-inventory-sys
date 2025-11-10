@@ -10,8 +10,10 @@
 #include "gtest/gtest.h"
 #include "FastDfsClient.h"
 
+
 Sale_DetailpageJsonVO::Wrapper Sale_DetailController::execQuerySale_Detail(const Sale_DetailQuery::Wrapper& query)
 {
+
 	//校验数据
 	//sale_detail无必要传递参数
 
@@ -35,6 +37,8 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Sale_D
 	// 查询数据
 	auto result = service.listAll(query);
 	// 将数据写入到Excel中
+	auto buff = ExcelComponent().writeVectorToBuff("sample",
+		[](ExcelComponent* ex) {
 	auto buff = ExcelComponent().writeVectorToBuff("sale_detail",
 		[result](ExcelComponent* ex) {
 			// 写入表头
