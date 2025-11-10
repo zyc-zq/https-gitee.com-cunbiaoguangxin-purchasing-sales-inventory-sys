@@ -21,30 +21,15 @@ import java.util.*;
 public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IMenuService {
 
     @Override
-    public List<MenuTreeVO> listMenuByRoleName(List<String> roleNames) {
+    public List<MenuTreeVO> listMenuByRoleName() {
         //定义一个存储数据库查询菜单数据的容器
         List<MenuTreeVO> res = new ArrayList<>();
         //用于存储所有菜单节点，key为菜单ID
         Map<String, Menu> Menus = new HashMap<>();
 
-        //遍历获取权限标识获取所有的菜单列表
-        for (String roleName : roleNames) {
-            //获取对应的rootname的root
-            String root = baseMapper.selectRootByName(roleName);
-            //处理root，查询需要查询的权限页面id
-            List<String> roots = analyroot(root);
-            //查询所有符合的菜单节点数据
-            for (String s : roots) {
-                Menu temp = baseMapper.selectByRootId(s);
-                temp.setFun(baseMapper.selectFunById(temp.getId()));
-                Menus.put(temp.getId(), temp);
-            }
-            //父节点
-            List<Menu> m = baseMapper.selectByRoleName("");
-            for (Menu s : m) {
-                s.setFun(baseMapper.selectFunById(s.getId()));
-                Menus.put(s.getId(), s);
-            }
+        List<Menu>temp = baseMapper.selectAllMenu();
+        for(Menu a : temp){
+            Menus.put(a.getId(), a);
         }
         //构建菜单树
         return buildMenuTree(Menus);
@@ -61,7 +46,6 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
             MenuTreeVO m = new MenuTreeVO();
             m.setId(menu.getValue().getId());
             m.setName(menu.getValue().getName());
-            m.setFun(menu.getValue().getFun());
             temp.put(menu.getKey(),m);
         }
         //找到默认菜单，根节点pid为-1

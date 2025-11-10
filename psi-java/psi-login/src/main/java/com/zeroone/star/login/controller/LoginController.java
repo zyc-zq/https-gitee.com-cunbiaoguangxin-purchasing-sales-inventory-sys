@@ -207,10 +207,8 @@ public class LoginController implements LoginApis {
     @GetMapping("get-menus")
     @Override
     public JsonVO<List<MenuTreeVO>> getMenus() throws Exception {
-        // 1 获取当前用户
-        UserDTO currentUser = userHolder.getCurrentUser();
-        // 2 获取当前用户拥有的菜单
-        List<MenuTreeVO> menus = menuService.listMenuByRoleName(currentUser.getRoles());
+        // 获取当前用户拥有的菜单
+        List<MenuTreeVO> menus = menuService.listMenuByRoleName();
         return JsonVO.success(menus);
     }
 
