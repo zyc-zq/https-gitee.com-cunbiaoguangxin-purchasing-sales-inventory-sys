@@ -46,9 +46,6 @@ public class AllotController implements AllotApis {
     IAllotService allotService;
 
     @Resource
-    IAllotInfoService allotInfoService;
-
-    @Resource
     private IAllotExportImportService allotExportImportService;
     @PostMapping("/import")
     @ApiOperation(value = "导入转账报表")

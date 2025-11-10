@@ -42,17 +42,17 @@ public interface IAllotService extends IService<Allot> {
      */
     AllotDetailDTO getAllotdetail(String id);
 
-    /**
-     * 获取账户列表
-     * @return
-     */
-    List<String> getAccounts();
-
-    /**
-     * 获取关联人员列表
-     * @return
-     */
-    List<String> getPeopleList();
+//    /**
+//     * 获取账户列表
+//     * @return
+//     */
+//    List<String> getAccounts();
+//
+//    /**
+//     * 获取关联人员列表
+//     * @return
+//     */
+//    List<String> getPeopleList();
 
     /**
      * 批量删除转账单

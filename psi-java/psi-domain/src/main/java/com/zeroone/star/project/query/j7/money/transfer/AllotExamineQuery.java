@@ -19,6 +19,6 @@ import javax.validation.constraints.NotNull;
 @ApiModel("审核状态参数")
 public class AllotExamineQuery {
     @NotNull(message = "审核状态不能为空")
-    @ApiModelProperty(value = "要执行的审核状态",example = "1")
+    @ApiModelProperty(value = "审核状态 0：未审核 1：已审核",example = "1",required = true)
     private Integer examine;
 }
