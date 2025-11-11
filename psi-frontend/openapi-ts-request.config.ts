@@ -17,7 +17,7 @@ export default defineConfig({
 
   // 在apifox内点击导出 点击打开url 使用本地生成的url地址
   // 注意 该地址应该是随时生成 随时更改的地址 不要写死
-  schemaPath: 'http://127.0.0.1:4523/export/openapi/7?version=3.1'
+  schemaPath: 'http://127.0.0.1:4523/export/openapi/2?version=3.1'
 
   // priorityRule: 'include',
   // // includeTags: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']
