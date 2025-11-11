@@ -44,6 +44,12 @@ export interface MenuTreeVO {
   id: string
   /** 菜单名称 */
   name: string
+  /** 菜单路径 */
+  href?: string
+  /** 是否有报表功能（字符串 "true"/"false" 或布尔值） */
+  hasReport?: string | boolean
+  /** 报表页面路径（如果提供，将优先使用此路径而不是拼接 -report） */
+  reportHref?: string
   /** 子菜单节点 */
   children?: Array<MenuTreeVO>
   /** 功能节点 */
@@ -70,4 +76,8 @@ export interface Menu {
   children?: Array<Menu>
   /** 是否隐藏报表按钮 */
   hideReport?: boolean
+  /** 是否有报表功能 */
+  hasReport?: boolean
+  /** 报表页面路径（如果提供，将优先使用此路径） */
+  reportHref?: string
 }

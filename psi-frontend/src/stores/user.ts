@@ -97,7 +97,49 @@ export const useUserStore = defineStore('user', {
         }
         if (response.data) {
           // 将后端返回的 MenuTreeVO 转换为前端需要的 Menu 格式
-          const transformedMenus = this.transformMenuTree(response.data)
+          let transformedMenus = this.transformMenuTree(response.data)
+          
+          // 处理首页菜单：如果首页菜单有子菜单，将子菜单提升到父级，然后过滤掉首页菜单项
+          // 首页路径定义在 tab store 中，这里使用相同的常量
+          const INDEX_PATH = '/dashboard'
+          const HOME_MENU_NAMES = ['首页', 'Home', 'home'] // 可能的首页菜单名称
+          
+          // 查找首页菜单项
+          const homeMenuIndex = transformedMenus.findIndex(menu => 
+            menu.text === '首页' || 
+            menu.href === INDEX_PATH ||
+            HOME_MENU_NAMES.includes(menu.text || '')
+          )
+          
+          if (homeMenuIndex !== -1) {
+            const homeMenu = transformedMenus[homeMenuIndex]
+            
+            if (import.meta.env.DEV) {
+              console.log('[加载菜单] 检测到首页菜单项:', {
+                id: homeMenu.id,
+                text: homeMenu.text,
+                href: homeMenu.href,
+                hasChildren: !!(homeMenu.children && homeMenu.children.length > 0),
+                childrenCount: homeMenu.children?.length || 0
+              })
+            }
+            
+            // 如果首页菜单有子菜单，将子菜单提升到父级
+            if (homeMenu.children && homeMenu.children.length > 0) {
+              if (import.meta.env.DEV) {
+                console.log('[加载菜单] 首页菜单有子菜单，将子菜单提升到父级')
+              }
+              // 将首页的子菜单插入到首页菜单的位置
+              transformedMenus.splice(homeMenuIndex, 1, ...homeMenu.children)
+            } else {
+              // 如果首页菜单没有子菜单，直接移除
+              if (import.meta.env.DEV) {
+                console.log('[加载菜单] 首页菜单没有子菜单，直接移除')
+              }
+              transformedMenus.splice(homeMenuIndex, 1)
+            }
+          }
+          
           if (import.meta.env.DEV) {
             console.group('🔄 [加载菜单] 转换后的菜单数据')
             console.log('[加载菜单] 转换后的菜单数组:', transformedMenus)
@@ -246,13 +288,28 @@ export const useUserStore = defineStore('user', {
           href = pathMap[item.name]
         }
         
+        // 处理 hasReport 字段（可能是字符串 "true"/"false" 或布尔值）
+        let hasReport = false
+        if (item.hasReport !== undefined && item.hasReport !== null) {
+          if (typeof item.hasReport === 'string') {
+            hasReport = item.hasReport === 'true' || item.hasReport === '1'
+          } else {
+            hasReport = Boolean(item.hasReport)
+          }
+        }
+        
+        // 获取报表路径（优先使用 reportHref，如果没有则使用 href + '-report'）
+        const reportHref = item.reportHref || undefined
+        
         const menu: Menu = {
           id: String(item.id),
           text: item.name || '',
           icon: item.icon || 'IconMenu', // 默认图标，如果后端没有提供
           href: href,
           pid: item.pid ? String(item.pid) : undefined,
-          hideReport: item.hideReport || false
+          hideReport: item.hideReport || false,
+          hasReport: hasReport,
+          reportHref: reportHref
         }
         
         // 递归转换子菜单（即使 children 是空数组也要处理，确保结构完整）

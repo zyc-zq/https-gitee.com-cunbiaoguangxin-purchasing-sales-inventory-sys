@@ -87,10 +87,24 @@
             <!-- 如果有三级子菜单，渲染为 sub-menu -->
             <el-sub-menu v-if="i.children && i.children.length > 0" :index="i.id + 'submenu'">
               <template #title>
-                <el-icon>
-                  <component :is="i.icon" />
-                </el-icon>
-                <span>{{ i.text }}</span>
+                <div class="sub-menu-title">
+                  <div class="sub-menu-title-left">
+                    <el-icon>
+                      <component :is="i.icon" />
+                    </el-icon>
+                    <span>{{ i.text }}</span>
+                  </div>
+                  <el-button
+                    v-if="i.hasReport"
+                    class="sub-menu-report-btn"
+                    type="primary"
+                    size="small"
+                    text
+                    @click.stop="openReport(i)"
+                  >
+                    报表
+                  </el-button>
+                </div>
               </template>
               <!-- 三级菜单项 -->
               <el-menu-item v-for="j in i.children" :key="j.id" :index="j.href || ''" :disabled="!j.href">
@@ -110,7 +124,7 @@
                   <span>{{ i.text }}</span>
                 </div>
                 <el-button
-                  v-if="(i as any).hasReport"
+                  v-if="i.hasReport"
                   class="report-btn"
                   type="primary"
                   size="small"
@@ -316,9 +330,14 @@ function handleMenuSelect(index: string) {
 
 /** 打开报表页面 */
 function openReport(menuItem: any) {
-  // 构建报表路径，例如：/purchase-order -> /purchase-order-report
-  const reportPath = menuItem.href + '-report'
+  // 优先使用后端提供的 reportHref，如果没有则使用 href + '-report' 拼接
+  const reportPath = menuItem.reportHref || (menuItem.href ? menuItem.href + '-report' : '')
   const reportLabel = menuItem.text + '报表'
+
+  if (!reportPath) {
+    ElMessage.warning('无法获取报表路径，请检查菜单配置')
+    return
+  }
 
   // 添加到标签页
   tabstore.addTab({ path: reportPath, label: reportLabel })
@@ -545,6 +564,34 @@ async function handleLogout() {
 }
 
 .report-btn:hover {
+  opacity: 1;
+}
+
+/* 子菜单标题样式 */
+.sub-menu-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-right: 10px;
+}
+
+.sub-menu-title-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.sub-menu-report-btn {
+  font-size: 12px;
+  padding: 2px 8px;
+  height: 24px;
+  margin-left: 8px;
+  opacity: 0.8;
+}
+
+.sub-menu-report-btn:hover {
   opacity: 1;
 }
 </style>
