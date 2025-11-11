@@ -87,14 +87,41 @@
 
           <!-- 关联人员 -->
           <el-form-item v-if="visibleFields.has('relatedPerson')" label="关联人员" prop="relatedPerson" :rules="[{ required: true, message: '请选择关联人员', trigger: 'change' }]">
-            <el-select v-model="formdata.relatedPerson" placeholder="请选择关联人员" clearable style="width: 100%">
-              <el-option
-                v-for="option in relatedPersonOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
+            <el-input
+              v-model="formdata.relatedPerson"
+              placeholder="请选择关联人员"
+              readonly
+              clearable
+              style="width: 100%"
+              @focus="showPeopleDialog = true"
+              @clear="handleClearRelatedPerson"
+            >
+              <template #suffix>
+                <el-icon @click.stop="showPeopleDialog = true" style="cursor: pointer">
+                  <ArrowDown />
+                </el-icon>
+              </template>
+            </el-input>
+
+            <!-- 人员搜索对话框 -->
+            <el-dialog
+              v-model="showPeopleDialog"
+              title="人员搜索"
+              width="720px"
+              append-to-body
+              :close-on-click-modal="false"
+              :modal="true"
+              destroy-on-close
+            >
+              <div @click.stop @mousedown.stop @mouseup.stop>
+                <PeopleList @search="handlePeopleSearch" />
+              </div>
+              <template #footer>
+                <div @click.stop @mousedown.stop @mouseup.stop>
+                  <el-button @click="showPeopleDialog = false">关闭</el-button>
+                </div>
+              </template>
+            </el-dialog>
           </el-form-item>
 
           <!-- 结算账户 -->
@@ -164,7 +191,9 @@ import { reactive, ref, computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { usePurchaseStore, type PurchaseItem } from '../../stores/purchase'
 import { ElMessage, type FormInstance } from 'element-plus'
+import { ArrowDown } from '@element-plus/icons-vue'
 import Logistics from '@/components/lib/Logistics.vue'
+import PeopleList from '@/components/goodSearchConpoent/PeopleList.vue'
 import type { PropType } from 'vue'
 
 // 定义FormData的模型
@@ -245,13 +274,8 @@ const documentTypeOptions = ref<SelectOption[]>([
   { label: '盘点单', value: 'inventory' }
 ])
 
-// 定义关联人员选项
-const relatedPersonOptions = ref<SelectOption[]>([
-  { label: '张三', value: 'zhangsan' },
-  { label: '李四', value: 'lisi' },
-  { label: '王五', value: 'wangwu' },
-  { label: '赵六', value: 'zhaoliu' }
-])
+// 人员选择对话框控制
+const showPeopleDialog = ref(false)
 
 // 定义结算账户选项（示例）
 const settlementAccountOptions = ref<SelectOption[]>([
@@ -338,20 +362,34 @@ const supplierMore = computed(() => {
   // 示例：根据 relatedPerson 推导默认承运商/编号前缀
   const person = formdata.relatedPerson
   if (!person) return []
-  if (person === 'zhangsan') {
+  // 可以根据实际的人员名称进行匹配
+  if (person.includes('张三') || person.includes('zhangsan')) {
     return ['默认承运商: 顺丰速运', '编号前缀: SF-']
   }
-  if (person === 'lisi') {
+  if (person.includes('李四') || person.includes('lisi')) {
     return ['默认承运商: 中通快递', '编号前缀: ZTO-']
   }
   return []
 })
 
-// 暴露表单数据和方法供父组件使用
-defineExpose({
-  formdata,
-  formRef
-})
+/**
+ * 处理人员搜索：从 PeopleList 组件接收搜索结果
+ */
+function handlePeopleSearch(params: any) {
+  if (params && typeof params === 'object') {
+    // 优先使用 name，其次尝试 peopleName
+    const name = params.name || params.peopleName || ''
+    formdata.relatedPerson = name || ''
+  }
+  showPeopleDialog.value = false
+}
+
+/**
+ * 清除关联人员
+ */
+function handleClearRelatedPerson() {
+  formdata.relatedPerson = ''
+}
 </script>
 
 <style scoped>
