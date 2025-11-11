@@ -29,35 +29,13 @@ public class BuyInfoServiceImpl extends ServiceImpl<BuyInfoMapper, BuyInfoDO> im
      */
     @Override
     public PurchaseNoteInfoDTO getPurchaseNoteInfo(String id) {
-        //根据id查询采购单详情
-        BuyInfoDO buyInfoDO = this.getById(id);
-        if(buyInfoDO == null){
+        // 根据id查询采购单详情
+        // baseMapper对应BuyInfoMapper
+        PurchaseNoteInfoDTO purchaseNoteInfoDTO = baseMapper.getPurchaseNoteInfoDetail(id);
+
+        // 查询结果为null，直接返回
+        if(purchaseNoteInfoDTO == null){
             return null;
-        }
-
-        //转换DO到DTO
-        PurchaseNoteInfoDTO purchaseNoteInfoDTO = new PurchaseNoteInfoDTO();
-        // 基本字段映射
-        purchaseNoteInfoDTO.setSource(buyInfoDO.getSource());
-        purchaseNoteInfoDTO.setGoods(buyInfoDO.getGoods());
-        purchaseNoteInfoDTO.setAttr(buyInfoDO.getAttr());
-        purchaseNoteInfoDTO.setUnit(buyInfoDO.getUnit());
-        purchaseNoteInfoDTO.setWarehouse(buyInfoDO.getWarehouse());
-        purchaseNoteInfoDTO.setBatch(buyInfoDO.getBatch());
-        purchaseNoteInfoDTO.setPrice(buyInfoDO.getPrice());
-        purchaseNoteInfoDTO.setNums(buyInfoDO.getNums());
-        purchaseNoteInfoDTO.setDiscount(buyInfoDO.getDiscount());
-        purchaseNoteInfoDTO.setDsc(buyInfoDO.getDsc());
-        purchaseNoteInfoDTO.setTotal(buyInfoDO.getTotal());
-        purchaseNoteInfoDTO.setTax(buyInfoDO.getTax());
-        purchaseNoteInfoDTO.setTat(buyInfoDO.getTat());
-        purchaseNoteInfoDTO.setTpt(buyInfoDO.getTpt());
-        purchaseNoteInfoDTO.setData(buyInfoDO.getData());
-        purchaseNoteInfoDTO.setSerial(buyInfoDO.getSerial());
-
-        // 处理生产日期时间戳转换
-        if (buyInfoDO.getMfd() != null) {
-            purchaseNoteInfoDTO.setMfd((int) (buyInfoDO.getMfd().atZone(ZoneId.systemDefault()).toEpochSecond()));
         }
 
         return purchaseNoteInfoDTO;
