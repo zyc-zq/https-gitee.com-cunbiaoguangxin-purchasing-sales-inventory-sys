@@ -5,6 +5,7 @@ import com.zeroone.star.project.vo.login.MenuTreeVO;
 import lombok.Getter;
 import lombok.Setter;
 
+import javax.swing.plaf.ProgressBarUI;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,9 +37,13 @@ public class Menu implements Serializable {
      */
     private String href;
     /**
+     * 菜单排序
+     */
+    private Integer sort;
+    /**
      * 菜单类型
      */
-    private boolean hasReport;
+    private String hasReport;
     /**
      * 子菜单
      */

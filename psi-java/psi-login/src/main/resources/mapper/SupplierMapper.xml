@@ -8,9 +8,10 @@
         <result column="name" jdbcType="VARCHAR" property="name" />
         <result column="resource" jdbcType="VARCHAR" property="href" />
         <result column="type" jdbcType="VARCHAR" property="hasReport" />
+        <result column="sort" jdbcType="INTEGER" property="sort" />
     </resultMap>
 
     <select id="selectAllMenu" resultMap="BaseResultMap">
-        SELECT id, name, pid, resource, type FROM menu ORDER BY sort ASC
+        SELECT id, name, pid, resource, type,sort FROM menu
     </select>
 </mapper>
