@@ -2,7 +2,12 @@
  * @Description: 搜索组件-获取仓库列表（条件+分页）
 -->
 <template>
-  <GoodSearchForm v-model="searchForm" :config="searchConfig" @search="handleSearch" />
+  <GoodSearchForm 
+    v-model="searchForm" 
+    :config="searchConfig" 
+    @search="handleSearch"
+    @confirm="handleConfirm"
+  />
 </template>
 
 <script setup lang="ts">
@@ -25,6 +30,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:pagination': [value: PaginationModel]
   search: [params: any]
+  confirm: [params: any]
 }>()
 
 /**
@@ -93,6 +99,14 @@ function handleSearch(formData: SearchFormData) {
 
   // 调用搜索API
   // searchWarehouse(searchParams)
+}
+
+/**
+ * 处理确认事件
+ */
+function handleConfirm(params: any) {
+  // 将 confirm 事件传递给父组件
+  emit('confirm', params)
 }
 
 // 暴露方法给父组件
