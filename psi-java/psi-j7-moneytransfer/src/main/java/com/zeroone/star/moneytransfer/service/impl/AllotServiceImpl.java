@@ -132,6 +132,9 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
 
         Allot allot=msAllotMapper.addAllotDtoToAllot(addAllotDTO);
         int res1=baseMapper.insert(allot);
+        if(res1==0){
+            throw  new RuntimeException("传入参数有错，新增账单记录失败");
+        }
         int res2=0;
         //获取allot_info的pid
         String pid =allot.getId();
@@ -139,6 +142,8 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         //遍历设置单据金额
         BigDecimal total=allot.getTotal();
        List<AddAllotInfoDTO>  allotInfoDTOList=addAllotDTO.getAllotInfoList();
+       //记录allotInfo的数量
+       int cnt=allotInfoDTOList.size();
        //遍历列表更新信息
         for(AddAllotInfoDTO allotInfoDTO:allotInfoDTOList){
             //计算单据金额
@@ -147,7 +152,7 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
             //设置allotinfo的pid
             allotInfo.setPid(pid);
             //插入allotinfo
-             res2 =allotInfoMapper.insert(allotInfo);
+             res2+=allotInfoMapper.insert(allotInfo);
 
              //转入转出账户不能相同
 
@@ -170,10 +175,12 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         //设置总金额
         allot.setTotal(total);
 
-        if(res1==1&&res2==1){
+        if(res1==1&&res2==cnt){
             return  allot.getId();
         }
-        else return null;
+        else {
+            throw  new RuntimeException("账单详情插入失败");
+        }
     }
 
     @Transactional
@@ -215,10 +222,8 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         try {
             allotList = allotMapper.allotList(ids);
         } catch (Exception e) {
-            System.out.println(e.getMessage());
-            throw new RuntimeException("存在错误id,中断删除操作");
+            throw new RuntimeException("存在错误id，中断删除操作");
         }
-
         QueryWrapper<AllotInfo> queryWrapper = new QueryWrapper<>();
         for(Allot allot:allotList){
             if(allot.getExamine()==1)continue;

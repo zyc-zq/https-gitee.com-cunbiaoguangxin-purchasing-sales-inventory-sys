@@ -132,10 +132,13 @@ public class AllotController implements AllotApis {
     @ApiOperation("新增转账单")
     @Override
     public JsonVO<String> addAllot(@Validated @RequestBody AddAllotDTO addAllotDTO) {
+
         //新增包含allot表和allotinfo表的变化
-        String res=allotService.saveAllot(addAllotDTO);
-        if(res==null){
-            return JsonVO.fail("新增失败");
+        String res= null;
+        try {
+            res = allotService.saveAllot(addAllotDTO);
+        } catch (RuntimeException e) {
+           return JsonVO.create(null,ResultStatus.FAIL.getCode(),e.getMessage());
         }
         return JsonVO.success(res);
     }
@@ -148,7 +151,7 @@ public class AllotController implements AllotApis {
            @Validated @NotBlank(message = "id不能为空") @RequestParam String id) {
         AllotDetailDTO detailDTO=allotService.getAllotdetail(id);
         if(detailDTO==null){
-            return JsonVO.fail(null);
+            return JsonVO.create(null,ResultStatus.FAIL.getCode(),"查询该记录在数据表中不存在");
         }else return JsonVO.success(detailDTO);
     }
 

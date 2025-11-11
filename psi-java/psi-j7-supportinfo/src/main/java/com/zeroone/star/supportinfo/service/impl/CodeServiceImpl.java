@@ -19,6 +19,7 @@ import com.zeroone.star.supportinfo.mapper.CodeMapper;
 import com.zeroone.star.supportinfo.service.ICodeService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.Resource;
@@ -204,6 +205,7 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
         return "data:image/png;base64," + base64;
     }
 
+    @Transactional
     public String saveCode(CodeDTO codeDTO){
 
         Code code=codeStructMapper.codeDtoToCode(codeDTO);
@@ -217,6 +219,7 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
 
     }
 
+    @Transactional
     public List<String> removeCodes(List<String> ids) {
         List<String> successIds = new ArrayList<>();
         // 遍历每个ID，逐个删除并记录成功的ID
@@ -225,11 +228,10 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
                 successIds.add(id);
             }
         }
-       // System.out.println("删除的记录数量："+successIds.size());
-        if (successIds.size()==0)return null;
         return successIds;
     }
 
+    @Transactional
     public String updateCode(UpdateCodeDTO codeTO){
         Code code=codeStructMapper.updateCodeDtoToCode(codeTO);
         if(baseMapper.updateById(code)==1){

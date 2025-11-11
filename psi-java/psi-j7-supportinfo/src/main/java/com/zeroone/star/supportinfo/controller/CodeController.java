@@ -12,6 +12,7 @@ import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeDeta
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeFormQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.codemanage.CodeImgQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.ResultStatus;
 import com.zeroone.star.project.vo.j7.sysargs.supportinfo.codemanage.CodeVO;
 import com.zeroone.star.supportinfo.entity.Code;
 import com.zeroone.star.supportinfo.service.ICodeService;
@@ -98,10 +99,12 @@ public class CodeController implements CodeApis {
             required = true,
             example = "1,2"
     ) @RequestBody List<String> ids) {
-        List<String> res=codeService.removeCodes(ids);
+        List<String> res= null;
+
+            res = codeService.removeCodes(ids);
 
         if(res==null){
-           return JsonVO.fail(null);
+           return JsonVO.create(null, ResultStatus.FAIL.getCode(),"无可操作记录");
         }
         return JsonVO.success(res);
     }
