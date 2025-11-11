@@ -39,6 +39,7 @@
             <artifactId>psi-apis</artifactId>
         </dependency>
 
+
         <!-- nacos相关 -->
         <!-- alibaba nacos discovery -->
         <dependency>
@@ -90,8 +91,6 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-openfeign</artifactId>
         </dependency>
-
-
         <dependency>
             <groupId>com.zeroone.star</groupId>
             <artifactId>psi-j3-purchase</artifactId>

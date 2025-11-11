@@ -8,6 +8,7 @@ import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
@@ -84,8 +85,8 @@ public interface PurchaseOrderApis {
 
     /**
      * 导出简单报表
-     * @param ids 采购订单ID列表
+     * @param pid 采购订单ID列表（逗号分隔）
      * @return
      */
-    ResponseEntity<byte[]> exportBor(@NotEmpty(message = "采购订单ID列表不能为空") List<String> ids);
+    ResponseEntity<byte[]> exportBor(@NotBlank(message = "采购订单ID列表不能为空") String pid);
 }

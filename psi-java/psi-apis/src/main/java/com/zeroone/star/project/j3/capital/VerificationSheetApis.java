@@ -17,6 +17,7 @@ import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
 import org.springframework.http.ResponseEntity;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.List;
@@ -108,13 +109,15 @@ public interface VerificationSheetApis {
      * @param ids 核销单ID列表
      * @return ResponseEntity<byte [ ]> 文件流
      */
-    public ResponseEntity<byte[]> exportBill(@NotEmpty(message = "核销单ID列表不能为空") List<String> ids);
+    public ResponseEntity<byte[]> exportBill(@NotBlank(message = "核销单ID列表不能为空") String ids);
 
     /**
      * 导出详细报表
      *
      * @param ids 核销单ID列表
      * @return ResponseEntity<byte [ ]> 文件流
+     * @param ids 核销单ID列表（逗号分隔）
+     * @return ResponseEntity<byte[]> 文件流
      */
-    public ResponseEntity<byte[]> exportBillInfo(@NotEmpty(message = "核销单ID列表不能为空") List<String> ids);
+    public ResponseEntity<byte[]> exportBillInfo(@NotBlank(message = "核销单ID列表不能为空") String ids);
 }

@@ -1,11 +1,12 @@
 package com.zeroone.star.capital.DO;
 
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -20,6 +21,8 @@ import java.util.Date;
 @Data
 @ApiModel("核销单实体")
 @TableName("bill")
+@AllArgsConstructor
+@NoArgsConstructor
 public class BillDO {
 
     @ApiModelProperty(value = "客户", example = "张三客户")

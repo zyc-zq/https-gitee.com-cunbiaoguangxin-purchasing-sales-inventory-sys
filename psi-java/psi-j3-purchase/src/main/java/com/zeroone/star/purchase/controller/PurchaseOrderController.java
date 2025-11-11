@@ -9,16 +9,20 @@ import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.purchase.service.IBorService;
 
 import com.zeroone.star.purchase.service.*;
-
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+
+import javax.validation.constraints.NotBlank;
+
 
 /**
  * @Author: 小夏
@@ -136,13 +140,22 @@ public class PurchaseOrderController implements PurchaseOrderApis {
     @ApiOperation("导入数据")
     @Override
     public JsonVO<String> importBor(@RequestParam("file") MultipartFile file) {
-        return null;
+        if (borService.importBor(file)) {
+            return JsonVO.success("导入数据成功!");
+        }else {
+            return JsonVO.fail("导入数据失败!");
+        }
     }
 
-    @PostMapping("/export-bor")
+    @GetMapping("/export-bor")
     @ApiOperation("导出简单报表")
     @Override
-    public ResponseEntity<byte[]> exportBor(@RequestBody List<String> pid) {
-        return null;
+    public ResponseEntity<byte[]> exportBor(@RequestParam("pid") @NotBlank(message = "采购订单ID列表不能为空") String pid) {
+        // 拆分参数，过滤空值和去空格
+        List<String> ids = Arrays.stream(pid.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
+        return borService.exportBor(ids);
     }
 }

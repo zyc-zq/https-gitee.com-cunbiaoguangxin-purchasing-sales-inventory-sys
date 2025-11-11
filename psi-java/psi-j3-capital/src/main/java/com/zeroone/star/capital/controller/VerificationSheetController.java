@@ -1,5 +1,7 @@
 package com.zeroone.star.capital.controller;
 
+import com.zeroone.star.capital.service.IBillInfoService;
+
 import com.zeroone.star.capital.service.IBillService;
 import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.j3.capital.VerificationSheetApis;
@@ -18,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 import lombok.extern.slf4j.Slf4j;
@@ -29,9 +30,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
 
-import javax.annotation.Resource;
-
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotBlank;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @Author: 小夏
@@ -49,6 +52,10 @@ public class VerificationSheetController implements VerificationSheetApis {
 
     @Autowired
     private IBillService billService;
+
+    @Resource
+    IBillInfoService billInfoService;
+
 
     /**
      * 核销单操作（核销、反核销）
@@ -214,8 +221,21 @@ public class VerificationSheetController implements VerificationSheetApis {
     @GetMapping("/list/pending-bills")
     @ApiOperation("获取需要核销的单据列表(条件+分页)")
     public JsonVO<PageDTO<VerificationSheetPendingBillOffDTO>> listPendingWriteOff(@ModelAttribute VerificationPendingBillQuery query) {
+
         log.info("查询核销单参数：{}", query);
         return billService.listPendingWriteOff(query);
+    }
+
+    @GetMapping("/export-billInfo")
+    @ApiOperation("导出详细报表")
+    @Override
+    public ResponseEntity<byte[]> exportBillInfo(@RequestParam("ids") @NotBlank(message = "核销单ID列表不能为空") String ids) {
+        // 拆分参数，过滤空值和去空格
+        List<String> idList = Arrays.stream(ids.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
+        return billInfoService.exportBillInfo(idList);
     }
 
     /**
@@ -233,19 +253,16 @@ public class VerificationSheetController implements VerificationSheetApis {
         return billService.listWrittenOff(query);
     }
 
-    @PostMapping("/export-bill")
+    @GetMapping("/export-bill")
     @ApiOperation("导出简单报表")
     @Override
-    public ResponseEntity<byte[]> exportBill(@RequestBody List<String> ids) {
-        return null;
+    public ResponseEntity<byte[]> exportBill(@RequestParam("ids") @NotBlank(message = "核销单ID列表不能为空") String ids) {
+        // 拆分参数，过滤空值和去空格
+        List<String> idList = Arrays.stream(ids.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
+        return billService.exportBill(idList);
     }
 
-
-
-    @PostMapping("/export-billInfo")
-    @ApiOperation("导出详细报表")
-    @Override
-    public ResponseEntity<byte[]> exportBillInfo(@RequestBody List<String> ids) {
-        return null;
-    }
 }

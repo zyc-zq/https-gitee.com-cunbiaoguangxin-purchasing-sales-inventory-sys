@@ -2,6 +2,7 @@ package com.zeroone.star.capital.service;
 
 import com.zeroone.star.capital.DO.BillDO;
 import com.baomidou.mybatisplus.extension.service.IService;
+
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetAddDTO;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetModifyDTO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetVO;
@@ -22,6 +23,9 @@ import com.zeroone.star.project.query.j3.capital.VerificationImportQuery;
 import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
 import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 
 /**
  * <p>
@@ -105,4 +109,12 @@ public interface IBillService extends IService<BillDO> {
      * @date: 2025/10/30
      */
     VerificationSheetModifyVO updateVS(VerificationSheetModifyDTO verificationSheetModifyDTO, String token);
+
+    /**
+     * 导出简单报表
+     * @author 小王
+     * @param ids
+     * @return
+     */
+    ResponseEntity<byte[]> exportBill(List<String> ids);
 }

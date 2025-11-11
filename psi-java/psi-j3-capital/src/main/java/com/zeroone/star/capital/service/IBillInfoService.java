@@ -3,10 +3,9 @@ package com.zeroone.star.capital.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zeroone.star.capital.DO.BillInfoDO;
-import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j3.capital.VerificationSheetPendingBillOffDTO;
-import com.zeroone.star.project.query.j3.capital.VerificationPendingBillQuery;
-import com.zeroone.star.project.vo.JsonVO;
+import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 
 /**
  * <p>
@@ -18,5 +17,12 @@ import com.zeroone.star.project.vo.JsonVO;
  */
 public interface IBillInfoService extends IService<BillInfoDO> {
 
+    /**
+     * 导出详细报表
+     * @author 小王
+     * @param ids
+     * @return
+     */
+    ResponseEntity<byte[]> exportBillInfo(List<String> ids);
 
 }

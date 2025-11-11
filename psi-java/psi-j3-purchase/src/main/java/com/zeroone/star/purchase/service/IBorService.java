@@ -14,6 +14,10 @@ import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 
 import com.zeroone.star.purchase.DO.BorDO;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 import java.util.List;
 
@@ -60,5 +64,20 @@ public interface IBorService extends IService<BorDO> {
      * 批量审核/反审核
      */
     List<String> batchApprovePurchaseOrders(AuditRequestDTO dto);
+
+    /**
+     * 导出简单报表
+     * @author 小王
+     * @param ids
+     * @return
+     */
+    ResponseEntity<byte[]> exportBor(List<String> ids);
+
+    /**
+     * 导入数据
+     * @author 小王
+     * @param file
+     */
+    Boolean importBor(MultipartFile file);
 
 }

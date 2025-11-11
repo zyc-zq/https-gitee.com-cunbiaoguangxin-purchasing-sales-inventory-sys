@@ -19,7 +19,7 @@ import java.util.Date;
  * @Date 2025/10/24 11:19
  * @PackageName:com.zeroone.star.purchase.DO
  * @ClassName: imyDO
- * @Description: 采购单的 do
+ * @Description: 收款单的 do
  * @Version 1.0.0
  */
 @TableName("imy")
