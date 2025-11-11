@@ -1,15 +1,15 @@
 package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.PageDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.AddTradeInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceKey;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import org.springframework.http.ResponseEntity;
 
-import java.io.IOException;
 import java.util.List;
 
 /**
@@ -25,8 +25,8 @@ import java.util.List;
 public interface TradeInvoiceApis {
     JsonVO<PageDTO<TradeInvoiceDTO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
     JsonVO<String> addTradeInvoice(AddTradeInvoiceDTO addTradeInvoiceDTO);
-    ResponseEntity<Object> exportExcel( List<String> Ids) throws IOException;
-    ResponseEntity<Object> exportCsv( List<String> Ids);
+    public ResponseEntity<byte[]> export(List<TradeInvoiceKey> keys);
+//    ResponseEntity<Object> exportCsv( List<String> Ids);
     JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query);
     ResponseEntity<byte[]> exportInvoiceReportExcel();
 }

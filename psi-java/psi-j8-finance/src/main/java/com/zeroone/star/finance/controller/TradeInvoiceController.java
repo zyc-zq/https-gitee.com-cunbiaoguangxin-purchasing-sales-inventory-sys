@@ -8,6 +8,7 @@ import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceD
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import com.zeroone.star.project.j8.finance.TradeInvoiceApis;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceKey;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
@@ -19,6 +20,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.io.IOException;
 import java.util.List;
 
@@ -77,26 +79,26 @@ public class TradeInvoiceController implements TradeInvoiceApis {
     /**
      * 3.导出的购销的发票为excel
      *
-     * @param Ids ID集合
+     * @param keys ID,type集合
      * @return 报表文件
      */
-    @ApiOperation("导出购销发票（Excel）")
-    @PostMapping(value = "/export/excel", produces = "application/octet-stream")
-    public ResponseEntity<Object> exportExcel(@RequestBody List<String> Ids) throws IOException {
-        return invoiceService.exportInvoiceExcel(Ids);
+    @ApiOperation("导出（仅导出勾选的单据；后端实时汇总）")
+    @PostMapping(value = "/export", produces = "application/octet-stream")
+    public ResponseEntity<byte[]> export(@RequestBody @Valid List<TradeInvoiceKey> keys) {
+        return invoiceService.exportInvoiceExcel(keys);
     }
 
-    /**
-     * 3.导出的购销发票为csv
-     *
-     * @param Ids ID集合
-     * @return 报表文件
-     */
-    @ApiOperation("导出购销发票（CSV）")
-    @PostMapping(value = "/export/csv", produces = "application/octet-stream")
-    public ResponseEntity<Object> exportCsv(@RequestBody List<String> Ids) {
-        return invoiceService.exportInvoiceCsv(Ids);
-    }
+//    /**
+//     * 3.导出的购销发票为csv
+//     *
+//     * @param Ids ID集合
+//     * @return 报表文件
+//     */
+//    @ApiOperation("导出购销发票（CSV）")
+//    @PostMapping(value = "/export/csv", produces = "application/octet-stream")
+//    public ResponseEntity<Object> exportCsv(@RequestBody List<String> Ids) {
+//        return invoiceService.exportInvoiceCsv(Ids);
+//    }
 
     /**
      * 4. 获取购销发票报表（支持条件查询 + 分页）

@@ -398,4 +398,57 @@
         ) i ON i.`type` = b.type AND i.bill_id = b.id
     </select>
 
+    <select id="selectInvoiceListByKeys"
+            resultType="com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO">
+        SELECT
+        bill.id,
+        bill.type,
+        f.name AS frame,
+        COALESCE(cu.name, su.name) AS unit,
+        bill.time,
+        bill.number,
+        CASE
+        WHEN bill.inv_status = 3 THEN '无需开具'
+        WHEN IFNULL(inv.opened_amount, 0) = 0 THEN '未开票'
+        WHEN IFNULL(inv.opened_amount, 0) &lt; bill.total THEN '部分开票'
+        ELSE '已开票'
+        END AS status,
+        bill.total AS totalCount,
+        IFNULL(inv.opened_amount, 0) AS invoicedCount,
+        GREATEST(bill.total - IFNULL(inv.opened_amount, 0), 0) AS disinvoicedCount,
+        CAST(0.00 AS DECIMAL(16,2)) AS invoiceTotal
+        FROM (
+        SELECT 'buy' AS type, b.id, b.frame, b.supplier AS unit_id, b.`time`, b.`number`, b.actual AS total, b.invoice
+        AS inv_status FROM buy b
+        UNION ALL
+        SELECT 'bre' AS type, br.id, br.frame, br.supplier AS unit_id, br.`time`, br.`number`, br.actual AS total,
+        br.invoice AS inv_status FROM bre br
+        UNION ALL
+        SELECT 'sell' AS type, s.id, s.frame, s.customer AS unit_id, s.`time`, s.`number`, s.actual AS total, s.invoice
+        AS inv_status FROM sell s
+        UNION ALL
+        SELECT 'sre' AS type, sr.id, sr.frame, sr.customer AS unit_id, sr.`time`, sr.`number`, sr.actual AS total,
+        sr.invoice AS inv_status FROM sre sr
+        ) bill
+        LEFT JOIN (
+        SELECT `type`, `class` AS bill_id, SUM(money) AS opened_amount
+        FROM invoice
+        GROUP BY `type`, `class`
+        ) inv ON inv.`type` = bill.type AND inv.bill_id = bill.id
+        LEFT JOIN frame f ON f.id = bill.frame
+        LEFT JOIN customer cu ON (bill.type IN ('sell','sre') AND cu.id = bill.unit_id)
+        LEFT JOIN supplier su ON (bill.type IN ('buy','bre') AND su.id = bill.unit_id)
+        WHERE
+        <choose>
+            <when test="keys != null and keys.size() > 0">
+                <foreach collection="keys" item="k" separator=" OR " open="(" close=")">
+                    (bill.type = #{k.type} AND bill.id = #{k.id})
+                </foreach>
+            </when>
+            <otherwise>1 = 0</otherwise>
+        </choose>
+        ORDER BY bill.`time` DESC, bill.`number` DESC
+    </select>
+
+
 </mapper>

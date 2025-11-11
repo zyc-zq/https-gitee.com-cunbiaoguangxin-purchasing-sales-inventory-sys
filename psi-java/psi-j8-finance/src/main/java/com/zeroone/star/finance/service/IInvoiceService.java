@@ -5,6 +5,7 @@ import com.zeroone.star.finance.entity.Invoice;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.AddTradeInvoiceDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceKey;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import org.springframework.http.ResponseEntity;
 
@@ -20,15 +21,11 @@ import java.util.List;
  * @since 2025-10-24
  */
 public interface IInvoiceService extends IService<Invoice> {
-    /**
-     * 导出购销发票的Excel
-     * @return ResponseEntity<Object> 下载的路径
-     */
-     ResponseEntity<Object> exportInvoiceExcel( List<String> Ids) throws IOException;
-
-    ResponseEntity<Object> exportInvoiceCsv( List<String> Ids);
+    ResponseEntity<Object> exportInvoiceCsv(List<String> Ids);
 
     PageDTO<TradeInvoiceDTO> listTradeInvoice(TradeInvoiceQuery query);
 
     void addTradeInvoice(AddTradeInvoiceDTO dto);
+
+    ResponseEntity<byte[]> exportInvoiceExcel(List<TradeInvoiceKey> keys);
 }
