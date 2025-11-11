@@ -346,6 +346,12 @@ const supplierMore = computed(() => {
   }
   return []
 })
+
+// 暴露表单数据和方法供父组件使用
+defineExpose({
+  formdata,
+  formRef
+})
 </script>
 
 <style scoped>

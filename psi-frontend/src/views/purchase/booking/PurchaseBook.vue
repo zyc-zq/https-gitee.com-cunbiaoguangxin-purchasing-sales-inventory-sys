@@ -331,7 +331,7 @@
     </div>
 
     <!-- 底部表单 -->
-    <DocumentForm :fields="purchaseBookFields" />
+    <DocumentForm ref="documentFormRef" :fields="purchaseBookFields" />
 
     <!-- 生成单据弹窗 -->
     <el-dialog
@@ -364,6 +364,7 @@ import type { GridReadyEvent, GridApi, ColDef, GridOptions } from 'ag-grid-commu
 import { Check, Refresh, Search, Setting, Edit, Delete } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { usePurchaseStore } from '@/stores/purchase'
+import { PurchaseOrderAPI, type PurchaseOrderAddDTO } from '@/apis/purchase/order'
 
 import axios from 'axios'
 
@@ -394,7 +395,13 @@ const showSupplierDialog = ref(false)
 function handleSupplierSearch(params: any) {
   if (params && typeof params === 'object') {
     const name = params.name || params.supplierName || ''
+    const id = params.id || params.supplierId || null
     headerForm.supplier = name || ''
+    supplierId.value = id || null
+    // 如果只有名称没有ID，尝试根据名称查找ID（这里需要根据实际情况调整）
+    if (!supplierId.value && name) {
+      console.warn('供应商选择未返回ID，可能需要根据名称查找ID')
+    }
   }
   showSupplierDialog.value = false
 }
@@ -493,6 +500,8 @@ function handleWarehouseConfirm(selected: any) {
   if (!selected || currentWarehouseIndex.value === null) return
   const row = tableData.value[currentWarehouseIndex.value]
   row.warehouse = selected.name || selected.warehouseName || ''
+  // 保存仓库ID（用于提交到后端）
+  row.warehouseId = selected.id || selected.warehouseId || ''
   rowPopoverVisible.value[currentWarehouseIndex.value] = false
   recalculate(row)
   ElMessage.success(`已选择仓库：${row.warehouse}`)
@@ -502,9 +511,12 @@ function handleWarehouseConfirm(selected: any) {
 function handleBatchWarehouseSelect(selected: any) {
   if (!selected) return
   const selectedName = selected.name || selected.warehouseName || ''
+  const selectedId = selected.id || selected.warehouseId || ''
   tableData.value.forEach((r) => {
     if (r.productName) {
       r.warehouse = selectedName
+      // 保存仓库ID（用于提交到后端）
+      r.warehouseId = selectedId
       recalculate(r)
     }
   })
@@ -642,6 +654,9 @@ function handleTableProductConfirm(selected: any[]) {
   row.price = first.purchasePrice ?? 0
   row.quantity = first.quantity ?? 1
   row.taxRate = row.taxRate ?? 13
+  // 保存商品ID（用于提交到后端）
+  row.key = first.id || first.key || ''
+  row.goodsId = first.id || first.key || ''
 
   recalculate(row)
   showProductPopup.value = false
@@ -733,6 +748,12 @@ const form = reactive({
 // 商品弹窗控制
 const showProductPopup = ref(false)
 const currentRowIndex = ref<number | null>(null)
+
+// DocumentForm 引用
+const documentFormRef = ref<InstanceType<typeof DocumentForm> | null>(null)
+
+// 供应商ID存储（当选择供应商时保存ID）
+const supplierId = ref<string | null>(null)
 
 // 审核状态管理
 const isAudited = ref(false)
@@ -1380,36 +1401,130 @@ const handleProductConfirm = (selectedProducts: any[]) => {
 /**
  * 保存按钮处理函数
  */
-function handleSave() {
+async function handleSave() {
   console.log('保存数据')
   console.log('头部表单数据:', headerForm)
 
-  // 获取当前表格数据
-  const tableData: any[] = []
-  if (grid.options.api) {
+  // 获取当前表格数据（优先使用 el-table 的 tableData，如果没有则使用 AG-Grid）
+  let validTableData: any[] = []
+  
+  // 优先使用 el-table 的数据
+  if (tableData.value && tableData.value.length > 0) {
+    // 过滤掉空行（没有商品名称的行）
+    validTableData = tableData.value.filter((row: any) => row.productName && row.productName.trim() !== '')
+  } else if (grid.options.api) {
+    // 如果没有 el-table 数据，使用 AG-Grid 数据
     grid.options.api.forEachNode((node: any) => {
-      if (node.data) {
-        tableData.push(node.data)
+      if (node.data && node.data.key != null) {
+        validTableData.push(node.data)
       }
     })
   }
 
-  // 保存到 Pinia store
-  purchaseStore.savePurchaseBookData({
-    headerForm: {
-      supplier: form.supplier || '',
-      documentDate: headerForm.documentDate,
-      documentNumber: headerForm.documentNumber
-    },
-    tableData: tableData,
-    isAudited: true
+  if (validTableData.length === 0) {
+    ElMessage.warning('请至少添加一条商品数据')
+    return
+  }
+
+  // 获取底部表单数据
+  const documentFormData = documentFormRef.value?.formdata
+  if (!documentFormData) {
+    ElMessage.error('无法获取底部表单数据')
+    return
+  }
+
+  // 验证必填字段
+  if (!supplierId.value) {
+    ElMessage.warning('请选择供应商')
+    return
+  }
+
+  if (!documentFormData.relatedPerson) {
+    ElMessage.warning('请选择关联人员')
+    return
+  }
+
+  if (!documentFormData.arrivalDate) {
+    ElMessage.warning('请选择到货日期')
+    return
+  }
+
+  if (!documentFormData.actualAmount) {
+    ElMessage.warning('请输入实际金额')
+    return
+  }
+
+  // 转换表格数据为后端需要的格式
+  const purchaseOrderInfoDTOList = validTableData.map((row: any) => {
+    // 根据实际使用的表格类型，字段名可能不同
+    // el-table 使用: productName, productCode, spec, attr, unit, warehouse, price, quantity, taxRate, amount, taxAmount, total, remark
+    // AG-Grid 使用: name, number, spec, attr, unit, warehouse, price, nums, tax, total, tpt, data
+    
+    const isElTable = row.productName !== undefined
+    
+    return {
+      attr: row.attr || '',
+      data: row.remark || row.data || '',
+      discount: row.discount || 0,
+      dsc: row.dsc || 0,
+      goods: row.key || row.goodsId || '', // 商品ID，需要从商品选择时保存
+      nums: isElTable ? (Number(row.quantity) || 0) : (Number(row.nums) || 0),
+      price: Number(row.price) || 0,
+      tat: isElTable ? (Number(row.taxAmount) || 0) : (Number(row.tat) || 0),
+      tax: isElTable ? (Number(row.taxRate) || 0) : (Number(row.tax) || 0),
+      total: isElTable ? (Number(row.amount) || 0) : (Number(row.total) || 0),
+      tpt: isElTable ? (Number(row.total) || 0) : (Number(row.tpt) || 0),
+      unit: row.unit || '',
+      warehouse: row.warehouseId || row.warehouse || '' // 仓库ID，需要从仓库选择时保存
+    }
   })
 
-  console.log('已保存到 store:', tableData.length, '条数据')
+  // 构建请求数据
+  const requestData: PurchaseOrderAddDTO = {
+    actual: Number(documentFormData.actualAmount) || 0,
+    arrival: documentFormData.arrivalDate || headerForm.documentDate,
+    data: documentFormData.remarks || '',
+    file: '', // 单据附件，需要处理文件上传
+    logistics: documentFormData.logistics 
+      ? (typeof documentFormData.logistics === 'string' 
+          ? documentFormData.logistics 
+          : documentFormData.logistics.number || '')
+      : '',
+    number: headerForm.documentNumber || '',
+    people: documentFormData.relatedPerson || '',
+    purchaseOrderInfoDTOList: purchaseOrderInfoDTOList,
+    source: '', // 关联单据ID，如果有的话
+    supplier: supplierId.value,
+    time: headerForm.documentDate || '',
+    total: Number(documentFormData.documentCost) || 0
+  }
 
-  // 保存成功后，设置为已审核状态
-  isAudited.value = true
-  ElMessage.success(`保存成功，已保存 ${tableData.length} 条数据`)
+  try {
+    // 调用后端接口
+    const response = await PurchaseOrderAPI.addPurchaseOrder(requestData)
+    
+    if (response.code === 10000) {
+      // 保存到 Pinia store（用于页面恢复）
+      purchaseStore.savePurchaseBookData({
+        headerForm: {
+          supplier: form.supplier || headerForm.supplier,
+          documentDate: headerForm.documentDate,
+          documentNumber: headerForm.documentNumber
+        },
+        tableData: validTableData,
+        isAudited: true
+      })
+
+      // 保存成功后，设置为已审核状态
+      isAudited.value = true
+      ElMessage.success(`保存成功，已保存 ${validTableData.length} 条数据`)
+    } else {
+      ElMessage.error(response.message || '保存失败')
+    }
+  } catch (error: any) {
+    console.error('保存采购订单失败:', error)
+    ElMessage.error(error.message || '保存失败，请稍后重试')
+  }
 }
 
 /**
