@@ -64,6 +64,8 @@ class UserModDTO : public UserAddDTO
 class UserDTO :public oatpp::DTO
 {
 	DTO_INIT(UserDTO, DTO);
+	// 用户ID
+	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("user.field.id"));
 	//用户名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("user.field.name"));
 	//所属组织
