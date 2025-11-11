@@ -1,4 +1,4 @@
-package com.zeroone.star.finance.mapper;
+package com.zeroone.star.finance.mapper.otherincome;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.Ice;
@@ -11,7 +11,6 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**

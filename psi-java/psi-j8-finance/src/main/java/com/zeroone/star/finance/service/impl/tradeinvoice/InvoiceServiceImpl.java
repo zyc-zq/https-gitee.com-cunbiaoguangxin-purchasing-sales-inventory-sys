@@ -1,4 +1,4 @@
-package com.zeroone.star.finance.service.impl;
+package com.zeroone.star.finance.service.impl.tradeinvoice;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
@@ -6,14 +6,13 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.finance.entity.BillSnapshot;
 import com.zeroone.star.finance.entity.Invoice;
-import com.zeroone.star.finance.entity.InvoiceExportDTO;
-import com.zeroone.star.finance.mapper.InvoiceMapper;
-import com.zeroone.star.finance.mapper.SellMapper;
-import com.zeroone.star.finance.service.IInvoiceService;
-import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
+import com.zeroone.star.finance.mapper.tradeinvoice.InvoiceMapper;
+import com.zeroone.star.finance.service.tradeinvoice.IInvoiceService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.AddTradeInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.InvoiceReportDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.InvoiceReportQuery;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceKey;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import org.apache.poi.ss.usermodel.*;
@@ -27,12 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -47,17 +44,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> implements IInvoiceService {
-
-    @Resource
-    private EasyExcelComponent excel;
-
     @Resource
     private InvoiceMapper invoiceMapper;
-    @Resource
-    private SellMapper sellMapper;
-
-    // 日期格式化器
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmssS");
 
     /**
      * 1.获取发票列表（条件查询+分页）
@@ -72,10 +60,8 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
         return PageDTO.create((Page<TradeInvoiceDTO>) result);
     }
 
-    /**
+    /*
      * 2.开票（新增发票数据）
-     *
-     * @param dto
      */
     @Transactional(rollbackFor = Exception.class)
     public void addTradeInvoice(AddTradeInvoiceDTO dto) {
@@ -180,10 +166,9 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
     }
 
     /**
-     * 导出购销发票的数据为excel
+     * 3.导出购销发票的数据为excel
      *
      * @return ResponseEntity<Object> 下载的地址
-     * @throws IOException
      */
     public ResponseEntity<byte[]> exportInvoiceExcel(List<TradeInvoiceKey> keys) {
         if (CollectionUtils.isEmpty(keys)) {
@@ -261,7 +246,7 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
             wb.write(bos);
 
             // 4) 响应头（不使用 ContentDisposition，兼容性最好）
-            String fileName = URLEncoder.encode("购销发票_已勾选.xlsx", StandardCharsets.UTF_8.name()).replace("+", "%20");
+            String fileName = URLEncoder.encode("购销发票.xlsx", StandardCharsets.UTF_8.name()).replace("+", "%20");
             HttpHeaders respHeaders = new HttpHeaders();
             respHeaders.setContentType(MediaType.APPLICATION_OCTET_STREAM);
             respHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + fileName);
@@ -269,6 +254,164 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
             return new ResponseEntity<>(bos.toByteArray(), respHeaders, HttpStatus.OK);
         } catch (Exception e) {
             throw new RuntimeException("导出失败：" + e.getMessage(), e);
+        }
+    }
+
+
+    public PageDTO<InvoiceReportDTO> getInvoiceReportList(InvoiceReportQuery query) {
+        Page<InvoiceReportDTO> page = new Page<>(query.getPageIndex(), query.getPageSize());
+        Page<InvoiceReportDTO> result = invoiceMapper.getInvoiceReportList(page, query);
+        return PageDTO.create(result);
+    }
+
+    public ResponseEntity<byte[]> exportInvoiceReportExcel(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new IllegalArgumentException("请至少勾选一条发票记录");
+        }
+
+        List<InvoiceReportDTO> rows = invoiceMapper.selectInvoiceReportByIds(ids);
+
+        // 合计
+        BigDecimal sumTotal = BigDecimal.ZERO;
+        BigDecimal sumInv = BigDecimal.ZERO;
+        for (InvoiceReportDTO r : rows) {
+            sumTotal = sumTotal.add(nz(r.getTotal()));
+            sumInv = sumInv.add(nz(r.getInvMoney()));
+        }
+
+        try (Workbook wb = new XSSFWorkbook(); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            Sheet sh = wb.createSheet("购销发票报表");
+            // 列宽
+            int[] widths = {12, 14, 22, 14, 22, 12, 14, 16, 20, 12, 16};
+            for (int i = 0; i < widths.length; i++) sh.setColumnWidth(i, widths[i] * 256);
+
+            // 样式
+            DataFormat df = wb.createDataFormat();
+
+            CellStyle titleStyle = wb.createCellStyle();
+            Font tf = wb.createFont();
+            tf.setBold(true);
+            tf.setFontHeightInPoints((short) 14);
+            titleStyle.setFont(tf);
+            titleStyle.setAlignment(HorizontalAlignment.CENTER);
+            titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+
+            CellStyle head = wb.createCellStyle();
+            Font hf = wb.createFont();
+            hf.setBold(true);
+            head.setFont(hf);
+            head.setAlignment(HorizontalAlignment.CENTER);
+            head.setVerticalAlignment(VerticalAlignment.CENTER);
+            head.setBorderTop(BorderStyle.THIN);
+            head.setBorderBottom(BorderStyle.THIN);
+            head.setBorderLeft(BorderStyle.THIN);
+            head.setBorderRight(BorderStyle.THIN);
+            head.setWrapText(true);
+
+            CellStyle txt = wb.createCellStyle();
+            txt.setBorderTop(BorderStyle.THIN);
+            txt.setBorderBottom(BorderStyle.THIN);
+            txt.setBorderLeft(BorderStyle.THIN);
+            txt.setBorderRight(BorderStyle.THIN);
+
+            CellStyle dateStyle = wb.createCellStyle();
+            dateStyle.cloneStyleFrom(txt);
+            dateStyle.setDataFormat(df.getFormat("yyyy-mm-dd"));
+
+            CellStyle num = wb.createCellStyle();
+            num.cloneStyleFrom(txt);
+            num.setDataFormat(df.getFormat("#,##0.00"));
+
+            // 标题行（合并 A1~K1）
+            Row titleRow = sh.createRow(0);
+            titleRow.setHeightInPoints(24);
+            Cell t0 = titleRow.createCell(0);
+            t0.setCellValue("购销发票报表");
+            t0.setCellStyle(titleStyle);
+            sh.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(0, 0, 0, 10));
+
+            // 表头
+            String[] headers = {"单据类型", "所属组织", "往来单位", "单据时间", "单据编号", "单据金额", "开票时间", "发票号码", "发票抬头", "发票金额", "备注信息"};
+            Row h = sh.createRow(2);
+            for (int i = 0; i < headers.length; i++) {
+                Cell c = h.createCell(i);
+                c.setCellValue(headers[i]);
+                c.setCellStyle(head);
+            }
+
+            DateTimeFormatter d = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+            // 数据
+            int rIdx = 3;
+            for (InvoiceReportDTO r : rows) {
+                Row row = sh.createRow(rIdx++);
+                int c = 0;
+
+                Cell c0 = row.createCell(c++);
+                c0.setCellValue(mapType(r.getType()));
+                c0.setCellStyle(txt);
+                Cell c1 = row.createCell(c++);
+                c1.setCellValue(nvl(r.getFrame()));
+                c1.setCellStyle(txt);
+                Cell c2 = row.createCell(c++);
+                c2.setCellValue(nvl(r.getBusinessUnit()));
+                c2.setCellStyle(txt);
+
+                Cell c3 = row.createCell(c++);
+                c3.setCellStyle(dateStyle);
+                if (r.getTime() != null) c3.setCellValue(r.getTime().format(d));
+
+                Cell c4 = row.createCell(c++);
+                c4.setCellValue(nvl(r.getNumber()));
+                c4.setCellStyle(txt);
+
+                Cell c5 = row.createCell(c++);
+                c5.setCellStyle(num);
+                c5.setCellValue(nz(r.getTotal()).doubleValue());
+
+                Cell c6 = row.createCell(c++);
+                c6.setCellStyle(dateStyle);
+                if (r.getInvTime() != null) c6.setCellValue(r.getInvTime().format(d));
+
+                Cell c7 = row.createCell(c++);
+                c7.setCellValue(nvl(r.getInvNumber()));
+                c7.setCellStyle(txt);
+                Cell c8 = row.createCell(c++);
+                c8.setCellValue(nvl(r.getTitle()));
+                c8.setCellStyle(txt);
+
+                Cell c9 = row.createCell(c++);
+                c9.setCellStyle(num);
+                c9.setCellValue(nz(r.getInvMoney()).doubleValue());
+
+                Cell c10 = row.createCell(c++);
+                c10.setCellValue(nvl(r.getData()));
+                c10.setCellStyle(txt);
+            }
+
+            // 合计行（A:总数，F:单据总金额，J:发票总金额）
+            Row total = sh.createRow(rIdx);
+            for (int i = 0; i < headers.length; i++) total.createCell(i).setCellStyle(txt);
+            total.getCell(0).setCellValue("总数:" + rows.size());
+            total.getCell(5).setCellValue("单据总金额:" + sumTotal);
+            total.getCell(9).setCellValue("发票总金额:" + sumInv);
+
+//            String fileName = URLEncoder.encode("购销发票.xlsx", StandardCharsets.UTF_8.name()).replace("+", "%20");
+//            HttpHeaders respHeaders = new HttpHeaders();
+//            respHeaders.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+//            respHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + fileName);
+//
+//            return new ResponseEntity<>(bos.toByteArray(), respHeaders, HttpStatus.OK);
+
+            // 输出
+            wb.write(bos);
+            String fileName = URLEncoder.encode("购销发票报表.xlsx", StandardCharsets.UTF_8.name()).replace("+", "%20");
+            HttpHeaders resp = new HttpHeaders();
+            resp.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            resp.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + fileName);
+            return new ResponseEntity<>(bos.toByteArray(), resp, HttpStatus.OK);
+        } catch (Exception e) {
+            throw new RuntimeException("导出失败: " + e.getMessage(), e);
         }
     }
 
@@ -288,49 +431,4 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice> impl
         if ("sre".equalsIgnoreCase(t)) return "销售退货单";
         return t;
     }
-
-
-    /**
-     * 导出发票的数据为cvs
-     *
-     * @return ResponseEntity<Object>
-     */
-    @Override
-    public ResponseEntity<Object> exportInvoiceCsv(List<String> Ids) {
-
-        // 1. 查询导出数据
-        List<InvoiceExportDTO> exportData = invoiceMapper.getInvoiceExportData(Ids);
-
-        // 2. 处理空数据
-        if (CollectionUtils.isEmpty(exportData)) {
-            exportData = new ArrayList<>();
-        }
-
-        // 3. 生成 CSV 格式内容
-        StringBuilder csvBuilder = new StringBuilder();
-
-        // 写入表头
-        csvBuilder.append("单据类型,所属组织,往来单位,单据时间,单据编号,发票状态,单据金额（元）,已开票金额（元）,未开票金额（元）\n");
-
-        // 日期格式化工具
-        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
-        // 写入数据行
-        for (InvoiceExportDTO dto : exportData) {
-            csvBuilder.append(dto.getBillType() == null ? "" : dto.getBillType()).append(",").append(dto.getOrg() == null ? "" : dto.getOrg()).append(",").append(dto.getContactUnit() == null ? "" : dto.getContactUnit()).append(",").append(dto.getBillTime() != null ? dto.getBillTime().format(timeFormatter) : "").append(",").append(dto.getBillNumber() == null ? "" : dto.getBillNumber()).append(",").append(dto.getInvoiceStatus() == null ? "" : dto.getInvoiceStatus()).append(",").append(dto.getBillAmount() == null ? "" : dto.getBillAmount()).append(",").append(dto.getInvoicedAmount() == null ? "" : dto.getInvoicedAmount()).append(",").append(dto.getUninvoicedAmount() == null ? "" : dto.getUninvoicedAmount()).append("\n");
-        }
-
-        // 4. 构建响应头
-        HttpHeaders headers = new HttpHeaders();
-        String fileName = "发票明细报表_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".csv";
-        headers.setContentDispositionFormData("attachment", fileName);
-        // 明确CSV格式与UTF-8编码
-        headers.setContentType(MediaType.parseMediaType("text/csv; charset=UTF-8"));
-
-        // 5. 返回响应
-        byte[] csvBytes = csvBuilder.toString().getBytes(StandardCharsets.UTF_8);
-        return new ResponseEntity<>(csvBytes, headers, HttpStatus.OK);
-
-    }
-
 }

@@ -1,13 +1,12 @@
 package com.zeroone.star.finance.controller;
 
-import com.zeroone.star.finance.service.IInvoiceService;
-import com.zeroone.star.finance.service.IInvoiceSummaryViewService;
+import com.zeroone.star.finance.service.tradeinvoice.IInvoiceService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.AddTradeInvoiceDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.InvoiceReportDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
 import com.zeroone.star.project.j8.finance.TradeInvoiceApis;
-import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.InvoiceReportQuery;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceKey;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -21,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
-import java.io.IOException;
 import java.util.List;
 
 /**
@@ -41,8 +39,6 @@ public class TradeInvoiceController implements TradeInvoiceApis {
 
     @Resource
     private IInvoiceService invoiceService;
-    @Resource
-    IInvoiceSummaryViewService summaryViewService;
 
     /**
      * 1.获取发票列表（支持条件查询 + 分页）
@@ -82,51 +78,28 @@ public class TradeInvoiceController implements TradeInvoiceApis {
      * @param keys ID,type集合
      * @return 报表文件
      */
-    @ApiOperation("导出（仅导出勾选的单据；后端实时汇总）")
+    @ApiOperation("导出发票数据")
     @PostMapping(value = "/export", produces = "application/octet-stream")
     public ResponseEntity<byte[]> export(@RequestBody @Valid List<TradeInvoiceKey> keys) {
         return invoiceService.exportInvoiceExcel(keys);
     }
 
-//    /**
-//     * 3.导出的购销发票为csv
-//     *
-//     * @param Ids ID集合
-//     * @return 报表文件
-//     */
-//    @ApiOperation("导出购销发票（CSV）")
-//    @PostMapping(value = "/export/csv", produces = "application/octet-stream")
-//    public ResponseEntity<Object> exportCsv(@RequestBody List<String> Ids) {
-//        return invoiceService.exportInvoiceCsv(Ids);
-//    }
-
-    /**
+    /*
      * 4. 获取购销发票报表（支持条件查询 + 分页）
-     *
-     * @param query
-     * @return
      */
     @GetMapping("/list/report")
     @ApiOperation("获取购销发票报表(条件+分页)")
-    public JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query) {
-
-        //  // 1. 调用Service层方法执行查询（需注入对应的Service实例）
-        PageDTO<PurchaseSaleInvoiceDTO> pageResult = summaryViewService.listPurchaseSaleInvoices(query);
-
-        //2. 封装成功响应（假设JsonVO有静态方法success()处理成功场景）
+    public JsonVO<PageDTO<InvoiceReportDTO>> getInvoiceReportList(InvoiceReportQuery query) {
+        PageDTO<InvoiceReportDTO> pageResult = invoiceService.getInvoiceReportList(query);
         return JsonVO.success(pageResult);
-
     }
 
-    /**
+    /*
      * 5.导出购销发票报表
-     *
-     * @return
      */
-    @GetMapping("/export/report")
-    @ApiOperation("导出购销发票报表")
-    //TODO ()里面参数的Query等待写查询的人给的补充
-    public ResponseEntity<byte[]> exportInvoiceReportExcel() {
-        return null;
+    @PostMapping("/export/report")
+    @ApiOperation("导出报表数据")
+    public ResponseEntity<byte[]> exportInvoiceReportExcel(@RequestBody List<String> ids) {
+        return invoiceService.exportInvoiceReportExcel(ids);
     }
 }

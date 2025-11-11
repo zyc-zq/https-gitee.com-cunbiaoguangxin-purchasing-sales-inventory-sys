@@ -1,14 +1,13 @@
-package com.zeroone.star.finance.service.impl;
+package com.zeroone.star.finance.service.impl.otherincome;
 
 import com.alibaba.cloud.commons.lang.StringUtils;
 import com.alibaba.nacos.client.naming.utils.CollectionUtils;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.Ice;
 import com.zeroone.star.finance.entity.IceBill;
 import com.zeroone.star.finance.entity.IceInfo;
 import com.zeroone.star.finance.entity.Iet;
-import com.zeroone.star.finance.mapper.IceMapper;
+import com.zeroone.star.finance.mapper.otherincome.IceMapper;
 import com.zeroone.star.finance.service.IIceBillService;
 import com.zeroone.star.finance.service.IIceInfoService;
 import com.zeroone.star.finance.service.IIceService;
@@ -16,8 +15,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherincome.*;
 import com.zeroone.star.project.query.j8.finance.otherincome.OtherIncomeQuery;
-import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.vo.ResultStatus;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,8 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -104,12 +99,9 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String addIncomeOrder(AddOtherIncomeDTO dto) {
-
-
         BigDecimal total = dto.getTotal();
         BigDecimal actual = dto.getActual();
         BigDecimal money = dto.getMoney();
-
         // 业务规则：单据金额 >= 实际金额 >= 实收金额
         if (total.compareTo(actual) < 0) {
             throw new IllegalArgumentException("单据金额不能小于实际金额");
@@ -133,9 +125,6 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
         if (StringUtils.isNotBlank(dto.getPeople()) && baseMapper.checkPeople(dto.getPeople()) == 0) {
             throw new IllegalArgumentException("关联人员不存在，请检查参数");
         }
-
-
-
         //转化为实体
         Ice incomeOrder = new Ice();
         BeanUtils.copyProperties(dto, incomeOrder);
@@ -147,18 +136,14 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
         } else { // money >= actual
             incomeOrder.setNucleus(2); // 已核销
         }
-
         baseMapper.insert(incomeOrder);
         String primaryId = incomeOrder.getId();
-
         List<AddOtherIncomeInfoDTO> infoDTOs = dto.getInfo();
         if(!CollectionUtils.isEmpty(infoDTOs)){
             List<String> ietIds = infoDTOs.stream().map(AddOtherIncomeInfoDTO::getIet).distinct().collect(Collectors.toList());
             // 一次性查询所有 Iet 对象，并放入 Map
             Map<String, Iet> ietMap = baseMapper.selectIncomeExpendTypeByIds(ietIds).stream()
                     .collect(Collectors.toMap(Iet::getId, Function.identity()));
-
-
             List<IceInfo> iceInfoList = infoDTOs.stream().map(infoDTO -> {
                 if (!ietMap.containsKey(infoDTO.getIet())) {
                     throw new IllegalArgumentException("明细中包含无效的收支类型ID：" + infoDTO.getIet());
@@ -180,10 +165,6 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
             iceInfoService.saveBatch(iceInfoList);
         }
 
-
-
-
-
         List<AddOtherIncomeBillDTO> billDTOs = dto.getBill();
         if (!CollectionUtils.isEmpty(billDTOs)) {
             List<IceBill> iceBillList = billDTOs.stream().map(billDTO -> {
@@ -195,16 +176,6 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
             incomeOrder.setIceBills(iceBillList);
             iceBillService.saveBatch(iceBillList);
         }
-
-
-
-
-
-
-
-
-
-
 
         return incomeOrder.getId();
     }

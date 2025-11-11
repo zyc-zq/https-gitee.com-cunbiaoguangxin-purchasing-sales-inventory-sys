@@ -2,9 +2,9 @@ package com.zeroone.star.project.j8.finance;
 
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.AddTradeInvoiceDTO;
-import com.zeroone.star.project.dto.j8.finance.tradeinvoice.PurchaseSaleInvoiceDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.InvoiceReportDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
-import com.zeroone.star.project.query.j8.finance.tradeinvoice.PurchaseSaleInvoiceQuery;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.InvoiceReportQuery;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceKey;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import com.zeroone.star.project.vo.JsonVO;
@@ -26,7 +26,6 @@ public interface TradeInvoiceApis {
     JsonVO<PageDTO<TradeInvoiceDTO>> getTradeInvoice(TradeInvoiceQuery tradeInvoiceQuery);
     JsonVO<String> addTradeInvoice(AddTradeInvoiceDTO addTradeInvoiceDTO);
     public ResponseEntity<byte[]> export(List<TradeInvoiceKey> keys);
-//    ResponseEntity<Object> exportCsv( List<String> Ids);
-    JsonVO<PageDTO<PurchaseSaleInvoiceDTO>> listPurchaseSaleInvoices(PurchaseSaleInvoiceQuery query);
-    ResponseEntity<byte[]> exportInvoiceReportExcel();
+    JsonVO<PageDTO<InvoiceReportDTO>> getInvoiceReportList(InvoiceReportQuery query);
+    ResponseEntity<byte[]> exportInvoiceReportExcel(List<String> ids);
 }

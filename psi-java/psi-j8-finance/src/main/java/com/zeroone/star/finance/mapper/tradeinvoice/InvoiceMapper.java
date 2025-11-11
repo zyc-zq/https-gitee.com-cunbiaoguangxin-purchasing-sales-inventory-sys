@@ -1,4 +1,4 @@
-package com.zeroone.star.finance.mapper;
+package com.zeroone.star.finance.mapper.tradeinvoice;
 
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -6,14 +6,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.finance.entity.BillSnapshot;
 import com.zeroone.star.finance.entity.Invoice;
-import com.zeroone.star.finance.entity.InvoiceExportDTO;
+import com.zeroone.star.project.dto.j8.finance.tradeinvoice.InvoiceReportDTO;
 import com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO;
+import com.zeroone.star.project.query.j8.finance.tradeinvoice.InvoiceReportQuery;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceKey;
 import com.zeroone.star.project.query.j8.finance.tradeinvoice.TradeInvoiceQuery;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -26,28 +26,6 @@ import java.util.List;
  */
 @Mapper
 public interface InvoiceMapper extends BaseMapper<Invoice> {
-
-    /**
-     * 查询购销发票的数据
-     *
-     * @return List<InvoiceExportDTO>
-     */
-    List<InvoiceExportDTO> getInvoiceExportData(List<String> ids);
-
-    /**
-     * 更新订单表的开发票状态
-     *
-     * @param type  单据类型
-     * @param money 金额
-     */
-    void updateOrderWithInvoice(String clazz, String type, BigDecimal money);
-
-    /**
-     * 查询发票列表（支持条件查询+分页）
-     *
-     * @param query 查询参数
-     * @return IPage<Invoice>
-     */
     IPage<TradeInvoiceDTO> selectInvoiceWithConditions(Page<TradeInvoiceDTO> page, @Param("q") TradeInvoiceQuery query);
 
 
@@ -57,4 +35,8 @@ public interface InvoiceMapper extends BaseMapper<Invoice> {
                                           @Param("sreIds") List<String> sreIds);
 
     List<TradeInvoiceDTO> selectInvoiceListByKeys(@Param("keys") List<TradeInvoiceKey> keys);
+
+    Page<InvoiceReportDTO> getInvoiceReportList(Page<?> page, @Param("q") InvoiceReportQuery query);
+
+    List<InvoiceReportDTO> selectInvoiceReportByIds(@Param("ids") List<String> ids);
 }

@@ -1,268 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.zeroone.star.finance.mapper.InvoiceMapper">
-    <update id="updateOrderWithInvoice">
-        <choose>
-            <!--[ 应该还要更新其他字段，开发票之后剩余的钱少点]
-            sell 类型处理 -->
-            <when test='type == "销售"'>
-                UPDATE sell
-                SET invoice =
-                CASE
-                WHEN cost > #{money} THEN 1
-                WHEN cost = #{money} THEN 2
-                ELSE 0
-                END
-                WHERE number = #{clazz}
-            </when>
-
-            <!-- sre 类型处理 -->
-            <when test='type == "销售退货"'>
-                UPDATE sre
-                SET invoice =
-                CASE
-                WHEN cost > #{money} THEN 1
-                WHEN cost = #{money} THEN 2
-                ELSE 0
-                END
-                WHERE number = #{clazz}
-            </when>
-
-            <!-- buy 类型处理 -->
-            <when test='type == "采购"'>
-                UPDATE buy
-                SET invoice =
-                CASE
-                WHEN cost > #{money} THEN 1
-                WHEN cost = #{money} THEN 2
-                ELSE 0
-                END
-                WHERE number = #{clazz}
-            </when>
-
-            <!-- bre 类型处理 -->
-            <when test='type == "采购退货"'>
-                UPDATE bre
-                SET invoice =
-                CASE
-                WHEN cost > #{money} THEN 1
-                WHEN cost = #{money} THEN 2
-                ELSE 0
-                END
-                WHERE number = #{clazz}
-            </when>
-        </choose>
-    </update>
-
-    <select id="getInvoiceExportData" resultType="com.zeroone.star.finance.entity.InvoiceExportDTO">
-        <!-- 采购单 -->
-        SELECT
-        '采购单' AS billType,
-        f.name AS org,
-        sup.name AS contactUnit,
-        b.time AS billTime, -- 直接用 DATETIME 列
-        b.number AS billNumber,
-        CASE
-        WHEN b.invoice = 0 THEN '未开具'
-        WHEN b.invoice = 1 THEN '部分开票'
-        WHEN b.invoice = 2 THEN '已开票'
-        WHEN b.invoice = 3 THEN '无需开票'
-        END AS invoiceStatus,
-        b.total AS billAmount,
-        SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS invoicedAmount,
-        b.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS uninvoicedAmount
-        FROM buy b
-        LEFT JOIN frame f ON b.frame = f.id
-        LEFT JOIN supplier sup ON b.supplier = sup.id
-        LEFT JOIN invoice inv ON b.id = inv.`class` AND inv.type = '采购'
-        <where>
-            <if test="ids != null and ids.size() > 0">
-                inv.id IN
-                <foreach collection="ids" item="id" open="(" separator="," close=")">
-                    #{id}
-                </foreach>
-            </if>
-        </where>
-        GROUP BY b.id, f.name, sup.name, b.time, b.number, b.invoice, b.total
-
-        UNION ALL
-
-        <!-- 销售单 -->
-        SELECT
-        '销售单' AS billType,
-        f.name AS org,
-        cus.name AS contactUnit,
-        s.time AS billTime, -- 这里也直接用 DATETIME
-        s.number AS billNumber,
-        CASE
-        WHEN s.invoice = 0 THEN '未开具'
-        WHEN s.invoice = 1 THEN '部分开票'
-        WHEN s.invoice = 2 THEN '已开票'
-        WHEN s.invoice = 3 THEN '无需开票'
-        END AS invoiceStatus,
-        s.total AS billAmount,
-        SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS invoicedAmount,
-        s.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS uninvoicedAmount
-        FROM sell s
-        LEFT JOIN frame f ON s.frame = f.id
-        LEFT JOIN customer cus ON s.customer = cus.id
-        LEFT JOIN invoice inv ON s.id = inv.`class` AND inv.type = '销售'
-        <where>
-            <if test="ids != null and ids.size() > 0">
-                inv.id IN
-                <foreach collection="ids" item="id" open="(" separator="," close=")">
-                    #{id}
-                </foreach>
-            </if>
-        </where>
-        GROUP BY s.id, f.name, cus.name, s.time, s.number, s.invoice, s.total
-
-        UNION ALL
-
-        <!-- 采购退货单 -->
-        SELECT
-        '采购退货单' AS billType,
-        f.name AS org,
-        sup.name AS contactUnit,
-        br.time AS billTime,
-        br.number AS billNumber,
-        CASE
-        WHEN br.invoice = 0 THEN '未开具'
-        WHEN br.invoice = 1 THEN '部分开票'
-        WHEN br.invoice = 2 THEN '已开票'
-        WHEN br.invoice = 3 THEN '无需开票'
-        END AS invoiceStatus,
-        br.total AS billAmount,
-        SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS invoicedAmount,
-        br.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS uninvoicedAmount
-        FROM bre br
-        LEFT JOIN frame f ON br.frame = f.id
-        LEFT JOIN supplier sup ON br.supplier = sup.id
-        LEFT JOIN invoice inv ON br.id = inv.`class` AND inv.type = '采购退货'
-        <where>
-            <if test="ids != null and ids.size() > 0">
-                inv.id IN
-                <foreach collection="ids" item="id" open="(" separator="," close=")">
-                    #{id}
-                </foreach>
-            </if>
-        </where>
-        GROUP BY br.id, f.name, sup.name, br.time, br.number, br.invoice, br.total
-
-        UNION ALL
-
-        <!-- 销售退货单 -->
-        SELECT
-        '销售退货单' AS billType,
-        f.name AS org,
-        cus.name AS contactUnit,
-        sr.time AS billTime,
-        sr.number AS billNumber,
-        CASE
-        WHEN sr.invoice = 0 THEN '未开具'
-        WHEN sr.invoice = 1 THEN '部分开票'
-        WHEN sr.invoice = 2 THEN '已开票'
-        WHEN sr.invoice = 3 THEN '无需开票'
-        END AS invoiceStatus,
-        sr.total AS billAmount,
-        SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS invoicedAmount,
-        sr.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS uninvoicedAmount
-        FROM sre sr
-        LEFT JOIN frame f ON sr.frame = f.id
-        LEFT JOIN customer cus ON sr.customer = cus.id
-        LEFT JOIN invoice inv ON sr.id = inv.`class` AND inv.type = '销售退货'
-        <where>
-            <if test="ids != null and ids.size() > 0">
-                inv.id IN
-                <foreach collection="ids" item="id" open="(" separator="," close=")">
-                    #{id}
-                </foreach>
-            </if>
-        </where>
-        GROUP BY sr.id, f.name, cus.name, sr.time, sr.number, sr.invoice, sr.total
-
-        UNION ALL
-
-        <!-- 汇总行 -->
-        SELECT
-        '合计' AS billType,
-        '' AS org,
-        '' AS contactUnit,
-        NULL AS billTime,
-        '' AS billNumber,
-        '' AS invoiceStatus,
-        SUM(totalSum.billAmount) AS billAmount,
-        SUM(totalSum.invoicedAmount) AS invoicedAmount,
-        SUM(totalSum.uninvoicedAmount) AS uninvoicedAmount
-        FROM (
-        SELECT b.total AS billAmount, SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS invoicedAmount,
-        b.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0)) AS uninvoicedAmount
-        FROM buy b
-        LEFT JOIN frame f ON b.frame = f.id
-        LEFT JOIN supplier sup ON b.supplier = sup.id
-        LEFT JOIN invoice inv ON b.id = inv.`class` AND inv.type = '采购'
-        <where>
-            <if test="ids != null and ids.size() > 0">
-                inv.id IN
-                <foreach collection="ids" item="id" open="(" separator="," close=")">
-                    #{id}
-                </foreach>
-            </if>
-        </where>
-        GROUP BY b.id, f.name, sup.name, b.total
-        UNION ALL
-        SELECT s.total, SUM(IF(inv.money IS NOT NULL, inv.money, 0)),
-        s.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0))
-        FROM sell s
-        LEFT JOIN frame f ON s.frame = f.id
-        LEFT JOIN customer cus ON s.customer = cus.id
-        LEFT JOIN invoice inv ON s.id = inv.`class` AND inv.type = '销售'
-        <where>
-            <if test="ids != null and ids.size() > 0">
-                inv.id IN
-                <foreach collection="ids" item="id" open="(" separator="," close=")">
-                    #{id}
-                </foreach>
-            </if>
-        </where>
-        GROUP BY s.id, f.name, cus.name, s.total
-
-        UNION ALL
-        SELECT br.total, SUM(IF(inv.money IS NOT NULL, inv.money, 0)),
-        br.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0))
-        FROM bre br
-        LEFT JOIN frame f ON br.frame = f.id
-        LEFT JOIN supplier sup ON br.supplier = sup.id
-        LEFT JOIN invoice inv ON br.id = inv.`class` AND inv.type = '采购退货'
-        <where>
-            <if test="ids != null and ids.size() > 0">
-                inv.id IN
-                <foreach collection="ids" item="id" open="(" separator="," close=")">
-                    #{id}
-                </foreach>
-            </if>
-        </where>
-        GROUP BY br.id, f.name, sup.name, br.total
-
-        UNION ALL
-        SELECT sr.total, SUM(IF(inv.money IS NOT NULL, inv.money, 0)),
-        sr.total - SUM(IF(inv.money IS NOT NULL, inv.money, 0))
-        FROM sre sr
-        LEFT JOIN frame f ON sr.frame = f.id
-        LEFT JOIN customer cus ON sr.customer = cus.id
-        LEFT JOIN invoice inv ON sr.id = inv.`class` AND inv.type = '销售退货'
-        <where>
-            <if test="ids != null and ids.size() > 0">
-                inv.id IN
-                <foreach collection="ids" item="id" open="(" separator="," close=")">
-                    #{id}
-                </foreach>
-            </if>
-        </where>
-        GROUP BY sr.id, f.name, cus.name, sr.total
-        ) AS totalSum;
-    </select>
-
+<mapper namespace="com.zeroone.star.finance.mapper.tradeinvoice.InvoiceMapper">
     <select id="selectInvoiceWithConditions"
             resultType="com.zeroone.star.project.dto.j8.finance.tradeinvoice.TradeInvoiceDTO">
         SELECT
@@ -450,5 +188,148 @@
         ORDER BY bill.`time` DESC, bill.`number` DESC
     </select>
 
+    <select id="getInvoiceReportList"
+            resultType="com.zeroone.star.project.dto.j8.finance.tradeinvoice.InvoiceReportDTO">
+        SELECT
+        inv.id AS id,
+        inv.`type` AS `type`,
+        f.`name` AS `frame`,
+        COALESCE(cu.`name`, su.`name`) AS businessUnit,
+        bill.`time` AS `time`,
+        bill.`number` AS `number`,
+        bill.`actual` AS `total`,
+        inv.`time` AS invTime,
+        inv.`number` AS invNumber,
+        /* 单据口径的发票状态（与页面一致） */
+        CASE
+        WHEN bill.inv_status = 3 THEN '无需开具'
+        WHEN IFNULL(inv_sum.opened_amount, 0) = 0 THEN '未开票'
+        WHEN IFNULL(inv_sum.opened_amount, 0) &lt; bill.`actual` THEN '部分开票'
+        ELSE '已开票'
+        END AS `invoice`,
+        inv.`title` AS `title`,
+        inv.`money` AS invMoney,
+        inv.`file` AS `file`,
+        inv.`data` AS `data`
+        FROM invoice inv
+        /* 业务单据联合视图 */
+        LEFT JOIN (
+        SELECT 'buy' AS `type`, b.`id`, b.`frame`, b.`supplier` AS unit_id, b.`time`, b.`number`, b.`actual`,
+        b.`invoice` AS inv_status
+        FROM buy b
+        UNION ALL
+        SELECT 'bre' AS `type`, br.`id`, br.`frame`, br.`supplier` AS unit_id, br.`time`, br.`number`, br.`actual`,
+        br.`invoice` AS inv_status
+        FROM bre br
+        UNION ALL
+        SELECT 'sell' AS `type`, s.`id`, s.`frame`, s.`customer` AS unit_id, s.`time`, s.`number`, s.`actual`,
+        s.`invoice` AS inv_status
+        FROM sell s
+        UNION ALL
+        SELECT 'sre' AS `type`, sr.`id`, sr.`frame`, sr.`customer` AS unit_id, sr.`time`, sr.`number`, sr.`actual`,
+        sr.`invoice` AS inv_status
+        FROM sre sr
+        ) bill ON bill.`type` = inv.`type` AND bill.`id` = inv.`class`
+        /* 同单据的已开票汇总 */
+        LEFT JOIN (
+        SELECT `type`, `class`, SUM(`money`) AS opened_amount
+        FROM invoice
+        GROUP BY `type`, `class`
+        ) inv_sum ON inv_sum.`type` = inv.`type` AND inv_sum.`class` = inv.`class`
+        LEFT JOIN frame f ON f.`id` = bill.`frame`
+        LEFT JOIN supplier su ON (inv.`type` IN ('buy','bre') AND su.`id` = bill.`unit_id`)
+        LEFT JOIN customer cu ON (inv.`type` IN ('sell','sre') AND cu.`id` = bill.`unit_id`)
+        WHERE 1 = 1
+        <!-- 供应商 & 客户二选一过滤（按单据往来单位） -->
+        <if test="q.supplier != null and q.supplier != ''">
+            AND (inv.`type` IN ('buy','bre') AND bill.`unit_id` = #{q.supplier})
+        </if>
+        <if test="q.customer != null and q.customer != ''">
+            AND (inv.`type` IN ('sell','sre') AND bill.`unit_id` = #{q.customer})
+        </if>
 
+        <!-- 单据编号（所属单据编号） -->
+        <if test="q.number != null and q.number != ''">
+            AND bill.`number` LIKE CONCAT('%', #{q.number}, '%')
+        </if>
+
+        <!-- 类型 -->
+        <if test="q.mold != null and q.mold.size() > 0">
+            AND inv.`type` IN
+            <foreach collection="q.mold" item="t" open="(" close=")" separator=",">
+                #{t}
+            </foreach>
+        </if>
+
+        <!-- 开票时间范围（针对 invoice.time） -->
+        <if test="q.startDate != null">
+            AND inv.`time` &gt;= CONCAT(#{q.startDate}, ' 00:00:00')
+        </if>
+        <if test="q.endDate != null">
+            AND inv.`time` &lt;= CONCAT(#{q.endDate}, ' 23:59:59')
+        </if>
+
+        <!-- 发票号码 / 抬头 -->
+        <if test="q.inr != null and q.inr != ''">
+            AND inv.`number` LIKE CONCAT('%', #{q.inr}, '%')
+        </if>
+        <if test="q.title != null and q.title != ''">
+            AND inv.`title` LIKE CONCAT('%', #{q.title}, '%')
+        </if>
+
+        ORDER BY inv.`time` DESC, inv.`number` DESC
+    </select>
+
+    <select id="selectInvoiceReportByIds"
+            resultType="com.zeroone.star.project.dto.j8.finance.tradeinvoice.InvoiceReportDTO">
+        SELECT
+        inv.id AS id,
+        inv.`type` AS `type`,
+        f.`name` AS frame,
+        COALESCE(cu.`name`, su.`name`) AS businessUnit,
+        bill.`time` AS `time`,
+        bill.`number` AS `number`,
+        bill.`actual` AS `total`,
+        inv.`time` AS invTime,
+        inv.`number` AS invNumber,
+        /* 状态字段 DTO 里有，虽然导出不展示，顺带算出无妨 */
+        CASE
+        WHEN bill.inv_status = 3 THEN '无需开具'
+        WHEN IFNULL(inv_sum.opened_amount, 0) = 0 THEN '未开票'
+        WHEN IFNULL(inv_sum.opened_amount, 0) &lt; bill.`actual` THEN '部分开票'
+        ELSE '已开票'
+        END AS `invoice`,
+        inv.`title` AS `title`,
+        inv.`money` AS invMoney,
+        inv.`file` AS `file`,
+        inv.`data` AS `data`
+        FROM invoice inv
+        LEFT JOIN (
+        SELECT 'buy' AS `type`, b.`id`, b.`frame`, b.`supplier` AS unit_id, b.`time`, b.`number`, b.`actual`,
+        b.`invoice` AS inv_status FROM buy b
+        UNION ALL
+        SELECT 'bre' AS `type`, br.`id`, br.`frame`, br.`supplier` AS unit_id, br.`time`, br.`number`, br.`actual`,
+        br.`invoice` AS inv_status FROM bre br
+        UNION ALL
+        SELECT 'sell' AS `type`, s.`id`, s.`frame`, s.`customer` AS unit_id, s.`time`, s.`number`, s.`actual`,
+        s.`invoice` AS inv_status FROM sell s
+        UNION ALL
+        SELECT 'sre' AS `type`, sr.`id`, sr.`frame`, sr.`customer` AS unit_id, sr.`time`, sr.`number`, sr.`actual`,
+        sr.`invoice` AS inv_status FROM sre sr
+        ) bill ON bill.`type` = inv.`type` AND bill.`id` = inv.`class`
+        LEFT JOIN (
+        SELECT `type`, `class`, SUM(`money`) AS opened_amount
+        FROM invoice
+        GROUP BY `type`, `class`
+        ) inv_sum ON inv_sum.`type` = inv.`type` AND inv_sum.`class` = inv.`class`
+        LEFT JOIN frame f ON f.`id` = bill.`frame`
+        LEFT JOIN supplier su ON (inv.`type` IN ('buy','bre') AND su.`id` = bill.`unit_id`)
+        LEFT JOIN customer cu ON (inv.`type` IN ('sell','sre') AND cu.`id` = bill.`unit_id`)
+        WHERE 1 = 1
+        AND inv.`id` IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+        ORDER BY inv.`time` DESC, inv.`number` DESC
+    </select>
 </mapper>
