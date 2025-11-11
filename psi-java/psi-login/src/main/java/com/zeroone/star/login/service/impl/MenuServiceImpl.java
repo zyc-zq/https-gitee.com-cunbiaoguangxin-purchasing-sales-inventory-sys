@@ -60,10 +60,15 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
                     && !set.contains(menu.getKey())) {
                 //查找父节点
                 MenuTreeVO parent = temp.get(Menus.get(menu.getKey()).getPid());
-                if (!isRootNode(Menus.get(menu.getValue().getId()).getPid())){
+                //父节点判断是否有附属界面,如果有就删除对应子界面并且修改reportHref和HasReport字段
+                if(menu.getValue().getHasReport().equals("true")){
+                    parent.setHasReport("true");
+                    parent.setChildren(null);
+                    parent.setReportHref(menu.getValue().getHref());
+                }else{
                     parent.addChild(temp.get(menu.getKey()));
-                    set.add(menu.getKey());
                 }
+                set.add(menu.getKey());
             }
         }
 
