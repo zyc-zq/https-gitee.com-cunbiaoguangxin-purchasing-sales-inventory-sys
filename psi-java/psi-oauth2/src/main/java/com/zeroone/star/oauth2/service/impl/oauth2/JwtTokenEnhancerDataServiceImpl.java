@@ -48,7 +48,8 @@ public class JwtTokenEnhancerDataServiceImpl implements JwtTokenEnhancerDataServ
         if(user.getImg() != null){
             Annex one = annexService.getOne(new QueryWrapper<Annex>().lambda().eq(Annex::getId, user.getImg()));
             if(one != null){
-                info.put("avatar", one.getSavePath());
+                String savePath = "http://101.37.69.164:8888/"+one.getSavePath();
+                info.put("avatar", savePath);
             }
         }
         return info;
