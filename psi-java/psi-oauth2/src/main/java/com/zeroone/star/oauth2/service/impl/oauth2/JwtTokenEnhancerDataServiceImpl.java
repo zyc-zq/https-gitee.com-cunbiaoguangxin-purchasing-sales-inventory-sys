@@ -1,10 +1,13 @@
 package com.zeroone.star.oauth2.service.impl.oauth2;
 
+import com.alibaba.nacos.shaded.org.checkerframework.checker.units.qual.A;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.zeroone.cloud.oauth2.entity.SecurityUser;
 import com.zeroone.cloud.starter.oauth2.service.JwtTokenEnhancerDataService;
+import com.zeroone.star.oauth2.entity.Annex;
 import com.zeroone.star.oauth2.entity.Frame;
 import com.zeroone.star.oauth2.entity.User;
+import com.zeroone.star.oauth2.service.IAnnexService;
 import com.zeroone.star.oauth2.service.IFrameService;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +28,8 @@ import java.util.Map;
 public class JwtTokenEnhancerDataServiceImpl implements JwtTokenEnhancerDataService {
     @Resource
     private IFrameService frameService;
+    @Resource
+    private IAnnexService annexService;
 
     @Override
     public Map<String, Object> enhance(SecurityUser securityUser) {
@@ -41,7 +46,10 @@ public class JwtTokenEnhancerDataServiceImpl implements JwtTokenEnhancerDataServ
         info.put("frameName", frame.getName());
         info.put("frameId", frame.getId());
         if(user.getImg() != null){
-            info.put("avatar", user.getImg());
+            Annex one = annexService.getOne(new QueryWrapper<Annex>().lambda().eq(Annex::getId, user.getImg()));
+            if(one != null){
+                info.put("avatar", one.getSavePath());
+            }
         }
         return info;
     }
