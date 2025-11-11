@@ -1,18 +1,12 @@
 package com.zeroone.star.purchase.DO;
 
 
-
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 import lombok.*;
-
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -124,7 +118,6 @@ public class BuyDO implements Serializable {
      * 核销状态[0:未核销|1:部分核销|2:已核销] Boolean怎么对应3种状态呀
      */
     private Integer nucleus;
-
 
     /**
      * 费用状态[0:未结算|1:部分结算|2:已结算|3:无需结算]

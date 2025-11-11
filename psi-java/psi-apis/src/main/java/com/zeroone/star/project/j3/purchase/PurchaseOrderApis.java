@@ -43,10 +43,11 @@ public interface PurchaseOrderApis {
 
     /**
      * 导出采购订单详细报表
-     * @param ids 采购订单id列表
-     * @return ResponseEntity<byte[]> 文件流
+     * @param ids 要导出的采购订单ID列表
+     * @return 包含Excel文件Base64字符串的JsonVO
+     * @author: 加减法
      */
-    ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@NotEmpty(message = "采购订单ID列表不能为空") List<String> ids);
+    JsonVO<String> exportPurchaseOrderDetailReport(@NotEmpty(message = "ID列表不能为空") List<String> ids);
 
     /**
      * 查询采购订单列表

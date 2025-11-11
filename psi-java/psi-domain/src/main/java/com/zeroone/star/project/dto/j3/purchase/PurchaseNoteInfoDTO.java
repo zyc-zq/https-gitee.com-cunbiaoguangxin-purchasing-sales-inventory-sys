@@ -19,9 +19,14 @@ import java.math.BigDecimal;
 @ApiModel(description = "采购单明细数据传输对象")
 public class PurchaseNoteInfoDTO {
 
+    //buy_info表
+    @ApiModelProperty(value = "关联详情ID", required = true, example = "0")
+    @NotNull(message = "关联详情ID不能为空")
+    private String source;
+
     @ApiModelProperty(value = "所属商品ID", required = true, example = "3")
     @NotNull(message = "所属商品ID不能为空")
-    private Integer goods;
+    private String goods;
 
     @ApiModelProperty(value = "辅助属性", required = false, example = "衣服纯白色")
     @NotNull(message = "辅助属性不能为空") // 允许空字符串，但不允许null
@@ -33,7 +38,6 @@ public class PurchaseNoteInfoDTO {
 
     @ApiModelProperty(value = "仓库ID", required = true, example = "1")
     @NotNull(message = "仓库ID不能为空")
-
     private Integer warehouse;
     @ApiModelProperty(value = "商品批次号", required = false, example = "1")
     @NotBlank(message = "批次号不能为空") // 允许空字符串，但不允许null
@@ -83,7 +87,55 @@ public class PurchaseNoteInfoDTO {
     @DecimalMin(value = "0", message = "价税合计不能小于0") // 价税合计非负
     private BigDecimal tpt;
 
-    @ApiModelProperty(value = "商品的具体备注", required = false, example = "大米商品备注") //允许null或空白字符串
+    @ApiModelProperty(value = "备注信息", required = true, example = "备注") //允许null或空白字符串
     private String data;
+
+    @ApiModelProperty(value = "序列号（JSON数组字符串）", required = true, example = "[]")
+    @NotBlank(message = "序列号不能为空") // 至少为"[]"等有效格式，不允许空白
+    private String serial;
+
+    //buy表
+    @ApiModelProperty(value = "供应商", required = true, example = "SUPPLIER_001")
+    private String supplier;
+
+    @ApiModelProperty(value = "单据日期", required = true, example = "2025-10-19")
+    private String time;
+
+    @ApiModelProperty(value = "单据编号", required = true, example = "BUY_20251019001")
+    private String number;
+
+    @ApiModelProperty(value = "单据金额",required = true, example = "84.75")
+    private BigDecimal noteTotal;
+
+    @ApiModelProperty(value = "实际金额", required = true, example = "84.75")
+    private BigDecimal actual;
+
+    @ApiModelProperty(value = "实付金额", required = true, example = "84.75")
+    private BigDecimal money;
+
+    @ApiModelProperty(value = "单据费用", required = true, example = "1.00")
+    private BigDecimal cost;
+
+    @ApiModelProperty(value = "结算账户", required = true, example = "四川账户")
+    private String account;
+
+    @ApiModelProperty(value = "关联人员", required = true, example = "张三")
+    private String people;
+
+    @ApiModelProperty(value = "物流信息", required = true, example = "顺丰")
+    private String logistics;
+
+    @ApiModelProperty(value = "备注信息", required = true, example = "无")
+    private String data2;
+
+    //goods表
+    @ApiModelProperty(value = "商品名称", example = "小刀")
+    private String name;
+
+    @ApiModelProperty(value = "商品编号", example = "GOODS_001")
+    private String goodsNumber;
+
+    @ApiModelProperty(value = "规格型号", example = "DJ-0001")
+    private String spec;
 
 }

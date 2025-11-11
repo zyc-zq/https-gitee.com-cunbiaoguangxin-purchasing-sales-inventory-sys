@@ -38,6 +38,7 @@ public class PurchaseNoteQuery extends PageQuery {
     private String user;
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private String noteUser;
     @ApiModelProperty(value = "开始时间", example = "2025-10-01")
     private String startTime;
 
@@ -70,6 +71,8 @@ public class PurchaseNoteQuery extends PageQuery {
     private Integer check;
 
     //bre
+    @ApiModelProperty(value = "核销状态[0:未核销|1:已核销]（对应数据库字段`check`）", example = "1")
+    private Integer checkStatus;
     @ApiModelProperty(value = "备注信息", example = "季度常规补货")
     private String data;
 }

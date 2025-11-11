@@ -7,6 +7,7 @@ import com.zeroone.star.project.query.j3.capital.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
 
+
 import com.zeroone.star.purchase.service.PurchaseNoteService;
 import io.swagger.annotations.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +20,7 @@ import io.swagger.annotations.ApiParam;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
-
+import com.zeroone.star.purchase.service.IBuyInfoService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,7 +36,6 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-
 import java.util.List;
 
 
@@ -60,17 +60,23 @@ public class PurchaseNoteController implements PurchaseNoteApis {
 
     @Resource
     private IBuyService buyService;
-
-    @ApiOperation("获取采购单列表")
+    @Autowired
+    private IBuyInfoService buyInfoService;
+    @ApiOperation("获取采购单列表(条件＋分页)")
     @GetMapping("/list")
-    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(@Validated PurchaseNoteQuery query) {
-        return null;
+    public JsonVO<PageDTO<PurchaseNoteListDTO>> listPurchaseNote(PurchaseNoteQuery query) {
+        PageDTO<PurchaseNoteListDTO> result = buyService.listPurchaseNote(query);
+        return JsonVO.success(result);
     }
 
-    @ApiOperation("获取采购单详情")
+    @ApiOperation("获取指定采购单详情")
     @GetMapping("/info")
-    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(String id) {
-        return null;
+    public JsonVO<PurchaseNoteInfoDTO> getPurchaseNoteInfo(@RequestParam("id") String id) {
+        PurchaseNoteInfoDTO purchaseNoteInfo = buyInfoService.getPurchaseNoteInfo(id);
+        if (purchaseNoteInfo == null) {
+            return JsonVO.fail((PurchaseNoteInfoDTO) null);
+        }
+        return JsonVO.success(purchaseNoteInfo);
     }
 
     /**

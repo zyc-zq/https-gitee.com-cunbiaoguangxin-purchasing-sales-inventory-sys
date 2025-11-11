@@ -1,12 +1,21 @@
 package com.zeroone.star.purchase.service.impl;
-
 import com.alibaba.excel.EasyExcel;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
+import com.zeroone.star.project.query.j3.capital.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.purchase.excel.*;
 import com.zeroone.star.purchase.DO.BuyDO;
 import com.zeroone.star.purchase.DO.BuyInfoDO;
 import com.zeroone.star.purchase.mapper.BuyInfoMapper;
+import com.alibaba.druid.util.StringUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
+import com.zeroone.star.purchase.DO.BuyDO;
+import com.zeroone.star.purchase.DO.GoodsDO;
+import com.zeroone.star.purchase.VO.BuyVO;
 import com.zeroone.star.purchase.mapper.BuyMapper;
 import com.zeroone.star.purchase.service.IBuyInfoService;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteGenerateDataDTO;
@@ -30,7 +39,6 @@ import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -65,9 +73,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -77,6 +82,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.alibaba.druid.util.StringUtils.*;
 
 /**
  * <p>
@@ -89,7 +96,6 @@ import java.util.List;
 @Slf4j
 @Service("purchaseIBuyService")
 public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBuyService {
-
     @Resource
     private BuyMapper buyMapper;
     @Resource
@@ -475,7 +481,7 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
         buy.setSupplier(ParseUtils.trimToNull(r.getSupplier()));
         buy.setNumber(ParseUtils.trimToNull(r.getBillNumber()));
 
-        if (StringUtils.hasText(r.getBillDate())) {
+        if (org.springframework.util.StringUtils.hasText(r.getBillDate())) {
             buy.setTime(ParseUtils.parseToLocalDateTime(r.getBillDate()));
         }
 
@@ -526,7 +532,7 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
      */
     private BuyInfoDO buildBuyInfoFromCombined(CombinedRowExcel r) {
         String goods = ParseUtils.trimToNull(r.getProductName());
-        if (!StringUtils.hasText(goods)) {
+        if (!org.springframework.util.StringUtils.hasText(goods)) {
             return null; // 无商品名则跳过
         }
 
@@ -537,7 +543,7 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
         info.setWarehouse(ParseUtils.trimToNull(r.getWarehouse()));
         info.setBatch(ParseUtils.trimToNull(r.getBatchNo()));
 
-        if (StringUtils.hasText(r.getProductionDate())) {
+        if (org.springframework.util.StringUtils.hasText(r.getProductionDate())) {
             info.setMfd(LocalDate.from(ParseUtils.parseToLocalDateTime(r.getProductionDate())));
         }
 
@@ -581,12 +587,12 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
      */
     private List<String> validateBuyLevel(CombinedRowExcel r) {
         List<String> errs = new ArrayList<>();
-        if (!StringUtils.hasText(r.getSupplier())) errs.add("供应商");
-        if (!StringUtils.hasText(r.getBillDate())) errs.add("单据日期");
-        if (!StringUtils.hasText(r.getBillNumber())) errs.add("单据编号");
-        if (!StringUtils.hasText(r.getActualAmount())) errs.add("实际金额");
-        if (!StringUtils.hasText(r.getPaidAmount())) errs.add("实付金额");
-        if (!StringUtils.hasText(r.getAccount())) errs.add("结算账户");
+        if (!org.springframework.util.StringUtils.hasText(r.getSupplier())) errs.add("供应商");
+        if (!org.springframework.util.StringUtils.hasText(r.getBillDate())) errs.add("单据日期");
+        if (!org.springframework.util.StringUtils.hasText(r.getBillNumber())) errs.add("单据编号");
+        if (!org.springframework.util.StringUtils.hasText(r.getActualAmount())) errs.add("实际金额");
+        if (!org.springframework.util.StringUtils.hasText(r.getPaidAmount())) errs.add("实付金额");
+        if (!org.springframework.util.StringUtils.hasText(r.getAccount())) errs.add("结算账户");
         return errs;
     }
 
@@ -595,12 +601,12 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
      */
     private List<String> validateProductLevel(CombinedRowExcel r) {
         List<String> errs = new ArrayList<>();
-        if (!StringUtils.hasText(r.getProductName())) errs.add("商品名称");
-        if (!StringUtils.hasText(r.getWarehouse())) errs.add("仓库");
-        if (!StringUtils.hasText(r.getUnitPrice())) errs.add("单价");
-        if (!StringUtils.hasText(r.getQuantity())) errs.add("数量");
-        if (!StringUtils.hasText(r.getDiscountRate())) errs.add("折扣率(%)");
-        if (!StringUtils.hasText(r.getTaxRate())) errs.add("税率(%)");
+        if (!org.springframework.util.StringUtils.hasText(r.getProductName())) errs.add("商品名称");
+        if (!org.springframework.util.StringUtils.hasText(r.getWarehouse())) errs.add("仓库");
+        if (!org.springframework.util.StringUtils.hasText(r.getUnitPrice())) errs.add("单价");
+        if (!org.springframework.util.StringUtils.hasText(r.getQuantity())) errs.add("数量");
+        if (!org.springframework.util.StringUtils.hasText(r.getDiscountRate())) errs.add("折扣率(%)");
+        if (!org.springframework.util.StringUtils.hasText(r.getTaxRate())) errs.add("税率(%)");
         return errs;
     }
 
@@ -711,7 +717,7 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
             }
         }
          List<String> incomingIds = details.stream()
-                .map(d -> StringUtils.hasText(d.getId()) ? d.getId() : null)
+                .map(d -> org.springframework.util.StringUtils.hasText(d.getId()) ? d.getId() : null)
                 .filter(Objects::nonNull).collect(Collectors.toList());
          buyInfoMapper.deleteByPidAndIdNotIn(revisePurchaseDTO.getId(), incomingIds);
 
@@ -879,4 +885,80 @@ public class BuyServiceImpl extends ServiceImpl<BuyMapper, BuyDO> implements IBu
         dto.setPurchaseNoteOtherGenerateDataDTO(header);
         return dto;
     }
+
+    /**
+     * 获取采购单列表实现类
+     * @param query 查询条件
+     * @return
+     * @author 加减法
+     */
+    @Override
+    public PageDTO<PurchaseNoteListDTO> listPurchaseNote(PurchaseNoteQuery query){
+        //创建分页对象
+        Page<BuyVO> page = new Page<>(query.getPageIndex(), query.getPageSize());
+
+        //构建查询条件
+        LambdaQueryWrapper<BuyDO> queryWrapper = new LambdaQueryWrapper<>();
+
+        //查询条件
+        //商品名称留空（已经在xml文件中处理）
+        //单据编号
+        if(query.getNumber() != null && !query.getNumber().isEmpty()) {
+            queryWrapper.like(BuyDO::getNumber, query.getNumber());
+        }
+        //备注信息
+        if (query.getData() != null && !query.getData().isEmpty()){
+            queryWrapper.like(BuyDO::getData, query.getData());
+        }
+        //供应商名称
+        if (query.getSupplier() != null && !query.getSupplier().isEmpty()){
+            queryWrapper.like(BuyDO::getSupplier, query.getSupplier());
+        }
+        //制单人
+        if (query.getNoteUser() != null && !query.getNoteUser().isEmpty()){
+            queryWrapper.like(BuyDO::getUser, query.getNoteUser());
+        }
+        //关联人员
+        if (query.getPeople() != null && !query.getPeople().isEmpty()){
+            queryWrapper.like(BuyDO::getPeople, query.getPeople());
+        }
+
+        //审核状态
+        if (query.getExamine() != null){
+            queryWrapper.eq(BuyDO::getExamine, query.getExamine());
+        }
+        //核销状态
+        if (query.getNucleus() != null){
+            queryWrapper.eq(BuyDO::getNucleus, query.getNucleus());
+        }
+        //费用状态
+        if (query.getCse() != null){
+            queryWrapper.eq(BuyDO::getCse, query.getCse());
+        }
+        //发票状态
+        if (query.getInvoice() != null){
+            queryWrapper.eq(BuyDO::getInvoice, query.getInvoice());
+        }
+        //核销状态
+        if (query.getCheckStatus() != null){
+            queryWrapper.eq(BuyDO::getCheck, query.getCheckStatus());
+        }
+
+        //开始时间
+        if (query.getStartTime() != null && !query.getStartTime().isEmpty()){
+            //YYYY-MM-DD
+            queryWrapper.ge(BuyDO::getTime, query.getStartTime());
+        }
+        //结束时间
+        if (query.getEndTime() != null && !query.getEndTime().isEmpty()){
+            queryWrapper.le(BuyDO::getTime, query.getEndTime());
+        }
+
+        //执行分页查询
+        Page<BuyVO> resultPage = this.baseMapper.selectPageWithProduct(page, queryWrapper, query);
+
+        //转化你为PageDTO返回
+        return PageDTO.create(resultPage, PurchaseNoteListDTO.class);
+    }
+
 }

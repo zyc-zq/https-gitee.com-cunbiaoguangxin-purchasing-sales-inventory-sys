@@ -1,5 +1,6 @@
 package com.zeroone.star.project.dto.j3.purchase;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -64,8 +65,8 @@ public class PurchaseNoteListDTO {
     @ApiModelProperty(value = "核对状态[0:未核对|1:已核对]（对应数据库字段`check`）", required = true, example = "1", position = 21)
     private Integer checkStatus;
 
-    @ApiModelProperty(value = "制单人", required = true, example = "ADMIN", position = 22)
-    private String user;
+    @ApiModelProperty(value = "制单人(对应数据库buy-user)", required = true, example = "ADMIN", position = 22)
+    private String noteUser;
     @ApiModelProperty(value = "备注信息", required = false, example = "季度常规补货", position = 23)
     private String data;
 }

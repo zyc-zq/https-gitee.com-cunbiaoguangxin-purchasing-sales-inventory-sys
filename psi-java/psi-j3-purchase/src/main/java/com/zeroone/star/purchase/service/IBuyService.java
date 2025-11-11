@@ -1,10 +1,13 @@
 package com.zeroone.star.purchase.service;
 
 
-
+import com.zeroone.star.project.query.j3.capital.PurchaseNoteQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
 import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteGenerateDataDTO;
+
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseNoteListDTO;
 
 import com.zeroone.star.purchase.DO.BuyDO;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -65,4 +68,12 @@ public interface IBuyService extends IService<BuyDO> {
      * 生成采购单数据
      */
     PurchaseNoteGenerateDataDTO generatePurchaseData(String id);
+
+    /**
+     * 根据条件分页查询采购单列表
+     * @param query 查询条件
+     * @return 采购单列表分页数据
+     * @author 加减法
+     */
+    PageDTO<PurchaseNoteListDTO> listPurchaseNote(PurchaseNoteQuery query);
 }

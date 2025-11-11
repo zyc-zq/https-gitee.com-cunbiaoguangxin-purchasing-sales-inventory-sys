@@ -6,23 +6,31 @@ import com.zeroone.star.project.j3.purchase.PurchaseOrderApis;
 import com.zeroone.star.project.query.j3.purchase.PurchaseOrderQuery;
 import com.zeroone.star.project.vo.JsonVO;
 
+
 import com.zeroone.star.purchase.service.IBorService;
 
 import com.zeroone.star.purchase.service.*;
+import com.zeroone.star.purchase.service.IPurchaseOrderReportService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.Arrays;
+
+
+import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+
 import javax.annotation.Resource;
 
 import javax.validation.constraints.NotBlank;
-
 
 /**
  * @Author: 小夏
@@ -34,10 +42,14 @@ import javax.validation.constraints.NotBlank;
 @RequestMapping("purchase-order")
 @Api(tags = "采购管理-采购订单")
 @Validated
+@Slf4j
 public class PurchaseOrderController implements PurchaseOrderApis {
 
     @Resource
     private IBorService borService;
+
+    @Autowired
+    private IPurchaseOrderReportService purchaseOrderReportService;
 
     /**
      * 新增采购订单
@@ -73,11 +85,29 @@ public class PurchaseOrderController implements PurchaseOrderApis {
         return borService.deletePurchaseOrder(ids);
     }
 
-    @ApiOperation("导出采购订单详细报表")
-    @GetMapping("/export/detail")
+    /**
+     * 导出详细报表
+     * @param ids 要导出的采购订单id列表
+     * @return 包含Excel文件Base64字符串的JsonVO
+     */
+    @ApiOperation("导出详细报表")
+    @PostMapping("/export/detail")
     @Override
-    public ResponseEntity<byte[]> exportPurchaseOrderDetailReport(@RequestBody List<String> ids) {
-        return null;
+    public JsonVO<String> exportPurchaseOrderDetailReport(@RequestBody List<String> ids) {
+        try{
+            // 调用服务层获取Excel文件的字节数组
+            byte [] data = purchaseOrderReportService.exportPurchaseOrderReport(ids);
+
+            // 将byte[] 编码为Base64字符串
+            String base64Data = Base64.getEncoder().encodeToString(data);
+
+            // 返回包含Base64字符串的JsonVO
+            // 客户端解码Base64并触发文件下载
+            return JsonVO.success(base64Data);
+        } catch (Exception e){
+            log.error("导出采购订单报表失败:", e);
+            return JsonVO.fail("导出Excel失败" + e.getMessage());
+        }
     }
 
 
