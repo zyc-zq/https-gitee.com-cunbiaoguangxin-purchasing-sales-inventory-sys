@@ -12,6 +12,20 @@
         </foreach>
     </delete>
 
+    <!-- 修正：原selectByOceId的SQL语法错误（去掉多余的TABLE()） -->
+    <select id="selectByOceId" resultType="com.zeroone.star.finance.entity.Oce">
+        select id, frame, supplier, time, number, total, actual, money, account, people, file, data, more, examine, nucleus, user
+        from oce
+        where id = #{id}
+    </select>
+
+    <!-- 新增：仅查询examine状态（减少数据传输，优化性能） -->
+    <select id="selectExamineStatusById" resultType="java.lang.Integer">
+        select examine
+        from oce
+        where id = #{id}
+    </select>
+
     <!-- 批量插入其它支出单数据 -->
     <insert id="insertBatchOce" parameterType="java.util.List" useGeneratedKeys="false">
         INSERT INTO oce (

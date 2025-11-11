@@ -33,4 +33,14 @@ public interface OceMapper extends BaseMapper<Oce> {
      * @return Integer 成功插入的条数
      */
     public Integer insertBatchOce(List<Oce> oce);
+
+    Oce selectByOceId(String id);
+
+
+    /**
+     * 检查oce的状态
+     * @param id
+     * @return
+     */
+    Integer selectExamineStatusById(String id);
 }
