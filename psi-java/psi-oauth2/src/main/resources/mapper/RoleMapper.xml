@@ -18,13 +18,12 @@
 <!--      select id,keyword from role where id in (select role_id from role_menu where menu_id=(select id from menu where link_url=#{path}))-->
 <!--    </select>-->
 
-    <select id="selectNameByIds" resultType="java.lang.String">
-        SELECT url
+
+
+    <select id="selectIdAndUrl" resultType="com.zeroone.star.oauth2.entity.FunIdAndUrl">
+        SELECT id,url
         FROM func_perm
-        WHERE id IN
-        <foreach collection="ids" item="id" open="(" separator="," close=")">
-            #{id}
-        </foreach>
-        AND is_enable = '1'
+        WHERE
+        is_enable = '1'
     </select>
 </mapper>
