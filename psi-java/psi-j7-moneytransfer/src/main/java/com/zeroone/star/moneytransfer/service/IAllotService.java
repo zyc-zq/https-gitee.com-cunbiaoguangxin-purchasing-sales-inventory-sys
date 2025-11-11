@@ -59,7 +59,7 @@ public interface IAllotService extends IService<Allot> {
      * @param ids 转账单ID列表
      * @return 是否删除成功
      */
-    boolean removeAllots(List<String> ids);
+    List<String> removeAllots(List<String> ids);
 
     /**
      * 批量审核/反审核转账单
@@ -67,7 +67,7 @@ public interface IAllotService extends IService<Allot> {
      * @param ids 转账单ID列表
      * @return 操作是否成功
      */
-    boolean examine(AllotExamineQuery query, List<String> ids);
+    List<String> examine(AllotExamineQuery query, List<String> ids);
 
     /**
      * 修改转账单

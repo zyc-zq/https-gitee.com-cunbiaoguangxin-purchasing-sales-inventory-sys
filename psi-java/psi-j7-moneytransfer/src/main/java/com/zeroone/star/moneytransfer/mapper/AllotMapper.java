@@ -46,6 +46,9 @@ public interface AllotMapper extends BaseMapper<Allot> {
 
     String insertBackId(Allot allot);
 
-    @Select("select *from allot where ids in #{ids}")
-    List<Allot> allotList(List<String> ids);
+    @Select("<script>" +
+            "SELECT * FROM allot WHERE id IN (" +
+            "<foreach collection='ids' item='id' separator=','>#{id}</foreach>" +
+            ")</script>")
+    List<Allot> allotList(@Param("ids") List<String> ids);
 }

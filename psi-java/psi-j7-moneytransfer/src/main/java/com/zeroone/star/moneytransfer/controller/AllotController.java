@@ -26,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.Resource;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -155,21 +156,36 @@ public class AllotController implements AllotApis {
     @ApiOperation("删除转账单（支持批量）")
     @Override
     public JsonVO<List<String>> deleteallots(@Validated @NotNull(message = "id列表不能为空")@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@RequestBody List<String> ids) {
-        if(allotService.removeAllots(ids)) {
-            return JsonVO.success(ids);
+        List<String> successIds=new ArrayList<>();
+        try {
+            successIds=allotService.removeAllots(ids);
+        } catch (RuntimeException e) {
+            //传入了错误id
+            return JsonVO.create(null,ResultStatus.FAIL.getCode(),e.getMessage());
         }
-//        return JsonVO.fail(ids);
-        return  JsonVO.create(null, ResultStatus.FAIL.getCode(),"操作失败");
+        if(successIds.size()<ids.size()){
+            return JsonVO.create(successIds,ResultStatus.SUCCESS.getCode(),"已经审核的账单不可删除，可删除数据已完成操作," +
+                    "已经操作："+successIds.size()+"条");
         }
+        return JsonVO.success(successIds);
+    }
 
     @ApiOperation("审核/反审核（支持批量）")
     @PutMapping("/examineAllots")
     @Override
     public JsonVO<List<String>> examine(@Validated AllotExamineQuery query, @Validated @NotNull(message = "id不能为空")@ApiParam(value = "转账单id",required = true,example = "[\"10001\", \"10002\", \"10003\"]")@RequestBody List<String> ids) {
-        if(allotService.examine(query,ids)) {
-            return JsonVO.success(ids);
+        List<String> successIds=new ArrayList<>();
+        try {
+            successIds=allotService.examine(query,ids);
+        } catch (RuntimeException e) {
+            //
+            return  JsonVO.create(null,ResultStatus.FAIL.getCode(), e.getMessage());
         }
-        return JsonVO.fail(null);
+       if(successIds.size()<ids.size()){
+           return JsonVO.create(successIds,ResultStatus.SUCCESS.getCode(),"存在无需操作数据，可审核/反审核数据已完成操作," +
+                   "已经操作："+successIds.size()+"条");
+       }
+       return JsonVO.success(successIds);
     }
 
     @ApiOperation("修改转账单")

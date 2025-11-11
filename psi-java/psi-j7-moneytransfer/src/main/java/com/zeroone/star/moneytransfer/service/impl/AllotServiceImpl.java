@@ -163,29 +163,9 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
             //更新账户信息
             allotMapper.updateAccount(account);
             allotMapper.updateAccount(tat);
-            //新增account_info记录
-            AccountInfo accountInfo=new AccountInfo();
-            accountInfo.setPid(account.getId());
-            //默认设置为单据类型
-            //不想引入account_infoMapper手动设置雪花id
-            accountInfo.setId(IdWorker.getIdStr());
-            accountInfo.setType("单据类型");
-            accountInfo.setClassName("所属类");
-            accountInfo.setDirection(0);
-            accountInfo.setTime(timee);
-            accountInfo.setMoney(allotInfo.getMoney());
-            //新增转入账户的账户信息
-            AccountInfo tatInfo=new AccountInfo();
-            tatInfo.setId(IdWorker.getIdStr());
-            tatInfo.setPid(tat.getId());
-            //默认设置为单据类型
-            tatInfo.setType("单据类型");
-            tatInfo.setClassName("所属类");
-            tatInfo.setDirection(1);
-            tatInfo.setTime(timee);
-            tatInfo.setMoney(allotInfo.getMoney());
-            allotMapper.insertAccountInfo(accountInfo);
-            allotMapper.insertAccountInfo(tatInfo);
+            this.insertAccountInfo(account,allot.getTime(),allotInfo.getMoney(),0,"单据类型","所属类");
+            this.insertAccountInfo(tat,allot.getTime(),allotInfo.getMoney(),1,"单据类型","所属类");
+
         }
         //设置总金额
         allot.setTotal(total);
@@ -217,9 +197,6 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
         return allotDetailDTO ;
     }
 
-//    public List<String> getAccounts(){return  allotInfoMapper.getAccountStringList();}
-//
-//    public List<String> getPeopleList(){return  allotMapper.getPeopleList();}
 
     /**
      * 转账单批量删除
@@ -228,18 +205,32 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
      */
     @Override
     @Transactional
-    public boolean removeAllots(List<String> ids) {
-        if(ids == null || ids.isEmpty()) {
-            return false;
+    public List<String> removeAllots(List<String> ids) {
+        //检查不可操作的账单，已经审核的账单不可删除
+
+        //检查不存在的id
+
+        List<String> successIds=new ArrayList<>();
+        List<Allot> allotList= null;
+        try {
+            allotList = allotMapper.allotList(ids);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            throw new RuntimeException("存在错误id,中断删除操作");
         }
 
-        // 删除转账单详询（allot_info）
         QueryWrapper<AllotInfo> queryWrapper = new QueryWrapper<>();
-        queryWrapper.in("pid", ids);
-        allotInfoMapper.delete(queryWrapper);
+        for(Allot allot:allotList){
+            if(allot.getExamine()==1)continue;
+            // 删除转账单详询（allot_info）
+            queryWrapper.eq("pid",allot.getId());
+            allotInfoMapper.delete(queryWrapper);
+            // 删除转账单（allot）
+            allotMapper.deleteById(allot);
+            successIds.add(allot.getId());
+        }
+        return successIds;
 
-        // 删除转账单（allot）
-        return this.removeByIds(ids);
     }
 
     /**
@@ -250,36 +241,43 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
      */
     @Override
     @Transactional
-    public boolean examine(AllotExamineQuery query, List<String> ids) {
-        //如果传入id都不存在，那也要报错
-        //如果部分正确，那就操作部分数据，返回部分id
-        //记录成功修改的id
-
-        String errorMessage=null;
+    public List<String> examine(AllotExamineQuery query, List<String> ids) {
         List<Allot> allotList = allotMapper.allotList(ids);
-        //记录有效id
-        Set<String> validIds = allotList.stream()
-                .map(Allot::getId)
-                .collect(Collectors.toSet());
-        //记录错误信息
-
-        if(validIds.size()<ids.size()){
-            errorMessage="仅仅审核部分账单";
+        if(allotList.isEmpty()){
+            throw new RuntimeException("传入数据在数据表中均不存在");
         }
+
+        //记录操作成功的id
+        List<String> successIds=new ArrayList<>();
 
         Integer examine=query.getExamine();
         //取出所有的allots
         try {
             for(Allot allot:allotList) {
+
+                //不需要操作的账单
+                if(allot.getExamine().equals(examine))continue;
+
                 //设置账单状态
                 allot.setExamine(examine);
                 //根据allot拿到allot_info
                 String pid = allot.getId();
                 List<AllotInfo> allotInfoList = allotMapper.getAllotInfoList(pid);
+
+                //检查账户操作是否有误
+                boolean accountOperation=false;
+
                 for (AllotInfo allotInfo : allotInfoList) {
+                    //每次遍历开始设置为false
+                    accountOperation=false;
                     Account account = allotMapper.getAccount(allotInfo.getAccount());
                     Account tat = allotMapper.getAccount(allotInfo.getTat());
+                    //检查传入账户是否存在
+                    if(account==null||tat==null)continue;
+                    //账户存在可以操作
+                    else accountOperation=true;
                     BigDecimal money = allotInfo.getMoney();
+
                     if (examine == 1) {//更新账户信息
                         account.setBalance(account.getBalance().subtract(money));
                         tat.setBalance(tat.getBalance().add(money));
@@ -293,29 +291,38 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
                     allotMapper.updateAccount(tat);
                     //这里直接插入新的accountinfo记录
                     if(examine==1){
-                        this.insertAccountInfo(account,allotInfo.getMoney(),0,"单据类型","所属类");
-                        this.insertAccountInfo(tat,allotInfo.getMoney(),1,"单据类型","所属类");
+                        this.insertAccountInfo(account,allot.getTime(),allotInfo.getMoney(),0,"单据类型","所属类");
+                        this.insertAccountInfo(tat,allot.getTime(),allotInfo.getMoney(),1,"单据类型","所属类");
                     }else if(examine==0){
-                        this.insertAccountInfo(account,allotInfo.getMoney(),0,"单据类型","所属类");
-                        this.insertAccountInfo(tat,allotInfo.getMoney(),1,"单据类型","所属类");
+                        this.insertAccountInfo(account,allot.getTime(),allotInfo.getMoney(),0,"单据类型","所属类");
+                        this.insertAccountInfo(tat,allot.getTime(),allotInfo.getMoney(),1,"单据类型","所属类");
                     }
 
 
                 }
+                //所有操作结束后再添加id
+                if(accountOperation==true){
+                    successIds.add(allot.getId());
+                }
+
             }
         } catch (Exception e) {
-            return  false;
+            //操作失败只可能是传入参数有问题
+
+          throw  new RuntimeException("操作中断,存在不可操作数据");
+
         }
-        return  true;
+        return  successIds;
     }
 
-    private void insertAccountInfo(Account account,BigDecimal money, Integer direction, String type, String className) {
+    private void insertAccountInfo(Account account,LocalDate time,BigDecimal money, Integer direction, String type, String className) {
         AccountInfo accountInfo = new AccountInfo();
         accountInfo.setId(IdWorker.getIdStr()); // 雪花ID
         accountInfo.setPid(account.getId()); // 关联账户ID
         accountInfo.setType(type);
         accountInfo.setClassName(className);
         accountInfo.setMoney(money);
+        accountInfo.setTime(time);
         accountInfo.setDirection(direction); // 0=支出，1=收入
         allotMapper.insertAccountInfo(accountInfo);
     }
