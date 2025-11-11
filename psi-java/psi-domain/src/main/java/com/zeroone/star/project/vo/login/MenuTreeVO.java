@@ -30,6 +30,8 @@ public class MenuTreeVO{
     private String href;
     @ApiModelProperty(value = "菜单类型", example = "false")
     private String hasReport;
+    @ApiModelProperty(value = "报表页面的路径", example = "/purchase-booking-report")
+    private String reportHref;
     @ApiModelProperty(value = "节点包含的子节点")
     private List<MenuTreeVO> children;
 
