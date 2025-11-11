@@ -29,8 +29,14 @@ export const useUserStore = defineStore('user', {
   actions: {
     // 加载用户
     async loadUser() {
-      // 发送获取当前用户信息请求
-      const data = await useHttp().get<UserInfo>('/login/current-user')
+      // 发送获取当前用户信息请求，添加时间戳参数防止缓存
+      const data = await useHttp().get<UserInfo>('/login/current-user', {
+        _t: Date.now()
+      }, {
+        headers: {
+          'Cache-Control': 'no-cache'
+        }
+      })
       if (data.data) this.user = data.data
       if (!this.user?.avatar) {
         this.user = {
@@ -42,8 +48,14 @@ export const useUserStore = defineStore('user', {
     // 加载菜单
     async loadMenus() {
       try {
-      // 发送获取菜单请求
-        const response = await useHttp().get<Array<MenuTreeVO>>('/login/get-menus')
+      // 发送获取菜单请求，添加时间戳参数防止缓存
+        const response = await useHttp().get<Array<MenuTreeVO>>('/login/get-menus', {
+          _t: Date.now()
+        }, {
+          headers: {
+            'Cache-Control': 'no-cache'
+          }
+        })
         // 开发环境下输出调试信息
         if (import.meta.env.DEV) {
           console.group('🔍 [加载菜单] 开始加载菜单数据')

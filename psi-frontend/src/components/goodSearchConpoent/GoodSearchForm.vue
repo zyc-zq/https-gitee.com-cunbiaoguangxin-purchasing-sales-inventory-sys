@@ -1,6 +1,8 @@
 <template>
-  <!-- 内联模式：直接显示表单 -->
-  <div v-if="config.inline" class="inline-search-form">
+  <!-- 根元素：用于继承外部传入的属性（如 class） -->
+  <div v-bind="$attrs">
+    <!-- 内联模式：直接显示表单 -->
+    <div v-if="config.inline" class="inline-search-form">
     <el-form class="searchFrom" ref="searchFormRef" inline>
       <!-- 商品名称 -->
       <el-form-item v-if="config.showGoods !== false">
@@ -719,6 +721,7 @@
       </div>
     </template>
   </el-dialog>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -732,6 +735,11 @@ import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
 import Account from '@/components/goodSearchConpoent/Account.vue'
 import PeopleList from '@/components/goodSearchConpoent/PeopleList.vue'
 import UserList from '@/components/goodSearchConpoent/UserList.vue'
+
+// 禁用自动属性继承，因为我们手动使用 $attrs 绑定
+defineOptions({
+  inheritAttrs: false
+})
 
 /**
  * 组件属性

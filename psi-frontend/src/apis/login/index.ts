@@ -31,6 +31,8 @@ export const login = async (data: LoginDTO, success: RequestCallback, fail: Requ
     // 记录Token到本地
     if (res.data) {
       us.setToken(res.data)
+      // 重置加载状态，确保路由守卫会重新加载用户信息和菜单数据
+      us.setLoaded(false)
       // 执行成功回调
       success(res)
       return
