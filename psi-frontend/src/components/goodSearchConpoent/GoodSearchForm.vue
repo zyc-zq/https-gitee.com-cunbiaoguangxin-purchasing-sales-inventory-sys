@@ -751,6 +751,7 @@ interface Props {
 interface Emits {
   (e: 'update:modelValue', value: SearchFormData): void
   (e: 'search', value: SearchFormData): void
+  (e: 'confirm', value: any): void
 }
 
 const props = withDefaults(defineProps<Props>(), {
