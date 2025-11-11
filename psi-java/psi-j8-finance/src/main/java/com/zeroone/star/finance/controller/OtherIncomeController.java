@@ -1,6 +1,5 @@
 package com.zeroone.star.finance.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.zeroone.star.finance.entity.Ice;
 import com.zeroone.star.finance.entity.Otherincomeexportdetailreportview;
 import com.zeroone.star.finance.entity.Otherincomeexportsimplereportview;
@@ -28,7 +27,6 @@ import org.slf4j.LoggerFactory;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.List;
@@ -293,12 +291,8 @@ public class OtherIncomeController implements OtherIncomeApis {
             
             log.info("export/simple: iceIds={} count={}", iceIds, iceIds.size());
             
-            // 构建查询条件：根据id字段查询
-            QueryWrapper<Otherincomeexportsimplereportview> queryWrapper = new QueryWrapper<>();
-            queryWrapper.in("id", iceIds);
-            
             // 执行查询
-            List<Otherincomeexportsimplereportview> viewList = iOtherincomeexportsimplereportviewService.list(queryWrapper);
+            List<Otherincomeexportsimplereportview> viewList = iOtherincomeexportsimplereportviewService.list(iceIds);
             
             // 如果查询结果为空，返回404错误
             if (viewList == null || viewList.isEmpty()) {
@@ -459,12 +453,8 @@ public class OtherIncomeController implements OtherIncomeApis {
             
             log.info("export/detail: iceIds={} count={}", iceIds, iceIds.size());
             
-            // 构建查询条件：根据ice_id字段查询
-            QueryWrapper<Otherincomeexportdetailreportview> queryWrapper = new QueryWrapper<>();
-            queryWrapper.in("ice_id", iceIds);
-            
             // 执行查询
-            List<Otherincomeexportdetailreportview> viewList = iOtherincomeexportdetailreportviewService.list(queryWrapper);
+            List<Otherincomeexportdetailreportview> viewList = iOtherincomeexportdetailreportviewService.list(iceIds);
             
             // 如果查询结果为空，返回404错误
             if (viewList == null || viewList.isEmpty()) {
@@ -631,7 +621,14 @@ public class OtherIncomeController implements OtherIncomeApis {
             dto.setAccount(view.getAccount());
             dto.setPeople(view.getPeople());
             dto.setExamine(view.getExamine());
-            dto.setNucleus(view.getNucleus());
+            Integer nucleus = view.getNucleus();
+            if (nucleus == 0) {
+                dto.setNucleus("未核销");
+            } else if (nucleus == 1) {
+                dto.setNucleus("部分核销");
+            } else if (nucleus == 2) {
+                dto.setNucleus("已核销");
+            }
             dto.setUser(view.getUser());
             dto.setData(view.getData());
             return dto;

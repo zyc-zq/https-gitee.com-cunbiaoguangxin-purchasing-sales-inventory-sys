@@ -3,8 +3,10 @@ package com.zeroone.star.finance.service.impl;
 import com.zeroone.star.finance.entity.Otherincomeexportdetailreportview;
 import com.zeroone.star.finance.mapper.OtherincomeexportdetailreportviewMapper;
 import com.zeroone.star.finance.service.IOtherincomeexportdetailreportviewService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * <p>
@@ -15,6 +17,13 @@ import org.springframework.stereotype.Service;
  * @since 2025-11-02
  */
 @Service
-public class OtherincomeexportdetailreportviewServiceImpl extends ServiceImpl<OtherincomeexportdetailreportviewMapper, Otherincomeexportdetailreportview> implements IOtherincomeexportdetailreportviewService {
+public class OtherincomeexportdetailreportviewServiceImpl implements IOtherincomeexportdetailreportviewService {
 
+    @Autowired
+    private OtherincomeexportdetailreportviewMapper otherincomeexportdetailreportviewMapper;
+
+    @Override
+    public List<Otherincomeexportdetailreportview> list(List<String> iceIds) {
+        return otherincomeexportdetailreportviewMapper.list(iceIds);
+    }
 }

@@ -81,7 +81,7 @@ public class Otherincomeexportsimplereportview implements Serializable {
     /**
      * 核销状态[0:未核销|1:部分核销|2:已核销]
      */
-    private Boolean nucleus;
+    private Integer nucleus;
 
     /**
      * 制单人

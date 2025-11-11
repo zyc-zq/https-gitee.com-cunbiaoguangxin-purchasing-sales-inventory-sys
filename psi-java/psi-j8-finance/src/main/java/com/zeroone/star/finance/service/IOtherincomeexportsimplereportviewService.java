@@ -1,7 +1,8 @@
 package com.zeroone.star.finance.service;
 
 import com.zeroone.star.finance.entity.Otherincomeexportsimplereportview;
-import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 /**
  * <p>
@@ -11,6 +12,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @author zyj
  * @since 2025-11-02
  */
-public interface IOtherincomeexportsimplereportviewService extends IService<Otherincomeexportsimplereportview> {
+public interface IOtherincomeexportsimplereportviewService{
 
+    List<Otherincomeexportsimplereportview> list(List<String> iceIds);
 }

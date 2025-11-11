@@ -2,4 +2,34 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.finance.mapper.OtherincomeexportdetailreportviewMapper">
 
+    <select id="list" resultType="com.zeroone.star.finance.entity.Otherincomeexportdetailreportview">
+        SELECT
+        ice.id           AS iceId,
+        customer.name     AS customer,
+        ice.time         AS time,
+        ice.number       AS number,
+        ice.data         AS data,
+        ice.total        AS total,
+        account.name      AS account,
+        people.name       AS people,
+        ice_info.id      AS iceInfoId,
+        ice.money   AS money,
+        ice_bill.id      AS iceBillId,
+        ice_bill.money   AS billMoney
+        FROM ice
+        left join ice_bill on ice.id = ice_bill.pid
+        left join ice_info on ice.id = ice_info.pid
+        left join customer on ice.customer = customer.id
+        left join frame on ice.frame = frame.id
+        left join account on ice.account = account.id
+        left join people on ice.people = people.id
+        <where>
+            <if test="iceIds != null and iceIds.size() > 0">
+                AND ice.id IN
+                <foreach collection="iceIds" item="id" open="(" close=")" separator=",">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+    </select>
 </mapper>

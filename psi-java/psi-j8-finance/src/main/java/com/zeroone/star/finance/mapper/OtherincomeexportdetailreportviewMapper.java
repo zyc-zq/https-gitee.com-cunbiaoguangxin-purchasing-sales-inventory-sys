@@ -1,8 +1,9 @@
 package com.zeroone.star.finance.mapper;
 
 import com.zeroone.star.finance.entity.Otherincomeexportdetailreportview;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * <p>
@@ -13,6 +14,8 @@ import org.apache.ibatis.annotations.Mapper;
  * @since 2025-11-02
  */
 @Mapper
-public interface OtherincomeexportdetailreportviewMapper extends BaseMapper<Otherincomeexportdetailreportview> {
+public interface OtherincomeexportdetailreportviewMapper {
+
+    List<Otherincomeexportdetailreportview> list(List<String> iceIds);
 
 }
