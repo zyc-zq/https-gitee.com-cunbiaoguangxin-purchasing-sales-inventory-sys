@@ -40,7 +40,9 @@ public class JwtTokenEnhancerDataServiceImpl implements JwtTokenEnhancerDataServ
         info.put("id", user.getId());
         info.put("frameName", frame.getName());
         info.put("frameId", frame.getId());
-        info.put("avatar", user.getImg());
+        if(user.getImg() != null){
+            info.put("avatar", user.getImg());
+        }
         return info;
     }
 }
