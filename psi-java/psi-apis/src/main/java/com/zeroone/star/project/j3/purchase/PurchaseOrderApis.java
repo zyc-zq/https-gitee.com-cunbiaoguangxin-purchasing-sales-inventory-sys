@@ -46,11 +46,11 @@ public interface PurchaseOrderApis {
 
     /**
      * 导出采购订单详细报表
-     * @param response
-     * @return
+     * @param ids 要导出的采购订单ID列表
+     * @return 包含Excel文件Base64字符串的JsonVO
      * @author: 加减法
      */
-    void exportPurchaseOrderDetailReport(javax.servlet.http.HttpServletResponse response);
+    JsonVO<String> exportPurchaseOrderDetailReport(@NotEmpty(message = "ID列表不能为空") List<String> ids);
 
     /**
      * 查询采购订单列表

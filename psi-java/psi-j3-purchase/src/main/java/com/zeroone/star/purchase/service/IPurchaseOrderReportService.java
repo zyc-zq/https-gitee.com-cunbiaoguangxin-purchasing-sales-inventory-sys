@@ -1,6 +1,7 @@
 package com.zeroone.star.purchase.service;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 
 /**
  * 采购订单报表导出接口
@@ -10,7 +11,8 @@ public interface IPurchaseOrderReportService {
 
     /**
      * 导出采购订单详细报表
-     * @param response HttpServletResponse 对象，用于直接写入Excel流
+     * @param ids 要导出的采购订单ID列表
+     * @return 包含Excel数据的字节数组
      */
-    void exportPurchaseOrderReport(HttpServletResponse response);
+    public byte[] exportPurchaseOrderReport(List<String> ids);
 }

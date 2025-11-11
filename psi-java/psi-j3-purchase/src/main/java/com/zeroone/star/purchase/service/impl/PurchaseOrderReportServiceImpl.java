@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletResponse;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.List;
@@ -25,27 +26,29 @@ public class PurchaseOrderReportServiceImpl implements IPurchaseOrderReportServi
     private PurchaseOrderReportMapper purchaseOrderReportMapper;
 
     @Override
-    public void exportPurchaseOrderReport(HttpServletResponse response) {
-        try {
-            //设置HTTP响应头
-            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            response.setCharacterEncoding("utf-8");
+    public byte[] exportPurchaseOrderReport(List<String> ids) {
+        // 使用ByteArrayOutStream来在内存中写入Excel
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        try{
+            // 从数据库中查询数据(根据IDs)
+            List<PurchaseOrderExcelInfoDTO> dataList = purchaseOrderReportMapper.selectPurchaseOrderReportDataByIds(ids);
 
-            //设置文件名进行URL编码
-            String fileName = URLEncoder.encode("采购订单详细报表", "UTF-8").replaceAll("\\+", "%20");
-            response.setHeader("Content-disposition", "attachment;filename*=UTF-8''" + fileName + ".xlsx");
+            // 使用EasyExcel将数据写入到ByteArrayOutputStream中
+            EasyExcel.write(outputStream, PurchaseOrderExcelInfoDTO.class)
+                    .sheet("采购订单详细报表")//设置sheet名称
+                    .doWrite(dataList);//写入数据
 
-            //从数据库查询数据
-            List<PurchaseOrderExcelInfoDTO> dataList = purchaseOrderReportMapper.selectPurchaseOrderReportData();
-
-            //使用EasyExcel写入数据到response的输出流
-            EasyExcel.write(response.getOutputStream(), PurchaseOrderExcelInfoDTO.class)
-                    .sheet("采购订单详情") // 设置 Excel 中 sheet 的名称
-                    .doWrite(dataList); // 写入数据
-
-        } catch (IOException e) {
-            log.error("导出采购订单报表失败:", e);
+            // 返回字节数组
+            return outputStream.toByteArray();
+        } catch (Exception e) {
+            log.error("导出采购订单详细报表失败", e);
             throw new RuntimeException("导出Excel失败", e);
+        } finally {
+            try {
+                outputStream.close();
+            } catch (IOException e) {
+                log.error("关闭ByteArrayOutputStream失败", e);
+            }
         }
     }
 }
