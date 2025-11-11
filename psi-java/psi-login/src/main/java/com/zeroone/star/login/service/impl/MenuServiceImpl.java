@@ -32,7 +32,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
             Menus.put(a.getId(), a);
         }
         //构建菜单树
-        return buildMenuTree(Menus);
+        return buildMenuTree(Menus).get(0).getChildren();
     }
 
     /**
@@ -43,12 +43,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
         Map<String, MenuTreeVO> temp = new HashMap<>();
         //将menus转换成MenuTreeVO
         for(Map.Entry<String, Menu> menu : Menus.entrySet()){
-            MenuTreeVO m = new MenuTreeVO();
-            m.setId(menu.getValue().getId());
-            m.setName(menu.getValue().getName());
-            m.setHref(menu.getValue().getHref());
-            m.setHasReport(menu.getValue().isHasReport());
-            temp.put(menu.getKey(),m);
+            temp.put(menu.getKey(),toMenuTreeVO(menu.getValue()));
         }
         //找到默认菜单，根节点pid为-1
         for (MenuTreeVO menu : temp.values()) {
@@ -71,6 +66,10 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
                 }
             }
         }
+
+        // 对菜单树进行排序
+        sortMenuTree(result, Menus);
+
         return result;
     }
 
@@ -101,5 +100,37 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
         }
 
         return result;
+    }
+
+    /**
+     * 将Menu类型转换成MenuTreeVO
+     * @param m
+     * @return
+     */
+    public MenuTreeVO toMenuTreeVO(Menu m){
+        String Report = m.getHasReport();
+        String a = Report.equals("0") ? "false" : "true";
+        return new MenuTreeVO(m.getId(),m.getName(),m.getHref(),a);
+    }
+
+    /**
+     * 递归对菜单树进行排序
+     */
+    private void sortMenuTree(List<MenuTreeVO> menuTree, Map<String, Menu> originalMenus) {
+        if (menuTree == null || menuTree.isEmpty()) {
+            return;
+        }
+        // 对当前层级菜单按 sort 排序
+        menuTree.sort((m1, m2) -> {
+            Menu menu1 = originalMenus.get(m1.getId());
+            Menu menu2 = originalMenus.get(m2.getId());
+            return menu1.getSort().compareTo(menu2.getSort());
+        });
+        // 递归对子菜单排序
+        for (MenuTreeVO menu : menuTree) {
+            if (menu.getChildren() != null && !menu.getChildren().isEmpty()) {
+                sortMenuTree(menu.getChildren(), originalMenus);
+            }
+        }
     }
 }

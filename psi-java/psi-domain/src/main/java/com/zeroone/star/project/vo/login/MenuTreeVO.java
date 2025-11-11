@@ -1,7 +1,10 @@
 package com.zeroone.star.project.vo.login;
 
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.util.ArrayList;
 
 import java.util.List;
@@ -16,6 +19,8 @@ import java.util.List;
  * @version 1.0.0
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class MenuTreeVO{
     @ApiModelProperty(value = "序号", example = "001")
     private String id;
@@ -23,10 +28,18 @@ public class MenuTreeVO{
     private String name;
     @ApiModelProperty(value = "路由路径", example = "/home")
     private String href;
-    @ApiModelProperty(value = "菜单类型", example = "true")
-    private boolean hasReport;
+    @ApiModelProperty(value = "菜单类型", example = "false")
+    private String hasReport;
     @ApiModelProperty(value = "节点包含的子节点")
-    private List<MenuTreeVO> children = new ArrayList<>();
+    private List<MenuTreeVO> children;
+
+    public MenuTreeVO(String id, String name, String href, String hasReport) {
+        this.id = id;
+        this.name = name;
+        this.href = href;
+        this.hasReport = hasReport;
+        this.children = new ArrayList<MenuTreeVO>();
+    }
 
     public void addChild(MenuTreeVO m){
         this.children.add(m);
