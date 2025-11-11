@@ -1,15 +1,43 @@
 package com.zeroone.star.purchase.service.impl;
 
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailReportDTO;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zeroone.star.project.components.user.UserDTO;
+import com.zeroone.star.project.components.user.UserHolder;
+import com.zeroone.star.project.dto.PageDTO;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
+import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
+import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnDetailVO;
+import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnListVO;
+
 import com.zeroone.star.purchase.DO.BreDO;
+import com.zeroone.star.purchase.DO.BreInfoDO;
 import com.zeroone.star.purchase.mapper.BreMapper;
+import com.zeroone.star.purchase.service.IBreBillService;
+import com.zeroone.star.purchase.service.IBreInfoService;
 import com.zeroone.star.purchase.service.IBreService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 import com.zeroone.star.purchase.utils.PurchaseExcelExportDetailUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.http.*;
+
+import com.zeroone.star.purchase.service.IGoodsService;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
@@ -33,6 +61,7 @@ import java.util.zip.ZipOutputStream;
 @Service
 @Slf4j
 public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBreService {
+
 
     @Resource
     private BreMapper breMapper;
@@ -125,4 +154,195 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
     private String getSafeString(String value) {
         return value == null ? "" : value;
     }
+
+    /**
+     * @author xiaoliu
+     * 注入IGoodsService
+     */
+    @Autowired
+    private IGoodsService iGoodsService;
+
+    /**
+     * @author xiaoliu
+     * 注入IGoodsService
+     */
+    @Autowired
+    private IBreInfoService iBreInfoService;
+
+    /**
+     * @author xiaoliu
+     * 注入IGoodsService
+     */
+    @Autowired
+    private IBreBillService iBreBillService;
+
+    /**
+     * @author xiaoliu
+     * 获取获取采购退货单列表VO
+     * @param purchaseReturnQuery
+     * @return
+     */
+    @Override
+    public PageDTO<PurchaseReturnListVO> getPurchaseReturnPageDATO(PurchaseReturnQuery purchaseReturnQuery) {
+        // 1.查询主表bre：获取BreDO列表
+        // 1.1获取查询构造器
+        QueryWrapper<BreDO> queryWrapper = this.getQueryWrapper(purchaseReturnQuery);
+        // 1.2查询数据
+        List<BreDO> breDOList = this.list(queryWrapper);
+
+        // 2.查询核销金额 并风封装VO：bre_bill
+        List<PurchaseReturnListVO> purchaseReturnListVOList = iBreBillService.getBreVOList(breDOList);
+
+        // 3.封装为MP的Page对象
+        long pageIndex = purchaseReturnQuery.getPageIndex();
+        long pageSize = purchaseReturnQuery.getPageSize();
+        Page<PurchaseReturnListVO> breVOPage = new Page<>(pageIndex, pageSize);
+        breVOPage.setRecords(purchaseReturnListVOList);
+
+        // 4.Page转PageDTO并返回数据
+        return PageDTO.create(breVOPage);
+    }
+
+    /**
+     * @author xiaoliu
+     * 新增采购退货单
+     * @param purchaseReturnAddDTO
+     * @return
+     */
+    @Override
+    @Transactional  //涉及多表操作，开始事务
+    public String addPurchaseReturn(PurchaseReturnAddDTO purchaseReturnAddDTO) {
+        // 1.保存主表
+        BreDO breDO = new BreDO();
+        BeanUtils.copyProperties(purchaseReturnAddDTO, breDO);
+        // 1.2设置默认业务字段
+        breDO.setExamine(0);   // 审核状态
+        breDO.setNucleus(0);   // 核销状态
+        breDO.setCse(0);       // 费用状态
+        breDO.setInvoice(0);   // 发票状态
+        breDO.setCheckStatus(0);     // 核对状态
+        breDO.setSource("BUY"); // 来源
+        breDO.setFrame("默认组织");   // 组织结构
+        // 1.3获取当前登录用户
+        UserHolder userHolder = new UserHolder();
+        try {
+            // TODO 测试阶段，采用模拟数据
+            //UserDTO currentUser = userHolder.getCurrentUser();
+            breDO.setCreateUser("xiaoliu"); // 制单人（当前登录用户）
+
+            // 1.4 判断单据编号是否已存在
+            Long count = this.lambdaQuery()
+                    .eq(BreDO::getNumber, breDO.getNumber())
+                    .count();
+            if(count > 0){
+                throw new RuntimeException("新增采购退货单失败，采购退货单已存在！！");
+            }
+
+            // 1.5保存数据到bre表
+            this.save(breDO);
+
+            // 3.处理明细
+            List<BreInfoDO> breInfoList = purchaseReturnAddDTO.getDetails().stream().map(detail -> {
+                BreInfoDO breInfoDO = new BreInfoDO();
+
+                //拷贝相同字段
+                BeanUtils.copyProperties(detail, breInfoDO);
+
+                // 从goods表查出商品id
+                String goodsId = iGoodsService.findGoodsId(detail.getGoods(), detail.getNumber(), detail.getSpec());
+                breInfoDO.setGoods(goodsId);
+                breInfoDO.setPid(breDO.getId());
+                return breInfoDO;
+            }).collect(Collectors.toList());
+
+            // 4.批量插入bre_info表
+            iBreInfoService.saveBatch(breInfoList);
+
+            // 5.返回数据
+            return breDO.getId();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * @author xiaoliu
+     * @param purchaseReturnQuery
+     * @return QueryWrapper<BreDO>
+     * 获取采购退货单查询包装类（用户根据哪些字段查询，根据前端用户传来的请求对象，得到 mybatis 框架支持的查询类）
+     */
+    //@Override
+    public QueryWrapper<BreDO> getQueryWrapper(PurchaseReturnQuery purchaseReturnQuery) {
+        QueryWrapper<BreDO> queryWrapper = new QueryWrapper<>();
+        if (purchaseReturnQuery == null) {
+            // 查询条件为空，返回空wrapper
+            return queryWrapper;
+        }
+
+        // 获取请求中的各个字段
+        String name = purchaseReturnQuery.getName();
+        String number = purchaseReturnQuery.getNumber();
+        String supplier = purchaseReturnQuery.getSupplier();
+        String createUser = purchaseReturnQuery.getCreateUser();
+        LocalDateTime timeStart = purchaseReturnQuery.getTimeStart();
+        LocalDateTime timeEnd = purchaseReturnQuery.getTimeEnd();
+        String people = purchaseReturnQuery.getPeople();
+        Integer examine = purchaseReturnQuery.getExamine();
+        Integer nucleus = purchaseReturnQuery.getNucleus();
+        Integer cse = purchaseReturnQuery.getCse();
+        Integer invoice = purchaseReturnQuery.getInvoice();
+        Integer checkStatus = purchaseReturnQuery.getCheckStatus();
+        String data = purchaseReturnQuery.getData();
+
+        // 根据请求中的各个字段，进行条件拼接
+        queryWrapper
+                // 单据编号精确查询
+                .eq(StringUtils.isNotBlank(number), "number", number)
+                // 供应商
+                .eq(supplier != null, "supplier", supplier)
+                // 关联人员
+                .eq(people != null, "people", people)
+                // 制单人
+                .eq(createUser != null, "`user`", createUser)
+                // 审核状态
+                .eq(examine != null, "examine", examine)
+                // 核销状态
+                .eq(nucleus != null, "nucleus", nucleus)
+                // 费用状态
+                .eq(cse != null, "cse", cse)
+                // 发票状态
+                .eq(invoice != null, "invoice", invoice)
+                // 核对状态
+                .eq(checkStatus != null, "`check`", checkStatus)
+                // 备注模糊查询
+                .like(StringUtils.isNotBlank(data), "data", data);
+
+        // 商品名称需联表模糊查询
+        // TODO 后期做性能优化
+        if (StringUtils.isNotBlank(name)) {
+            queryWrapper.inSql("id",
+                    String.format(
+                            "SELECT DISTINCT bi.pid FROM bre_info bi " +
+                                    "JOIN goods g ON bi.goods = g.id " +
+                                    "WHERE g.name LIKE '%%%s%%'",
+                            name.replace("'", "''") // 防止注入
+                    )
+            );
+        }
+
+        // 单据时间区间
+        if (timeStart != null && timeEnd != null) {
+            queryWrapper.between("time", timeStart, timeEnd);
+        } else if (timeStart != null) {
+            queryWrapper.ge("time", timeStart);
+        } else if (timeEnd != null) {
+            queryWrapper.le("time", timeEnd);
+        }
+
+        // 默认排序（按创建时间降序）
+        queryWrapper.orderByDesc("time");
+
+        return queryWrapper;
+    }
+
 }

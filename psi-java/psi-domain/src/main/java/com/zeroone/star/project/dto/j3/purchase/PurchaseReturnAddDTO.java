@@ -1,14 +1,17 @@
 package com.zeroone.star.project.dto.j3.purchase;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -20,7 +23,7 @@ import java.util.List;
  * @Description: 新增采购退货单DTO
  * @Version 1.0
  */
-@ApiModel("新增采购退货单DTO")
+@ApiModel("PurchaseReturnAddDTO《新增采购退货单DTO》")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -29,7 +32,7 @@ public class PurchaseReturnAddDTO {
     /**
      * 供应商
      */
-    @ApiModelProperty(value = "供应商",example = "小米")
+    @ApiModelProperty(value = "供应商",example = "小米科技")
     @NotBlank(message = "供应商不能为空")
     @Size(min = 2, max = 100, message = "供应商名称长度应在2-100字符之间")
     private String supplier;
@@ -37,8 +40,11 @@ public class PurchaseReturnAddDTO {
      /**
      * 单据日期
      */
-    @ApiModelProperty(value = "单据时间",example = "2025-10-19")
+    @ApiModelProperty(value = "单据时间",example = "2025-10-19 00:00:00")
     @NotNull(message = "单据时间不能为空")
+    // 将日期字符串转换为 LocalDateTime
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime time;
 
     /**
@@ -53,17 +59,15 @@ public class PurchaseReturnAddDTO {
     /**
      * 单据金额
      */
-    @ApiModelProperty(value = "单据金额",example = "100")
+    @ApiModelProperty(value = "单据金额",example = "2000.50")
     @NotNull(message = "单据金额不能为空")
     @DecimalMin(value = "0.01", message = "单据金额必须大于0")
-    @NotNull(message = "实际金额不能为空")
-    @DecimalMin(value = "0.01", message = "实际金额必须大于0")
     private BigDecimal total;
 
     /**
      * 实际金额
      */
-    @ApiModelProperty(value = "实际金额",example = "100")
+    @ApiModelProperty(value = "实际金额",example = "1980.00")
     @NotNull(message = "实际金额不能为空")
     @DecimalMin(value = "0.01", message = "实际金额必须大于0")
     private BigDecimal actual;
@@ -71,7 +75,7 @@ public class PurchaseReturnAddDTO {
     /**
      * 实收金额
      */
-    @ApiModelProperty(value = "实收金额",example = "100")
+    @ApiModelProperty(value = "实收金额",example = "1980.00")
     @NotNull(message = "实收金额不能为空")
     @DecimalMin(value = "0.01", message = "实收金额必须大于0")
     private BigDecimal money;
@@ -79,7 +83,7 @@ public class PurchaseReturnAddDTO {
     /**
      * 单据费用
      */
-    @ApiModelProperty(value = "单据费用",example = "100")
+    @ApiModelProperty(value = "单据费用",example = "20.50")
     @NotNull(message = "单据费用不能为空")
     @DecimalMin(value = "0.00", message = "单据费用不能为负数")
     private BigDecimal cost;
@@ -87,7 +91,7 @@ public class PurchaseReturnAddDTO {
     /**
      * 结算账户
      */
-    @ApiModelProperty(value = "结算账户",example = "四川账户")
+    @ApiModelProperty(value = "结算账户",example = "成都建设银行账户")
     @NotBlank(message = "结算账户不能为空")
     @Size(min = 2, max = 50, message = "结算账户名称长度应在2-50字符之间")
     private String account;
@@ -103,14 +107,14 @@ public class PurchaseReturnAddDTO {
     /**
      * 物流信息
      */
-    @ApiModelProperty(value = "物流信息",example = "123123123123")
+    @ApiModelProperty(value = "物流信息",example = "顺丰快递 SF1234567890")
     @Size(max = 200, message = "物流信息长度不能超过200字符")
     private String logistics;
 
     /**
      * 单据附件
      */
-    @ApiModelProperty(value = "单据附件",example = "http://localhost:8080/file.word")
+    @ApiModelProperty(value = "单据附件",example = "http://localhost:8080/upload/return_order_1030.docx")
     @Size(max = 500, message = "附件URL长度不能超过500字符")
     @Pattern(regexp = "^(https?|ftp)://[^\\s/$.?#].[^\\s]*$", message = "附件URL格式不正确")
     private String file;
@@ -118,16 +122,15 @@ public class PurchaseReturnAddDTO {
     /**
      * 备注信息
      */
-    @ApiModelProperty(value = "备注信息",example = "已处理")
+    @ApiModelProperty(value = "备注信息",example = "采购退货：部分商品包装破损")
     @Size(max = 500, message = "备注信息长度不能超过500字符")
     private String data;
 
     /**
-     * 采购退货详细列表：PurchaseReturnDetailDTO
+     * 采购退货商品详情列表：PurchaseReturnDetailDTO
      */
-    @ApiModelProperty(value = "采购退货详细列表",example = "PurchaseReturnDetailDTO")
-    @NotEmpty(message = "退货明细不能为空")
+    @NotEmpty(message = "采购退货商品详情不能为空")
     @Valid // 确保嵌套校验
-    private List<PurchaseReturnDetailDTO> details;
+    private List<PurchaseReturnGoodsDetailDTO> details;
 
 }

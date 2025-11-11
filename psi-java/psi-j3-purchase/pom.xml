@@ -92,11 +92,10 @@
             <artifactId>poi-ooxml</artifactId>
             <version>4.1.2</version>
         </dependency>
-        <!--cglib-->
+        <!-- https://mvnrepository.com/artifact/org.apache.commons/commons-lang3 -->
         <dependency>
-            <groupId>cglib</groupId>
-            <artifactId>cglib</artifactId>
-            <version>3.1</version>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
         </dependency>
 
     </dependencies>
@@ -123,9 +122,9 @@
                 <artifactId>docker-maven-plugin</artifactId>
                 <configuration>
                     <!-- Docker 远程管理地址-->
-                    <dockerHost>https://192.168.100.128:2375</dockerHost>
+                    <dockerHost>https://49.235.42.163:2375</dockerHost>
                     <!-- CA 证书位置 -->
-                    <certPath>/home/docker-ca</certPath>
+                    <certPath>C:\Users\34409\Desktop\2025-10\Workspace\docker-ca</certPath>
                     <!-- 镜像设置 -->
                     <images>
                         <image>
@@ -143,7 +142,7 @@
                                 <namingStrategy>alias</namingStrategy>
                                 <!-- 端口映射 -->
                                 <ports>
-                                    <port>9999:9999</port>
+                                    <port>16000:16000</port>
                                 </ports>
                                 <!-- 数据卷 -->
                                 <volumes>
@@ -158,7 +157,7 @@
                                     <JAVA_OPTS>-Xms256m -Xmx256m</JAVA_OPTS>
                                     <!-- 启动替换参数 -->
                                     <SPRING_ARGS>
-                                        --spring.profiles.active=test --spring.cloud.nacos.discovery.ip=192.168.100.128
+                                        --spring.profiles.active=test --spring.cloud.nacos.discovery.ip=49.235.42.163
                                     </SPRING_ARGS>
                                 </env>
                             </run>
