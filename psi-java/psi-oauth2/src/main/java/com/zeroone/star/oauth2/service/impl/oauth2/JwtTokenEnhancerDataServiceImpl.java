@@ -51,7 +51,7 @@ public class JwtTokenEnhancerDataServiceImpl implements JwtTokenEnhancerDataServ
         if(user.getImg() != null){
             Annex one = annexService.getOne(new QueryWrapper<Annex>().lambda().eq(Annex::getId, user.getImg()));
             if(one != null){
-                String savePath = fastdfsUrl + "/" +one.getSavePath();
+                String savePath = "http://" + fastdfsUrl + "/" +one.getSavePath();
                 info.put("avatar", savePath);
             }
         }
