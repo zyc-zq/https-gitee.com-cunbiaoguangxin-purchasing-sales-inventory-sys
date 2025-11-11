@@ -108,7 +108,7 @@ public class BreInfoDO implements Serializable {
     /**
      * 价税合计
      */
-    private BigDecimal tpt;
+    private BigDecimal tpt = BigDecimal.ZERO;
 
     /**
      * 备注信息

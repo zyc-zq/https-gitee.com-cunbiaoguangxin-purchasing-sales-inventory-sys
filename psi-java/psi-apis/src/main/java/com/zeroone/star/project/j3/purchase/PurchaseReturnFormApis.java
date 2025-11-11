@@ -1,13 +1,11 @@
 package com.zeroone.star.project.j3.purchase;
 
-import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
+import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.dto.PageDTO;
+
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnGoodsDetailDTO;
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreDTO;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreInfoDTO;
 import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
 import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnDetailVO;
 import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnListVO;
@@ -31,9 +29,9 @@ public interface PurchaseReturnFormApis {
     /**
      * 删除采购退货单接口
      * @param pid 需要删除的订单 id
-     * @return 删除状态 0表示失败 1表示成功
+     * @return 删除状态 若删除失败 会返回第一个pid
      * */
-    JsonVO<Integer> deletePurchaseReturnForm(@NotEmpty(message = "采购退货单ID列表不能为空") List<String> pid);
+    JsonVO<String> deletePurchaseReturnForm(@NotEmpty(message = "采购退货单ID列表不能为空") List<String> pid);
 
     /**
      * 更新采购退货单接口
@@ -43,10 +41,10 @@ public interface PurchaseReturnFormApis {
     JsonVO<Integer> updatePurchaseReturnForm(@NotNull(message = "更新数据不能为空") PurchaseUpdateDTO purchaseUpdateDTO);
 
     /**
-     * @param pid 需要核对或者反核对的订单
+     * @param checkOutReturnGoodsDTO 需要核对或者反核对的订单
      * @return 核对或反核对之后的状态 0表示失败 1表示成功
      * */
-    JsonVO<Integer> checkOut(@NotEmpty(message = "核对ID列表不能为空") List<String> pid);
+    JsonVO<Integer> checkOut(@NotEmpty(message = "核对ID列表不能为空")CheckOutReturnGoodsDTO checkOutReturnGoodsDTO);
 
     /**
      * @Author: xiaoliu

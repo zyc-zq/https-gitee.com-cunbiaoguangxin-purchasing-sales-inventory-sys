@@ -33,7 +33,7 @@ public class BreDO implements Serializable {
     /**
      * 所属组织
      */
-    private String frame;
+    private String frame = "默认组织";
 
     /**
      * 供应商
@@ -131,7 +131,7 @@ public class BreDO implements Serializable {
     /**
      * 制单人
      */
-    @TableField("`user`")
-    private String createUser;
+    @TableField(value = "`user`", fill = FieldFill.INSERT)
+    private String user;
 
 }

@@ -30,14 +30,11 @@ import java.util.List;
 public interface VerificationSheetApis {
 
     /**
-<<<<<<< HEAD
      * 核销单操作（核销、反核销）
      * @param dto 操作DTO，包含type和ids
-=======
      * 批量审核核和反审核核销单
      *
      * @param dto 反审核DTO
->>>>>>> remotes/origin/j3-A
      * @return 操作结果
      */
     JsonVO<BatchOperateResultVO> approve(@NotNull(message = "操作参数不能为空") VerificationOperationDTO dto);
