@@ -140,17 +140,17 @@
 	//搜索商品
 	const record = (pageNum) => {
 		pageNum==0||(page.current=pageNum);
-		let parm = Object.assign({
+		const parm = Object.assign({
 			page: page.current,
 			limit: page.size
 		}, searchFrom);
 		window.$axios.post("service/goodsRecord",parm).then(result => {
 			if (result.state == "success") {
 				//树结构处理
-				for (let item of result.info) {
+				for (const item of result.info) {
 					item.nums='';
 					if(item.attr.length>0){
-						for (let attr of item.attr) {
+						for (const attr of item.attr) {
 							attr.nums='';
 						}
 					}
@@ -186,11 +186,11 @@
 	//选择商品
 	const choice = () => {
 		//获取选中数据
-		let selection=dataTable.value.selection;
+		const selection=dataTable.value.selection;
 		if(selection.length>0){
 			//数据处理
-			let source=[];
-			for (let item of selection) {
+			const source=[];
+			for (const item of selection) {
 				//构造节点数据
 				let record;
 				if(item.hasOwnProperty('pid')){

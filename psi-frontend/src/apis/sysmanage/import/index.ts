@@ -1,245 +1,144 @@
-// apis/sysmanage/import/index.ts
-import type { PageRequest } from './type'
+/*
+ * @Author: f1-duanhong 1271736670@qq.com
+ * @Date: 2025-10-25 22:59:12
+ * @LastEditors: f1-duanhong 1271736670@qq.com
+ * @LastEditTime: 2025-11-10 18:31:12
+ * @FilePath: \psi-frontend\src\apis\sysmanage\import\index.ts
+ * @Description: 系统配置-导入模板相关接口
+ */
+import { useHttp, type RequestCallback } from '@/plugins/http'
+import { DataUpType } from '@/apis/http'
+import type { PageDTO } from '@/components/mytable/type'
+import type {
+  PageRequest,
+  ImportTemplateList,
+  ImportTemplateForm,
+  ImportTemplateDetail
+} from './type'
 
-export interface Request {
-    /**
-     * 备注
-     */
-    remark?: string;
-    /**
-     * 模板存储路径
-     */
-    savePath?: string;
-    /**
-     * 文件存储方式
-     */
-    saveType?: string;
-    /**
-     * 数据状态
-     */
-    status?: number;
-    /**
-     * 模板编码
-     */
-    templateCode?: string;
-    /**
-     * 模板名称
-     */
-    templateName?: string;
-    [property: string]: any;
-}
+const currBaseUrl = '/j1-sysc/import-template'
+const http = useHttp()
 
-// 模拟模板数据列表
-const mockTemplates = [
-  {
-    id: 1,
-    templateName: "销售合同模板",
-    templateCode: "T1001",
-    saveType: "cloud",
-    status: 1,
-    createTime: "2025-09-12 10:30:00",
-    savePath: "/templates/sales-contract.docx",
-    remark: "季度更新的标准销售合同"
-  },
-  {
-    id: 2,
-    templateName: "采购订单模板",
-    templateCode: "T1002",
-    saveType: "local",
-    status: 0,
-    createTime: "2025-08-24 15:15:00",
-    savePath: "C:/templates/purchase-order.xlsx",
-    remark: "旧版采购模板，已停用"
-  },
-  {
-    id: 3,
-    templateName: "人力资源协议",
-    templateCode: "T1003",
-    saveType: "database",
-    status: 1,
-    createTime: "2025-10-05 09:45:00",
-    savePath: "db://hr-agreement-20251005",
-    remark: "包含新员工入职所有协议"
-  },
-  {
-    id: 4,
-    templateName: "财务结算单",
-    templateCode: "T1004",
-    saveType: "cloud",
-    status: 1,
-    createTime: "2025-09-30 16:20:00",
-    savePath: "/templates/finance-settlement.pdf",
-    remark: "待审核的结算单模板"
-  },
-  {
-    id: 5,
-    templateName: "产品说明书",
-    templateCode: "T1005",
-    saveType: "local",
-    status: 1,
-    createTime: "2025-10-18 11:05:00",
-    savePath: "D:/templates/product-manual.doc",
-    remark: "V2.1版本产品说明"
+// 通用请求处理函数
+const handleRequest = async <T>(
+  request: Promise<any>,
+  success: RequestCallback,
+  fail: RequestCallback
+) => {
+  try {
+    const res = await request
+    if (res.data) {
+      success(res.data)
+    } else {
+      fail(res)
+    }
+  } catch (err) {
+    fail(err)
   }
-];
+}
 
 /**
  * @description 获取模板列表（条件+分页）
  * @param params 分页和搜索参数
+ * @param success 成功回调
+ * @param fail 失败回调
  */
-export function getTemplateList(params?: PageRequest) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      // 模拟搜索和分页
-      let filteredData = [...mockTemplates];
-
-      // 模拟搜索条件过滤
-      if (params?.templateName) {
-        filteredData = filteredData.filter(item =>
-          item.templateName.includes(params.templateName!)
-        );
-      }
-      if (params?.templateCode) {
-        filteredData = filteredData.filter(item =>
-          item.templateCode.includes(params.templateCode!)
-        );
-      }
-      if (params?.saveType) {
-        filteredData = filteredData.filter(item =>
-          item.saveType === params.saveType
-        );
-      }
-      if (params?.status !== undefined && params.status !== null) {
-        filteredData = filteredData.filter(item =>
-          item.status === params.status
-        );
-      }
-
-      // 模拟分页
-      const page = params?.page || 1;
-      const limit = params?.limit || 10;
-      const startIndex = (page - 1) * limit;
-      const endIndex = startIndex + limit;
-      const pagedData = filteredData.slice(startIndex, endIndex);
-
-      resolve({
-        code: 200,
-        message: '成功',
-        data: pagedData,
-        total: filteredData.length
-      });
-    }, 500);
-  });
+export const getTemplateList = async (
+  params: PageRequest,
+  success: RequestCallback,
+  fail: RequestCallback
+) => {
+  return handleRequest(
+    http.get<PageDTO<ImportTemplateList>>(`${currBaseUrl}/list`, params, { showLoading: true }),
+    success,
+    fail
+  )
 }
 
 /**
- * @description 导入模板
- * @param params 模板数据对象
- */
-export function importTemplate(params: Request) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const newTemplate = {
-        id: mockTemplates.length + 1,
-        templateName: params.templateName || '',
-        templateCode: params.templateCode || '',
-        saveType: params.saveType || 'local',
-        status: params.status || 1,
-        createTime: new Date().toLocaleString('zh-CN'),
-        savePath: params.savePath || '',
-        remark: params.remark || ''
-      };
-
-      mockTemplates.push(newTemplate);
-
-      resolve({
-        code: 200,
-        message: '导入成功',
-        data: newTemplate
-      });
-    }, 500);
-  });
-}
-
-/**
- * @description 下载模板文件
+ * @description 获取指定模板详情
  * @param id 模板ID
+ * @param success 成功回调
+ * @param fail 失败回调
  */
-export function downloadTemplate(id: number) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const template = mockTemplates.find(item => item.id === id);
-      if (template) {
-        resolve({
-          code: 200,
-          message: '下载成功',
-          data: {
-            fileName: `${template.templateName}.docx`,
-            filePath: template.savePath,
-            content: '模拟文件内容'
-          }
-        });
-      } else {
-        resolve({
-          code: 404,
-          message: '模板不存在'
-        });
-      }
-    }, 500);
-  });
+export const getTemplateDetail = async (
+  id: string,
+  success: RequestCallback,
+  fail: RequestCallback
+) => {
+  return handleRequest(
+    http.get<ImportTemplateDetail>(`${currBaseUrl}/download/${id}`, {}, { showLoading: true }),
+    success,
+    fail
+  )
+}
+
+/**
+ * @description 新增模板
+ * @param formData FormData 对象
+ * @param success 成功回调
+ * @param fail 失败回调
+ */
+export const importTemplate = async (
+  formData: FormData,
+  success: RequestCallback,
+  fail: RequestCallback
+) => {
+  return handleRequest(
+    // 使用 upType: DataUpType.file 告知 http 插件以 multipart/form-data 方式发送
+    http.post<string>(`${currBaseUrl}/import`, formData, {
+      showLoading: true,
+      upType: DataUpType.file
+    }),
+    success,
+    fail
+  )
 }
 
 /**
  * @description 修改指定模板
  * @param id 模板ID
- * @param params 模板数据对象
+ * @param formData FormData 对象
+ * @param success 成功回调
+ * @param fail 失败回调
  */
-export function updateTemplate(id: number, params: Request) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const index = mockTemplates.findIndex(item => item.id === id);
-      if (index !== -1) {
-        mockTemplates[index] = {
-          ...mockTemplates[index],
-          ...params,
-          id: id // 确保ID不变
-        };
+export const updateTemplate = async (
+  id: string,
+  formData: FormData,
+  success: RequestCallback,
+  fail: RequestCallback
+) => {
+  console.log('updateTemplate 请求参数:', {
+    url: `${currBaseUrl}/update/${id}`,
+    dataType: typeof formData,
+    isFormData: formData instanceof FormData
+  })
 
-        resolve({
-          code: 200,
-          message: '更新成功',
-          data: mockTemplates[index]
-        });
-      } else {
-        resolve({
-          code: 404,
-          message: '模板不存在'
-        });
-      }
-    }, 500);
-  });
+  return handleRequest(
+    // 使用 upType: DataUpType.file 告知 http 插件以 multipart/form-data 方式发送
+    http.put<string>(`${currBaseUrl}/update/${id}`, formData, {
+      showLoading: true,
+      upType: DataUpType.file
+    }),
+    success,
+    fail
+  )
 }
 
 /**
  * @description 删除指定模板
- * @param savePath 模板存储路径
+ * @param id 模板ID
+ * @param success 成功回调
+ * @param fail 失败回调
  */
-export function deleteTemplate(savePath: string) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const index = mockTemplates.findIndex(item => item.savePath === savePath);
-      if (index !== -1) {
-        mockTemplates.splice(index, 1);
-        resolve({
-          code: 200,
-          message: '删除成功'
-        });
-      } else {
-        resolve({
-          code: 404,
-          message: '模板不存在'
-        });
-      }
-    }, 500);
-  });
+export const deleteTemplate = async (
+  id: string,
+  success: RequestCallback,
+  fail: RequestCallback
+) => {
+  return handleRequest(
+    http.delete<string>(`${currBaseUrl}/delete/${id}`, {}, { showLoading: true }),
+    success,
+    fail
+  )
 }

@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-29 07:56:03
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-10-29 22:22:03
+ * @LastEditTime: 2025-11-10 20:05:29
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\DetailDialog.vue
  * @Description: 仓库管理-库存详情弹窗
 -->
@@ -32,7 +32,6 @@
             ref="searchFormRef"
             v-model="searchFormData"
             :config="searchConfig"
-            placement="top-start"
             @search="handleSearch"
           />
           <el-button @click="handleExport">导出</el-button>
@@ -48,22 +47,22 @@ import NormalTable from '@/components/normaltable/NormalTable.vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { PageDTO, MyTableColumn } from '@/components/normaltable/type'
 import type { GoodSearchConfig, SearchFormData } from '@/components/goodSearchConpoent/type'
-import { getInventoryDetailList, type DetailRequest } from '@/apis/warehouse/inventory/index'
-import type { InventoryDetailDTO, InventoryList } from '@/apis/warehouse/inventory/type'
+import { getInventoryDetailList } from '@/apis/warehouse/inventory/index'
+import type { InventoryDetailDTO, InventoryDetailRequest } from '@/apis/warehouse/inventory/type'
 import { formatDateTime } from '@/utils/time'
 
 // 定义导出数据类型
 interface ExportData {
   searchParams: Record<string, unknown>
   tableData: InventoryDetailDTO[]
-  goodsData?: InventoryList
+  goodsData?: any
   formData: SearchFormData
 }
 
 // 定义props
 interface Props {
   visible: boolean
-  goodsData?: InventoryList // 商品数据，用于获取库存详情
+  goodsData?: any // 商品数据，用于获取库存详情
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -114,23 +113,24 @@ const searchConfig = reactive<GoodSearchConfig>({
       type: 'select',
       multiple: true,
       options: [
-        { label: '采购单', value: 'buy' },
-        { label: '采购退货单', value: 'bre' },
-        { label: '销售单', value: 'sell' },
-        { label: '销售退货单', value: 'sre' },
-        { label: '调拨单-出', value: 'swapOut' },
-        { label: '调拨单-入', value: 'swapEnter' },
-        { label: '其它入库单', value: 'entry' },
-        { label: '其它出库单', value: 'extry' }
+        { label: '采购单', value: '采购单' },
+        { label: '采购退货单', value: '采购退货单' },
+        { label: '销售单', value: '销售单' },
+        { label: '销售退货单', value: '销售退货单' },
+        { label: '调拨单', value: '调拨单' },
+        { label: '其他入库单', value: '其他入库单' },
+        { label: '其他出库单', value: '其他出库单' },
+        { label: '盘盈单', value: '盘盈单' },
+        { label: '盘亏单', value: '盘亏单' }
       ]
     },
     {
-      key: 'startTime',
+      key: 'startDate',
       label: '请输入开始日期',
       type: 'date'
     },
     {
-      key: 'endTime',
+      key: 'endDate',
       label: '请输入结束日期',
       type: 'date'
     }
@@ -143,13 +143,10 @@ const searchConfig = reactive<GoodSearchConfig>({
 // 表格列定义 - 根据新的接口结构调整
 const columns: MyTableColumn[] = [
   {
-    prop: 'name',
+    prop: 'frameName',
     label: '所属组织',
     align: 'center',
-    minWidth: '120',
-    formatter: (row: InventoryDetailDTO) => {
-      return row.costData?.frameData?.name || '-'
-    }
+    minWidth: '120'
   },
   {
     prop: 'time',
@@ -164,29 +161,13 @@ const columns: MyTableColumn[] = [
     prop: 'type',
     label: '单据类型',
     align: 'center',
-    minWidth: '120',
-    formatter: (row: InventoryDetailDTO) => {
-      const typeMap: Record<string, string> = {
-        buy: '采购单',
-        bre: '采购退货单',
-        sell: '销售单',
-        sre: '销售退货单',
-        swapOut: '调拨单-出',
-        swapEnter: '调拨单-入',
-        entry: '其它入库单',
-        extry: '其它出库单'
-      }
-      return typeMap[row.type || ''] || row.type || '-'
-    }
+    minWidth: '120'
   },
   {
     prop: 'number',
     label: '单据编号',
     align: 'center',
-    minWidth: '200',
-    formatter: (row: InventoryDetailDTO) => {
-      return row.costData?.number || '-'
-    }
+    minWidth: '200'
   },
   {
     prop: 'direction',
@@ -280,9 +261,9 @@ function handlePageChange(pageData: PageDTO<InventoryDetailDTO>) {
 async function loadTableData() {
   try {
     // 构建请求参数
-    const requestParams: DetailRequest = {
+    const requestParams: InventoryDetailRequest = {
       goodsId: props.goodsData?.id || '', // 从商品数据获取商品ID
-      attrId: '', // 默认查询主商品，不查询具体属性
+      attrName: props.goodsData?.attrName, // 如果有辅助属性
       pageIndex: tableData.pageIndex,
       pageSize: tableData.pageSize,
       ...searchParams.value
@@ -290,16 +271,24 @@ async function loadTableData() {
 
     console.log('加载库存详情数据:', requestParams)
 
-    // 调用API接口
-    const response = await getInventoryDetailList(requestParams)
-    if (response.code === 200 && response.data) {
-      tableData.rows = response.data.rows || []
-      tableData.total = response.data.total || 0
-    } else {
-      console.error('获取库存详情失败:', response.message)
-      tableData.rows = []
-      tableData.total = 0
-    }
+    // 使用新的API调用方式
+    await new Promise((resolve, reject) => {
+      getInventoryDetailList(
+        requestParams,
+        (data) => {
+          console.log('库存详情API响应数据:', data)
+          tableData.rows = data.rows || []
+          tableData.total = data.total || 0
+          resolve(data)
+        },
+        (error) => {
+          console.error('获取库存详情失败:', error)
+          tableData.rows = []
+          tableData.total = 0
+          reject(error)
+        }
+      )
+    })
   } catch (error) {
     console.error('加载库存详情失败:', error)
     tableData.rows = []

@@ -50,7 +50,7 @@ const init = () => {
 	editor.value.config.uploadImgHooks = {
 		customInsert: function (insert, result) {
 			if (result.state == 'success') {
-				for (let item of result.info) {
+				for (const item of result.info) {
 					insert(item)
 				}
 			} else if (result.state == 'error') {

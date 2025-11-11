@@ -6,44 +6,16 @@
 import { ref, reactive, watch } from 'vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
-
-// 定义字典搜索表单接口
-export interface SearchForm {
-  /**
-   * 字典类型编码
-   */
-  code?: string
-  /**
-   * 字典类型id
-   */
-  id?: string
-  /**
-   * 字典类型名称
-   */
-  name?: string
-  /**
-   * 查询页码
-   */
-  pageIndex?: number
-  /**
-   * 查询条数
-   */
-  pageSize?: number
-  /**
-   * 字典类型备注
-   */
-  remark?: string
-  [property: string]: any
-}
+import type { TypePageRequest } from '@/apis/sysmanage/dictionary/type'
 
 // 定义组件属性
 interface Props {
-  modelValue: SearchForm
+  modelValue: TypePageRequest
 }
 
 // 定义组件事件
 interface Emits {
-  (e: 'update:modelValue', value: SearchForm): void
+  (e: 'update:modelValue', value: TypePageRequest): void
   (e: 'search'): void
 }
 
@@ -91,7 +63,7 @@ const searchConfig = reactive<GoodSearchConfig>({
 
 // 搜索方法
 const handleSearch = (): void => {
-  const dictionaryForm: SearchForm = {
+  const dictionaryForm: TypePageRequest = {
     code: searchForm.value.dictCode || '',
     name: searchForm.value.dictName || ''
   }
@@ -118,7 +90,7 @@ defineExpose({
       name: searchForm.value.dictName || ''
     }
   },
-  setFormData: (data: Partial<SearchForm>) => {
+  setFormData: (data: Partial<TypePageRequest>) => {
     if (data.code !== undefined) searchForm.value.dictCode = data.code
     if (data.name !== undefined) searchForm.value.dictName = data.name
   },

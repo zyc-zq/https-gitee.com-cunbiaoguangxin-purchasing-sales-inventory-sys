@@ -6,28 +6,18 @@
     width="500px"
     @close="handleCancel"
   >
-    <el-form
-      ref="formRef"
-      :model="formData"
-      :rules="rules"
-      label-width="100px"
-    >
+    <el-form ref="formRef" :model="formData" :rules="rules" label-width="100px">
       <el-form-item label="字典名称" prop="name">
         <el-input v-model="formData.name" placeholder="请输入字典名称" />
       </el-form-item>
 
-      <el-form-item label="字典类型" prop="type_name">
-        <el-select
-          v-model="formData.type_name"
-          placeholder="请选择字典类型"
-          filterable
-          allow-create
-        >
+      <el-form-item label="字典类型" prop="tid">
+        <el-select v-model="formData.tid" placeholder="请选择字典类型" filterable>
           <el-option
             v-for="type in dictionaryTypes"
             :key="type.id"
             :label="type.name"
-            :value="type.name"
+            :value="type.id"
           />
         </el-select>
       </el-form-item>
@@ -60,31 +50,26 @@
 <script lang="ts" setup>
 import { ref, reactive, watch, nextTick } from 'vue'
 import type { FormInstance } from 'element-plus'
-import type { DicRequest, DictionaryType } from '@/apis/sysmanage/dictionary/type'
-
-// 表单数据类型
-interface FormData extends Partial<DicRequest> {
-  id?: number
-}
+import type { DictDetailDTO, DictionaryTypeItem } from '@/apis/sysmanage/dictionary/type'
 
 const props = defineProps<{
   visible: boolean
-  formData?: DicRequest & { id?: number }
+  formData?: DictDetailDTO
   mode: 'add' | 'edit'
-  dictionaryTypes?: DictionaryType[]  // 字典类型列表
+  dictionaryTypes?: DictionaryTypeItem[] // 字典类型列表
 }>()
 
 const emit = defineEmits<{
   (e: 'update:visible', value: boolean): void
-  (e: 'save', form: FormData): void
+  (e: 'save', form: DictDetailDTO): void
   (e: 'cancel'): void
 }>()
 
 const visible = ref(props.visible)
 const formRef = ref<FormInstance>()
-const formData = reactive<FormData>({
+const formData = reactive<DictDetailDTO>({
   name: '',
-  type_name: '',
+  tid: '',
   value: '',
   remark: '',
   ...props.formData
@@ -96,9 +81,7 @@ const rules = {
     { required: true, message: '请输入字典名称', trigger: 'blur' },
     { min: 1, max: 50, message: '字典名称长度在 1 到 50 个字符', trigger: 'blur' }
   ],
-  type_name: [
-    { required: true, message: '请选择字典类型', trigger: 'change' }
-  ],
+  tid: [{ required: true, message: '请选择字典类型', trigger: 'change' }], // 验证 tid
   value: [
     { required: true, message: '请输入字典值', trigger: 'blur' },
     { min: 1, max: 100, message: '字典值长度在 1 到 100 个字符', trigger: 'blur' }
@@ -106,28 +89,35 @@ const rules = {
 }
 
 // 监听 visible 变化
-watch(() => props.visible, (val) => {
-  visible.value = val
-  if (val) {
-    // 显示弹窗时重置表单数据
-    nextTick(() => {
-      Object.assign(formData, {
-        name: '',
-        type_name: '',
-        value: '',
-        remark: '',
-        ...props.formData
+watch(
+  () => props.visible,
+  (val) => {
+    visible.value = val
+    if (val) {
+      // 显示弹窗时重置表单数据
+      nextTick(() => {
+        Object.assign(formData, {
+          name: '',
+          tid: '', // 重置为 tid
+          value: '',
+          remark: '',
+          ...props.formData
+        })
       })
-    })
+    }
   }
-})
+)
 
 // 监听 formData 变化（编辑时数据回填）
-watch(() => props.formData, (newFormData) => {
-  if (newFormData) {
-    Object.assign(formData, newFormData)
-  }
-}, { deep: true })
+watch(
+  () => props.formData,
+  (newFormData) => {
+    if (newFormData) {
+      Object.assign(formData, newFormData)
+    }
+  },
+  { deep: true }
+)
 
 // 同步 visible 变化到父组件
 watch(visible, (val) => {
@@ -137,7 +127,22 @@ watch(visible, (val) => {
 const handleSave = () => {
   formRef.value?.validate((valid) => {
     if (valid) {
-      emit('save', { ...formData })
+      // 构建提交数据，确保包含 tid
+      const submitData: DictDetailDTO = {
+        id: formData.id,
+        name: formData.name || '',
+        tid: formData.tid || '',
+        value: formData.value || '',
+        remark: formData.remark
+      }
+      console.log('submitData', submitData)
+
+      // 如果是编辑模式，添加 id
+      if (props.mode === 'edit' && formData.id) {
+        submitData.id = formData.id
+      }
+
+      emit('save', submitData)
     }
   })
 }

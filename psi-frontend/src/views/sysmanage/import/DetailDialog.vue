@@ -1,59 +1,33 @@
 <!-- src/views/sysmanage/import/DetailDialog.vue -->
 <template>
-  <el-dialog
-    v-model="visible"
-    title="模板详情"
-    width="500px"
-  >
+  <el-dialog v-model="visible" title="模板详情" width="500px">
     <el-descriptions :column="1" border>
       <el-descriptions-item label="模板名称">
-        {{ formData.templateName || '-' }}
-      </el-descriptions-item>
-
-      <el-descriptions-item label="模板编码">
-        {{ formData.templateCode || '-' }}
+        {{ currentFormData.templateName || '' }}
       </el-descriptions-item>
 
       <el-descriptions-item label="存储方式">
-        {{ getStorageTypeText(formData.saveType || '') }}
+        {{ currentFormData.saveType || '' }}
       </el-descriptions-item>
 
       <el-descriptions-item label="数据状态">
-        <el-tag :type="formData.status === 1 ? 'success' : 'info'">
-          {{ getDataStatusText(formData.status || 0) }}
+        <el-tag :type="currentFormData.status === 1 ? 'success' : 'info'">
+          {{ getDataStatusText(currentFormData.status || 0) }}
         </el-tag>
       </el-descriptions-item>
 
-      <el-descriptions-item label="文件路径">
-        {{ formData.savePath || '-' }}
-      </el-descriptions-item>
-
-      <el-descriptions-item label="创建时间">
-        {{ formData.createTime || '-' }}
-      </el-descriptions-item>
-
       <el-descriptions-item label="备注">
-        {{ formData.remark || '无' }}
+        {{ currentFormData.remark || '' }}
       </el-descriptions-item>
     </el-descriptions>
 
     <!-- 文件预览区域 -->
-    <div class="file-preview" v-if="formData.savePath">
-      <div class="preview-title">文件预览</div>
-      <div class="preview-content">
-        <el-button
-          type="primary"
-          link
-          @click="handleDownload"
-          :disabled="!formData.id"
-        >
-          <el-icon><Download /></el-icon>
-          下载文件
-        </el-button>
-        <div class="file-info">
-          <span class="file-name">文件: {{ getFileName(formData.savePath) }}</span>
-        </div>
-      </div>
+    <div class="file-preview" v-if="currentFormData.savePath || currentFormData.downloadUrl">
+      <div class="preview-title">文件操作</div>
+      <el-button type="primary" @click="handleDownload" :disabled="!currentFormData.downloadUrl">
+        <el-icon><Download /></el-icon>
+        下载文件
+      </el-button>
     </div>
 
     <template #footer>
@@ -65,13 +39,10 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
 import type { ImportTemplateList } from '@/apis/sysmanage/import/type'
-import { downloadTemplate } from '@/apis/sysmanage/import/index'
-
-interface FormData extends Partial<ImportTemplateList> {}
 
 const props = defineProps<{
   visible: boolean
@@ -84,80 +55,70 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(props.visible)
-const formData = reactive<FormData>({
-  ...props.formData
-})
 
-// 存储方式文本转换
-const getStorageTypeText = (saveType: string): string => {
-  const storageTypeMap: { [key: string]: string } = {
-    'local': '本地存储',
-    'cloud': '云存储',
-    'database': '数据库存储',
-    'filesystem': '文件系统'
+// 使用 computed 属性来确保数据实时更新
+const currentFormData = computed<ImportTemplateList>(() => {
+  return {
+    templateName: '',
+    saveType: '',
+    status: 0,
+    remark: '',
+    ...props.formData
   }
-  return storageTypeMap[saveType] || saveType || '未知'
-}
+})
 
 // 数据状态文本转换
 const getDataStatusText = (status: number): string => {
   const dataStatusMap: { [key: number]: string } = {
     0: '未使用',
-    1: '使用中',
+    1: '使用中'
   }
   return dataStatusMap[status] || '未知'
 }
 
-// 从文件路径中提取文件名
-const getFileName = (filePath: string): string => {
-  if (!filePath) return '-'
-  return filePath.split('/').pop() || filePath.split('\\').pop() || filePath
-}
-
 // 下载文件
 const handleDownload = async (): Promise<void> => {
-  if (!formData.id) return
+  if (currentFormData.value.downloadUrl) {
+    try {
+      // 创建隐藏的a标签进行下载
+      const link = document.createElement('a')
+      link.href = currentFormData.value.downloadUrl
+      link.target = '_blank'
 
-  try {
-    const result = await downloadTemplate(formData.id) as { code: number; message?: string }
-    if (result.code === 200) {
-      ElMessage({
-        type: 'success',
-        message: '文件下载成功!'
-      })
-      // 这里可以添加实际的文件下载逻辑
-      console.log('下载文件:', formData.savePath)
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '下载失败'
-      })
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+
+      ElMessage.success('开始下载文件')
+    } catch (error) {
+      console.error('下载失败:', error)
+      ElMessage.error('下载失败，请重试')
     }
-  } catch (error) {
-    ElMessage({
-      type: 'error',
-      message: '下载失败，请重试!'
-    })
-    console.error('Error downloading file:', error)
+    return
+  }
+
+  // 如果没有 downloadUrl，使用原有的逻辑
+  if (!currentFormData.value.id) {
+    ElMessage.warning('无法下载：缺少文件信息')
+    return
   }
 }
 
-watch(() => props.visible, (val) => {
-  visible.value = val
-  if (val && props.formData) {
-    Object.assign(formData, props.formData)
+// 监听 visible 变化
+watch(
+  () => props.visible,
+  (val) => {
+    visible.value = val
   }
+)
+
+// 同步 visible 变化到父组件
+watch(visible, (val) => {
+  emit('update:visible', val)
 })
 
-// 监听formData变化
-watch(() => props.formData, (newFormData) => {
-  if (newFormData) {
-    Object.assign(formData, newFormData)
-  }
-}, { deep: true })
-
 const handleClose = () => {
-  emit('update:visible', false)
+  visible.value = false
   emit('close')
 }
 </script>
@@ -185,18 +146,19 @@ const handleClose = () => {
 .preview-content {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .file-info {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
 }
 
 .file-name {
   font-size: 14px;
   color: #909399;
+  word-break: break-all;
 }
 
 :deep(.el-descriptions) {

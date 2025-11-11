@@ -33,7 +33,7 @@
 	})
 
 	const record = () => {
-		let parm = Object.assign({
+		const parm = Object.assign({
 			page: page.current,
 			limit: page.size
 		}, props.condition);

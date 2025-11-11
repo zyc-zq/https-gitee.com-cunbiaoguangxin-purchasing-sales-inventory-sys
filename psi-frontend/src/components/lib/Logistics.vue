@@ -86,7 +86,7 @@ const init = () => {
 
 // 数据处理
 const handle = () => {
-	let obj = Object.assign({}, props.modelValue)
+	const obj = Object.assign({}, props.modelValue)
 	number.value = obj.number
 	mold.key = obj.key
 	mold.name = obj.name
@@ -94,7 +94,7 @@ const handle = () => {
 
 // 物流改变
 const command = (key) => {
-	let find = lists.value.find(item => item.key == key)
+	const find = lists.value.find(item => item.key == key)
 	mold.key = find.key
 	mold.name = find.name
 	emit('update:modelValue', { key: find.key, name: find.name, number: number.value })
@@ -110,7 +110,7 @@ const openLink = () => {
 	if (!number.value || number.value.trim() === '') {
 		ElMessage.warning("物流单号不可为空!")
 	} else {
-		let parm = { nu: number.value }
+		const parm = { nu: number.value }
 		mold.key == 'auto' || (parm.com = mold.key)
 		window.open('https://www.kuaidi100.com/chaxun?' + objToParm(parm))
 	}

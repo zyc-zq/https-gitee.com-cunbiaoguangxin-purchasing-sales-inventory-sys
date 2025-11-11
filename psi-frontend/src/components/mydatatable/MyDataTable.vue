@@ -163,7 +163,7 @@ const props = defineProps({
 
 // 商品名称列头模式开关（常规/扫码）
 const isScanMode = ref(false)
-const modeLabel = computed(() => (isScanMode ? '扫码模式' : '常规模式'))
+const modeLabel = computed(() => (isScanMode.value ? '扫码模式' : '常规模式'))
 
 // 字段配置弹窗与可见性映射
 const configVisible = ref(false)

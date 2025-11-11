@@ -17,7 +17,9 @@
               popper-class="blockPopover"
               trigger="click"
             >
-              <el-button type="info" slot="reference">操作</el-button>
+              <template v-slot:reference>
+<el-button type="info" >操作</el-button>
+</template>
               <ul>
                 <li @click="examine(0)">审核</li>
                 <li @click="examine(1)">反审核</li>
@@ -50,9 +52,9 @@
     
     <el-pagination
       class="tablePagination"
-      :current-page.sync="page.current"
+      v-model:current-page="page.current"
       :total="page.total"
-      :page-size.sync="page.size"
+      v-model:page-size="page.size"
       :page-sizes="page.sizes"
       :pager-count="page.count"
       @size-change="record(1)"
@@ -150,7 +152,7 @@ export default {
     // 获取数据
     record(page) {
       page == 0 || (this.page.current = page)
-      let parm = Object.assign(
+      const parm = Object.assign(
         {
           page: this.page.current,
           limit: this.page.size,
@@ -178,7 +180,7 @@ export default {
     
     // 审核单据
     examine(type) {
-      let parm = []
+      const parm = []
       this.tableData.forEach((item) => {
         if (this.tableSelection.indexOf(item.id) != -1) {
           if (item.examine == 0) {
@@ -258,8 +260,8 @@ export default {
     
     // 表格选中数据改变
     selectionChange(parm) {
-      let data = []
-      for (let parmVo of parm) {
+      const data = []
+      for (const parmVo of parm) {
         data.push(parmVo.id)
       }
       this.tableSelection = data

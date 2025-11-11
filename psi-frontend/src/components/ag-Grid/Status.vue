@@ -39,7 +39,7 @@
 
 		const arr = []
 		// 循环配置项
-		for (let configVo of props.config) {
+		for (const configVo of props.config) {
 			let resultText = ""
 			if (configVo.type === 'text') {
 				// 文本类型
@@ -49,7 +49,7 @@
 				resultText = configVo.text + ':' + props.source.length
 			} else if (configVo.type === 'sum') {
 				// 总和统计
-				let number = calc.chain(0)
+				const number = calc.chain(0)
 				props.source.forEach((item) => {
 					number.add(item[configVo.key])
 				})

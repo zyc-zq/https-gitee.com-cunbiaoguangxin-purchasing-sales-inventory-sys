@@ -69,9 +69,9 @@ const store = computed(() => $store?.state || {})
 // 数据初始化
 const init = () => {
 	//1 配置字段和初始值
-	let obj = {}
-	let replace = {}
-	for (let field of fields.value) {
+	const obj = {}
+	const replace = {}
+	for (const field of fields.value) {
 		obj[field.model] = field.value
 		//类型验证处理
 		if (props.value.hasOwnProperty(field.model) && !$lib?.VariableEqual(field.value, props.value[field.model])) {
