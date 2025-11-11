@@ -397,7 +397,8 @@ function handleSupplierSearch(params: any) {
     const name = params.name || params.supplierName || ''
     const id = params.id || params.supplierId || null
     headerForm.supplier = name || ''
-    supplierId.value = id || null
+    // 临时方案：开发阶段，如果没有ID但有名称，生成临时ID用于联调
+    supplierId.value = id || (name ? `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}` : null)
     // 如果只有名称没有ID，尝试根据名称查找ID（这里需要根据实际情况调整）
     if (!supplierId.value && name) {
       console.warn('供应商选择未返回ID，可能需要根据名称查找ID')
@@ -471,6 +472,8 @@ function onEditableBlur(row: any, field: EditableField, e: Event) {
 
   if (field === 'remark') {
     row.remark = text
+    // 备注字段变化时也需要同步到 store（虽然不影响金额计算）
+    syncTableDataToStore()
     return
   }
 
@@ -491,7 +494,7 @@ const totalCount = computed(
 const totalSum = computed(() => {
   return tableData.value
     .filter((r) => r.productName)
-    .reduce((sum, r) => sum + (Number(r.price) || 0) * (Number(r.quantity) || 0), 0)
+    .reduce((sum, r) => sum + (Number(r.total) || 0), 0)
     .toFixed(2)
 })
 
@@ -504,6 +507,8 @@ function handleWarehouseConfirm(selected: any) {
   row.warehouseId = selected.id || selected.warehouseId || ''
   rowPopoverVisible.value[currentWarehouseIndex.value] = false
   recalculate(row)
+  // 同步数据到 store
+  syncTableDataToStore()
   ElMessage.success(`已选择仓库：${row.warehouse}`)
 }
 
@@ -521,25 +526,32 @@ function handleBatchWarehouseSelect(selected: any) {
     }
   })
   batchWarehouseVisible.value = false
+  // 同步数据到 store
+  syncTableDataToStore()
   ElMessage.success(`已批量设置仓库：${selectedName}`)
 }
 
-const tableData = ref([
-  {
-    productName: '九九',
-    productCode: '2233535',
-    spec: '',
-    attr: '',
-    unit: '件',
-    warehouse: '',
-    price: 199,
-    quantity: 1,
-    amount: 199,
-    taxRate: 13,
-    taxAmount: 25.87,
-    total: 224.87,
-    remark: ''
-  },
+// 定义表格行数据类型
+interface TableRowData {
+  productName: string
+  productCode: string
+  spec: string
+  attr: string
+  unit: string
+  warehouse: string
+  warehouseId?: string | null
+  price: number | string
+  quantity: number | string
+  amount: number | string
+  taxRate: number | string
+  taxAmount: number | string
+  total: number | string
+  remark: string
+  key?: string | null
+  goodsId?: string | null
+}
+
+const tableData = ref<TableRowData[]>([
   {
     productName: '',
     productCode: '',
@@ -547,13 +559,16 @@ const tableData = ref([
     attr: '',
     unit: '',
     warehouse: '',
+    warehouseId: null,
     price: '',
     quantity: '',
     amount: '',
     taxRate: '',
     taxAmount: '',
     total: '',
-    remark: ''
+    remark: '',
+    key: null,
+    goodsId: null
   }
 ])
 // 根据表格的行数，初始化一模一样长度的弹层可见性数组
@@ -600,6 +615,8 @@ function applyTaxBatch() {
     recalculate(r)
   })
   showTaxBatch.value = false
+  // 同步数据到 store
+  syncTableDataToStore()
   ElMessage.success('批量设置税率完成')
 }
 
@@ -616,6 +633,9 @@ function recalculate(row: any) {
 
   // 计算完后立即刷新状态栏
   updateStatusBar()
+  
+  // 同步数据到 Pinia store，用于底部表单的单据金额计算
+  syncTableDataToStore()
 }
 // === 状态栏更新 ===
 function updateStatusBar() {
@@ -671,15 +691,21 @@ function handleTableProductConfirm(selected: any[]) {
       attr: '',
       unit: '',
       warehouse: '',
+      warehouseId: null,
       price: '',
       quantity: '',
       amount: '',
       taxRate: '',
       taxAmount: '',
       total: '',
-      remark: ''
+      remark: '',
+      key: null,
+      goodsId: null
     })
   }
+  
+  // 同步数据到 store
+  syncTableDataToStore()
 }
 
 // 仓库选项
@@ -694,6 +720,8 @@ function openProductPopup(index: number) {
 // 删除行
 function deleteRow(index: number) {
   tableData.value.splice(index, 1)
+  // 同步数据到 store
+  syncTableDataToStore()
   ElMessage.success('已删除该行')
 }
 
@@ -729,9 +757,9 @@ const purchaseBookFields = [
 
 // 头部表单数据
 const headerForm = reactive({
-  supplier: '郑州方之花医药科技有限公司',
-  documentDate: '2025-10-26',
-  documentNumber: 'CGDD2510262244385'
+  supplier: '',
+  documentDate: '',
+  documentNumber: ''
 })
 
 // 初始化 Pinia store
@@ -1237,6 +1265,37 @@ const syncGridDataToStore = (allRows: any[]) => {
   console.log('同步数据到 store，有效商品数:', validRows.length)
 }
 
+/**
+ * 同步 el-table 数据到 Pinia store
+ * 用于实时更新底部表单的单据金额
+ */
+const syncTableDataToStore = () => {
+  // 只同步有效的商品行（有商品名称的行）
+  const validRows = tableData.value
+    .filter((row) => row.productName && row.productName.trim() !== '')
+    .map((row) => ({
+      tpt: Number(row.total) || 0, // 价税合计，DocumentForm 需要这个字段
+      // 保留其他字段以便后续使用
+      key: row.key || row.goodsId || null,
+      name: row.productName,
+      number: row.productCode,
+      spec: row.spec,
+      attr: row.attr,
+      unit: row.unit,
+      warehouse: row.warehouse,
+      warehouseId: row.warehouseId,
+      price: Number(row.price) || 0,
+      nums: Number(row.quantity) || 0,
+      total: Number(row.amount) || 0,
+      tax: Number(row.taxRate) || 0,
+      tat: Number(row.taxAmount) || 0,
+      data: row.remark || ''
+    }))
+  
+  purchaseStore.setItems(validRows)
+  console.log('同步 el-table 数据到 store，有效商品数:', validRows.length)
+}
+
 // 获取状态栏的值
 const getStatusValue = (item: any) => {
   if (!grid.options.api) return 0
@@ -1725,6 +1784,9 @@ onMounted(() => {
       handleOpenProductPopup: handleOpenProductPopup
     }
   }
+
+  // 初始化时同步一次数据到 store
+  syncTableDataToStore()
 
   // 初始化一些示例数据（可选）
   // 如果需要从后端加载数据，可以在这里调用 API
