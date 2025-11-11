@@ -7,9 +7,10 @@
         <result column="data" jdbcType="VARCHAR" property="data" />
         <result column="root" jdbcType="VARCHAR" property="root" />
         <result column="auth" jdbcType="VARCHAR" property="auth" />
+        <result column="keyword" jdbcType="VARCHAR" property="keyword" />
     </resultMap>
     <select id="selectByUserId" resultMap="BaseResultMap">
-      select r.id,r.`name`,r.data,r.root,r.auth
+      select r.id,r.`name`,r.data,r.root,r.auth,r.`keyword`
       from user u
       join role r on r.id=u.role
       where u.id = #{userId}
