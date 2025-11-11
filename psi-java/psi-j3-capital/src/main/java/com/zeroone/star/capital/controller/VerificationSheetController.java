@@ -16,6 +16,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+
+import javax.annotation.Resource;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 import lombok.extern.slf4j.Slf4j;
@@ -41,23 +43,34 @@ import java.util.List;
 @Validated
 @SuppressWarnings("all")
 public class VerificationSheetController implements VerificationSheetApis {
-
     @Autowired
     private IBillService billService;
 
     /**
-     * 批量审核与反审核核销单
-     *
-     * @param dto 审核参数
+     * 核销单操作（核销、反核销）
+     * 
+     * @param dto 操作参数，包含type（VERIFY-核销, UNVERIFY-反核销）和ids
      * @return 批量操作结果
      * @author: 俊杰
      * @date: 2025/10/25
      */
-    @ApiOperation(value = "批量审核与反审核核销单")
+    @ApiOperation(value = "核销单操作（核销、反核销）")
     @PostMapping("approve")
     @Override
-    public JsonVO<BatchOperateResultVO> approve(@Validated @RequestBody VerificationAuditDTO dto) {
-        return null;
+    public JsonVO<BatchOperateResultVO> approve(@Validated @RequestBody VerificationOperationDTO dto) {
+        try {
+            BatchOperateResultVO result = billService.approve(dto);
+            return JsonVO.success(result);
+        } catch (Exception e) {
+            log.error("核销/反核销操作失败", e);
+            // 返回空结果对象，并在message中包含错误信息
+            BatchOperateResultVO emptyResult = BatchOperateResultVO.builder()
+                    .successCount(0)
+                    .failCount(0)
+                    .totalCount(0)
+                    .build();
+            return JsonVO.create(emptyResult, 500, e.getMessage());
+        }
     }
 
     /**
@@ -72,7 +85,19 @@ public class VerificationSheetController implements VerificationSheetApis {
     @DeleteMapping("delete-batch")
     @Override
     public JsonVO<BatchOperateResultVO> deleteBatch(@Validated @RequestBody VerificationBatchDeleteDTO dto) {
-        return null;
+        try {
+            BatchOperateResultVO result = billService.batchDelete(dto);
+            return JsonVO.success(result);
+        } catch (Exception e) {
+            log.error("批量删除核销单失败", e);
+            // 返回空结果对象，并在message中包含错误信息
+            BatchOperateResultVO emptyResult = BatchOperateResultVO.builder()
+                    .successCount(0)
+                    .failCount(0)
+                    .totalCount(0)
+                    .build();
+            return JsonVO.create(emptyResult, 500, e.getMessage());
+        }
     }
 
     /**
@@ -90,7 +115,40 @@ public class VerificationSheetController implements VerificationSheetApis {
     public JsonVO<ImportResultVO> importData(
             @RequestParam("file") MultipartFile file,
             VerificationImportQuery query) {
-        return null;
+        try {
+            // 验证文件
+            if (file == null || file.isEmpty()) {
+                ImportResultVO emptyResult = ImportResultVO.builder()
+                        .successCount(0)
+                        .failCount(0)
+                        .totalCount(0)
+                        .build();
+                return JsonVO.create(emptyResult, 400, "上传文件不能为空");
+            }
+            
+            // 验证文件类型
+            String filename = file.getOriginalFilename();
+            if (filename == null || (!filename.endsWith(".xlsx") && !filename.endsWith(".xls"))) {
+                ImportResultVO emptyResult = ImportResultVO.builder()
+                        .successCount(0)
+                        .failCount(0)
+                        .totalCount(0)
+                        .build();
+                return JsonVO.create(emptyResult, 400, "只支持Excel文件格式(.xlsx或.xls)");
+            }
+            
+            ImportResultVO result = billService.importData(file, query);
+            return JsonVO.success(result);
+        } catch (Exception e) {
+            log.error("导入核销单数据失败", e);
+            // 返回空结果对象，并在message中包含错误信息
+            ImportResultVO emptyResult = ImportResultVO.builder()
+                    .successCount(0)
+                    .failCount(0)
+                    .totalCount(0)
+                    .build();
+            return JsonVO.create(emptyResult, 500, e.getMessage());
+        }
     }
 
     /**
