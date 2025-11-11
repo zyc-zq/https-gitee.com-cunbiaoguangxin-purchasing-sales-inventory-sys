@@ -9,6 +9,7 @@ import com.zeroone.star.oauth2.entity.Frame;
 import com.zeroone.star.oauth2.entity.User;
 import com.zeroone.star.oauth2.service.IAnnexService;
 import com.zeroone.star.oauth2.service.IFrameService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -30,6 +31,8 @@ public class JwtTokenEnhancerDataServiceImpl implements JwtTokenEnhancerDataServ
     private IFrameService frameService;
     @Resource
     private IAnnexService annexService;
+    @Value("${fastdfs.nginx-servers}")
+    private String fastdfsUrl;
 
     @Override
     public Map<String, Object> enhance(SecurityUser securityUser) {
@@ -48,7 +51,7 @@ public class JwtTokenEnhancerDataServiceImpl implements JwtTokenEnhancerDataServ
         if(user.getImg() != null){
             Annex one = annexService.getOne(new QueryWrapper<Annex>().lambda().eq(Annex::getId, user.getImg()));
             if(one != null){
-                String savePath = "http://101.37.69.164:8888/"+one.getSavePath();
+                String savePath = fastdfsUrl + "/" +one.getSavePath();
                 info.put("avatar", savePath);
             }
         }
