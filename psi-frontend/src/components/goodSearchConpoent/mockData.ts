@@ -18,7 +18,7 @@ import type {
  */
 export const mockWarehouses: Warehouse[] = [
   {
-    id: 'WH001',
+    id: '1983381181546139963',
     name: '主仓库',
     code: 'WH001',
     address: '北京市朝阳区仓库路1号',
@@ -28,7 +28,7 @@ export const mockWarehouses: Warehouse[] = [
     status: 1
   },
   {
-    id: 'WH002',
+    id: '1983381181546139964',
     name: '分仓库A',
     code: 'WH002',
     address: '上海市浦东新区仓库路2号',
@@ -38,7 +38,7 @@ export const mockWarehouses: Warehouse[] = [
     status: 1
   },
   {
-    id: 'WH003',
+    id: '1983381181546139965',
     name: '分仓库B',
     code: 'WH003',
     address: '广州市天河区仓库路3号',
@@ -48,7 +48,7 @@ export const mockWarehouses: Warehouse[] = [
     status: 1
   },
   {
-    id: 'WH004',
+    id: '1983381181546139966',
     name: '临时仓库',
     code: 'WH004',
     address: '深圳市南山区仓库路4号',
@@ -58,7 +58,7 @@ export const mockWarehouses: Warehouse[] = [
     status: 1
   },
   {
-    id: 'WH005',
+    id: '1983381181546139967',
     name: '成品仓库',
     code: 'WH005',
     address: '杭州市西湖区仓库路5号',
@@ -68,7 +68,7 @@ export const mockWarehouses: Warehouse[] = [
     status: 1
   },
   {
-    id: 'WH006',
+    id: '1983381181546139968',
     name: '原料仓库',
     code: 'WH006',
     address: '南京市鼓楼区仓库路6号',
@@ -78,7 +78,7 @@ export const mockWarehouses: Warehouse[] = [
     status: 1
   },
   {
-    id: 'WH007',
+    id: '1983381181546139969',
     name: '半成品仓库',
     code: 'WH007',
     address: '武汉市洪山区仓库路7号',
@@ -88,7 +88,7 @@ export const mockWarehouses: Warehouse[] = [
     status: 1
   },
   {
-    id: 'WH008',
+    id: '1983381181546139970',
     name: '退货仓库',
     code: 'WH008',
     address: '西安市雁塔区仓库路8号',
@@ -98,7 +98,7 @@ export const mockWarehouses: Warehouse[] = [
     status: 1
   },
   {
-    id: 'WH009',
+    id: '1983381181546139971',
     name: '中转仓库',
     code: 'WH009',
     address: '重庆市渝中区仓库路9号',
@@ -108,7 +108,7 @@ export const mockWarehouses: Warehouse[] = [
     status: 1
   },
   {
-    id: 'WH010',
+    id: '1983381181546139972',
     name: '配送仓库',
     code: 'WH010',
     address: '成都市锦江区仓库路10号',
@@ -124,7 +124,7 @@ export const mockWarehouses: Warehouse[] = [
  */
 export const mockSuppliers: SupplierListItem[] = [
   {
-    id: 'SUP001',
+    id: '1983381181546139983',
     name: '北京供应商A',
     code: 'SUP001',
     category: '常规类别',
@@ -138,7 +138,7 @@ export const mockSuppliers: SupplierListItem[] = [
     status: 1
   },
   {
-    id: 'SUP002',
+    id: '1983381181546139984',
     name: '上海供应商B',
     code: 'SUP002',
     category: '本地',
@@ -152,7 +152,7 @@ export const mockSuppliers: SupplierListItem[] = [
     status: 1
   },
   {
-    id: 'SUP003',
+    id: '1983381181546139985',
     name: '电商供应商C',
     code: 'SUP003',
     category: '电商',
@@ -166,7 +166,7 @@ export const mockSuppliers: SupplierListItem[] = [
     status: 1
   },
   {
-    id: 'SUP004',
+    id: '1983381181546139986',
     name: '成都供应商D',
     code: 'SUP004',
     category: '成都',
@@ -180,7 +180,7 @@ export const mockSuppliers: SupplierListItem[] = [
     status: 1
   },
   {
-    id: 'SUP005',
+    id: '1983381181546139987',
     name: '深圳供应商E',
     code: 'SUP005',
     category: '常规类别',
@@ -194,7 +194,7 @@ export const mockSuppliers: SupplierListItem[] = [
     status: 1
   },
   {
-    id: 'SUP006',
+    id: '1983381181546139988',
     name: '杭州供应商F',
     code: 'SUP006',
     category: '本地',
@@ -208,7 +208,7 @@ export const mockSuppliers: SupplierListItem[] = [
     status: 1
   },
   {
-    id: 'SUP007',
+    id: '1983381181546139989',
     name: '南京供应商G',
     code: 'SUP007',
     category: '常规类别',
@@ -222,7 +222,7 @@ export const mockSuppliers: SupplierListItem[] = [
     status: 1
   },
   {
-    id: 'SUP008',
+    id: '1983381181546139990',
     name: '武汉供应商H',
     code: 'SUP008',
     category: '电商',
@@ -236,7 +236,7 @@ export const mockSuppliers: SupplierListItem[] = [
     status: 1
   },
   {
-    id: 'SUP009',
+    id: '1983381181546139991',
     name: '西安供应商I',
     code: 'SUP009',
     category: '成都',
@@ -250,7 +250,7 @@ export const mockSuppliers: SupplierListItem[] = [
     status: 1
   },
   {
-    id: 'SUP010',
+    id: '1983381181546139992',
     name: '重庆供应商J',
     code: 'SUP010',
     category: '常规类别',
@@ -532,7 +532,7 @@ export const mockAccounts: AccountListItem[] = [
  */
 export const mockUsers: UserListItem[] = [
   {
-    id: 'USR001',
+    id: '1983381181546139993',
     username: 'zhangsan',
     realName: '张三',
     phone: '13800138001',
@@ -544,7 +544,7 @@ export const mockUsers: UserListItem[] = [
     status: 1
   },
   {
-    id: 'USR002',
+    id: '1983381181546139994',
     username: 'lisi',
     realName: '李四',
     phone: '13800138002',
@@ -556,7 +556,7 @@ export const mockUsers: UserListItem[] = [
     status: 1
   },
   {
-    id: 'USR003',
+    id: '1983381181546139995',
     username: 'wangwu',
     realName: '王五',
     phone: '13800138003',
@@ -568,7 +568,7 @@ export const mockUsers: UserListItem[] = [
     status: 1
   },
   {
-    id: 'USR004',
+    id: '1983381181546139996',
     username: 'zhaoliu',
     realName: '赵六',
     phone: '13800138004',
@@ -580,7 +580,7 @@ export const mockUsers: UserListItem[] = [
     status: 1
   },
   {
-    id: 'USR005',
+    id: '1983381181546139997',
     username: 'liuqi',
     realName: '刘七',
     phone: '13800138005',
@@ -592,7 +592,7 @@ export const mockUsers: UserListItem[] = [
     status: 1
   },
   {
-    id: 'USR006',
+    id: '1983381181546139998',
     username: 'chenba',
     realName: '陈八',
     phone: '13800138006',
@@ -604,7 +604,7 @@ export const mockUsers: UserListItem[] = [
     status: 1
   },
   {
-    id: 'USR007',
+    id: '1983381181546139999',
     username: 'zhoujiu',
     realName: '周九',
     phone: '13800138007',
@@ -616,7 +616,7 @@ export const mockUsers: UserListItem[] = [
     status: 1
   },
   {
-    id: 'USR008',
+    id: '1983381181546140000',
     username: 'wushi',
     realName: '吴十',
     phone: '13800138008',
@@ -628,7 +628,7 @@ export const mockUsers: UserListItem[] = [
     status: 1
   },
   {
-    id: 'USR009',
+    id: '1983381181546140001',
     username: 'zhengshiyi',
     realName: '郑十一',
     phone: '13800138009',
@@ -640,7 +640,7 @@ export const mockUsers: UserListItem[] = [
     status: 1
   },
   {
-    id: 'USR010',
+    id: '1983381181546140002',
     username: 'fengshier',
     realName: '冯十二',
     phone: '13800138010',
@@ -658,7 +658,7 @@ export const mockUsers: UserListItem[] = [
  */
 export const mockPersonnel: PersonnelListItem[] = [
   {
-    id: 'PER001',
+    id: '1',
     name: '陈八',
     employeeNo: 'EMP001',
     deptId: 'DEPT001',
@@ -671,7 +671,7 @@ export const mockPersonnel: PersonnelListItem[] = [
     status: 1
   },
   {
-    id: 'PER002',
+    id: '2',
     name: '周九',
     employeeNo: 'EMP002',
     deptId: 'DEPT002',
@@ -684,7 +684,7 @@ export const mockPersonnel: PersonnelListItem[] = [
     status: 1
   },
   {
-    id: 'PER003',
+    id: '3',
     name: '吴十',
     employeeNo: 'EMP003',
     deptId: 'DEPT003',
@@ -697,7 +697,7 @@ export const mockPersonnel: PersonnelListItem[] = [
     status: 1
   },
   {
-    id: 'PER004',
+    id: '4',
     name: '郑十一',
     employeeNo: 'EMP004',
     deptId: 'DEPT001',
@@ -710,7 +710,7 @@ export const mockPersonnel: PersonnelListItem[] = [
     status: 1
   },
   {
-    id: 'PER005',
+    id: '5',
     name: '冯十二',
     employeeNo: 'EMP005',
     deptId: 'DEPT002',
@@ -723,7 +723,7 @@ export const mockPersonnel: PersonnelListItem[] = [
     status: 1
   },
   {
-    id: 'PER006',
+    id: '6',
     name: '钱一',
     employeeNo: 'EMP006',
     deptId: 'DEPT004',
@@ -736,7 +736,7 @@ export const mockPersonnel: PersonnelListItem[] = [
     status: 1
   },
   {
-    id: 'PER007',
+    id: '7',
     name: '孙二',
     employeeNo: 'EMP007',
     deptId: 'DEPT005',
@@ -749,7 +749,7 @@ export const mockPersonnel: PersonnelListItem[] = [
     status: 1
   },
   {
-    id: 'PER008',
+    id: '8',
     name: '李三',
     employeeNo: 'EMP008',
     deptId: 'DEPT003',
@@ -762,7 +762,7 @@ export const mockPersonnel: PersonnelListItem[] = [
     status: 1
   },
   {
-    id: 'PER009',
+    id: '9',
     name: '王四',
     employeeNo: 'EMP009',
     deptId: 'DEPT001',
@@ -775,7 +775,7 @@ export const mockPersonnel: PersonnelListItem[] = [
     status: 1
   },
   {
-    id: 'PER010',
+    id: '10',
     name: '赵五',
     employeeNo: 'EMP010',
     deptId: 'DEPT002',

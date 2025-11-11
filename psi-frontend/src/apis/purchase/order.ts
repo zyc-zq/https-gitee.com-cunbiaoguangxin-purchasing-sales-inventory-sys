@@ -51,7 +51,7 @@ export interface PurchaseOrderAddDTO {
   /** 关联人员ID */
   people: string
   /** 采购订单详情列表 */
-  purchaseOrderInfoDTOList?: PurchaseOrderInfoDTO[]
+  purchaseNoteInfoDTOS?: PurchaseOrderInfoDTO[]
   /** 关联单据ID */
   source?: string
   /** 供应商ID */
@@ -84,7 +84,7 @@ export class PurchaseOrderAPI {
       const cleanData = this.cleanRequestData(data)
       
       // 验证清理后的数据
-      if (!cleanData.purchaseOrderInfoDTOList || cleanData.purchaseOrderInfoDTOList.length === 0) {
+      if (!cleanData.purchaseNoteInfoDTOS || cleanData.purchaseNoteInfoDTOS.length === 0) {
         throw new Error('采购订单详情列表不能为空，请确保所有行的商品ID和仓库ID都已填写')
       }
       
@@ -116,13 +116,13 @@ export class PurchaseOrderAPI {
    */
   private static validateRequiredFields(data: PurchaseOrderAddDTO): void {
     // 验证主对象必填字段
-    if (!data.number || data.number.trim() === '') {
+    if (!data.number || (typeof data.number === 'string' && data.number.trim() === '')) {
       throw new Error('单据编号不能为空')
     }
-    if (!data.supplier || data.supplier.trim() === '') {
+    if (!data.supplier || (typeof data.supplier === 'string' && data.supplier.trim() === '')) {
       throw new Error('供应商不能为空')
     }
-    if (!data.people || data.people.trim() === '') {
+    if (!data.people || (typeof data.people === 'string' && data.people.trim() === '')) {
       throw new Error('关联人员不能为空')
     }
     if (!data.time || (typeof data.time === 'string' && data.time.trim() === '')) {
@@ -135,19 +135,19 @@ export class PurchaseOrderAPI {
     }
 
     // 验证详情列表
-    if (!data.purchaseOrderInfoDTOList || data.purchaseOrderInfoDTOList.length === 0) {
+    if (!data.purchaseNoteInfoDTOS || data.purchaseNoteInfoDTOS.length === 0) {
       throw new Error('采购订单详情列表不能为空')
     }
 
     // 验证详情项必填字段
-    data.purchaseOrderInfoDTOList.forEach((item, index) => {
-      if (!item.goods || item.goods.trim() === '') {
+    data.purchaseNoteInfoDTOS.forEach((item, index) => {
+      if (!item.goods || (typeof item.goods === 'string' && item.goods.trim() === '')) {
         throw new Error(`第 ${index + 1} 行的商品ID不能为空`)
       }
-      if (!item.warehouse || item.warehouse.trim() === '') {
+      if (!item.warehouse || (typeof item.warehouse === 'string' && item.warehouse.trim() === '')) {
         throw new Error(`第 ${index + 1} 行的仓库ID不能为空`)
       }
-      if (!item.unit || item.unit.trim() === '') {
+      if (!item.unit || (typeof item.unit === 'string' && item.unit.trim() === '')) {
         throw new Error(`第 ${index + 1} 行的单位不能为空`)
       }
     })
@@ -157,12 +157,17 @@ export class PurchaseOrderAPI {
    * 清理请求数据，移除可选字段的空值
    * 过滤掉无效的详情项（goods 或 warehouse 为空的项）
    * 转换日期格式为 YYYY-MM-DD
+   * 将 ID 字段转换为字符串格式
    */
   private static cleanRequestData(data: PurchaseOrderAddDTO): any {
     const cleaned: any = {}
     
     // 必填字段列表（即使为空也要保留）
     const requiredFields = ['number', 'supplier', 'people', 'time', 'arrival', 'actual', 'total']
+    
+    // ID 字段列表（需要转换为字符串）
+    const idFields = ['supplier', 'people', 'source']
+    const detailIdFields = ['goods', 'warehouse'] // warehouse 是字符串类型，需要转换为字符串
     
     // 处理主对象
     Object.keys(data).forEach(key => {
@@ -174,16 +179,23 @@ export class PurchaseOrderAPI {
         cleaned[key] = this.formatDate(value)
       } else if (key === 'time' && value) {
         cleaned[key] = this.formatDate(value)
+      } else if (idFields.includes(key) && value !== undefined && value !== null) {
+        // ID 字段转换为字符串
+        cleaned[key] = String(value)
       } else if (isRequired) {
         // 如果是必填字段，直接保留
         cleaned[key] = value
-      } else if (key === 'purchaseOrderInfoDTOList' && Array.isArray(value)) {
+      } else if (key === 'purchaseNoteInfoDTOS' && Array.isArray(value)) {
         // 处理嵌套数组：过滤掉无效项（goods 或 warehouse 为空的项）
         const validItems = value
           .filter(item => {
             // 只保留 goods 和 warehouse 都不为空的项
-            return item.goods && item.goods.trim() !== '' && 
-                   item.warehouse && item.warehouse.trim() !== ''
+            const goods = item.goods
+            const warehouse = item.warehouse
+            const goodsStr = goods !== undefined && goods !== null ? String(goods).trim() : ''
+            // warehouse 是字符串类型，检查是否不为空
+            const warehouseStr = warehouse !== undefined && warehouse !== null ? String(warehouse).trim() : ''
+            return goodsStr !== '' && warehouseStr !== ''
           })
           .map(item => {
             const cleanedItem: any = {}
@@ -193,8 +205,11 @@ export class PurchaseOrderAPI {
               const detailRequiredFields = ['goods', 'nums', 'price', 'total', 'tpt', 'unit', 'warehouse']
               const isDetailRequired = detailRequiredFields.includes(itemKey)
               
-              // 必填字段保留，可选字段移除空值
-              if (isDetailRequired || (itemValue !== undefined && itemValue !== null && itemValue !== '')) {
+              // ID 字段转换为字符串
+              if (detailIdFields.includes(itemKey) && itemValue !== undefined && itemValue !== null) {
+                cleanedItem[itemKey] = String(itemValue)
+              } else if (isDetailRequired || (itemValue !== undefined && itemValue !== null && itemValue !== '')) {
+                // 必填字段保留，可选字段移除空值
                 cleanedItem[itemKey] = itemValue
               } else if (itemValue === 0 || itemValue === false) {
                 // 保留数字 0 和 false

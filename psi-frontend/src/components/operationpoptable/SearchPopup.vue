@@ -14,7 +14,7 @@
 
       <el-form-item label="商品分类">
         <el-select v-model="form.category" placeholder="请选择分类" clearable>
-          <el-option v-for="cat in options.categories" :key="cat" :label="cat" :value="cat" />
+          <el-option v-for="category in options.categories" :key="category" :label="category" :value="category" />
         </el-select>
       </el-form-item>
 

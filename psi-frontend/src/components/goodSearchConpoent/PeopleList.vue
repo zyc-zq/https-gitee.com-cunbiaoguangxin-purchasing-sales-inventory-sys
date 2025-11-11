@@ -180,7 +180,8 @@ function handleSearch(formData: SearchFormData) {
 function handleRowClick(row: PersonnelListItem) {
   emit('search', {
     ...row,
-    name: row.name,
+    id: row.id, // 传递人员ID
+    name: row.name, // 保留name用于显示
     number: row.employeeNo
   })
   ElMessage.success(`已选择人员：${row.name}`)

@@ -25,14 +25,10 @@
               <el-table-column prop="name" label="子商品名称" width="150" />
               <el-table-column prop="code" label="商品编号" />
               <el-table-column prop="model" label="规格型号" />
+              <el-table-column prop="category" label="商品分类" />
               <el-table-column prop="unit" label="商品单位" />
               <el-table-column prop="purchasePrice" label="采购价格" />
               <el-table-column prop="salePrice" label="销售价格" />
-              <el-table-column label="备注信息">
-                <template #default="{ row: childRow }">
-                  {{ childRow.remark }}
-                </template>
-              </el-table-column>
               <el-table-column label="数量" width="100">
                 <template #default="{ row: childRow }">
                   <el-input-number
@@ -69,11 +65,6 @@
         <el-table-column prop="purchasePrice" label="采购价格" />
         <el-table-column prop="salePrice" label="销售价格" />
         <el-table-column prop="barcode" label="商品条码" />
-        <el-table-column label="备注信息">
-                <template #default="{ row }">
-                  {{ row.remark }}
-                </template>
-              </el-table-column>
         <el-table-column label="数量" width="100" fixed="right">
           <template #default="{ row }">
             <el-input-number
@@ -128,7 +119,7 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Checked, MoreFilled, ArrowRight, ArrowDown } from '@element-plus/icons-vue'
+import { MoreFilled } from '@element-plus/icons-vue'
 import SearchPopup from './SearchPopup.vue'
 
 const props = defineProps({
@@ -162,45 +153,39 @@ const productList = ref([
     name: '办公剪刀',
     code: '001',
     model: 'M1',
-    category: '办公用品',
+    category: '',
     brand: '得力',
-    unit: '把',
+    unit: 'pcs',
     purchasePrice: 8,
     salePrice: 12,
     barcode: '111111',
     quantity: 0,
-    checked: false,
-    remark: '',
     children: [
       {
         id: 11,
         name: '办公剪刀-大号',
         code: '001-A',
         model: 'M1-L',
-        category: '办公用品',
+        category: '',
         brand: '得力',
-        unit: '把',
+        unit: 'pcs',
         purchasePrice: 10,
         salePrice: 14,
         barcode: '111112',
-        quantity: 0,
-        checked: false,
-        remark: ''
+        quantity: 0
       },
       {
         id: 12,
         name: '办公剪刀-小号',
         code: '001-B',
         model: 'M1-S',
-        category: '办公用品',
+        category: '',
         brand: '得力',
-        unit: '把',
+        unit: 'pcs',
         purchasePrice: 6,
         salePrice: 10,
         barcode: '111113',
-        quantity: 0,
-        checked: false,
-        remark: ''
+        quantity: 0
       }
     ]
   },
@@ -209,15 +194,13 @@ const productList = ref([
     name: '订书机',
     code: '002',
     model: 'ST10',
-    category: '办公用品',
+    category: '',
     brand: '晨光',
-    unit: '台',
+    unit: 'set',
     purchasePrice: 18,
     salePrice: 28,
     barcode: '222222',
-    quantity: 0,
-    checked: false,
-    remark: ''
+    quantity: 0
   }
 ])
 
@@ -251,12 +234,12 @@ const selectOptions = ref({
 
 // 提取选项（自动从商品中收集）
 const extractOptions = () => {
-  const cats = new Set<string>()
+  const categories = new Set<string>()
   const brands = new Set<string>()
   const types = new Set<string>()
   const traverse = (list: any[]) => {
     list.forEach((i) => {
-      cats.add(i.category)
+      if (i.category) categories.add(i.category)
       brands.add(i.brand)
       if (i.model) types.add(i.model)
       if (i.children) traverse(i.children)
@@ -264,7 +247,7 @@ const extractOptions = () => {
   }
   traverse(productList.value)
   selectOptions.value = {
-    categories: Array.from(cats),
+    categories: Array.from(categories),
     brands: Array.from(brands),
     types: Array.from(types)
   }
@@ -288,14 +271,11 @@ const handleExpandChange = (row: any, expanded: boolean) => {
   }
 }
 
-// 初始化数据中的选中状态和备注信息
+// 初始化数据中的选中状态
 filteredData.value.forEach(item => {
-  item._checked = false
-  item.remark = item.remark || ''
   if (item.children) {
     item.children.forEach((child: any) => {
       child._checked = false
-      child.remark = child.remark || ''
     })
   }
 })
@@ -318,28 +298,13 @@ const handleSingleSelect = (row: any) => {
   }
 }
 
-// 子商品选中变化 → 更新父节点半选状态
+// 子商品选中变化
 const handleChildSelectChange = (parent: any, selectedChildren: any[]) => {
   // 保存子项选中状态
   if (selectedChildren.length > 0) {
     childSelectedItems.value.set(parent.id, selectedChildren)
   } else {
     childSelectedItems.value.delete(parent.id)
-  }
-  
-  if (!parent.children) return
-  const total = parent.children.length
-  const selectedCount = selectedChildren.length
-
-  if (selectedCount === 0) {
-    parent._selected = false
-    parent._indeterminate = false
-  } else if (selectedCount < total) {
-    parent._selected = false
-    parent._indeterminate = true
-  } else {
-    parent._selected = true
-    parent._indeterminate = false
   }
 }
 
@@ -424,12 +389,9 @@ const handleConfirm = () => {
 // 重置选中状态
 const resetSelectedState = () => {
   filteredData.value.forEach(item => {
-    item._checked = false
-    item.remark = ''
     if (item.children) {
       item.children.forEach((child: any) => {
         child._checked = false
-        child.remark = ''
       })
     }
   })

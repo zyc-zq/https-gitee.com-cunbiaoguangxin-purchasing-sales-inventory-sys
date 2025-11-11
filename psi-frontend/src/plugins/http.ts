@@ -146,6 +146,13 @@ export default {
                 return Promise.resolve(response)
               case dataCode.CONTENT_TYPE_ERR:
               case dataCode.PARAMS_INVALID:
+                // 打印详细的参数错误信息，方便调试
+                console.error('参数错误响应:', {
+                  code: data.code,
+                  message: data.message,
+                  data: data.data,
+                  fullResponse: response.data
+                })
                 ElMessage.warning(data.message || '请求参数或请求头错误')
                 return Promise.resolve(response)
               default:

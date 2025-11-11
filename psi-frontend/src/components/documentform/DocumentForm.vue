@@ -88,7 +88,7 @@
           <!-- 关联人员 -->
           <el-form-item v-if="visibleFields.has('relatedPerson')" label="关联人员" prop="relatedPerson" :rules="[{ required: true, message: '请选择关联人员', trigger: 'change' }]">
             <el-input
-              v-model="formdata.relatedPerson"
+              :model-value="formdata.relatedPersonName || ''"
               placeholder="请选择关联人员"
               readonly
               clearable
@@ -205,7 +205,8 @@ interface LogisticsInfo {
 
 interface FormData extends Record<string, any> {
   documentType?: string
-  relatedPerson?: string
+  relatedPerson?: string // 保存人员ID
+  relatedPersonName?: string // 保存人员名称用于显示
   documentAttachment?: any[]
   remarks?: string
   documentCost?: number
@@ -251,7 +252,8 @@ interface SelectOption {
 // 定义表单数据
 const formdata = reactive<FormData>({
   documentType: 'other_inbound',
-  relatedPerson: '',
+  relatedPerson: '', // 保存人员ID
+  relatedPersonName: '', // 保存人员名称用于显示
   documentAttachment: [],
   remarks: '',
   documentCost: undefined,
@@ -359,14 +361,14 @@ watch(documentAmountTotal, (total) => {
 
 // 与供应商信息联动：根据关联人员或供应商信息构建 more 数据
 const supplierMore = computed(() => {
-  // 示例：根据 relatedPerson 推导默认承运商/编号前缀
-  const person = formdata.relatedPerson
-  if (!person) return []
+  // 示例：根据 relatedPersonName 推导默认承运商/编号前缀
+  const personName = formdata.relatedPersonName
+  if (!personName) return []
   // 可以根据实际的人员名称进行匹配
-  if (person.includes('张三') || person.includes('zhangsan')) {
+  if (personName.includes('张三') || personName.includes('zhangsan')) {
     return ['默认承运商: 顺丰速运', '编号前缀: SF-']
   }
-  if (person.includes('李四') || person.includes('lisi')) {
+  if (personName.includes('李四') || personName.includes('lisi')) {
     return ['默认承运商: 中通快递', '编号前缀: ZTO-']
   }
   return []
@@ -377,9 +379,12 @@ const supplierMore = computed(() => {
  */
 function handlePeopleSearch(params: any) {
   if (params && typeof params === 'object') {
-    // 优先使用 name，其次尝试 peopleName
-    const name = params.name || params.peopleName || ''
-    formdata.relatedPerson = name || ''
+    // 保存人员ID
+    const personId = params.id || params.key || ''
+    // 保存人员名称用于显示
+    const personName = params.name || params.peopleName || ''
+    formdata.relatedPerson = personId || ''
+    formdata.relatedPersonName = personName || ''
   }
   showPeopleDialog.value = false
 }
@@ -389,7 +394,13 @@ function handlePeopleSearch(params: any) {
  */
 function handleClearRelatedPerson() {
   formdata.relatedPerson = ''
+  formdata.relatedPersonName = ''
 }
+
+// 暴露 formdata 给父组件使用
+defineExpose({
+  formdata
+})
 </script>
 
 <style scoped>

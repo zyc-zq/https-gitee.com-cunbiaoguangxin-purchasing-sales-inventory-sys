@@ -1513,28 +1513,126 @@ async function handleSave() {
     return
   }
 
+  // 辅助函数：将 ID 转换为字符串类型
+  const convertToStringId = (id: any, fieldName: string = 'ID'): string => {
+    if (id === null || id === undefined) {
+      throw new Error(`${fieldName}值不能为空`)
+    }
+    if (typeof id === 'number') {
+      if (id === 0) {
+        throw new Error(`${fieldName}值不能为0`)
+      }
+      return String(id)
+    }
+    if (typeof id === 'string') {
+      if (id.trim() === '') {
+        throw new Error(`${fieldName}值不能为空字符串`)
+      }
+      // 验证是否为有效的数字字符串
+      const num = Number(id)
+      if (!isNaN(num) && num !== 0) {
+        return String(id).trim()
+      }
+      // 如果字符串不是纯数字，可能是仓库编号等，提示用户
+      throw new Error(`${fieldName}值格式错误: "${id}"。请确保选择的是有效的${fieldName}，而不是编号或名称`)
+    }
+    if (id && typeof id === 'object') {
+      const numId = id.id || id.key
+      if (numId) {
+        const num = Number(numId)
+        if (!isNaN(num) && num !== 0) {
+          return String(numId)
+        }
+      }
+    }
+    throw new Error(`无效的${fieldName}值: ${id}`)
+  }
+
+  // 辅助函数：将 ID 转换为数字类型（用于 warehouse 等需要数字类型的字段）
+  const convertToNumberId = (id: any, fieldName: string = 'ID'): number => {
+    if (id === null || id === undefined) {
+      throw new Error(`${fieldName}值不能为空`)
+    }
+    let numId: number | null = null
+    
+    if (typeof id === 'number') {
+      if (id === 0) {
+        throw new Error(`${fieldName}值不能为0`)
+      }
+      numId = id
+    } else if (typeof id === 'string') {
+      if (id.trim() === '') {
+        throw new Error(`${fieldName}值不能为空字符串`)
+      }
+      const num = Number(id.trim())
+      if (isNaN(num) || num === 0) {
+        throw new Error(`${fieldName}值格式错误: "${id}"。请确保选择的是有效的${fieldName}，而不是编号或名称`)
+      }
+      numId = num
+    } else if (id && typeof id === 'object') {
+      const objId = id.id || id.key
+      if (objId) {
+        const num = Number(objId)
+        if (!isNaN(num) && num !== 0) {
+          numId = num
+        }
+      }
+    }
+    
+    if (numId === null) {
+      throw new Error(`无效的${fieldName}值: ${id}`)
+    }
+    
+    // 检查是否超出 Integer 范围（-2147483648 到 2147483647）
+    const MAX_INTEGER = 2147483647
+    const MIN_INTEGER = -2147483648
+    if (numId > MAX_INTEGER || numId < MIN_INTEGER) {
+      throw new Error(
+        `${fieldName}值 ${numId} 超出了后端可处理的范围（-2147483648 到 2147483647）。` +
+        `这可能是数据问题，请选择其他${fieldName}或联系系统管理员。`
+      )
+    }
+    
+    return numId
+  }
+
   // 转换表格数据为后端需要的格式
-  const purchaseOrderInfoDTOList = validTableData.map((row: any) => {
+  const purchaseNoteInfoDTOS = validTableData.map((row: any, index: number) => {
     // 根据实际使用的表格类型，字段名可能不同
     // el-table 使用: productName, productCode, spec, attr, unit, warehouse, price, quantity, taxRate, amount, taxAmount, total, remark
     // AG-Grid 使用: name, number, spec, attr, unit, warehouse, price, nums, tax, total, tpt, data
     
     const isElTable = row.productName !== undefined
     
+    // 将 goods ID 转换为字符串类型
+    const goodsId = row.key || row.goodsId || ''
+    const goods = convertToStringId(goodsId, '商品ID')
+    
+    // 将 warehouse ID 转换为字符串类型（后端期望 string 类型）
+    // 优先使用 warehouseId，如果不存在则报错（不能使用仓库名称）
+    if (!row.warehouseId) {
+      throw new Error(`第 ${index + 1} 行的仓库ID不能为空，请选择仓库`)
+    }
+    const warehouse = convertToStringId(row.warehouseId, '仓库ID')
+    
+    // 确保 unit 是字符串类型
+    const unitValue = row.unit || ''
+    const unit = typeof unitValue === 'string' ? unitValue : String(unitValue)
+    
     return {
       attr: row.attr || '',
       data: row.remark || row.data || '',
       discount: row.discount || 0,
       dsc: row.dsc || 0,
-      goods: row.key || row.goodsId || '', // 商品ID，需要从商品选择时保存
+      goods: goods, // 商品ID，字符串类型
       nums: isElTable ? (Number(row.quantity) || 0) : (Number(row.nums) || 0),
       price: Number(row.price) || 0,
       tat: isElTable ? (Number(row.taxAmount) || 0) : (Number(row.tat) || 0),
       tax: isElTable ? (Number(row.taxRate) || 0) : (Number(row.tax) || 0),
       total: isElTable ? (Number(row.amount) || 0) : (Number(row.total) || 0),
       tpt: isElTable ? (Number(row.total) || 0) : (Number(row.tpt) || 0),
-      unit: row.unit || '',
-      warehouse: row.warehouseId || row.warehouse || '' // 仓库ID，需要从仓库选择时保存
+      unit: unit, // 确保是字符串类型
+      warehouse: warehouse // 仓库ID，字符串类型（后端期望 string）
     }
   })
 
@@ -1550,10 +1648,10 @@ async function handleSave() {
           : documentFormData.logistics.number || '')
       : '',
     number: headerForm.documentNumber || '',
-    people: documentFormData.relatedPerson || '',
-    purchaseOrderInfoDTOList: purchaseOrderInfoDTOList,
-    source: '', // 关联单据ID，如果有的话
-    supplier: supplierId.value,
+    people: convertToStringId(documentFormData.relatedPerson, '关联人员ID'), // 关联人员ID，字符串类型
+    purchaseNoteInfoDTOS: purchaseNoteInfoDTOS,
+    source: undefined, // 关联单据ID，如果有的话，需要转换为字符串
+    supplier: convertToStringId(supplierId.value, '供应商ID'), // 供应商ID，字符串类型
     time: headerForm.documentDate || '',
     total: Number(documentFormData.documentCost) || 0
   }
@@ -1561,6 +1659,14 @@ async function handleSave() {
   try {
     // 调用后端接口
     const response = await PurchaseOrderAPI.addPurchaseOrder(requestData)
+    
+    // 打印响应数据，方便调试
+    console.log('采购订单响应数据:', {
+      code: response.code,
+      message: response.message,
+      data: response.data,
+      fullResponse: response
+    })
     
     if (response.code === 10000) {
       // 保存到 Pinia store（用于页面恢复）
@@ -1578,11 +1684,28 @@ async function handleSave() {
       isAudited.value = true
       ElMessage.success(`保存成功，已保存 ${validTableData.length} 条数据`)
     } else {
+      // 打印错误响应详情
+      console.error('采购订单保存失败:', {
+        code: response.code,
+        message: response.message,
+        data: response.data,
+        fullResponse: response
+      })
       ElMessage.error(response.message || '保存失败')
     }
   } catch (error: any) {
-    console.error('保存采购订单失败:', error)
-    ElMessage.error(error.message || '保存失败，请稍后重试')
+    // 打印完整的错误信息，包括响应数据
+    console.error('保存采购订单异常:', {
+      error: error,
+      message: error?.message,
+      response: error?.response,
+      responseData: error?.response?.data,
+      requestData: requestData
+    })
+    
+    // 如果错误中有响应数据，优先显示响应中的错误信息
+    const errorMessage = error?.response?.data?.message || error?.message || '保存失败，请稍后重试'
+    ElMessage.error(errorMessage)
   }
 }
 
