@@ -68,6 +68,8 @@ public class OtherIncomeExportSimpleReportDTO {
     @ApiModelProperty(value = "审核状态",example = "1")
     private Boolean examine;
 
+    //修改成Boolean形
+    //再次修改核销状态，[0:未核销|1:部分核销|2:已核销]
     @ExcelProperty("核销状态")
     @ApiModelProperty(value = "核销状态",example = "已核销")
     private String nucleus;
