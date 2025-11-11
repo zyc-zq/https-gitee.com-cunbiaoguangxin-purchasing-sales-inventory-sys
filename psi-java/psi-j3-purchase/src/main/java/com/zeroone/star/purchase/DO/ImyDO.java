@@ -5,11 +5,14 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * @Author 景旭
@@ -19,9 +22,9 @@ import java.time.LocalDateTime;
  * @Description: 采购单的 do
  * @Version 1.0.0
  */
-@TableName("ice")
+@TableName("imy")
 @Data
-public class imyDO {
+public class ImyDO {
     @TableId(value = "id", type = IdType.AUTO)
     private String id;
 
@@ -33,8 +36,9 @@ public class imyDO {
     @TableField("customer")
     private String customer;
 
-    @ApiModelProperty(value = "单据时间")
+    @ApiModelProperty(value = "单据日期")
     @TableField("time")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDateTime time;
 
     @ApiModelProperty(value = "单据编号")
@@ -63,11 +67,11 @@ public class imyDO {
 
     @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]")
     @TableField("examine")
-    private Boolean examine;
+    private Integer examine;
 
     @ApiModelProperty(value = "核销状态[0:未核销|1:部分核销|2:已核销]")
     @TableField("nucleus")
-    private Boolean nucleus;
+    private Integer nucleus;
 
     @ApiModelProperty(value = "制单人")
     @TableField("user")

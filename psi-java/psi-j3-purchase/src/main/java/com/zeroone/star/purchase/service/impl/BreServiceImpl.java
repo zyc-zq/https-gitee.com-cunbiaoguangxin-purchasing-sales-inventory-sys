@@ -220,7 +220,7 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         breDO.setNucleus(0);   // 核销状态
         breDO.setCse(0);       // 费用状态
         breDO.setInvoice(0);   // 发票状态
-        breDO.setCheckStatus(0);     // 核对状态
+        breDO.setCheck(0);     // 核对状态
         breDO.setSource("BUY"); // 来源
         breDO.setFrame("默认组织");   // 组织结构
         // 1.3获取当前登录用户

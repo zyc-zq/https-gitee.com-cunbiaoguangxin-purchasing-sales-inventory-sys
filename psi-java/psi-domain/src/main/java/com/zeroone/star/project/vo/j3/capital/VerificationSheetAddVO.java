@@ -1,6 +1,7 @@
 package com.zeroone.star.project.vo.j3.capital;
 
 import lombok.Data;
+import lombok.experimental.SuperBuilder;
 
 /**
  * @Author: a
@@ -9,6 +10,7 @@ import lombok.Data;
  * @Version: 1.0
  */
 @Data
+@SuperBuilder
 public class VerificationSheetAddVO {
     /**
      * 提示信息

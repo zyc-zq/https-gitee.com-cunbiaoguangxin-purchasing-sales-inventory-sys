@@ -6,6 +6,9 @@ import java.io.Serializable;
 
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
+import java.util.Date;
+
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,6 +25,7 @@ import org.hibernate.validator.constraints.Length;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@TableName("oce_bill")
 public class OceBillDO implements Serializable {
 
     /**

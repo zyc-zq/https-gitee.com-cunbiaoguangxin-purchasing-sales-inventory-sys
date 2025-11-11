@@ -1,15 +1,13 @@
 package com.zeroone.star.purchase.DO;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * @Author 唐怀瑟
@@ -21,6 +19,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
+@TableName(value = "sre_bill")
 public class SreBillDO implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -55,28 +54,4 @@ public class SreBillDO implements Serializable {
      * 核销金额
      */
     private BigDecimal money;
-
-    /**
-     * 创建人
-     */
-    @TableField(fill = FieldFill.INSERT)
-    private String createBy;
-
-    /**
-     * 创建时间
-     */
-    @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
-
-    /**
-     * 修改人
-     */
-    @TableField(fill = FieldFill.UPDATE)
-    private String updateBy;
-
-    /**
-     * 修改时间
-     */
-    @TableField(fill = FieldFill.UPDATE)
-    private LocalDateTime updateTime;
 }

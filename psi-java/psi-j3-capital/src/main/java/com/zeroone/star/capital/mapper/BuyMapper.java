@@ -1,8 +1,10 @@
 package com.zeroone.star.capital.mapper;
 
-import com.zeroone.star.capital.DO.BuyDO;
+
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zeroone.star.purchase.DO.BuyDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.springframework.stereotype.Component;
 
 /**
  * <p>
@@ -13,6 +15,7 @@ import org.apache.ibatis.annotations.Mapper;
  * @since 2025-10-27
  */
 @Mapper
+@Component("capitalBuyMapper")
 public interface BuyMapper extends BaseMapper<BuyDO> {
 
 }

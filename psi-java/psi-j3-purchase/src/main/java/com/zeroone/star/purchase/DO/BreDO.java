@@ -7,6 +7,7 @@ import lombok.Setter;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * @author 斗气化码
@@ -124,7 +125,8 @@ public class BreDO implements Serializable {
      * 核对状态[0:未核对|1:已核对]
      */
     @TableField("`check`")
-    private Integer checkStatus;
+    private Integer check;
+
 
     /**
      * 制单人

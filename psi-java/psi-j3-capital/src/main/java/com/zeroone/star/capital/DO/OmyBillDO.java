@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
@@ -60,7 +61,7 @@ public class OmyBillDO {
      * 记录该条核销记录的生成时间
      */
     @NotNull(message = "单据时间不能为空")
-    private Date time;
+    private LocalDateTime time;
 
     /**
      * 核销金额

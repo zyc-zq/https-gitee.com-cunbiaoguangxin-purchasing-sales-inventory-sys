@@ -7,6 +7,7 @@ import com.zeroone.star.project.query.j3.capital.VerificationBillWrittenQuery;
 import com.zeroone.star.project.query.j3.capital.VerificationPendingBillQuery;
 import com.zeroone.star.project.query.j3.capital.VerificationImportQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j3.capital.VerificationSheetVO;
 import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
 import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
 import io.swagger.annotations.Api;
@@ -16,8 +17,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-
 import javax.annotation.Resource;
+
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import com.zeroone.star.project.dto.PageDTO;
+
+import javax.annotation.Resource;
 
 import java.util.List;
 
@@ -43,13 +46,20 @@ import java.util.List;
 @Validated
 @SuppressWarnings("all")
 public class VerificationSheetController implements VerificationSheetApis {
+
     @Autowired
     private IBillService billService;
 
     /**
      * 核销单操作（核销、反核销）
-     * 
+     *
      * @param dto 操作参数，包含type（VERIFY-核销, UNVERIFY-反核销）和ids
+    @Resource
+    */
+    /**
+     * 批量审核与反审核核销单
+     * @param dto 审核参数
+
      * @return 批量操作结果
      * @author: 俊杰
      * @date: 2025/10/25
@@ -155,38 +165,43 @@ public class VerificationSheetController implements VerificationSheetApis {
      * 获取指定核销单详情
      * @param id 核销单id
      * @return JsonVO<VerificationSheetDTO>
+     * @author: a
+     * @date: 2025/10/28
      */
     @PostMapping("/bill/get")
-    @ApiOperation(value = "获取核销单详情")
+    @ApiOperation(value = "获取指定核销单详情")
     @Override
-    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(String id) {
-        return null;
+    public JsonVO<VerificationSheetVO> getVerificationSheetDetail(@RequestParam("id") String id) {
+        return JsonVO.success(billService.getVSDetailById(id));
     }
 
     /**
      * 新增核销单
      * @param verificationSheetAddDTO 添加核销单数据
      * @return JsonVO<VerificationSheetAddVO>
+     * @author: a
+     * @date: 2025/10/28
      */
     @PostMapping("/bill/save")
     @ApiOperation(value = "新增核销单")
     @Override
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@RequestBody VerificationSheetAddDTO verificationSheetAddDTO) {
-        return null;
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@Validated @RequestBody VerificationSheetAddDTO verificationSheetAddDTO, @RequestHeader("Authorization") String Authorization) {
+        return JsonVO.success(billService.addVS(verificationSheetAddDTO, Authorization));
     }
 
     /**
      * 修改核销单
      * @param verificationSheetModifyDTO 修改核销单数据
      * @return JsonVO<VerificationSheetModifyVO>
+     * @author: a
+     * @date: 2025/10/28
      */
     @PostMapping("/bill/update")
     @ApiOperation(value = "修改核销单")
     @Override
-    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO) {
-        return null;
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@Validated @RequestBody VerificationSheetModifyDTO verificationSheetModifyDTO, @RequestHeader("Authorization") String authorization) {
+        return JsonVO.success(billService.updateVS(verificationSheetModifyDTO, authorization));
     }
-
     /**
      * 获取需要核销的单据列表(条件+分页)
      *

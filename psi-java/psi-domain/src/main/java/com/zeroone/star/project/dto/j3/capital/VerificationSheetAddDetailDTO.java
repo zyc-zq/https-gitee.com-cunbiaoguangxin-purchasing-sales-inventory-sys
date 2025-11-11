@@ -1,128 +1,83 @@
 package com.zeroone.star.project.dto.j3.capital;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import javax.validation.constraints.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @ApiModel("添加核销单详情DTO")
 public class VerificationSheetAddDetailDTO {
     /**
-     * 关联单据
-     */
-    @ApiModelProperty(value = "关联单据")
-    @NotNull(message = "关联单据不能为空")
-    private String source;
-
-    /**
      * 核销类型
      */
-    @ApiModelProperty(value = "核销类型")
+    @ApiModelProperty(value = "核销类型", required = true, example = "cia")
     @NotNull(message = "核销类型不能为空")
-    private Integer bill;
+    private String bill;
 
     /**
      * 单据类型
      */
-    @ApiModelProperty(value = "单据类型")
+    @ApiModelProperty(value = "单据类型", required = true, example = "imy")
     @NotNull(message = "单据类型不能为空")
     private String mold;
 
     /**
-     * 核销金额
+     * 单据日期
      */
-    @ApiModelProperty(value = "核销金额")
-    @NotNull(message = "核销金额不能为空")
-    @DecimalMin(value = "0.0", inclusive = true, message = "核销金额不能小于0")
-    private BigDecimal money;
+    @ApiModelProperty(value = "单据日期", required = true, example = "2022-01-01 00:00:00")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
+    @NotNull(message = "单据日期不能为空")
+    private LocalDateTime time;
 
-    /**
-     * 所属组织
-     */
-    @ApiModelProperty(value = "所属组织")
-    @NotNull(message = "所属组织不能为空")
-    private String frame;
-
-    /**
-     * 客户
-     */
-    @ApiModelProperty(value = "客户")
-    private String customer;
-
-    /**
-     * 供应商
-     */
-    @ApiModelProperty(value = "供应商")
-    private String supplier;
-
-    /**
-     * 单据时间
-     */
-    @ApiModelProperty(value = "单据时间")
-    @NotNull(message = "单据时间不能为空")
-    private java.util.Date time;
 
     /**
      * 单据编号
      */
-    @ApiModelProperty(value = "单据编号")
-    @NotNull(message = "单据编号不能为空")
+    @ApiModelProperty(value = "单据编号", required = true, example = "HXD20231201001")
+    @NotBlank(message = "单据编号不能为空")
     private String number;
 
     /**
-     * 总核金额
+     * 单据金额---如对应在bre的total字段
      */
-    @ApiModelProperty(value = "总核金额")
-    @DecimalMin(value = "0.0", inclusive = true, message = "总核金额不能小于0")
-    private BigDecimal pmy;
+    @ApiModelProperty(value = "单据金额", required = true, example = "100.00")
+    @NotBlank(message = "单据金额不能为空")
+    @DecimalMin(value = "0.0", message = "单据金额不能小于0")
+    private BigDecimal total;
 
     /**
-     * 总销金额
+     * 已核销金额---需要根据所属单据查询bre_bill表的money字段
      */
-    @ApiModelProperty(value = "总销金额")
-    @DecimalMin(value = "0.0", inclusive = true, message = "总销金额不能小于0")
-    private BigDecimal smp;
+    @ApiModelProperty(value = "已核销金额", required = true, example = "100.00")
+    @NotBlank(message = "已核销金额不能为空")
+    @DecimalMin(value = "0.0", message = "已核销金额不能小于0")
+    private BigDecimal amount;
 
     /**
-     * 关联人员
+     * 未核销金额---单据金额（total）-已核销金额（amount）
      */
-    @ApiModelProperty(value = "关联人员")
-    private String people;
+    @ApiModelProperty(value = "未核销金额", required = true, example = "100.00")
+    @NotBlank(message = "未核销金额不能为空")
+    @DecimalMin(value = "0.0", message = "未核销金额不能小于0")
+    private BigDecimal anwo;
 
     /**
-     * 单据附件
+     * 核销金额--bill_info的money字段
      */
-    @ApiModelProperty(value = "单据附件")
-    private String file;
+    @ApiModelProperty(value = "核销金额", required = true, example = "100.00")
+    @NotBlank(message = "核销金额不能为空")
+    @DecimalMin(value = "0.0", message = "核销金额不能小于0")
+    private BigDecimal money;
 
     /**
-     * 备注信息
+     * 关联单据--关联单据的id字段
      */
-    @ApiModelProperty(value = "备注信息")
-    @Size(max = 256, message = "备注信息长度不能超过256个字符")
-    private String data;
-
-    /**
-     * 扩展信息
-     */
-    @ApiModelProperty(value = "扩展信息")
-    private String more;
-
-    /**
-     * 审核状态[0:未审核|1:已审核]
-     */
-    @ApiModelProperty(value = "审核状态[0:未审核|1:已审核]")
-    @NotNull(message = "审核状态不能为空")
-    @Pattern(regexp = "^[01]$", message = "审核状态只能为0或1")
-    private Integer examine;
-
-    /**
-     * 制单人
-     */
-    @ApiModelProperty(value = "制单人")
-    @NotNull(message = "制单人不能为空")
-    private String user;
+    @ApiModelProperty(value = "关联单据", required = true, example = "3")
+    @NotBlank(message = "关联单据不能为空")
+    private String source;
 }

@@ -3,8 +3,10 @@ package com.zeroone.star.project.j3.capital;
 import com.zeroone.star.project.dto.j3.capital.*;
 import com.zeroone.star.project.query.j3.capital.VerificationImportQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.project.vo.j3.capital.VerificationSheetVO;
 import com.zeroone.star.project.vo.j3.capital.BatchOperateResultVO;
 import com.zeroone.star.project.vo.j3.capital.ImportResultVO;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.multipart.MultipartFile;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
@@ -28,14 +30,21 @@ import java.util.List;
 public interface VerificationSheetApis {
 
     /**
+<<<<<<< HEAD
      * 核销单操作（核销、反核销）
      * @param dto 操作DTO，包含type和ids
+=======
+     * 批量审核核和反审核核销单
+     *
+     * @param dto 反审核DTO
+>>>>>>> remotes/origin/j3-A
      * @return 操作结果
      */
     JsonVO<BatchOperateResultVO> approve(@NotNull(message = "操作参数不能为空") VerificationOperationDTO dto);
 
     /**
      * 批量删除核销单
+     *
      * @param dto 批量删除DTO
      * @return 操作结果
      */
@@ -43,7 +52,8 @@ public interface VerificationSheetApis {
 
     /**
      * 导入核销单数据
-     * @param file 导入文件
+     *
+     * @param file  导入文件
      * @param query 导入查询参数
      * @return 导入结果
      */
@@ -53,24 +63,27 @@ public interface VerificationSheetApis {
 
     /**
      * 获取指定核销单详情
+     *
      * @param id 核销单id
      * @return JsonVO<VerificationSheetDTO>
      */
-    public JsonVO<VerificationSheetDTO> getVerificationSheetDetail(@NotEmpty(message = "核销单ID不能为空") String id);
+    public JsonVO<VerificationSheetVO> getVerificationSheetDetail(@NotEmpty(message = "核销单ID不能为空") String id);
 
     /**
      * 新增核销单
+     *
      * @param verificationSheetAddDTO
      * @return JsonVO<VerificationSheetAddVO>
      */
-    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@NotNull(message = "核销单数据不能为空") VerificationSheetAddDTO verificationSheetAddDTO);
+    public JsonVO<VerificationSheetAddVO> addVerificationSheet(@NotNull(message = "核销单数据不能为空") VerificationSheetAddDTO verificationSheetAddDTO,@RequestHeader("Authorization") String Authorization);
 
     /**
      * 修改核销单
+     *
      * @param verificationSheetModifyDTO
      * @return JsonVO<VeritificationSheetAddVO>
      */
-    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@NotNull(message = "核销单修改数据不能为空") VerificationSheetModifyDTO verificationSheetModifyDTO);
+    public JsonVO<VerificationSheetModifyVO> updateVerificationSheet(@NotNull(message = "核销单修改数据不能为空") VerificationSheetModifyDTO verificationSheetModifyDTO,@RequestHeader("Authorization") String authorization);
 
     /**
      * 获取待核销单单据列表
@@ -96,7 +109,7 @@ public interface VerificationSheetApis {
      * 导出简单报表
      *
      * @param ids 核销单ID列表
-     * @return ResponseEntity<byte[]> 文件流
+     * @return ResponseEntity<byte [ ]> 文件流
      */
     public ResponseEntity<byte[]> exportBill(@NotEmpty(message = "核销单ID列表不能为空") List<String> ids);
 
@@ -104,7 +117,7 @@ public interface VerificationSheetApis {
      * 导出详细报表
      *
      * @param ids 核销单ID列表
-     * @return ResponseEntity<byte[]> 文件流
+     * @return ResponseEntity<byte [ ]> 文件流
      */
     public ResponseEntity<byte[]> exportBillInfo(@NotEmpty(message = "核销单ID列表不能为空") List<String> ids);
 }

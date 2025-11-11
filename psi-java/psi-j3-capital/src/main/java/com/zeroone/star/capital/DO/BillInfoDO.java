@@ -1,6 +1,7 @@
 package com.zeroone.star.capital.DO;
 
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -15,6 +16,7 @@ import java.math.BigDecimal;
  **/
 @Data
 @ApiModel("核销单详情实体")
+@TableName("bill_info")
 public class BillInfoDO {
 
     @ApiModelProperty(value = "核销类型", example = "预收冲应收")
@@ -32,6 +34,6 @@ public class BillInfoDO {
     @ApiModelProperty(value = "所属ID", example = "10001")
     private String pid;
 
-    @ApiModelProperty(value = "关联单据", example = "DOC20251024002")
+    @ApiModelProperty(value = "关联单据", example = "HXD20231201001")
     private String source;
 }
