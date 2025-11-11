@@ -63,6 +63,10 @@ public class ResourcesServiceImpl {
         for (Role role:roleList){
             String root=role.getRoot();
             List<String> funIds=extractFunIdsToIntegerList(root);
+            System.out.println("--------------");
+            System.out.println("funIds:"+funIds);
+            System.out.println("--------------");
+
             if(role.getKeyword()!=null){
                 keyWordAndFunIds.put(role.getKeyword(),funIds);
             }
@@ -143,9 +147,11 @@ public class ResourcesServiceImpl {
                         if (funItem instanceof JSONObject) {
                             Object idObj = ((JSONObject) funItem).get("id");
                             if (idObj != null) {
-                                try {
-                                    result.add((String) idObj);
-                                } catch (NumberFormatException ignored) {}
+                                // 修复：用 toString() 替代强转，兼容 Integer/String
+                                String idStr = idObj.toString().trim();
+                                if (!idStr.isEmpty()) {
+                                    result.add(idStr);
+                                }
                             }
                         }
                     }
