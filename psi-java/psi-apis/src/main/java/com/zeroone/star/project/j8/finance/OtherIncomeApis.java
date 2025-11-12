@@ -98,6 +98,6 @@ public interface OtherIncomeApis {
 
      * @return Excel文件流
      */
-    ResponseEntity<byte[]> exportDetailedReportExcel(@RequestBody Map<String, Object> body,HttpServletRequest request);
+    ResponseEntity<byte[]> exportDetailedReportExcel(@RequestBody List<String> iceIds,HttpServletRequest request);
     
 }
