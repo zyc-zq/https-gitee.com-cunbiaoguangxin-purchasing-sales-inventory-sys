@@ -39,7 +39,7 @@ public class CategoryController implements GoodsCateApis {
     @Resource
     ICategoryService categoryService;
 
-    @GetMapping("/queryTtree")
+    @GetMapping("/queryTree")
     @ApiOperation(value = "获取商品类别名称树")
     @ApiImplicitParam(name = "id",value = "查询商品树的根节点ID",required = true,example = "0")
     @Override
@@ -60,17 +60,17 @@ public class CategoryController implements GoodsCateApis {
     public JsonVO<CategoryDTO> queryById(@RequestParam("id") String id){
         CategoryDTO res=null;
         try {
-               res=categoryService.getById(id);
+            res=categoryService.getById(id);
 
         } catch (ResourceNotFoundException e) {
-          return JsonVO.fail(null);
+            return JsonVO.fail(null);
         }
         return JsonVO.success(res);
     }
 
 
     //根据名称关键字模糊查询商品类型，如果不输入名称则为返回全部商品类别
-    @GetMapping("/queryAall")
+    @GetMapping("/queryAll")
     @ApiOperation(value = "获取商品类别列表（条件）")
     @Override
     public JsonVO<PageDTO<CategoryDTO>> queryAll(@Validated CategoryQuery condition) {

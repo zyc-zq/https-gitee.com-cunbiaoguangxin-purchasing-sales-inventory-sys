@@ -10,6 +10,7 @@ import org.mapstruct.Named;
 @Mapper(componentModel="spring")
 public interface MsCategoryMapper {
 
+
     @Named("intToString")
     String intToString(Integer id);
 
@@ -30,11 +31,12 @@ public interface MsCategoryMapper {
      */
     Category categoryDtoToCategory(CategoryDTO dto);
 
-//    @Mapping(source = "id", target = "tnId", qualifiedByName = "intToString")
-//    @Mapping(source = "pid", target = "tnPid", qualifiedByName = "intToString")
+    /**
+     * 映射实体
+     * @param entity 实体
+     * @return DTO
+     */
     CategoryTreeNodeDTO categoryToCategoryTreeNodeDTO(Category entity);
 
-//    @Mapping(source = "tnId", target = "id", qualifiedByName = "StringToInt")
-//    @Mapping(source = "tnPid", target = "pid", qualifiedByName = "StringToInt")
-//    IsCategory categoryTreeNodeDTOToCategory(CategoryTreeNodeDTO dto);
+
 }

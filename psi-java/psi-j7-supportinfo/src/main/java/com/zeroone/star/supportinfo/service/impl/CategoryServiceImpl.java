@@ -37,7 +37,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
     public CategoryDTO getById(String id) {
         Category category=baseMapper.selectById(id);
         if(category==null){
-            throw new ResourceNotFoundException("查询失败：ID为"+ category.getId()+"的类别不存在");
+            throw new ResourceNotFoundException("查询失败：ID为"+ id +"的类别不存在");
         }
         return ms.categoryToCategoryDto(category);
     }
@@ -58,7 +58,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
     public CategoryTreeNodeDTO getNameTree(String id) {
         Category root=baseMapper.selectById(id);
         if(root==null){
-            throw new ResourceNotFoundException("查询树失败：ID为" + root.getId() + "的根节点不存在");
+            throw new ResourceNotFoundException("查询树失败：ID为" + id + "的根节点不存在");
         }
         CategoryTreeNodeDTO result=ms.categoryToCategoryTreeNodeDTO(root);
         buildChildren(result,id);
@@ -81,7 +81,6 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
             buildChildren(childDTO,child.getId());  // 递归构建子节点的子树
         }
     }
-
 
     @Override
     public boolean updateCategory(CategoryDTO categoryDTO) {

@@ -30,7 +30,7 @@ public class CategoryTreeNodeDTO implements Serializable {
 
     @NotNull(message = "所属类别不能为空")
     @ApiModelProperty(value = "商品父类id",example = "0")
-    private Integer pid;
+    private String pid;
 
     @NotBlank(message = "备注信息不能为空")
     private String data;
