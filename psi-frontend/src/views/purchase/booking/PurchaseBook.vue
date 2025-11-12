@@ -83,7 +83,17 @@
 
           <!-- 已审核状态：显示生成、反审核和刷新 -->
           <ButtonGroup v-else align="right" gap="0px">
-            <BusinessButton action-type="generate" @action="handleGenerate" />
+            <el-dropdown>
+              <el-button type="primary">
+                生成
+                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item @click="handleGeneratePurchaseOrder">采购单</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
             <BusinessButton action-type="unaudit" @action="handleUnaudit" />
             <BusinessButton action-type="refresh" @action="handleRefresh" />
             <el-button type="primary" @click="handleOpenReport"> 报表 </el-button>
@@ -333,19 +343,6 @@
     <!-- 底部表单 -->
     <DocumentForm ref="documentFormRef" :fields="purchaseBookFields" />
 
-    <!-- 生成单据弹窗 -->
-    <el-dialog
-      v-model="showGeneratePopup"
-      title="生成单据"
-      width="300px"
-      :close-on-click-modal="false"
-    >
-      <div class="generate-options">
-        <el-button class="generate-option-btn" @click="handleGeneratePurchaseOrder">
-          采购单
-        </el-button>
-      </div>
-    </el-dialog>
   </div>
 </template>
 
@@ -785,9 +782,6 @@ const supplierId = ref<string | null>(null)
 
 // 审核状态管理
 const isAudited = ref(false)
-
-// 生成弹窗控制
-const showGeneratePopup = ref(false)
 
 // 生成唯一ID的辅助函数
 const getUniqid = () => {
@@ -1779,13 +1773,6 @@ function handleRefresh() {
   }
 }
 
-/**
- * 生成按钮处理函数
- */
-function handleGenerate() {
-  console.log('打开生成弹窗')
-  showGeneratePopup.value = true
-}
 
 /**
  * 反审核按钮处理函数
@@ -1838,10 +1825,6 @@ function handleGeneratePurchaseOrder() {
   // 获取有效的表格数据用于传输
   const validTableData = allTableData.filter((item) => item.key != null)
   console.log('📊 有效数据条数:', validTableData.length)
-
-  // 关闭弹窗
-  showGeneratePopup.value = false
-  console.log('✅ 弹窗已关闭')
 
   // 使用 Pinia Store 存储传输数据
   const transferData = {
@@ -2143,36 +2126,6 @@ onMounted(() => {
   }
 }
 
-/* 生成弹窗样式 */
-.generate-options {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 10px 0;
-}
-
-.generate-option-btn {
-  width: 100%;
-  height: 50px;
-  font-size: 16px;
-  font-weight: 500;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border: none;
-  color: white;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-}
-
-.generate-option-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-}
-
-.generate-option-btn:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
-}
 
 /* AG-Grid 主题样式 */
 .ag-theme-alpine {

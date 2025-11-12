@@ -93,9 +93,20 @@
           <el-button class="ml8" @click="toggleApprove">反审核</el-button>
         </template>
 
-        <!-- 未审核时：显示 保存 + 审核（隐藏"生成"） -->
+        <!-- 未审核时：显示 生成 + 审核 -->
         <template v-else>
-          <el-button type="primary" @click="save">保存</el-button>
+          <el-dropdown>
+            <el-button type="primary">
+              生成
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="handleGeneratePurchaseOrder">采购单</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+
           <el-button class="ml8" @click="toggleApprove">审核</el-button>
         </template>
       </div>
@@ -328,6 +339,20 @@
           </template>
         </el-dialog>
 
+        <!-- 生成单据弹窗 -->
+        <el-dialog
+          v-model="showGeneratePopup"
+          title="生成单据"
+          width="300px"
+          :close-on-click-modal="false"
+        >
+          <div class="generate-options">
+            <el-button class="generate-option-btn" @click="handleGeneratePurchaseOrder">
+              采购单
+            </el-button>
+          </div>
+        </el-dialog>
+
         <!-- 你的商品选择弹窗（文件名：operationpoptable.vue） -->
         <OperationPopTable
           v-if="showProductPopup"
@@ -375,6 +400,7 @@ import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
 import type { PurchaseOrderDetailResponse, PurchaseOrderDetailItem, PurchaseOrderUpdateDTO } from '@/apis/purchase/order'
 import { PurchaseOrderAPI } from '@/apis/purchase/order'
 import type { ComponentPublicInstance } from 'vue'
+import { usePurchaseStore } from '@/stores/purchase'
 
 /* props & emits */
 interface Props {
@@ -385,6 +411,9 @@ const props = defineProps<Props>()
 const emit = defineEmits(['update:visible', 'save'])
 
 const router = useRouter()
+
+// 初始化 Pinia store
+const purchaseStore = usePurchaseStore()
 
 // DocumentForm 组件引用
 const documentFormRef = ref<ComponentPublicInstance<{ formdata: any }> | null>(null)
@@ -509,6 +538,9 @@ const batchWarehouseVisible = ref(false)
 // 商品弹窗控制
 const showProductPopup = ref(false)
 const currentRowIndex = ref<number | null>(null)
+
+// 生成弹窗控制
+const showGeneratePopup = ref(false)
 
 /** 切换某行的弹层显示状态 */
 function toggleRowPopover(index: number) {
@@ -745,37 +777,80 @@ function resetForm() {
   rowPopoverVisible.value = [false]
 }
 
-/* 生成下拉：携带数据并跳转 */
+/* 生成下拉：携带数据并跳转（已审核状态下使用） */
 function generateTo(type: 'purchaseOrder') {
-  // 有效商品行（过滤掉空行）
-  const validRows = tableData.value.filter((r) => r.productName)
+  handleGeneratePurchaseOrder()
+}
 
-  // 打包要传递的数据
-  const payload = {
-    from: 'purchase-book-detail',
-    header: { ...header },
-    supplier: { name: supplierModel.name },
-    tableData: validRows,
-    footer: { ...footer },
-    isApproved: isApproved.value,
-    timestamp: Date.now()
+/**
+ * 生成采购单处理函数（与 PurchaseBook.vue 保持一致）
+ */
+function handleGeneratePurchaseOrder() {
+  console.log('🚀 [handleGeneratePurchaseOrder] 开始执行')
+
+  // 获取有效的表格数据（过滤掉空行）
+  const validRows = tableData.value.filter((r) => r.productName && r.productName.trim() !== '')
+  console.log('📊 有效数据条数:', validRows.length)
+
+  // 将表格数据转换为与 PurchaseBook.vue 兼容的格式
+  const transferTableData = validRows.map((row) => ({
+    key: row.goodsId || row.productCode || null,
+    name: row.productName,
+    number: row.productCode,
+    spec: row.spec,
+    attr: row.attr,
+    unit: row.unit,
+    warehouse: row.warehouse,
+    warehouseId: row.warehouseId || null,
+    price: Number(row.price) || 0,
+    nums: Number(row.quantity) || 0,
+    handle: Number(row.warenumber) || 0,
+    discount: 0,
+    dsc: 0,
+    total: Number(row.amount) || 0,
+    tax: Number(row.taxRate) || 0,
+    tat: Number(row.taxAmount) || 0,
+    tpt: Number(row.total) || 0,
+    data: row.remark || '',
+    goodsType: 0
+  }))
+
+  // 使用 Pinia Store 存储传输数据
+  const transferData = {
+    tableData: transferTableData,
+    supplier: supplierModel.name || '',
+    documentDate: header.documentDate || '',
+    documentNumber: header.documentNumber || '',
+    from: 'purchase-book-detail'
+  }
+  console.log('📦 准备传输的数据:', transferData)
+
+  // 检查方法是否存在
+  if (typeof purchaseStore.setTransferData === 'function') {
+    purchaseStore.setTransferData(transferData)
+    console.log('✅ 传输数据已存储到 Store')
+  } else {
+    console.error('❌ setTransferData 方法不存在，使用备用方案')
+    // 备用方案：直接设置 state（使用类型断言避免类型检查错误）
+    purchaseStore.$patch({
+      transferData: {
+        ...transferData,
+        timestamp: Date.now()
+      } as any
+    })
+    console.log('✅ 使用 $patch 存储传输数据')
   }
 
-  // 存到 sessionStorage，让目标页读取
-  sessionStorage.setItem('PB_DETAIL_TRANSFER', JSON.stringify(payload))
-
-  // 构造路由目标：跳转到采购单页面
+  // 跳转到采购单页面
   const targetRoute = {
-    path: '/purchase-order', // 采购单路由
+    path: '/purchase-order',
     query: {
       from: 'purchase-booking',
       dataTransfer: 'true'
     }
   }
-
   console.log('🎯 准备跳转到:', targetRoute)
 
-  // 执行跳转
   router
     .push(targetRoute)
     .then(() => {
@@ -791,7 +866,7 @@ function generateTo(type: 'purchaseOrder') {
       ElMessage.error('路由跳转失败，请检查路由配置')
     })
 
-  console.log('🏁 [generateTo] 执行完成')
+  console.log('🏁 [handleGeneratePurchaseOrder] 执行完成')
 }
 
 /** 计算 el 内（纯文本）的光标位置 */
@@ -1441,5 +1516,36 @@ const save = async () => {
   justify-content: flex-end;
   padding: 10px 0;
   gap: 10px;
+}
+
+/* 生成弹窗样式 */
+.generate-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.generate-option-btn {
+  width: 100%;
+  height: 50px;
+  font-size: 16px;
+  font-weight: 500;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.generate-option-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.generate-option-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
 }
 </style>
