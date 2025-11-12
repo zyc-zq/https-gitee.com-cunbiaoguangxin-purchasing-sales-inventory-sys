@@ -22,26 +22,16 @@ public class StockDetailReportController implements StockDetailReportApis {
     public StockDetailReportController(StockDetailReportService stockDetailReportService) {
         this.stockDetailReportService = stockDetailReportService;
     }
-    /**
-     * 获取商品收发明细列表
-     *
-     * @param query 查询条件
-     * @return null
-     */
+
     @GetMapping("/list")
     @ApiOperation("获取商品收发明细列表")
     public JsonVO<PageDTO<StockDetailReportVO>> getDetailList(StockDetailReportQuery query) {
-        return stockDetailReportService.listStockDetail(query);
+        return JsonVO.success(stockDetailReportService.listStockDetail(query));
     }
 
-    /**
-     * 导出商品收发明细数据
-     *
-     * @return null
-     */
     @GetMapping("/export")
     @ApiOperation("导出商品收发明细数据")
-    public void exportDetailData(StockDetailReportQuery stockDetailReportQuery,HttpServletResponse response) {
+    public void exportDetailData(StockDetailReportQuery stockDetailReportQuery, HttpServletResponse response) {
         stockDetailReportService.exportDetailData(stockDetailReportQuery, response);
     }
 }
