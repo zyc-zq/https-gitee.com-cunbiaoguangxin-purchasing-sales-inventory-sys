@@ -215,9 +215,8 @@ const openDetail = async (row: RowData) => {
 }
 
 const handleDetailSave = (payload: any) => {
-  // 这里按需把修改回写到表格或提交后端
-  // 示例：仅提示并关闭
-  ElMessage.success('详情已保存（示例）')
+  // 保存操作已在 PurchaseBookDetailDialog 组件内部完成
+  // 这里只需要关闭对话框并刷新列表
   detailVisible.value = false
   // 保存成功后刷新列表
   purchaseSearchRef.value?.search?.({})
