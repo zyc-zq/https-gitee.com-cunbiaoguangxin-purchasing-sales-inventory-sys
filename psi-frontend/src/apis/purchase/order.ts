@@ -96,6 +96,8 @@ export interface PurchaseOrderListQuery {
 
 // 采购订单列表数据对象
 export interface PurchaseOrderListItem {
+  /** 订单ID */
+  id?: number
   /** 实际金额 */
   actual: string | number
   /** 到货日期 */
@@ -394,6 +396,61 @@ export class PurchaseOrderAPI {
     } catch (error) {
       console.warn('日期格式转换失败:', dateValue, error)
       return String(dateValue)
+    }
+  }
+
+  /**
+   * 批量审核/反审核采购订单
+   * 接口路径: /j3-purchase/purchase-order/audit
+   * 请求方法: PUT
+   * @param ids 订单ID数组
+   * @param type 操作类型：1=审核，0=反审核
+   * @returns 响应数据
+   */
+  static async auditPurchaseOrders(
+    ids: number[],
+    type: 0 | 1
+  ): Promise<ApiResponse<string[]>> {
+    try {
+      if (!ids || ids.length === 0) {
+        throw new Error('订单ID数组不能为空')
+      }
+
+      if (type === undefined || type === null) {
+        throw new Error('操作类型不能为空')
+      }
+
+      // 过滤掉无效的ID
+      const validIds = ids
+        .map(id => typeof id === 'number' ? id : parseInt(String(id), 10))
+        .filter(id => !isNaN(id) && id > 0)
+
+      if (validIds.length === 0) {
+        throw new Error('订单ID数组中没有有效的订单ID')
+      }
+
+      // 按照接口文档，参数名是 ids 和 type（type: 1=审核，0=反审核）
+      const requestData = {
+        ids: validIds,
+        type: type
+      }
+
+      const result = await this.http.put<string[]>(
+        `${currBaseUrl}/audit`,
+        requestData,
+        {
+          upType: DataUpType.json,
+          showLoading: true
+        }
+      )
+      return result
+    } catch (error: any) {
+      console.error('批量审核/反审核采购订单失败:', error)
+      if (error.response) {
+        console.error('响应数据:', error.response.data)
+        console.error('响应状态:', error.response.status)
+      }
+      throw error
     }
   }
 }
