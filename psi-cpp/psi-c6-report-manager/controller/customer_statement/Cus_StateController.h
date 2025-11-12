@@ -14,12 +14,8 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-
 #define API_TAG ZH_WORDS_GETTER("Cus_StateController.tags.t1")
 #define API_TAG2 ZH_WORDS_GETTER("Cus_StateController.tags.t1")
-
-
-
 class Cus_StateController :public oatpp::web::server::api::ApiController
 {
 	//定义控制访问入口
@@ -34,7 +30,7 @@ public:			//定义接口
 		// 定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(Cus_State_AllpageJsonVO);
 		// 定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("Cus_StateController.tags.t1"));
 		// 定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 		// 定义其他查询参数描述

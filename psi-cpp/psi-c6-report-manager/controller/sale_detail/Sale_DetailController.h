@@ -13,9 +13,6 @@
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 
-#define API_TAG ZH_WORDS_GETTER("Sale_DetailController.tags")
-
-
 
 class Sale_DetailController :public oatpp::web::server::api::ApiController
 {
@@ -32,7 +29,7 @@ public:			//定义接口
 		// 定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(Sale_DetailpageJsonVO);
 		// 定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("Sale_DetailController.tags"));
 		// 定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 		// 定义其他查询参数描述
@@ -63,7 +60,7 @@ public:			//定义接口
 	}
 
 	// 3.1 定义导出接口描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sale_Detail.export.summary"), exportSample, Sale_DetailQuery, Void, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sale_Detail.export.summary"), exportSample, Sale_DetailQuery, Void, ZH_WORDS_GETTER("Sale_DetailController.tags"));
 	// 3.2 定义导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/saleDetail/export", exportSample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(saDetailQuery, Sale_DetailQuery, queryParams); return execExportSa_Detail(saDetailQuery););

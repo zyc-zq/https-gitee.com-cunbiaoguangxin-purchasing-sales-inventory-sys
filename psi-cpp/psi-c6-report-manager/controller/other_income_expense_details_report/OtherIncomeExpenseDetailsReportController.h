@@ -38,7 +38,7 @@ public:
 		//定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(OtherIncomeExpenseDetailsReportPageVO);
 		//定义标签
-		API_DEF_ADD_TAG(API_TAG2);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("other_income_expense_details_report.tags.t1"));
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 
@@ -63,7 +63,7 @@ public:
 	// 3.1 导出接口描述 导出全部
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("other_income_expense_details_report.export.summary"),
-		exportOtherIncomeExpenseDetailsReportXlsx, OtherIncomeExpenseDetailsReportQuery, Void, ZH_WORDS_GETTER("other_income_expense_details_report.tags.t1")
+		exportOtherIncomeExpenseDetailsReportXlsx, OtherIncomeExpenseDetailsReportQuery, Void, API_TAG2
 	);
 	// 3.2 导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/otherIncomeExpenseDetailsReport/export.xlsx", exportOtherIncomeExpenseDetailsReportXlsx, QUERIES(QueryParams, queryParams),
