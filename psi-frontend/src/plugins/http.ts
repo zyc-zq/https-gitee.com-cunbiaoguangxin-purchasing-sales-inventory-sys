@@ -117,7 +117,8 @@ export default {
           // 关闭网络加载提示
           closeLoading()
           // 根据状态码处理数据
-          if ('code' in response.data) {
+          // 确保 response.data 是对象类型，避免使用 'in' 操作符时出错
+          if (response.data && typeof response.data === 'object' && 'code' in response.data) {
             const data = response.data
             switch (data.code) {
               case dataCode.SUCCESS:

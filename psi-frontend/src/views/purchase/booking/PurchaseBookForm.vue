@@ -4,12 +4,12 @@
     <div class="toolbar">
       <div class="toolbar-left">
         <!-- 左上角搜索组件 -->
-        <GoodSearchForm
-          :model-value="searchModel"
-          @update:model-value="(val) => Object.assign(searchModel, val)"
+        <PurchaseSearchForm
+          :page-index="currentPage"
+          :page-size="pageSize"
           class="mr-8"
-          @search="onGoodSearch"
-          ref="goodSearchRef"
+          @search="handlePurchaseSearch"
+          ref="purchaseSearchRef"
         />
       </div>
       <div class="toolbar-right">
@@ -168,10 +168,11 @@ import {
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import PurchaseBookDetailDialog from './PurchaseBookDetailDialog.vue'
-import { PurchaseOrderAPI, type PurchaseOrderListQuery, type PurchaseOrderListItem } from '@/apis/purchase/order'
+import type { PurchaseOrderListQuery, PurchaseOrderListItem } from '@/apis/purchase/order'
+import type { PageDTO } from '@/apis/type'
 
 /** 外部组件 */
-import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
+import { PurchaseSearchForm } from '@/components/goodSearchConpoent'
 import OperationButtons from '@/components/operationbuttons/OperationButtons.vue'
 
 const detailVisible = ref(false)
@@ -251,42 +252,8 @@ const pagedData = computed(() => {
   return tableData.value
 })
 
-/** ---------------- 搜索组件对接（本地筛选） ---------------- */
-type SearchFormData = {
-  goods?: string
-  number?: string
-  supplier?: any
-  people?: any
-  user?: any
-  startTime?: string
-  endTime?: string
-  startArrival?: string
-  endArrival?: string
-  examine?: number | string // 1 未审核，2 已审核
-  state?: number | string // 1 未入库 / 2 部分入库 / 3 已入库 / 4 关闭
-  data?: string // 备注
-  [k: string]: any
-}
-const searchModel = reactive<SearchFormData>({})
-const goodSearchRef = ref<InstanceType<typeof GoodSearchForm> | null>(null)
-
-
-const toTime = (d?: string) => (d ? new Date(d).getTime() : NaN)
-const toText = (v: any) => {
-  if (v == null) return ''
-  if (typeof v === 'object') return v.label || v.name || v.text || String(v.id ?? '')
-  return String(v)
-}
-const includes = (src?: string, kw?: string) =>
-  (src ?? '').toLowerCase().includes((kw ?? '').trim().toLowerCase())
-
-const examineMap: Record<string | number, string> = { 1: '未审核', 2: '已审核' }
-const stockMap: Record<string | number, string> = {
-  1: '未入库',
-  2: '部分入库',
-  3: '已入库',
-  4: '关闭'
-}
+/** ---------------- 搜索组件对接 ---------------- */
+const purchaseSearchRef = ref<InstanceType<typeof PurchaseSearchForm> | null>(null)
 
 // 将后端数据转换为前端 RowData 格式
 const convertToRowData = (item: PurchaseOrderListItem): RowData => {
@@ -306,106 +273,13 @@ const convertToRowData = (item: PurchaseOrderListItem): RowData => {
   }
 }
 
-// 将前端搜索条件转换为后端查询参数
-const convertSearchToQuery = (cond: SearchFormData): PurchaseOrderListQuery => {
-  const query: PurchaseOrderListQuery = {
-    pageIndex: currentPage.value,
-    pageSize: pageSize.value
-  }
-
-  // 商品名称
-  if (cond.goods) {
-    query.name = cond.goods
-  }
-
-  // 单据编号
-  if (cond.number) {
-    query.number = cond.number
-  }
-
-  // 供应商（如果是对象，提取 ID 或 label）
-  if (cond.supplier) {
-    query.supplier = toText(cond.supplier)
-  }
-
-  // 关联人员（如果是对象，提取 ID 或 label）
-  if (cond.people) {
-    query.people = toText(cond.people)
-  }
-
-  // 制单人（如果是对象，提取 ID 或 label）
-  if (cond.user) {
-    query.user = toText(cond.user)
-  }
-
-  // 审核状态（需要转换：1 -> '未审核', 2 -> '已审核'）
-  if (cond.examine) {
-    query.examine = examineMap[cond.examine] || String(cond.examine)
-  }
-
-  // 入库状态（需要转换）
-  if (cond.state) {
-    query.state = stockMap[cond.state] || String(cond.state)
-  }
-
-  // 单据时间范围
-  if (cond.startTime) {
-    query.documentStartTime = cond.startTime
-  }
-  if (cond.endTime) {
-    query.documentEndTime = cond.endTime
-  }
-
-  // 到货日期范围
-  if (cond.startArrival) {
-    query.arrivalStartTime = cond.startArrival
-  }
-  if (cond.endArrival) {
-    query.arrivalEndTime = cond.endArrival
-  }
-
-  // 备注
-  if (cond.data) {
-    query.data = cond.data
-  }
-
-  return query
-}
-
-// 加载采购订单列表
-const loadPurchaseOrderList = async (cond?: SearchFormData) => {
-  try {
-    const query = convertSearchToQuery(cond || searchModel)
-    
-    console.log('查询采购订单列表，参数:', query)
-    
-    const response = await PurchaseOrderAPI.getPurchaseOrderList(query)
-    
-    if (response.code === 10000 && response.data) {
-      // 转换数据格式
-      tableData.value = (response.data.rows || []).map(convertToRowData)
-      total.value = response.data.total || 0
-      
-      console.log('获取采购订单列表成功，共', total.value, '条，当前页', tableData.value.length, '条')
-    } else {
-      ElMessage.error(response.message || '获取采购订单列表失败')
-      tableData.value = []
-      total.value = 0
-    }
-  } catch (error: any) {
-    console.error('加载采购订单列表失败:', error)
-    const errorMessage = error?.response?.data?.message || error?.message || '获取采购订单列表失败，请稍后重试'
-    ElMessage.error(errorMessage)
-    tableData.value = []
-    total.value = 0
-  }
-}
-
-const onGoodSearch = (payload: SearchFormData) => {
-  // 重置到第一页
-  currentPage.value = 1
-  // 调用 API 查询
-  loadPurchaseOrderList(payload && Object.keys(payload).length ? payload : searchModel)
+// 处理采购搜索组件的搜索事件
+const handlePurchaseSearch = (query: PurchaseOrderListQuery, result: PageDTO<PurchaseOrderListItem>) => {
+  // 更新表格数据
+  tableData.value = (result.rows || []).map(convertToRowData)
+  total.value = result.total || 0
+  
+  console.log('采购订单搜索完成，共', total.value, '条，当前页', tableData.value.length, '条')
 }
 
 /** ---------------- 批量/导入/刷新 ---------------- */
@@ -420,9 +294,9 @@ const onRefresh = async () => {
     // 重置分页
     currentPage.value = 1
     // 重置搜索组件
-    goodSearchRef.value?.resetForm?.()
-    // 重新加载数据
-    await loadPurchaseOrderList({})
+    purchaseSearchRef.value?.resetForm?.()
+    // 重新加载数据（通过搜索组件触发）
+    purchaseSearchRef.value?.search?.({})
     ElMessage.success('已刷新')
   } catch (error) {
     console.error('刷新失败:', error)
@@ -441,7 +315,7 @@ const onImportData = async (rows: any[]) => {
   // await PurchaseOrderAPI.importPurchaseOrders(rows)
   
   // 导入成功后重新加载列表
-  await loadPurchaseOrderList()
+  purchaseSearchRef.value?.search?.({})
   ElMessage.success(`已导入 ${rows.length} 条记录`)
 }
 
@@ -456,7 +330,7 @@ const onDelete = (row: RowData) => {
       // TODO: 调用删除接口
       // await PurchaseOrderAPI.deletePurchaseOrder(row.orderNo)
       // 删除成功后重新加载列表
-      await loadPurchaseOrderList()
+      purchaseSearchRef.value?.search?.({})
       ElMessage.success('删除成功')
     })
     .catch(() => {})
@@ -500,7 +374,7 @@ const onBatchExamine = async (type: 0 | 1) => {
   }
 
   // 重新加载列表
-  await loadPurchaseOrderList()
+  purchaseSearchRef.value?.search?.({})
 
   ElMessage.success(`操作成功！共处理 ${validRows.length} 条单据`)
 }
@@ -535,7 +409,7 @@ const onBatchDelete = () => {
       }
 
       // 重新加载列表
-      await loadPurchaseOrderList()
+      purchaseSearchRef.value?.search?.({})
 
       ElMessage.success(`删除成功！共删除 ${orderNos.length} 条单据`)
     })
@@ -576,19 +450,20 @@ const xScrollScroll = () => {
 // 分页变化处理
 const handlePageChange = (page: number) => {
   currentPage.value = page
-  loadPurchaseOrderList()
+  // 分页变化会自动触发 PurchaseSearchForm 的搜索
 }
 
 // 每页条数变化处理
 const handleSizeChange = (size: number) => {
   pageSize.value = size
   currentPage.value = 1
-  loadPurchaseOrderList()
+  // 分页变化会自动触发 PurchaseSearchForm 的搜索
 }
 
 onMounted(async () => {
-  // 初始化加载数据
-  await loadPurchaseOrderList()
+  // 初始化加载数据（通过搜索组件触发）
+  await nextTick()
+  purchaseSearchRef.value?.search?.({})
 
   await nextTick()
   const tableEl = (tableRef.value?.$el ?? null) as HTMLElement | null
