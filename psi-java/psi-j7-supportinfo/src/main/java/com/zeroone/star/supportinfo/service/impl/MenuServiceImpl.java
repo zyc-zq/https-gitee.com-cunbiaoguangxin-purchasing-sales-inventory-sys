@@ -46,10 +46,12 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
      * @param userId 用户ID
      * @return 可用的菜单列表
      */
+    /**
+     * 获取用户可用的常用功能菜单
+     */
     @Override
     @Transactional(readOnly = true)
     public List<MenuDTO> getAvailableOftenMenus(String userId) {
-
         // 获取用户已配置的 key
         List<String> configuredKeys = oftenMapper.selectConfiguredKeys(userId);
 
@@ -58,25 +60,19 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
         query.isNotNull(Menu::getKey).ne(Menu::getKey, "");
         List<Menu> allMenus = this.list(query);
 
-        List<MenuDTO> available = allMenus.stream()
+        return allMenus.stream()
                 .filter(menu -> !configuredKeys.contains(menu.getKey()))
                 .map(this::convertToMenuDTO)
                 .collect(Collectors.toList());
-
-        return available;
     }
 
     /**
      * 获取用户已配置的常用功能菜单（分页）
-     *
-     * @param query 查询参数
-     * @return 分页的 UserOftenDTO 结果
      */
     @Override
     @Transactional(readOnly = true)
     public PageDTO<UserOftenDTO> getConfiguredOftenMenus(UserOftenQuery query) {
         String userId = query.getUserId();
-
         Page<Often> page = new Page<>(query.getPageIndex(), query.getPageSize());
 
         LambdaQueryWrapper<Often> wrapper = new LambdaQueryWrapper<>();
@@ -92,40 +88,49 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
     private UserOftenDTO convertOftenToUserOftenDTO(Often often) {
         UserOftenDTO dto = new UserOftenDTO();
         dto.setUserId(often.getUser());
+
         LambdaQueryWrapper<Menu> query = new LambdaQueryWrapper<>();
         query.eq(Menu::getKey, often.getKey());
         Menu menu = this.getOne(query);
 
-        MenuDTO menuDTO = getMenuDTO(often, menu);
+        MenuDTO menuDTO = menu != null
+                ? convertToMenuDTO(menu)
+                : buildFallbackMenuDTO(often);
 
         dto.setMenus(Collections.singletonList(menuDTO));
         return dto;
     }
 
-    private static MenuDTO getMenuDTO(Often often, Menu menu) {
-        MenuDTO menuDTO = new MenuDTO();
-        if (menu != null) {
-            menuDTO.setId(menu.getId());
-            menuDTO.setName(menu.getName());
-            menuDTO.setKey(menu.getKey());
-            menuDTO.setResource(menu.getResource());
-            menuDTO.setIco(menu.getIco());
-        } else {
-            // 菜单已被删除或不存在
-            menuDTO.setId("");
-            menuDTO.setName(often.getName());
-            menuDTO.setKey(often.getKey());
-            menuDTO.setResource("");
-            menuDTO.setIco("");
-        }
-        return menuDTO;
+    /**
+     * 构建菜单不存在时的兜底 MenuDTO（保留名称和 key，root 设为空）
+     */
+    private MenuDTO buildFallbackMenuDTO(Often often) {
+        MenuDTO dto = new MenuDTO();
+        dto.setId("");
+        dto.setName(often.getName());
+        dto.setKey(often.getKey());
+        dto.setResource("");
+        dto.setIco("");
+        dto.setRoot(""); // 菜单已删除，无法获取 root
+        return dto;
+    }
+
+    /**
+     * 将 Menu 实体转换为 MenuDTO
+     */
+    private MenuDTO convertToMenuDTO(Menu menu) {
+        MenuDTO dto = new MenuDTO();
+        dto.setId(menu.getId());
+        dto.setName(menu.getName());
+        dto.setKey(menu.getKey());
+        dto.setResource(menu.getResource());
+        dto.setIco(menu.getIco());
+        dto.setRoot(menu.getRoot());
+        return dto;
     }
 
     /**
      * 保存用户常用功能菜单
-     *
-     * @param reqDTO 请求参数
-     * @return 保存结果
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -178,15 +183,5 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements IM
         } catch (Exception e) {
             throw new RuntimeException("保存失败: " + e.getMessage(), e);
         }
-    }
-
-    private MenuDTO convertToMenuDTO(Menu menu) {
-        MenuDTO dto = new MenuDTO();
-        dto.setId(menu.getId());
-        dto.setName(menu.getName());
-        dto.setKey(menu.getKey());
-        dto.setResource(menu.getResource());
-        dto.setIco(menu.getIco());
-        return dto;
     }
 }
