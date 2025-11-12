@@ -67,4 +67,55 @@ public:
 	}
 };
 
+/**
+ * 人员管理匹配映射
+ */
+class PersonnelMapper : public Mapper<PersonnelFileDO>
+{
+public:
+	PersonnelFileDO mapper(ResultSet* resultSet) const override
+	{
+		PersonnelFileDO data;
+		data.setId(resultSet->getString("id"));
+		data.setName(resultSet->getString("name"));
+		data.setPy(resultSet->getString("py"));
+		data.setNumber(resultSet->getString("number"));
+		data.setFrame(resultSet->getString("frame"));
+		//data.setSex(resultSet->getInt("sex"));
+		data.setSex(static_cast<int8_t>(resultSet->getInt("sex")));
+		data.setTel(resultSet->getString("tel"));
+		data.setAdd(resultSet->getString("add"));
+		data.setCard(resultSet->getString("card"));
+		data.setData(resultSet->getString("data"));
+		//data.setMore(resultSet->getString("more"));
+		return data;
+	}
+};
+
+/**
+ * 人员管理匹配映射-创建智能指针对象
+ */
+class PtrPersonnelMapper : public Mapper<PtrPersonnelFileDO>
+{
+public:
+	PtrPersonnelFileDO mapper(ResultSet* resultSet) const override
+	{
+		auto data = std::make_shared<PersonnelFileDO>();
+		//data.setId(resultSet->getString("id"));
+		data->setId(resultSet->getString("id"));
+		data->setName(resultSet->getString("name"));
+		data->setPy(resultSet->getString("py"));
+		data->setNumber(resultSet->getString("number"));
+		data->setFrame(resultSet->getString("frame"));
+		//data->setSex(resultSet->getInt("sex"));
+		data->setSex(static_cast<int8_t>(resultSet->getInt("sex")));
+		data->setTel(resultSet->getString("tel"));
+		data->setAdd(resultSet->getString("add"));
+		data->setCard(resultSet->getString("card"));
+		data->setData(resultSet->getString("data"));
+		data->setMore(resultSet->getString("more"));
+		return data;
+	}
+};
+
 #endif // !_PERSONNEL_MAPPER_

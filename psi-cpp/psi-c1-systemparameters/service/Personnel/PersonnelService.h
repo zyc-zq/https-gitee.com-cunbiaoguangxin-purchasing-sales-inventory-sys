@@ -18,6 +18,7 @@
 #include "domain/dto/Personnel/PersonnelDTO.h"
 #include "domain/dto/Personnel/PersonnelImportReportDTO.h"
 #include "domain/dto/Personnel/PersonnelDeleteDTO.h"
+#include "domain/query/Personnel/PersonnelQuery.h"
 
 /**
  * 人员管理服务实现
@@ -44,6 +45,11 @@ public:
 
 	// 检查组织是否存在
 	bool isFrameExist(const oatpp::String& frame);
+
+	// 分页查询所有数据
+	PersonnelListPageDTO::Wrapper listAll(const PersonnelQuery::Wrapper& query);
+	// 通过ID查询单个数据
+	PersonnelDetailDTO::Wrapper getById(const oatpp::String& id);
 
 
 };

@@ -16,12 +16,24 @@
 #define _PERSONNEL_DAO_
 #include "BaseDAO.h"
 #include "domain/do/Personnel/PersonnelDO.h"
+#include "domain/query/Personnel/PersonnelQuery.h"
 
 /**
  * 人员管理数据库操作实现
  */
 class PersonnelDAO : public BaseDAO
 {
+private:
+	//************************************
+	// Method:      queryConditionBuilder
+	// FullName:    PersonnelDAO::queryConditionBuilder
+	// Access:      private 
+	// Returns:     std::string 返回条件SQL语句，即WHERE部分的语句
+	// Parameter:   const PersonnelQuery::Wrapper& query 查询数据对象
+	// Parameter:   SqlParams& params 存放查询数据的参数对象
+	// Description: 查询条件构建器，根据PersonnelQuery对象动态构建查询条件相关参数
+	//************************************
+	inline std::string queryConditionBuilder(const PersonnelQuery::Wrapper& query, SqlParams& params);
 public:
 	// 新增数据
 	bool insert(const PersonnelFileDO& one);
@@ -42,6 +54,16 @@ public:
 
 	//frame是否存在
 	bool isFrameExist(const oatpp::String& frame);
+
+	// 统计数据条数
+	uint64_t count(const PersonnelQuery::Wrapper& query);
+	// 分页查询数据
+	std::list<PersonnelFileDO> selectWithPage(const PersonnelQuery::Wrapper& query);
+	// 通过姓名查询数据
+	std::list<PersonnelFileDO> selectByName(const string& name);
+	// 通过ID查询数据
+	//PtrPersonnelFileDO selectById(std::string id);
+
 };
 
 

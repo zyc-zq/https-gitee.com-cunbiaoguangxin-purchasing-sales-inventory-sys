@@ -50,13 +50,29 @@
 
 PersonnelListPageJsonVO::Wrapper PersonnelController::executeQueryAll(const PersonnelQuery::Wrapper& query)
 {
-	return{};
+	// 定义一个Service
+	PersonnelService service;
+	// 查询数据
+	auto result = service.listAll(query);
+	// 响应结果
+	auto jvo = PersonnelListPageJsonVO::createShared();
+	jvo->success(result);
+	return jvo;
 }
 
 PersonnelDetailJsonVO::Wrapper PersonnelController::executeQueryOne(const String& id)
 {
-	return {};
+	PersonnelService per;
+	auto jvo = PersonnelDetailJsonVO::createShared();
+	auto data = per.getById(id);
+	if (data)
+		jvo->success(data);
+	else
+		jvo->fail({});
+	return jvo;
+	//return {};
 }
+
 
 
 

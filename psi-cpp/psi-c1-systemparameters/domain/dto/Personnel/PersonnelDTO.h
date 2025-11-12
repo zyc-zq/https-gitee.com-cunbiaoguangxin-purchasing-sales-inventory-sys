@@ -61,6 +61,8 @@ class PersonnelListDTO : public oatpp::DTO
 	API_DTO_FIELD_DEFAULT(String, frame, ZH_WORDS_GETTER("per.field.frame"));
 	// 人员名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("per.field.name"));
+	// 拼音信息
+	// API_DTO_FIELD_DEFAULT(String, py, ZH_WORDS_GETTER("per.field.py"));
 	// 人员编号
 	API_DTO_FIELD_DEFAULT(String, number, ZH_WORDS_GETTER("per.field.number"));
 	// 人员性别
