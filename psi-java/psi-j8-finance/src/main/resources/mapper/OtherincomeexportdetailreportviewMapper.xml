@@ -4,32 +4,40 @@
 
     <select id="list" resultType="com.zeroone.star.finance.entity.Otherincomeexportdetailreportview">
         SELECT
-        ice.id           AS iceId,
-        customer.name     AS customer,
-        ice.time         AS time,
-        ice.number       AS number,
-        ice.data         AS data,
-        ice.total        AS total,
-        account.name      AS account,
-        people.name       AS people,
-        ice_info.id      AS iceInfoId,
-        ice.money   AS money,
-        ice_bill.id      AS iceBillId,
-        ice_bill.money   AS billMoney
-        FROM ice
-        left join ice_bill on ice.id = ice_bill.pid
-        left join ice_info on ice.id = ice_info.pid
-        left join customer on ice.customer = customer.id
-        left join frame on ice.frame = frame.id
-        left join account on ice.account = account.id
-        left join people on ice.people = people.id
+        i.id AS iceId,
+        c.name AS customer,
+        i.time AS time,
+        i.number AS number,
+        i.data AS data,
+        i.total AS total,
+        a.name AS account,
+        p.name AS people,
+        ii.id AS iceInfoId,
+        ii.money AS money, -- 明细金额用 ice_info.money
+        b.billIds AS iceBillId, -- 如果你要展示多个ID，用字符串承接
+        b.billMoney AS billMoney,
+        et.name AS iet
+        FROM ice i
+        JOIN ice_info ii ON ii.pid = i.id
+        LEFT JOIN (
+        SELECT pid,
+        SUM(money) AS billMoney,
+        GROUP_CONCAT(id ORDER BY id) AS billIds -- 可选
+        FROM ice_bill
+        GROUP BY pid
+        ) b ON b.pid = i.id
+        LEFT JOIN customer c ON c.id = i.customer
+        LEFT JOIN account a ON a.id = i.account
+        LEFT JOIN people p ON p.id = i.people
+        LEFT JOIN iet et ON et.id = ii.iet
         <where>
             <if test="iceIds != null and iceIds.size() > 0">
-                AND ice.id IN
+                AND i.id IN
                 <foreach collection="iceIds" item="id" open="(" close=")" separator=",">
                     #{id}
                 </foreach>
             </if>
         </where>
+        ORDER BY i.id, ii.id
     </select>
 </mapper>

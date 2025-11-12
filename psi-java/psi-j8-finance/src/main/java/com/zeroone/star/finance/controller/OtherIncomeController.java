@@ -1,13 +1,8 @@
 package com.zeroone.star.finance.controller;
 
 import com.zeroone.star.finance.entity.Ice;
-import com.zeroone.star.finance.entity.Otherincomeexportsimplereportview;
-import com.zeroone.star.finance.service.IIceService;
 import com.zeroone.star.finance.service.IIceService;
 import com.zeroone.star.finance.service.IOtherIncomeService;
-import com.zeroone.star.finance.service.IOtherincomeexportdetailreportviewService;
-import com.zeroone.star.finance.service.IOtherincomeexportsimplereportviewService;
-import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherincome.*;
 import com.zeroone.star.project.j8.finance.OtherIncomeApis;
@@ -16,25 +11,21 @@ import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.springframework.http.HttpHeaders;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.io.ByteArrayOutputStream;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
-import java.math.BigDecimal;
 
 /**
  * 其它收入单的Controller层
@@ -51,7 +42,7 @@ import java.math.BigDecimal;
  * 9. 导出详表（含明细字段）
  */
 @RestController
-@RequestMapping("/finance/otherincome")
+@RequestMapping("/finance/other-income")
 @Api(tags = "资金管理 - 其它收入单")
 public class OtherIncomeController implements OtherIncomeApis {
 
@@ -122,19 +113,19 @@ public class OtherIncomeController implements OtherIncomeApis {
         return null;
     }
 
-    /**
-     * 5.审核/反审核收入单（支持批量）
-     *
-     * @param ids 操作的id集合
-     * @param examine 审核状态（0:未审核|1:已审核）
-     * @return 审核/反审核结果
-     */
+
     /**
      * ice表服务
      */
     @Resource
     private IIceService iceService;
 
+    /**
+     * 5.审核/反审核收入单（支持批量）
+     *
+     * @param requestParams 操作的id集合 & 审核状态（0:未审核|1:已审核）
+     * @return 审核/反审核结果
+     */
     @PostMapping("/examine")
     @ApiOperation(value = "审核或反审核")
     public JsonVO<OtherIncomeCheckOrUncheckDTO> examineOtherIncome(
@@ -268,167 +259,16 @@ public class OtherIncomeController implements OtherIncomeApis {
      * @return Excel文件流
      */
 
-
-    //用于导出excel
-    @Resource
-    private EasyExcelComponent excel;
-
-    @Resource
-    private IOtherincomeexportsimplereportviewService iOtherincomeexportsimplereportviewService;
-
-    @Resource
-    private IOtherincomeexportdetailreportviewService iOtherincomeexportdetailreportviewService;
-
     @PostMapping("/export/simple")
     @ApiOperation(value = "导出其他收入单简单报表Excel")
     public ResponseEntity<byte[]> exportSimpleReportExcel(@RequestBody Map<String, Object> body) {
         try {
-            log.info("export/simple: 开始导出简单报表, body keys={}", body != null ? body.keySet() : null);
-
-            // 解析请求参数中的iceIds
             List<String> iceIds = parseIdList(body, "iceIds");
-
-            // 参数校验
             if (iceIds.isEmpty()) {
-                log.warn("export/simple: 未提供有效的iceIds");
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
             }
-
-            log.info("export/simple: iceIds={} count={}", iceIds, iceIds.size());
-
-            // 执行查询
-            List<Otherincomeexportsimplereportview> viewList = iOtherincomeexportsimplereportviewService.list(iceIds);
-
-            // 如果查询结果为空，返回404错误
-            if (viewList == null || viewList.isEmpty()) {
-                log.warn("export/simple: 未找到对应的单据数据, iceIds={}", iceIds);
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-            }
-
-            log.info("export/simple: 查询到{}条原始数据", viewList.size());
-
-            // 按id分组，并对bill_money进行求和
-            // 使用Java Stream进行分组聚合
-            Map<String, List<Otherincomeexportsimplereportview>> groupedByIceId = viewList.stream()
-                    .collect(Collectors.groupingBy(Otherincomeexportsimplereportview::getId));
-
-            log.info("export/simple: 分组后共{}个不同的iceId", groupedByIceId.size());
-
-            // 对每个分组进行聚合：bill_money求和，其他字段取第一行
-            List<Otherincomeexportsimplereportview> aggregatedList = new ArrayList<>();
-            for (Map.Entry<String, List<Otherincomeexportsimplereportview>> entry : groupedByIceId.entrySet()) {
-                List<Otherincomeexportsimplereportview> groupList = entry.getValue();
-                if (groupList.isEmpty()) {
-                    continue;
-                }
-
-                // 取第一行作为基础数据（其他字段都一样，取任意一行即可）
-                Otherincomeexportsimplereportview first = groupList.get(0);
-
-                // 创建聚合后的对象
-                Otherincomeexportsimplereportview aggregated = new Otherincomeexportsimplereportview();
-                aggregated.setId(first.getId());
-                aggregated.setFrame(first.getFrame());
-                aggregated.setCustomer(first.getCustomer());
-                aggregated.setTime(first.getTime());
-                aggregated.setNumber(first.getNumber());
-                aggregated.setTotal(first.getTotal());
-                aggregated.setActual(first.getActual());
-                aggregated.setMoney(first.getMoney());
-                aggregated.setAccount(first.getAccount());
-                aggregated.setPeople(first.getPeople());
-                aggregated.setData(first.getData());
-                aggregated.setExamine(first.getExamine());
-                aggregated.setNucleus(first.getNucleus());
-                aggregated.setUser(first.getUser());
-                aggregated.setBillId(first.getBillId());
-
-                // 对bill_money进行求和
-                BigDecimal sumBillMoney = groupList.stream()
-                        .map(view -> view.getBillMoney() != null ? view.getBillMoney() : BigDecimal.ZERO)
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
-                aggregated.setBillMoney(sumBillMoney);
-
-                aggregatedList.add(aggregated);
-
-                log.debug("export/simple: iceId={}, 原始{}条记录, bill_money求和={}",
-                        entry.getKey(), groupList.size(), sumBillMoney);
-            }
-
-            log.info("export/simple: 聚合后共{}条数据", aggregatedList.size());
-
-            // 转换为DTO对象
-            List<OtherIncomeExportSimpleReportDTO> dtoList = convertToSimpleDTO(aggregatedList);
-
-            // 计算汇总数据：总数、总单据金额、总实际金额、总单据收款、总核销金额
-            int totalCount = dtoList.size();
-            BigDecimal sumTotal = dtoList.stream()
-                    .map(dto -> dto.getTotal() != null ? dto.getTotal() : BigDecimal.ZERO)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal sumActual = dtoList.stream()
-                    .map(dto -> dto.getActual() != null ? dto.getActual() : BigDecimal.ZERO)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal sumMoney = dtoList.stream()
-                    .map(dto -> dto.getMoney() != null ? dto.getMoney() : BigDecimal.ZERO)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal sumBillMoney = dtoList.stream()
-                    .map(dto -> dto.getBillMoney() != null ? dto.getBillMoney() : BigDecimal.ZERO)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            // 创建汇总行（添加到列表末尾）
-            // 汇总信息连续显示在每一列中，不留空列
-            OtherIncomeExportSimpleReportDTO summaryRow = new OtherIncomeExportSimpleReportDTO();
-            summaryRow.setFrame("合计");  // 所属组织列
-            summaryRow.setCustomer("总数：" + totalCount);  // 客户列
-            summaryRow.setTime(null);  // 单据时间列留空
-            summaryRow.setNumber(null);  // 单据编号列留空
-            summaryRow.setTotal(sumTotal);  // 单据金额列
-            summaryRow.setActual(sumActual);  // 实际金额列
-            summaryRow.setMoney(sumMoney);  // 单据收款列
-            summaryRow.setBillMoney(sumBillMoney);  // 核销金额列
-            summaryRow.setAccount(null);  // 结算账户列留空
-            summaryRow.setPeople(null);  // 关联人员列留空
-            summaryRow.setExamine(null);  // 审核状态列留空
-            summaryRow.setNucleus(null);  // 核销状态列留空
-            summaryRow.setUser(null);  // 制单人列留空
-            summaryRow.setData(null);  // 备注信息列留空
-
-            // 将汇总行添加到列表末尾
-            dtoList.add(summaryRow);
-
-            log.info("export/simple: 汇总数据 - 总数: {}, 总单据金额: {}, 总实际金额: {}, 总单据收款: {}, 总核销金额: {}",
-                    totalCount, sumTotal, sumActual, sumMoney, sumBillMoney);
-
-            // 定义输出流
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-
-            // 使用EasyExcel的export方法导出到输出流
-            excel.export("其他收入单简单报表", out, OtherIncomeExportSimpleReportDTO.class, dtoList);
-
-            // 设置响应头
-            HttpHeaders headers = new HttpHeaders();
-            // 生成文件名：包含数量和时间戳
-            String filename = "其他收入单简单报表-批量(" + aggregatedList.size() + "条)-"
-                    + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".xlsx";
-            // 使用UTF-8编码处理中文文件名，兼容不同浏览器（RFC 5987格式）
-            try {
-                String encodedFilename = java.net.URLEncoder.encode(filename, "UTF-8").replaceAll("\\+", "%20");
-                String contentDisposition = String.format("attachment; filename=\"%s\"; filename*=UTF-8''%s",
-                        encodedFilename, encodedFilename);
-                headers.set("Content-Disposition", contentDisposition);
-            } catch (java.io.UnsupportedEncodingException e) {
-                // 如果编码失败，使用原始文件名
-                headers.setContentDispositionFormData("attachment", filename);
-            }
-            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-
-            // 返回响应
-            ResponseEntity<byte[]> response = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.OK);
-            out.close();
-            return response;
-
+            return otherIncomeService.exportSimpleReportExcel(iceIds);
         } catch (Exception e) {
-            // 处理异常
             log.error("export/simple failed", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
@@ -495,39 +335,5 @@ public class OtherIncomeController implements OtherIncomeApis {
             }
         }
         return ids;
-    }
-
-    /**
-     * 将简单报表视图对象转换为DTO对象
-     *
-     * @param viewList 简单报表视图对象列表
-     * @return DTO对象列表
-     */
-    private List<OtherIncomeExportSimpleReportDTO> convertToSimpleDTO(List<Otherincomeexportsimplereportview> viewList) {
-        return viewList.stream().map(view -> {
-            OtherIncomeExportSimpleReportDTO dto = new OtherIncomeExportSimpleReportDTO();
-            dto.setFrame(view.getFrame());
-            dto.setCustomer(view.getCustomer());
-            dto.setTime(view.getTime());
-            dto.setNumber(view.getNumber());
-            dto.setTotal(view.getTotal());
-            dto.setActual(view.getActual());
-            dto.setMoney(view.getMoney());
-            dto.setBillMoney(view.getBillMoney());
-            dto.setAccount(view.getAccount());
-            dto.setPeople(view.getPeople());
-            dto.setExamine(view.getExamine());
-            Integer nucleus = view.getNucleus();
-            if (nucleus == 0) {
-                dto.setNucleus("未核销");
-            } else if (nucleus == 1) {
-                dto.setNucleus("部分核销");
-            } else if (nucleus == 2) {
-                dto.setNucleus("已核销");
-            }
-            dto.setUser(view.getUser());
-            dto.setData(view.getData());
-            return dto;
-        }).collect(Collectors.toList());
     }
 }

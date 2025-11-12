@@ -3,6 +3,7 @@ package com.zeroone.star.finance.entity;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Getter;
 import lombok.Setter;
@@ -85,5 +86,5 @@ public class Otherincomeexportdetailreportview implements Serializable {
     @TableField("bill_money")
     private BigDecimal billMoney;
 
-
+    private String iet;
 }
