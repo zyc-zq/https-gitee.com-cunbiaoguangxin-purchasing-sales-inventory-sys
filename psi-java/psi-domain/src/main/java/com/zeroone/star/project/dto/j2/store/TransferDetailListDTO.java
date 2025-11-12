@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 
@@ -39,7 +40,7 @@ public class TransferDetailListDTO {
     @DateTimeFormat(pattern = "yyyy-MM-dd") // Spring 框架解析用（如接收请求参数）
     @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8") // Jackson 序列化/反序列化用
     @ApiModelProperty(value = "生产日期", example = "2025-10-18")
-    private Date mfd;
+    private LocalDate mfd;
     @ApiModelProperty(value = "成本",required = true,example = "2")
     private BigDecimal price;
     @ApiModelProperty(value = "数量",required = true, example = "1")
