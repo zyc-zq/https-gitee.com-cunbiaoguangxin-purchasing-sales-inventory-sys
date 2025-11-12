@@ -83,7 +83,7 @@ std::string ProcurementDetailReportDAO::queryConditionBuilder(const ProcurementD
 
 
 // -----------------------------
-// selectWithPage：完整查询（JOIN bor + bor_info），分页，基于 bor.time 排序
+// selectWithPage：
 std::list<ProcurementDetailReportViewDOPtr>
 ProcurementDetailReportDAO::selectWithPage(const ProcurementDetailReportQuery::Wrapper& query, uint32_t pageIndex, uint32_t pageSize)
 {
