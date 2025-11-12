@@ -30,10 +30,10 @@ public interface OtherIncomeApis {
     JsonVO<PageDTO<OtherIncomeDTO>> getIncomeList(OtherIncomeQuery query);
     JsonVO<OtherIncomeDetailDTO> getDetailIncomeById(String id);
     JsonVO<String> addIncome(AddOtherIncomeDTO dto);
-    JsonVO<String> addIncome(@RequestBody ReOtherIncomeDTO dto);
+    JsonVO<String> reviseIncome(@RequestBody AddOtherIncomeDTO dto);
     JsonVO<OtherIncomeCheckOrUncheckDTO> examineOtherIncome(@RequestBody Map<String, Object> requestParams);
     JsonVO<String> deleteIncomeForm(List<String> ids);
-    JsonVO<OtherIncomeImportResultDTO> importExpenseData(MultipartFile file);
+    JsonVO<String> importExpenseData(MultipartFile file);
     ResponseEntity<byte[]> exportSimpleReportExcel(@RequestBody Map<String, Object> body);
     ResponseEntity<byte[]> exportDetailedReportExcel(@RequestBody List<String> iceIds,HttpServletRequest request);
 

@@ -60,8 +60,6 @@ public class OtherIncomeController implements OtherIncomeApis {
     @GetMapping("/list")
     @ApiOperation("获取其它收入单列表")
     public JsonVO<PageDTO<OtherIncomeDTO>> getIncomeList(OtherIncomeQuery query) {
-        // TODO: 注入Service，并调用其方法实现查询逻辑（分页、条件查询）
-        // 例如: return service.listIncomes(query);
         return JsonVO.success(incomeOrderService.listIncomeOrders(query));
 
     }
@@ -106,11 +104,14 @@ public class OtherIncomeController implements OtherIncomeApis {
      */
     @PostMapping("/revise")
     @ApiOperation("修改收入单")
-    public JsonVO<String> addIncome(@RequestBody ReOtherIncomeDTO dto) {
-        // TODO: 注入Service，并调用其方法实现新增逻辑，并返回新记录的ID
-        // 例如: String newId = service.createIncome(dto);
-        //       return JsonVO.success(newId);
-        return null;
+    public JsonVO<String> reviseIncome(@Validated @RequestBody AddOtherIncomeDTO dto) {
+        try {
+            String id = otherIncomeService.reviseOtherIncome(dto);
+            return JsonVO.success(id);
+        } catch (Exception e) {
+            log.error("revise failed", e);
+            return JsonVO.fail(e.getMessage());
+        }
     }
 
 
@@ -237,8 +238,18 @@ public class OtherIncomeController implements OtherIncomeApis {
      */
     @DeleteMapping("/batch-delete")
     @ApiOperation("批量删除收入单")
-    public JsonVO<String> deleteIncomeForm(@RequestBody @ApiParam(value = "删除的id列表", required = true, example = "[\"1\" , \"2\" ]") List<String> ids) {
-        return null;
+    public JsonVO<String> deleteIncomeForm(
+            @RequestBody @ApiParam(value = "删除的id列表", required = true, example = "[\"ice001\",\"ice002\"]")
+            List<String> ids) {
+        try {
+            int n = otherIncomeService.batchDeleteOtherIncome(ids);
+            return JsonVO.success("已删除 " + n + " 条");
+        } catch (IllegalStateException e) {
+            return JsonVO.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("batch-delete failed", e);
+            return JsonVO.fail("删除失败");
+        }
     }
 
     /**
@@ -248,9 +259,15 @@ public class OtherIncomeController implements OtherIncomeApis {
      * @return JsonVO<OtherExpenseImportResultDTO> 上传文件的详情况
      */
     @PostMapping("/import")
-    @ApiOperation("导入支出单数据(Excel/CSV)")
-    public JsonVO<OtherIncomeImportResultDTO> importExpenseData(@RequestParam("file") MultipartFile file) {
-        return null;
+    @ApiOperation("导入收入单数据(Excel/CSV)")
+    public JsonVO<String> importExpenseData(@RequestParam("file") MultipartFile file) {
+        try {
+            String r = otherIncomeService.importOtherIncome(file);
+            return JsonVO.success(r);
+        } catch (Exception e) {
+            log.error("import failed", e);
+            return JsonVO.fail(e.getMessage());
+        }
     }
 
     /**

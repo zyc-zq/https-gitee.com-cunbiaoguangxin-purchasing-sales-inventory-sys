@@ -18,6 +18,8 @@ import java.util.List;
 @Data
 @ApiModel("新增其他收入单数据对象")
 public class AddOtherIncomeDTO {
+    @ApiModelProperty(value = "收入单id(修改时使用)", required = false)
+    private String id;
 
     @NotBlank(message = "所属组织不能为空")
     @Size(max = 32, message = "所属组织ID长度不能超过32")
@@ -84,8 +86,8 @@ public class AddOtherIncomeDTO {
     @ApiModelProperty(value = "收入详情列表", required = true)
     private List<AddOtherIncomeInfoDTO> info;
 
-    @Valid
-    @ApiModelProperty(value = "收入核销详情")
-    private List<AddOtherIncomeBillDTO> bill;
+//    @Valid
+//    @ApiModelProperty(value = "收入核销详情")
+//    private List<AddOtherIncomeBillDTO> bill;
 
 }

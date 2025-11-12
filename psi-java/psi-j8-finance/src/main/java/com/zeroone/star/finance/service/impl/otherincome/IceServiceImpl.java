@@ -3,23 +3,21 @@ package com.zeroone.star.finance.service.impl.otherincome;
 import com.alibaba.cloud.commons.lang.StringUtils;
 import com.alibaba.nacos.client.naming.utils.CollectionUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.finance.entity.Ice;
-import com.zeroone.star.finance.entity.IceBill;
 import com.zeroone.star.finance.entity.IceInfo;
 import com.zeroone.star.finance.entity.Iet;
 import com.zeroone.star.finance.mapper.otherincome.IceMapper;
-import com.zeroone.star.finance.service.IIceBillService;
 import com.zeroone.star.finance.service.IIceInfoService;
 import com.zeroone.star.finance.service.IIceService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherincome.*;
 import com.zeroone.star.project.query.j8.finance.otherincome.OtherIncomeQuery;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -37,10 +35,8 @@ import java.util.stream.Collectors;
 @Service
 public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceService {
 
-    @Autowired
+    @Resource
     private IIceInfoService iceInfoService;
-    @Autowired
-    private IIceBillService iceBillService;
 
     @Override
     public PageDTO<OtherIncomeDTO> listIncomeOrders(OtherIncomeQuery query) {
@@ -55,7 +51,7 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
     }
 
     @Override
-    public OtherIncomeDetailDTO getIncomeOrder(String  id) {
+    public OtherIncomeDetailDTO getIncomeOrder(String id) {
         Ice entity = baseMapper.selectOtherIncomeById(id);
         if (entity == null) {
             return null;
@@ -80,7 +76,7 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
                         OtherIncomeInfoDTO infoDTO = new OtherIncomeInfoDTO();
                         BeanUtils.copyProperties(infoEntity, infoDTO);
 
-                        if(infoEntity.getIetData()!=null  ){
+                        if (infoEntity.getIetData() != null) {
                             IncomeExpendTypeDTO ietDTO = new IncomeExpendTypeDTO();
                             BeanUtils.copyProperties(infoEntity.getIetData(), ietDTO);
                             infoDTO.setIetData(ietDTO);
@@ -138,7 +134,7 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
         baseMapper.insert(incomeOrder);
         String primaryId = incomeOrder.getId();
         List<AddOtherIncomeInfoDTO> infoDTOs = dto.getInfo();
-        if(!CollectionUtils.isEmpty(infoDTOs)){
+        if (!CollectionUtils.isEmpty(infoDTOs)) {
             List<String> ietIds = infoDTOs.stream().map(AddOtherIncomeInfoDTO::getIet).distinct().collect(Collectors.toList());
             // 一次性查询所有 Iet 对象，并放入 Map
             Map<String, Iet> ietMap = baseMapper.selectIncomeExpendTypeByIds(ietIds).stream()
@@ -164,17 +160,17 @@ public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceS
             iceInfoService.saveBatch(iceInfoList);
         }
 
-        List<AddOtherIncomeBillDTO> billDTOs = dto.getBill();
-        if (!CollectionUtils.isEmpty(billDTOs)) {
-            List<IceBill> iceBillList = billDTOs.stream().map(billDTO -> {
-                IceBill iceBill = new IceBill();
-                BeanUtils.copyProperties(billDTO, iceBill);
-                iceBill.setPid(primaryId);
-                return iceBill;
-            }).collect(Collectors.toList());
-            incomeOrder.setIceBills(iceBillList);
-            iceBillService.saveBatch(iceBillList);
-        }
+//        List<AddOtherIncomeBillDTO> billDTOs = dto.getBill();
+//        if (!CollectionUtils.isEmpty(billDTOs)) {
+//            List<IceBill> iceBillList = billDTOs.stream().map(billDTO -> {
+//                IceBill iceBill = new IceBill();
+//                BeanUtils.copyProperties(billDTO, iceBill);
+//                iceBill.setPid(primaryId);
+//                return iceBill;
+//            }).collect(Collectors.toList());
+//            incomeOrder.setIceBills(iceBillList);
+//            iceBillService.saveBatch(iceBillList);
+//        }
 
         return incomeOrder.getId();
     }
