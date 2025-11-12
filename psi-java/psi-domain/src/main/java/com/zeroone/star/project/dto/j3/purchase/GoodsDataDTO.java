@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @TableName("`goods`")
 public class GoodsDataDTO {
     @ApiModelProperty(value = "商品ID", example = "3")
-    private Integer id;
+    private String id;
     @ApiModelProperty(value = "商品名称", example = "刀具")
     private String name;
     @ApiModelProperty(value = "商品拼音缩写", example = "dj")
@@ -21,7 +21,7 @@ public class GoodsDataDTO {
     @ApiModelProperty(value = "商品规格", example = "DJ-0001")
     private String spec;
     @ApiModelProperty(value = "商品分类ID", example = "7")
-    private Integer category;
+    private String category;
     @ApiModelProperty(value = "商品品牌", example = "飞虎")
     private String brand;
     @ApiModelProperty(value = "商品单位", example = "个")

@@ -38,7 +38,7 @@ public class PurchaseNoteInfoDTO {
 
     @ApiModelProperty(value = "仓库ID", required = true, example = "1")
     @NotNull(message = "仓库ID不能为空")
-    private Integer warehouse;
+    private String warehouse;
     @ApiModelProperty(value = "商品批次号", required = false, example = "1")
     @NotBlank(message = "批次号不能为空") // 允许空字符串，但不允许null
     private String batch;

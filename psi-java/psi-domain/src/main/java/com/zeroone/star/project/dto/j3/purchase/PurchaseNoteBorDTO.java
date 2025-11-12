@@ -9,9 +9,9 @@ import java.math.BigDecimal;
 @ApiModel(description = "采购单主表信息（关联buy表）")
 public class PurchaseNoteBorDTO {
     @ApiModelProperty(value = "关联上游单据ID", example = "8")
-    private Long source;
+    private String source;
     @ApiModelProperty(value = "供应商ID", example = "1")
-    private Long supplier;
+    private String supplier;
     @ApiModelProperty(value = "采购单总金额", example = "2")
     private BigDecimal total;
 }
