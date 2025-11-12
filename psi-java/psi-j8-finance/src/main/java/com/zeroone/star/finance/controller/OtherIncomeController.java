@@ -1,5 +1,6 @@
 package com.zeroone.star.finance.controller;
 
+import com.zeroone.star.finance.entity.Ice;
 import com.zeroone.star.finance.entity.Otherincomeexportsimplereportview;
 import com.zeroone.star.finance.service.IIceService;
 import com.zeroone.star.finance.service.IIceService;
@@ -157,9 +158,9 @@ public class OtherIncomeController implements OtherIncomeApis {
                 @SuppressWarnings("unchecked")
                 List<Object> idList = (List<Object>) idsObj;
                 ids = idList.stream()
-                    .filter(id -> id != null)
-                    .map(Object::toString)
-                    .collect(Collectors.toList());
+                        .filter(id -> id != null)
+                        .map(Object::toString)
+                        .collect(Collectors.toList());
             } else if (idsObj instanceof String) {
                 ids = Arrays.asList(idsObj.toString());
             } else {
@@ -192,7 +193,7 @@ public class OtherIncomeController implements OtherIncomeApis {
             }
 
             // 转换为Boolean类型（Ice实体中examine是Boolean类型）
-            Boolean examineValue = examineInt == 1;
+            Integer examineValue = examineInt;
 
             log.info("examineOtherIncome: 开始批量更新审核状态, ids={}, examine={}", ids, examineValue);
 
@@ -309,7 +310,7 @@ public class OtherIncomeController implements OtherIncomeApis {
             // 按id分组，并对bill_money进行求和
             // 使用Java Stream进行分组聚合
             Map<String, List<Otherincomeexportsimplereportview>> groupedByIceId = viewList.stream()
-                .collect(Collectors.groupingBy(Otherincomeexportsimplereportview::getId));
+                    .collect(Collectors.groupingBy(Otherincomeexportsimplereportview::getId));
 
             log.info("export/simple: 分组后共{}个不同的iceId", groupedByIceId.size());
 
@@ -344,14 +345,14 @@ public class OtherIncomeController implements OtherIncomeApis {
 
                 // 对bill_money进行求和
                 BigDecimal sumBillMoney = groupList.stream()
-                    .map(view -> view.getBillMoney() != null ? view.getBillMoney() : BigDecimal.ZERO)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                        .map(view -> view.getBillMoney() != null ? view.getBillMoney() : BigDecimal.ZERO)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
                 aggregated.setBillMoney(sumBillMoney);
 
                 aggregatedList.add(aggregated);
 
                 log.debug("export/simple: iceId={}, 原始{}条记录, bill_money求和={}",
-                    entry.getKey(), groupList.size(), sumBillMoney);
+                        entry.getKey(), groupList.size(), sumBillMoney);
             }
 
             log.info("export/simple: 聚合后共{}条数据", aggregatedList.size());
@@ -362,17 +363,17 @@ public class OtherIncomeController implements OtherIncomeApis {
             // 计算汇总数据：总数、总单据金额、总实际金额、总单据收款、总核销金额
             int totalCount = dtoList.size();
             BigDecimal sumTotal = dtoList.stream()
-                .map(dto -> dto.getTotal() != null ? dto.getTotal() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    .map(dto -> dto.getTotal() != null ? dto.getTotal() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
             BigDecimal sumActual = dtoList.stream()
-                .map(dto -> dto.getActual() != null ? dto.getActual() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    .map(dto -> dto.getActual() != null ? dto.getActual() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
             BigDecimal sumMoney = dtoList.stream()
-                .map(dto -> dto.getMoney() != null ? dto.getMoney() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    .map(dto -> dto.getMoney() != null ? dto.getMoney() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
             BigDecimal sumBillMoney = dtoList.stream()
-                .map(dto -> dto.getBillMoney() != null ? dto.getBillMoney() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    .map(dto -> dto.getBillMoney() != null ? dto.getBillMoney() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
 
             // 创建汇总行（添加到列表末尾）
             // 汇总信息连续显示在每一列中，不留空列
@@ -396,7 +397,7 @@ public class OtherIncomeController implements OtherIncomeApis {
             dtoList.add(summaryRow);
 
             log.info("export/simple: 汇总数据 - 总数: {}, 总单据金额: {}, 总实际金额: {}, 总单据收款: {}, 总核销金额: {}",
-                totalCount, sumTotal, sumActual, sumMoney, sumBillMoney);
+                    totalCount, sumTotal, sumActual, sumMoney, sumBillMoney);
 
             // 定义输出流
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -408,12 +409,12 @@ public class OtherIncomeController implements OtherIncomeApis {
             HttpHeaders headers = new HttpHeaders();
             // 生成文件名：包含数量和时间戳
             String filename = "其他收入单简单报表-批量(" + aggregatedList.size() + "条)-"
-                + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".xlsx";
+                    + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".xlsx";
             // 使用UTF-8编码处理中文文件名，兼容不同浏览器（RFC 5987格式）
             try {
                 String encodedFilename = java.net.URLEncoder.encode(filename, "UTF-8").replaceAll("\\+", "%20");
                 String contentDisposition = String.format("attachment; filename=\"%s\"; filename*=UTF-8''%s",
-                    encodedFilename, encodedFilename);
+                        encodedFilename, encodedFilename);
                 headers.set("Content-Disposition", contentDisposition);
             } catch (java.io.UnsupportedEncodingException e) {
                 // 如果编码失败，使用原始文件名
@@ -439,7 +440,7 @@ public class OtherIncomeController implements OtherIncomeApis {
     /**
      * 9.导出其他收入单详细报表Excel
      *
-     * @param iceIds 请求体，包含iceIds数组，例如：{"iceIds": ["ice001", "ice002"]}
+     * @param iceIds  请求体，包含iceIds数组，例如：{"iceIds": ["ice001", "ice002"]}
      * @param request HTTP请求对象
      * @return ZIP文件流（包含多个Excel文件）
      */
