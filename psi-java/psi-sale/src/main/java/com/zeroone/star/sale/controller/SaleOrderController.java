@@ -15,6 +15,7 @@ import com.zeroone.star.sale.service.SaleOrderService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -73,7 +74,7 @@ public class SaleOrderController implements SaleOrderApis {
     @Override
     public JsonVO<List<List<SaleOrderInfoDTO>>> saleOrderDetail(
             @ApiParam(value = "客户")String customer,
-            @ApiParam(value = "单据日期")LocalDateTime time,
+            @ApiParam(value = "单据日期") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime time,
             @ApiParam(value = "单据编号")String number) {
         return saleOrderInfoService.getByQuery(customer, time, number);
     }
