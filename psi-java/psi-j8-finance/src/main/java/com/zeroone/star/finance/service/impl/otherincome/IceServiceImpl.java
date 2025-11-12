@@ -35,7 +35,6 @@ import java.util.stream.Collectors;
  * @since 2025-10-24
  */
 @Service
-
 public class IceServiceImpl extends ServiceImpl<IceMapper, Ice> implements IIceService {
 
     @Autowired
