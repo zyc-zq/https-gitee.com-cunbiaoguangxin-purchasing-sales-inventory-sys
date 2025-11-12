@@ -6,19 +6,12 @@
 #include"ApiHelper.h"
 #include"domain/vo/BaseJsonVO.h"
 #include"domain/query/PageQuery.h"
-#include"../../Macros.h"
-#include"Serverinfo.h"
+//#include"Serverinfo.h"
 #include"../../domain/vo/customer_statement/Cus_StateVO.h"
 #include"../../domain/query/customer_statement/Cus_StateQuery.h"
 #include"../../domain/dto/customer_statement/Cus_StateDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
-
-
-#define API_TAG ZH_WORDS_GETTER("Cus_StateController.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("Cus_StateController.tags.t1")
-
-
 
 class Cus_StateController :public oatpp::web::server::api::ApiController
 {
@@ -34,7 +27,7 @@ public:			//定义接口
 		// 定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(Cus_State_AllpageJsonVO);
 		// 定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("Cus_StateController.tags.t1"));
 		// 定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 		// 定义其他查询参数描述
@@ -55,7 +48,7 @@ public:			//定义接口
 
 
 	// 3.1 定义导出接口描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Cus_State.export.summary"), exportSample, Cus_StateQuery, Void, API_TAG2);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Cus_State.export.summary"), exportSample, Cus_StateQuery, Void, ZH_WORDS_GETTER("Cus_StateController.tags.t1"));
 	// 3.2 定义导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/Cus_export", exportSample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(Cus_AllQuery, Cus_StateQuery, queryParams); return execExportAllCus(Cus_AllQuery););

@@ -88,7 +88,7 @@ uint64_t ProcurementSummaryListDAO::count(const ProcurementSummaryListQuery::Wra
         << "LEFT JOIN attr at ON bi.attr = at.id "
         << queryConditionBuilder(query, params);
 
-    std::cout << "count_sql: " << sql.str() << std::endl;
+    //std::cout << "count_sql: " << sql.str() << std::endl;
     return sqlSession->executeQueryNumerical(sql.str(), params);
 }
 
@@ -185,12 +185,12 @@ list<ProcurementSummaryListViewDO> ProcurementSummaryListDAO::selectWithPage(con
         sql << "g.`name` ASC, bi.attr ASC, w.`name` ASC ";
     }
     // 分页条件
-    int pageIndex = (query->pageIndex < 1) ? 1 : query->pageIndex;
-    int pageSize = (query->pageSize < 1) ? 10 : query->pageSize;
+    oatpp::data::mapping::type::UInt64 pageIndex = (query->pageIndex < 1) ? static_cast<oatpp::data::mapping::type::UInt64>(1) : query->pageIndex;
+    oatpp::data::mapping::type::UInt64 pageSize = (query->pageSize < 1) ? static_cast<oatpp::data::mapping::type::UInt64>(10) : query->pageSize;
     int offset = (pageIndex - 1) * pageSize;
     sql << " LIMIT " << offset << "," << pageSize;
 
-    std::cout << "select_sql: " << sql.str() << std::endl;
+    //std::cout << "select_sql: " << sql.str() << std::endl;
     // 一次查询返回所有16个字段
     return sqlSession->executeQuery<ProcurementSummaryListViewDO>(
         sql.str(),

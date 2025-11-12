@@ -10,9 +10,6 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
 
-#define API_TAG1 ZH_WORDS_GETTER("sales_summary_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("sales_summary_report.tags.t1")
-
 /*
 销售明细表控制器,有两个接口：获取报表（条件+分页）、导出数据
 */
@@ -32,7 +29,7 @@ public:
 		//定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(SalesSummaryReportPageVO);
 		//定义标签
-		API_DEF_ADD_TAG(API_TAG1);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("sales_summary_report.tags.t1"));
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 	}
@@ -50,7 +47,7 @@ public:
 		exportSalesSummaryReportXlsx,
 		SalesSummaryReportQuery,
 		Void,
-		API_TAG2
+		ZH_WORDS_GETTER("sales_summary_report.tags.t1")
 	);
 
 	// 2.2 导出接口处理

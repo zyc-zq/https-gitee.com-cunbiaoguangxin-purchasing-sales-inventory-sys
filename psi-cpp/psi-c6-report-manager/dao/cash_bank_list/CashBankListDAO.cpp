@@ -167,7 +167,7 @@ uint64_t CashBankListDAO::count(const CashBankListQuery::Wrapper& query)
     // 拼接查询条件
     sql << queryConditionBuilder(query, params);
 
-    std::cout << "[CashBankListDAO] Count SQL:" << sql.str() << std::endl;
+    //std::cout << "[CashBankListDAO] Count SQL:" << sql.str() << std::endl;
     return getSqlSession()->executeQueryNumerical(sql.str(), params);
 }
 
@@ -437,7 +437,7 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
     uint64_t offset = (query->pageIndex - 1) * query->pageSize;
     sql << " LIMIT " << offset << "," << query->pageSize;
 
-    std::cout << "[CashBankListDAO] Query SQL:" << sql.str() << std::endl;
+    //std::cout << "[CashBankListDAO] Query SQL:" << sql.str() << std::endl;
     return getSqlSession()->executeQuery<CashBankListViewDO>(
         sql.str(),
         CashBankListMapper(),

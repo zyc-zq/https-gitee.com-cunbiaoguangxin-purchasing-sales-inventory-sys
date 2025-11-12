@@ -7,8 +7,6 @@
 #include "domain/query/inventory_balance_report/InventoryBalanceReportQuery.h"
 #include "domain/dto/inventory_balance_report/InventoryBalanceReportDTO.h"
 #include "domain/vo/inventory_balance_report/InventoryBalanceReportVO.h"
-#define API_TAG ZH_WORDS_GETTER("inventory_balance_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("inventory_balance_report.tags.t1")
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -27,7 +25,7 @@ public:
         // 定义响应参数格式
         API_DEF_ADD_RSP_JSON_WRAPPER(InventoryBalanceReportPageVO);
         // 定义标签
-        API_DEF_ADD_TAG(API_TAG);
+        API_DEF_ADD_TAG(ZH_WORDS_GETTER("inventory_balance_report.tags.t1"));
         // 定义分页查询参数描述
         API_DEF_ADD_PAGE_PARAMS();
     }
@@ -44,7 +42,7 @@ public:
         exportInventoryBalanceReportXlsx,
         InventoryBalanceReportQuery,
         Void,
-        API_TAG2
+        ZH_WORDS_GETTER("inventory_balance_report.tags.t1")
     );
 
     // 导出接口处理
@@ -62,9 +60,6 @@ private:
     std::shared_ptr<OutgoingResponse> execQueryIBRX(const InventoryBalanceReportQuery::Wrapper& query);
 
 };
-
-#undef API_TAG
-#undef API_TAG2
 
 #include OATPP_CODEGEN_END(ApiController)
 

@@ -4,16 +4,13 @@
 #include"domain/vo/BaseJsonVO.h"
 #include"domain/query/PageQuery.h"
 #include"../../Macros.h"
-#include"Serverinfo.h"
+//#include"Serverinfo.h"
 #include"ApiHelper.h"
 #include"../../domain/vo/sale_detail/Sale_DetailVO.h"
 #include"../../domain/query/sale_detail/Sale_DetailQuery.h"
 #include"../../domain/dto/sale_detail/Sale_DetailDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
-
-
-#define API_TAG ZH_WORDS_GETTER("Sale_DetailController.tags")
 
 
 
@@ -32,7 +29,7 @@ public:			//定义接口
 		// 定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(Sale_DetailpageJsonVO);
 		// 定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("Sale_DetailController.tags"));
 		// 定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 		// 定义其他查询参数描述
@@ -63,7 +60,7 @@ public:			//定义接口
 	}
 
 	// 3.1 定义导出接口描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sale_Detail.export.summary"), exportSample, Sale_DetailQuery, Void, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Sale_Detail.export.summary"), exportSample, Sale_DetailQuery, Void, ZH_WORDS_GETTER("Sale_DetailController.tags"));
 	// 3.2 定义导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/SaleDetail_export", exportSample, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(saDetailQuery, Sale_DetailQuery, queryParams); return execExportSa_Detail(saDetailQuery););
@@ -73,5 +70,4 @@ private:		//定义接口执行函数
 	Sale_DetailpageJsonVO::Wrapper execQuerySale_Detail(const Sale_DetailQuery::Wrapper& query);
 	std::shared_ptr<OutgoingResponse> execExportSa_Detail(const Sale_DetailQuery::Wrapper& query);
 };
-#undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)
