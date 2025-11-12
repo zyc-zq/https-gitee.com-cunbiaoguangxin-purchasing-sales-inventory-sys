@@ -31,7 +31,7 @@
                  FROM imy i
                           JOIN imy_info ii ON i.id = ii.pid
                           JOIN account a ON ii.account = a.id
-                          JOIN customer c ON i.customer = c.`name`
+                          JOIN customer c ON i.customer = c.id
                  WHERE 1 = 1
                  <if test="query.customer != null and query.customer != ''">
                     AND i.customer = #{query.customer}
@@ -128,7 +128,7 @@
         FROM omy o
         JOIN omy_info oi ON o.id = oi.pid
         JOIN account a ON oi.account = a.id
-        JOIN supplier s ON o.supplier = s.`name`
+        JOIN supplier s ON o.supplier = s.id
         WHERE 1 = 1
         <if test="query.supplier != null and query.supplier != ''">
             AND o.supplier = #{query.supplier}
