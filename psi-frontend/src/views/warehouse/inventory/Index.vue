@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-26 01:49:50
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-10 20:08:17
+ * @LastEditTime: 2025-11-12 08:52:34
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\InventoryQuery.vue
  * @Description: 仓库管理-库存查询主页面
 -->
@@ -49,7 +49,7 @@
         <el-table-column prop="remark" label="商品备注" min-width="160px" />
 
         <!-- 操作列 - 使用自定义模板 -->
-        <el-table-column label="相关操作" align="center" min-width="100px" fixed="right">
+        <el-table-column label="相关操作" min-width="100px" fixed="right">
           <template #default="scope">
             <el-button @click="showStockDetail(scope.row)" size="small">详情</el-button>
           </template>
