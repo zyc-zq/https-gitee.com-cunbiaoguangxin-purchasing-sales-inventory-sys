@@ -11,15 +11,32 @@ uint64_t ProductInventoryTransactionsReportDAO::count(const ProductInventoryTran
 {
 	SqlParams params;
 
-	string sql = "SELECT COUNT(*) FROM goods INNER JOIN buy ON record.id = buy.number";
+	string sql = R"(
+		SELECT 
+			COUNT(DISTINCT bill.id) 
+		FROM 
+			bill
+		LEFT JOIN bill_info ON bill_info.pid = bill.id
+	)";
+
 	// 构建查询条件
 	sql += queryConditionBuilder(query, params);
-	cout << "sql查询语句:" + sql << endl;
-	// 执行查询
-	return sqlSession->executeQueryNumerical(sql, params);
+
+	std::cout << "[DEBUG] count SQL:\n" << sql << std::endl;
+	std::cout << "[DEBUG] SqlParams (safe dump): total = " << params.size() << std::endl;
+
+	uint64_t result = 0;
+	try {
+		result = sqlSession->executeQueryNumerical(sql, params);
+	}
+	catch (const std::exception& ex) {
+		std::cerr << "[ERROR] executeQueryNumerical threw: " << ex.what() << std::endl;
+	}
+	catch (...) {
+		std::cerr << "[ERROR] executeQueryNumerical threw unknown exception" << std::endl;
+	}
+	return result;
 }
-
-
 
 
 std::string ProductInventoryTransactionsReportDAO::queryConditionBuilder(const ProductInventoryTransactionsReportQuery::Wrapper& query, SqlParams& params)
@@ -28,98 +45,122 @@ std::string ProductInventoryTransactionsReportDAO::queryConditionBuilder(const P
 	stringstream where;
 	where << " WHERE 1=1";  // 软删除过滤
 
+
 	// 1. 单据日期范围（最重要的条件）
-	if (query->start_date && !query->start_date.getValue("").empty()) {
-		where << " AND buy.time >= ?";
+	if (query->start_date) {
+		where << " AND time >= ?";
 		SQLPARAMS_PUSH(params, "s", std::string, query->start_date.getValue(""));
 	}
-	if (query->end_date && !query->end_date.getValue("").empty()) {
-		where << " AND buy.time <= ?";
-		std::string endTime = query->end_date.getValue("") + " 23:59:59";
-		SQLPARAMS_PUSH(params, "s", std::string, endTime);
+	if (query->end_date) {
+		where << " AND time <= ?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->end_date.getValue(""));
 	}
 
-	// 2. 供应商查询（支持模糊匹配）
-	if (query->seller && !query->seller.getValue("").empty()) {
-		where << " AND (buy.supplier LIKE ?)";
+	// 2. 供应商查询（模糊匹配）
+	if (query->seller) {
+		where << " AND (supplier LIKE ?)";
 		std::string sellerParam = "%" + query->seller.getValue("") + "%";
 		SQLPARAMS_PUSH(params, "s", std::string, sellerParam);
 	}
 
-	// 3. 单据编号查询（精确或模糊匹配）
-	if (query->number && !query->number.getValue("").empty()) {
-		where << " AND buy.number LIKE ?";
-		std::string docNoParam = "%" + query->number.getValue("") + "%";
-		SQLPARAMS_PUSH(params, "s", std::string, docNoParam);
+	// 3. 单据编号查询（模糊匹配）
+	if (query->number) {
+		where << " AND number LIKE ?";
+		std::string numberParam = "%" + query->number.getValue("") + "%";
+		SQLPARAMS_PUSH(params, "s", std::string, numberParam);
 	}
 
-	// 4. 核销状态查询
+	// 4. 核销状态查询（精确匹配）
 	if (query->verification_status) {
-		string status = query->verification_status.getValue("");
-		if (status == "0") {
-			where << " AND buy.nucleus = 0";
-		}
-		else if (status == "1") {
-			where << " AND buy.nucleus = 1";
-		}
-		else if (status == "2") {
-			where << " AND buy.nucleus = 2";
-		}
+		where << " AND nucleus = ?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->verification_status.getValue(""));
 	}
 
-	// 5. 单据类型查询
+	// 5. 单据类型查询（精确匹配）
 	if (query->bill_type) {
-		where << " AND record.type = ?";
-		std::string docNoParam = "%" + query->bill_type.getValue("") + "%";
-		SQLPARAMS_PUSH(params, "s", std::string, docNoParam);
+		where << " AND mold = ?";
+		SQLPARAMS_PUSH(params, "s", std::string, query->bill_type.getValue(""));
 	}
 
 	return where.str();
 }
 
-
 /**
  * 采购付款表
- * 使用的数据库表：buy（采购单），record（单据记录）
+ * 使用的数据库表：buy（采购单），bre（采购退货单），bill（核销单），bill_info（核销单详情）
  * 查询条件:
  */
-
 std::list<PtrPitrViewDO> ProductInventoryTransactionsReportDAO::selectWithPage(const ProductInventoryTransactionsReportQuery::Wrapper& query, uint32_t pageIndex, uint32_t pageSize)
 {
-	std::stringstream sql;
+	if (!query)
+	{
+		return {};  // Query为空，返回空列表
+	}
 
-	sql << R"(
+	std::string sql = R"(
 		SELECT
-			record.type,
-			buy.frame,
-			buy.supplier,
-			buy.time,
-			buy.number,
-			buy.total,
-			buy.actual,
-			buy.money,
-			buy.nucleus,
-			buy.data,
-		FROM buy
-		INNER JOIN buy ON record.id = sor_info.number
+			bi.mold AS mold,
+			b.frame AS frame,
+			b.supplier AS supplier,
+			DATE_FORMAT(b.time, '%Y-%m-%d') AS time,
+			b.number number,
+		CASE bi.mold
+			WHEN '采购单' AND b.number = i.number THEN i.total
+			WHEN '采购退货单' AND b.number = o.number THEN o.total
+		END AS total,
+		
+		CASE bi.mold
+			WHEN '采购单' AND b.number = i.number THEN i.actual
+			WHEN '采购退货单' AND b.number = o.number THEN o.actual
+		END AS actual,
+		
+		CASE bi.mold
+			WHEN '采购单' AND b.number = i.number THEN i.money
+			WHEN '采购退货单' AND b.number = o.number THEN o.money
+		END AS money,
+		
+		CASE bi.mold
+			WHEN '采购单' AND b.number = i.number THEN i.actual - i.money
+			WHEN '采购退货单' AND b.number = o.number THEN o.actual - o.money
+		END AS balance_due,
+		
+		CASE bi.mold
+			WHEN '采购单' AND b.number = i.number THEN i.actual / i.money
+			WHEN '采购退货单' AND b.number = o.number THEN o.actual / o.money
+		END AS payment_rate,
+		
+		CASE bi.mold
+			WHEN '采购单' AND b.number = i.number THEN i.nucleus
+			WHEN '采购退货单' AND b.number = o.number THEN o.nucleus
+		END AS nucleus,
+		
+		CASE bi.mold
+			WHEN '采购单' AND b.number = i.number THEN i.data
+			WHEN '采购退货单' AND b.number = o.number THEN o.data
+		END AS data		
+		
+		FROM bill b
+		LEFT JOIN bill_info bi 
+			ON b.id = bi.pid
+		LEFT JOIN buy i 
+			ON bi.mold = '采购单' AND b.number = i.number
+		LEFT JOIN bre o 
+			ON bi.mold = '采购退货单' AND b.number = o.number
 	)";
 
-	// 构建查询条件
+	// 拼接筛选条件
 	SqlParams params;
-	string whereClause = queryConditionBuilder(query, params);
-	sql << whereClause;
+	sql += queryConditionBuilder(query, params);
 
-	// 添加分页
-	if (query->pageIndex && query->pageSize) {
-		int pageIndex = query->pageIndex.getValue(1);
-		int pageSize = query->pageSize.getValue(20);
-		int offset = (pageIndex - 1) * pageSize;
+	// 排序逻辑
+	sql += R"(
+		ORDER BY 
+			time DESC; 
+	)";
 
-		sql << " LIMIT ?, ?";
-		SQLPARAMS_PUSH(params, "i", int, offset);
-		SQLPARAMS_PUSH(params, "i", int, pageSize);
-	}
-	cout << "sql查询语句:" + sql.str() << endl;
+	// 构建分页语句
+	//sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
+
 	// 执行查询
-	return sqlSession->executeQuery<PtrPitrViewDO>(sql.str(), PtrProductInventoryTransactionsReportWrapper(), params);
+	return sqlSession->executeQuery<PtrPitrViewDO>(sql, PtrProductInventoryTransactionsReportWrapper(), params);
 }

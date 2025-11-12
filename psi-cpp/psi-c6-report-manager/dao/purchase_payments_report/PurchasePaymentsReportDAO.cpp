@@ -123,8 +123,6 @@ std::list<PtrPprViewDO> PurchasePaymentsReportDAO::selectWithPage(const Purchase
 // count：统计符合条件的商品数量（用于分页总数）
 uint64_t PurchasePaymentsReportDAO::count(const PurchasePaymentsReportQuery::Wrapper& query)
 {
-
-
 	SqlParams params;
 	std::stringstream sql;
 

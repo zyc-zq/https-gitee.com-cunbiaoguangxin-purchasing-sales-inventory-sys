@@ -31,13 +31,21 @@ ProductInventoryTransactionsReportPageDTO::Wrapper ProductInventoryTransactionsR
 	page->pageIndex = query->pageIndex;
 	page->pageSize = query->pageSize;
 
+	//Log
+	cout << "query->pageIndex:" << query->pageIndex << endl;
+	cout << "query->pageSize:" << query->pageSize << endl;
+
 	// 查询数据总条数
 	ProductInventoryTransactionsReportDAO dao;
 	uint64_t count = dao.count(query);
+	//Log
+	cout << "count:" << count << endl;
+	cout << "-----------------------------------------------------" << endl;
 	if (count <= 0)
 	{
 		return page;
 	}
+
 
 	// 分页查询数据
 	page->total = count;
@@ -47,7 +55,24 @@ ProductInventoryTransactionsReportPageDTO::Wrapper ProductInventoryTransactionsR
 	for (PtrPitrViewDO& sub : result)
 	{
 		auto dto = ProductInventoryTransactionsReportDTO::createShared();
+
 		mapProductInventoryTransactionsReport(sub, dto);
+
+		ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, sub,
+			id, Id,
+			bill_type, BillType,
+			frame, Frame,
+			seller, Seller,
+			time, Time,
+			number, Number,
+			amount_documents, Amount_documents,
+			actual_amount, Actual_amount,
+			bill_document, Bill_document,
+			amount_payable, Amount_payable,
+			rate_payment, Rate_payment,
+			verification_status, Verification_status,
+			data, Data
+		);
 
 		page->addData(dto);
 	}

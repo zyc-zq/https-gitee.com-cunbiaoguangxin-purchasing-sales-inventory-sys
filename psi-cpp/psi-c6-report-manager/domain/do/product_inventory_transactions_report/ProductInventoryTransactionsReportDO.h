@@ -9,6 +9,8 @@
 */
 class ProductInventoryTransactionsReportViewDO : public BaseDO
 {
+	//编号
+	MYSQL_SYNTHESIZE(string, id, Id);
 	//单据类型
 	MYSQL_SYNTHESIZE(string, bill_type, BillType);
 	//所属组织

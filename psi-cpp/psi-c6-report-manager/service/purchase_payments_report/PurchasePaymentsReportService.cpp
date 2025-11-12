@@ -46,11 +46,6 @@ PurchasePaymentsReportPageDTO::Wrapper PurchasePaymentsReportService::listAll(co
 
 	// 查询数据总条数
 	PurchasePaymentsReportDAO dao;
-	uint64_t count = dao.count(query);
-	if (count <= 0)
-	{
-		return page;
-	}
 
 	// 分页查询数据
 	list<PtrPprViewDO> result = dao.selectWithPage(query, page->pageIndex, page->pageSize);
