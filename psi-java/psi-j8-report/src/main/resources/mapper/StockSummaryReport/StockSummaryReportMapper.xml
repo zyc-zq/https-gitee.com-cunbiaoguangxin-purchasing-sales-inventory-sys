@@ -2,142 +2,276 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zeroone.star.report.mapper.StockSummaryReport.StockSummaryReportMapper">
 
+    <!-- 主列表：商品 × 仓库（分页） -->
     <select id="findGoods" resultMap="StockSummaryReportMap">
-        select distinct
-        goods.name,
-        goods.number as number,
-        goods.spec,
-        goods.unit,
-        warehouse.number as warehouseNumber
-        from
-        goods
-        left join summary
-        on goods.number = summary.goods
-        <if test="startTime != null">and summary.time >= #{startTime}</if>
-        <if test="endTime != null">and summary.time &lt;= #{endTime}</if>
-        left join warehouse
-        on  goods.number = (select number from warehouse where warehouse.number = summary.warehouse)
+        SELECT
+        MIN(g.name) AS name,
+        MIN(g.number) AS goodsNo,
+        MIN(g.spec) AS spec,
+        MIN(g.unit) AS unit,
+        s.warehouse AS warehouseNumber, -- 传子查询
+        MIN(w.name) AS warehouseName, -- 展示
+        s.goods AS gid, -- 传子查询
+        #{q.startTime} AS startTime,
+        #{q.endTime} AS endTime
+        FROM summary s
+        JOIN goods g ON g.id = s.goods
+        JOIN warehouse w ON w.id = s.warehouse
         <where>
-            <if test="goods != null and goods != ''">goods.name LIKE concat('%', #{goods}, '%')</if>
-            <if test="warehouse != null and warehouse != ''">and summary.warehouse = (select number from warehouse where warehouse.name LIKE CONCAT('%', #{warehouse}, '%') limit 1)</if>
-        </where>
-    </select>
-
-
-
-    <select id="findBreByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BreDTO" >
-        select price,nums,total from bre_info
-        <where>
-            bre_info.goods = #{number}
-            <if test="warehouseNumber != null and warehouseNumber != ''">
-                AND bre_info.warehouse = #{warehouseNumber}
+            <if test="q.goods != null and q.goods != ''">
+                AND g.name LIKE CONCAT('%', #{q.goods}, '%')
+            </if>
+            <if test="q.startTime != null">
+                AND s.time &gt;= #{q.startTime}
+            </if>
+            <if test="q.endTime != null">
+                AND s.time &lt; DATE_ADD(#{q.endTime}, INTERVAL 1 DAY)
+            </if>
+            <if test="q.warehouse != null and q.warehouse.size > 0">
+                AND s.warehouse IN
+                <foreach collection="q.warehouse" item="wid" open="(" separator="," close=")">
+                    #{wid}
+                </foreach>
             </if>
         </where>
+        GROUP BY s.goods, s.warehouse
+        ORDER BY MIN(g.name) ASC, MIN(w.name) ASC
     </select>
 
-    <select id="findBuyByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BuyDTO">
-        select price,nums,total from buy_info
+
+    <!-- 采购 -->
+    <select id="findBuyByGoods" parameterType="map"
+            resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BuyDTO">
+        SELECT
+        CASE WHEN SUM(s.nums)=0 THEN NULL ELSE ROUND(SUM(s.bct)/SUM(s.nums),4) END AS price,
+        SUM(s.nums) AS nums,
+        SUM(s.bct) AS total
+        FROM summary s
         <where>
-            buy_info.goods = #{number}
-            <if test="warehouseNumber != null and warehouseNumber != ''">
-                AND buy_info.warehouse = #{warehouseNumber}
-            </if>
+            s.goods = #{goodsId}
+            AND s.warehouse = #{warehouseId}
+            AND s.type = 'buy'
+            <if test="startTime != null">AND s.time &gt;= #{startTime}</if>
+            <if test="endTime != null">AND s.time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)</if>
         </where>
     </select>
 
-    <select id="findEntryByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.EntryDTO">
-        select price,nums,total from entry_info
+    <!-- 采购退货 -->
+    <select id="findBreByGoods" parameterType="map"
+            resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BreDTO">
+        SELECT
+        CASE WHEN SUM(s.nums)=0 THEN NULL ELSE ROUND(SUM(s.bct)/SUM(s.nums),4) END AS price,
+        SUM(s.nums) AS nums,
+        SUM(s.bct) AS total
+        FROM summary s
         <where>
-            entry_info.goods = #{number}
-            <if test="warehouseNumber != null and warehouseNumber != ''">
-                AND entry_info.warehouse = #{warehouseNumber}
-            </if>
+            s.goods = #{goodsId}
+            AND s.warehouse = #{warehouseId}
+            AND s.type = 'bre'
+            <if test="startTime != null">AND s.time &gt;= #{startTime}</if>
+            <if test="endTime != null">AND s.time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)</if>
         </where>
     </select>
 
-    <select id="findExtryByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.ExtryDTO">
-        select price,nums,total from extry_info
+    <!-- 销售 -->
+    <select id="findSellByGoods" parameterType="map"
+            resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SellDTO">
+        SELECT
+        CASE WHEN SUM(s.nums)=0 THEN NULL ELSE ROUND(SUM(s.bct)/SUM(s.nums),4) END AS price,
+        SUM(s.nums) AS nums,
+        SUM(s.bct) AS total
+        FROM summary s
         <where>
-            extry_info.goods = #{number}
-            <if test="warehouseNumber != null and warehouseNumber != ''">
-                AND extry_info.warehouse = #{warehouseNumber}
-            </if>
+            s.goods = #{goodsId}
+            AND s.warehouse = #{warehouseId}
+            AND s.type = 'sell'
+            <if test="startTime != null">AND s.time &gt;= #{startTime}</if>
+            <if test="endTime != null">AND s.time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)</if>
         </where>
     </select>
 
-    <select id="findRoomByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.RoomDTO">
-        select price,nums,price * nums as total from room_info
+    <!-- 销售退货 -->
+    <select id="findSreByGoods" parameterType="map"
+            resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SreDTO">
+        SELECT
+        CASE WHEN SUM(s.nums)=0 THEN NULL ELSE ROUND(SUM(s.bct)/SUM(s.nums),4) END AS price,
+        SUM(s.nums) AS nums,
+        SUM(s.bct) AS total
+        FROM summary s
         <where>
-            #{number} = (select goods from room where room_info.pid = room.id)
-            <if test="warehouseNumber != null and warehouseNumber != ''">
-                AND room_info.pid = #{warehouseNumber}
-            </if>
+            s.goods = #{goodsId}
+            AND s.warehouse = #{warehouseId}
+            AND s.type = 'sre'
+            <if test="startTime != null">AND s.time &gt;= #{startTime}</if>
+            <if test="endTime != null">AND s.time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)</if>
         </where>
     </select>
 
-    <select id="findSellByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SellDTO">
-        select price,nums,total from sell_info
+    <!-- 其它入库 -->
+    <select id="findEntryByGoods" parameterType="map"
+            resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.EntryDTO">
+        SELECT
+        CASE WHEN SUM(s.nums)=0 THEN NULL ELSE ROUND(SUM(s.bct)/SUM(s.nums),4) END AS price,
+        SUM(s.nums) AS nums,
+        SUM(s.bct) AS total
+        FROM summary s
         <where>
-            sell_info.goods = #{number}
-            <if test="warehouseNumber != null and warehouseNumber != ''">
-                AND sell_info.warehouse = #{warehouseNumber}
-            </if>
+            s.goods = #{goodsId}
+            AND s.warehouse = #{warehouseId}
+            AND s.type = 'entry'
+            <if test="startTime != null">AND s.time &gt;= #{startTime}</if>
+            <if test="endTime != null">AND s.time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)</if>
         </where>
     </select>
 
-    <select id="findSreByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO" resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SreDTO">
-        select price,nums,total from sre_info
+    <!-- 其它出库 -->
+    <select id="findExtryByGoods" parameterType="map"
+            resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.ExtryDTO">
+        SELECT
+        CASE WHEN SUM(s.nums)=0 THEN NULL ELSE ROUND(SUM(s.bct)/SUM(s.nums),4) END AS price,
+        SUM(s.nums) AS nums,
+        SUM(s.bct) AS total
+        FROM summary s
         <where>
-            sre_info.goods = #{number}
-            <if test="warehouseNumber != null and warehouseNumber != ''">
-                AND sre_info.warehouse = #{warehouseNumber}
-            </if>
+            s.goods = #{goodsId}
+            AND s.warehouse = #{warehouseId}
+            AND s.type = 'extry'
+            <if test="startTime != null">AND s.time &gt;= #{startTime}</if>
+            <if test="endTime != null">AND s.time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)</if>
         </where>
     </select>
 
-    <select id="findSwapStorehouseByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO"
+    <!-- 调拨入（direction=1） -->
+    <select id="findSwapStorehouseByGoods" parameterType="map"
             resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapStorehouseDTO">
-        select price,nums,total from swap_info
+        SELECT
+        CASE WHEN SUM(s.nums)=0 THEN NULL ELSE ROUND(SUM(s.bct)/SUM(s.nums),4) END AS price,
+        SUM(s.nums) AS nums,
+        SUM(s.bct) AS total
+        FROM summary s
         <where>
-            swap_info.goods = #{number} and storehouse is not null
-            <if test="warehouseNumber != null and warehouseNumber != ''">
-                AND swap_info.warehouse = #{warehouseNumber}
-            </if>
+            s.goods = #{goodsId}
+            AND s.warehouse = #{warehouseId}
+            AND s.type = 'swap'
+            AND s.direction = 1
+            <if test="startTime != null">AND s.time &gt;= #{startTime}</if>
+            <if test="endTime != null">AND s.time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)</if>
         </where>
     </select>
 
-    <select id="findWarehouseByGoods" parameterType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO"
+    <!-- 调拨出（direction=0） -->
+    <select id="findSwapWarehouseByGoods" parameterType="map"
             resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapWarehouseDTO">
-        select price,nums,total from swap_info
+        SELECT
+        CASE WHEN SUM(s.nums)=0 THEN NULL ELSE ROUND(SUM(s.bct)/SUM(s.nums),4) END AS price,
+        SUM(s.nums) AS nums,
+        SUM(s.bct) AS total
+        FROM summary s
         <where>
-            swap_info.goods = #{number} and warehouse is not null
-            <if test="warehouseNumber != null and warehouseNumber != ''">
-                AND swap_info.warehouse = #{warehouseNumber}
-            </if>
+            s.goods = #{goodsId}
+            AND s.warehouse = #{warehouseId}
+            AND s.type = 'swap'
+            AND s.direction = 0
+            <if test="startTime != null">AND s.time &gt;= #{startTime}</if>
+            <if test="endTime != null">AND s.time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)</if>
         </where>
     </select>
 
+    <!-- 期初（按 room + room_info 聚合；无时间） -->
+    <select id="findRoomByGoods" parameterType="map"
+            resultType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.RoomDTO">
+        SELECT
+        CASE WHEN SUM(ri.nums)=0 THEN NULL ELSE ROUND(SUM(ri.price*ri.nums)/SUM(ri.nums),4) END AS price,
+        SUM(ri.nums) AS nums,
+        SUM(ri.price*ri.nums) AS total
+        FROM room r
+        JOIN room_info ri ON ri.pid = r.id
+        <where>
+            r.goods = #{goodsId}
+            AND r.warehouse = #{warehouseId}
+        </where>
+    </select>
+
+    <!-- 不分页导出用 -->
+    <select id="findGoodsAll" resultMap="StockSummaryReportMap">
+        SELECT
+        MIN(g.name) AS name,
+        MIN(g.number) AS goodsNo,
+        MIN(g.spec) AS spec,
+        MIN(g.unit) AS unit,
+        s.warehouse AS warehouseNumber,
+        MIN(w.name) AS warehouseName,
+        s.goods AS gid,
+        #{q.startTime} AS startTime,
+        #{q.endTime} AS endTime
+        FROM summary s
+        JOIN goods g ON g.id = s.goods
+        JOIN warehouse w ON w.id = s.warehouse
+        <where>
+            <if test="q.goods != null and q.goods != ''">
+                AND g.name LIKE CONCAT('%', #{q.goods}, '%')
+            </if>
+            <if test="q.startTime != null">
+                AND s.time &gt;= #{q.startTime}
+            </if>
+            <if test="q.endTime != null">
+                AND s.time &lt; DATE_ADD(#{q.endTime}, INTERVAL 1 DAY)
+            </if>
+            <if test="q.warehouse != null and q.warehouse.size > 0">
+                AND s.warehouse IN
+                <foreach collection="q.warehouse" item="wid" open="(" separator="," close=")">
+                    #{wid}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY s.goods, s.warehouse
+        ORDER BY MIN(g.name) ASC, MIN(w.name) ASC
+    </select>
 
 
-    <resultMap id="StockSummaryReportMap" type="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO">
+    <!-- 结果映射：把展示列映射到 DTO，并触发各子查询 -->
+    <resultMap id="StockSummaryReportMap"
+               type="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.StockSummaryReportDTO">
         <result property="name" column="name"/>
-        <result property="number" column="number"/>
+        <result property="number" column="goodsNo"/>
         <result property="spec" column="spec"/>
         <result property="unit" column="unit"/>
         <result property="warehouseNumber" column="warehouseNumber"/>
+        <result property="warehouse" column="warehouseName"/>
 
-        <association property="breDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BreDTO" select="findBreByGoods" autoMapping="true"></association>
-        <association property="buyDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BuyDTO" select="findBuyByGoods" autoMapping="true"></association>
-        <association property="entryDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.EntryDTO" select="findEntryByGoods" autoMapping="true"></association>
-        <association property="extryDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.ExtryDTO" select="findExtryByGoods" autoMapping="true"></association>
-        <association property="roomDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.RoomDTO" select="findRoomByGoods" autoMapping="true"></association>
-        <association property="sellDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SellDTO" select="findSellByGoods" autoMapping="true"></association>
-        <association property="sreDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SreDTO" select="findSreByGoods" autoMapping="true"></association>
-        <association property="swapStorehouseDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapStorehouseDTO" select="findSwapStorehouseByGoods" autoMapping="true"></association>
-        <association property="swapWarehouseDTO" column="{number=number, warehouseNumber=warehouseNumber}" javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapWarehouseDTO" select="findWarehouseByGoods" autoMapping="true"></association>
-
-
-
+        <!-- 通过列传参给子查询：goodsId/warehouseId/startTime/endTime -->
+        <association property="buyDTO"
+                     column="{goodsId=gid, warehouseId=warehouseNumber, startTime=startTime, endTime=endTime}"
+                     javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BuyDTO" select="findBuyByGoods"/>
+        <association property="breDTO"
+                     column="{goodsId=gid, warehouseId=warehouseNumber, startTime=startTime, endTime=endTime}"
+                     javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.BreDTO" select="findBreByGoods"/>
+        <association property="sellDTO"
+                     column="{goodsId=gid, warehouseId=warehouseNumber, startTime=startTime, endTime=endTime}"
+                     javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SellDTO"
+                     select="findSellByGoods"/>
+        <association property="sreDTO"
+                     column="{goodsId=gid, warehouseId=warehouseNumber, startTime=startTime, endTime=endTime}"
+                     javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SreDTO" select="findSreByGoods"/>
+        <association property="entryDTO"
+                     column="{goodsId=gid, warehouseId=warehouseNumber, startTime=startTime, endTime=endTime}"
+                     javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.EntryDTO"
+                     select="findEntryByGoods"/>
+        <association property="extryDTO"
+                     column="{goodsId=gid, warehouseId=warehouseNumber, startTime=startTime, endTime=endTime}"
+                     javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.ExtryDTO"
+                     select="findExtryByGoods"/>
+        <association property="swapStorehouseDTO"
+                     column="{goodsId=gid, warehouseId=warehouseNumber, startTime=startTime, endTime=endTime}"
+                     javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapStorehouseDTO"
+                     select="findSwapStorehouseByGoods"/>
+        <association property="swapWarehouseDTO"
+                     column="{goodsId=gid, warehouseId=warehouseNumber, startTime=startTime, endTime=endTime}"
+                     javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.SwapWarehouseDTO"
+                     select="findSwapWarehouseByGoods"/>
+        <association property="roomDTO" column="{goodsId=gid, warehouseId=warehouseNumber}"
+                     javaType="com.zeroone.star.project.dto.j8.report.wss_KazamataNeri.RoomDTO"
+                     select="findRoomByGoods"/>
     </resultMap>
-</mapper>
 
+</mapper>
