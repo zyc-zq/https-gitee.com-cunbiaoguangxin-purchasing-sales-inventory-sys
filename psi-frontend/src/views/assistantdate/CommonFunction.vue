@@ -4,240 +4,350 @@
       <div class="title">
         <i class="el-icon-setting title-icon"></i>
         常用功能配置
+        <span class="selected-count">已选择 {{ selectedFunctions.length }} 个功能</span>
       </div>
       <div class="button-group">
-        <el-button type="primary" icon="el-icon-check" @click="saveConfig">保存配置</el-button>
-        <el-button icon="el-icon-refresh" @click="refreshPage">刷新</el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-check"
+          @click="saveConfig"
+          :loading="saving"
+          :disabled="selectedFunctions.length === 0"
+        >
+          保存配置
+        </el-button>
+        <el-button icon="el-icon-refresh" @click="refreshPage" :loading="loading"> 刷新 </el-button>
+        <el-button @click="selectAll" :disabled="availableMenus.length === 0">全选</el-button>
+        <el-button @click="clearAll">清空</el-button>
       </div>
     </div>
 
     <div class="content-wrapper">
-      <div class="section mt-1">
-        <div class="section-header">
-          <i class="el-icon-house"></i>
-          <span class="section-title">首页</span>
+      <!-- 加载状态 -->
+      <div v-if="loading" class="loading-container">
+        <div class="loading-content">
+          <el-skeleton :rows="8" animated />
         </div>
-        <el-divider direction="vertical" />
-        <el-checkbox-group v-model="selectedFunctions">
-          <div class="checkbox-group">
-            <el-checkbox label="首页" border />
-          </div>
-        </el-checkbox-group>
       </div>
 
-      <div class="section mt-2">
-        <div class="section-header">
-          <i class="el-icon-shopping-cart-2"></i>
-          <span class="section-title">采购</span>
-        </div>
-        <el-divider direction="vertical" />
-        <el-checkbox-group v-model="selectedFunctions">
-          <div class="checkbox-group">
-            <el-checkbox label="采购订单" border />
-            <el-checkbox label="采购订单报表" border />
-            <el-checkbox label="采购单" border />
-            <el-checkbox label="采购单报表" border />
-            <el-checkbox label="采购退货单" border />
-            <el-checkbox label="采购退货单报表" border />
-          </div>
-        </el-checkbox-group>
+      <!-- 错误状态 -->
+      <div v-else-if="loadError" class="error-container">
+        <el-empty description="加载失败，请刷新重试">
+          <el-button type="primary" @click="refreshPage">重新加载</el-button>
+        </el-empty>
       </div>
 
-      <div class="section mt-3">
-        <div class="section-header">
-          <i class="el-icon-sell"></i>
-          <span class="section-title">销售</span>
-        </div>
-        <el-divider direction="vertical" />
-        <el-checkbox-group v-model="selectedFunctions">
-          <div class="checkbox-group">
-            <el-checkbox label="销售订单" border />
-            <el-checkbox label="销售订单报表" border />
-            <el-checkbox label="销售单" border />
-            <el-checkbox label="销售单报表" border />
-            <el-checkbox label="销售退货单" border />
-            <el-checkbox label="销售退货单报表" border />
-          </div>
-        </el-checkbox-group>
-      </div>
+      <!-- 正常内容 -->
+      <div v-else class="main-content">
+        <!-- 分组内容 -->
+        <div class="groups-container">
+          <div
+            v-for="group in groupedMenus"
+            :key="group.root"
+            class="group-card"
+            :class="{ 'group-expanded': expandedGroups[group.root] }"
+          >
+            <div class="group-header" @click="toggleGroup(group.root)">
+              <div class="group-title">
+                <div class="group-icon">
+                  <i :class="getGroupIcon(group.root)"></i>
+                </div>
+                <div class="group-info">
+                  <span class="group-name">{{ getGroupName(group.root) }}</span>
+                  <span class="group-stats">
+                    {{ group.selectedCount }}/{{ group.menus.length }} 已选择
+                  </span>
+                </div>
+              </div>
+              <div class="group-actions">
+                <i
+                  :class="expandedGroups[group.root] ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"
+                ></i>
+              </div>
+            </div>
 
-      <div class="section mt-4">
-        <div class="section-header">
-          <i class="el-icon-office-building"></i>
-          <span class="section-title">仓库</span>
-        </div>
-        <el-divider direction="vertical" />
-        <el-checkbox-group v-model="selectedFunctions">
-          <div class="checkbox-group">
-            <el-checkbox label="仓库查询" border />
-            <el-checkbox label="批次查询" border />
-            <el-checkbox label="序列查询" border />
-            <el-checkbox label="库存盘点" border />
-            <el-checkbox label="调拨单" border />
-            <el-checkbox label="调拨单报表" border />
-            <el-checkbox label="其它入库单" border />
-            <el-checkbox label="其它入库单报表" border />
-            <el-checkbox label="其它出库单" border />
-            <el-checkbox label="其它出库单报表" border />
+            <el-collapse-transition>
+              <div v-show="expandedGroups[group.root]" class="group-content">
+                <div class="function-grid">
+                  <div
+                    v-for="menu in group.menus"
+                    :key="menu.key"
+                    class="function-card"
+                    :class="{ 'function-selected': selectedFunctions.includes(menu.key) }"
+                    @click="toggleFunction(menu.key)"
+                  >
+                    <div class="function-checkbox">
+                      <el-checkbox
+                        :model-value="selectedFunctions.includes(menu.key)"
+                        @change="(val) => toggleFunction(menu.key)"
+                      />
+                    </div>
+                    <div class="function-icon">
+                      <i :class="menu.ico || 'el-icon-document'"></i>
+                    </div>
+                    <div class="function-info">
+                      <div class="function-name">{{ menu.name }}</div>
+                      <div class="function-desc" v-if="menu.data">{{ menu.data }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </el-collapse-transition>
           </div>
-        </el-checkbox-group>
-      </div>
+        </div>
 
-      <div class="section mt-5">
-        <div class="section-header">
-          <i class="el-icon-money"></i>
-          <span class="section-title">资金</span>
+        <!-- 空状态 -->
+        <div v-if="availableMenus.length === 0" class="empty-container">
+          <el-empty description="暂无可用功能" />
         </div>
-        <el-divider direction="vertical" />
-        <el-checkbox-group v-model="selectedFunctions">
-          <div class="checkbox-group">
-            <el-checkbox label="收款单" border />
-            <el-checkbox label="收款单报表" border />
-            <el-checkbox label="付款单" border />
-            <el-checkbox label="付款单报表" border />
-            <el-checkbox label="核销单" border />
-            <el-checkbox label="核销单报表" border />
-            <el-checkbox label="转账单" border />
-            <el-checkbox label="转账单报表" border />
-            <el-checkbox label="其它收入单" border />
-            <el-checkbox label="其它收入单报表" border />
-            <el-checkbox label="其它支出单" border />
-            <el-checkbox label="其它支出单报表" border />
-            <el-checkbox label="购销费用" border />
-            <el-checkbox label="购销费用报表" border />
-            <el-checkbox label="购销发票" border />
-            <el-checkbox label="购销发票报表" border />
-          </div>
-        </el-checkbox-group>
-      </div>
-
-      <div class="section mt-6">
-        <div class="section-header">
-          <i class="el-icon-data-analysis"></i>
-          <span class="section-title">报表</span>
-        </div>
-        <el-divider direction="vertical" />
-        <el-checkbox-group v-model="selectedFunctions">
-          <div class="checkbox-group">
-            <el-checkbox label="采购订单跟踪表" border />
-            <el-checkbox label="采购明细表" border />
-            <el-checkbox label="采购汇总表" border />
-            <el-checkbox label="采购付款表" border />
-            <el-checkbox label="采购排行表" border />
-            <el-checkbox label="销售订单跟踪表" border />
-            <el-checkbox label="销售明细表" border />
-            <el-checkbox label="销售汇总表" border />
-            <el-checkbox label="销售收款表" border />
-            <el-checkbox label="销售利润表" border />
-            <el-checkbox label="销售排行表" border />
-            <el-checkbox label="商品库存余额表" border />
-            <el-checkbox label="商品收发明细表" border />
-            <el-checkbox label="商品收发汇总表" border />
-            <el-checkbox label="现金银行报表" border />
-            <el-checkbox label="应收账款明细表" border />
-            <el-checkbox label="应付账款明细表" border />
-            <el-checkbox label="客户对账表" border />
-            <el-checkbox label="供应商对账单" border />
-            <el-checkbox label="其它收支明细表" border />
-            <el-checkbox label="利润表" border />
-            <el-checkbox label="往来单位欠款表" border />
-          </div>
-        </el-checkbox-group>
-      </div>
-
-      <div class="section mt-7">
-        <div class="section-header">
-          <i class="el-icon-setting"></i>
-          <span class="section-title">系统参数</span>
-        </div>
-        <el-divider direction="vertical" />
-        <el-checkbox-group v-model="selectedFunctions">
-          <div class="checkbox-group">
-            <el-checkbox label="客户管理" border />
-            <el-checkbox label="供应商管理" border />
-            <el-checkbox label="商品管理" border />
-            <el-checkbox label="仓库管理" border />
-            <el-checkbox label="资金账户" border />
-            <el-checkbox label="收支类别" border />
-            <el-checkbox label="商品类别" border />
-            <el-checkbox label="条码管理" border />
-            <el-checkbox label="辅助属性" border />
-            <el-checkbox label="常用功能" border />
-            <el-checkbox label="系统设置" border />
-            <el-checkbox label="组织机构" border />
-            <el-checkbox label="用户角色" border />
-            <el-checkbox label="用户管理" border />
-            <el-checkbox label="人员管理" border />
-            <el-checkbox label="操作日志" border />
-            <el-checkbox label="结账管理" border />
-            <el-checkbox label="数据核准" border />
-            <el-checkbox label="数据备份" border />
-          </div>
-        </el-checkbox-group>
-      </div>
-
-      <div class="section mt-8">
-        <div class="section-header">
-          <i class="el-icon-cpu"></i>
-          <span class="section-title">系统配置</span>
-        </div>
-        <el-divider direction="vertical" />
-        <el-checkbox-group v-model="selectedFunctions">
-          <div class="checkbox-group">
-            <el-checkbox label="表单字段" border />
-            <el-checkbox label="菜单管理" border />
-          </div>
-        </el-checkbox-group>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { ElMessageBox, ElMessage } from 'element-plus'
+import { ref, onMounted, computed, reactive } from 'vue'
+import { ElMessageBox, ElMessage, ElCollapseTransition } from 'element-plus'
+import { useUserStore } from '@/stores/user'
+import { getAvailableOftenMenus, getConfiguredOftenMenus, saveOftenMenus } from '@/apis/often'
+import type { MenuItem, OftenMenuQuery } from '@/apis/often/type'
+
+// 用户store
+const userStore = useUserStore()
+
+// 响应式数据
+const availableMenus = ref<MenuItem[]>([])
+const configuredMenus = ref<string[]>([])
+const loading = ref(false)
+const saving = ref(false)
+const loadError = ref(false)
 
 // 选中的功能列表
 const selectedFunctions = ref<string[]>([])
 
-// 保存配置
-const saveConfig = async () => {
+// 展开的分组状态
+const expandedGroups = reactive<Record<string, boolean>>({})
+
+// 计算属性 - 分组后的菜单
+const groupedMenus = computed(() => {
+  const groups: {
+    [key: string]: {
+      root: string
+      menus: MenuItem[]
+      selectedCount: number
+      index: number
+    }
+  } = {}
+
+  const groupOrder = [
+    'home',
+    'purchase',
+    'sales',
+    'warehouse',
+    'finance',
+    'report',
+    'sysparams',
+    'sysconfig',
+    'admin',
+    'other'
+  ]
+
+  availableMenus.value.forEach((menu) => {
+    const root = menu.root || 'other'
+
+    if (!groups[root]) {
+      const index = groupOrder.indexOf(root)
+      groups[root] = {
+        root: root,
+        menus: [],
+        selectedCount: 0,
+        index: index === -1 ? 999 : index
+      }
+    }
+    groups[root].menus.push(menu)
+
+    // 统计已选择数量
+    if (selectedFunctions.value.includes(menu.key)) {
+      groups[root].selectedCount++
+    }
+  })
+
+  // 按照预定义顺序排序
+  return Object.values(groups)
+    .filter((group) => group.menus.length > 0)
+    .sort((a, b) => a.index - b.index)
+})
+
+// 分组图标映射
+const groupIcons: { [key: string]: string } = {
+  home: 'el-icon-house',
+  purchase: 'el-icon-shopping-cart-2',
+  sales: 'el-icon-sell',
+  warehouse: 'el-icon-office-building',
+  finance: 'el-icon-money',
+  report: 'el-icon-data-analysis',
+  sysparams: 'el-icon-setting',
+  sysconfig: 'el-icon-cpu',
+  admin: 'el-icon-user',
+  other: 'el-icon-more'
+}
+
+// 分组名称映射
+const groupNames: { [key: string]: string } = {
+  home: '首页',
+  purchase: '采购管理',
+  sales: '销售管理',
+  warehouse: '仓库管理',
+  finance: '资金管理',
+  report: '报表管理',
+  sysparams: '系统参数',
+  sysconfig: '系统配置',
+  admin: '系统管理',
+  other: '其他功能'
+}
+
+// 获取分组图标
+const getGroupIcon = (root: string) => {
+  return groupIcons[root] || 'el-icon-folder'
+}
+
+// 获取分组名称
+const getGroupName = (root: string) => {
+  return groupNames[root] || root
+}
+
+// 获取当前用户ID
+const getCurrentUserId = () => {
+  return userStore.getUser?.id || localStorage.getItem('userId') || '1001'
+}
+
+// 切换分组展开状态
+const toggleGroup = (groupRoot: string) => {
+  expandedGroups[groupRoot] = !expandedGroups[groupRoot]
+}
+
+// 切换功能选择状态
+const toggleFunction = (menuKey: string) => {
+  const index = selectedFunctions.value.indexOf(menuKey)
+  if (index > -1) {
+    selectedFunctions.value.splice(index, 1)
+  } else {
+    selectedFunctions.value.push(menuKey)
+  }
+}
+
+// 全选
+const selectAll = () => {
+  selectedFunctions.value = availableMenus.value.map((menu) => menu.key)
+}
+
+// 清空
+const clearAll = () => {
+  selectedFunctions.value = []
+}
+
+// 加载数据
+const loadData = async () => {
+  loading.value = true
+  loadError.value = false
+
   try {
-    console.log('选中的功能:', selectedFunctions.value)
-    
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    ElMessage({
-      message: '配置保存成功',
-      type: 'success',
+    const userId = getCurrentUserId()
+
+    // 并行获取可用功能和已设置功能
+    const [availableData, configuredData] = await Promise.all([
+      getAvailableOftenMenus(userId),
+      getConfiguredOftenMenus({
+        userId,
+        pageIndex: 1,
+        pageSize: 1000
+      } as OftenMenuQuery)
+    ])
+
+    availableMenus.value = availableData
+
+    // 处理已设置的功能
+    if (configuredData.rows && configuredData.rows.length > 0) {
+      const userConfig = configuredData.rows[0]
+      configuredMenus.value = userConfig.menus.map((menu) => menu.key)
+      selectedFunctions.value = [...configuredMenus.value]
+    } else {
+      configuredMenus.value = []
+      selectedFunctions.value = []
+    }
+
+    // 初始化分组展开状态
+    groupedMenus.value.forEach((group) => {
+      if (!(group.root in expandedGroups)) {
+        expandedGroups[group.root] = true
+      }
     })
   } catch (error) {
+    console.error('加载常用功能数据失败:', error)
+    loadError.value = true
+    ElMessage.error('加载数据失败，请重试')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 保存配置
+const saveConfig = async () => {
+  if (selectedFunctions.value.length === 0) {
+    ElMessage.warning('请至少选择一个功能')
+    return
+  }
+
+  saving.value = true
+
+  try {
+    const userId = getCurrentUserId()
+    const saveRequest = {
+      userId,
+      menuKeys: selectedFunctions.value
+    }
+
+    const result = await saveOftenMenus(saveRequest)
+
+    if (result.success) {
+      ElMessage({
+        message: '配置保存成功',
+        type: 'success'
+      })
+      // 更新已设置的菜单
+      configuredMenus.value = [...selectedFunctions.value]
+    } else {
+      ElMessage.error(result.message || '保存失败')
+    }
+  } catch (error) {
+    console.error('保存配置失败:', error)
     ElMessage.error('保存失败，请重试')
-    console.error('保存失败:', error)
+  } finally {
+    saving.value = false
   }
 }
 
 // 刷新页面
-const refreshPage = () => {
-  ElMessageBox.confirm('确定要刷新页面吗？未保存的更改将丢失。', '提示', {
+const refreshPage = async () => {
+  await ElMessageBox.confirm('确定要刷新页面吗？未保存的更改将丢失。', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
-    type: 'warning',
-  }).then(() => {
-    selectedFunctions.value = []
-    ElMessage({
-      type: 'success',
-      message: '页面已刷新',
-    })
-  }).catch(() => {
-    // 用户取消操作
+    type: 'warning'
   })
+    .then(async () => {
+      await loadData()
+      ElMessage({
+        type: 'success',
+        message: '页面已刷新'
+      })
+    })
+    .catch(() => {
+      // 用户取消操作
+    })
 }
 
 onMounted(() => {
-  setTimeout(() => {
-    selectedFunctions.value = ['首页', '采购订单', '销售单', '仓库查询']
-  }, 500)
+  loadData()
 })
 </script>
 
@@ -253,7 +363,6 @@ onMounted(() => {
   overflow-x: hidden;
 }
 
-/* 添加一些背景装饰元素 */
 .root-container::before {
   content: '';
   position: absolute;
@@ -270,31 +379,40 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 25px;
-  padding: 15px 25px;
+  padding: 20px 25px;
   background: white;
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   position: relative;
   z-index: 1;
 }
 
 .title {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   color: #2c3e50;
   display: flex;
   align-items: center;
+  gap: 15px;
 }
 
 .title-icon {
-  margin-right: 10px;
   color: #409eff;
-  font-size: 24px;
+  font-size: 28px;
+}
+
+.selected-count {
+  font-size: 14px;
+  color: #909399;
+  background: #f5f7fa;
+  padding: 4px 12px;
+  border-radius: 12px;
 }
 
 .button-group {
   display: flex;
-  gap: 12px;
+  gap: 10px;
+  align-items: center;
 }
 
 .content-wrapper {
@@ -302,100 +420,277 @@ onMounted(() => {
   z-index: 1;
 }
 
-.section {
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.groups-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.group-card {
   background: white;
-  border-radius: 12px;
-  padding: 20px 25px;
-  margin-bottom: 18px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  border-left: 4px solid #409eff;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
 }
 
-.section:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+.group-card:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
 }
 
-.section-header {
+.group-expanded {
+  border-color: #409eff;
+  box-shadow: 0 4px 20px rgba(64, 158, 255, 0.15);
+}
+
+.group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.group-header:hover {
+  background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+}
+
+.group-title {
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
+  gap: 16px;
 }
 
-.section-header i {
-  margin-right: 8px;
-  color: #409eff;
+.group-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #409eff 0%, #67c23a 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+}
+
+.group-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.group-name {
   font-size: 18px;
-}
-
-.section-title {
   font-weight: 600;
   color: #2c3e50;
-  font-size: 18px;
 }
 
-.checkbox-group {
+.group-stats {
+  font-size: 14px;
+  color: #909399;
+}
+
+.group-actions {
+  color: #909399;
+  font-size: 16px;
+  transition: transform 0.3s ease;
+}
+
+.group-expanded .group-actions {
+  transform: rotate(180deg);
+}
+
+.group-content {
+  padding: 24px;
+  background: white;
+}
+
+.function-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.function-card {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
   gap: 12px;
-  margin-top: 12px;
 }
 
-:deep(.el-checkbox) {
-  transition: transform 0.2s ease;
+.function-card:hover {
+  background: #e3f2fd;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-:deep(.el-checkbox:hover) {
-  transform: scale(1.03);
-}
-
-:deep(.el-checkbox.is-bordered) {
-  border-radius: 8px;
-  padding: 10px 15px 10px 10px;
-}
-
-:deep(.el-checkbox.is-bordered.is-checked) {
+.function-selected {
   border-color: #409eff;
-  background-color: rgba(64, 158, 255, 0.05);
+  background: rgba(64, 158, 255, 0.05);
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.1);
 }
 
-:deep(.el-divider--vertical) {
-  height: 1.5em;
-  margin: 0 15px;
+.function-checkbox {
+  flex-shrink: 0;
 }
 
-.mt-1 { margin-top: 5px; }
-.mt-2 { margin-top: 10px; }
-.mt-3 { margin-top: 15px; }
-.mt-4 { margin-top: 20px; }
-.mt-5 { margin-top: 25px; }
-.mt-6 { margin-top: 30px; }
-.mt-7 { margin-top: 35px; }
-.mt-8 { margin-top: 40px; }
+.function-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.function-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.function-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #2c3e50;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.function-desc {
+  font-size: 12px;
+  color: #909399;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.loading-container {
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  margin-bottom: 18px;
+}
+
+.loading-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.error-container,
+.empty-container {
+  background: white;
+  border-radius: 16px;
+  padding: 60px 40px;
+  text-align: center;
+  margin-bottom: 18px;
+}
 
 /* 响应式设计 */
+@media (max-width: 1200px) {
+  .function-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+}
+
 @media (max-width: 768px) {
   .root-container {
     padding: 15px;
   }
-  
+
   .header {
     flex-direction: column;
     gap: 15px;
     align-items: flex-start;
-  }
-  
-  .section {
     padding: 15px 20px;
   }
-  
-  .checkbox-group {
-    gap: 8px;
+
+  .title {
+    font-size: 20px;
   }
-  
-  :deep(.el-checkbox.is-bordered) {
-    padding: 8px 12px 8px 8px;
+
+  .button-group {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
   }
+
+  .function-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .group-header {
+    padding: 16px 20px;
+  }
+
+  .group-content {
+    padding: 20px;
+  }
+
+  .group-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+
+  .group-name {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .function-card {
+    padding: 12px;
+  }
+
+  .function-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .function-name {
+    font-size: 13px;
+  }
+}
+
+/* 自定义滚动条 */
+.group-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.group-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.group-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.group-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }
 </style>

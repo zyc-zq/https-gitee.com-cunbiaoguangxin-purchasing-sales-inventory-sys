@@ -81,6 +81,12 @@ export const useUserStore = defineStore('user', {
                 text: '常用功能',
                 icon: 'IconDocument',
                 href: '/attachment-manage'
+              },
+              {
+                id: 'sysparams-auxiliary-6',
+                text: '附件管理',
+                icon: 'IconDocument',
+                href: '/file-manage'
               }
             ]
           },

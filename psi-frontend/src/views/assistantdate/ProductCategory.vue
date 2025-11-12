@@ -70,13 +70,23 @@ import type {
   MyFormSelectProps
 } from '@/components/myform/type'
 
+// 导入API
+import {
+  getCategoryTree,
+  addCategory,
+  updateCategory,
+  deleteCategory,
+  type ProductCategory,
+  type CategoryTreeNode
+} from '@/apis/assistantdata/productCategory'
+
 // 定义类别数据类型
 interface CategoryData {
-  id: number
+  id: string
   name: string
   sort: number
   remark: string
-  parentId?: number
+  parentId?: string
   children?: CategoryData[]
   // 添加唯一标识符
   uniqueId?: string
@@ -88,7 +98,7 @@ const searchKeyword = ref('')
 // 定义表格属性 - 启用树形表格和网格样式
 const tabattr: MyTableAttr = {
   height: 400,
-  'row-key': 'id',
+  'row-key': 'uniqueId',
   'tree-props': { children: 'children', hasChildren: 'hasChildren' },
   stripe: true, // 斑马纹
   border: true // 边框
@@ -126,8 +136,8 @@ const treeData = ref<CategoryData[]>([])
 // 备份原始数据用于搜索后恢复
 const originalTreeData = ref<CategoryData[]>([])
 
-// 使用本地存储来持久化数据
-const STORAGE_KEY = 'category-management-data'
+// 加载状态
+const loading = ref(false)
 
 /**
  * 生成唯一ID
@@ -137,21 +147,28 @@ function generateUniqueId(): string {
 }
 
 /**
- * 为树形数据添加唯一标识符
+ * 将后端树形数据转换为前端需要的格式，并按照sort字段排序
  */
-function addUniqueIds(data: CategoryData[]): CategoryData[] {
-  return data.map((item) => {
-    const newItem = {
-      ...item,
-      uniqueId: generateUniqueId()
-    }
+function transformCategoryTree(node: CategoryTreeNode): CategoryData {
+  const transformed: CategoryData = {
+    id: node.id,
+    name: node.name,
+    sort: node.sort,
+    remark: node.data || '',
+    parentId: node.pid,
+    uniqueId: generateUniqueId()
+  }
 
-    if (item.children && item.children.length > 0) {
-      newItem.children = addUniqueIds(item.children)
-    }
+  if (node.tnChildren && node.tnChildren.length > 0) {
+    // 对子节点按照 sort 字段从小到大排序
+    const sortedChildren = node.tnChildren
+      .sort((a, b) => a.sort - b.sort)
+      .map((child) => transformCategoryTree(child))
 
-    return newItem
-  })
+    transformed.children = sortedChildren
+  }
+
+  return transformed
 }
 
 /**
@@ -175,158 +192,48 @@ function deleteNodeFromTree(nodes: CategoryData[], uniqueId: string): boolean {
 }
 
 /**
- * 保存数据到本地存储
+ * 加载数据 - 从后端API加载
  */
-function saveDataToStorage() {
+async function loadData() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(originalTreeData.value))
-  } catch (error) {
-    console.error('保存数据到本地存储失败:', error)
-  }
-}
+    loading.value = true
+    const response = await getCategoryTree('0')
 
-/**
- * 从本地存储加载数据
- */
-function loadDataFromStorage(): CategoryData[] | null {
-  try {
-    const storedData = localStorage.getItem(STORAGE_KEY)
-    if (storedData) {
-      return JSON.parse(storedData)
-    }
-  } catch (error) {
-    console.error('从本地存储加载数据失败:', error)
-  }
-  return null
-}
+    if (response.code === 10000 && response.data) {
+      // 转换数据格式
+      const rootNode = response.data
+      let dataToLoad: CategoryData[] = []
 
-/**
- * 加载数据 - 优先从本地存储加载，否则使用模拟数据
- */
-function loadData() {
-  let dataToLoad: CategoryData[] = []
+      if (rootNode.tnChildren && rootNode.tnChildren.length > 0) {
+        // 对根节点的子节点按照 sort 字段排序
+        const sortedChildren = rootNode.tnChildren
+          .sort((a, b) => a.sort - b.sort)
+          .map((child) => transformCategoryTree(child))
 
-  // 尝试从本地存储加载数据
-  const storedData = loadDataFromStorage()
-  if (storedData) {
-    dataToLoad = storedData
-  } else {
-    // 使用模拟数据
-    dataToLoad = [
-      {
-        id: 1,
-        name: '电子产品',
-        sort: 1,
-        remark: '电子设备分类',
-        children: [
-          {
-            id: 11,
-            name: '手机',
-            sort: 1,
-            remark: '智能手机',
-            parentId: 1,
-            children: [
-              {
-                id: 111,
-                name: '苹果手机',
-                sort: 1,
-                remark: 'iPhone系列',
-                parentId: 11
-              },
-              {
-                id: 112,
-                name: '安卓手机',
-                sort: 2,
-                remark: 'Android系统手机',
-                parentId: 11
-              }
-            ]
-          },
-          {
-            id: 12,
-            name: '电脑',
-            sort: 2,
-            remark: '计算机设备',
-            parentId: 1,
-            children: [
-              {
-                id: 121,
-                name: '笔记本电脑',
-                sort: 1,
-                remark: '便携式电脑',
-                parentId: 12
-              },
-              {
-                id: 122,
-                name: '台式电脑',
-                sort: 2,
-                remark: '桌面计算机',
-                parentId: 12
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 2,
-        name: '服装鞋帽',
-        sort: 2,
-        remark: '服饰分类',
-        children: [
-          {
-            id: 21,
-            name: '男装',
-            sort: 1,
-            remark: '男士服装',
-            parentId: 2
-          },
-          {
-            id: 22,
-            name: '女装',
-            sort: 2,
-            remark: '女士服装',
-            parentId: 2
-          }
-        ]
-      },
-      {
-        id: 3,
-        name: '食品饮料',
-        sort: 3,
-        remark: '食品分类',
-        children: [
-          {
-            id: 31,
-            name: '饮料',
-            sort: 1,
-            remark: '各种饮品',
-            parentId: 3
-          },
-          {
-            id: 32,
-            name: '零食',
-            sort: 2,
-            remark: '休闲食品',
-            parentId: 3
-          }
-        ]
+        dataToLoad = sortedChildren
       }
-    ]
 
-    // 为模拟数据添加唯一标识符
-    dataToLoad = addUniqueIds(dataToLoad)
-  }
+      // 保存原始树形数据
+      treeData.value = JSON.parse(JSON.stringify(dataToLoad))
+      originalTreeData.value = JSON.parse(JSON.stringify(dataToLoad))
 
-  // 保存原始树形数据
-  treeData.value = JSON.parse(JSON.stringify(dataToLoad))
-  originalTreeData.value = JSON.parse(JSON.stringify(dataToLoad))
-
-  // 设置表格数据 - 直接使用树形数据
-  tabdata.value = {
-    pageIndex: 1,
-    pageSize: 10,
-    total: calculateTotalNodes(treeData.value),
-    rows: treeData.value
+      // 设置表格数据 - 直接使用树形数据
+      tabdata.value = {
+        pageIndex: 1,
+        pageSize: 10,
+        total: calculateTotalNodes(treeData.value),
+        rows: treeData.value
+      }
+    } else {
+      ElMessage.error(response.message || '获取数据失败')
+    }
+  } catch (error: any) {
+    console.error('加载数据失败:', error)
+    // 更详细的错误信息
+    const errorMsg = error?.message || error?.data?.message || '加载数据失败，请检查网络连接'
+    ElMessage.error(`加载数据失败: ${errorMsg}`)
+  } finally {
+    loading.value = false
   }
 }
 
@@ -400,14 +307,9 @@ function filterAllMatchingNodes(nodes: CategoryData[], keyword: string): Categor
  */
 function handleRefresh() {
   searchKeyword.value = ''
-  // 重新加载数据，但保留本地存储的数据
-  treeData.value = JSON.parse(JSON.stringify(originalTreeData.value))
-  tabdata.value.rows = treeData.value
-  tabdata.value.total = calculateTotalNodes(treeData.value)
+  loadData()
   ElMessage.success('数据已刷新')
 }
-
-// 删除 handlePageChange 函数，因为我们不再需要分页
 
 /**
  * 组件挂载钩子函数
@@ -435,13 +337,13 @@ const formDialogEdit = ref()
 const formDialogAdd = ref()
 
 // 生成类别选项数据（用于所属类别下拉框）
-const categoryOptions = ref<Array<{ value: number; label: string }>>([])
+const categoryOptions = ref<Array<{ value: string; label: string }>>([])
 
 /**
  * 生成树形结构的类别选项
  */
-function generateTreeOptions(): Array<{ value: number; label: string }> {
-  const options: Array<{ value: number; label: string }> = [{ value: 0, label: '根类别' }]
+function generateTreeOptions(): Array<{ value: string; label: string }> {
+  const options: Array<{ value: string; label: string }> = [{ value: '0', label: '根类别' }]
 
   // 递归函数生成树形选项
   function addTreeOptions(nodes: CategoryData[], level = 0) {
@@ -470,11 +372,11 @@ const formDialogEditProps = reactive<MyFormDialogProps<CategoryData>>({
   cancelText: '取消',
   // 对话框表单数据
   data: reactive<CategoryData>({
-    id: 0,
+    id: '',
     name: '',
     sort: 0,
     remark: '',
-    parentId: 0
+    parentId: '0'
   }),
   // 对话框表单属性
   formattr: {
@@ -540,11 +442,11 @@ const formDialogAddProps = reactive<MyFormDialogProps<CategoryData>>({
   reset: true,
   // 对话框表单数据
   data: reactive<CategoryData>({
-    id: 0,
+    id: '',
     name: '',
     sort: 0,
     remark: '',
-    parentId: 0
+    parentId: '0'
   }),
   // 对话框表单属性
   formattr: {
@@ -605,10 +507,9 @@ const formDialogAddProps = reactive<MyFormDialogProps<CategoryData>>({
 // 当前编辑的节点唯一ID
 const editingNodeUniqueId = ref<string>('')
 // 当前编辑的节点原始父ID
-const editingNodeOriginalParentId = ref<number>(0)
+const editingNodeOriginalParentId = ref<string>('0')
 
 // 定义操作列按钮数据 - 只有详情和删除
-
 const taboperbtns = ref<MyTableOperationsBtn[]>([
   {
     evtname: 'info',
@@ -651,7 +552,7 @@ function findNodeAndParent(
 /**
  * 根据ID查找节点
  */
-function findNodeById(nodes: CategoryData[], id: number): CategoryData | null {
+function findNodeById(nodes: CategoryData[], id: string): CategoryData | null {
   for (let i = 0; i < nodes.length; i++) {
     if (nodes[i].id === id) {
       return nodes[i]
@@ -668,23 +569,23 @@ function findNodeById(nodes: CategoryData[], id: number): CategoryData | null {
 /**
  * 获取节点的当前父ID
  */
-function getNodeParentId(nodes: CategoryData[], uniqueId: string): number {
+function getNodeParentId(nodes: CategoryData[], uniqueId: string): string {
   const nodeInfo = findNodeAndParent(nodes, uniqueId)
-  if (!nodeInfo) return 0
+  if (!nodeInfo) return '0'
 
   const { parent } = nodeInfo
 
   // 如果父节点是顶级数组，则返回0
   if (parent === nodes) {
-    return 0
+    return '0'
   }
 
   // 否则返回父节点的ID
   if (parent.length > 0 && parent[0].parentId !== undefined) {
-    return parent[0].parentId
+    return parent[0].parentId || '0'
   }
 
-  return 0
+  return '0'
 }
 
 /**
@@ -693,7 +594,6 @@ function getNodeParentId(nodes: CategoryData[], uniqueId: string): number {
  * @param row 当前操作行数据
  * @param evtname 当前操作名称
  */
-
 function handleOperation(index: number, row: CategoryData, evtname: string) {
   switch (evtname) {
     case 'info':
@@ -723,25 +623,33 @@ function handleOperation(index: number, row: CategoryData, evtname: string) {
         cancelButtonText: '取消',
         type: 'warning'
       })
-        .then(() => {
-          // 从树形数据中删除节点
-          if (row.uniqueId) {
-            deleteNodeFromTree(treeData.value, row.uniqueId)
+        .then(async () => {
+          try {
+            const response = await deleteCategory(row.id)
+            if (response.code === 10000) {
+              // 从树形数据中删除节点
+              if (row.uniqueId) {
+                deleteNodeFromTree(treeData.value, row.uniqueId)
+                deleteNodeFromTree(originalTreeData.value, row.uniqueId)
 
-            // 更新表格数据
-            tabdata.value.rows = [...treeData.value]
-            tabdata.value.total = calculateTotalNodes(treeData.value)
+                // 更新表格数据
+                tabdata.value.rows = [...treeData.value]
+                tabdata.value.total = calculateTotalNodes(treeData.value)
 
-            // 同时更新原始数据
-            deleteNodeFromTree(originalTreeData.value, row.uniqueId)
+                // 如果当前在搜索状态，重新搜索
+                if (searchKeyword.value.trim()) {
+                  handleSearch()
+                }
 
-            // 保存到本地存储
-            saveDataToStorage()
-
-            // 如果当前在搜索状态，重新搜索
-            if (searchKeyword.value.trim()) {
-              handleSearch()
+                ElMessage.success('删除成功')
+              }
+            } else {
+              ElMessage.error(response.message || '删除失败')
             }
+          } catch (error: any) {
+            console.error('删除失败:', error)
+            const errorMsg = error?.message || error?.data?.message || '删除失败，请重试'
+            ElMessage.error(`删除失败: ${errorMsg}`)
           }
         })
         .catch(() => {})
@@ -765,236 +673,107 @@ function handleAdd() {
 
   // 清空表单数据
   Object.assign(formDialogAddProps.data, {
-    id: 0,
+    id: '',
     name: '',
     sort: 0,
     remark: '',
-    parentId: 0
+    parentId: '0'
   })
 
   formDialogAdd.value.openDialog(true)
 }
 
 /**
- * 移动节点到新的父节点
- */
-function moveNodeToNewParent(uniqueId: string, newParentId: number): boolean {
-  // 查找要移动的节点及其当前父节点
-  const nodeInfo = findNodeAndParent(treeData.value, uniqueId)
-  if (!nodeInfo) return false
-
-  const { node: nodeToMove, parent: currentParent } = nodeInfo
-
-  // 从原位置删除节点
-  const nodeIndex = currentParent.findIndex((item) => item.uniqueId === uniqueId)
-  if (nodeIndex === -1) return false
-
-  currentParent.splice(nodeIndex, 1)
-
-  // 如果移动到根节点
-  if (newParentId === 0) {
-    treeData.value.push(nodeToMove)
-    nodeToMove.parentId = 0
-    return true
-  }
-
-  // 查找新父节点
-  const newParent = findNodeById(treeData.value, newParentId)
-  if (!newParent) return false
-
-  // 确保新父节点有children数组
-  if (!newParent.children) {
-    newParent.children = []
-  }
-
-  // 将节点添加到新父节点
-  newParent.children.push(nodeToMove)
-  nodeToMove.parentId = newParentId
-
-  return true
-}
-
-/**
- * 更新节点数据
- */
-function updateNodeData(uniqueId: string, newData: CategoryData): boolean {
-  const nodeInfo = findNodeAndParent(treeData.value, uniqueId)
-  if (!nodeInfo) return false
-
-  const { node } = nodeInfo
-
-  // 更新节点数据，但不覆盖children
-  node.name = newData.name
-  node.sort = newData.sort
-  node.remark = newData.remark
-
-  return true
-}
-
-/**
  * 提交修改
  * @param data 表单数据
  */
-function onEditSubmit(data: CategoryData) {
-  // 确保parentId是数字类型
-  const parentId = Number(data.parentId) || 0
-
-  // 更新树形数据中的节点
-  if (editingNodeUniqueId.value) {
-    // 先更新节点数据
-    updateNodeData(editingNodeUniqueId.value, data)
-
-    // 如果父级类别改变了，移动节点
-    if (editingNodeOriginalParentId.value !== parentId) {
-      moveNodeToNewParent(editingNodeUniqueId.value, parentId)
+async function onEditSubmit(data: CategoryData) {
+  try {
+    const nodeInfo = findNodeAndParent(treeData.value, editingNodeUniqueId.value)
+    if (!nodeInfo) {
+      ElMessage.error('未找到要修改的节点')
+      return
     }
 
-    // 更新表格数据
-    tabdata.value.rows = [...treeData.value]
+    const updateData: ProductCategory = {
+      id: data.id,
+      name: data.name,
+      pid: data.parentId || '0',
+      sort: data.sort,
+      data: data.remark
+    }
 
-    // 同时更新原始数据
-    const originalNodeInfo = findNodeAndParent(originalTreeData.value, editingNodeUniqueId.value)
-    if (originalNodeInfo) {
-      const { node } = originalNodeInfo
+    const response = await updateCategory(updateData)
+    if (response.code === 10000) {
+      // 更新本地数据
+      const { node } = nodeInfo
       node.name = data.name
       node.sort = data.sort
       node.remark = data.remark
+      node.parentId = data.parentId
 
-      // 如果父级类别改变了，在原始数据中也移动节点
-      if (editingNodeOriginalParentId.value !== parentId) {
-        // 先找到节点在原始数据中的位置并删除
-        const originalNodeInfoForMove = findNodeAndParent(
-          originalTreeData.value,
-          editingNodeUniqueId.value
-        )
-        if (originalNodeInfoForMove) {
-          const { node: nodeToMove, parent: currentParent } = originalNodeInfoForMove
-          const nodeIndex = currentParent.findIndex(
-            (item) => item.uniqueId === editingNodeUniqueId.value
-          )
-          if (nodeIndex !== -1) {
-            currentParent.splice(nodeIndex, 1)
+      // 更新表格数据
+      tabdata.value.rows = [...treeData.value]
 
-            // 如果移动到根节点
-            if (parentId === 0) {
-              originalTreeData.value.push(nodeToMove)
-              nodeToMove.parentId = 0
-            } else {
-              // 查找新父节点
-              const newParent = findNodeById(originalTreeData.value, parentId)
-              if (newParent) {
-                if (!newParent.children) {
-                  newParent.children = []
-                }
-                newParent.children.push(nodeToMove)
-                nodeToMove.parentId = parentId
-              }
-            }
-          }
-        }
+      // 同时更新原始数据
+      const originalNodeInfo = findNodeAndParent(originalTreeData.value, editingNodeUniqueId.value)
+      if (originalNodeInfo) {
+        const { node: originalNode } = originalNodeInfo
+        originalNode.name = data.name
+        originalNode.sort = data.sort
+        originalNode.remark = data.remark
+        originalNode.parentId = data.parentId
       }
-    }
 
-    // 保存到本地存储
-    saveDataToStorage()
+      // 如果当前在搜索状态，重新搜索
+      if (searchKeyword.value.trim()) {
+        handleSearch()
+      }
 
-    // 如果当前在搜索状态，重新搜索
-    if (searchKeyword.value.trim()) {
-      handleSearch()
+      // 关闭对话框
+      formDialogEdit.value.closeDialog()
+      ElMessage.success('修改成功')
+    } else {
+      ElMessage.error(response.message || '修改失败')
     }
+  } catch (error: any) {
+    console.error('修改失败:', error)
+    const errorMsg = error?.message || error?.data?.message || '修改失败，请重试'
+    ElMessage.error(`修改失败: ${errorMsg}`)
   }
-
-  // 关闭对话框
-  formDialogEdit.value.closeDialog()
-  ElMessage.success('修改成功')
 }
 
 /**
  * 提交新增
  * @param data 表单数据
  */
-function onAddSubmit(data: CategoryData) {
-  // 确保parentId是数字类型
-  const parentId = Number(data.parentId) || 0
-
-  // 生成新的ID和唯一ID
-  const newId = Math.max(...getAllIds(treeData.value), ...getAllIds(originalTreeData.value)) + 1
-  const newUniqueId = generateUniqueId()
-
-  // 创建新节点
-  const newNode: CategoryData = {
-    ...data,
-    id: newId,
-    uniqueId: newUniqueId,
-    parentId: parentId
-  }
-
-  // 添加到树形数据
-  if (parentId === 0) {
-    // 添加到根节点
-    treeData.value.push(newNode)
-  } else {
-    // 添加到指定父节点
-    const parentNode = findNodeById(treeData.value, parentId)
-    if (parentNode) {
-      if (!parentNode.children) {
-        parentNode.children = []
-      }
-      parentNode.children.push(newNode)
-    } else {
-      // 如果找不到父节点，添加到根节点
-      treeData.value.push(newNode)
-      newNode.parentId = 0
+async function onAddSubmit(data: CategoryData) {
+  try {
+    const addData: Omit<ProductCategory, 'id'> = {
+      name: data.name,
+      pid: data.parentId || '0',
+      sort: data.sort,
+      data: data.remark
     }
-  }
 
-  // 同时添加到原始数据
-  if (parentId === 0) {
-    originalTreeData.value.push({ ...newNode })
-  } else {
-    const parentNodeInOriginal = findNodeById(originalTreeData.value, parentId)
-    if (parentNodeInOriginal) {
-      if (!parentNodeInOriginal.children) {
-        parentNodeInOriginal.children = []
-      }
-      parentNodeInOriginal.children.push({ ...newNode })
+    const response = await addCategory(addData)
+    if (response.code === 10000) {
+      // 重新加载数据以获取最新的树形结构
+      await loadData()
+
+      // 关闭对话框
+      formDialogAdd.value.closeDialog()
+      ElMessage.success('新增成功')
     } else {
-      originalTreeData.value.push({ ...newNode })
+      ElMessage.error(response.message || '新增失败')
     }
+  } catch (error: any) {
+    console.error('新增失败:', error)
+    const errorMsg = error?.message || error?.data?.message || '新增失败，请重试'
+    ElMessage.error(`新增失败: ${errorMsg}`)
   }
-
-  // 更新表格数据
-  tabdata.value.rows = [...treeData.value]
-  tabdata.value.total = calculateTotalNodes(treeData.value)
-
-  // 保存到本地存储
-  saveDataToStorage()
-
-  // 如果当前在搜索状态，重新搜索
-  if (searchKeyword.value.trim()) {
-    handleSearch()
-  }
-
-  // 关闭对话框
-  formDialogAdd.value.closeDialog()
-  ElMessage.success('新增成功')
 }
 
-/**
- * 获取所有节点的ID
- */
-function getAllIds(nodes: CategoryData[]): number[] {
-  let ids: number[] = []
-
-  nodes.forEach((node) => {
-    ids.push(node.id)
-    if (node.children && node.children.length > 0) {
-      ids = ids.concat(getAllIds(node.children))
-    }
-  })
-
-  return ids
-}
 // #endregion
 </script>
 

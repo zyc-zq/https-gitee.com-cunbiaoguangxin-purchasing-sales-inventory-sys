@@ -27,18 +27,18 @@
                   @clear="handleClearInput('name')"
                 />
               </div>
-              
+
               <!-- 条码内容输入框 -->
               <div class="form-item">
                 <label class="form-label">条码内容</label>
                 <el-input
-                  v-model="searchForm.content"
+                  v-model="searchForm.info"
                   placeholder="请输入条码内容"
                   clearable
-                  @clear="handleClearInput('content')"
+                  @clear="handleClearInput('info')"
                 />
               </div>
-              
+
               <!-- 条码类型下拉框 -->
               <div class="form-item">
                 <label class="form-label">条码类型</label>
@@ -49,37 +49,35 @@
                   @clear="handleClearInput('type')"
                   :style="{ width: '100%' }"
                 >
-                  <el-option label="二维码" value="二维码" />
-                  <el-option label="条形码" value="条形码" />
+                  <el-option label="条形码" :value="0" />
+                  <el-option label="二维码" :value="1" />
                 </el-select>
               </div>
-              
+
               <!-- 备注信息输入框 -->
               <div class="form-item">
                 <label class="form-label">备注信息</label>
                 <el-input
-                  v-model="searchForm.information"
+                  v-model="searchForm.data"
                   placeholder="请输入备注信息"
                   clearable
-                  @clear="handleClearInput('information')"
+                  @clear="handleClearInput('data')"
                 />
               </div>
-              
+
               <!-- 搜索按钮 -->
               <div class="form-actions">
                 <el-button type="primary" @click="handleSearch" class="search-action-btn">
                   <el-icon><Search /></el-icon>
                   搜索
                 </el-button>
-                <el-button @click="handleResetSearch" class="reset-action-btn">
-                  重置
-                </el-button>
+                <el-button @click="handleResetSearch" class="reset-action-btn"> 重置 </el-button>
               </div>
             </div>
           </div>
         </el-popover>
       </div>
-      
+
       <div class="operation-right">
         <!-- 自定义按钮组 -->
         <div class="custom-buttons">
@@ -108,11 +106,11 @@
       <div v-if="tableComponentAvailable">
         <ReportButtonTable
           :columns="columns"
-          :data="filteredTableData"
-          :total="filteredTableData.length"
-          :current-page="currentPage"
-          :page-size="pageSize"
-          :show-selection="true"  
+          :data="tableData"
+          :total="pagination.total"
+          :current-page="pagination.pageIndex"
+          :page-size="pagination.pageSize"
+          :show-selection="true"
           :show-operations="true"
           :loading="loading"
           @delete="handleDelete"
@@ -125,26 +123,11 @@
             <div class="operation-buttons">
               <div class="button-group">
                 <!-- 查看按钮 -->
-                <button 
-                  class="view-btn"
-                  @click="handleViewDetail(row)"
-                >
-                  查看
-                </button>
+                <button class="view-btn" @click="handleViewDetail(row)">查看</button>
                 <!-- 详情按钮 -->
-                <button 
-                  class="detail-btn"
-                  @click="handleView(row)"
-                >
-                  详情
-                </button>
+                <button class="detail-btn" @click="handleView(row)">详情</button>
                 <!-- 删除按钮 -->
-                <button 
-                  class="delete-btn"
-                  @click="handleDelete([row])"
-                >
-                  删除
-                </button>
+                <button class="delete-btn" @click="handleDelete([row])">删除</button>
               </div>
             </div>
           </template>
@@ -152,33 +135,39 @@
       </div>
       <div v-else class="fallback-table">
         <el-table
-          :data="filteredTableData"
+          :data="tableData"
           style="width: 100%"
           border
+          v-loading="loading"
           @selection-change="handleSelectionChange"
         >
           <el-table-column type="selection" width="55" />
           <el-table-column prop="name" label="条码名称" width="120" />
-          <el-table-column prop="content" label="条码内容" width="150" />
-          <el-table-column prop="type" label="条码类型" width="100" />
-          <el-table-column prop="information" label="备注信息" width="150" />
+          <el-table-column prop="info" label="条码内容" width="150" />
+          <el-table-column prop="type" label="条码类型" width="100">
+            <template #default="scope">
+              {{ getTypeText(scope.row.type) }}
+            </template>
+          </el-table-column>
           <el-table-column label="操作" width="200" fixed="right">
             <template #default="scope">
               <el-button size="small" @click="handleViewDetail(scope.row)">查看</el-button>
               <el-button size="small" type="primary" @click="handleView(scope.row)">详情</el-button>
-              <el-button size="small" type="danger" @click="handleDelete([scope.row])">删除</el-button>
+              <el-button size="small" type="danger" @click="handleDelete([scope.row])"
+                >删除</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
         <div class="pagination-container">
           <el-pagination
-            v-model:current-page="currentPage"
-            v-model:page-size="pageSize"
+            v-model:current-page="pagination.pageIndex"
+            v-model:page-size="pagination.pageSize"
             :page-sizes="[10, 20, 30, 50]"
-            :total="filteredTableData.length"
+            :total="pagination.total"
             layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handlePageChange(currentPage, $event)"
-            @current-change="handlePageChange($event, pageSize)"
+            @size-change="handlePageChange(pagination.pageIndex, $event)"
+            @current-change="handlePageChange($event, pagination.pageSize)"
           />
         </div>
       </div>
@@ -219,8 +208,8 @@
             </div>
           </div>
           <div class="import-actions">
-            <el-button 
-              type="primary" 
+            <el-button
+              type="primary"
               @click="handleDownloadTemplate"
               class="download-btn"
               :loading="downloadLoading"
@@ -230,7 +219,6 @@
             </el-button>
             <el-upload
               class="upload-demo"
-              :action="uploadAction"
               :before-upload="beforeUpload"
               :on-success="handleUploadSuccess"
               :on-error="handleUploadError"
@@ -238,19 +226,13 @@
               accept=".xlsx,.xls,.csv"
               :disabled="uploadLoading"
             >
-              <el-button 
-                type="success" 
-                class="upload-btn"
-                :loading="uploadLoading"
-              >
+              <el-button type="success" class="upload-btn" :loading="uploadLoading">
                 <el-icon><Upload /></el-icon>
                 {{ uploadLoading ? '上传中...' : '上传数据文件' }}
               </el-button>
             </el-upload>
           </div>
-          <p class="import-tips">
-            支持 .xlsx, .xls, .csv 格式文件，文件大小不超过 10MB
-          </p>
+          <p class="import-tips">支持 .xlsx, .xls, .csv 格式文件，文件大小不超过 10MB</p>
         </div>
 
         <el-divider />
@@ -258,8 +240,8 @@
         <div class="operation-section">
           <h3>数据导出</h3>
           <div class="export-actions">
-            <el-button 
-              type="warning" 
+            <el-button
+              type="warning"
               @click="handleExportSelected"
               :disabled="selectedRows.length === 0 || exportLoading"
               class="export-selected-btn"
@@ -267,19 +249,17 @@
               <el-icon><Document /></el-icon>
               导出选中数据 ({{ selectedRows.length }})
             </el-button>
-            <el-button 
-              type="success" 
+            <el-button
+              type="success"
               @click="handleExportAll"
               :disabled="exportLoading"
               class="export-all-btn"
             >
               <el-icon><Finished /></el-icon>
-              导出全部数据 ({{ filteredTableData.length }})
+              导出全部数据 ({{ pagination.total }})
             </el-button>
           </div>
-          <p class="export-tips">
-            导出的数据将包含当前筛选条件下的所有记录
-          </p>
+          <p class="export-tips">导出的数据将包含当前筛选条件下的所有记录</p>
         </div>
       </div>
 
@@ -297,26 +277,13 @@
       width="500px"
       :before-close="handleCloseDetailDialog"
     >
-      <el-form
-        ref="detailFormRef"
-        :model="detailForm"
-        :rules="formRules"
-        label-width="80px"
-      >
+      <el-form ref="detailFormRef" :model="detailForm" :rules="formRules" label-width="80px">
         <el-form-item label="条码名称" prop="name">
-          <el-input
-            v-model="detailForm.name"
-            placeholder="请输入条码名称"
-            :disabled="!isEditing"
-          />
+          <el-input v-model="detailForm.name" placeholder="请输入条码名称" :disabled="!isEditing" />
         </el-form-item>
 
-        <el-form-item label="条码内容" prop="content">
-          <el-input
-            v-model="detailForm.content"
-            placeholder="请输入条码内容"
-            :disabled="!isEditing"
-          />
+        <el-form-item label="条码内容" prop="info">
+          <el-input v-model="detailForm.info" placeholder="请输入条码内容" :disabled="!isEditing" />
         </el-form-item>
 
         <el-form-item label="条码类型" prop="type">
@@ -326,14 +293,14 @@
             :style="{ width: '100%' }"
             :disabled="!isEditing"
           >
-            <el-option label="二维码" value="二维码" />
-            <el-option label="条形码" value="条形码" />
+            <el-option label="条形码" :value="0" />
+            <el-option label="二维码" :value="1" />
           </el-select>
         </el-form-item>
 
         <el-form-item label="备注信息">
           <el-input
-            v-model="detailForm.information"
+            v-model="detailForm.data"
             type="textarea"
             :rows="3"
             placeholder="请输入备注信息"
@@ -345,21 +312,15 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="handleCloseDetailDialog">取消</el-button>
-          <el-button 
-            v-if="isEditing" 
-            type="primary" 
+          <el-button
+            v-if="isEditing"
+            type="primary"
             @click="handleSaveDetail"
             :loading="saveLoading"
           >
             保存
           </el-button>
-          <el-button 
-            v-else 
-            type="primary" 
-            @click="handleEditDetail"
-          >
-            编辑
-          </el-button>
+          <el-button v-else type="primary" @click="handleEditDetail"> 编辑 </el-button>
         </span>
       </template>
     </el-dialog>
@@ -371,57 +332,31 @@
       width="500px"
       :before-close="handleCloseAddDialog"
     >
-      <el-form
-        ref="addFormRef"
-        :model="addForm"
-        :rules="formRules"
-        label-width="80px"
-      >
+      <el-form ref="addFormRef" :model="addForm" :rules="formRules" label-width="80px">
         <el-form-item label="条码名称" prop="name">
-          <el-input
-            v-model="addForm.name"
-            placeholder="请输入条码名称"
-          />
+          <el-input v-model="addForm.name" placeholder="请输入条码名称" />
         </el-form-item>
 
-        <el-form-item label="条码内容" prop="content">
-          <el-input
-            v-model="addForm.content"
-            placeholder="请输入条码内容"
-          />
+        <el-form-item label="条码内容" prop="info">
+          <el-input v-model="addForm.info" placeholder="请输入条码内容" />
         </el-form-item>
 
         <el-form-item label="条码类型" prop="type">
-          <el-select
-            v-model="addForm.type"
-            placeholder="请选择条码类型"
-            :style="{ width: '100%' }"
-          >
-            <el-option label="二维码" value="二维码" />
-            <el-option label="条形码" value="条形码" />
+          <el-select v-model="addForm.type" placeholder="请选择条码类型" :style="{ width: '100%' }">
+            <el-option label="条形码" :value="0" />
+            <el-option label="二维码" :value="1" />
           </el-select>
         </el-form-item>
 
         <el-form-item label="备注信息">
-          <el-input
-            v-model="addForm.information"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注信息"
-          />
+          <el-input v-model="addForm.data" type="textarea" :rows="3" placeholder="请输入备注信息" />
         </el-form-item>
       </el-form>
 
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="handleCloseAddDialog">取消</el-button>
-          <el-button 
-            type="primary" 
-            @click="handleSaveAdd"
-            :loading="saveLoading"
-          >
-            保存
-          </el-button>
+          <el-button type="primary" @click="handleSaveAdd" :loading="saveLoading"> 保存 </el-button>
         </span>
       </template>
     </el-dialog>
@@ -441,28 +376,35 @@
           </div>
           <div class="info-item">
             <span class="label">条码内容：</span>
-            <span class="value">{{ viewForm.content }}</span>
+            <span class="value">{{ viewForm.info }}</span>
           </div>
           <div class="info-item">
             <span class="label">条码类型：</span>
-            <span class="value">{{ viewForm.type }}</span>
+            <span class="value">{{ getTypeText(viewForm.type) }}</span>
           </div>
           <div class="info-item">
             <span class="label">备注信息：</span>
-            <span class="value">{{ viewForm.information || '无' }}</span>
+            <span class="value">{{ viewForm.data || '无' }}</span>
           </div>
         </div>
         <div class="barcode-preview">
           <div class="preview-title">条码预览</div>
           <div class="preview-content">
-            <!-- 这里可以放置条码生成组件 -->
-            <div class="barcode-placeholder">
-              {{ viewForm.type === '二维码' ? '二维码图像' : '条形码图像' }}
+            <!-- 条码图片预览 -->
+            <div v-if="barcodeImage" class="barcode-image">
+              <img
+                :src="barcodeImage"
+                :alt="viewForm.name"
+                style="max-width: 100%; max-height: 200px"
+              />
+            </div>
+            <div v-else class="barcode-placeholder">
+              {{ barcodeImageError || '暂无条码图片' }}
             </div>
           </div>
         </div>
       </div>
-      
+
       <template #footer>
         <span class="dialog-footer">
           <el-button type="primary" @click="handleCloseViewDialog">关闭</el-button>
@@ -475,7 +417,34 @@
 <script setup lang="ts">
 import { reactive, ref, computed, nextTick, onMounted, defineAsyncComponent } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { MoreFilled, Search, Plus, Refresh, Download, Upload, Document, Finished, InfoFilled } from '@element-plus/icons-vue'
+import {
+  MoreFilled,
+  Search,
+  Plus,
+  Refresh,
+  Download,
+  Upload,
+  Document,
+  Finished,
+  InfoFilled
+} from '@element-plus/icons-vue'
+import {
+  getBarcodeList,
+  getBarcodeDetail,
+  getBarcodeImage,
+  addBarcode,
+  updateBarcode,
+  deleteBarcodes,
+  importBarcodes,
+  exportBarcodes,
+  type BarcodeDTO,
+  type BarcodeUpdateDTO,
+  type BarcodeQueryParams,
+  type BarcodeSearchParams,
+  type BarcodeDetailVO,
+  type BarcodeListVO,
+  type ExportBarcodeItem
+} from '@/apis/assistantdata/barcode'
 
 // 组件可用性状态
 const tableComponentAvailable = ref(false)
@@ -483,11 +452,11 @@ const tableComponentAvailable = ref(false)
 // 使用 defineAsyncComponent 异步加载表格组件
 const ReportButtonTable = defineAsyncComponent(() =>
   import('@/components/report/reportButtonTable.vue')
-    .then(module => {
+    .then((module) => {
       tableComponentAvailable.value = true
       return module.default || module
     })
-    .catch(error => {
+    .catch((error) => {
       console.warn('ReportButtonTable 组件加载失败，使用备用表格', error)
       tableComponentAvailable.value = false
       // 返回一个空的组件作为占位符
@@ -499,11 +468,6 @@ const ReportButtonTable = defineAsyncComponent(() =>
     })
 )
 
-const formsearch = ref(false);
-const Openformsearch = () => {
-  formsearch.value = true;
-};
-
 // 搜索弹框显示状态
 const searchPopoverVisible = ref(false)
 
@@ -514,16 +478,15 @@ const batchDialogVisible = ref(false)
 const downloadLoading = ref(false)
 const uploadLoading = ref(false)
 const exportLoading = ref(false)
+const loading = ref(false)
+const saveLoading = ref(false)
 
-// 上传地址
-const uploadAction = ref('/api/upload') // 根据实际情况修改
-
-// 搜索表单数据
-const searchForm = reactive({
+// 搜索表单数据 - 只包含搜索条件，不包含分页
+const searchForm = reactive<BarcodeSearchParams>({
   name: '',
-  content: '',
-  type: '',
-  information: ''
+  info: '',
+  type: undefined,
+  data: ''
 })
 
 // 弹框相关状态
@@ -531,7 +494,6 @@ const detailDialogVisible = ref(false)
 const addDialogVisible = ref(false)
 const viewDialogVisible = ref(false)
 const isEditing = ref(false)
-const saveLoading = ref(false)
 
 // 表单引用
 const detailFormRef = ref<FormInstance>()
@@ -543,128 +505,98 @@ const currentRow = ref<any>(null)
 // 选中的行数据
 const selectedRows = ref<any[]>([])
 
+// 条码图片
+const barcodeImage = ref<string>('')
+// 条码图片错误信息
+const barcodeImageError = ref<string>('')
+
+// 分页数据
+const pagination = reactive({
+  pageIndex: 1,
+  pageSize: 10,
+  total: 0
+})
+
+// 表格数据
+const tableData = ref<BarcodeListVO[]>([])
+
 // 详情表单数据
-const detailForm = reactive({
+const detailForm = reactive<BarcodeUpdateDTO>({
+  id: '',
   name: '',
-  content: '',
-  type: '',
-  information: ''
+  info: '',
+  type: 0,
+  data: ''
 })
 
 // 新增表单数据
-const addForm = reactive({
+const addForm = reactive<BarcodeDTO>({
   name: '',
-  content: '',
-  type: '',
-  information: ''
+  info: '',
+  type: 0,
+  data: ''
 })
 
 // 查看表单数据
-const viewForm = reactive({
+const viewForm = reactive<BarcodeDetailVO>({
+  id: '',
   name: '',
-  content: '',
-  type: '',
-  information: ''
+  info: '',
+  type: 0,
+  data: ''
 })
 
 // 表单验证规则
 const formRules: FormRules = {
-  name: [
-    { required: true, message: '请输入条码名称', trigger: 'blur' }
-  ],
-  content: [
-    { required: true, message: '请输入条码内容', trigger: 'blur' }
-  ],
-  type: [
-    { required: true, message: '请选择条码类型', trigger: 'change' }
-  ]
+  name: [{ required: true, message: '请输入条码名称', trigger: 'blur' }],
+  info: [{ required: true, message: '请输入条码内容', trigger: 'blur' }],
+  type: [{ required: true, message: '请选择条码类型', trigger: 'change' }]
 }
 
-// 原始数据 - 条码数据
-const originalTableData = ref([
-  {
-    id: 1,
-    name: '产品二维码',
-    content: 'PROD-001-2024',
-    type: '二维码',
-    information: '产品标识二维码'
-  },
-  {
-    id: 2,
-    name: '仓库条码',
-    content: 'WH-001-001',
-    type: '条形码',
-    information: '仓库货架标识'
-  },
-  {
-    id: 3,
-    name: '订单二维码',
-    content: 'ORD-20240115-001',
-    type: '二维码',
-    information: '订单跟踪二维码'
-  },
-  {
-    id: 4,
-    name: '资产标签',
-    content: 'AST-2024-001',
-    type: '条形码',
-    information: '固定资产标识'
-  },
-  {
-    id: 5,
-    name: '员工工牌',
-    content: 'EMP-001',
-    type: '二维码',
-    information: '员工身份识别'
-  }
-])
+// 获取条码类型文本
+const getTypeText = (type: number) => {
+  return type === 0 ? '条形码' : '二维码'
+}
 
-// 表格列配置
-const tableColumns = [
-  { prop: 'name', label: '条码名称', width: 120 },
-  { prop: 'content', label: '条码内容', width: 150 },
-  { prop: 'type', label: '条码类型', width: 100 },
-  { prop: 'information', label: '备注信息', width: 150 }
-]
-
-// 过滤后的表格数据
-const filteredTableData = computed(() => {
-  let result = [...originalTableData.value]
-  
-  // 根据条码名称过滤
-  if (searchForm.name) {
-    result = result.filter(item => 
-      item.name.includes(searchForm.name)
-    )
-  }
-  
-  // 根据条码内容过滤
-  if (searchForm.content) {
-    result = result.filter(item => 
-      item.content.includes(searchForm.content)
-    )
-  }
-  
-  // 根据条码类型过滤
-  if (searchForm.type) {
-    result = result.filter(item => 
-      item.type === searchForm.type
-    )
-  }
-  
-  // 根据备注信息过滤
-  if (searchForm.information) {
-    result = result.filter(item => 
-      item.information.includes(searchForm.information)
-    )
-  }
-  
-  return result
-})
+// 获取条码类型字符串（用于导出）
+const getTypeString = (type: number) => {
+  return type === 0 ? '条形码' : '二维码'
+}
 
 // 空操作函数 - 用于处理不需要的操作
 const handleNoop = () => {
   // 什么都不做
+}
+
+// 加载条码列表
+const loadBarcodeList = async () => {
+  loading.value = true
+  try {
+    // 修复：避免字段重复，明确指定查询参数
+    const queryParams: BarcodeQueryParams = {
+      pageIndex: pagination.pageIndex,
+      pageSize: pagination.pageSize,
+      name: searchForm.name,
+      info: searchForm.info,
+      type: searchForm.type,
+      data: searchForm.data
+    }
+
+    const response = await getBarcodeList(queryParams)
+    if (response.code === 10000 && response.data) {
+      tableData.value = response.data.rows || []
+      pagination.total = response.data.total || 0
+      pagination.pageIndex = response.data.pageIndex || 1
+      pagination.pageSize = response.data.pageSize || 10
+    } else {
+      ElMessage.error(response.message || '获取条码列表失败')
+    }
+  } catch (error) {
+    console.error('加载条码列表失败:', error)
+    ElMessage.error('加载条码列表失败')
+  } finally {
+    loading.value = false
+  }
 }
 
 // 事件处理函数
@@ -673,20 +605,20 @@ const handleAdd = () => {
   detailDialogVisible.value = false
   viewDialogVisible.value = false
   isEditing.value = false
-  
+
   // 重置新增表单
   Object.assign(addForm, {
     name: '',
-    content: '',
-    type: '',
-    information: ''
+    info: '',
+    type: 0,
+    data: ''
   })
-  
+
   // 清除表单验证
   nextTick(() => {
     addFormRef.value?.clearValidate()
   })
-  
+
   addDialogVisible.value = true
 }
 
@@ -695,10 +627,20 @@ const handleBatch = () => {
   batchDialogVisible.value = true
 }
 
+// 修复：刷新时重置搜索条件
 const handleRefresh = () => {
-  ElMessage.info('数据已刷新')
   // 重置搜索条件
-  handleResetSearch()
+  Object.assign(searchForm, {
+    name: '',
+    info: '',
+    type: undefined,
+    data: ''
+  })
+  // 重置分页
+  pagination.pageIndex = 1
+  // 重新加载数据
+  loadBarcodeList()
+  ElMessage.info('数据已刷新')
 }
 
 // 批量操作相关方法
@@ -706,20 +648,20 @@ const handleDownloadTemplate = async () => {
   downloadLoading.value = true
   try {
     // 模拟下载延迟
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+
     // 创建模板数据
     const templateData = [
       ['条码名称', '条码内容', '条码类型', '备注信息'],
-      ['产品二维码', 'PROD-001-2024', '二维码', '产品标识二维码'],
-      ['仓库条码', 'WH-001-001', '条形码', '仓库货架标识']
+      ['产品二维码', 'PROD-001-2024', '1', '产品标识二维码'],
+      ['仓库条码', 'WH-001-001', '0', '仓库货架标识']
     ]
-    
+
     // 转换为CSV格式
-    const csvContent = templateData.map(row => 
-      row.map(cell => `"${cell}"`).join(',')
-    ).join('\n')
-    
+    const csvContent = templateData
+      .map((row) => row.map((cell) => `"${cell}"`).join(','))
+      .join('\n')
+
     // 创建Blob对象并下载
     const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' })
     const link = document.createElement('a')
@@ -730,7 +672,7 @@ const handleDownloadTemplate = async () => {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    
+
     ElMessage.success('模板下载成功')
   } catch (error) {
     ElMessage.error('模板下载失败')
@@ -741,9 +683,10 @@ const handleDownloadTemplate = async () => {
 }
 
 const beforeUpload = (file: File) => {
-  const isExcel = file.type === 'application/vnd.ms-excel' || 
-                  file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
-                  file.name.endsWith('.csv')
+  const isExcel =
+    file.type === 'application/vnd.ms-excel' ||
+    file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+    file.name.endsWith('.csv')
   const isLt10M = file.size / 1024 / 1024 < 10
 
   if (!isExcel) {
@@ -754,38 +697,28 @@ const beforeUpload = (file: File) => {
     ElMessage.error('文件大小不能超过10MB!')
     return false
   }
-  
+
   uploadLoading.value = true
   return true
 }
 
-const handleUploadSuccess = (response: any, file: any) => {
+const handleUploadSuccess = async (response: any, file: any) => {
   uploadLoading.value = false
-  ElMessage.success('文件上传成功，数据已导入')
-  
-  // 模拟导入数据
-  const newData = [
-    {
-      id: Date.now(),
-      name: '导入条码1',
-      content: 'IMPORT-001',
-      type: '二维码',
-      information: '导入的数据示例1'
-    },
-    {
-      id: Date.now() + 1,
-      name: '导入条码2',
-      content: 'IMPORT-002',
-      type: '条形码',
-      information: '导入的数据示例2'
+  try {
+    const result = await importBarcodes(file.raw)
+    if (result.code === 10000) {
+      ElMessage.success('文件上传成功，数据已导入')
+      // 重新加载列表
+      loadBarcodeList()
+      // 关闭弹窗
+      batchDialogVisible.value = false
+    } else {
+      ElMessage.error(result.message || '导入失败')
     }
-  ]
-  
-  // 添加到数据列表
-  originalTableData.value.push(...newData)
-  
-  // 关闭弹窗
-  batchDialogVisible.value = false
+  } catch (error) {
+    ElMessage.error('文件上传失败')
+    console.error('上传失败:', error)
+  }
 }
 
 const handleUploadError = (error: any, file: any) => {
@@ -794,48 +727,39 @@ const handleUploadError = (error: any, file: any) => {
   console.error('上传失败:', error, file)
 }
 
+// 简化的导出函数 - 不包含 data 字段
 const handleExportSelected = async () => {
   if (selectedRows.value.length === 0) {
     ElMessage.warning('请先选择要导出的数据')
     return
   }
-  
+
   exportLoading.value = true
   try {
-    // 模拟导出延迟
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    // 创建导出数据
-    const exportData = selectedRows.value.map(row => ({
-      '条码名称': row.name,
-      '条码内容': row.content,
-      '条码类型': row.type,
-      '备注信息': row.information
+    // 转换数据格式以匹配导出接口 - 不包含 data 字段
+    const exportData: ExportBarcodeItem[] = selectedRows.value.map((row) => ({
+      data: '', // 列表数据中没有 data，留空
+      img: '', // 图片字段暂时留空
+      info: row.info,
+      name: row.name,
+      type: getTypeString(row.type)
     }))
-    
-    // 转换为CSV格式 - 修复这里的错误
-    const headers = Object.keys(exportData[0])
-    const csvContent = [
-      headers.join(','),
-      ...exportData.map(row => 
-        headers.map(header => {
-          const value = row[header as keyof typeof row];
-          return `"${value || ''}"`;
-        }).join(',')
-      )
-    ].join('\n')
-    
-    // 创建Blob对象并下载
-    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' })
+
+    const blob = await exportBarcodes(exportData)
+
+    // 创建下载链接
+    const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
-    const url = URL.createObjectURL(blob)
-    link.setAttribute('href', url)
-    link.setAttribute('download', `条码数据_选中${selectedRows.value.length}条_${new Date().getTime()}.csv`)
-    link.style.visibility = 'hidden'
+    link.href = url
+    link.setAttribute(
+      'download',
+      `条码数据_选中${selectedRows.value.length}条_${new Date().getTime()}.xlsx`
+    )
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    
+    window.URL.revokeObjectURL(url)
+
     ElMessage.success(`成功导出 ${selectedRows.value.length} 条选中的数据`)
   } catch (error) {
     ElMessage.error('导出失败')
@@ -848,41 +772,45 @@ const handleExportSelected = async () => {
 const handleExportAll = async () => {
   exportLoading.value = true
   try {
-    // 模拟导出延迟
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    // 创建导出数据
-    const exportData = filteredTableData.value.map(row => ({
-      '条码名称': row.name,
-      '条码内容': row.content,
-      '条码类型': row.type,
-      '备注信息': row.information
-    }))
-    
-    // 转换为CSV格式 - 修复这里的错误
-    const headers = Object.keys(exportData[0])
-    const csvContent = [
-      headers.join(','),
-      ...exportData.map(row => 
-        headers.map(header => {
-          const value = row[header as keyof typeof row];
-          return `"${value || ''}"`;
-        }).join(',')
-      )
-    ].join('\n')
-    
-    // 创建Blob对象并下载
-    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' })
-    const link = document.createElement('a')
-    const url = URL.createObjectURL(blob)
-    link.setAttribute('href', url)
-    link.setAttribute('download', `条码数据_全部${filteredTableData.value.length}条_${new Date().getTime()}.csv`)
-    link.style.visibility = 'hidden'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    
-    ElMessage.success(`成功导出 ${filteredTableData.value.length} 条数据`)
+    // 获取所有数据 - 修复字段重复问题
+    const queryParams: BarcodeQueryParams = {
+      pageIndex: 1,
+      pageSize: pagination.total,
+      name: searchForm.name,
+      info: searchForm.info,
+      type: searchForm.type,
+      data: searchForm.data
+    }
+
+    const response = await getBarcodeList(queryParams)
+    if (response.code === 10000 && response.data) {
+      const allData = response.data.rows || []
+
+      // 转换数据格式以匹配导出接口 - 不包含 data 字段
+      const exportData: ExportBarcodeItem[] = allData.map((row) => ({
+        data: '', // 列表数据中没有 data，留空
+        img: '', // 图片字段暂时留空
+        info: row.info,
+        name: row.name,
+        type: getTypeString(row.type)
+      }))
+
+      const blob = await exportBarcodes(exportData)
+
+      // 创建下载链接
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.setAttribute('download', `条码数据_全部${allData.length}条_${new Date().getTime()}.xlsx`)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+
+      ElMessage.success(`成功导出 ${allData.length} 条数据`)
+    } else {
+      ElMessage.error('获取数据失败')
+    }
   } catch (error) {
     ElMessage.error('导出失败')
     console.error('导出失败:', error)
@@ -898,58 +826,107 @@ const handleCloseBatchDialog = () => {
 // 搜索处理
 const handleSearch = () => {
   searchPopoverVisible.value = false
+  pagination.pageIndex = 1
+  loadBarcodeList()
   ElMessage.success('搜索完成')
 }
 
 // 重置搜索
 const handleResetSearch = () => {
   searchForm.name = ''
-  searchForm.content = ''
-  searchForm.type = ''
-  searchForm.information = ''
+  searchForm.info = ''
+  searchForm.type = undefined
+  searchForm.data = ''
+  pagination.pageIndex = 1
+  loadBarcodeList()
   ElMessage.info('已重置搜索条件')
 }
 
 // 清空输入框
 const handleClearInput = (field: string) => {
-  (searchForm as any)[field] = ''
+  ;(searchForm as any)[field] = ''
+  if (field === 'type') {
+    ;(searchForm as any)[field] = undefined
+  }
 }
 
 // 查看详情
-const handleView = (row: any) => {
+const handleView = async (row: any) => {
   currentRow.value = row
   isEditing.value = false
-  
-  // 确保其他弹框关闭
-  addDialogVisible.value = false
-  viewDialogVisible.value = false
-  
-  // 填充表单数据
-  Object.assign(detailForm, {
-    name: row.name,
-    content: row.content,
-    type: row.type,
-    information: row.information
-  })
-  
-  detailDialogVisible.value = true
+
+  try {
+    const response = await getBarcodeDetail(row.id)
+    if (response.code === 10000 && response.data) {
+      Object.assign(detailForm, response.data)
+
+      // 确保其他弹框关闭
+      addDialogVisible.value = false
+      viewDialogVisible.value = false
+
+      detailDialogVisible.value = true
+    } else {
+      ElMessage.error(response.message || '获取条码详情失败')
+    }
+  } catch (error) {
+    console.error('获取条码详情失败:', error)
+    ElMessage.error('获取条码详情失败')
+  }
 }
 
-// 查看条码
-const handleViewDetail = (row: any) => {
-  // 确保其他弹框关闭
-  addDialogVisible.value = false
-  detailDialogVisible.value = false
-  
-  // 填充查看表单数据
-  Object.assign(viewForm, {
-    name: row.name,
-    content: row.content,
-    type: row.type,
-    information: row.information
-  })
-  
-  viewDialogVisible.value = true
+// 查看条码 - 修复图片显示问题
+const handleViewDetail = async (row: any) => {
+  try {
+    // 重置图片状态
+    barcodeImage.value = ''
+    barcodeImageError.value = ''
+
+    // 获取条码详情
+    const detailResponse = await getBarcodeDetail(row.id)
+    if (detailResponse.code === 10000 && detailResponse.data) {
+      Object.assign(viewForm, detailResponse.data)
+
+      // 获取条码图片
+      try {
+        const imageResponse = await getBarcodeImage(row.id)
+        if (imageResponse.code === 10000 && imageResponse.data) {
+          // 检查返回的数据格式
+          const imageData = imageResponse.data
+
+          // 如果已经是完整的data URL，直接使用
+          if (imageData.startsWith('data:')) {
+            barcodeImage.value = imageData
+          }
+          // 如果是纯base64字符串，添加前缀
+          else if (imageData.startsWith('iVBORw0KGgo') || /^[A-Za-z0-9+/=]+$/.test(imageData)) {
+            barcodeImage.value = `data:image/png;base64,${imageData}`
+          }
+          // 其他情况，可能是错误的格式
+          else {
+            console.warn('未知的图片数据格式:', imageData.substring(0, 50))
+            barcodeImageError.value = '图片格式不支持'
+          }
+        } else {
+          barcodeImageError.value = imageResponse.message || '获取条码图片失败'
+          console.warn('获取条码图片失败:', imageResponse.message)
+        }
+      } catch (imageError) {
+        console.error('获取条码图片异常:', imageError)
+        barcodeImageError.value = '获取条码图片时发生异常'
+      }
+
+      // 确保其他弹框关闭
+      addDialogVisible.value = false
+      detailDialogVisible.value = false
+
+      viewDialogVisible.value = true
+    } else {
+      ElMessage.error(detailResponse.message || '获取条码详情失败')
+    }
+  } catch (error) {
+    console.error('查看条码失败:', error)
+    ElMessage.error('查看条码失败')
+  }
 }
 
 // 编辑详情
@@ -960,30 +937,23 @@ const handleEditDetail = () => {
 // 保存详情（编辑）
 const handleSaveDetail = async () => {
   if (!detailFormRef.value) return
-  
+
   try {
     // 验证表单
     await detailFormRef.value.validate()
-    
+
     saveLoading.value = true
-    
-    // 模拟保存延迟
-    await new Promise(resolve => setTimeout(resolve, 500))
-    
-    // 更新数据
-    if (currentRow.value) {
-      const index = originalTableData.value.findIndex(item => item.id === currentRow.value.id)
-      if (index !== -1) {
-        originalTableData.value[index] = {
-          ...originalTableData.value[index],
-          ...detailForm
-        }
-      }
+
+    const response = await updateBarcode(detailForm)
+    if (response.code === 10000) {
+      ElMessage.success('保存成功')
+      detailDialogVisible.value = false
+      isEditing.value = false
+      // 重新加载列表
+      loadBarcodeList()
+    } else {
+      ElMessage.error(response.message || '保存失败')
     }
-    
-    ElMessage.success('保存成功')
-    detailDialogVisible.value = false
-    isEditing.value = false
   } catch (error) {
     // 验证失败，不关闭弹框
     console.log('表单验证失败:', error)
@@ -995,28 +965,22 @@ const handleSaveDetail = async () => {
 // 保存新增
 const handleSaveAdd = async () => {
   if (!addFormRef.value) return
-  
+
   try {
     // 验证表单
     await addFormRef.value.validate()
-    
+
     saveLoading.value = true
-    
-    // 模拟保存延迟
-    await new Promise(resolve => setTimeout(resolve, 500))
-    
-    // 添加新数据
-    const newItem = {
-      id: Date.now(),
-      name: addForm.name,
-      content: addForm.content,
-      type: addForm.type,
-      information: addForm.information
+
+    const response = await addBarcode(addForm)
+    if (response.code === 10000) {
+      ElMessage.success('新增成功')
+      addDialogVisible.value = false
+      // 重新加载列表
+      loadBarcodeList()
+    } else {
+      ElMessage.error(response.message || '新增失败')
     }
-    
-    originalTableData.value.push(newItem)
-    ElMessage.success('新增成功')
-    addDialogVisible.value = false
   } catch (error) {
     // 验证失败，不关闭弹框
     console.log('表单验证失败:', error)
@@ -1045,6 +1009,8 @@ const handleCloseAddDialog = () => {
 // 关闭查看弹框
 const handleCloseViewDialog = () => {
   viewDialogVisible.value = false
+  barcodeImage.value = ''
+  barcodeImageError.value = ''
 }
 
 // 正确定义 columns 类型
@@ -1060,36 +1026,27 @@ interface TableColumn {
 
 // 使用 ref 定义 columns
 const columns = ref<TableColumn[]>([
-  { 
-    prop: 'name', 
-    label: '条码名称', 
-    width: '120', 
-    align: 'center',
+  {
+    prop: 'name',
+    label: '条码名称',
+    width: '120',
+    align: 'center'
   },
-  { 
-    prop: 'content', 
-    label: '条码内容', 
-    width: '150',
+  {
+    prop: 'info',
+    label: '条码内容',
+    width: '150'
   },
-  { 
-    prop: 'type', 
-    label: '条码类型', 
+  {
+    prop: 'type',
+    label: '条码类型',
     width: '100',
-  },
-  { 
-    prop: 'information', 
-    label: '备注信息', 
-    width: '150' 
-  },
+    slot: 'type'
+  }
 ])
 
-const total = ref(originalTableData.value.length)
-const currentPage = ref(1)
-const pageSize = ref(10)
-const loading = ref(false)
-
 // 删除数据函数
-const handleDelete = (rows: any[]) => {
+const handleDelete = async (rows: any[]) => {
   if (rows.length === 0) {
     ElMessage.warning('请选择要删除的数据')
     return
@@ -1099,43 +1056,43 @@ const handleDelete = (rows: any[]) => {
     type: 'warning',
     confirmButtonText: '确定',
     cancelButtonText: '取消'
-  }).then(() => {
-    if (rows.length === 1) {
-      // 单条删除
-      const rowToDelete = rows[0]
-      const index = originalTableData.value.findIndex(item => item.id === rowToDelete.id)
-      if (index !== -1) {
-        originalTableData.value.splice(index, 1)
-        ElMessage.success('删除成功')
-      }
-    } else {
-      // 批量删除
-      const idsToDelete = rows.map(row => row.id)
-      originalTableData.value = originalTableData.value.filter(item => !idsToDelete.includes(item.id))
-      ElMessage.success(`成功删除 ${rows.length} 条数据`)
-    }
-    
-    // 如果删除后当前页没有数据且不是第一页，则跳转到上一页
-    if (originalTableData.value.length === 0 && currentPage.value > 1) {
-      currentPage.value = currentPage.value - 1
-    }
-  }).catch(() => {
-    // 用户取消删除
   })
+    .then(async () => {
+      try {
+        const ids = rows.map((row) => row.id)
+        const response = await deleteBarcodes(ids)
+        if (response.code === 10000) {
+          ElMessage.success(`成功删除 ${rows.length} 条数据`)
+          // 重新加载列表
+          loadBarcodeList()
+        } else {
+          ElMessage.error(response.message || '删除失败')
+        }
+      } catch (error) {
+        console.error('删除失败:', error)
+        ElMessage.error('删除失败')
+      }
+    })
+    .catch(() => {
+      // 用户取消删除
+    })
 }
 
 const handlePageChange = (page: number, size: number) => {
-  currentPage.value = page
-  pageSize.value = size
+  pagination.pageIndex = page
+  pagination.pageSize = size
+  loadBarcodeList()
 }
 
-// 组件挂载后检查
+// 组件挂载后加载数据
 onMounted(() => {
+  loadBarcodeList()
   console.log('页面已加载')
 })
 </script>
 
 <style scoped>
+/* 原有的CSS样式保持不变 */
 .sys.area {
   position: relative;
   padding: 16px;
@@ -1360,7 +1317,9 @@ onMounted(() => {
   background: #fff;
 }
 
-.view-btn, .detail-btn, .delete-btn {
+.view-btn,
+.detail-btn,
+.delete-btn {
   width: 60px;
   height: 32px;
   padding: 0;
@@ -1521,37 +1480,37 @@ onMounted(() => {
     padding: 8px;
     height: calc(100vh - 16px);
   }
-  
+
   .operation-bar {
     flex-direction: column;
     gap: 12px;
     align-items: stretch;
   }
-  
+
   .operation-left,
   .operation-right {
     justify-content: center;
   }
-  
+
   .operation-left {
     border-bottom: 1px solid #e4e7ed;
     padding-bottom: 12px;
   }
-  
+
   .custom-buttons {
     flex-wrap: wrap;
     justify-content: center;
   }
-  
+
   .search-popover {
     width: 280px !important;
   }
-  
+
   .import-actions,
   .export-actions {
     flex-direction: column;
   }
-  
+
   :deep(.el-dialog) {
     width: 90% !important;
     max-width: 400px;
