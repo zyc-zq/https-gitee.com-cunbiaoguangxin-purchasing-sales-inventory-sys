@@ -1,8 +1,8 @@
 import { useHttp, DataUpType } from '@/plugins/http'
-import type { ApiResponse } from '@/apis/type'
+import type { ApiResponse, PageDTO } from '@/apis/type'
 
 // 定义一个功能模块基础url，方便替换
-const currBaseUrl = '/j3-purchase/purchase-note'
+const currBaseUrl = '/j3-purchase/purchase-order'
 
 // 采购订单详情项
 export interface PurchaseOrderInfoDTO {
@@ -51,7 +51,7 @@ export interface PurchaseOrderAddDTO {
   /** 关联人员ID */
   people: string
   /** 采购订单详情列表 */
-  purchaseNoteInfoDTOS?: PurchaseOrderInfoDTO[]
+  purchaseOrderInfoDTOList?: PurchaseOrderInfoDTO[]
   /** 关联单据ID */
   source?: string
   /** 供应商ID */
@@ -62,6 +62,68 @@ export interface PurchaseOrderAddDTO {
   total: number
 }
 
+// 采购订单列表查询请求参数
+export interface PurchaseOrderListQuery {
+  /** 到货结束时间 */
+  arrivalEndTime?: string
+  /** 到货开始时间 */
+  arrivalStartTime?: string
+  /** 备注信息 */
+  data?: string
+  /** 单据结束时间 */
+  documentEndTime?: string
+  /** 单据开始时间 */
+  documentStartTime?: string
+  /** 审核状态 */
+  examine?: string
+  /** 商品名称 */
+  name?: string
+  /** 单据编号 */
+  number?: string
+  /** 查询页码 */
+  pageIndex?: number
+  /** 查询条数 */
+  pageSize?: number
+  /** 关联人员 */
+  people?: string
+  /** 入库状态 */
+  state?: string
+  /** 供应商 */
+  supplier?: string
+  /** 制单人 */
+  user?: string
+}
+
+// 采购订单列表数据对象
+export interface PurchaseOrderListItem {
+  /** 实际金额 */
+  actual: string | number
+  /** 到货日期 */
+  arrivalTime?: string
+  /** 备注信息 */
+  data?: string
+  /** 单据时间 */
+  documentTime?: string
+  /** 审核状态 */
+  examine?: string
+  /** 所属组织 */
+  frame?: string
+  /** 商品名称 */
+  goods?: string
+  /** 单据编号 */
+  number?: string
+  /** 关联人员 */
+  people?: string
+  /** 入库状态 */
+  state?: string
+  /** 供应商 */
+  supplier?: string
+  /** 单据金额 */
+  total: string | number
+  /** 制单人 */
+  user?: string
+}
+
 /**
  * 采购订单 API
  */
@@ -70,7 +132,7 @@ export class PurchaseOrderAPI {
 
   /**
    * 新增采购订单
-   * 接口路径: /j3-purchase/purchase-note/add
+   * 接口路径: /j3-purchase/purchase-order/add
    * 请求方法: POST
    */
   static async addPurchaseOrder(
@@ -84,7 +146,7 @@ export class PurchaseOrderAPI {
       const cleanData = this.cleanRequestData(data)
       
       // 验证清理后的数据
-      if (!cleanData.purchaseNoteInfoDTOS || cleanData.purchaseNoteInfoDTOS.length === 0) {
+      if (!cleanData.purchaseOrderInfoDTOList || cleanData.purchaseOrderInfoDTOList.length === 0) {
         throw new Error('采购订单详情列表不能为空，请确保所有行的商品ID和仓库ID都已填写')
       }
       
@@ -103,6 +165,67 @@ export class PurchaseOrderAPI {
     } catch (error: any) {
       console.error('新增采购订单失败:', error)
       // 打印详细的错误信息
+      if (error.response) {
+        console.error('响应数据:', error.response.data)
+        console.error('响应状态:', error.response.status)
+        
+        // 如果是服务器错误（9994），检查是否是数据库连接超时
+        const responseData = error.response.data
+        if (responseData?.code === 9994) {
+          const errorData = typeof responseData.data === 'string' ? responseData.data : JSON.stringify(responseData.data)
+          if (errorData && (
+            errorData.includes('JDBC Connection') ||
+            errorData.includes('wait_timeout') ||
+            errorData.includes('CommunicationsException')
+          )) {
+            // 数据库连接超时错误已经在 http.ts 中处理，这里只需要重新抛出
+            // 但可以添加额外的日志
+            console.warn('检测到数据库连接超时，建议联系后端管理员检查数据库连接池配置')
+          }
+        }
+      }
+      throw error
+    }
+  }
+
+  /**
+   * 获取采购订单列表（条件+分页）
+   * 接口路径: /j3-purchase/purchase-order/list
+   * 请求方法: GET
+   */
+  static async getPurchaseOrderList(
+    params: PurchaseOrderListQuery
+  ): Promise<ApiResponse<PageDTO<PurchaseOrderListItem>>> {
+    try {
+      // 构建查询参数，移除 undefined 和空字符串
+      const queryParams: Record<string, any> = {}
+      
+      Object.keys(params).forEach(key => {
+        const value = (params as any)[key]
+        // 保留数字 0、false 和有效值
+        if (value !== undefined && value !== null && value !== '') {
+          queryParams[key] = value
+        }
+      })
+
+      // 确保分页参数存在
+      if (!queryParams.pageIndex) {
+        queryParams.pageIndex = 1
+      }
+      if (!queryParams.pageSize) {
+        queryParams.pageSize = 10
+      }
+
+      const result = await this.http.get<PageDTO<PurchaseOrderListItem>>(
+        `${currBaseUrl}/list`,
+        queryParams,
+        {
+          showLoading: true
+        }
+      )
+      return result
+    } catch (error: any) {
+      console.error('获取采购订单列表失败:', error)
       if (error.response) {
         console.error('响应数据:', error.response.data)
         console.error('响应状态:', error.response.status)
@@ -135,12 +258,12 @@ export class PurchaseOrderAPI {
     }
 
     // 验证详情列表
-    if (!data.purchaseNoteInfoDTOS || data.purchaseNoteInfoDTOS.length === 0) {
+    if (!data.purchaseOrderInfoDTOList || data.purchaseOrderInfoDTOList.length === 0) {
       throw new Error('采购订单详情列表不能为空')
     }
 
     // 验证详情项必填字段
-    data.purchaseNoteInfoDTOS.forEach((item, index) => {
+    data.purchaseOrderInfoDTOList.forEach((item, index) => {
       if (!item.goods || (typeof item.goods === 'string' && item.goods.trim() === '')) {
         throw new Error(`第 ${index + 1} 行的商品ID不能为空`)
       }
@@ -185,7 +308,7 @@ export class PurchaseOrderAPI {
       } else if (isRequired) {
         // 如果是必填字段，直接保留
         cleaned[key] = value
-      } else if (key === 'purchaseNoteInfoDTOS' && Array.isArray(value)) {
+      } else if (key === 'purchaseOrderInfoDTOList' && Array.isArray(value)) {
         // 处理嵌套数组：过滤掉无效项（goods 或 warehouse 为空的项）
         const validItems = value
           .filter(item => {

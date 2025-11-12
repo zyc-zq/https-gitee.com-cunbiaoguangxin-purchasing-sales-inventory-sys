@@ -155,6 +155,36 @@ export default {
                 })
                 ElMessage.warning(data.message || '请求参数或请求头错误')
                 return Promise.resolve(response)
+              case dataCode.SERVER_ERROR:
+                // 服务器错误，检查是否是数据库连接超时
+                const errorData = typeof data.data === 'string' ? data.data : JSON.stringify(data.data)
+                let errorMessage = data.message || '服务器错误'
+                
+                // 识别数据库连接超时错误
+                if (errorData && (
+                  errorData.includes('JDBC Connection') ||
+                  errorData.includes('wait_timeout') ||
+                  errorData.includes('CommunicationsException') ||
+                  errorData.includes('autoReconnect')
+                )) {
+                  errorMessage = '数据库连接超时，请稍后重试。如问题持续，请联系管理员检查数据库连接配置。'
+                  console.error('数据库连接超时错误:', {
+                    code: data.code,
+                    message: data.message,
+                    data: data.data
+                  })
+                } else {
+                  // 其他服务器错误，打印详细信息用于调试
+                  console.error('服务器错误响应:', {
+                    code: data.code,
+                    message: data.message,
+                    data: data.data,
+                    fullResponse: response.data
+                  })
+                }
+                
+                ElMessage.error(errorMessage)
+                return Promise.reject(response)
               default:
                 return Promise.reject(response)
             }

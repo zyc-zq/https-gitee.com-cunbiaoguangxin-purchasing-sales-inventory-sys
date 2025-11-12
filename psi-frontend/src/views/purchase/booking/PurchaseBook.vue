@@ -1597,7 +1597,7 @@ async function handleSave() {
   }
 
   // 转换表格数据为后端需要的格式
-  const purchaseNoteInfoDTOS = validTableData.map((row: any, index: number) => {
+  const purchaseOrderInfoDTOList = validTableData.map((row: any, index: number) => {
     // 根据实际使用的表格类型，字段名可能不同
     // el-table 使用: productName, productCode, spec, attr, unit, warehouse, price, quantity, taxRate, amount, taxAmount, total, remark
     // AG-Grid 使用: name, number, spec, attr, unit, warehouse, price, nums, tax, total, tpt, data
@@ -1649,7 +1649,7 @@ async function handleSave() {
       : '',
     number: headerForm.documentNumber || '',
     people: convertToStringId(documentFormData.relatedPerson, '关联人员ID'), // 关联人员ID，字符串类型
-    purchaseNoteInfoDTOS: purchaseNoteInfoDTOS,
+    purchaseOrderInfoDTOList: purchaseOrderInfoDTOList,
     source: undefined, // 关联单据ID，如果有的话，需要转换为字符串
     supplier: convertToStringId(supplierId.value, '供应商ID'), // 供应商ID，字符串类型
     time: headerForm.documentDate || '',
