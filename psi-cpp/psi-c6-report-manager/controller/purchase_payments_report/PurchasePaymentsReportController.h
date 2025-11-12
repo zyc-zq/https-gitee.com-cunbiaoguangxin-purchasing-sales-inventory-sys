@@ -11,8 +11,6 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("purchase_payments_report.tags.t1")
-
 /*
 商品收发明细表控制器
 */
@@ -31,7 +29,7 @@ public:
 		//定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(PurchasePaymentsReportPageVO);
 		//定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("purchase_payments_report.tags.t1"));
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 	}
@@ -49,7 +47,7 @@ public:
 		exportPurchasePaymentsReportXlsx, 
 		PurchasePaymentsReportQuery, 
 		Void, 
-		API_TAG
+		ZH_WORDS_GETTER("purchase_payments_report.tags.t1")
 	);
 	// 导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(

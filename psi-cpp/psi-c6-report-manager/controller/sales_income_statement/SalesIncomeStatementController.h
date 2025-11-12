@@ -7,8 +7,6 @@
 #include"domain/dto/sales_income_statement/SalesIncomeStatementDTO.h"
 #include"domain/vo/sales_income_statement/SalesIncomeStatementVO.h"
 #include OATPP_CODEGEN_BEGIN(ApiController)
-#define API_TAG3 ZH_WORDS_GETTER("sales_income_statement.get.summary")
-#define API_TAG4 ZH_WORDS_GETTER("sales_income_statement.get.summary")
 class SalesIncomeStatementController : public oatpp::web::server::api::ApiController
 {
 	API_ACCESS_DECLARE(SalesIncomeStatementController);
@@ -18,7 +16,7 @@ public:
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("sales_income_statement.tags.t1"));
 		API_DEF_ADD_AUTH();
 		API_DEF_ADD_RSP_JSON_WRAPPER(SalesIncomeStatementPageVO);
-		API_DEF_ADD_TAG(API_TAG3);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("sales_income_statement.get.summary"));
 		API_DEF_ADD_PAGE_PARAMS();
 		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sales_income_statement.field.customer"), "", false);
 		API_DEF_ADD_QUERY_PARAMS(String, "bill_number", ZH_WORDS_GETTER("sales_income_statement.field.bill_number"), "", false);
@@ -39,7 +37,7 @@ public:
 		exportSalesIncomeStatementXlsx,
 		SalesIncomeStatementQuery,
 		Void,
-		API_TAG4
+		ZH_WORDS_GETTER("sales_income_statement.get.summary")
 	);
 	API_HANDLER_ENDPOINT_OPTION_AUTH(
 		API_M_GET,

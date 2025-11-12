@@ -12,8 +12,6 @@
 #include "domain/vo/Account_P/Account_PartnersVO.h"
 #include"domain/dto/Account_P/Account_PartnersDTO.h"
 
-#define API_TAG ZH_WORDS_GETTER("Account_Partners.tag")
-
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 /**
@@ -25,7 +23,7 @@ class Account_PartnersController : public oatpp::web::server::api::ApiController
 	API_ACCESS_DECLARE(Account_PartnersController);
 public://定义接口
 	// 定义查询所有用户信息接口描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Account_Partners.query-all.summary"), queryAllAccount_Partners, Account_PartnersQuery, Account_PartnersPageJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Account_Partners.query-all.summary"), queryAllAccount_Partners, Account_PartnersQuery, Account_PartnersPageJsonVO::Wrapper, ZH_WORDS_GETTER("Account_Partners.tag"));
 	// 定义查询所有用户信息接口端点
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/Account_Partners/query-all", queryAllAccount_Partners, Account_PartnersQuery, executeQueryAll(query));
 	// 3.1 导出接口描述 导出全部不分页
@@ -34,7 +32,7 @@ public://定义接口
 		Account_PartnersXlsx,
 		Account_PartnersQuery,
 		Void,
-		API_TAG
+		ZH_WORDS_GETTER("Account_Partners.tag")
 	);
 
 	// 3.2 导出接口处理

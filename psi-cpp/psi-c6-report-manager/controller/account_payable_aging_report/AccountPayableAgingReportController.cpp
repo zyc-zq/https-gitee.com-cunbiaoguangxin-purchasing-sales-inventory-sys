@@ -1,4 +1,3 @@
-#define _CRT_SECURE_NO_WARNINGS
 #include "stdafx.h"
 #include "AccountPayableAgingReportController.h"
 #include "service/account_payable_aging_report/AccountPayableAgingReportService.h"

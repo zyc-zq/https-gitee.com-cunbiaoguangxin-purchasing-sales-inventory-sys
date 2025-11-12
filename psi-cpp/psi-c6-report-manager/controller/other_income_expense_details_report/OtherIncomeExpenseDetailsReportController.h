@@ -63,7 +63,7 @@ public:
 	// 3.1 导出接口描述 导出全部
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("other_income_expense_details_report.export.summary"),
-		exportOtherIncomeExpenseDetailsReportXlsx, OtherIncomeExpenseDetailsReportQuery, Void, API_TAG2
+		exportOtherIncomeExpenseDetailsReportXlsx, OtherIncomeExpenseDetailsReportQuery, Void, ZH_WORDS_GETTER("other_income_expense_details_report.tags.t1")
 	);
 	// 3.2 导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/otherIncomeExpenseDetailsReport/export.xlsx", exportOtherIncomeExpenseDetailsReportXlsx, QUERIES(QueryParams, queryParams),

@@ -12,23 +12,20 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG_GOODS_RECEIPT_DISPATCH ZH_WORDS_GETTER("goods_summary_report.tag.t1")
-#define API_TAG_GOODS_RECEIPT_DISPATCH2 ZH_WORDS_GETTER("goods_summary_report.tag.t1")
-
 class GoodsSummaryReport : public oatpp::web::server::api::ApiController
 {
 	API_ACCESS_DECLARE(GoodsSummaryReport);
 
 public:
 	// 查询商品收发汇总表接口
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods_summary_report.summary"), getGoodsSummaryReport, GoodsSummaryReportQuery, GoodsSummaryReportJsonVO::Wrapper, API_TAG_GOODS_RECEIPT_DISPATCH);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods_summary_report.summary"), getGoodsSummaryReport, GoodsSummaryReportQuery, GoodsSummaryReportJsonVO::Wrapper, ZH_WORDS_GETTER("goods_summary_report.tag.t1"));
 	ENDPOINT(API_M_GET, "report/goods-summary", getGoodsSummaryReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, GoodsSummaryReportQuery, queryParams);
 		API_HANDLER_RESP_VO(execGoodsSummaryReportQuery(query));
 	};
 
 	// 导出商品收发汇总表接口
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods_summary_report.export.summary"), exportGoodsSummaryReport, GoodsSummaryReportQuery, Void, API_TAG_GOODS_RECEIPT_DISPATCH2);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("goods_summary_report.export.summary"), exportGoodsSummaryReport, GoodsSummaryReportQuery, Void, ZH_WORDS_GETTER("goods_summary_report.tag.t1"));
 	ENDPOINT(API_M_GET, "report/goods-summary/export", exportGoodsSummaryReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		API_HANDLER_QUERY_PARAM(query, GoodsSummaryReportQuery, queryParams);
 		return execExportGoodsSummaryReportQuery(query);

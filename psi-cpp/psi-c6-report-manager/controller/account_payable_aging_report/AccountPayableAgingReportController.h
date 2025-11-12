@@ -11,9 +11,6 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("account_payable_aging_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("account_payable_aging_report.tags.t1")
-
 // 定义控制器 应收账款明细报表
 class AccountPayableAgingReportController : public oatpp::web::server::api::ApiController
 {
@@ -31,7 +28,7 @@ public:
         // 定义响应参数格式
         API_DEF_ADD_RSP_JSON_WRAPPER(AccountPayableAgingReportPageVO);
         // 定义标签
-        API_DEF_ADD_TAG(API_TAG);
+        API_DEF_ADD_TAG(ZH_WORDS_GETTER("account_payable_aging_report.tags.t1"));
         // 定义分页查询参数描述
         API_DEF_ADD_PAGE_PARAMS();
         // 定义其他查询参数描述
@@ -63,7 +60,7 @@ public:
         exportAccountPayableAgingReportXlsx,
         AccountPayableAgingReportQuery,
         Void,
-        API_TAG2
+        ZH_WORDS_GETTER("account_payable_aging_report.tags.t1")
     );
 
     // 导出接口处理

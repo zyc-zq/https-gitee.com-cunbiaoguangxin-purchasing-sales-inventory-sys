@@ -11,22 +11,19 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG_1 ZH_WORDS_GETTER("procurementSummary.tag.t1")
-#define API_TAG_2 ZH_WORDS_GETTER("procurementSummary.tag.t1")
-
 class ProcurementSummaryListController : public oatpp::web::server::api::ApiController {
     API_ACCESS_DECLARE(ProcurementSummaryListController);
 public:
     // 定义查询接口描述
-    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurementSummary.query.summary"), queryProcurementSummaryList, ProcurementSummaryListQuery, ProcurementSummaryListPageJsonVO::Wrapper, API_TAG_1);
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurementSummary.query.summary"), queryProcurementSummaryList, ProcurementSummaryListQuery, ProcurementSummaryListPageJsonVO::Wrapper, ZH_WORDS_GETTER("procurementSummary.tag"));
     // 定义查询接口处理
-    API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurement_summary/query", queryProcurementSummaryList, QUERIES(QueryParams, queryParams),
+    API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurementSummary/query", queryProcurementSummaryList, QUERIES(QueryParams, queryParams),
         API_HANDLER_QUERY_PARAM(userQuery, ProcurementSummaryListQuery, queryParams); API_HANDLER_RESP_VO(execQueryProcurementSummaryList(userQuery)););
 
     // 定义导出接口描述
-    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurementSummary.export.summary"), exportPurchaseSummary, ProcurementSummaryListQuery, ProcurementSummaryListPageJsonVO::Wrapper, API_TAG_2);
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("procurementSummary.export.summary"), exportPurchaseSummary, ProcurementSummaryListQuery, ProcurementSummaryListPageJsonVO::Wrapper, ZH_WORDS_GETTER("procurementSummary.tag"));
     // 定义导出接口处理
-    API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurement_summary/export", exportPurchaseSummary, QUERIES(QueryParams, queryParams),
+    API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/procurementSummary/export", exportPurchaseSummary, QUERIES(QueryParams, queryParams),
         API_HANDLER_QUERY_PARAM(userQuery, ProcurementSummaryListQuery, queryParams); return execExportProcurementSummaryList(userQuery););
 
 private:

@@ -12,8 +12,6 @@
 #include "domain/vo/Account/AccountVO.h"
 #include"domain/dto/Account/AccountDTO.h"
 
-#define API_TAG ZH_WORDS_GETTER("Account.tag")
-
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 /**
@@ -25,7 +23,7 @@ class AccountController : public oatpp::web::server::api::ApiController
 	API_ACCESS_DECLARE(AccountController);
 public://定义接口
 	// 定义查询所有用户信息接口描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Account.query-all.summary"), queryAllAccount, AccountQuery, AccountPageJsonVO::Wrapper, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("Account.query-all.summary"), queryAllAccount, AccountQuery, AccountPageJsonVO::Wrapper, ZH_WORDS_GETTER("Account.tag"));
 	// 定义查询所有用户信息接口端点
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/Account/query-all", queryAllAccount, AccountQuery, executeQueryAll(query));
 
@@ -35,7 +33,7 @@ public://定义接口
 		AccountXlsx,
 		AccountQuery,
 		Void,
-		API_TAG
+		ZH_WORDS_GETTER("Account.tag")
 	);
 
 	// 3.2 导出接口处理

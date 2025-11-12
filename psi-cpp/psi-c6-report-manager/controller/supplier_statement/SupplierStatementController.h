@@ -11,8 +11,6 @@
 // 0 定义API控制器使用宏
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
 
-#define API_TAG ZH_WORDS_GETTER("supplier_statement.tag")
-
 /**
  * 供应商对账单
  * 涉及表：buy采购单、bre采购退货单、omy付款单、oce其他支出单、xxx_info明细表
@@ -32,7 +30,7 @@ public:
 		// 定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(SupplierStatementPageJsonVO);
 		// 定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("supplier_statement.tag"));
 		// 定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 		// 定义其他查询参数描述
@@ -51,7 +49,7 @@ public:
 	}
 
 	// 3.1 定义导出接口描述
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("supplier_statement.export.summary"), exportSupplierStatement, SupplierStatementQuery, Void, API_TAG);
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("supplier_statement.export.summary"), exportSupplierStatement, SupplierStatementQuery, Void, ZH_WORDS_GETTER("supplier_statement.tag"));
 	// 3.2 定义导出接口处理
 	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/supplier_statement/export", exportSupplierStatement, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SupplierStatementQuery, queryParams); return execExportSupplierStatement(userQuery););
