@@ -27,7 +27,7 @@ const routes = [
     },
     component: () => import('@/views/warehouse/check/Index.vue')
   },
-  
+
   // 其他出入库和调拨
   {
     path: '/other-inbound',
@@ -53,7 +53,7 @@ const routes = [
     },
     component: () => import('@/views/warehouse/transfer/TransferOrder.vue')
   },
-  
+
   // 报表
   {
     path: '/transfer-order-report',
@@ -79,7 +79,7 @@ const routes = [
     },
     component: () => import('@/views/warehouse/outbound/OtherOutboundReport.vue')
   },
-  
+
   // 单据管理
   {
     path: '/inbound-order',
@@ -121,7 +121,7 @@ const routes = [
     },
     component: () => import('@/views/warehouse/document/AssembleDisassemble.vue')
   },
-  
+
   // 账户管理
   {
     path: '/transfer-account',
@@ -131,8 +131,8 @@ const routes = [
     },
     component: () => import('@/views/warehouse/account/TransferAccount.vue')
   },
-  
-  // 新增：收款单
+
+  // 收款单
   {
     path: '/receipt-order',
     name: 'WarehouseReceiptOrder',
@@ -141,8 +141,8 @@ const routes = [
     },
     component: () => import('@/views/warehouse/receipt/ReceiptOrder.vue')
   },
-  
-  // 新增：付款单
+
+  // 付款单
   {
     path: '/payment-order',
     name: 'WarehousePaymentOrder',
@@ -151,8 +151,8 @@ const routes = [
     },
     component: () => import('@/views/warehouse/payment/PaymentOrder.vue')
   },
-  
-  // 新增：核销单
+
+  // 核销单
   {
     path: '/writeoff-order',
     name: 'WarehouseWriteoffOrder',

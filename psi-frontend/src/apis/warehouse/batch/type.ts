@@ -1,7 +1,7 @@
 /**
  * PageDTO«批次列表数据对象»
  */
-export interface PageDTO {
+export interface PageDTO<T = any> {
   /**
    * 当前页码
    */
@@ -17,7 +17,7 @@ export interface PageDTO {
   /**
    * 当前页数据列表
    */
-  rows?: BatchDTO[]
+  rows?: T[]
   /**
    * 总条数
    */
@@ -30,37 +30,45 @@ export interface PageDTO {
  */
 export interface BatchDTO {
   /**
-   * 批次产品[0:关闭|1:启用]
+   * 属性批次列表
    */
-  batch?: number
-  /**
-   * 批次号列表
-   */
-  batches?: BatchNumber[]
+  attrBatches?: BatchAttrDTO[]
   /**
    * 商品品牌
    */
   brand?: string
   /**
-   * 商品类别
+   * 商品分类id（内部使用）
    */
-  categoryData?: Type
+  categoryId?: string
   /**
-   * 商品类别id（内部使用）
+   * 商品分类
    */
-  categoryId?: number
+  categoryName?: string
   /**
    * 商品条码
    */
   code?: string
   /**
+   * 商品备注
+   */
+  data?: string
+  /**
+   * 商品仓库库存列表
+   */
+  goodsWarehouses?: WarehouseStockDTO[]
+  /**
    * 商品id（内部使用）
    */
-  id?: number
+  id?: string
   /**
    * 商品名称
    */
   name?: string
+  /**
+   * 无属性批次列表
+   */
+  noAttrBatches?: BatchNumberDTO[]
   /**
    * 商品编号
    */
@@ -70,15 +78,11 @@ export interface BatchDTO {
    */
   protect?: number
   /**
-   * 商品备注
-   */
-  remark?: string
-  /**
    * 规格型号
    */
   spec?: string
   /**
-   * 库存阈值
+   * 预警阈值
    */
   threshold?: number
   /**
@@ -89,101 +93,84 @@ export interface BatchDTO {
    * 商品单位
    */
   unit?: string
+  [property: string]: any
+}
+
+/**
+ * 属性批次对象
+ */
+export interface BatchAttrDTO {
   /**
-   * 仓库库存信息（非批次产品使用）
+   * 属性名称
    */
-  warehouses?: WarehouseDTO[]
+  attrName?: string
+  /**
+   * 库存数量
+   */
+  attrStock?: number
+  /**
+   * 批次列表
+   */
+  batches?: BatchNumberDTO[]
   [property: string]: any
 }
 
 /**
  * 批次号对象
  */
-export interface BatchNumber {
+export interface BatchNumberDTO {
   /**
-   * 批次单据信息列表
+   * 批次详情列表
    */
-  batchDocuments?: BatchDocumentInfo[]
+  batchDocuments?: BatchDocumentDTO[]
   /**
    * 批次号
    */
   batchNumber?: string
   /**
-   * 批次号ID
-   */
-  id?: number
-  /**
    * 库存数量
    */
   totalStock?: number
-  /**
-   * 仓库库存明细
-   */
-  warehouses?: WarehouseDTO[]
   [property: string]: any
 }
 
 /**
- * 批次单据信息
+ * 批次详情对象
  */
-export interface BatchDocumentInfo {
+export interface BatchDocumentDTO {
   /**
-   * 批次号
+   * 批次ID（内部使用）
    */
-  batch?: number
+  batchId?: string
   /**
-   * 到期日期
+   * 过期日期
    */
   expireDate?: string
   /**
-   * 批次单据ID
+   * 库存数量
    */
-  id?: number
-  /**
-   * 名称
-   */
-  name?: string
+  nums?: number
   /**
    * 生产日期
    */
-  produceDate?: string
+  productDate?: string
   /**
-   * 保质期
+   * 仓库名称
    */
-  protect?: number
-  /**
-   * 总库存数量
-   */
-  totalStock?: number
-  /**
-   * 仓库库存明细
-   */
-  warehouses?: WarehouseDTO[]
+  warehouseName?: string
   [property: string]: any
 }
 
 /**
- * 存储信息对象
+ * 仓库库存对象
  */
-export interface WarehouseDTO {
-  /**
-   * 商品辅助属性ID（内部使用）
-   */
-  attrId?: string
-  /**
-   * 所属商品ID（内部使用）
-   */
-  goodsId?: string
+export interface WarehouseStockDTO {
   /**
    * 库存数量
    */
   stockNum?: number
   /**
-   * 所属存储ID
-   */
-  storedRecordId?: string
-  /**
-   * 所属仓库ID
+   * 所属仓库ID（内部使用）
    */
   warehouseId?: string
   /**
@@ -194,40 +181,13 @@ export interface WarehouseDTO {
 }
 
 /**
- * 商品类别
- */
-export interface Type {
-  /**
-   * 备注信息
-   */
-  data?: string
-  /**
-   * 商品类别id
-   */
-  id?: string
-  /**
-   * 类别名称
-   */
-  name?: string
-  /**
-   * 所属类别
-   */
-  pid?: string
-  /**
-   * 类别排序
-   */
-  sort?: number
-  [property: string]: any
-}
-
-/**
  * 详情
  */
 
 /**
  * PageDTO«批次查询详情数据对象»
  */
-export interface DetailPageDTO {
+export interface DetailPageDTO<T = any> {
   /**
    * 当前页码
    */
@@ -243,7 +203,7 @@ export interface DetailPageDTO {
   /**
    * 当前页数据列表
    */
-  rows?: BatchDetailDTO[]
+  rows?: T[]
   /**
    * 总条数
    */
@@ -276,12 +236,106 @@ export interface BatchDetailDTO {
    */
   pid?: string
   /**
-   * 操作时间（毫秒时间戳）
+   * 操作时间
    */
-  time?: Date
+  time?: string
   /**
    * 单据类型
    */
   type?: string
+  [property: string]: any
+}
+
+/**
+ * 批次列表请求参数
+ */
+export interface BatchListRequest {
+  /**
+   * 批次号码
+   */
+  batchNumber?: string
+  /**
+   * 批次类型：0-常规批次，1-预警批次
+   */
+  batchState?: number
+  /**
+   * 商品品牌
+   */
+  goodsBrand?: string
+  /**
+   * 商品类别
+   */
+  goodsCategoryId?: string
+  /**
+   * 商品条码
+   */
+  goodsCode?: string
+  /**
+   * 商品名称
+   */
+  goodsName?: string
+  /**
+   * 商品编号
+   */
+  goodsNumber?: string
+  /**
+   * 商品型号
+   */
+  goodsSpec?: string
+  /**
+   * 查询页码
+   */
+  pageIndex?: number
+  /**
+   * 查询条数
+   */
+  pageSize?: number
+  /**
+   * 生产日期
+   */
+  productDate?: string
+  /**
+   * 仓库信息
+   */
+  warehouseIds?: string[]
+  [property: string]: any
+}
+
+/**
+ * 批次详情请求参数
+ */
+export interface BatchDetailRequest {
+  /**
+   * 结束日期
+   */
+  endTime?: string
+  /**
+   * 单据编号
+   */
+  number?: string
+  /**
+   * 查询页码
+   */
+  pageIndex: number
+  /**
+   * 查询条数
+   */
+  pageSize: number
+  /**
+   * 批次pid(点开详情时的查询条件,内部使用)
+   */
+  pid: string[]
+  /**
+   * 开始日期
+   */
+  startTime?: string
+  /**
+   * 单据类型
+   */
+  type?: string[]
+  /**
+   * 仓库信息(内部使用)
+   */
+  warehouseIds: string[]
   [property: string]: any
 }

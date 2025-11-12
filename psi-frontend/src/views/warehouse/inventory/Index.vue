@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-26 01:49:50
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-10 20:08:17
+ * @LastEditTime: 2025-11-12 17:46:08
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\InventoryQuery.vue
  * @Description: 仓库管理-库存查询主页面
 -->
@@ -49,7 +49,7 @@
         <el-table-column prop="remark" label="商品备注" min-width="160px" />
 
         <!-- 操作列 - 使用自定义模板 -->
-        <el-table-column label="相关操作" align="center" min-width="100px" fixed="right">
+        <el-table-column label="相关操作" min-width="100px" fixed="right">
           <template #default="scope">
             <el-button @click="showStockDetail(scope.row)" size="small">详情</el-button>
           </template>
@@ -401,129 +401,97 @@ const handleTableOperClick = (index: number, row: any, evtname: string): void =>
 
 // 导出主表格数据
 function handleExport(): void {
-  // 构建导出参数，使用当前的搜索条件
+  // 构建导出参数（排除分页参数）
   const exportParams: InventoryListRequest = {
-    ...searchFrom.value
+    goodsName: searchFrom.value.goodsName,
+    goodsNumber: searchFrom.value.goodsNumber,
+    goodsSpec: searchFrom.value.goodsSpec,
+    goodsCategoryId: searchFrom.value.goodsCategoryId,
+    goodsBrand: searchFrom.value.goodsBrand,
+    goodsCode: searchFrom.value.goodsCode,
+    goodsRemark: searchFrom.value.goodsRemark,
+    warehouseId: searchFrom.value.warehouseId,
+    stockState: searchFrom.value.stockState
   }
 
-  // 深度清理空值参数，处理 Proxy 对象
+  // 清理空值参数
   Object.keys(exportParams).forEach(function (key) {
     const paramKey = key as keyof InventoryListRequest
     const value = exportParams[paramKey]
 
-    // 处理数组类型的参数
-    if (Array.isArray(value)) {
-      // 如果是空数组，删除该参数
-      if (value.length === 0) {
-        delete exportParams[paramKey]
-      }
-    }
-    // 处理字符串和数字类型的参数
-    else if (value === '' || value === null || value === undefined) {
+    if (Array.isArray(value) && value.length === 0) {
+      delete exportParams[paramKey]
+    } else if (value === '' || value === null || value === undefined) {
       delete exportParams[paramKey]
     }
   })
 
-  // 特别处理 warehouseId 参数，确保它是普通数组而不是 Proxy
+  // 处理 warehouseId 参数
   if (exportParams.warehouseId && Array.isArray(exportParams.warehouseId)) {
-    exportParams.warehouseId = [...exportParams.warehouseId] // 转换为普通数组
+    exportParams.warehouseId = [...exportParams.warehouseId]
   }
 
-  console.log('清理后的导出参数:', JSON.parse(JSON.stringify(exportParams)))
+  console.log('导出参数:', exportParams)
 
   ElMessage({
     type: 'info',
     message: '正在导出数据...'
   })
 
-  // 调用导出API
+  // 调用导出API - 使用适配器处理回调
   exportInventoryExcel(
     exportParams,
-    (blobData) => {
-      console.log('导出返回的Blob数据:', blobData)
-
-      // 检查文件大小，如果太小可能是错误信息
-      if (blobData.size < 5000) {
-        // 正常Excel文件通常大于5KB
-        const reader = new FileReader()
-        reader.onload = (e) => {
-          const text = e.target?.result as string
-          console.log('Blob文本内容:', text)
-
-          try {
-            const errorData = JSON.parse(text)
-            ElMessage({
-              type: 'error',
-              message: errorData.message || '导出失败，请检查参数'
-            })
-          } catch {
-            ElMessage({
-              type: 'error',
-              message: '导出失败：返回数据异常'
-            })
-          }
-        }
-        reader.readAsText(blobData)
-        return
-      }
-
-      // 正常下载文件
-      try {
-        const blob = new Blob([blobData], {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        })
-        const url = window.URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.href = url
-        link.download = `库存列表_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-        window.URL.revokeObjectURL(url)
-
-        ElMessage({
-          type: 'success',
-          message: '导出成功'
-        })
-      } catch (error) {
-        console.error('文件下载错误:', error)
-        ElMessage({
-          type: 'error',
-          message: '文件下载失败'
-        })
-      }
+    // 适配器：将单参数回调转换为多参数回调
+    (data: any) => {
+      // 这里需要获取到完整的响应对象
+      // 如果 handleRequest 不支持传递响应对象，需要修改基础请求方法
+      handleExportSuccess(data)
     },
     (error) => {
-      console.error('导出API调用失败:', error)
-
-      // 处理 Blob 类型的错误响应
-      if (error instanceof Blob) {
-        const reader = new FileReader()
-        reader.onload = (e) => {
-          const text = e.target?.result as string
-          console.log('错误Blob内容:', text)
-          try {
-            const errorData = JSON.parse(text)
-            ElMessage({
-              type: 'error',
-              message: errorData.message || '导出服务返回错误'
-            })
-          } catch {
-            ElMessage({
-              type: 'error',
-              message: '导出失败：服务器返回异常数据'
-            })
-          }
-        }
-        reader.readAsText(error)
-      } else {
-        ElMessage({
-          type: 'error',
-          message: error?.message || '导出失败，请稍后重试'
-        })
-      }
+      console.error('完整错误对象:', error)
+      console.error('响应数据:', error.response?.data)
+      console.error('状态码:', error.response?.status)
+      console.error('响应头:', error.response?.headers)
+      ElMessage({
+        type: 'error',
+        message: error?.message || '导出失败，请稍后重试'
+      })
     }
   )
+}
+
+// 处理导出成功的函数
+function handleExportSuccess(blobData: any) {
+  console.log('导出返回的Blob数据:', blobData)
+
+  try {
+    // 由于无法从回调获取响应头，使用默认文件名
+    const filename = `库存列表_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`
+
+    // 创建下载链接
+    const blob = new Blob([blobData], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+
+    ElMessage({
+      type: 'success',
+      message: '导出成功'
+    })
+  } catch (error) {
+    console.error('文件下载错误:', error)
+    ElMessage({
+      type: 'error',
+      message: '文件下载失败'
+    })
+  }
 }
 
 // 刷新

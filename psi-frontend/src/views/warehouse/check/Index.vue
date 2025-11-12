@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-26 01:49:50
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-03 21:37:38
+ * @LastEditTime: 2025-11-12 10:30:17
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\InventoryQuery.vue
  * @Description: 仓库管理-库存盘点主页面
 -->
@@ -120,7 +120,7 @@
 
         <el-table-column prop="number" label="商品编号" width="160px" />
         <el-table-column prop="spec" label="规格型号" width="160px" />
-        <el-table-column prop="categoryData.name" label="商品分类" width="120px" />
+        <el-table-column prop="categoryName" label="商品分类" width="120px" />
         <el-table-column prop="brand" label="商品品牌" width="120px" />
         <el-table-column prop="unit" label="商品单位" width="120px" />
         <el-table-column prop="code" label="商品条码" width="160px" />
@@ -184,8 +184,8 @@
         </template>
 
         <!-- 商品分类显示 -->
-        <template v-else-if="prop === 'categoryData.name'">
-          {{ row.categoryData?.name || '-' }}
+        <template v-else-if="prop === 'categoryName'">
+          {{ row.categoryName || '-' }}
         </template>
 
         <!-- 辅助属性名称显示 -->
@@ -210,20 +210,18 @@
       </template>
     </NormalTable>
 
-    <!-- 盘点弹窗（拆分到组件 InventoryProfitDialog） -->
-    <InventoryProfitDialog
-      v-model="dialogVisible"
-      mode="select"
-      @build-entry="handleBuildEntry"
-      @build-extry="handleBuildExtry"
-    />
-
     <!-- 盘盈单弹窗 -->
     <InventoryProfitDialog
-      v-model="profitDialogVisible"
-      :table-data="tablePageData.rows"
+      v-model="dialogVisible"
+      :mode="currentDialogMode"
+      :table-data="currentTableData"
+      :inventory-verify-data="inventoryVerifyData"
+      :current-type="currentDialogType"
+      @build-entry="handleBuildEntry"
+      @build-extry="handleBuildExtry"
       @confirm="handleProfitConfirm"
       @close="handleProfitClose"
+      @export-verify="handleExportVerify"
     />
   </div>
 </template>
@@ -235,33 +233,27 @@ import { ElMessage } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { PageDTO } from '@/components/normaltable/type'
 import SearchPopover from './SearchPopover.vue'
-
-// 定义搜索表单类型
-interface SearchForm {
-  goodsName?: string
-  goodsNumber?: string
-  goodsSpec?: string
-  goodsCategoryId?: string
-  goodsBrand?: string
-  goodsCode?: string
-  warehouseId?: string
-  stockState?: string
-}
 import InventoryProfitDialog from './InventoryProfitDialog.vue'
-import { getInventoryList } from '@/apis/warehouse/inventory/index'
-import type {
-  InventoryList,
-  WarehouseDto,
-  CommodityAttributeDto
-} from '@/apis/warehouse/inventory/type'
+import { getInventoryList, exportInventoryExcel } from '@/apis/warehouse/inventory/index'
+import type { InventoryList, InventoryListRequest } from '@/apis/warehouse/inventory/type'
+import {
+  getInventoryPlus,
+  getInventoryReduce,
+  exportInventoryVerify
+} from '@/apis/warehouse/check/index'
+import type { InventoryVerifyDTO, InventoryVerifyRequest } from '@/apis/warehouse/check/type'
 
 // 响应式数据
+const router = useRouter()
 const tableColumn = ref<any[]>([])
-const dialogVisible = ref(false)
-const profitDialogVisible = ref(false)
-const columnWidth = ref(120)
-const unitLength = ref(0) // 添加单位长度
 const summary = ref<any[]>([]) // 添加汇总数据
+const inventoryVerifyData = ref<InventoryVerifyDTO[]>([]) //盘点数据
+
+// 弹窗相关状态
+const dialogVisible = ref(false)
+const currentDialogMode = ref<'select' | 'list'>('select')
+const currentDialogType = ref<'profit' | 'loss'>('profit')
+const currentTableData = ref<any[]>([])
 
 // 分页数据 - 使用 NormalTable 的 PageDTO 格式
 const tablePageData = reactive<PageDTO<any>>({
@@ -272,15 +264,16 @@ const tablePageData = reactive<PageDTO<any>>({
 })
 
 // 搜索表单
-const searchFrom = ref<SearchForm>({
+const searchFrom = ref<InventoryListRequest>({
   goodsName: '',
   goodsNumber: '',
   goodsSpec: '',
   goodsCategoryId: '',
   goodsBrand: '',
   goodsCode: '',
-  warehouseId: '',
-  stockState: ''
+  goodsRemark: '',
+  warehouseId: [],
+  stockState: undefined
 })
 
 // 表格属性配置
@@ -301,8 +294,8 @@ function processInventoryData(data: InventoryList[]) {
     }
 
     // 处理仓库数据 - 根据样例数据结构
-    if (item.warehouses && Array.isArray(item.warehouses)) {
-      item.warehouses.forEach(function (wh) {
+    if (item.goodsWarehouses && Array.isArray(item.goodsWarehouses)) {
+      item.goodsWarehouses.forEach(function (wh) {
         if (wh.warehouseId) {
           processedItem.record[`warehouse_${wh.warehouseId}`] = {
             basis: wh.stockNum || 0, // 库存数
@@ -318,7 +311,7 @@ function processInventoryData(data: InventoryList[]) {
 
     // 如果有辅助属性，处理属性数据
     if (item.attrs && item.attrs.length > 0) {
-      processedItem.attrs = item.attrs.map(function (attr: CommodityAttributeDto) {
+      processedItem.attrs = item.attrs.map(function (attr) {
         const attrItem: Record<string, any> = {
           ...attr,
           key: attr.attrId,
@@ -326,10 +319,10 @@ function processInventoryData(data: InventoryList[]) {
           record: {} as Record<string, any>,
           // 辅助属性使用attrName作为显示名称
           name: attr.attrName,
-          // 辅助属性使用attrCode作为编号
-          number: attr.attrCode,
+          // 辅助属性没有编号，使用商品编号
+          number: item.number,
           // 辅助属性没有分类、品牌等信息
-          categoryData: null,
+          categoryName: '-',
           brand: '-',
           spec: '-',
           unit: '-',
@@ -392,6 +385,32 @@ function handleCheckCountChange(row: any, warehouseKey: string, event?: Event | 
     const diff = parseFloat(enter) - parseFloat(basis)
     record.diff = diff
     record.diffAlias = diff > 0 ? `+${diff}` : `${diff}`
+
+    // 更新盘点数据
+    updateInventoryVerifyData(row, warehouseKey, diff)
+  }
+}
+
+// 更新盘点数据
+function updateInventoryVerifyData(row: any, warehouseKey: string, diff: number) {
+  const warehouseId = warehouseKey.replace('warehouse_', '')
+
+  // 查找是否已存在该商品的盘点数据
+  const existingIndex = inventoryVerifyData.value.findIndex(
+    (item) => item.goodId === row.id && item.warehouseId === warehouseId
+  )
+
+  if (existingIndex > -1) {
+    // 更新现有数据
+    inventoryVerifyData.value[existingIndex].inventoryDifference = diff
+  } else {
+    // 添加新数据
+    inventoryVerifyData.value.push({
+      goodId: row.id,
+      warehouseId: warehouseId,
+      attrId: row.hasOwnProperty('pid') ? row.attrId : undefined,
+      inventoryDifference: diff
+    })
   }
 }
 
@@ -415,6 +434,8 @@ function unitHandle(_isInit: boolean): boolean | string {
 
   // 数据处理
   summary.value = []
+  inventoryVerifyData.value = [] // 重置盘点数据
+
   for (const row of rows) {
     const goods = row.hasOwnProperty('pid')
       ? (tablePageData.rows || []).find((item) => item.id === row.pid)
@@ -463,6 +484,9 @@ function unitHandle(_isInit: boolean): boolean | string {
             unit: goods.unit || '',
             nums: diff
           })
+
+          // 添加到盘点数据
+          updateInventoryVerifyData(row, key, diff)
         }
       } else {
         if (obj.enter === '' || obj.enter === null || obj.enter === undefined) {
@@ -480,6 +504,9 @@ function unitHandle(_isInit: boolean): boolean | string {
               unit: '',
               nums: diff
             })
+
+            // 添加到盘点数据
+            updateInventoryVerifyData(row, key, diff)
           } else {
             obj.diff = 0
             obj.diffAlias = ''
@@ -517,7 +544,7 @@ function getDiffClass(diff: number) {
 // 获取库存数据
 async function fetchInventoryData(): Promise<void> {
   try {
-    const params: Record<string, any> = {
+    const params: InventoryListRequest = {
       pageIndex: tablePageData.pageIndex,
       pageSize: tablePageData.pageSize,
       ...searchFrom.value
@@ -525,33 +552,43 @@ async function fetchInventoryData(): Promise<void> {
 
     // 清理空值参数
     Object.keys(params).forEach(function (key) {
-      if (params[key] === '' || params[key] === null || params[key] === undefined) {
+      if (
+        params[key] === '' ||
+        params[key] === null ||
+        params[key] === undefined ||
+        (Array.isArray(params[key]) && params[key].length === 0)
+      ) {
         delete params[key]
       }
     })
 
-    const result = await getInventoryList(params)
-    if (result.code === 200 && result.data) {
-      // 处理数据格式
-      const processedData = processInventoryData(result.data.rows || [])
+    // 使用回调方式调用API
+    await getInventoryList(
+      params,
+      (data) => {
+        console.log('库存API响应成功:', data)
 
-      // 转换数据格式适配 NormalTable
-      tablePageData.rows = processedData
-      tablePageData.total = result.data.total || 0
+        // 处理数据格式
+        const processedData = processInventoryData(data.rows || [])
 
-      // 设置表格列（仓库列）
-      if (result.data.warehouseColumns) {
-        tableColumn.value = result.data.warehouseColumns
-      } else {
-        // 如果没有返回仓库列，从数据中提取
-        extractWarehouseColumns(result.data.rows || [])
+        // 转换数据格式适配 NormalTable
+        tablePageData.rows = processedData
+        tablePageData.total = data.total || 0
+
+        // 设置表格列（仓库列）
+        extractWarehouseColumns(data.rows || [])
+
+        // 重置盘点数据
+        inventoryVerifyData.value = []
+      },
+      (error) => {
+        console.error('库存API响应失败:', error)
+        ElMessage({
+          type: 'error',
+          message: '获取库存数据失败: ' + (error.message || '未知错误')
+        })
       }
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '获取库存数据失败'
-      })
-    }
+    )
   } catch (error) {
     ElMessage({
       type: 'error',
@@ -567,8 +604,8 @@ function extractWarehouseColumns(data: InventoryList[]) {
 
   data.forEach(function (item) {
     // 处理主商品的仓库
-    if (item.warehouses && Array.isArray(item.warehouses)) {
-      item.warehouses.forEach(function (wh) {
+    if (item.goodsWarehouses && Array.isArray(item.goodsWarehouses)) {
+      item.goodsWarehouses.forEach(function (wh) {
         if (wh.warehouseId && wh.warehouseName) {
           warehouseMap.set(wh.warehouseId, {
             warehouseId: wh.warehouseId,
@@ -627,10 +664,11 @@ function handleTableOperClick(index: number, row: any, evtname: string): void {
   }
 }
 
-// 生成盘点单
+// 生成盘点单 - 打开选择界面
 function handleBuild(): void {
   const effect = unitHandle(false)
   if (effect === true) {
+    currentDialogMode.value = 'select'
     dialogVisible.value = true
   } else {
     ElMessage({
@@ -640,12 +678,103 @@ function handleBuild(): void {
   }
 }
 
+// 弹窗关闭处理
+function handleProfitClose() {
+  console.log('盘点弹窗关闭')
+  // 可以在这里重置状态
+  currentDialogMode.value = 'select'
+  currentTableData.value = []
+}
+
 // 导出
-function handleExport(): void {
-  ElMessage({
-    type: 'info',
-    message: '导出功能开发中...'
-  })
+async function handleExport(): Promise<void> {
+  try {
+    const params: InventoryListRequest = {
+      ...searchFrom.value
+    }
+
+    // 清理空值参数
+    Object.keys(params).forEach(function (key) {
+      if (
+        params[key] === '' ||
+        params[key] === null ||
+        params[key] === undefined ||
+        (Array.isArray(params[key]) && params[key].length === 0)
+      ) {
+        delete params[key]
+      }
+    })
+
+    await exportInventoryExcel(
+      params,
+      (blob) => {
+        // 创建下载链接
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `库存数据_${new Date().getTime()}.xlsx`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+
+        ElMessage({
+          type: 'success',
+          message: '导出成功'
+        })
+      },
+      (error) => {
+        console.error('导出失败:', error)
+        ElMessage({
+          type: 'error',
+          message: '导出失败: ' + (error.message || '未知错误')
+        })
+      }
+    )
+  } catch (error) {
+    ElMessage({
+      type: 'error',
+      message: '导出过程出错'
+    })
+    console.error('Export error:', error)
+  }
+}
+
+// 导出盘点单
+async function handleExportVerify(): Promise<void> {
+  try {
+    await exportInventoryVerify(
+      (blob) => {
+        // 创建下载链接
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `库存盘点单_${new Date().getTime()}.xlsx`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+
+        ElMessage({
+          type: 'success',
+          message: '盘点单导出成功'
+        })
+      },
+      (error) => {
+        console.error('盘点单导出失败:', error)
+        ElMessage({
+          type: 'error',
+          message: '盘点单导出失败: ' + (error.message || '未知错误')
+        })
+      }
+    )
+  } catch (error) {
+    ElMessage({
+      type: 'error',
+      message: '盘点单导出过程出错'
+    })
+    console.error('Export verify error:', error)
+  }
 }
 
 // 刷新
@@ -657,8 +786,8 @@ function handleReload(): void {
   })
 }
 
-// 生成盘盈单（点击弹窗中的“盘盈单”）
-function handleBuildEntry(): void {
+// 生成盘盈单（点击弹窗中的"盘盈单"）
+async function handleBuildEntry(): Promise<void> {
   // 先计算汇总并校验
   const effect = unitHandle(false)
   if (effect !== true) {
@@ -669,14 +798,41 @@ function handleBuildEntry(): void {
   // 查找盘盈数据（nums>0）
   const profitList = (summary.value || []).filter((it) => Number(it.nums) > 0)
   if (profitList && profitList.length > 0) {
-    // 保存到会话存储，并跳转到其他入库单页面
     try {
-      sessionStorage.setItem('inventoryProfitData', JSON.stringify(profitList))
-    } catch (e) {
-      console.warn('保存盘盈数据到 sessionStorage 失败', e)
+      // 调用盘盈单API获取数据
+      const verifyRequest: InventoryVerifyRequest = {
+        inventoryVerifyList: inventoryVerifyData.value.filter(
+          (item) => item.inventoryDifference && item.inventoryDifference > 0
+        )
+      }
+
+      await getInventoryPlus(
+        verifyRequest,
+        (data) => {
+          console.log('盘盈单数据获取成功:', data)
+          // 保存到会话存储，并跳转到其他入库单页面
+          try {
+            sessionStorage.setItem('inventoryProfitData', JSON.stringify(data.rows || []))
+          } catch (e) {
+            console.warn('保存盘盈数据到 sessionStorage 失败', e)
+          }
+          router.push({ path: '/other-inbound' })
+        },
+        (error) => {
+          console.error('获取盘盈单数据失败:', error)
+          ElMessage({
+            type: 'error',
+            message: '获取盘盈单数据失败: ' + (error.message || '未知错误')
+          })
+        }
+      )
+    } catch (error) {
+      console.error('盘盈单处理错误:', error)
+      ElMessage({
+        type: 'error',
+        message: '盘盈单处理过程出错'
+      })
     }
-    const router = useRouter()
-    router.push({ path: '/other-inbound' })
   } else {
     // 关闭弹窗并提示
     dialogVisible.value = false
@@ -684,8 +840,8 @@ function handleBuildEntry(): void {
   }
 }
 
-// 生成盘亏单（点击弹窗中的“盘亏单”）
-function handleBuildExtry(): void {
+// 生成盘亏单（点击弹窗中的"盘亏单"）
+async function handleBuildExtry(): Promise<void> {
   const effect = unitHandle(false)
   if (effect !== true) {
     ElMessage({ type: 'warning', message: String(effect) })
@@ -696,12 +852,39 @@ function handleBuildExtry(): void {
   const lossList = (summary.value || []).filter((it) => Number(it.nums) < 0)
   if (lossList && lossList.length > 0) {
     try {
-      sessionStorage.setItem('inventoryLossData', JSON.stringify(lossList))
-    } catch (e) {
-      console.warn('保存盘亏数据到 sessionStorage 失败', e)
+      // 调用盘亏单API获取数据
+      const verifyRequest: InventoryVerifyRequest = {
+        inventoryVerifyList: inventoryVerifyData.value.filter(
+          (item) => item.inventoryDifference && item.inventoryDifference < 0
+        )
+      }
+
+      await getInventoryReduce(
+        verifyRequest,
+        (data) => {
+          console.log('盘亏单数据获取成功:', data)
+          try {
+            sessionStorage.setItem('inventoryLossData', JSON.stringify(data.rows || []))
+          } catch (e) {
+            console.warn('保存盘亏数据到 sessionStorage 失败', e)
+          }
+          router.push({ path: '/other-outbound' })
+        },
+        (error) => {
+          console.error('获取盘亏单数据失败:', error)
+          ElMessage({
+            type: 'error',
+            message: '获取盘亏单数据失败: ' + (error.message || '未知错误')
+          })
+        }
+      )
+    } catch (error) {
+      console.error('盘亏单处理错误:', error)
+      ElMessage({
+        type: 'error',
+        message: '盘亏单处理过程出错'
+      })
     }
-    const router = useRouter()
-    router.push({ path: '/other-outbound' })
   } else {
     dialogVisible.value = false
     ElMessage({ type: 'info', message: '未匹配到盘亏单数据' })
@@ -713,11 +896,6 @@ function handleProfitConfirm(profitData: any[]) {
   console.log('生成盘盈单数据:', profitData)
   // 这里可以调用生成盘盈单的API
   ElMessage.success(`成功生成盘盈单，共 ${profitData.length} 条记录`)
-}
-
-// 处理盘盈单关闭
-function handleProfitClose() {
-  console.log('盘盈单弹窗关闭')
 }
 
 // 生命周期
@@ -767,5 +945,14 @@ onMounted(function () {
 :deep(.el-table .el-table__header-wrapper .el-table__header .el-table__cell:first-child),
 :deep(.el-table .el-table__body-wrapper .el-table__body .el-table__cell:first-child) {
   text-align: left !important;
+}
+/* 盘盈盘亏样式 */
+.profit {
+  color: #588342;
+  font-weight: bold;
+}
+.loss {
+  color: #c93636;
+  font-weight: bold;
 }
 </style>
