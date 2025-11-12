@@ -18,9 +18,6 @@
 // 0 定义API控制器使用宏
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
 
-#define API_TAG ZH_WORDS_GETTER("sales_detail_repory.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("sales_detail_repory.tags.t1")
-
 /*
 销售明细表控制器
 */
@@ -39,7 +36,7 @@ public:
 		//定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(ProcurementDetailReportPageVO);
 		//定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("sales_detail_repory.tags.t1"));
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 	}
@@ -56,7 +53,7 @@ public:
 		exportSaleDetailReportXlsx,
 		ProcurementDetailReportQuery,
 		Void,
-		API_TAG2
+		ZH_WORDS_GETTER("sales_detail_repory.tags.t1")
 	);
 
 	// 3.2 导出接口处理

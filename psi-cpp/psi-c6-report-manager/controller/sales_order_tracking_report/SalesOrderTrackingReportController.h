@@ -18,9 +18,6 @@
 // 0 定义API控制器使用宏
 #include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
 
-#define API_TAG ZH_WORDS_GETTER("sales_order_tracking_report.tags.t1")
-#define API_TAG2 ZH_WORDS_GETTER("sales_order_tracking_report.tags.t1")
-
 /*
 销售订单跟踪表控制器
 */
@@ -39,7 +36,7 @@ public:
 		//定义响应参数格式
 		API_DEF_ADD_RSP_JSON_WRAPPER(SalesOrderTrackingReportPageVO);
 		//定义标签
-		API_DEF_ADD_TAG(API_TAG);
+		API_DEF_ADD_TAG(ZH_WORDS_GETTER("sales_order_tracking_report.tags.t1"));
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
 
@@ -65,7 +62,7 @@ public:
 	// 3.1 导出接口描述 导出全部
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(
 		ZH_WORDS_GETTER("sales_order_tracking_report.export.summary"),
-		exportSalesOrderTrackingReportXlsx,SalesOrderTrackingReportQuery,Void,API_TAG2
+		exportSalesOrderTrackingReportXlsx,SalesOrderTrackingReportQuery,Void, ZH_WORDS_GETTER("sales_order_tracking_report.tags.t1")
 	);
 
 	// 3.2 导出接口处理

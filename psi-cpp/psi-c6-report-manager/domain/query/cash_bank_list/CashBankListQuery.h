@@ -15,22 +15,22 @@ class CashBankListQuery : public PageQuery
     DTO_INIT(CashBankListQuery, PageQuery);
 
     // 客户
-    API_DTO_FIELD(String, customer, ZH_WORDS_GETTER("cashBank.query.customer"), false, "001");
+    API_DTO_FIELD_DEFAULT(String, customer, ZH_WORDS_GETTER("cashBank.query.customer"));
 
     // 供应商
-    API_DTO_FIELD(String, supplier, ZH_WORDS_GETTER("cashBank.query.supplier"), false, "002");
+    API_DTO_FIELD_DEFAULT(String, supplier, ZH_WORDS_GETTER("cashBank.query.supplier"));
 
     // 开始时间
-    API_DTO_FIELD(String, startTime, ZH_WORDS_GETTER("cashBank.query.startTime"), false, "2025-10-20");
+    API_DTO_FIELD_DEFAULT(String, startTime, ZH_WORDS_GETTER("cashBank.query.startTime"));
 
     // 结束时间
-    API_DTO_FIELD(String, endTime, ZH_WORDS_GETTER("cashBank.query.endTime"), false, "2025-10-20");
+    API_DTO_FIELD_DEFAULT(String, endTime, ZH_WORDS_GETTER("cashBank.query.endTime"));
 
     // 制单人
-    API_DTO_FIELD(String, documentMaker, ZH_WORDS_GETTER("cashBank.query.documentMaker"), false, "003");
+    API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("cashBank.query.user"));
 
     // 资金账户
-    API_DTO_FIELD(String, fundAccount, ZH_WORDS_GETTER("cashBank.query.fundAccount"), false, "0001");
+    API_DTO_FIELD_DEFAULT(String, accountName, ZH_WORDS_GETTER("cashBank.query.accountName"));
 };
 
 #include OATPP_CODEGEN_END(DTO)
