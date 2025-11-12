@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 
 /**
  * 其他收入单导出简单报表：
- *
  * 涉及到is ice_bill表的字段**
  *所以涉及两个表
  */
@@ -70,9 +69,10 @@ public class OtherIncomeExportSimpleReportDTO {
     private Boolean examine;
 
     //修改成Boolean形
+    //再次修改核销状态，[0:未核销|1:部分核销|2:已核销]
     @ExcelProperty("核销状态")
-    @ApiModelProperty(value = "核销状态",example = "1")
-    private Boolean nucleus;
+    @ApiModelProperty(value = "核销状态",example = "已核销")
+    private String nucleus;
 
     @ExcelProperty("制单人")
     @ApiModelProperty(value = "制单人",example = "李四")

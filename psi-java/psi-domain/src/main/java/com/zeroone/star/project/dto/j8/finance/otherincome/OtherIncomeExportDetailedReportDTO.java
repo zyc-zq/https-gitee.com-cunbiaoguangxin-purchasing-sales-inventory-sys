@@ -32,7 +32,6 @@ public class OtherIncomeExportDetailedReportDTO {
     @ApiModelProperty(value = "收入类别",example = "4")
     private String iet;
 
-
     @ExcelProperty("结算金额")
     @ApiModelProperty(value = "结算金额",example = "4.2")//这个是ice_info表里面的
     private BigDecimal money;

@@ -6,9 +6,11 @@ import com.zeroone.star.project.query.j8.finance.otherincome.OtherIncomeQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
+import javax.servlet.http.HttpServletRequest;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 其它收入单接口
@@ -29,9 +31,10 @@ public interface OtherIncomeApis {
     JsonVO<OtherIncomeDetailDTO> getDetailIncomeById(String id);
     JsonVO<String> addIncome(AddOtherIncomeDTO dto);
     JsonVO<String> addIncome(@RequestBody ReOtherIncomeDTO dto);
-    JsonVO<OtherIncomeCheckOrUncheckDTO> examineOtherIncome(List<String> ids);
+    JsonVO<OtherIncomeCheckOrUncheckDTO> examineOtherIncome(@RequestBody Map<String, Object> requestParams);
     JsonVO<String> deleteIncomeForm(List<String> ids);
     JsonVO<OtherIncomeImportResultDTO> importExpenseData(MultipartFile file);
-    ResponseEntity<byte[]> exportSimpleReportExcel();
-    ResponseEntity<byte[]> exportDetailedReportExcel();
+    ResponseEntity<byte[]> exportSimpleReportExcel(@RequestBody Map<String, Object> body);
+    ResponseEntity<byte[]> exportDetailedReportExcel(@RequestBody List<String> iceIds,HttpServletRequest request);
+
 }
