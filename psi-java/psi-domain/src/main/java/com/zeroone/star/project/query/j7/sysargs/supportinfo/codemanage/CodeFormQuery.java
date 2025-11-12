@@ -26,7 +26,7 @@ public class CodeFormQuery extends PageQuery {
     @Size(max = 200, message = "条码描述长度不能超过200个字符")
     private String info;
 
-    @ApiModelProperty(value = "条码类型", example = "1", allowableValues = "1,2")
+    @ApiModelProperty(value = "条码类型", example = "1", allowableValues = "0,1")
     private Integer type;
 
     @ApiModelProperty(value = "备注信息", example = "产品信息二维码")

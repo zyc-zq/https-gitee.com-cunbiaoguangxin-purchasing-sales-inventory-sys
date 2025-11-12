@@ -44,44 +44,58 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
 
     @Override
     public Page<Code> queryCodeList(CodeFormQuery query) {
-        // 参数校验
-        if (query == null) {
-            throw new RuntimeException("查询参数不能为空");
-        }
+        try {
+            // 参数校验
+            if (query == null) {
+                throw new RuntimeException("查询参数不能为空");
+            }
 
-        // 分页参数校验
-        long pageIndex = query.getPageIndex();
-        long pageSize = query.getPageSize();
+            // 获取分页参数
+            long pageIndex = query.getPageIndex();
+            long pageSize = query.getPageSize();
 
-        if (pageIndex <= 0) {
-            pageIndex = 1; // 默认第一页
-        }
-        if (pageSize <= 0) {
-            pageSize = 10; // 默认每页10条
-        } else if (pageSize > 100) {
-            pageSize = 100; // 限制最大页大小
-        }
+            // 检查pageIndex是否无效
+            if (pageIndex <= 0) {
+                throw new RuntimeException("页码(pageIndex)必须大于0");
+            }
 
-        // 创建查询条件包装器
-        QueryWrapper<Code> wrapper = new QueryWrapper<>();
+            // 检查pageSize是否无效
+            if (pageSize <= 0) {
+                throw new RuntimeException("每页条数(pageSize)必须大于0");
+            }
 
-        // 添加条件查询
-        if (StringUtils.hasText(query.getName())) {
-            wrapper.like("name", query.getName());
-        }
-        if (StringUtils.hasText(query.getInfo())) {
-            wrapper.like("info", query.getInfo());
-        }
-        if (query.getType() != null) {
-            wrapper.eq("type", query.getType());
-        }
-        if (StringUtils.hasText(query.getData())) {
-            wrapper.like("data", query.getData());
-        }
+            // 限制pageSize最大值
+            if (pageSize > 100) {
+                throw new RuntimeException("每页条数(pageSize)不能超过100");
+            }
 
-        // 使用校验过的分页参数
-        Page<Code> page = new Page<>(pageIndex, pageSize);
-        return baseMapper.selectPage(page, wrapper);
+            // 创建查询条件包装器
+            QueryWrapper<Code> wrapper = new QueryWrapper<>();
+
+            // 添加条件查询
+            if (StringUtils.hasText(query.getName())) {
+                wrapper.like("name", query.getName());
+            }
+            if (StringUtils.hasText(query.getInfo())) {
+                wrapper.like("info", query.getInfo());
+            }
+            if (query.getType() != null) {
+                wrapper.eq("type", query.getType());
+            }
+            if (StringUtils.hasText(query.getData())) {
+                wrapper.like("data", query.getData());
+            }
+
+            // 使用校验过的分页参数
+            Page<Code> page = new Page<>(pageIndex, pageSize);
+            return baseMapper.selectPage(page, wrapper);
+        } catch (NumberFormatException e) {
+            // 处理参数类型转换异常
+            throw new RuntimeException("分页参数格式错误，请输入正确的数值");
+        } catch (Exception e) {
+            // 处理其他异常
+            throw new RuntimeException("查询条码列表失败: " + e.getMessage());
+        }
     }
 
     @Override
@@ -124,16 +138,16 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
         try {
             // 根据条码类型生成不同的图片
             BufferedImage image;
-            // 数据库中type字段为tinyint(1)，1表示二维码，2表示条形码
+            // 数据库中type字段为tinyint(1)，1表示二维码，0表示条形码
             if (code.getType() != null && code.getType() == 1) {
                 // 生成二维码
                 image = generateQrCode(code.getInfo(), width, height);
-            } else if (code.getType() != null && code.getType() == 2) {
+            } else if (code.getType() != null && code.getType() == 0) {
                 // 生成条形码
                 image = generateBarCode(code.getInfo(), width, height);
             } else {
                 // 对于无效的类型值，抛出异常
-                throw new RuntimeException("无效的条码类型: " + code.getType() + ", 仅支持类型1(二维码)和类型2(条形码)");
+                throw new RuntimeException("无效的条码类型: " + code.getType() + ", 仅支持类型1(二维码)和类型0(条形码)");
             }
 
             // 检查生成的图片是否有效
@@ -145,7 +159,7 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
             String base64Image = imageToBase64(image);
 
             // 检查Base64转换结果
-            if (base64Image == null || !base64Image.startsWith("data:image/png;base64,")) {
+            if (base64Image == null || base64Image.isEmpty()) {
                 throw new RuntimeException("图片数据转换失败");
             }
 
@@ -200,9 +214,8 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
         ImageIO.write(image, "png", outputStream);
         byte[] imageBytes = outputStream.toByteArray();
 
-        // 转换为Base64字符串并添加前缀
-        String base64 = Base64.getEncoder().encodeToString(imageBytes);
-        return "data:image/png;base64," + base64;
+        // 转换为纯Base64字符串，不添加前缀
+        return Base64.getEncoder().encodeToString(imageBytes);
     }
 
     @Transactional

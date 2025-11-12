@@ -26,6 +26,6 @@ public class CodeListDTO {
     @ApiModelProperty(value = "条码内容", example = "111222")
     private String info;
 
-    @ApiModelProperty(value = "条码类型", notes = "1:二维码, 2:条形码", example = "1")
+    @ApiModelProperty(value = "条码类型", notes = "0:条形码, 1:二维码", example = "1")
     private Integer type;
 }
