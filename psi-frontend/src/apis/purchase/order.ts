@@ -217,6 +217,68 @@ export interface PurchaseOrderDetailItem {
 // 采购订单详情响应（根据接口文档，data 可能是单个商品对象或商品数组）
 export type PurchaseOrderDetailResponse = PurchaseOrderDetailItem | PurchaseOrderDetailItem[]
 
+// 生成采购单其他部分数据对象
+export interface PurchaseNoteOtherGenerateDataDTO {
+  /** 结算账户 */
+  account?: string
+  /** 实际金额 */
+  actual?: string
+  /** 单据费用 */
+  cost?: string
+  /** 备注信息 */
+  data?: string
+  /** 单据附件 */
+  file?: string
+  /** 物流信息 */
+  logistics?: string
+  /** 实付金额 */
+  money?: string
+  /** 单据编号 */
+  number?: string
+  /** 关联人员 */
+  people?: string
+  /** 供应商 */
+  supplier?: string
+  /** 单据日期 */
+  time?: string
+  /** 单据金额 */
+  total?: string
+}
+
+// 生成采购单数据对象
+export interface PurchaseOrderGenerateDataDTO {
+  /** 金额 */
+  amount?: string
+  /** 辅助属性 */
+  attr?: string
+  /** 批次号 */
+  batch?: string
+  /** 备注信息 */
+  data?: string
+  /** 商品编号 */
+  goods?: string
+  /** 商品名称 */
+  name?: string
+  /** 数量 */
+  nums?: string
+  /** 单价 */
+  price?: string
+  /** 生成采购单其他部分展示信息 */
+  purchaseNoteOtherGenerateDataDTO?: PurchaseNoteOtherGenerateDataDTO
+  /** 规格型号 */
+  spec?: string
+  /** 税额 */
+  tat?: string
+  /** 税率 */
+  tax?: string
+  /** 价税合计 */
+  tpt?: string
+  /** 单位 */
+  unit?: string
+  /** 仓库 */
+  warehouse?: string
+}
+
 /**
  * 采购订单 API
  */
@@ -621,6 +683,91 @@ export class PurchaseOrderAPI {
       if (error.response) {
         console.error('响应数据:', error.response.data)
         console.error('响应状态:', error.response.status)
+      }
+      throw error
+    }
+  }
+
+  /**
+   * 获取生成采购单数据
+   * 接口路径: /j3-purchase/purchase-order/generate-purchaseData
+   * 请求方法: GET
+   * @param id 订单ID
+   * @returns 响应数据
+   */
+  static async getGeneratePurchaseData(
+    id: string | number
+  ): Promise<ApiResponse<PurchaseOrderGenerateDataDTO[]>> {
+    try {
+      if (id === undefined || id === null || id === '') {
+        throw new Error('订单ID不能为空')
+      }
+
+      // 将 ID 转换为字符串
+      const idStr = String(id)
+
+      console.log('🔍 [获取生成采购单数据] 请求参数:', {
+        id: idStr,
+        idType: typeof id,
+        url: `${currBaseUrl}/generate-purchaseData`
+      })
+
+      const result = await this.http.get<PurchaseOrderGenerateDataDTO[]>(
+        `${currBaseUrl}/generate-purchaseData`,
+        { id: idStr },
+        {
+          showLoading: true
+        }
+      )
+
+      // 打印完整的响应数据
+      console.log('✅ [获取生成采购单数据] 完整响应:', JSON.stringify(result, null, 2))
+      console.log('📊 [获取生成采购单数据] 响应数据结构分析:', {
+        code: result.code,
+        message: result.message,
+        hasData: !!result.data,
+        dataType: Array.isArray(result.data) ? 'array' : typeof result.data,
+        dataLength: Array.isArray(result.data) ? result.data.length : result.data ? 1 : 0,
+        dataContent: result.data
+      })
+
+      // 如果是数组，打印数组详情
+      if (Array.isArray(result.data)) {
+        console.log(`📦 [获取生成采购单数据] 明细行数量: ${result.data.length}`)
+        result.data.forEach((item, index) => {
+          console.log(`  [明细行 ${index + 1}]:`, {
+            goods: item.goods,
+            name: item.name,
+            nums: item.nums,
+            price: item.price,
+            warehouse: item.warehouse,
+            hasOtherData: !!item.purchaseNoteOtherGenerateDataDTO
+          })
+        })
+      } else if (result.data && typeof result.data === 'object') {
+        const singleData = result.data as PurchaseOrderGenerateDataDTO
+        console.log('📦 [获取生成采购单数据] 单个明细行:', {
+          goods: singleData.goods,
+          name: singleData.name,
+          nums: singleData.nums,
+          price: singleData.price,
+          warehouse: singleData.warehouse,
+          hasOtherData: !!singleData.purchaseNoteOtherGenerateDataDTO
+        })
+      } else {
+        console.warn('⚠️ [获取生成采购单数据] 响应数据为空!')
+      }
+
+      return result
+    } catch (error: any) {
+      console.error('❌ [获取生成采购单数据] 请求失败:', error)
+      if (error.response) {
+        console.error('📥 [获取生成采购单数据] 错误响应数据:', JSON.stringify(error.response.data, null, 2))
+        console.error('📥 [获取生成采购单数据] 错误响应状态:', error.response.status)
+        console.error('📥 [获取生成采购单数据] 错误响应头:', error.response.headers)
+      }
+      if (error.message) {
+        console.error('📥 [获取生成采购单数据] 错误消息:', error.message)
       }
       throw error
     }

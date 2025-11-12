@@ -161,21 +161,33 @@ export default {
                 const errorData = typeof data.data === 'string' ? data.data : JSON.stringify(data.data)
                 let errorMessage = data.message || '服务器错误'
                 
-                // 识别数据库连接超时错误
-                if (errorData && (
-                  errorData.includes('JDBC Connection') ||
-                  errorData.includes('wait_timeout') ||
-                  errorData.includes('CommunicationsException') ||
-                  errorData.includes('autoReconnect')
-                )) {
-                  errorMessage = '数据库连接超时，请稍后重试。如问题持续，请联系管理员检查数据库连接配置。'
-                  console.error('数据库连接超时错误:', {
-                    code: data.code,
-                    message: data.message,
-                    data: data.data
-                  })
+                // 优先使用 data.data 中的错误信息（如果它是字符串且不为空）
+                if (typeof data.data === 'string' && data.data.trim()) {
+                  // 识别数据库连接超时错误
+                  if (errorData && (
+                    errorData.includes('JDBC Connection') ||
+                    errorData.includes('wait_timeout') ||
+                    errorData.includes('CommunicationsException') ||
+                    errorData.includes('autoReconnect')
+                  )) {
+                    errorMessage = '数据库连接超时，请稍后重试。如问题持续，请联系管理员检查数据库连接配置。'
+                    console.error('数据库连接超时错误:', {
+                      code: data.code,
+                      message: data.message,
+                      data: data.data
+                    })
+                  } else {
+                    // 使用 data.data 中的具体错误信息（如"明细行不存在"）
+                    errorMessage = data.data
+                    console.error('服务器错误响应:', {
+                      code: data.code,
+                      message: data.message,
+                      data: data.data,
+                      fullResponse: response.data
+                    })
+                  }
                 } else {
-                  // 其他服务器错误，打印详细信息用于调试
+                  // data.data 不是字符串或为空，使用默认的 message
                   console.error('服务器错误响应:', {
                     code: data.code,
                     message: data.message,

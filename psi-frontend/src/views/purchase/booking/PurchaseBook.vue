@@ -783,6 +783,9 @@ const supplierId = ref<string | null>(null)
 // 审核状态管理
 const isAudited = ref(false)
 
+// 保存订单ID（用于生成采购单）
+const orderId = ref<string | number>('')
+
 // 生成唯一ID的辅助函数
 const getUniqid = () => {
   return Date.now().toString(36) + Math.random().toString(36).substring(2)
@@ -1663,6 +1666,12 @@ async function handleSave() {
     })
     
     if (response.code === 10000) {
+      // 保存订单ID（从响应中获取，如果响应data是订单ID）
+      if (response.data) {
+        orderId.value = response.data
+        console.log('✅ 订单ID已保存:', orderId.value)
+      }
+
       // 保存到 Pinia store（用于页面恢复）
       purchaseStore.savePurchaseBookData({
         headerForm: {
@@ -1795,87 +1804,186 @@ function handleOpenReport() {
 }
 
 /**
- * 生成采购单处理函数
+ * 生成采购单处理函数（调用接口获取数据）
  */
-function handleGeneratePurchaseOrder() {
+async function handleGeneratePurchaseOrder() {
   console.log('🚀 [handleGeneratePurchaseOrder] 开始执行')
 
-  // 先保存当前页面的完整数据到 Store（用于返回时恢复）
+  // 检查订单ID
+  if (!orderId.value) {
+    ElMessage.error('订单ID不能为空，请先保存订单')
+    return
+  }
+
+  // 检查当前表格是否有有效的明细行数据
   const allTableData: any[] = []
   if (grid.options.api) {
     grid.options.api.forEachNode((node: any) => {
       if (node.data) {
-        // 保存所有数据，包括空行
         allTableData.push(node.data)
       }
     })
   }
-
-  purchaseStore.savePurchaseBookData({
-    headerForm: {
-      supplier: form.supplier || headerForm.supplier,
-      documentDate: headerForm.documentDate,
-      documentNumber: headerForm.documentNumber
-    },
-    tableData: allTableData,
-    isAudited: isAudited.value
+  const validTableData = allTableData.filter((item) => {
+    const goodsId = item.key || item.goodsId
+    const warehouseId = item.warehouseId
+    return goodsId && warehouseId
   })
-  console.log('💾 已保存当前页面数据到 Store，共', allTableData.length, '条')
-
-  // 获取有效的表格数据用于传输
-  const validTableData = allTableData.filter((item) => item.key != null)
-  console.log('📊 有效数据条数:', validTableData.length)
-
-  // 使用 Pinia Store 存储传输数据
-  const transferData = {
-    tableData: validTableData,
-    supplier: form.supplier || headerForm.supplier,
-    documentDate: headerForm.documentDate,
-    documentNumber: headerForm.documentNumber,
-    from: 'purchase-booking'
-  }
-  console.log('📦 准备传输的数据:', transferData)
-
-  // 检查方法是否存在
-  if (typeof purchaseStore.setTransferData === 'function') {
-    purchaseStore.setTransferData(transferData)
-    console.log('✅ 传输数据已存储到 Store')
-  } else {
-    console.error('❌ setTransferData 方法不存在，使用备用方案')
-    // 备用方案：直接设置 state
-    purchaseStore.$patch({
-      transferData: {
-        ...transferData,
-        timestamp: Date.now()
-      }
-    })
-    console.log('✅ 使用 $patch 存储传输数据')
-  }
-
-  // 跳转到采购单页面
-  const targetRoute = {
-    path: '/purchase-order',
-    query: {
-      from: 'purchase-booking',
-      dataTransfer: 'true'
-    }
-  }
-  console.log('🎯 准备跳转到:', targetRoute)
-
-  router
-    .push(targetRoute)
-    .then(() => {
-      console.log('✅ 路由跳转成功')
-    })
-    .catch((error: any) => {
-      console.error('❌ 路由跳转失败:', error)
-    })
-
-  // 显示提示信息
+  
   if (validTableData.length === 0) {
-    ElMessage.info('正在跳转到采购单页面（无商品数据）')
-  } else {
-    ElMessage.success(`正在跳转到采购单页面，共 ${validTableData.length} 条数据`)
+    ElMessage.warning('当前订单没有有效的明细行数据，请先添加商品明细后再生成采购单')
+    return
+  }
+
+  try {
+    // 调用接口获取生成采购单数据
+    const response = await PurchaseOrderAPI.getGeneratePurchaseData(orderId.value)
+    
+    if (response.code === 10000 && response.data) {
+      console.log('📥 获取到生成采购单数据:', response.data)
+      
+      // 将接口返回的数据转换为传输格式
+      // 注意：接口返回的 data 可能是数组或单个对象
+      const generateDataList = Array.isArray(response.data) ? response.data : [response.data]
+      
+      // 获取第一个商品的其他信息（所有商品共享同一份订单信息）
+      const firstItem = generateDataList[0]
+      const otherData = firstItem?.purchaseNoteOtherGenerateDataDTO
+      
+      // 将生成数据转换为表格数据格式
+      const transferTableData = generateDataList.map((item) => ({
+        key: item.goods || null,
+        name: item.name || '',
+        number: item.goods || '',
+        spec: item.spec || '',
+        attr: item.attr || '',
+        unit: item.unit || '',
+        warehouse: item.warehouse || '',
+        warehouseId: item.warehouse || null,
+        price: Number(item.price) || 0,
+        nums: Number(item.nums) || 0,
+        handle: 0,
+        discount: 0,
+        dsc: 0,
+        total: Number(item.amount) || 0,
+        tax: Number(item.tax) || 0,
+        tat: Number(item.tat) || 0,
+        tpt: Number(item.tpt) || 0,
+        data: item.data || '',
+        goodsType: 0
+      }))
+
+      // 先保存当前页面的完整数据到 Store（用于返回时恢复）
+      const allTableData: any[] = []
+      if (grid.options.api) {
+        grid.options.api.forEachNode((node: any) => {
+          if (node.data) {
+            // 保存所有数据，包括空行
+            allTableData.push(node.data)
+          }
+        })
+      }
+
+      purchaseStore.savePurchaseBookData({
+        headerForm: {
+          supplier: form.supplier || headerForm.supplier,
+          documentDate: headerForm.documentDate,
+          documentNumber: headerForm.documentNumber
+        },
+        tableData: allTableData,
+        isAudited: isAudited.value
+      })
+      console.log('💾 已保存当前页面数据到 Store，共', allTableData.length, '条')
+
+      // 使用 Pinia Store 存储传输数据
+      const transferData = {
+        tableData: transferTableData,
+        supplier: otherData?.supplier || form.supplier || headerForm.supplier,
+        documentDate: otherData?.time || headerForm.documentDate,
+        documentNumber: otherData?.number || headerForm.documentNumber,
+        from: 'purchase-booking'
+      }
+      console.log('📦 准备传输的数据:', transferData)
+
+      // 检查方法是否存在
+      if (typeof purchaseStore.setTransferData === 'function') {
+        purchaseStore.setTransferData(transferData)
+        console.log('✅ 传输数据已存储到 Store')
+      } else {
+        console.error('❌ setTransferData 方法不存在，使用备用方案')
+        // 备用方案：直接设置 state（使用类型断言避免类型检查错误）
+        purchaseStore.$patch({
+          transferData: {
+            ...transferData,
+            timestamp: Date.now()
+          } as any
+        })
+        console.log('✅ 使用 $patch 存储传输数据')
+      }
+
+      // 跳转到采购单页面
+      const targetRoute = {
+        path: '/purchase-order',
+        query: {
+          from: 'purchase-booking',
+          dataTransfer: 'true'
+        }
+      }
+      console.log('🎯 准备跳转到:', targetRoute)
+
+      router
+        .push(targetRoute)
+        .then(() => {
+          console.log('✅ 路由跳转成功')
+          if (transferTableData.length === 0) {
+            ElMessage.info('正在跳转到采购单页面（无商品数据）')
+          } else {
+            ElMessage.success(`正在跳转到采购单页面，共 ${transferTableData.length} 条数据`)
+          }
+        })
+        .catch((error: any) => {
+          console.error('❌ 路由跳转失败:', error)
+          ElMessage.error('路由跳转失败，请检查路由配置')
+        })
+    } else {
+      // 优先显示 data 字段的错误信息（如果 data 是字符串）
+      const errorData = response.data
+      const errorMessage = typeof errorData === 'string' && errorData 
+        ? errorData 
+        : (response.message || '获取生成采购单数据失败')
+      ElMessage.error(errorMessage)
+      
+      // 如果是明细行不存在的错误，给出更详细的提示
+      if (typeof errorData === 'string' && (errorData as string).includes('明细行')) {
+        console.warn('⚠️ 订单没有明细行数据，请先添加商品明细后再生成采购单')
+      }
+    }
+  } catch (error: any) {
+    console.error('❌ 获取生成采购单数据失败:', error)
+    
+    // 处理不同类型的错误响应
+    let errorMessage = '获取生成采购单数据失败，请稍后重试'
+    
+    if (error?.response?.data) {
+      const errorData = error.response.data
+      // 如果 data 是字符串，优先使用它
+      if (typeof errorData === 'string' && errorData) {
+        errorMessage = errorData
+      } else if (errorData.message) {
+        errorMessage = errorData.message
+      } else if (errorData.data && typeof errorData.data === 'string') {
+        errorMessage = errorData.data
+      }
+    } else if (error?.message) {
+      errorMessage = error.message
+    }
+    
+    ElMessage.error(errorMessage)
+    
+    // 如果是明细行不存在的错误，给出更详细的提示
+    if (typeof errorMessage === 'string' && errorMessage.includes('明细行')) {
+      console.warn('⚠️ 订单没有明细行数据，请先添加商品明细后再生成采购单')
+    }
   }
 
   console.log('🏁 [handleGeneratePurchaseOrder] 执行完成')
