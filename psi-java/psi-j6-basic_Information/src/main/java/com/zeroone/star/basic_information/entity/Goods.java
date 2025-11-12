@@ -7,18 +7,15 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 /**
- * <p>
- * 商品
- * </p>
- *
- * @author ayv
- * @since 2025-10-18
+ * 商品实体类
+ * 
+ * @author 杨潇
+ * @since 2025-10-20
  */
 @Data
-@TableName("is_goods")
+@TableName("goods")
 public class Goods implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -169,9 +166,4 @@ public class Goods implements Serializable {
      */
     @TableField("more")
     private String more;
-
-    private LocalDateTime creatTime;
-
-    private LocalDateTime updateTime;
-
 }

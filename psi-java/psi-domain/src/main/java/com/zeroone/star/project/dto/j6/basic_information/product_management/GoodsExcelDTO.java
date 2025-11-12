@@ -9,13 +9,14 @@ import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 /**
- * @author chupeiqing
+ * @author 杨潇, nick8311370879
  * @version 1.0
  * @date:
  */
 @Data
 @ApiModel("商品导入数据传输对象")
 public class GoodsExcelDTO {
+
     @ExcelProperty("商品名称")
     @NotBlank(message = "商品名称不能为空")
     private String name;
@@ -60,11 +61,11 @@ public class GoodsExcelDTO {
 
     @ExcelProperty("库存阈值")
     @NotNull(message = "库存阈值不能为空")
-    private Integer stock;
+    private BigDecimal stock;
 
     @ExcelProperty("商品类型")
-    @NotBlank(message = "商品类型不能为空")
-    private String type;
+    @NotNull(message = "商品类型不能为空")
+    private Integer type;
 
     @ExcelProperty("备注信息")
     private String data;

@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * @author chupeiqing
+ * @author 杨潇, nick8311370879
  * @version 1.0
  * @date:
  */
@@ -15,5 +15,5 @@ import java.util.List;
 @ApiModel(description = "导出商品请求参数")
 public class GoodExportDTO {
     @ApiModelProperty(value = "商品ID列表", required = true)
-    private List<Long> ids;
+    private List<String> ids;
 }

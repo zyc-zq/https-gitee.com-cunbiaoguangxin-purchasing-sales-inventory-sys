@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * @author chupeiqing
+ * @author 杨潇, nick8311370879
  * @version 1.0
  * @date:
  */
@@ -20,37 +20,39 @@ public class GoodsImportResultDTO {
     private String message;
 
     @ApiModelProperty(value = "成功导入数量", example = "5")
-    private Integer importedCount;
+    private Integer successCount;
 
     @ApiModelProperty(value = "出错行号", example = "3")
-    private Integer errorRow;
+    private Integer failCount;
 
     /**
      * 成功时的构造方法
+     * 
      * @param count 成功导入数量
      * @return 导入结果DTO
      */
     @ApiModelProperty(hidden = true)
-    public static GoodsImportResultDTO success(int count) {
+    public GoodsImportResultDTO success(int count) {
         GoodsImportResultDTO result = new GoodsImportResultDTO();
         result.setResult(true);
         result.setMessage("导入成功");
-        result.setImportedCount(count);
+        result.setSuccessCount(count);
         return result;
     }
 
     /**
      * 失败时的构造方法
-     * @param row 出错行号
+     * 
+     * @param row    出错行号
      * @param reason 失败原因
      * @return 导入结果DTO
      */
     @ApiModelProperty(hidden = true)
-    public static GoodsImportResultDTO fail(int row, String reason) {
+    public GoodsImportResultDTO fail(int row, String reason) {
         GoodsImportResultDTO result = new GoodsImportResultDTO();
         result.setResult(false);
         result.setMessage("导入失败：" + reason);
-        result.setErrorRow(row);
+        result.setFailCount(row);
         return result;
     }
 }

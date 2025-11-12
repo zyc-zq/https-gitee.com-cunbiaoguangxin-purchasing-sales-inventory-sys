@@ -9,44 +9,46 @@ import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 /**
- * @author chupeiqing
- * @version 1.0
- * @date:
+ * 描述：新增商品数据传输对象
+ *
+ * @author 杨潇
+ * @version 1.0.0
  */
 @Data
-@ApiModel("商品修改数据传输对象")
+@ApiModel("新增商品数据传输对象")
 public class GoodsAddDTO {
-    @ApiModelProperty(value = "商品名称", example = "苹果手机", required = true)
+
     @NotBlank(message = "商品名称不能为空")
+    @ApiModelProperty(value = "商品名称", example = "苹果手机", required = true)
     private String name;
 
     @ApiModelProperty(value = "拼音", example = "pgsjpg")
-    private String py;
+    private String py = "";  // 数据库 NOT NULL，设置默认值
 
-    @ApiModelProperty(value = "商品编号", example = "GD001", required = true)
     @NotBlank(message = "商品编号不能为空")
+    @ApiModelProperty(value = "商品编号", example = "GD001", required = true)
     private String number;
 
     @ApiModelProperty(value = "规格", example = "256G")
     private String spec;
 
+    @NotBlank(message = "分类ID不能为空")
     @ApiModelProperty(value = "分类ID", example = "cat001", required = true)
-    @NotBlank(message = "分类不能为空")
     private String category;
 
     @ApiModelProperty(value = "品牌", example = "Apple")
     private String brand;
 
-    @ApiModelProperty(value = "单位", example = "台", required = true)
     @NotBlank(message = "单位不能为空")
+    @ApiModelProperty(value = "单位", example = "台", required = true)
     private String unit;
 
-    @ApiModelProperty(value = "采购价", example = "5000.00", required = true)
     @NotNull(message = "采购价不能为空")
+    @ApiModelProperty(value = "采购价", example = "5000", required = true)
     private BigDecimal buy;
 
-    @ApiModelProperty(value = "销售价", example = "6000.00", required = true)
     @NotNull(message = "销售价不能为空")
+    @ApiModelProperty(value = "销售价", example = "6000", required = true)
     private BigDecimal sell;
 
     @ApiModelProperty(value = "条码", example = "6901234567890")
@@ -55,20 +57,23 @@ public class GoodsAddDTO {
     @ApiModelProperty(value = "存放位置", example = "A区01货架")
     private String location;
 
-    @ApiModelProperty(value = "商品类型", example = "1")
-    private Integer type;
+    @ApiModelProperty(value = "库存", example = "30")
+    private BigDecimal stock = BigDecimal.ZERO;  // 数据库 NOT NULL，设置默认值
 
-    @ApiModelProperty(value = "商品图片", example = "[\"url1\",\"url2\"]")
-    private String imgs;
+    @ApiModelProperty(value = "商品类型", example = "1")
+    private Integer type = 0;  // 数据库 NOT NULL，设置默认值
+
+    @ApiModelProperty(value = "商品图片（JSON数组字符串）", example = "[\"url1\",\"url2\"]")
+    private String imgs = "[]";  // 默认空数组
 
     @ApiModelProperty(value = "商品详情", example = "商品详细描述")
     private String details;
 
-    @ApiModelProperty(value = "多单位", example = "{}")
-    private String units;
+    @ApiModelProperty(value = "多单位（JSON对象字符串）", example = "{}")
+    private String units = "{}";  // 默认空对象
 
-    @ApiModelProperty(value = "策略", example = "{}")
-    private String strategy;
+    @ApiModelProperty(value = "策略（JSON对象字符串）", example = "{}")
+    private String strategy = "{}";  // 默认空对象
 
     @ApiModelProperty(value = "是否序列号管理", example = "0")
     private Integer serial;
@@ -85,7 +90,9 @@ public class GoodsAddDTO {
     @ApiModelProperty(value = "预警阈值", example = "10")
     private Integer threshold;
 
-    @ApiModelProperty(value = "更多信息", example = "{}")
-    private String more;
+    @ApiModelProperty(value = "更多信息（JSON对象字符串）", example = "{}")
+    private String more = "{}";  // 数据库 NOT NULL，设置默认值
 
+    @ApiModelProperty(value = "备注信息", example = "")
+    private String data;
 }

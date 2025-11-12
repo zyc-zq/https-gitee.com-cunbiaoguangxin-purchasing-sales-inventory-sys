@@ -5,10 +5,12 @@ import com.zeroone.star.basic_information.entity.Goods;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * @author chupeiqing
- * @version 1.0
- * @date: 2025/10/21
+ * 商品Mapper接口
+ * 
+ * @author 杨潇
+ * @since 2025-10-20
  */
 @Mapper
 public interface GoodsMapper extends BaseMapper<Goods> {
+
 }

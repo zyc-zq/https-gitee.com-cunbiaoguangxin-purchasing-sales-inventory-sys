@@ -30,7 +30,7 @@ import javax.annotation.Resource;
 public class AccountController implements AccountApis {
 
     @Resource
-    IAccountService accountService;
+    IAccountService accountService;  
 
 
     @ApiOperation("查询账户列表")
