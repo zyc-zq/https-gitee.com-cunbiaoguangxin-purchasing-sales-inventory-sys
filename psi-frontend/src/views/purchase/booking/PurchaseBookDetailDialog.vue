@@ -350,7 +350,7 @@
       <div class="divider"></div>
 
       <!-- 底部表单 -->
-      <DocumentForm :fields="purchaseBookFields" />
+      <DocumentForm ref="documentFormRef" :fields="purchaseBookFields" />
     </div>
 
     <template #footer>
@@ -372,6 +372,8 @@ import { nextTick } from 'vue'
 import DocumentForm from '@/components/documentform/DocumentForm.vue'
 import { useRouter } from 'vue-router'
 import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
+import type { PurchaseOrderDetailResponse, PurchaseOrderDetailItem } from '@/apis/purchase/order'
+import type { ComponentPublicInstance } from 'vue'
 
 /* props & emits */
 interface Props {
@@ -382,6 +384,9 @@ const props = defineProps<Props>()
 const emit = defineEmits(['update:visible', 'save'])
 
 const router = useRouter()
+
+// DocumentForm 组件引用
+const documentFormRef = ref<ComponentPublicInstance<{ formdata: any }> | null>(null)
 
 /* v-model:visible */
 const innerVisible = computed({
@@ -502,11 +507,187 @@ function handleBatchWarehouseSelect(selected: any) {
 }
 
 /* 审核状态 */
-const isApproved = ref(true)
+const isApproved = ref(false)
 const toggleApprove = () => {
   // 已审核 -> 反审核：切到未审核（显示"保存+审核"）
   // 未审核 -> 审核：切回已审核（显示"生成+反审核"）
   isApproved.value = !isApproved.value
+}
+
+/**
+ * 将接口返回的商品数据转换为表格数据格式
+ */
+function convertDetailItemToTableRow(item: PurchaseOrderDetailItem): any {
+  return {
+    productName: item.name || '',
+    productCode: item.goods || '',
+    spec: item.spec || '',
+    attr: item.attr || '',
+    unit: item.unit || '',
+    warehouse: item.warehouse || '',
+    price: item.price ? String(item.price) : '',
+    quantity: item.nums ? String(item.nums) : '',
+    warenumber: item.handle ? String(item.handle) : '',
+    amount: item.amount ? Number(item.amount) : 0,
+    taxRate: item.tax ? String(item.tax) : '',
+    taxAmount: item.tat ? Number(item.tat) : 0,
+    total: item.tpt ? Number(item.tpt) : 0,
+    remark: item.data || ''
+  }
+}
+
+/**
+ * 填充详情数据到表单和表格
+ */
+function fillDetailData(detailData: PurchaseOrderDetailResponse) {
+  if (!detailData) return
+
+  // 将详情数据转换为数组（处理单个对象或数组的情况）
+  const items: PurchaseOrderDetailItem[] = Array.isArray(detailData) ? detailData : [detailData]
+
+  if (items.length === 0) return
+
+  // 获取第一个商品的其他详情信息（所有商品共享同一份订单信息）
+  const firstItem = items[0]
+  const otherDetail = firstItem.purchaseOrderOtherDetailDTO
+
+  // 填充头部信息
+  if (otherDetail) {
+    header.documentDate = otherDetail.time || ''
+    header.documentNumber = otherDetail.number || ''
+    supplierModel.name = otherDetail.supplier || ''
+    
+    // 填充底部表单数据到 footer（用于保存时使用）
+    footer.actualAmount = otherDetail.actual ? String(otherDetail.actual) : ''
+    footer.arrivalDate = otherDetail.arrivalTime || ''
+    footer.logistics = otherDetail.logistics || ''
+    footer.remark = otherDetail.data || ''
+    footer.documentCost = otherDetail.total ? String(otherDetail.total) : ''
+    footer.relatedPerson = otherDetail.people || ''
+    
+    // 填充底部表单（DocumentForm 组件）
+    nextTick(() => {
+      if (documentFormRef.value?.formdata) {
+        const formdata = documentFormRef.value.formdata
+        if (otherDetail.actual !== undefined && otherDetail.actual !== null) {
+          formdata.actualAmount = Number(otherDetail.actual)
+        }
+        if (otherDetail.arrivalTime) {
+          formdata.arrivalDate = otherDetail.arrivalTime
+        }
+        if (otherDetail.logistics) {
+          // logistics 可能是字符串或对象，需要根据实际情况处理
+          formdata.logistics = typeof otherDetail.logistics === 'string' 
+            ? { key: 'auto', name: '自动识别', number: otherDetail.logistics }
+            : otherDetail.logistics
+        }
+        if (otherDetail.data) {
+          formdata.remarks = otherDetail.data
+        }
+        if (otherDetail.total !== undefined && otherDetail.total !== null) {
+          formdata.documentCost = Number(otherDetail.total)
+          formdata.documentBaseCost = Number(otherDetail.total)
+        }
+        if (otherDetail.people) {
+          formdata.relatedPerson = otherDetail.people
+          formdata.relatedPersonName = otherDetail.people // 如果没有名称，使用ID作为显示
+        }
+      }
+    })
+  }
+
+  // 填充表格数据
+  const rows = items.map(convertDetailItemToTableRow)
+  
+  // 确保最后一行始终为空行（用于添加新商品）
+  tableData.value = [...rows, {
+    productName: '',
+    productCode: '',
+    spec: '',
+    attr: '',
+    unit: '',
+    warehouse: '',
+    price: '',
+    quantity: '',
+    warenumber: '',
+    amount: '',
+    taxRate: '',
+    taxAmount: '',
+    total: '',
+    remark: ''
+  }]
+
+  // 同步更新弹层可见性数组
+  rowPopoverVisible.value = tableData.value.map(() => false)
+}
+
+// 监听 record 变化，当有详情数据时填充
+watch(
+  () => props.record,
+  (newRecord) => {
+    if (newRecord && newRecord.detailData) {
+      fillDetailData(newRecord.detailData)
+      
+      // 如果有审核状态，设置审核状态
+      if (newRecord.auditStatus) {
+        const status = String(newRecord.auditStatus)
+        isApproved.value = status === '已审核' || status === '1' || status === 'true'
+      }
+    } else if (newRecord && !newRecord.detailData) {
+      // 如果没有详情数据，重置表单（可能是新建）
+      resetForm()
+    }
+  },
+  { immediate: true, deep: true }
+)
+
+// 监听对话框显示状态，关闭时重置表单
+watch(
+  () => props.visible,
+  (visible) => {
+    if (!visible) {
+      // 对话框关闭时，延迟重置表单（避免关闭动画时数据闪烁）
+      setTimeout(() => {
+        resetForm()
+      }, 300)
+    }
+  }
+)
+
+/**
+ * 重置表单数据
+ */
+function resetForm() {
+  supplierModel.name = ''
+  header.documentDate = ''
+  header.documentNumber = ''
+  footer.documentCost = ''
+  footer.actualAmount = ''
+  footer.relatedPerson = ''
+  footer.arrivalDate = ''
+  footer.logistics = ''
+  footer.remark = ''
+  isApproved.value = false
+  
+  // 重置表格数据为初始状态（一行空行）
+  tableData.value = [{
+    productName: '',
+    productCode: '',
+    spec: '',
+    attr: '',
+    unit: '',
+    warehouse: '',
+    price: '',
+    quantity: '',
+    warenumber: '',
+    amount: '',
+    taxRate: '',
+    taxAmount: '',
+    total: '',
+    remark: ''
+  }]
+  
+  rowPopoverVisible.value = [false]
 }
 
 /* 生成下拉：携带数据并跳转 */

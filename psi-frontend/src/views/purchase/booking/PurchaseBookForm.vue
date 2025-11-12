@@ -95,7 +95,11 @@
           <el-table-column fixed="right" label="相关操作" width="170" align="center">
             <template #default="scope">
               <div class="op-row">
-                <el-button size="small" class="op-btn op-gray" @click="openDetail(scope.row)"
+                <el-button 
+                  size="small" 
+                  class="op-btn op-gray" 
+                  :loading="loadingDetail && currentRow?.id === scope.row.id"
+                  @click="openDetail(scope.row)"
                   >详情</el-button
                 >
                 <el-button size="small" class="op-btn op-gray" @click="onDelete(scope.row)"
@@ -178,16 +182,45 @@ import OperationButtons from '@/components/operationbuttons/OperationButtons.vue
 
 const detailVisible = ref(false)
 const currentRow = ref<RowData | null>(null)
+const loadingDetail = ref(false)
 
-const openDetail = (row: RowData) => {
-  currentRow.value = row
-  detailVisible.value = true
+const openDetail = async (row: RowData) => {
+  if (!row.id) {
+    ElMessage.warning('订单ID不存在，无法获取详情')
+    return
+  }
+
+  loadingDetail.value = true
+  try {
+    // 调用接口获取订单详情
+    const response = await PurchaseOrderAPI.getPurchaseOrderDetail(row.id)
+    
+    if (response.code === 10000 && response.data) {
+      // 将详情数据传递给对话框
+      currentRow.value = {
+        ...row,
+        detailData: response.data
+      }
+      detailVisible.value = true
+    } else {
+      ElMessage.error(response.message || '获取订单详情失败')
+    }
+  } catch (error: any) {
+    console.error('获取订单详情失败:', error)
+    const errorMessage = error?.response?.data?.message || error?.message || '获取订单详情失败，请稍后重试'
+    ElMessage.error(errorMessage)
+  } finally {
+    loadingDetail.value = false
+  }
 }
+
 const handleDetailSave = (payload: any) => {
   // 这里按需把修改回写到表格或提交后端
   // 示例：仅提示并关闭
   ElMessage.success('详情已保存（示例）')
   detailVisible.value = false
+  // 保存成功后刷新列表
+  purchaseSearchRef.value?.search?.({})
 }
 
 interface RowData {
@@ -204,6 +237,7 @@ interface RowData {
   stockStatus: string
   maker: string
   remark: string
+  detailData?: any // 详情数据
 }
 
 /* 表格数据 */

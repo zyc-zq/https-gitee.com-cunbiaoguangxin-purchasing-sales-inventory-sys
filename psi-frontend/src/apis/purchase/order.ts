@@ -126,6 +126,67 @@ export interface PurchaseOrderListItem {
   user?: string
 }
 
+// 采购订单其他部分详情
+export interface PurchaseOrderOtherDetailDTO {
+  /** 实际金额 */
+  actual?: string | number
+  /** 到货日期 */
+  arrivalTime?: string
+  /** 备注信息 */
+  data?: string
+  /** 单据附件 */
+  file?: string
+  /** 物流信息 */
+  logistics?: string
+  /** 单据编号 */
+  number?: string
+  /** 关联人员 */
+  people?: string
+  /** 供应商 */
+  supplier?: string
+  /** 单据日期 */
+  time?: string
+  /** 单据金额 */
+  total?: string | number
+}
+
+// 采购订单详情商品项
+export interface PurchaseOrderDetailItem {
+  /** 金额 */
+  amount?: string | number
+  /** 辅助属性 */
+  attr?: string
+  /** 备注信息 */
+  data?: string
+  /** 商品编号 */
+  goods?: string
+  /** 入库数量 */
+  handle?: string | number
+  /** 商品名称 */
+  name?: string
+  /** 数量 */
+  nums?: string | number
+  /** 单价 */
+  price?: string | number
+  /** 采购订单其他部分详情 */
+  purchaseOrderOtherDetailDTO?: PurchaseOrderOtherDetailDTO
+  /** 规格型号 */
+  spec?: string
+  /** 税额 */
+  tat?: string | number
+  /** 税率 */
+  tax?: string | number
+  /** 价税合计 */
+  tpt?: string | number
+  /** 单位 */
+  unit?: string
+  /** 仓库 */
+  warehouse?: string
+}
+
+// 采购订单详情响应（根据接口文档，data 可能是单个商品对象或商品数组）
+export type PurchaseOrderDetailResponse = PurchaseOrderDetailItem | PurchaseOrderDetailItem[]
+
 /**
  * 采购订单 API
  */
@@ -491,6 +552,42 @@ export class PurchaseOrderAPI {
       return result
     } catch (error: any) {
       console.error('删除采购订单失败:', error)
+      if (error.response) {
+        console.error('响应数据:', error.response.data)
+        console.error('响应状态:', error.response.status)
+      }
+      throw error
+    }
+  }
+
+  /**
+   * 获取指定采购订单详情
+   * 接口路径: /j3-purchase/purchase-order/detail
+   * 请求方法: GET
+   * @param id 订单ID（字符串类型）
+   * @returns 响应数据
+   */
+  static async getPurchaseOrderDetail(
+    id: string | number
+  ): Promise<ApiResponse<PurchaseOrderDetailResponse>> {
+    try {
+      if (id === undefined || id === null || id === '') {
+        throw new Error('订单ID不能为空')
+      }
+
+      // 将 ID 转换为字符串
+      const idStr = String(id)
+
+      const result = await this.http.get<PurchaseOrderDetailResponse>(
+        `${currBaseUrl}/detail`,
+        { id: idStr },
+        {
+          showLoading: true
+        }
+      )
+      return result
+    } catch (error: any) {
+      console.error('获取采购订单详情失败:', error)
       if (error.response) {
         console.error('响应数据:', error.response.data)
         console.error('响应状态:', error.response.status)
