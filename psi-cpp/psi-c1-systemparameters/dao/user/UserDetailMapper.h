@@ -28,6 +28,7 @@ public:
 	PtrUserDO mapper(ResultSet* resultSet) const override
 	{
 		PtrUserDO userDO = std::make_shared<UserDO>();
+		userDO->setId(resultSet->getString("id"));
 		userDO->setName(resultSet->getString("name"));      // 用户名称         // 拼音信息
 		userDO->setTel(resultSet->getString("tel"));        // 手机号码
 		userDO->setFrame(resultSet->getString("frame"));    // 所属组织（默认'0'）

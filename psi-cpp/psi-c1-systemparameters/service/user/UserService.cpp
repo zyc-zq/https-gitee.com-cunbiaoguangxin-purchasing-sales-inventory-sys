@@ -63,7 +63,7 @@ UserPageDTO::Wrapper UserService::listAll(const UserQuery::Wrapper& query)
 	for (auto one : list)
 	{
 		auto user = UserDTO::createShared();
-		ZO_STAR_DOMAIN_DO_TO_DTO_1(user, one, name, Name,tel, Tel, frame, Frame, role, Role, user,User, data, Data);
+		ZO_STAR_DOMAIN_DO_TO_DTO_1(user, one, name, Name,tel, Tel, frame, Frame, role, Role, user,User, data, Data, id, Id);
 		page->addData(user);
 	}
 	return page;
@@ -94,7 +94,7 @@ UserDetailDTO::Wrapper UserService::getUserDetail(const oatpp::String& id)
 	if (!data)
 		return nullptr;
 	auto dto = UserDetailDTO::createShared();
-	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, data,name, Name,tel, Tel, frame, Frame, role, Role, user,User,img, Img, data, Data);
+	ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, data,name, Name,tel, Tel, frame, Frame, id, Id, role, Role, user,User,img, Img, data, Data);
 	if (data->getFile())
 	{
 		dto->imgUrl = getDfsServerAddrssUrl() + data->getFile()->getSavePath();

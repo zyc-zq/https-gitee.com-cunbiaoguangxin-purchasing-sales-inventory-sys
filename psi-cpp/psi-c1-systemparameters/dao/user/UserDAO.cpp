@@ -63,7 +63,7 @@ uint64_t UserDAO::count(const UserQuery::Wrapper& query)
 std::list<PtrUserDO> UserDAO::selectAll(const UserQuery::Wrapper& query)
 {
 	// 查询字段：用户名称、所属组织、所属角色、登录账号、手机号码、备注信息
-	string sql = "SELECT su.`name`, su.frame, su.role, su.`user`, su.tel, su.`data` "
+	string sql = "SELECT su.id, su.`name`, su.frame, su.role, su.`user`, su.tel, su.`data` "
 		"FROM `user` su ";
 
 	SqlParams params;
@@ -110,7 +110,7 @@ std::list<PtrUserDO> UserDAO::selectAll(const UserQuery::Wrapper& query)
 PtrUserDO UserDAO::selectById(const string& id)
 {
 	// 查询字段：用户名称、所属组织、所属角色、用户账号、手机号码、用户密码、用户头像、备注信息
-	string sql = "SELECT su.`name`, su.frame, su.role, su.`user`, su.tel, su.pwd, su.img, su.`data`, "
+	string sql = "SELECT su.id, su.`name`, su.frame, su.role, su.`user`, su.tel, su.pwd, su.img, su.`data`, "
 		"an.save_path AS avatar_save_path, an.`name` AS avatar_name "  // 保留头像关联信息
 		"FROM `user` su "
 		"LEFT JOIN annex an ON su.img = an.id "  // 关联附件表获取头像路径
