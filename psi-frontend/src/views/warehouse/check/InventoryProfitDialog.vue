@@ -43,23 +43,15 @@ import { Document } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
 // 导入库存盘点API
-import {
-  getInventoryPlus,
-  getInventoryReduce
-} from '@/apis/warehouse/check/index'
-import type {
-  InventoryVerifyDTO,
-  InventoryVerifyRequest
-} from '@/apis/warehouse/check/type'
+import { getInventoryPlus, getInventoryReduce } from '@/apis/warehouse/check/index'
+import type { InventoryVerifyDTO, InventoryVerifyRequest } from '@/apis/warehouse/check/type'
 
 interface Props {
   modelValue?: boolean
   mode?: 'select' | 'list'
   tableData?: any[]
-  // 新增：盘点数据
-  inventoryVerifyData?: InventoryVerifyDTO[]
-  // 新增：当前类型
-  currentType?: 'profit' | 'loss'
+  inventoryVerifyData?: InventoryVerifyDTO[] // 盘点数据
+  currentType?: 'profit' | 'loss' // 当前类型：盘盈或盘亏
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -100,8 +92,8 @@ async function onBuildEntry() {
   }
 
   // 过滤出盘盈数据
-  const profitData = props.inventoryVerifyData.filter(item =>
-    item.inventoryDifference && item.inventoryDifference > 0
+  const profitData = props.inventoryVerifyData.filter(
+    (item) => item.inventoryDifference && item.inventoryDifference > 0
   )
 
   if (profitData.length === 0) {
@@ -147,8 +139,8 @@ async function onBuildExtry() {
   }
 
   // 过滤出盘亏数据
-  const lossData = props.inventoryVerifyData.filter(item =>
-    item.inventoryDifference && item.inventoryDifference < 0
+  const lossData = props.inventoryVerifyData.filter(
+    (item) => item.inventoryDifference && item.inventoryDifference < 0
   )
 
   if (lossData.length === 0) {
@@ -158,7 +150,7 @@ async function onBuildExtry() {
 
   try {
     const verifyRequest: InventoryVerifyRequest = {
-      inventoryVerifyList: lossData.map(item => ({
+      inventoryVerifyList: lossData.map((item) => ({
         ...item,
         inventoryDifference: Math.abs(item.inventoryDifference!) // 取绝对值
       }))

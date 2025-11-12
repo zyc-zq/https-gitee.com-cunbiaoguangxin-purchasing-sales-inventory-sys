@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-29 07:53:32
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-09 14:24:16
+ * @LastEditTime: 2025-11-12 17:41:08
  * @FilePath: \psi-frontend\src\apis\warehouse\inventory\index.ts
  * @Description: 仓库管理-库存查询接口
  */
@@ -91,7 +91,8 @@ export const exportInventoryExcel = async (
   return handleRequest(
     http.get<any>(`${currBaseUrl}/export`, params, {
       showLoading: true,
-      responseType: 'blob'
+      responseType: 'blob',
+      timeout: 600000
     }),
     success,
     fail

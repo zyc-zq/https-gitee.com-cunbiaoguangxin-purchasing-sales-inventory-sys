@@ -2,7 +2,7 @@
  * @Author: f1-duanhong 1271736670@qq.com
  * @Date: 2025-10-29 07:56:03
  * @LastEditors: f1-duanhong 1271736670@qq.com
- * @LastEditTime: 2025-11-09 14:25:48
+ * @LastEditTime: 2025-11-12 17:44:42
  * @FilePath: \psi-frontend\src\views\warehouse\inventory\SearchPopover.vue
  * @Description: 仓库管理-库存查询-搜索弹窗
 -->
@@ -39,9 +39,9 @@ const searchForm = ref<SearchFormData>({})
 // 搜索配置
 const searchConfig = reactive<GoodSearchConfig>({
   // 显示需要的字段
-  showGoods: true, // 显示商品名称
   showWarehouse: true, // 启用仓库高级搜索
   // 隐藏其他不需要的字段
+  showGoods: false, // 不显示商品名称
   showNumber: false,
   showSupplier: false,
   showPeople: false,
@@ -54,6 +54,11 @@ const searchConfig = reactive<GoodSearchConfig>({
 
   // 自定义字段
   customFields: [
+    {
+      key: 'goodsName',
+      label: '请输入商品名称',
+      type: 'input'
+    },
     {
       key: 'goodsNumber',
       label: '请输入商品编号',
@@ -145,7 +150,7 @@ const searchConfig = reactive<GoodSearchConfig>({
 // 处理搜索事件
 function handleSearch(formData: SearchFormData) {
   const searchParams: InventoryListRequest = {
-    goodsName: formData.goods, // 注意：组件内置的商品名称字段是 goods
+    goodsName: formData.goodsName,
     goodsNumber: formData.goodsNumber,
     goodsSpec: formData.goodsSpec,
     goodsCategoryId: formData.goodsCategoryId,
