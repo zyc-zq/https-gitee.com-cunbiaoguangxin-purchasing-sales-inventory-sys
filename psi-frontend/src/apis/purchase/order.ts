@@ -453,5 +453,50 @@ export class PurchaseOrderAPI {
       throw error
     }
   }
+
+  /**
+   * 删除采购订单(支持批量)
+   * 接口路径: /j3-purchase/purchase-order/delete
+   * 请求方法: DELETE
+   * @param ids 订单ID数组（接口要求为字符串数组）
+   * @returns 响应数据
+   */
+  static async deletePurchaseOrders(
+    ids: number[]
+  ): Promise<ApiResponse<string>> {
+    try {
+      if (!ids || ids.length === 0) {
+        throw new Error('订单ID数组不能为空')
+      }
+
+      // 过滤掉无效的ID并转换为字符串数组（接口要求）
+      const validIds = ids
+        .map(id => typeof id === 'number' ? id : parseInt(String(id), 10))
+        .filter(id => !isNaN(id) && id > 0)
+        .map(id => String(id)) // 转换为字符串数组
+
+      if (validIds.length === 0) {
+        throw new Error('订单ID数组中没有有效的订单ID')
+      }
+
+      // 按照接口文档，直接传递数组，使用 JSON 格式
+      const result = await this.http.delete<string>(
+        `${currBaseUrl}/delete`,
+        validIds, // 直接传递数组，而不是包装在对象中
+        {
+          upType: DataUpType.json, // 使用 JSON 格式
+          showLoading: true
+        }
+      )
+      return result
+    } catch (error: any) {
+      console.error('删除采购订单失败:', error)
+      if (error.response) {
+        console.error('响应数据:', error.response.data)
+        console.error('响应状态:', error.response.status)
+      }
+      throw error
+    }
+  }
 }
 

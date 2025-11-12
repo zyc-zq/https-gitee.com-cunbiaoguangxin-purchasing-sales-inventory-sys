@@ -444,22 +444,39 @@ const onBatchDelete = () => {
     }
   )
     .then(async () => {
-      // 获取要删除的单据编号
-      const orderNos = selected.value.map((r) => r.orderNo)
-      
-      // TODO: 调用批量删除接口
-      // await PurchaseOrderAPI.batchDelete(orderNos)
-      
-      // 清空选中项
-      selected.value = []
-      if (tableRef.value) {
-        tableRef.value.clearSelection()
+      // 提取订单ID
+      const orderIds = selected.value
+        .map(row => row.id)
+        .filter(id => id !== undefined && id !== null && id > 0) as number[]
+
+      if (orderIds.length === 0) {
+        ElMessage.error('选中的单据缺少订单ID，无法执行删除操作')
+        return
       }
 
-      // 重新加载列表
-      purchaseSearchRef.value?.search?.({})
+      if (orderIds.length !== selected.value.length) {
+        ElMessage.warning(`共选中 ${selected.value.length} 条单据，其中 ${orderIds.length} 条有有效订单ID，将删除这 ${orderIds.length} 条`)
+      }
 
-      ElMessage.success(`删除成功！共删除 ${orderNos.length} 条单据`)
+      try {
+        // 调用批量删除接口
+        await PurchaseOrderAPI.deletePurchaseOrders(orderIds)
+        
+        // 清空选中项
+        selected.value = []
+        if (tableRef.value) {
+          tableRef.value.clearSelection()
+        }
+
+        // 重新加载列表
+        purchaseSearchRef.value?.search?.({})
+
+        ElMessage.success(`删除成功！共删除 ${orderIds.length} 条单据`)
+      } catch (error: any) {
+        console.error('批量删除失败:', error)
+        const errorMessage = error?.response?.data?.message || error?.message || '删除失败，请稍后重试'
+        ElMessage.error(errorMessage)
+      }
     })
     .catch(() => {})
 }
