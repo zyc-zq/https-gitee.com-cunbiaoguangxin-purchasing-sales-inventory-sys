@@ -117,16 +117,22 @@ public class MenuManagerController implements MenuManagerApis {
     @ApiOperation(value = "删除指定菜单")
     @Override
     public JsonVO<String> deleteMenu(@PathVariable("id") String id) {
-        if(id==null){
+        // 检查 id 是否为空
+        if (id == null || id.isEmpty()) {
             return JsonVO.fail("删除id不存在");
         }
-        String s = menuService.deleteMenu(id);
-        if (s.matches("\\d+")) {
+
+        // 调用服务层删除菜单
+        String result = menuService.deleteMenu(id);
+
+        // 判断是否删除成功
+        if (result != null && result.matches("\\d+") && !"0".equals(result)) {
             return JsonVO.success("删除成功");
-        }
-        String errorMsg=(s != null || !s.isEmpty())?"操作失败" : s;
-        return JsonVO.fail(errorMsg);
-    }
+        } else {
+            // 返回具体的错误信息
+            String errorMsg = (result != null && !result.isEmpty()) ? result : "操作失败";
+            return JsonVO.fail(errorMsg);
+        } }
 
 
     /*

@@ -10,14 +10,14 @@
         WITH RECURSIVE child_menus AS (
             -- 初始查询：直接子节点（pid = 传入的parentId）
             SELECT id
-            FROM is_menu
+            FROM menu
             WHERE pid = #{parentId}
 
             UNION ALL
 
             -- 递归查询：子节点的子节点（pid = 上一层查询的id）
             SELECT m.id
-            FROM is_menu m
+            FROM menu m
                      INNER JOIN child_menus cm ON m.pid = cm.id
         )
         SELECT id FROM child_menus;
