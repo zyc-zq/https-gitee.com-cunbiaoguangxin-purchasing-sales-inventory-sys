@@ -12,6 +12,7 @@ import com.zeroone.star.purchase.service.IBreInfoService;
 
 import com.zeroone.star.purchase.service.IBreService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,21 +54,21 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     /**
      * 注入采购退货单服务：IBreService
      */
-    @Autowired
+    @Resource
     private IBreService iBreService;
 
     /**
      * 注入采购退货单核销详情服务：IBreBillService
      *
      */
-    @Autowired
+    @Resource
     private IBreBillService iBreBillService;
 
     /**
      * 注入采购退货单详情服务：IBreInfoService
      *
      */
-    @Autowired
+    @Resource
     private IBreInfoService iBreInfoService;
     private final BreInfoServiceImpl breInfoService;
     /**
@@ -158,6 +159,16 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     @Override
     @PostMapping("/add")
     @ApiOperation(value = "新增采购退货单")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "Authorization",
+                    value = "请求头示例值",
+                    required = true,
+                    paramType = "header",
+                    dataType = "string",
+                    example = "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmFtZU5hbWUiOiLpu5jorqTnu4Tnu4ciLCJ1c2VyX25hbWUiOiJhZG1pbiIsImZyYW1lSWQiOiIwIiwic2NvcGUiOlsiYWxsIl0sImlkIjoyLCJhdmF0YXIiOiIiLCJleHAiOjE3NjIxNTM2NjgsImF1dGhvcml0aWVzIjpbIua1i-ivleinkuiJsiJdLCJqdGkiOiJmNmFhNTdjYy03MjEzLTQ5NmEtOGYwNi0wMmZhYzk5OGJlMzkiLCJjbGllbnRfaWQiOiJwc2ktbWFuYWdlciJ9.JUSUzivCRiXk4eX6tyEMZ47TJYtdaBcRGxpTDffWvlSqVWjIkDBKYLDUo4d4aZjSIhIVjh-CLhYm7G72tSPO_R2RtgkvmfOHXfYqpEdHikic1FhFC6GWapn7FTN3-2n3PsAoU88r8w5MP7SiaWbG_BF6ZTuOwSE-dV3w_9I8E_S8ghKr977M2PGk38V9ekRuw6msP-6M0hDVqu8Z0fwSCPupy8KsQ4j_xA_ktZz88Z0W5jLB8AfkBA9X5WWVwoAgvdvx44p9Z2NvvQPDOH2SC-xZzaOXosqh9ehmEENbKCA-_i0CWXLqCk-xeJy7Zw9-PEHgRvum21iKpjSPitPUFw"
+            )
+    })
     @Transactional
     public JsonVO<String> savePurchaseReturn(@RequestBody PurchaseReturnAddDTO purchaseReturnAddDTO) {
         // TODO 新增采购退货单

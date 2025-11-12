@@ -29,6 +29,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
 
@@ -179,14 +180,14 @@ public class BreInfoServiceImpl extends ServiceImpl<BreInfoMapper, BreInfoDO> im
      *
      * @Author：xiaoliu
      */
-    @Autowired
+    @Resource
     private BreInfoMapper breInfoMapper;
 
     /**
      * 注入IBreService
      * @Author：xiaoliu
      */
-    @Autowired
+    @Resource
     private IBreService iBreService;
 
     /**

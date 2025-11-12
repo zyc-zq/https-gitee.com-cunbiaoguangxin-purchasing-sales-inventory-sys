@@ -52,6 +52,7 @@ under the License.
    | Default: ${user.home}/.m2/repository
   -->
   <localRepository>/Users/wangzhen/Documents/apache-maven-3.9.9</localRepository>
+
   
 
   <!-- interactiveMode
