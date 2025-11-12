@@ -48,3 +48,5 @@ export interface SelectItem {
   /** 选项显示文本 */
   label: string
 }
+
+// 注意：PageDTO 已经从 '@/components/mytable/type' 导入，不需要重复定义
