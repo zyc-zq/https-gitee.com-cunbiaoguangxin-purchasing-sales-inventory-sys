@@ -106,13 +106,13 @@
         GROUP BY
         <choose>
             <when test="query.summaryType == 'supplier'">
-                bo.supplier, bi.attr, bi.warehouse, bi.unit
+                bo.supplier, bi.goods , bi.attr, bi.warehouse, bi.unit
             </when>
-            <when test="query.summaryType == 'person'">
-                bo.people, bi.attr, bi.warehouse, bi.unit
+            <when test="query.summaryType == 'people'">
+                bo.people, bi.goods, bi.attr, bi.warehouse, bi.unit
             </when>
             <when test="query.summaryType == 'user'">
-                bo.user, bi.attr, bi.warehouse, bi.unit
+                bo.user, bi.goods, bi.attr, bi.warehouse, bi.unit
             </when>
             <otherwise>
                 bi.goods, bi.attr, bi.warehouse, bi.unit
