@@ -60,6 +60,7 @@ PersonnelListPageJsonVO::Wrapper PersonnelController::executeQueryAll(const Pers
 	return jvo;
 }
 
+
 PersonnelDetailJsonVO::Wrapper PersonnelController::executeQueryOne(const String& id)
 {
 	PersonnelService per;

@@ -199,6 +199,8 @@ uint64_t PersonnelDAO::count(const PersonnelQuery::Wrapper& query)
 
 // DAO层：分页查询
 // 功能：根据查询条件分页查询people表的数据
+// DAO层：分页查询
+// 功能：根据查询条件分页查询people表的数据
 std::list<PersonnelFileDO> PersonnelDAO::selectWithPage(const PersonnelQuery::Wrapper& query)
 {
     SqlParams params;

@@ -326,7 +326,6 @@ PersonnelListPageDTO::Wrapper PersonnelService::listAll(const PersonnelQuery::Wr
 	}
 	return pages;
 }
-
 PersonnelDetailDTO::Wrapper PersonnelService::getById(const oatpp::String& id)
 {
 	//修改添加下两行代码
