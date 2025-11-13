@@ -204,11 +204,11 @@ uint64_t PersonnelDAO::count(const PersonnelQuery::Wrapper& query)
 std::list<PersonnelFileDO> PersonnelDAO::selectWithPage(const PersonnelQuery::Wrapper& query)
 {
     SqlParams params;
-    string sql = "SELECT id,name,py,number,frame,sex,tel,add,card,data,more FROM people ";
+    string sql = "SELECT id,name,py,number,frame,sex,tel,`add`,`card`,`data`,`more` FROM people ";
     // 构建查询条件
     sql += queryConditionBuilder(query, params);
     // 构建排序语句
-    sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
+    // sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
     // 构建分页条件
     //sql += " LIMIT " + std::to_string(((query->pageIndex.getValue(1) - 1) * query->pageSize.getValue(10)) + "," + std::to_string(query->pageSize.getValue(10)));
     // 计算分页参数
