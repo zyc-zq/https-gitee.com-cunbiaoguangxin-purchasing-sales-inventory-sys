@@ -19,7 +19,7 @@
                  SELECT
                      a.name AS name,
                      '收款单' AS type,
-                     a.frame AS frame,
+                     f.name AS frame,
                      c.name AS customer,
                      i.time AS time,
                      i.number AS number,
@@ -31,7 +31,8 @@
                  FROM imy i
                           JOIN imy_info ii ON i.id = ii.pid
                           JOIN account a ON ii.account = a.id
-                          JOIN customer c ON i.customer = c.`name`
+                          JOIN customer c ON i.customer = c.id
+                          JOIN frame f ON i.frame = f.id
                  WHERE 1 = 1
                  <if test="query.customer != null and query.customer != ''">
                     AND i.customer = #{query.customer}
@@ -42,7 +43,7 @@
                  SELECT
                      a.name AS name,
                      '付款单' AS type,
-                     a.frame AS frame,
+                     f.name AS frame,
                      s.name AS customer,
                      o.time AS time,
                      o.number AS number,
@@ -55,6 +56,7 @@
                           JOIN omy_info oi ON o.id = oi.pid
                           JOIN account a ON oi.account = a.id
                           JOIN supplier s ON o.supplier = s.id
+                          JOIN frame f ON o.frame = f.id
                  WHERE 1 = 1
                 <if test="query.supplier != null and query.supplier != ''">
                     AND o.supplier = #{query.supplier}
@@ -93,7 +95,7 @@
         SELECT
         a.name AS name,
         '收款单' AS type,
-        a.frame AS frame,
+        f.name AS frame,
         c.name AS customer,
         i.time AS time,
         i.number AS number,
@@ -106,6 +108,7 @@
         JOIN imy_info ii ON i.id = ii.pid
         JOIN account a ON ii.account = a.id
         JOIN customer c ON i.customer = c.id
+        JOIN frame f ON i.frame = f.id
         WHERE 1 = 1
         <if test="query.customer != null and query.customer != ''">
             AND i.customer = #{query.customer}
@@ -116,7 +119,7 @@
         SELECT
         a.name AS name,
         '付款单' AS type,
-        a.frame AS frame,
+        f.name AS frame,
         s.name AS customer,
         o.time AS time,
         o.number AS number,
@@ -128,7 +131,8 @@
         FROM omy o
         JOIN omy_info oi ON o.id = oi.pid
         JOIN account a ON oi.account = a.id
-        JOIN supplier s ON o.supplier = s.`name`
+        JOIN supplier s ON o.supplier = s.id
+        JOIN frame f ON o.frame = f.id
         WHERE 1 = 1
         <if test="query.supplier != null and query.supplier != ''">
             AND o.supplier = #{query.supplier}

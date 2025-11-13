@@ -3,9 +3,9 @@
 <mapper namespace="com.zeroone.star.reportmanagement.mapper.fundreport.DetailedAccountReceivableStatementMapper">
     <select id="selectByQuery" resultType="com.zeroone.star.project.dto.j5.fundreport.DetailedAccountReceivableStatementDTO">
         SELECT
-        i.customer AS customer,
+        c.name AS customer,
         '收款单' AS type,
-        i.frame AS frame,
+        f.name AS frame,
         i.time AS time,
         i.number AS number,
         0 AS increaseAccountsReceivable,
@@ -14,6 +14,7 @@
         i.data AS data
         FROM imy i
         JOIN customer c ON i.customer = c.id
+        JOIN frame f ON i.frame = f.id
         WHERE 1=1
         <if test="query.customer != null and query.customer != ''">
             AND i.customer = #{query.customer}
@@ -31,16 +32,18 @@
 
     <select id="selectAllByQuery" resultType="com.zeroone.star.project.dto.j5.fundreport.DetailedAccountReceivableStatementDTO">
         SELECT
-        i.customer AS customer,
+        c.name AS customer,
         '收款单' AS type,
-        i.frame AS frame,
+        f.name AS frame,
         i.time AS time,
         i.number AS number,
         0 AS increaseAccountsReceivable,
         0 AS increaseAdvanceReceipts,
         c.balance AS balance,
         i.data AS data
-        FROM imy i JOIN customer c ON i.customer = c.id
+        FROM imy i
+        JOIN customer c ON i.customer = c.id
+        JOIN frame f ON i.frame = f.id
         WHERE 1=1
         <if test="query.customer != null and query.customer != ''">
             AND i.customer = #{query.customer}

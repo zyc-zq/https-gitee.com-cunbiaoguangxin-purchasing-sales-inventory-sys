@@ -6,31 +6,42 @@
 <mapper namespace="com.zeroone.star.reportmanagement.mapper.procurementreport.PurchaseOrderSummaryFormMapper">
 
     <resultMap id="PurchaseOrderSummaryMap" type="com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderSummaryFormDTO">
+
         <!-- 动态维度字段 -->
         <result column="supplier" property="supplier"/>
         <result column="user" property="user"/>
         <result column="people" property="people"/>
-
-        <!--基础字段-->
-        <result column="goodsName" property="goodsName"/>
+        <!-- 基础字段 -->
+        <result column="goodsName" property="goods"/>
         <result column="attr" property="attr"/>
         <result column="warehouse" property="warehouse"/>
         <result column="unit" property="unit"/>
 
-        <!-- 采购单信息 -->
-        <result column="purchase_price" property="purchaseOrderPrice"/>
-        <result column="purchase_quantity" property="purchaseOrderQuantity"/>
-        <result column="purchase_amount" property="purchaseOrderAmount"/>
+        <!-- 采购单信息 buy -->
+        <association property="buy"
+                     javaType="com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderSummaryFormDTO$OrderInfo">
+            <result column="purchase_price" property="price"/>
+            <result column="purchase_quantity" property="nums"/>
+            <result column="purchase_amount" property="money"/>
+        </association>
 
-        <!-- 采购退货单信息 -->
-        <result column="return_price" property="purchaseReturnOrderPrice"/>
-        <result column="return_quantity" property="purchaseReturnOrderQuantity"/>
-        <result column="return_amount" property="purchaseReturnOrderAmount"/>
+        <!-- 采购退货单信息 bor -->
+        <association property="bor"
+                     javaType="com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderSummaryFormDTO$OrderInfo">
+            <result column="return_price" property="price"/>
+            <result column="return_quantity" property="nums"/>
+            <result column="return_amount" property="money"/>
+        </association>
 
-        <!-- 汇总信息 -->
-        <result column="summary_quantity" property="summaryQuantity"/>
-        <result column="summary_amount" property="summaryAmount"/>
+        <!-- 汇总信息 summary -->
+        <association property="summary"
+                     javaType="com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderSummaryFormDTO$Summary">
+            <result column="summary_quantity" property="nums"/>
+            <result column="summary_amount" property="money"/>
+        </association>
+
     </resultMap>
+
 
     <!-- ====================== 主查询 SQL ====================== -->
     <select id="listPurchaseSummary"
@@ -56,36 +67,36 @@
         </choose>
 
         -- 基础字段
-        bi.goods AS goodsName,
-        bi.attr AS attr,
-        bi.warehouse AS warehouse,
-        bi.unit AS unit,
+        bu.goods AS goodsName,
+        bu.attr AS attr,
+        bu.warehouse AS warehouse,
+        bu.unit AS unit,
 
         -- 采购单信息
-        ROUND(AVG(bi.price), 4) AS purchase_price,
-        SUM(bi.nums) AS purchase_quantity,
-        SUM(bi.total) AS purchase_amount,
+        IFNULL(ROUND(AVG(bu.price), 4), 0) AS purchase_price,
+        SUM(bu.nums) AS purchase_quantity,
+        SUM(bu.total) AS purchase_amount,
 
         -- 采购退货单信息
-        ROUND(AVG(br.price), 4) AS return_price,
+        IFNULL(ROUND(AVG(br.price), 4), 0) AS return_price,
         IFNULL(SUM(br.nums), 0) AS return_quantity,
         IFNULL(SUM(br.total), 0) AS return_amount,
 
         -- 汇总信息
-        (SUM(bi.nums) - IFNULL(SUM(br.nums), 0)) AS summary_quantity,
-        (SUM(bi.total) - IFNULL(SUM(br.total), 0)) AS summary_amount
+        (SUM(bu.nums) - IFNULL(SUM(br.nums), 0)) AS summary_quantity,
+        (SUM(bu.total) - IFNULL(SUM(br.total), 0)) AS summary_amount
 
-        FROM buy_info bi
-        LEFT JOIN bor bo ON bi.pid = bo.id
-        LEFT JOIN bre_info br ON br.source = bi.id
+        FROM buy_info bu
+        LEFT JOIN bor bo ON bu.pid = bo.id
+        LEFT JOIN bre_info br ON br.source = bu.id
 
         WHERE 1=1
 
         <if test="query.goods != null and query.goods != ''">
-            AND bi.goods LIKE CONCAT('%', #{query.goods}, '%')
+            AND bu.goods LIKE CONCAT('%', #{query.goods}, '%')
         </if>
         <if test="query.warehouse != null and query.warehouse != ''">
-            AND bi.warehouse LIKE CONCAT('%', #{query.warehouse}, '%')
+            AND bu.warehouse LIKE CONCAT('%', #{query.warehouse}, '%')
         </if>
         <if test="query.supplier != null and query.supplier != ''">
             AND bo.supplier LIKE CONCAT('%', #{query.supplier}, '%')
@@ -106,20 +117,20 @@
         GROUP BY
         <choose>
             <when test="query.summaryType == 'supplier'">
-                bo.supplier, bi.attr, bi.warehouse, bi.unit
+                bo.supplier, bu.goods , bu.attr, bu.warehouse, bu.unit
             </when>
-            <when test="query.summaryType == 'person'">
-                bo.people, bi.attr, bi.warehouse, bi.unit
+            <when test="query.summaryType == 'people'">
+                bo.people, bu.goods, bu.attr, bu.warehouse, bu.unit
             </when>
             <when test="query.summaryType == 'user'">
-                bo.user, bi.attr, bi.warehouse, bi.unit
+                bo.user, bu.goods, bu.attr, bu.warehouse, bu.unit
             </when>
             <otherwise>
-                bi.goods, bi.attr, bi.warehouse, bi.unit
+                bu.goods, bu.attr, bu.warehouse, bu.unit
             </otherwise>
         </choose>
 
-        ORDER BY bi.goods
+        ORDER BY bu.goods
     </select>
 
 </mapper>
