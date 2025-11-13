@@ -8,13 +8,10 @@ import com.zeroone.star.project.j7.sysargs.supportinfo.supportattri.AttributeApi
 import com.zeroone.star.project.query.PageQuery;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.supportattri.AttributeQuery;
 import com.zeroone.star.project.vo.JsonVO;
-import com.zeroone.star.supportinfo.entity.Attribute;
 import com.zeroone.star.supportinfo.service.IAttributeService;
-import com.zeroone.star.supportinfo.service.impl.MsAttributeMapper;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import com.zeroone.star.project.dto.PageDTO;

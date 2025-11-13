@@ -3,8 +3,7 @@ package com.zeroone.star.supportinfo.controller;
 
 
 import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.AnnexDTO;
-import com.zeroone.star.project.dto.j7.sysargs.supportinfo.attachment.UpdateDTO;
-import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.UpdateQuery;
+
 import com.zeroone.star.supportinfo.entity.Annex;
 import com.zeroone.star.supportinfo.service.IAnnexService;
 import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
@@ -15,7 +14,6 @@ import com.zeroone.star.project.j7.sysargs.supportinfo.attachment.AttachApis;
 import com.zeroone.star.project.query.j7.sysargs.supportinfo.attachment.AnnexQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.SneakyThrows;
@@ -27,7 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+
 
 /**
  * 类名：AnnexController
@@ -66,12 +64,12 @@ public class AnnexController implements AttachApis {
     @ApiOperation("上传附件")
     @Override
     public JsonVO<String> uploadAttachment(@ApiParam(value = "上传的文件",required = true) MultipartFile file) {
-//        获取文件后缀名
-//        String filename = file.getOriginalFilename();
-//        assert filename != null;
-//        String extName = filename.substring(filename.lastIndexOf(".")+1);
+        //获取文件后缀名
+        String filename = file.getOriginalFilename();
+        assert filename != null;
+        String extName = filename.substring(filename.lastIndexOf(".")+1);
         //上传文件
-        FastDfsFileInfo info = dfs.uploadFile(file.getBytes(), null);
+        FastDfsFileInfo info = dfs.uploadFile(file.getBytes(), extName);
         if(info!=null){
             annexService.saveAttachment(file,info,fileServerUrl);
             return JsonVO.success(dfs.fetchUrl(info,fileServerUrl,true));

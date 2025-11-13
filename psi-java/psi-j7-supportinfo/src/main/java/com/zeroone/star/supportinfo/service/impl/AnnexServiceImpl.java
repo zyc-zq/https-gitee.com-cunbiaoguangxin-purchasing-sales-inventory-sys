@@ -72,6 +72,7 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
         }
         Annex annex = new Annex();
         annex.setName(originalFilename);
+        //存储后缀名
         annex.setFileType(suffix);
         annex.setSavePath(info.getGroup() + "/" + info.getStorageId());
         annex.setSaveType("FastDFS");

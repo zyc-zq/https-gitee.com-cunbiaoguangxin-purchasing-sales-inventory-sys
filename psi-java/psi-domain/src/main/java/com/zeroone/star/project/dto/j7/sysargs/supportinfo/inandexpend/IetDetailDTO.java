@@ -2,7 +2,7 @@ package com.zeroone.star.project.dto.j7.sysargs.supportinfo.inandexpend;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import io.swagger.models.auth.In;
+
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;

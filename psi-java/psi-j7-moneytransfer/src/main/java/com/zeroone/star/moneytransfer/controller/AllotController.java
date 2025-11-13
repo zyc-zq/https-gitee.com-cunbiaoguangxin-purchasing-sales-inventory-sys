@@ -3,7 +3,6 @@ package com.zeroone.star.moneytransfer.controller;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.json.JSONUtil;
 import com.zeroone.star.moneytransfer.service.IAllotExportImportService;
-import com.zeroone.star.moneytransfer.service.IAllotInfoService;
 import com.zeroone.star.moneytransfer.service.IAllotService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j7.money.transfer.*;
