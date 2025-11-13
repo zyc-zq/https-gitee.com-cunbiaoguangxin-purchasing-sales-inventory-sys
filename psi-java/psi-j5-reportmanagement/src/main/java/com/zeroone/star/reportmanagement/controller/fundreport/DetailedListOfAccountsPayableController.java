@@ -45,7 +45,7 @@ public class DetailedListOfAccountsPayableController implements DetailedAccountP
     private EasyExcelComponent excel;
 
     @GetMapping("/query")
-    @ApiOperation(value = "查询应付款明细表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
     public JsonVO<PageDTO<DetailedAccountPayableStatementDTO>> listDetailedAccountPayableStatement(DetailedAccountPayableStatementQuery query) {
         PageDTO<DetailedAccountPayableStatementDTO> dtoPageDTO = service.listDetailedAccountPayableStatement(query);
@@ -53,7 +53,7 @@ public class DetailedListOfAccountsPayableController implements DetailedAccountP
     }
 
     @GetMapping("/export")
-    @ApiOperation(value = "导出应付款明细表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportDetailedAccountPayableStatementToExcel(DetailedAccountPayableStatementQuery query) {
         List<DetailedAccountPayableStatementDTO> listAllForExport = service.listAllForExport(query);

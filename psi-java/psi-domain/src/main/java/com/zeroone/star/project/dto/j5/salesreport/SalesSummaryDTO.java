@@ -12,6 +12,10 @@ import lombok.Data;
 @Data
 @ApiModel("销售汇总返回对象")
 public class SalesSummaryDTO {
+
+    @ApiModelProperty(value = "分组依据（按商品分组时为商品名称，按客户分组时为客户名称...）", example = "张三")
+    private String groupField;
+
     @ApiModelProperty(value = "商品名称",example = "小刀")
     private String productName;
 
@@ -20,6 +24,9 @@ public class SalesSummaryDTO {
 
     @ApiModelProperty(value = "仓库名称",example = "a仓")
     private String warehouse;
+
+    @ApiModelProperty(value = "单位",example = "个")
+    private String unit;
 
     @ApiModelProperty(value = "销售单详情")
     private SalesItemDTO sales;

@@ -36,7 +36,7 @@ public class SalesReceiptController implements SalesReceiptApi {
     private SalesReceiptService service;
 
     @GetMapping()
-    @ApiOperation(value = "销售收款表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @ResponseBody
     @Override
     public JsonVO<PageDTO<SalesReceiptDTO>> listSalesReceipt(SalesReceiptQuery query) {
@@ -45,7 +45,7 @@ public class SalesReceiptController implements SalesReceiptApi {
 
     @SneakyThrows
     @GetMapping(value = "/export",produces = "application/octet-stream")
-    @ApiOperation(value = "导出销售收款表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportSalesReceiptToExcel(SalesReceiptQuery query) {
         // 获取数据，输出为byte array

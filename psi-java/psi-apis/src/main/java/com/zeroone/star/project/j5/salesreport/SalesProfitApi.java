@@ -19,7 +19,7 @@ public interface SalesProfitApi {
      * @param query 查询参数
      * @return 往来单位欠款列表
      */
-    JsonVO<PageDTO<SalesProfitDTO>> listSalesProfitForm(SalesQuery query);
+    JsonVO<PageDTO<Object>> listSalesProfitForm(SalesQuery query);
 
     /**
      * 销售利润表

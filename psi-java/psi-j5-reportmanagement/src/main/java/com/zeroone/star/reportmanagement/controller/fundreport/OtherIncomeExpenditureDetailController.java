@@ -44,7 +44,7 @@ public class OtherIncomeExpenditureDetailController implements OtherIncomeExpend
     private EasyExcelComponent excel;
 
     @GetMapping("/query")
-    @ApiOperation(value = "查询其他收支明细表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
     public JsonVO<PageDTO<OtherIncomeExpenditureDetailDTO>> listOtherIncomeExpenditureDetail(OtherIncomeExpenditureQuery query) {
         PageDTO<OtherIncomeExpenditureDetailDTO> dtoPageDTO = service.listOtherIncomeExpenditureDetail(query);
@@ -52,7 +52,7 @@ public class OtherIncomeExpenditureDetailController implements OtherIncomeExpend
     }
 
     @GetMapping("/export")
-    @ApiOperation(value = "导出其他收支明细表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportOtherIncomeExpenditureDetailToExcel(OtherIncomeExpenditureQuery query) {
         List<OtherIncomeExpenditureDetailDTO> listAllForExport = service.listAllForExport(query);

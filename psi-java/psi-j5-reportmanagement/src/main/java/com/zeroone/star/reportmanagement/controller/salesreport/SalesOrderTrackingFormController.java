@@ -18,7 +18,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
-
+import org.springframework.web.bind.annotation.RestController;
 /**
  * 销售订单跟踪表控制器类
  *
@@ -35,7 +35,7 @@ public class SalesOrderTrackingFormController implements SalesOrderTrackingFormA
 
     @GetMapping
     @ResponseBody
-    @ApiOperation(value = "查询销售订单跟踪表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
     public JsonVO<PageDTO<SalesOrderTrackingFormDTO>> listSalesOrderTrackingForm(SalesOrderTrackingFormQuery query) {
         return JsonVO.success(service.listAllPage(query));
@@ -43,7 +43,7 @@ public class SalesOrderTrackingFormController implements SalesOrderTrackingFormA
 
     @SneakyThrows
     @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation("导出销售订单跟踪表为Excel")
+    @ApiOperation("导出数据")
     @Override
     public ResponseEntity<byte[]> exportSalesOrderTrackingFormToExcel(SalesOrderTrackingFormQuery query) {
         // 获取数据，输出为byte array

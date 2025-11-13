@@ -18,12 +18,12 @@ public interface CustomerStatementApi {
      * @param query
      * @return
      */
-    JsonVO<PageDTO<CustomerStatementMainDTO>> CustomerStatementQueryBy(CustomerStatementQuery query);
+    JsonVO<PageDTO<CustomerStatementMainDTO>> customerStatementQueryBy(CustomerStatementQuery query);
 
     /**
      * 客户对账单导出操作
      * @param query
      * @return
      */
-    ResponseEntity<byte[]> CustomerStatementExport(CustomerStatementQuery query);
+    ResponseEntity<byte[]> customerStatementExport(CustomerStatementQuery query);
 }

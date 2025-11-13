@@ -10,6 +10,18 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 @ApiModel("采购汇总表数据对象")
 public class PurchaseOrderSummaryFormDTO {
+    // ========== 隐藏字段 供应商supplier，用户user，关联人员people ==========
+    @ApiModelProperty("供应商")
+    @ExcelProperty("供应商")
+    private String supplier;
+
+    @ApiModelProperty("用户")
+    @ExcelProperty("用户")
+    private String user;
+
+    @ApiModelProperty("关联人员")
+    @ExcelProperty("关联人员")
+    private String people;
 
     @ApiModelProperty(value = "商品名称", example = "衬衫")
     @ExcelProperty("商品名称")

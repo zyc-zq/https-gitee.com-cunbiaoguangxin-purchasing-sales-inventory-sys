@@ -6,6 +6,12 @@
 <mapper namespace="com.zeroone.star.reportmanagement.mapper.procurementreport.PurchaseOrderSummaryFormMapper">
 
     <resultMap id="PurchaseOrderSummaryMap" type="com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderSummaryFormDTO">
+        <!-- 动态维度字段 -->
+        <result column="supplier" property="supplier"/>
+        <result column="user" property="user"/>
+        <result column="people" property="people"/>
+
+        <!--基础字段-->
         <result column="goodsName" property="goodsName"/>
         <result column="attr" property="attr"/>
         <result column="warehouse" property="warehouse"/>
@@ -32,6 +38,24 @@
             resultMap="PurchaseOrderSummaryMap">
 
         SELECT
+        <choose>
+            <when test="query.summaryType == 'supplier'">
+                bo.supplier AS supplier,
+            </when>
+            <when test="query.summaryType == 'people'">
+                bo.people AS people,
+            </when>
+            <when test="query.summaryType == 'user'">
+                bo.user AS user,
+            </when>
+            <otherwise>
+                NULL AS supplier,
+                NULL AS user,
+                NULL AS people,
+            </otherwise>
+        </choose>
+
+        -- 基础字段
         bi.goods AS goodsName,
         bi.attr AS attr,
         bi.warehouse AS warehouse,

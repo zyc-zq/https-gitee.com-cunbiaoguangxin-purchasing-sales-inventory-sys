@@ -39,7 +39,7 @@ public class PurchaseRankingFormController implements PurchaseRankingFormApi {
 
 
     @GetMapping()
-    @ApiOperation(value = "查询采购排行表")
+    @ApiOperation(value = "获取报表（条件+分页）")
     @Override
     public JsonVO<PageDTO<PurchaseRankingFormDTO>> listPurchaseRankingForm(PurchaseRankingFormQuery query) {
         return JsonVO.success(purchaseRankingService.listPurchaseRankingForm(query));
@@ -47,7 +47,7 @@ public class PurchaseRankingFormController implements PurchaseRankingFormApi {
 
     @SneakyThrows
     @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation(value = "导出采购排行表为Excel")
+    @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportPurchaseRankingFormToExcel(PurchaseRankingFormQuery query) {
         PageDTO<PurchaseRankingFormDTO> rankingFormDTOPageDTO = purchaseRankingService.listPurchaseRankingForm(query);
