@@ -67,7 +67,7 @@ public class ProcurementDetailFormController implements ProcurementDetailReportA
 
 
     @GetMapping(value = "/export", produces = "application/octet-stream")
-    @ApiOperation("导出采购明细表为Excel")
+    @ApiOperation("导出报表")
     @Override
     public ResponseEntity<byte[]> exportProcurementDetailFormToExcel(ProcurementDetailFormQuery query){
         List<ProcurementDetailFromDTO> list = service.listAllForExport(query);

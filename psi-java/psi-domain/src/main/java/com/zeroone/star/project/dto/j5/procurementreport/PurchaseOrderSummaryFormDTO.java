@@ -10,7 +10,7 @@ import com.alibaba.excel.annotation.ExcelProperty;
 @Data
 @ApiModel("采购汇总表数据对象")
 public class PurchaseOrderSummaryFormDTO {
-    // ========== 隐藏字段 供应商supplier，用户user，关联人员people ==========
+    // ========== 隐藏字段 ==========
     @ApiModelProperty("供应商")
     @ExcelProperty("供应商")
     private String supplier;
@@ -25,7 +25,7 @@ public class PurchaseOrderSummaryFormDTO {
 
     @ApiModelProperty(value = "商品名称", example = "衬衫")
     @ExcelProperty("商品名称")
-    private String goodsName;
+    private String goods;
 
     @ApiModelProperty(value = "辅助属性", example = "XL")
     @ExcelProperty("辅助属性")
@@ -39,39 +39,43 @@ public class PurchaseOrderSummaryFormDTO {
     @ExcelProperty("单位")
     private String unit;
 
-    // ========== 采购单 ==========
-    @ApiModelProperty("采购单单价")
-    @ExcelProperty({"采购单", "单价"})        
-    private BigDecimal purchaseOrderPrice;
+    // ========== 采购单 & 退货单 & 汇总 ==========
+    @ApiModelProperty("采购单信息")
+    private OrderInfo buy;
 
-    @ApiModelProperty("采购单数量")
-    @ExcelProperty({"采购单", "数量"})        
-    private BigDecimal purchaseOrderQuantity;
+    @ApiModelProperty("采购退货单信息")
+    private OrderInfo bor;
 
-    @ApiModelProperty("采购单金额")
-    @ExcelProperty({"采购单", "金额"})        
-    private BigDecimal purchaseOrderAmount;
+    @ApiModelProperty("汇总信息")
+    private Summary summary;
 
-    // ========== 采购退货单 ==========
-    @ApiModelProperty("采购退货单单价")
-    @ExcelProperty({"采购退货单", "单价"})    
-    private BigDecimal purchaseReturnOrderPrice;
+    // ========== 内部类定义 ==========
+    @Data
+    @ApiModel("订单信息（采购单/退货单通用）")
+    public static class OrderInfo {
+        @ApiModelProperty("单价")
+        @ExcelProperty("单价")
+        private BigDecimal price;
 
-    @ApiModelProperty("采购退货单数量")
-    @ExcelProperty({"采购退货单", "数量"})    
-    private BigDecimal purchaseReturnOrderQuantity;
+        @ApiModelProperty("数量")
+        @ExcelProperty("数量")
+        private BigDecimal nums;
 
-    @ApiModelProperty("采购退货单金额")
-    @ExcelProperty({"采购退货单", "金额"})    
-    private BigDecimal purchaseReturnOrderAmount;
+        @ApiModelProperty("金额")
+        @ExcelProperty("金额")
+        private BigDecimal money;
+    }
 
-    // ========== 汇总 ==========
-    @ApiModelProperty("汇总数量")
-    @ExcelProperty({"汇总", "数量"})          
-    private BigDecimal summaryQuantity;
+    @Data
+    @ApiModel("汇总信息")
+    public static class Summary {
+        @ApiModelProperty("数量")
+        @ExcelProperty({"汇总", "数量"})
+        private BigDecimal nums;
 
-    @ApiModelProperty("汇总金额")
-    @ExcelProperty({"汇总", "金额"})          
-    private BigDecimal summaryAmount;
+        @ApiModelProperty("金额")
+        @ExcelProperty({"汇总", "金额"})
+        private BigDecimal money;
+    }
 }
 
