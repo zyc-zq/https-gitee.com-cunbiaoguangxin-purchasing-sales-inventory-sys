@@ -44,42 +44,55 @@ std::string ProductInventoryTransactionsReportDAO::queryConditionBuilder(const P
 
 	stringstream where;
 	where << " WHERE 1=1";  // 软删除过滤
-
-
+	
 	// 1. 单据日期范围（最重要的条件）
 	if (query->start_date) {
+		std::string startDateTime = query->start_date.getValue("");
 		where << " AND time >= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->start_date.getValue(""));
+		SQLPARAMS_PUSH(params, "s", std::string, startDateTime);
 	}
 	if (query->end_date) {
+		std::string endDateTime = query->end_date.getValue("") + " 23:59:59";
 		where << " AND time <= ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->end_date.getValue(""));
+		SQLPARAMS_PUSH(params, "s", std::string, endDateTime);
 	}
 
 	// 2. 供应商查询（模糊匹配）
 	if (query->seller) {
-		where << " AND (supplier LIKE ?)";
-		std::string sellerParam = "%" + query->seller.getValue("") + "%";
-		SQLPARAMS_PUSH(params, "s", std::string, sellerParam);
+		std::string seller = query->seller.getValue("");
+		if (!seller.empty()) {
+			where << " AND seller LIKE ?";
+			std::string sellerParam = "%" + query->seller.getValue("") + "%";
+			SQLPARAMS_PUSH(params, "s", std::string, sellerParam);
+		}
 	}
 
 	// 3. 单据编号查询（模糊匹配）
 	if (query->number) {
-		where << " AND number LIKE ?";
-		std::string numberParam = "%" + query->number.getValue("") + "%";
-		SQLPARAMS_PUSH(params, "s", std::string, numberParam);
+		std::string number = query->number.getValue("");
+		if (!number.empty()) {
+			where << " AND number LIKE ?";
+			std::string numberParam = "%" + query->number.getValue("") + "%";
+			SQLPARAMS_PUSH(params, "s", std::string, numberParam);
+		}
 	}
 
 	// 4. 核销状态查询（精确匹配）
 	if (query->verification_status) {
-		where << " AND nucleus = ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->verification_status.getValue(""));
+		std::string verification_status = query->verification_status.getValue("");
+		if (!verification_status.empty()) {
+			where << " AND verification_status = ?";
+			SQLPARAMS_PUSH(params, "s", std::string, query->verification_status.getValue(""));
+		}
 	}
 
 	// 5. 单据类型查询（精确匹配）
 	if (query->bill_type) {
-		where << " AND mold = ?";
-		SQLPARAMS_PUSH(params, "s", std::string, query->bill_type.getValue(""));
+		std::string bill_type = query->bill_type.getValue("");
+		if (!bill_type.empty()) {
+			where << " AND bill_type = ?";
+			SQLPARAMS_PUSH(params, "s", std::string, query->bill_type.getValue(""));
+		}
 	}
 
 	return where.str();
@@ -98,45 +111,57 @@ std::list<PtrPitrViewDO> ProductInventoryTransactionsReportDAO::selectWithPage(c
 	}
 
 	std::string sql = R"(
+SELECT *
+FROM(
 		SELECT
-			bi.mold AS mold,
+			bi.mold AS bill_type,
 			b.frame AS frame,
-			b.supplier AS supplier,
-			DATE_FORMAT(b.time, '%Y-%m-%d') AS time,
-			b.number number,
-		CASE bi.mold
-			WHEN '采购单' AND b.number = i.number THEN i.total
-			WHEN '采购退货单' AND b.number = o.number THEN o.total
-		END AS total,
+			b.supplier AS seller,
+			DATE(b.time) AS time,
+			b.number AS number,
+		CASE 
+			WHEN bi.mold = '采购单' AND b.number = i.number THEN i.total
+			WHEN bi.mold = '采购退货单' AND b.number = o.number THEN o.total
+		END AS amount_documents,
 		
-		CASE bi.mold
-			WHEN '采购单' AND b.number = i.number THEN i.actual
-			WHEN '采购退货单' AND b.number = o.number THEN o.actual
-		END AS actual,
+		CASE 
+			WHEN bi.mold = '采购单' AND b.number = i.number THEN i.actual
+			WHEN bi.mold = '采购退货单' AND b.number = o.number THEN o.actual
+		END AS actual_amount,
 		
-		CASE bi.mold
-			WHEN '采购单' AND b.number = i.number THEN i.money
-			WHEN '采购退货单' AND b.number = o.number THEN o.money
-		END AS money,
+		CASE 
+			WHEN bi.mold = '采购单' AND b.number = i.number THEN i.money
+			WHEN bi.mold = '采购退货单' AND b.number = o.number THEN o.money
+		END AS bill_document,
 		
-		CASE bi.mold
-			WHEN '采购单' AND b.number = i.number THEN i.actual - i.money
-			WHEN '采购退货单' AND b.number = o.number THEN o.actual - o.money
-		END AS balance_due,
+		CASE 
+			WHEN bi.mold = '采购单' AND b.number = i.number THEN i.actual - i.money
+			WHEN bi.mold = '采购退货单' AND b.number = o.number THEN o.actual - o.money
+		END AS amount_payable,
 		
-		CASE bi.mold
-			WHEN '采购单' AND b.number = i.number THEN i.actual / i.money
-			WHEN '采购退货单' AND b.number = o.number THEN o.actual / o.money
-		END AS payment_rate,
+		CASE
+			WHEN bi.mold = '采购单' AND b.number = i.number THEN 
+			CASE  
+				WHEN i.money IS NULL OR i.money = 0 THEN 1
+				ELSE i.actual / i.money 
+			END
+			WHEN bi.mold = '采购退货单' AND b.number = o.number THEN 
+			CASE 
+				WHEN o.money IS NULL OR o.money = 0 THEN 1
+				ELSE o.actual / o.money 
+			END
+			ELSE NULL
+		END AS rate_payment,
 		
-		CASE bi.mold
-			WHEN '采购单' AND b.number = i.number THEN i.nucleus
-			WHEN '采购退货单' AND b.number = o.number THEN o.nucleus
-		END AS nucleus,
+		CASE 
+			WHEN bi.mold = '采购单' AND b.number = i.number THEN i.nucleus
+			WHEN bi.mold = '采购退货单' AND b.number = o.number THEN o.nucleus
+			ELSE NULL
+		END AS verification_status,
 		
-		CASE bi.mold
-			WHEN '采购单' AND b.number = i.number THEN i.data
-			WHEN '采购退货单' AND b.number = o.number THEN o.data
+		CASE
+			WHEN bi.mold = '采购单' AND b.number = i.number THEN i.data
+			WHEN bi.mold = '采购退货单' AND b.number = o.number THEN o.data
 		END AS data		
 		
 		FROM bill b
@@ -146,20 +171,21 @@ std::list<PtrPitrViewDO> ProductInventoryTransactionsReportDAO::selectWithPage(c
 			ON bi.mold = '采购单' AND b.number = i.number
 		LEFT JOIN bre o 
 			ON bi.mold = '采购退货单' AND b.number = o.number
+) AS myall
 	)";
 
 	// 拼接筛选条件
 	SqlParams params;
 	sql += queryConditionBuilder(query, params);
 
-	// 排序逻辑
-	sql += R"(
-		ORDER BY 
-			time DESC; 
-	)";
+	//// 排序逻辑
+	//sql += R"(
+	//	ORDER BY 
+	//		time; 
+	//)";
 
 	// 构建分页语句
-	//sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
+	sql += " LIMIT " + std::to_string(((query->pageIndex - 1) * query->pageSize)) + "," + std::to_string(query->pageSize);
 
 	// 执行查询
 	return sqlSession->executeQuery<PtrPitrViewDO>(sql, PtrProductInventoryTransactionsReportWrapper(), params);

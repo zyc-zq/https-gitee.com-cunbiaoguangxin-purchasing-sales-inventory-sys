@@ -26,19 +26,50 @@ std::list<PtrPprViewDO> PurchasePaymentsReportDAO::selectWithPage(const Purchase
 	// - customer（客户）: 获取往来单位（客户名称）和所属组织（客户frame）
 	sql << R"(
         SELECT 
-            s.type AS documentType,         -- 单据类型（来自summary.type）
-            c.frame AS organization,        -- 所属组织（来自customer.frame）
-            c.name AS counterparty,         -- 往来单位（来自customer.name）
-            s.time AS documentTime,         -- 单据时间（来自summary.time）
-            g.name AS goodsName,            -- 商品名称（来自goods.name）
-            s.warehouse,                    -- 仓库编码（来自summary.warehouse）
-            s.nums AS quantity,             -- 数量（来自summary.nums）
-            s.nums * s.bct AS totalAmount,  -- 总金额（数量×基础成本）
-            s.direction                     -- 方向（0=出库，1=入库，来自summary.direction）
-        FROM summary s
-        INNER JOIN goods g ON s.goods = g.id  -- 商品ID关联
-        INNER JOIN customer c ON s.class = c.id -- 客户ID关联（summary.class=客户id）
-        WHERE s.is_deleted = 0  -- 过滤软删除数据
+			s.id AS id,
+		    s.type AS bill_type,         
+		    w.frame AS frame,        
+		    w.contacts AS associated_companies,         
+		    s.time AS time,         
+		    s.class AS number,         
+		    s.goods AS goods,            
+		    s.attr AS attr,            
+		    s.warehouse AS warehouse,                    
+		    g.unit AS unit,
+				
+				CASE 
+						WHEN  s.direction = 1 THEN s.bct
+						ELSE	0		
+				END AS stock_receiptUct,													 
+			  CASE 
+						WHEN  s.direction = 1 THEN s.nums
+						ELSE	0		
+				END AS stock_receiptUns,
+				CASE 
+						WHEN  s.direction = 1 THEN s.nums * s.bct
+						ELSE	0
+				END AS stock_receiptBct,
+				
+				CASE 
+						WHEN  s.direction = 0 THEN s.bct
+						ELSE	0		
+				END AS stock_issueUct,											 
+			  CASE 
+						WHEN  s.direction = 0 THEN s.nums
+						ELSE	0		
+				END AS stock_issueUns,
+				CASE 
+						WHEN  s.direction = 0 THEN s.nums * s.bct
+						ELSE	0
+				END AS stock_issueBct,
+				
+				s.bct AS summaryUct,											 
+			  s.nums AS summaryUns,
+				s.nums * s.bct AS summaryBct
+				
+		FROM summary s
+		LEFT JOIN goods g ON s.goods = g.id
+		LEFT JOIN warehouse w ON s.warehouse = w.id
     )";
 
 	// 2. 动态构建WHERE条件（根据查询界面输入）

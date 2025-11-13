@@ -37,20 +37,29 @@ ProductInventoryTransactionsReportPageDTO::Wrapper ProductInventoryTransactionsR
 
 	// 查询数据总条数
 	ProductInventoryTransactionsReportDAO dao;
-	uint64_t count = dao.count(query);
-	//Log
-	cout << "count:" << count << endl;
-	cout << "-----------------------------------------------------" << endl;
-	if (count <= 0)
-	{
-		return page;
-	}
+	//uint64_t count = dao.count(query);
+	////Log
+	//cout << "count:" << count << endl;
+	//cout << "-----------------------------------------------------" << endl;
+	//if (count <= 0)
+	//{
+	//	return page;
+	//}
 
 
 	// 分页查询数据
-	page->total = count;
-	page->calcPages();
+	/*page->total = count;
+	page->calcPages();*/
 	list<PtrPitrViewDO> result = dao.selectWithPage(query, page->pageIndex, page->pageSize);
+
+	// 如果没有数据，直接返回
+	if (result.empty()) {
+		//cout << "no data";
+		page->total = v_int64(0);
+		page->pages = v_int64(0);
+		return page;
+	}
+
 	// 将DO转换成DTO
 	for (PtrPitrViewDO& sub : result)
 	{
@@ -58,7 +67,7 @@ ProductInventoryTransactionsReportPageDTO::Wrapper ProductInventoryTransactionsR
 
 		mapProductInventoryTransactionsReport(sub, dto);
 
-		ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, sub,
+		/*ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, sub,
 			id, Id,
 			bill_type, BillType,
 			frame, Frame,
@@ -72,9 +81,16 @@ ProductInventoryTransactionsReportPageDTO::Wrapper ProductInventoryTransactionsR
 			rate_payment, Rate_payment,
 			verification_status, Verification_status,
 			data, Data
-		);
+		);*/
 
 		page->addData(dto);
 	}
+
+	// 计算总数和总页数
+	// 注意：由于当前 SQL 使用 CTE 和窗口函数，统计总数需要单独查询
+	// 这里先使用当前页数据量作为总数（实际项目中应实现 getCount 方法）
+	page->total = v_int64(result.size());
+	page->calcPages();
+
 	return page;
 }

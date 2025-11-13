@@ -44,7 +44,7 @@ public:
 		//结束日期
 		API_DEF_ADD_QUERY_PARAMS(String, "end_date", ZH_WORDS_GETTER("account_payable_aging_report.field.end_date"), "", false);
 		//单据类型
-		API_DEF_ADD_QUERY_PARAMS(String, "bill_type", ZH_WORDS_GETTER("account_payable_aging_report.field.bill_type"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "bill_type", ZH_WORDS_GETTER("account_payable_aging_report.field.bill_type"), "buy", true);
 	}
 	// 获取查询接口处理
 	ENDPOINT(API_M_GET, "/purchase_payments_report", queryPurchasePaymentsReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {

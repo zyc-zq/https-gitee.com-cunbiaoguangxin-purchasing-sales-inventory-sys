@@ -9,6 +9,8 @@
 */
 class PurchasePaymentsReportViewDO : public BaseDO
 {
+	//id
+	MYSQL_SYNTHESIZE(string, id, Id);
 	//单据类型
 	MYSQL_SYNTHESIZE(string, bill_type, BillType);
 	//所属组织

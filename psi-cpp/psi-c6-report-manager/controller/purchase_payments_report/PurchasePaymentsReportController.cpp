@@ -50,6 +50,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Purcha
 		[result](ExcelComponent* ex) {
 			// 添加表头
 			ex->addHeader({
+				ZH_WORDS_GETTER("purchase_payments_report.field.id"),
 				ZH_WORDS_GETTER("purchase_payments_report.field.bill_type"),
 				ZH_WORDS_GETTER("purchase_payments_report.field.frame"),
 				ZH_WORDS_GETTER("purchase_payments_report.field.associated_companies"),
@@ -82,6 +83,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Purcha
 			for (const auto& item : *(result->rows.get())) {
 				col = 1;
 				// 基本信息
+				ex->setCellValue(row, col++, item->id);
 				ex->setCellValue(row, col++, item->bill_type);
 				ex->setCellValue(row, col++, item->frame);
 				ex->setCellValue(row, col++, item->associated_companies);
@@ -135,6 +137,14 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Purcha
 	);
 	const char* charData = reinterpret_cast<const char*>(buff.data());
 	auto fstring = String(charData, buff.size());
+
+	// 测试将报表上传到fastdfs
+	ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
+	string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
+	// 打印文件上传成功后的下载地址
+	string downloadUrl = urlPrefix + filepath;
+	OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
+
 
 	// 构建响应头
 	auto response = createResponse(Status::CODE_200, fstring);

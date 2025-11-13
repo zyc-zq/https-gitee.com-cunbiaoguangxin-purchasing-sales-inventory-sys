@@ -1,6 +1,10 @@
 #include "ProductInventoryTransactionsReportController.h"
 #include <service/product_inventory_transactions_report/ProductInventoryTransactionsReportService.h>
-#include <ExcelComponent.h>
+#include "SimpleDateTimeFormat.h"
+#include "ExcelComponent.h"
+#include "ServerInfo.h"
+#include "NacosClient.h"
+#include "FastDfsClient.h"
 
 // 查询接口
 ProductInventoryTransactionsReportPageVO::Wrapper ProductInventoryTransactionsReportController::execQueryPITR(const ProductInventoryTransactionsReportQuery::Wrapper& query)
@@ -56,7 +60,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Produc
 			int row = 2;
 			int col = 1;
 			// 填充表数据
-			for (const auto& item : *(result->rows.get())) {
+			for (auto item : *(result->rows.get())) {
 				col = 1;
 				// 基本信息
 				ex->setCellValue(row, col++, item->bill_type);
@@ -77,6 +81,13 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Produc
 	);
 	const char* charData = reinterpret_cast<const char*>(buff.data());
 	auto fstring = String(charData, buff.size());
+
+	// 测试将报表上传到fastdfs
+	ZO_CREATE_DFS_CLIENT_URL(dfs, urlPrefix);
+	string filepath = dfs.uploadFile(charData, buff.size(), "xlsx");
+	// 打印文件上传成功后的下载地址
+	string downloadUrl = urlPrefix + filepath;
+	OATPP_LOGD("Multipart", "download url='%s'", downloadUrl.c_str());
 
 	// 构建响应头
 	auto response = createResponse(Status::CODE_200, fstring);

@@ -17,6 +17,7 @@ public:
 		PtrPprViewDO data = std::make_shared<PurchasePaymentsReportViewDO>();
 
 		// 基本商品信息字段
+		data->setId(resultSet->getString("id"));
 		data->setBillType(resultSet->getString("bill_type"));
 		data->setFrame(resultSet->getString("frame"));
 		data->setAssociatedCompanies(resultSet->getString("associated_companies"));

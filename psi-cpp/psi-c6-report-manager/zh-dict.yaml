@@ -423,6 +423,7 @@ purchase_payments_report:
   tags:
     t1: 商品收发明细表
   field:
+    test: 付款单
     id: 编号
     goods: 商品名称
     ​​warehouse_information​: 仓库信息
