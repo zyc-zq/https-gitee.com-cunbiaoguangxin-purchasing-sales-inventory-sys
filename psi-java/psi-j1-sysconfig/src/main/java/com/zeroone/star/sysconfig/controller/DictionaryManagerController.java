@@ -65,7 +65,7 @@ public class DictionaryManagerController implements DictionaryManagerApis {
     @ApiOperation(value = "获取字典名称列表")
     @Override
     public JsonVO<List<DictNamesDTO>> getDictNameList(@Validated DictNameQuery dictNameQuery) {
-        return JsonVO.success(dictService.selectByTid(dictNameQuery.getTypeId()));
+        return JsonVO.success(dictService.selectByTcode(dictNameQuery.getTypeCode()));
     }
 
     @GetMapping("/dict-queryList")

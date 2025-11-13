@@ -1,13 +1,18 @@
 package com.zeroone.star.sysconfig.service.impl;
 
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.apache.commons.lang.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictDTO;
 import com.zeroone.star.project.dto.j1.sysconfig.DictNamesDTO;
 import com.zeroone.star.project.query.j1.sysconfig.DictQuery;
 import com.zeroone.star.sysconfig.entity.Dict;
+import com.zeroone.star.sysconfig.entity.DictType;
 import com.zeroone.star.sysconfig.mapper.DictMapper;
+import com.zeroone.star.sysconfig.mapper.DictTypeMapper;
 import com.zeroone.star.sysconfig.service.IDictService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
@@ -29,6 +34,8 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ID
     @Resource
     MsDictMapper ms;
 
+    @Resource
+    DictTypeMapper dictTypeMapper;
 
     public PageDTO<DictDTO> selectByCondition(DictQuery condition){
         Page<DictDTO> page = new Page<>(condition.getPageIndex(), condition.getPageSize());
@@ -36,6 +43,15 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ID
         PageDTO<DictDTO> pageDTO = PageDTO.create(page);
         System.out.println(pageDTO);
         return pageDTO;
+    }
+
+    @Override
+    public List<DictNamesDTO> selectByTcode(String typeCode) {
+        LambdaQueryWrapper<DictType> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(DictType::getId)
+                .eq(DictType::getCode, typeCode);
+        String id = dictTypeMapper.selectOne(wrapper).getId();
+        return selectByTid(id);
     }
 
     @Override

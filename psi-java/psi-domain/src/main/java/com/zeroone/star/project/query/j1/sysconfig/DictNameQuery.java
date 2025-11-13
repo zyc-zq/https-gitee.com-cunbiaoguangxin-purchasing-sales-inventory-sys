@@ -16,6 +16,6 @@ import javax.validation.constraints.NotBlank;
 @ApiModel("字典名称查询对象")
 public class DictNameQuery {
     @NotBlank
-    @ApiParam(value = "字典类型唯一标识", required = true, example = "f42afd7d846248528fe72d62c01e9d1e")
-    String typeId;
+    @ApiParam(value = "字典类型编码", required = true, example = "save_way")
+    String typeCode;
 }
