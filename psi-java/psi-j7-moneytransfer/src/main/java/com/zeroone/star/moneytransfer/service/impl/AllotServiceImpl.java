@@ -168,8 +168,8 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
             //更新账户信息
             allotMapper.updateAccount(account);
             allotMapper.updateAccount(tat);
-            this.insertAccountInfo(account,allot.getTime(),allotInfo.getMoney(),0,"单据类型","所属类");
-            this.insertAccountInfo(tat,allot.getTime(),allotInfo.getMoney(),1,"单据类型","所属类");
+            this.insertAccountInfo(account,allot.getTime(),allotInfo.getMoney(),0,"allot","1");
+            this.insertAccountInfo(tat,allot.getTime(),allotInfo.getMoney(),1,"allot","1");
 
         }
         //设置总金额
@@ -296,11 +296,11 @@ public class AllotServiceImpl extends ServiceImpl<AllotMapper, Allot> implements
                     allotMapper.updateAccount(tat);
                     //这里直接插入新的accountinfo记录
                     if(examine==1){
-                        this.insertAccountInfo(account,allot.getTime(),allotInfo.getMoney(),0,"单据类型","所属类");
-                        this.insertAccountInfo(tat,allot.getTime(),allotInfo.getMoney(),1,"单据类型","所属类");
+                        this.insertAccountInfo(account,allot.getTime(),allotInfo.getMoney(),0,"allot","1");
+                        this.insertAccountInfo(tat,allot.getTime(),allotInfo.getMoney(),1,"allot","1");
                     }else if(examine==0){
-                        this.insertAccountInfo(account,allot.getTime(),allotInfo.getMoney(),0,"单据类型","所属类");
-                        this.insertAccountInfo(tat,allot.getTime(),allotInfo.getMoney(),1,"单据类型","所属类");
+                        this.insertAccountInfo(account,allot.getTime(),allotInfo.getMoney(),0,"allot","1");
+                        this.insertAccountInfo(tat,allot.getTime(),allotInfo.getMoney(),1,"allot","1");
                     }
 
 

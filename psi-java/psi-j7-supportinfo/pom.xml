@@ -114,7 +114,7 @@
                     <certPath>D:\a01java\supportinfo</certPath>
                     <images>
                         <image>
-                            <name>01star/${project.artifactId}/test4:${project.version}</name>
+                            <name>01star/${project.artifactId}/test5:${project.version}</name>
                             <build>
                                 <contextDir>${project.basedir}</contextDir>
                             </build>
