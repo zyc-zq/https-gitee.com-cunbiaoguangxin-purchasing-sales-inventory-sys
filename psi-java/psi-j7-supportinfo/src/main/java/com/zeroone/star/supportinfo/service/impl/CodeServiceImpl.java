@@ -143,6 +143,10 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
                 // 生成二维码
                 image = generateQrCode(code.getInfo(), width, height);
             } else if (code.getType() != null && code.getType() == 0) {
+                // 检查条形码内容是否包含非ASCII字符
+                if (!isAscii(code.getInfo())) {
+                    throw new RuntimeException("条形码仅支持ASCII字符，当前内容包含中文或其他非ASCII字符");
+                }
                 // 生成条形码
                 image = generateBarCode(code.getInfo(), width, height);
             } else {
@@ -170,6 +174,21 @@ public class CodeServiceImpl extends ServiceImpl<CodeMapper, Code> implements IC
         } catch (Exception e) {
             throw new RuntimeException("生成条码图片失败: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * 检查字符串是否只包含ASCII字符
+     */
+    private boolean isAscii(String str) {
+        if (str == null) {
+            return true;
+        }
+        for (char c : str.toCharArray()) {
+            if (c > 127) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

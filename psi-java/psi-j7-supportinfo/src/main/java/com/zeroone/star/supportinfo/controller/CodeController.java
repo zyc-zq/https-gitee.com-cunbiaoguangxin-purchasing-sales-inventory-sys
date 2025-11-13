@@ -113,7 +113,7 @@ public class CodeController implements CodeApis {
 
 
     @GetMapping("/getCodeList")
-    @ApiOperation(value = "获取条码列表（条件+分页）")
+    @ApiOperation(value = "获取条码列表")
     @Override
     public JsonVO<PageDTO<CodeListDTO>> getCodeList(@Validated CodeFormQuery query) {
         try {
@@ -195,11 +195,11 @@ public class CodeController implements CodeApis {
 
             return JsonVO.success(base64Image);
         } catch (RuntimeException e) {
-            // 处理服务层抛出的业务异常
-            return JsonVO.fail((String) null);
+            // 处理服务层抛出的业务异常，返回具体的错误信息
+            return JsonVO.create(null, ResultStatus.FAIL.getCode(), e.getMessage());
         } catch (Exception e) {
             // 处理其他未预期异常
-            return JsonVO.fail((String) null);
+            return JsonVO.create(null, ResultStatus.SERVER_ERROR.getCode(), e.getMessage());
         }
     }
 
