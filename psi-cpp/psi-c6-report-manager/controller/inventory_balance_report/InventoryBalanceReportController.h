@@ -33,7 +33,7 @@ public:
         API_DEF_ADD_PAGE_PARAMS();
         // 定义其他查询参数描述
         // 终止日期（必填）
-        API_DEF_ADD_QUERY_PARAMS(String, "end_date", ZH_WORDS_GETTER("inventory_balance_report.field.end_date"), "", true);
+        API_DEF_ADD_QUERY_PARAMS(String, "end_date", ZH_WORDS_GETTER("inventory_balance_report.field.end_date"), "2025-11-13", true);
         // 商品名称（模糊匹配，单选：用 LIKE 匹配）
         API_DEF_ADD_QUERY_PARAMS(String, "product_name", ZH_WORDS_GETTER("inventory_balance_report.field.product_name"), "", false);
         // 仓库名称列表（精确匹配，多选：用 IN 列表）
