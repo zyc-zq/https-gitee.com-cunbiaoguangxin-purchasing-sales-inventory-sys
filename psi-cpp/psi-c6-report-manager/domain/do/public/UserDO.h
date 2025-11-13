@@ -18,5 +18,9 @@ public:
         MYSQL_ADD_FIELD("name", "s", name);  // ÖÆµ¥ÈËĞÕÃû
     }
 };
+<<<<<<< HEAD
 typedef std::shared_ptr<UserDO> PtrUserDO;
+=======
+
+>>>>>>> remotes/origin/c6-v1.0-è€å‡¡å¤«ä¿—å­
 #endif // USER_DO_H

@@ -32,6 +32,20 @@ public:
 		API_DEF_ADD_TAG(ZH_WORDS_GETTER("product_inventory_transactions_report.tags.t1"));
 		//定义分页查询参数描述
 		API_DEF_ADD_PAGE_PARAMS();
+
+
+		// 供应商
+		API_DEF_ADD_QUERY_PARAMS(String, "seller", ZH_WORDS_GETTER("product_inventory_transactions_report.field.seller"), "", false);
+		// 单据编号
+		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("product_inventory_transactions_report.field.number"), "", false);
+		// 起始日期
+		API_DEF_ADD_QUERY_PARAMS(String, "start_date", ZH_WORDS_GETTER("product_inventory_transactions_report.field.start_date"), "", false);
+		// 结束日期 
+		API_DEF_ADD_QUERY_PARAMS(String, "end_date", ZH_WORDS_GETTER("product_inventory_transactions_report.field.end_date"), "", false);
+		// 核销状态 
+		API_DEF_ADD_QUERY_PARAMS(String, "verification_status", ZH_WORDS_GETTER("product_inventory_transactions_report.field.verification_status"), "", false);
+		// 单据类型
+		API_DEF_ADD_QUERY_PARAMS(String, "bill_type", ZH_WORDS_GETTER("product_inventory_transactions_report.field.bill_type"), "", false);
 	}
 	// 获取查询接口处理
 	ENDPOINT(API_M_GET, "/product_inventory_transactions_report", queryProductInventoryTransactionsReport, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {

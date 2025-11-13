@@ -91,5 +91,11 @@ public:
         MYSQL_ADD_FIELD("more", "s", more);
     }
 };
+<<<<<<< HEAD
 typedef std::shared_ptr<GoodsDO> PtrGoodsDO;
 #endif // GOODS_DO_H
+=======
+
+typedef std::shared_ptr<GoodsDO> PtrGoodsDO;
+#endif // !_GOODS_DO_
+>>>>>>> remotes/origin/c6-v1.0-老凡夫俗子

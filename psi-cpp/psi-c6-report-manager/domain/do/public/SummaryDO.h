@@ -91,5 +91,12 @@ public:
 		MYSQL_ADD_FIELD("handle", "d", handle);
     }
 };
+<<<<<<< HEAD
 typedef std::shared_ptr<SummaryDO> PtrSummaryDO;
 #endif // SUMMARY_DO_H
+=======
+
+// ¸øSummaryDOÖÇÄÜÖ¸ÕëÉè¶¨Ò»¸ö±ğÃû·½±ãÊ¹ÓÃ
+typedef std::shared_ptr<SummaryDO> PtrSummaryDO;
+#endif // !_SUMMARY_DO_
+>>>>>>> remotes/origin/c6-v1.0-è€å‡¡å¤«ä¿—å­

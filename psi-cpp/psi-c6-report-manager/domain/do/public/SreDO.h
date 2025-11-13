@@ -82,5 +82,13 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("more", "s", more, true);
     }
 };
+<<<<<<< HEAD
 typedef std::shared_ptr<SreDO> PtrSreDO;
 #endif // SRE_DO_H
+=======
+
+// ¶¨ÒåÒ»¸öÖÇÄÜÖ¸Õë±ğÃû·½±ãÊ¹ÓÃ
+typedef std::shared_ptr<SreDO> PtrSreDO;
+
+#endif // !_SREDO_H_
+>>>>>>> remotes/origin/c6-v1.0-è€å‡¡å¤«ä¿—å­

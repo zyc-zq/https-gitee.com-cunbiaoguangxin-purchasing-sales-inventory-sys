@@ -36,6 +36,14 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("money", "d", money, false);
     }
 };
+<<<<<<< HEAD
 };
 typedef std::shared_ptr<SellBillDO> PtrSellBillDO;
 #endif // SELL_BILL_DO_H
+=======
+
+// ¶¨ÒåÒ»¸öÖÇÄÜÖ¸Õë±ğÃû·½±ãÊ¹ÓÃ
+typedef std::shared_ptr<SellBillDO> PtrSellBillDO;
+
+#endif // !_SELLBILLDO_H_
+>>>>>>> remotes/origin/c6-v1.0-è€å‡¡å¤«ä¿—å­

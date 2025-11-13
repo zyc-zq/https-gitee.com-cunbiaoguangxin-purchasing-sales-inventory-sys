@@ -26,5 +26,10 @@ public:
 		MYSQL_ADD_FIELD("data", "s", data);
     }
 };
+<<<<<<< HEAD
 typedef std::shared_ptr<FrameDO> PtrFrameDO;
 #endif // FRAME_DO_H
+=======
+
+#endif // !_FRAMEDO_
+>>>>>>> remotes/origin/c6-v1.0-老凡夫俗子

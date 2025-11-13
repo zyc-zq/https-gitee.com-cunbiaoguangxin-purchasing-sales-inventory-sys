@@ -2,6 +2,7 @@
 #include"../DoInclude.h"
 class CostDO :BaseDO
 {
+<<<<<<< HEAD
 	//Ψһ��ʶ
     MYSQL_SYNTHESIZE(string, id, Id);
 	//��������
@@ -19,6 +20,25 @@ class CostDO :BaseDO
 	//������
 	MYSQL_SYNTHESIZE(double, settle, Settle);
 	//����״̬
+=======
+	//唯一标识
+    MYSQL_SYNTHESIZE(string, id, Id);
+	//单据类型
+	MYSQL_SYNTHESIZE(string, type, Type);
+	//所属类
+	MYSQL_SYNTHESIZE(string, class, Class);
+	//单据时间
+	MYSQL_SYNTHESIZE(string, time, Time);
+	//所属收支
+	MYSQL_SYNTHESIZE(string, iet, Iet);
+	//金额
+	MYSQL_SYNTHESIZE(double,money, Money);
+	//备注
+	MYSQL_SYNTHESIZE(string, data, Data);
+	//结算金额
+	MYSQL_SYNTHESIZE(double, settle, Settle);
+	//结算状态
+>>>>>>> remotes/origin/c6-v1.0-老凡夫俗子
 	MYSQL_SYNTHESIZE(int, state, State);
 public:
 	CostDO() :BaseDO("Cost")
@@ -34,5 +54,10 @@ public:
 		MYSQL_ADD_FIELD("state", "i", State);
     }
 };
+<<<<<<< HEAD
 typedef std::shared_ptr<CostDO> PtrCostDO;
 #endif // COST_DO_H
+=======
+
+typedef std::shared_ptr<CostDO> PtrCostDO;
+>>>>>>> remotes/origin/c6-v1.0-老凡夫俗子

@@ -458,6 +458,7 @@ purchase_payments_report:
   tags:
     t1: 商品收发明细表
   field:
+    test: 付款单
     id: 编号
     goods: 商品名称
     ​​warehouse_information​: 仓库信息
@@ -477,6 +478,11 @@ purchase_payments_report:
     stock_receipt: 入库
     stock_issue: 出库
     summary: 汇总
+    point:
+      uct: 成本
+      uns: 数量
+      bct: 总成本
+        
 cashBank:
   tag: 现金银行报表
   field:
@@ -546,7 +552,8 @@ procurementSummary:
     people: 关联人员
     orderMethod: 分组方式（按商品、供应商、用户、人员）
   export:
-    summary: 采购汇总表导出数据 
+    get:
+      summary: 采购汇总表导出数据 
     
     stock_receipt: 入库
     stock_issue: 出库
