@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderSummaryFormDTO;
+import com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderSummaryFormExportDTO;
 import com.zeroone.star.project.query.j5.procurementreport.PurchaseOrderSummaryFormQuery;
 import com.zeroone.star.reportmanagement.mapper.procurementreport.PurchaseOrderSummaryFormMapper;
 import com.zeroone.star.reportmanagement.service.PurchaseOrderSummaryFormService;
@@ -47,10 +48,20 @@ public class PurchaseOrderSummaryFormServiceImpl extends ServiceImpl<PurchaseOrd
 
     public ResponseEntity<byte[]> export(PurchaseOrderSummaryFormQuery query) throws IOException {
         PageDTO<PurchaseOrderSummaryFormDTO> pageDTO = listPurchaseSummary(query);
-        List<PurchaseOrderSummaryFormDTO> rows = pageDTO.getRows();
+        List<PurchaseOrderSummaryFormDTO> tempList = pageDTO.getRows();
+        List<PurchaseOrderSummaryFormExportDTO> rows = new ArrayList<>();
+        for (PurchaseOrderSummaryFormDTO dto : tempList) {
+            PurchaseOrderSummaryFormExportDTO item = new PurchaseOrderSummaryFormExportDTO(
+                    dto.getSupplier(),dto.getUser(),dto.getPeople(),
+                    dto.getGoods(),dto.getAttr(),dto.getWarehouse(),dto.getUnit(),
+                    dto.getBuy().getPrice(),dto.getBuy().getNums(),dto.getBuy().getMoney(),
+                    dto.getBor().getPrice(),dto.getBor().getNums(),dto.getBor().getMoney(),
+                    dto.getSummary().getNums(),dto.getSummary().getMoney());
+            rows.add(item);
+        }
         if(CollUtil.isEmpty(rows)){
-            List<PurchaseOrderSummaryFormDTO> temp = new ArrayList<>();
-            temp.add(new PurchaseOrderSummaryFormDTO());
+            List<PurchaseOrderSummaryFormExportDTO> temp = new ArrayList<>();
+            temp.add(new PurchaseOrderSummaryFormExportDTO());
             //避免导出空值,导致的excel损坏
             rows = temp;
         }
@@ -69,7 +80,7 @@ public class PurchaseOrderSummaryFormServiceImpl extends ServiceImpl<PurchaseOrd
 
 
         // 因为导出Excel的第一列是动态的, 所以重写export方法
-        Class clazz = PurchaseOrderSummaryFormDTO.class;
+        Class clazz = PurchaseOrderSummaryFormExportDTO.class;
         int MAX_COUNT_PER_SHEET = 5000;
         ExcelWriterBuilder builder = EasyExcel.write(out, clazz);
         ExcelWriter writer = builder.excludeColumnFiledNames(excludeFiled).build();
