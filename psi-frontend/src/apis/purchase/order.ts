@@ -998,21 +998,27 @@ export class PurchaseOrderAPI {
           }
           if (jsonData.length > 2) {
             console.log('第3行数据:', jsonData[2])
-            console.log('第3行数据类型检查:', jsonData[2].map((cell: any, index: number) => ({
-              index,
-              value: cell,
-              type: typeof cell,
-              isEmpty: cell === null || cell === undefined || cell === '' || String(cell).trim() === ''
-            })))
+            const row3 = jsonData[2] as any[]
+            if (Array.isArray(row3)) {
+              console.log('第3行数据类型检查:', row3.map((cell: any, index: number) => ({
+                index,
+                value: cell,
+                type: typeof cell,
+                isEmpty: cell === null || cell === undefined || cell === '' || String(cell).trim() === ''
+              })))
+            }
           }
           if (jsonData.length > 3) {
             console.log('第4行数据:', jsonData[3])
-            console.log('第4行数据类型检查:', jsonData[3].map((cell: any, index: number) => ({
-              index,
-              value: cell,
-              type: typeof cell,
-              isEmpty: cell === null || cell === undefined || cell === '' || String(cell).trim() === ''
-            })))
+            const row4 = jsonData[3] as any[]
+            if (Array.isArray(row4)) {
+              console.log('第4行数据类型检查:', row4.map((cell: any, index: number) => ({
+                index,
+                value: cell,
+                type: typeof cell,
+                isEmpty: cell === null || cell === undefined || cell === '' || String(cell).trim() === ''
+              })))
+            }
           }
         }
         
@@ -1057,39 +1063,83 @@ export class PurchaseOrderAPI {
    * 导出简单报表
    * 接口路径: /purchase-order/export-bor
    * 请求方法: GET
-   * @param pid 订单ID（字符串类型）
-   * @returns 响应数据（文件流）
+   * 请求数据类型: application/x-www-form-urlencoded
+   * 响应数据类型: 文件流
+   * @param pid 订单ID，字符串类型，必须
+   * @returns 响应数据，文件流，包含 data 和 headers
    */
   static async exportSimpleReport(
     pid: string | number
   ): Promise<any> {
     try {
+      // 参数验证：pid 必须提供且不能为空
       if (pid === undefined || pid === null || pid === '') {
         throw new Error('订单ID不能为空')
       }
 
-      // 将 ID 转换为字符串
+      // 将 ID 转换为字符串（接口要求 string 类型）
       const pidStr = String(pid)
 
-      console.log('📤 [导出简单报表] 开始导出:', {
-        pid: pidStr,
-        url: `/purchase-order/export-bor`
-      })
-
-      // 使用 getFile 方法下载文件
+      // 使用 getFile 方法发送 GET 请求下载文件
+      // getFile 方法会将 params 作为 query 参数传递，符合接口要求
       const result = await this.http.getFile(
-        `/purchase-order/export-bor`,
+        `${currBaseUrl}/export-bor`,
         { pid: pidStr },
         {
-          responseType: 'blob',
+          responseType: 'blob', // 响应类型为 blob（文件流）
           showLoading: true
         }
       )
 
-      console.log('✅ [导出简单报表] 导出成功')
+      // 返回完整的响应对象，包含 data（文件流）和 headers（响应头）
       return result
     } catch (error: any) {
       console.error('❌ [导出简单报表] 导出失败:', error)
+      if (error.response) {
+        console.error('响应数据:', error.response.data)
+        console.error('响应状态:', error.response.status)
+      }
+      throw error
+    }
+  }
+
+  /**
+   * 导出详细报表
+   * @param ids 订单ID数组（string[]）
+   * @returns 文件下载响应
+   */
+  static async exportDetailReport(
+    ids: (string | number)[]
+  ): Promise<any> {
+    try {
+      // 参数验证：ids 必须提供且不能为空数组
+      if (!ids || ids.length === 0) {
+        throw new Error('订单ID列表不能为空')
+      }
+
+      // 将 ID 数组转换为字符串数组（接口要求 string[] 类型）
+      const idsStr = ids.map(id => String(id))
+
+      // 使用 POST 请求下载文件，需要直接调用 instance.request
+      // 因为 getFile 只支持 GET 请求，而导出详细报表接口是 POST
+      const result = await (this.http as any).instance.request({
+        method: 'post',
+        url: `${currBaseUrl}/export/detail`,
+        data: idsStr, // POST 请求体数据
+        responseType: 'blob', // 响应类型为 blob（文件流）
+        showLoading: true, // 显示加载提示
+        headers: {
+          'Content-Type': 'application/json;charset=UTF-8'
+        }
+      })
+
+      // 返回完整的响应对象，包含 data（文件流）和 headers（响应头）
+      return {
+        data: result.data,
+        headers: result.headers
+      }
+    } catch (error: any) {
+      console.error('❌ [导出详细报表] 导出失败:', error)
       if (error.response) {
         console.error('响应数据:', error.response.data)
         console.error('响应状态:', error.response.status)

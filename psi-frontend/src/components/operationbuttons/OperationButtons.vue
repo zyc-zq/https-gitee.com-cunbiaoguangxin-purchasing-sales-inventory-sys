@@ -92,45 +92,61 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, type Ref, withDefaults } from 'vue'
 import { utils, writeFileXLSX, read } from 'xlsx'
 import { ElMessage } from 'element-plus'
+import type { UploadFile, UploadFiles, UploadInstance } from 'element-plus'
 import AddDialog from './AddDialog.vue'
 
+// 定义列配置类型
+interface TableColumn {
+  prop: string
+  label: string
+  type?: string
+  width?: number
+}
+
 // 接收父组件传入的按钮显示控制
-const props = defineProps({
-  showAdd: { type: Boolean, default: true },
-  showBatch: { type: Boolean, default: true },
-  showRefresh: { type: Boolean, default: true },
+// 使用对象语法，这样 Vue 会自动将 kebab-case 转换为 camelCase
+const props = withDefaults(defineProps<{
+  showAdd?: boolean
+  showBatch?: boolean
+  showRefresh?: boolean
   // 导出数据相关
-  exportData: { type: Array, default: () => [] },
-  exportFileName: { type: String, default: '数据导出' },
+  exportData?: any[]
+  exportFileName?: string
   // 导出详细报表相关
-  exportDetailData: { type: Array, default: () => [] },
-  exportDetailFileName: { type: String, default: '详细报表导出' },
+  exportDetailData?: any[]
+  exportDetailFileName?: string
   // 表格列配置 - 用于生成模板
-  tableColumns: { 
-    type: Array, 
-    default: () => [],
-    // 期望的列配置格式: [{ prop: 'id', label: 'ID', type: 'number', width: 80 }, ...]
-  },
+  tableColumns?: TableColumn[]
   // 模板文件名
-  templateFileName: { type: String, default: '数据导入模板' },
+  templateFileName?: string
   // 导入API函数 - 如果提供，将直接上传文件到接口；否则解析Excel后emit数据
-  importApi: {
-    type: Function,
-    default: null
-  },
+  importApi?: ((file: File) => Promise<any>) | null
   // 导出简单报表API函数 - 如果提供，将调用接口导出；否则使用本地数据导出
-  exportSimpleReportApi: {
-    type: Function,
-    default: null
-  },
+  // Vue 会自动将 kebab-case (export-simple-report-api) 转换为 camelCase (exportSimpleReportApi)
+  exportSimpleReportApi?: ((orderId: string | number) => Promise<any>) | null
   // 选中的订单ID（用于导出简单报表）
-  selectedOrderIds: {
-    type: Array,
-    default: () => []
-  }
+  // Vue 会自动将 kebab-case (selected-order-ids) 转换为 camelCase (selectedOrderIds)
+  selectedOrderIds?: (string | number)[]
+  // 导出详细报表API函数 - 如果提供，将调用接口导出；否则使用本地数据导出
+  // Vue 会自动将 kebab-case (export-detail-report-api) 转换为 camelCase (exportDetailReportApi)
+  exportDetailReportApi?: ((ids: (string | number)[]) => Promise<any>) | null
+}>(), {
+  showAdd: true,
+  showBatch: true,
+  showRefresh: true,
+  exportData: () => [],
+  exportFileName: '数据导出',
+  exportDetailData: () => [],
+  exportDetailFileName: '详细报表导出',
+  tableColumns: () => [],
+  templateFileName: '数据导入模板',
+  importApi: null,
+  exportSimpleReportApi: null,
+  selectedOrderIds: () => [],
+  exportDetailReportApi: null
 })
 
 // 定义事件
@@ -139,14 +155,14 @@ const emit = defineEmits(['add', 'batch', 'refresh', 'export', 'export-detail', 
 // 控制弹窗
 const addDialogVisible = ref(false)
 const batchDialogVisible = ref(false)
-const activeTab = ref('import')
+const activeTab = ref<'import' | 'export'>('import')
 
 // 上传相关数据
-const uploadRef = ref(null)
-const uploadedData = ref([])
-const matchedColumns = ref([])
+const uploadRef = ref<UploadInstance | null>(null)
+const uploadedData = ref<any[]>([])
+const matchedColumns = ref<TableColumn[]>([])
 const uploading = ref(false)
-const currentFile = ref(null)
+const currentFile = ref<File | null>(null)
 
 const openAddDialog = () => {
   addDialogVisible.value = true
@@ -169,7 +185,7 @@ const closeBatchDialog = () => {
 const downloadTemplate = () => {
   try {
     // 获取表格列配置 - 从父组件或props传入
-    const tableColumns = props.tableColumns || []
+    const tableColumns = props.tableColumns
     
     if (tableColumns.length === 0) {
       console.warn('未找到表格列配置，使用默认模板')
@@ -185,7 +201,7 @@ const downloadTemplate = () => {
     const ws = utils.json_to_sheet(templateData)
     
     // 根据列配置设置列宽
-    const colWidths = tableColumns.map(col => ({
+    const colWidths = tableColumns.map((col: TableColumn) => ({
       wch: col.width ? Math.max(col.width / 8, 10) : 15 // 将px转换为字符宽度，最小10
     }))
     ws['!cols'] = colWidths
@@ -195,7 +211,7 @@ const downloadTemplate = () => {
     utils.book_append_sheet(wb, ws, '数据导入模板')
     
     // 导出模板文件
-    const fileName = props.templateFileName || '数据导入模板.xlsx'
+    const fileName = `${props.templateFileName}.xlsx`
     writeFileXLSX(wb, fileName)
     
     console.log('模板下载成功:', fileName)
@@ -205,20 +221,20 @@ const downloadTemplate = () => {
 }
 
 // 根据表格列配置生成模板数据
-const generateTemplateFromColumns = (columns) => {
+const generateTemplateFromColumns = (columns: TableColumn[]): any[] => {
   // 生成表头行
-  const headerRow = {}
-  columns.forEach(col => {
+  const headerRow: Record<string, string> = {}
+  columns.forEach((col: TableColumn) => {
     if (col.prop && col.label) {
       headerRow[col.prop] = col.label
     }
   })
   
   // 生成示例数据行（最多3行）
-  const exampleRows = []
+  const exampleRows: Record<string, string>[] = []
   for (let i = 1; i <= 3; i++) {
-    const row = {}
-    columns.forEach(col => {
+    const row: Record<string, string> = {}
+    columns.forEach((col: TableColumn) => {
       if (col.prop) {
         // 根据列类型生成示例数据
         row[col.prop] = generateExampleValue(col, i)
@@ -231,7 +247,7 @@ const generateTemplateFromColumns = (columns) => {
 }
 
 // 根据列配置生成示例值
-const generateExampleValue = (column, index) => {
+const generateExampleValue = (column: TableColumn, index: number): string => {
   const { prop, type, label } = column
   
   // 根据列类型和名称生成合适的示例数据
@@ -288,7 +304,12 @@ const downloadDefaultTemplate = () => {
 }
 
 // 处理文件上传
-const handleFileChange = async (file) => {
+const handleFileChange = async (file: UploadFile) => {
+  if (!file.raw) {
+    console.error('文件对象为空')
+    return
+  }
+  
   // 如果提供了 importApi 函数，直接上传文件到接口
   if (props.importApi && typeof props.importApi === 'function') {
     uploading.value = true
@@ -323,15 +344,19 @@ const handleFileChange = async (file) => {
   
   // 如果没有提供 importApi，使用原有的解析Excel逻辑
   const reader = new FileReader()
-  reader.onload = (e) => {
+  reader.onload = (e: ProgressEvent<FileReader>) => {
     try {
-      const data = new Uint8Array(e.target.result)
+      if (!e.target?.result) {
+        console.error('文件读取结果为空')
+        return
+      }
+      const data = new Uint8Array(e.target.result as ArrayBuffer)
       const workbook = read(data, { type: 'array' })
       const sheetName = workbook.SheetNames[0]
       const worksheet = workbook.Sheets[sheetName]
       
       // 将Excel数据转换为JSON
-      const jsonData = utils.sheet_to_json(worksheet, { header: 1 })
+      const jsonData = utils.sheet_to_json(worksheet, { header: 1 }) as any[][]
       
       if (jsonData.length === 0) {
         console.warn('Excel文件为空')
@@ -349,7 +374,7 @@ const handleFileChange = async (file) => {
 }
 
 // 处理上传的数据
-const processUploadedData = (jsonData) => {
+const processUploadedData = (jsonData: any[][]) => {
   if (jsonData.length < 2) {
     console.warn('Excel数据不足，至少需要表头和数据行')
     return
@@ -360,7 +385,7 @@ const processUploadedData = (jsonData) => {
   const dataRows = jsonData.slice(1)
   
   // 获取表格列配置
-  const tableColumns = props.tableColumns || []
+  const tableColumns = props.tableColumns
   
   if (tableColumns.length === 0) {
     console.warn('未找到表格列配置，无法匹配数据')
@@ -368,13 +393,13 @@ const processUploadedData = (jsonData) => {
   }
   
   // 创建列映射关系 - 根据label匹配
-  const columnMapping = {}
-  const matchedCols = []
+  const columnMapping: Record<string, number> = {}
+  const matchedCols: TableColumn[] = []
   
-  tableColumns.forEach(col => {
+  tableColumns.forEach((col: TableColumn) => {
     if (col.prop && col.label) {
       // 在Excel表头中查找匹配的列
-      const matchedIndex = headers.findIndex(header => 
+      const matchedIndex = headers.findIndex((header: any) => 
         header && header.toString().trim() === col.label.trim()
       )
       
@@ -395,11 +420,11 @@ const processUploadedData = (jsonData) => {
   }
   
   // 提取匹配的数据
-  const processedData = []
-  dataRows.forEach((row, index) => {
-    if (row && row.some(cell => cell !== undefined && cell !== null && cell !== '')) {
-      const rowData = {}
-      matchedCols.forEach(col => {
+  const processedData: Record<string, any>[] = []
+  dataRows.forEach((row: any[], index: number) => {
+    if (row && row.some((cell: any) => cell !== undefined && cell !== null && cell !== '')) {
+      const rowData: Record<string, any> = {}
+      matchedCols.forEach((col: TableColumn) => {
         const colIndex = columnMapping[col.prop]
         if (colIndex !== undefined && row[colIndex] !== undefined) {
           rowData[col.prop] = row[colIndex]
@@ -464,29 +489,35 @@ const downFile = (blob: any, filename: string) => {
 const exportSimpleReport = async () => {
   emit('export')
   
-  console.log('🔍 [导出简单报表] 开始执行，检查参数:')
-  console.log('  - exportSimpleReportApi:', props.exportSimpleReportApi)
-  console.log('  - selectedOrderIds:', props.selectedOrderIds)
-  console.log('  - exportSimpleReportApi 类型:', typeof props.exportSimpleReportApi)
+  console.log('🔍 [导出简单报表] 函数被调用')
+  console.log('🔍 [导出简单报表] props.exportSimpleReportApi:', props.exportSimpleReportApi)
+  console.log('🔍 [导出简单报表] props.selectedOrderIds:', props.selectedOrderIds)
+  console.log('🔍 [导出简单报表] typeof exportSimpleReportApi:', typeof props.exportSimpleReportApi)
   
-  // 如果提供了导出API函数，使用接口导出
-  if (props.exportSimpleReportApi && typeof props.exportSimpleReportApi === 'function') {
-    console.log('✅ [导出简单报表] 检测到 exportSimpleReportApi，准备调用接口')
+  // 检查是否提供了 API 函数
+  const exportApi = props.exportSimpleReportApi
+  
+  // 如果提供了 API 函数，使用 API 导出
+  if (exportApi && typeof exportApi === 'function') {
+    console.log('🔍 [导出简单报表] 使用 API 导出模式')
+    // 获取选中的订单ID
+    const orderIds = props.selectedOrderIds || []
+    
+    // 检查是否有选中的订单
+    if (!orderIds || orderIds.length === 0) {
+      ElMessage.warning('请先选择要导出的订单')
+      return
+    }
+    
+    // 只导出第一个选中的订单
+    const orderId = orderIds[0]
+    
+    console.log('🔍 [导出简单报表] 开始导出，orderId:', orderId)
+    console.log('🔍 [导出简单报表] exportApi:', exportApi)
+    
     try {
-      // 检查是否有选中的订单
-      if (!props.selectedOrderIds || props.selectedOrderIds.length === 0) {
-        console.warn('⚠️ [导出简单报表] 没有选中的订单，无法导出')
-        ElMessage.warning('请先选择要导出的订单')
-        return
-      }
-      
-      // 只导出第一个选中的订单
-      const orderId = props.selectedOrderIds[0]
-      
-      console.log('📤 [导出简单报表] 开始调用接口导出，订单ID:', orderId)
-      
       // 调用API函数
-      const result = await props.exportSimpleReportApi(orderId)
+      const result = await exportApi(orderId)
       
       // 处理文件下载
       if (result && result.data) {
@@ -510,10 +541,9 @@ const exportSimpleReport = async () => {
         
         downFile(blob, filename)
         ElMessage.success('导出成功')
-        console.log('✅ [导出简单报表] 导出成功，文件名:', filename)
       } else {
-        ElMessage.error('导出失败：响应数据为空')
-        console.error('❌ [导出简单报表] 响应数据为空')
+        console.error('❌ [导出简单报表] 响应数据为空或格式不正确')
+        ElMessage.error('导出失败：响应数据为空或格式不正确')
       }
     } catch (error: any) {
       console.error('❌ [导出简单报表] 导出失败:', error)
@@ -522,59 +552,118 @@ const exportSimpleReport = async () => {
     return
   }
   
-  // 如果没有提供API函数，使用本地数据导出（原有逻辑）
-  console.log('⚠️ [导出简单报表] 未提供 exportSimpleReportApi，使用本地数据导出')
+  // 如果没有提供 API 函数，使用本地数据导出（参考 Excel.vue 的实现方式）
+  console.log('🔍 [导出简单报表] 使用本地数据导出模式')
+  console.log('🔍 [导出简单报表] props.exportData:', props.exportData)
   try {
-    // 使用传入的数据，如果没有则使用示例数据
-    const dataToExport = props.exportData.length > 0 ? props.exportData : [
-      { 编号: 1, 名称: '示例数据1' },
-      { 编号: 2, 名称: '示例数据2' },
-      { 编号: 3, 名称: '示例数据3' }
-    ]
+    // 使用传入的导出数据，如果没有则提示
+    const dataToExport = props.exportData && props.exportData.length > 0 ? props.exportData : []
     
-    // 创建工作表
+    if (dataToExport.length === 0) {
+      console.warn('⚠️ [导出简单报表] 没有可导出的数据，exportApi:', exportApi)
+      ElMessage.warning('没有可导出的数据')
+      return
+    }
+    
+    // 参考 Excel.vue 的导出方式
     const ws = utils.json_to_sheet(dataToExport)
-    
-    // 创建工作簿
     const wb = utils.book_new()
-    utils.book_append_sheet(wb, ws, '简单报表')
+    utils.book_append_sheet(wb, ws, 'Data')
     
-    // 导出文件
-    const fileName = `${props.exportFileName}.xlsx`
+    const fileName = `${props.exportFileName || '简单报表导出'}.xlsx`
     writeFileXLSX(wb, fileName)
     
+    ElMessage.success('导出成功')
     console.log('简单报表导出成功:', fileName)
-  } catch (error) {
+  } catch (error: any) {
     console.error('导出失败:', error)
-    ElMessage.error('导出失败')
+    ElMessage.error(error.message || '导出失败，请稍后重试')
   }
 }
 
 // 导出详细报表
-const exportDetailReport = () => {
+const exportDetailReport = async () => {
   emit('export-detail')
+  
+  // 如果提供了导出详细报表API函数，优先使用API导出
+  const exportApi = props.exportDetailReportApi
+  if (exportApi && typeof exportApi === 'function') {
+    console.log('🔍 [导出详细报表] 使用API导出模式')
+    console.log('🔍 [导出详细报表] selectedOrderIds:', props.selectedOrderIds)
+    
+    // 检查是否有选中的订单ID
+    if (!props.selectedOrderIds || props.selectedOrderIds.length === 0) {
+      ElMessage.warning('请先选择要导出的订单')
+      return
+    }
+    
+    try {
+      // 调用API导出详细报表，传递选中的订单ID数组
+      const result = await exportApi(props.selectedOrderIds)
+      
+      console.log('🔍 [导出详细报表] API调用成功，result:', result)
+      
+      // 处理文件下载
+      if (result && result.data) {
+        const headers = result.headers || {}
+        const contentType = headers['content-type'] || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        const blob = new Blob([result.data], { type: contentType })
+        
+        // 从响应头获取文件名，如果没有则使用默认文件名
+        const contentDisposition = headers['content-disposition']
+        let filename = props.exportDetailFileName || '详细报表导出.xlsx'
+        if (contentDisposition) {
+          try {
+            const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
+            if (filenameMatch && filenameMatch[1]) {
+              filename = decodeURIComponent(filenameMatch[1].replace(/['"]/g, ''))
+            }
+          } catch (e) {
+            console.warn('解析文件名失败，使用默认文件名', e)
+          }
+        }
+        
+        downFile(blob, filename)
+        ElMessage.success('导出成功')
+      } else {
+        console.error('❌ [导出详细报表] 响应数据为空或格式不正确')
+        ElMessage.error('导出失败：响应数据为空或格式不正确')
+      }
+    } catch (error: any) {
+      console.error('❌ [导出详细报表] 导出失败:', error)
+      ElMessage.error(error.message || '导出失败，请稍后重试')
+    }
+    return
+  }
+  
+  // 如果没有提供 API 函数，使用本地数据导出（参考 Excel.vue 的实现方式）
+  console.log('🔍 [导出详细报表] 使用本地数据导出模式')
+  console.log('🔍 [导出详细报表] props.exportDetailData:', props.exportDetailData)
   try {
-    // 使用传入的详细报表数据，如果没有则使用示例数据
-    const dataToExport = props.exportDetailData.length > 0 ? props.exportDetailData : [
-      { 编号: 1, 名称: '示例数据1', 详情: '详细内容1', 备注: '备注信息1' },
-      { 编号: 2, 名称: '示例数据2', 详情: '详细内容2', 备注: '备注信息2' },
-      { 编号: 3, 名称: '示例数据3', 详情: '详细内容3', 备注: '备注信息3' }
-    ]
+    // 使用传入的详细报表数据，如果没有则提示
+    const dataToExport = props.exportDetailData && props.exportDetailData.length > 0 
+      ? props.exportDetailData 
+      : []
     
-    // 创建工作表
+    if (dataToExport.length === 0) {
+      console.warn('⚠️ [导出详细报表] 没有可导出的数据，exportApi:', exportApi)
+      ElMessage.warning('没有可导出的数据')
+      return
+    }
+    
+    // 参考 Excel.vue 的导出方式
     const ws = utils.json_to_sheet(dataToExport)
-    
-    // 创建工作簿
     const wb = utils.book_new()
-    utils.book_append_sheet(wb, ws, '详细报表')
+    utils.book_append_sheet(wb, ws, 'Data')
     
-    // 导出文件
-    const fileName = `${props.exportDetailFileName}.xlsx`
+    const fileName = `${props.exportDetailFileName || '详细报表导出'}.xlsx`
     writeFileXLSX(wb, fileName)
     
+    ElMessage.success('导出成功')
     console.log('详细报表导出成功:', fileName)
-  } catch (error) {
+  } catch (error: any) {
     console.error('导出失败:', error)
+    ElMessage.error(error.message || '导出失败，请稍后重试')
   }
 }
 
