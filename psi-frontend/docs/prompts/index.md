@@ -15,3 +15,12 @@
 - src\apis\type.ts
 
 请你在 `openapi-ts-request-shim.ts` 内编写 `CustomRequestOptions` 类型，实现对本项目接口请求工具的类型兼容，实现 requestOpenApiTsRequestShim 函数可以二次包装本项目的接口请求工具，进而对接生成 openapi-ts-request 工具生成的一些列接口。
+
+## 02 为 `src\components\ReIcon` 组件编写使用用例
+
+1. 阅读 `src\views\sample\re-icon-iconify-test\index.vue` 代码使用案例。
+2. 适当的阅读 `.claude\agents\migrate-iconify.md` 文档，重点以代码使用，组件使用为方向去阅读文档。
+3. 完整阅读 `src\components\ReIcon` 文件夹的代码，明确清楚那些内容可以被复用使用。
+4. 模仿 `src\components\normaltable\README.md` ，增加 `src\components\ReIcon\README.md` 文档。
+5. 模仿 `src\components\normaltable\type.ts` 类型文件格式，增加 `src\components\ReIcon\type.ts` 文件。
+6. 模仿 `src\components\operationbuttons\index.ts` ，增加 `src\components\ReIcon\index.ts` 文件。
