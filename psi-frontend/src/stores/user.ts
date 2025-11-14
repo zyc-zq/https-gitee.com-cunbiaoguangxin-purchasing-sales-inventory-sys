@@ -32,13 +32,17 @@ export const useUserStore = defineStore('user', {
     // 加载用户
     async loadUser() {
       // 发送获取当前用户信息请求，添加时间戳参数防止缓存
-      const data = await useHttp().get<UserInfo>('/login/current-user', {
-        _t: Date.now()
-      }, {
-        headers: {
-          'Cache-Control': 'no-cache'
+      const data = await useHttp().get<UserInfo>(
+        '/login/current-user',
+        {
+          _t: Date.now()
+        },
+        {
+          headers: {
+            'Cache-Control': 'no-cache'
+          }
         }
-      })
+      )
       if (data.data) this.user = data.data
       if (!this.user?.avatar) {
         this.user = {
@@ -50,26 +54,34 @@ export const useUserStore = defineStore('user', {
     // 加载菜单
     async loadMenus() {
       try {
-      // 发送获取菜单请求，添加时间戳参数防止缓存
-        const response = await useHttp().get<Array<MenuTreeVO>>('/login/get-menus', {
-          _t: Date.now()
-        }, {
-          headers: {
-            'Cache-Control': 'no-cache'
+        // 发送获取菜单请求，添加时间戳参数防止缓存
+        const response = await useHttp().get<Array<MenuTreeVO>>(
+          '/login/get-menus',
+          {
+            _t: Date.now()
+          },
+          {
+            headers: {
+              'Cache-Control': 'no-cache'
+            }
           }
-        })
+        )
         // 开发环境下输出调试信息
         if (import.meta.env.DEV) {
           console.group('🔍 [加载菜单] 开始加载菜单数据')
           console.log('[加载菜单] API响应完整对象:', response)
           console.log('[加载菜单] 原始数据 (response.data):', response.data)
-          console.log('[加载菜单] 数据类型:', typeof response.data, Array.isArray(response.data) ? '(数组)' : '(非数组)')
-          
+          console.log(
+            '[加载菜单] 数据类型:',
+            typeof response.data,
+            Array.isArray(response.data) ? '(数组)' : '(非数组)'
+          )
+
           // 详细分析每个菜单项的结构
           if (response.data && Array.isArray(response.data)) {
             console.log('[加载菜单] 菜单项数量:', response.data.length)
             console.log('[加载菜单] 完整菜单树结构 (JSON):', JSON.stringify(response.data, null, 2))
-            
+
             response.data.forEach((menuItem, index) => {
               console.group(`[加载菜单] 菜单项 ${index + 1}: ${menuItem.name || '(未命名)'}`)
               console.log('ID:', menuItem.id)
@@ -78,7 +90,7 @@ export const useUserStore = defineStore('user', {
               console.log('子菜单数量:', menuItem.children?.length || 0)
               console.log('所有字段名:', Object.keys(menuItem))
               console.log('完整数据对象:', menuItem)
-              
+
               // 递归打印子菜单
               if (menuItem.children && menuItem.children.length > 0) {
                 console.group('子菜单:')
@@ -89,12 +101,16 @@ export const useUserStore = defineStore('user', {
                   console.log('是否有子菜单:', !!(child.children && child.children.length > 0))
                   console.log('子菜单数量:', child.children?.length || 0)
                   console.log('完整数据对象:', child)
-                  
+
                   // 三级菜单
                   if (child.children && child.children.length > 0) {
                     console.group('三级菜单:')
                     child.children.forEach((grandchild, grandchildIndex) => {
-                      console.log(`三级菜单 ${grandchildIndex + 1}:`, grandchild.name || '(未命名)', grandchild)
+                      console.log(
+                        `三级菜单 ${grandchildIndex + 1}:`,
+                        grandchild.name || '(未命名)',
+                        grandchild
+                      )
                     })
                     console.groupEnd()
                   }
@@ -112,22 +128,23 @@ export const useUserStore = defineStore('user', {
         if (response.data) {
           // 将后端返回的 MenuTreeVO 转换为前端需要的 Menu 格式
           let transformedMenus = this.transformMenuTree(response.data)
-          
+
           // 处理首页菜单：如果首页菜单有子菜单，将子菜单提升到父级，然后过滤掉首页菜单项
           // 首页路径定义在 tab store 中，这里使用相同的常量
           const INDEX_PATH = '/dashboard'
           const HOME_MENU_NAMES = ['首页', 'Home', 'home'] // 可能的首页菜单名称
-          
+
           // 查找首页菜单项
-          const homeMenuIndex = transformedMenus.findIndex(menu => 
-            menu.text === '首页' || 
-            menu.href === INDEX_PATH ||
-            HOME_MENU_NAMES.includes(menu.text || '')
+          const homeMenuIndex = transformedMenus.findIndex(
+            (menu) =>
+              menu.text === '首页' ||
+              menu.href === INDEX_PATH ||
+              HOME_MENU_NAMES.includes(menu.text || '')
           )
-          
+
           if (homeMenuIndex !== -1) {
             const homeMenu = transformedMenus[homeMenuIndex]
-            
+
             if (import.meta.env.DEV) {
               console.log('[加载菜单] 检测到首页菜单项:', {
                 id: homeMenu.id,
@@ -137,7 +154,7 @@ export const useUserStore = defineStore('user', {
                 childrenCount: homeMenu.children?.length || 0
               })
             }
-            
+
             // 如果首页菜单有子菜单，将子菜单提升到父级
             if (homeMenu.children && homeMenu.children.length > 0) {
               if (import.meta.env.DEV) {
@@ -153,13 +170,16 @@ export const useUserStore = defineStore('user', {
               transformedMenus.splice(homeMenuIndex, 1)
             }
           }
-          
+
           if (import.meta.env.DEV) {
             console.group('🔄 [加载菜单] 转换后的菜单数据')
             console.log('[加载菜单] 转换后的菜单数组:', transformedMenus)
             console.log('[加载菜单] 转换后的菜单数量:', transformedMenus.length)
-            console.log('[加载菜单] 转换后的完整菜单树 (JSON):', JSON.stringify(transformedMenus, null, 2))
-            
+            console.log(
+              '[加载菜单] 转换后的完整菜单树 (JSON):',
+              JSON.stringify(transformedMenus, null, 2)
+            )
+
             // 详细检查每个转换后的菜单项
             transformedMenus.forEach((menu, index) => {
               console.group(`[加载菜单] 转换后菜单项 ${index + 1}: ${menu.text || '(未命名)'}`)
@@ -171,7 +191,7 @@ export const useUserStore = defineStore('user', {
               console.log('是否有子菜单:', !!(menu.children && menu.children.length > 0))
               console.log('子菜单数量:', menu.children?.length || 0)
               console.log('完整数据对象:', menu)
-              
+
               // 递归打印子菜单
               if (menu.children && menu.children.length > 0) {
                 console.group('转换后的子菜单:')
@@ -183,7 +203,7 @@ export const useUserStore = defineStore('user', {
                   console.log('是否有子菜单:', !!(child.children && child.children.length > 0))
                   console.log('子菜单数量:', child.children?.length || 0)
                   console.log('完整数据对象:', child)
-                  
+
                   // 三级菜单
                   if (child.children && child.children.length > 0) {
                     console.group('转换后的三级菜单:')
@@ -203,7 +223,7 @@ export const useUserStore = defineStore('user', {
               }
               console.groupEnd()
             })
-            
+
             // 详细检查采购相关的菜单 - 递归查找
             const findMenuRecursive = (menus: any[], text: string): any => {
               for (const menu of menus) {
@@ -273,10 +293,10 @@ export const useUserStore = defineStore('user', {
           config: error?.config,
           url: error?.config?.url || error?.responseData?.path
         })
-        
+
         // 请求失败时清空菜单，避免显示旧数据
         this.menus = []
-        
+
         // 根据不同的错误状态码显示不同的提示
         const status = error?.status || error?.response?.status
         if (status === 500) {
@@ -296,7 +316,7 @@ export const useUserStore = defineStore('user', {
         } else {
           ElMessage.error(`加载菜单失败: ${error?.message || '未知错误'}`)
         }
-        
+
         throw error
       }
     },
@@ -304,33 +324,34 @@ export const useUserStore = defineStore('user', {
     getMenuPathMap(): Record<string, string> {
       return {
         // 暂时未实现的功能，映射到404页面或最接近的现有路由
-        '数据备份': '/system-settings', // 映射到系统设置
-        '数据核准': '/operation-log', // 映射到操作日志
-        '表单字段': '/sysmanage/menu', // 映射到菜单管理
-        '序列查询': '/batch-query', // 映射到批次查询
-        'test2': '/dashboard', // 映射到首页
+        数据备份: '/system-settings', // 映射到系统设置
+        数据核准: '/operation-log', // 映射到操作日志
+        表单字段: '/sysmanage/menu', // 映射到菜单管理
+        序列查询: '/batch-query', // 映射到批次查询
+        test2: '/dashboard', // 映射到首页
         // 首页
-        '首页': '/dashboard'
+        首页: '/dashboard'
       }
     },
     // 将后端菜单树转换为前端菜单格式
     transformMenuTree(menuTree: Array<MenuTreeVO>): Array<Menu> {
       return menuTree.map((item) => {
         // 优先使用后端提供的路径（检查多个可能的字段名）
-        let href = item.href || 
-                   item.resource || 
-                   (item as any).path || 
-                   (item as any).url || 
-                   (item as any).route || 
-                   (item as any).link ||
-                   undefined
-        
+        let href =
+          item.href ||
+          item.resource ||
+          (item as any).path ||
+          (item as any).url ||
+          (item as any).route ||
+          (item as any).link ||
+          undefined
+
         // 如果后端没有提供路径，尝试从映射表中查找
         if (!href && item.name) {
           const pathMap = this.getMenuPathMap()
           href = pathMap[item.name]
         }
-        
+
         // 处理 hasReport 字段（可能是字符串 "true"/"false" 或布尔值）
         let hasReport = false
         if (item.hasReport !== undefined && item.hasReport !== null) {
@@ -340,7 +361,7 @@ export const useUserStore = defineStore('user', {
             hasReport = Boolean(item.hasReport)
           }
         }
-        
+
         // 获取报表路径（优先使用 reportHref，如果没有则使用 href + '-report'）
         const reportHref = item.reportHref || undefined
 
@@ -350,14 +371,14 @@ export const useUserStore = defineStore('user', {
         const menu: Menu = {
           id: String(item.id),
           text: item.name || '',
-          icon: item.icon || frontendIcon || 'IconMenu', // 优先使用后端图标，其次使用路由图标，最后使用默认图标
+          icon: item.icon || frontendIcon || 'mdi:menu', // 优先使用后端图标，其次使用路由图标，最后使用默认图标
           href: href,
           pid: item.pid ? String(item.pid) : undefined,
           hideReport: item.hideReport || false,
           hasReport: hasReport,
           reportHref: reportHref
         }
-        
+
         // 递归转换子菜单（即使 children 是空数组也要处理，确保结构完整）
         if (item.children && Array.isArray(item.children)) {
           if (item.children.length > 0) {
@@ -365,7 +386,7 @@ export const useUserStore = defineStore('user', {
           }
           // 注意：如果 children 是空数组，不设置 menu.children，表示这是叶子节点
         }
-        
+
         // 开发环境下，如果叶子节点仍然没有路径，输出警告
         const isLeafNode = !item.children || item.children.length === 0
         if (import.meta.env.DEV && !href && isLeafNode) {
@@ -384,10 +405,11 @@ export const useUserStore = defineStore('user', {
               link: item.link
             },
             // 提示：这是后端问题，需要后端在返回数据时提供 href 或 resource 字段
-            suggestion: '后端返回的菜单数据缺少路径字段（href 或 resource），请联系后端开发人员添加该字段'
+            suggestion:
+              '后端返回的菜单数据缺少路径字段（href 或 resource），请联系后端开发人员添加该字段'
           })
         }
-        
+
         return menu
       })
     },
@@ -404,21 +426,21 @@ export const useUserStore = defineStore('user', {
       // 先加载token和刷新凭证
       this.loadToken()
       this.loadRefreshToken()
-      
+
       // 验证token和refreshToken是否存在
       if (!this.token || !this.refreshToken) {
         throw new Error('Token或RefreshToken不存在，请重新登录')
       }
-      
+
       // 验证token格式（JWT应该包含两个点分隔符）
       if (this.token.split('.').length !== 3) {
         throw new Error('Token格式不正确，请重新登录')
       }
-      
+
       if (this.refreshToken.split('.').length !== 3) {
         throw new Error('RefreshToken格式不正确，请重新登录')
       }
-      
+
       // 发送刷新凭证请求
       const data = await useHttp().post<Oauth2TokenDTO>(
         '/login/refresh-token',
