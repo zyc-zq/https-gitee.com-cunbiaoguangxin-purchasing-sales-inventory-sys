@@ -358,7 +358,11 @@ const headerForm = reactive({
 const customerDropdownVisible = ref(false) // 下拉面板显隐
 const selectedCustomerName = ref('') // 选中的客户名称
 const customerSearchKey = ref('') // 搜索关键词
-const customerList = ref([]) // 客户列表（当前页数据）
+interface Customer {
+  id: number
+  name: string
+}
+const customerList = ref<Customer[]>([]) // 客户列表（当前页数据）
 const customerTotal = ref(0) // 客户总条数
 const customerPage = ref(1) // 当前页码
 const customerPageSize = ref(10) // 每页条数

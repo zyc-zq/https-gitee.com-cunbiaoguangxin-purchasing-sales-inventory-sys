@@ -43,7 +43,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import type { MyTableColumn, MyTableOperationsBtn, PageDTO } from '@/components/normaltable/type'
 import CreateDialog from './CreateDialog.vue'
-import SearchPopover, { type SearchForm } from './SearchPopover.vue'
+import SearchPopover from './SearchPopover.vue'
 import {
   getDictionaryTypeList,
   addDictionaryType,
@@ -67,7 +67,7 @@ const dialogMode = ref<'add' | 'edit'>('add')
 const currentFormData = ref<DictionTypeDTO>() // 弹窗数据
 
 // 搜索表单
-const searchFrom = ref<SearchForm>({
+const searchFrom = ref<TypePageRequest>({
   name: '',
   code: '',
   remark: ''

@@ -48,7 +48,8 @@ import NormalTable from '@/components/normaltable/NormalTable.vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { PageDTO, MyTableColumn } from '@/components/normaltable/type'
 import type { GoodSearchConfig, SearchFormData } from '@/components/goodSearchConpoent/type'
-import { getBatchDetailList, type PageRequest } from '@/apis/warehouse/batch/index'
+import { getBatchDetailList } from '@/apis/warehouse/batch/index'
+import type { BatchDetailRequest } from '@/apis/warehouse/batch/type'
 import type { BatchDetailDTO } from '@/apis/warehouse/batch/type'
 import { formatDateTime } from '@/utils/time'
 
@@ -162,7 +163,9 @@ const columns: MyTableColumn[] = [
     align: 'center',
     width: '120px',
     formatter: (row: BatchDetailDTO) => {
-      return row.time ? formatDateTime(row.time) || '-' : '-'
+      if (!row.time) return '-'
+      const time = typeof row.time === 'string' ? new Date(row.time) : row.time
+      return formatDateTime(time) || '-'
     }
   },
   {
@@ -289,25 +292,29 @@ function handlePageChange(pageData: PageDTO<any>) {
 async function loadTableData() {
   try {
     // 构建请求参数 - 根据mock数据结构调整
-    const requestParams: PageRequest = {
+    const requestParams: BatchDetailRequest = {
       pid: props.goodsData?.id?.toString() || '', // 批次ID作为pid
       pageIndex: tableData.pageIndex,
       pageSize: tableData.pageSize,
+      warehouseIds: [], // 添加必需的 warehouseIds 字段
       ...searchParams.value
     }
 
     console.log('加载批次详情数据:', requestParams)
 
-    // 调用API接口
-    const response = await getBatchDetailList(requestParams)
-    if (response.code === 200 && response.data) {
-      tableData.rows = response.data.rows || []
-      tableData.total = response.data.total || 0
-    } else {
-      console.error('获取批次详情失败:', response.message)
-      tableData.rows = []
-      tableData.total = 0
-    }
+    // 调用API接口（使用回调模式）
+    await getBatchDetailList(
+      requestParams,
+      (data) => {
+        tableData.rows = data.rows || []
+        tableData.total = data.total || 0
+      },
+      (error) => {
+        console.error('获取批次详情失败:', error)
+        tableData.rows = []
+        tableData.total = 0
+      }
+    )
   } catch (error) {
     console.error('加载批次详情失败:', error)
     tableData.rows = []

@@ -14,10 +14,10 @@
       <el-form-item label="字典类型" prop="tid">
         <el-select v-model="formData.tid" placeholder="请选择字典类型" filterable>
           <el-option
-            v-for="type in dictionaryTypes"
+            v-for="type in (props.dictionaryTypes || [])"
             :key="type.id"
             :label="type.name"
-            :value="type.id"
+            :value="type.id || ''"
           />
         </el-select>
       </el-form-item>

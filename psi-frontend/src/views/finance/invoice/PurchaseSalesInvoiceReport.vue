@@ -158,7 +158,7 @@ const searchConfig: GoodSearchConfig = {
 }
 
 // 搜索表单数据
-const searchFormData = reactive<SearchFormData>({
+const searchFormData = ref<SearchFormData>({
   number: '',
   supplier: '',
   customer: '',
@@ -304,40 +304,40 @@ const showInvoiceDialog = ref(false)
 const filteredTableData = computed(() => {
   let result = [...originalTableData.value]
 
-  if (searchFormData.supplier) {
-    result = result.filter((item) => item.contactUnit.includes(searchFormData.supplier as string))
+  if (searchFormData.value.supplier) {
+    result = result.filter((item) => item.contactUnit.includes(searchFormData.value.supplier as string))
   }
 
-  if (searchFormData.customer) {
-    result = result.filter((item) => item.contactUnit.includes(searchFormData.customer as string))
+  if (searchFormData.value.customer) {
+    result = result.filter((item) => item.contactUnit.includes(searchFormData.value.customer as string))
   }
 
-  if (searchFormData.number) {
-    result = result.filter((item) => item.billNo.includes(searchFormData.number as string))
+  if (searchFormData.value.number) {
+    result = result.filter((item) => item.billNo.includes(searchFormData.value.number as string))
   }
 
-  if (searchFormData.orderType) {
-    result = result.filter((item) => item.orderType === searchFormData.orderType)
+  if (searchFormData.value.orderType) {
+    result = result.filter((item) => item.orderType === searchFormData.value.orderType)
   }
 
-  if (searchFormData.invoiceNumber) {
+  if (searchFormData.value.invoiceNumber) {
     result = result.filter((item) =>
-      item.invoiceNumber.includes(searchFormData.invoiceNumber as string)
+      item.invoiceNumber.includes(searchFormData.value.invoiceNumber as string)
     )
   }
 
-  if (searchFormData.invoiceTitle) {
+  if (searchFormData.value.invoiceTitle) {
     result = result.filter((item) =>
-      item.invoiceTitle.includes(searchFormData.invoiceTitle as string)
+      item.invoiceTitle.includes(searchFormData.value.invoiceTitle as string)
     )
   }
 
-  if (searchFormData.invoiceStartDate && searchFormData.invoiceEndDate) {
+  if (searchFormData.value.invoiceStartDate && searchFormData.value.invoiceEndDate) {
     result = result.filter((item) => {
       if (!item.invoiceDate) return false
       return (
-        item.invoiceDate >= searchFormData.invoiceStartDate! &&
-        item.invoiceDate <= searchFormData.invoiceEndDate!
+        item.invoiceDate >= searchFormData.value.invoiceStartDate! &&
+        item.invoiceDate <= searchFormData.value.invoiceEndDate!
       )
     })
   }
@@ -367,8 +367,8 @@ const handleSearch = (formData: SearchFormData) => {
 }
 
 const handleRefresh = () => {
-  Object.keys(searchFormData).forEach((key) => {
-    searchFormData[key] = ''
+  Object.keys(searchFormData.value).forEach((key) => {
+    (searchFormData.value as any)[key] = ''
   })
   currentPage.value = 1
   ElMessage.success('数据已刷新')

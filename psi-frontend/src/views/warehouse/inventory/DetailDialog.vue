@@ -154,7 +154,9 @@ const columns: MyTableColumn[] = [
     align: 'center',
     minWidth: '150',
     formatter: (row: InventoryDetailDTO) => {
-      return formatDateTime(row.time ?? null)
+      if (!row.time) return '-'
+      const time = typeof row.time === 'string' ? new Date(row.time) : row.time
+      return formatDateTime(time) || '-'
     }
   },
   {

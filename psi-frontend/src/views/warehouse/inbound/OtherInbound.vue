@@ -726,7 +726,11 @@ function handleGenerateOtherInbound() {
 const supplierDropdownVisible = ref(false) // 下拉面板显隐
 const selectedSupplierName = ref('') // 选中的供应商名称
 const supplierSearchKey = ref('') // 搜索关键词
-const supplierList = ref([]) // 供应商列表（当前页）
+interface Supplier {
+  id: number
+  name: string
+}
+const supplierList = ref<Supplier[]>([]) // 供应商列表（当前页）
 const supplierTotal = ref(0) // 总条数
 const supplierPage = ref(1) // 当前页码
 const supplierPageSize = ref(10) // 每页条数
@@ -752,7 +756,7 @@ const fetchSuppliers = async () => {
 }
 
 // 选择供应商
-const selectSupplier = (supplier) => {
+const selectSupplier = (supplier: Supplier) => {
   selectedSupplierName.value = supplier.name
   supplierModel.value = supplier // 同步到原绑定的supplierModel
   supplierDropdownVisible.value = false
@@ -765,13 +769,13 @@ const handleSupplierClear = () => {
 }
 
 // 分页页码变化
-const handleSupplierPageChange = (page) => {
+const handleSupplierPageChange = (page: number) => {
   supplierPage.value = page
   fetchSuppliers()
 }
 
 // 每页条数变化
-const handleSupplierSizeChange = (size) => {
+const handleSupplierSizeChange = (size: number) => {
   supplierPageSize.value = size
   supplierPage.value = 1 // 重置到第一页
   fetchSuppliers()

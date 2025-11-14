@@ -103,7 +103,7 @@ interface TableColumn {
   prop: string
   label: string
   type?: string
-  width?: number
+  width?: number | string
 }
 
 // 接收父组件传入的按钮显示控制
@@ -201,9 +201,21 @@ const downloadTemplate = () => {
     const ws = utils.json_to_sheet(templateData)
     
     // 根据列配置设置列宽
-    const colWidths = tableColumns.map((col: TableColumn) => ({
-      wch: col.width ? Math.max(col.width / 8, 10) : 15 // 将px转换为字符宽度，最小10
-    }))
+    const colWidths = tableColumns.map((col: TableColumn) => {
+      let widthValue: number | undefined
+      if (col.width) {
+        if (typeof col.width === 'string') {
+          // 如果是字符串，提取数字部分（如 "100px" -> 100）
+          const numMatch = col.width.match(/\d+/)
+          widthValue = numMatch ? parseInt(numMatch[0], 10) : undefined
+        } else {
+          widthValue = col.width
+        }
+      }
+      return {
+        wch: widthValue ? Math.max(widthValue / 8, 10) : 15 // 将px转换为字符宽度，最小10
+      }
+    })
     ws['!cols'] = colWidths
     
     // 创建工作簿

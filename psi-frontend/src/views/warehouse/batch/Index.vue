@@ -107,7 +107,7 @@ import type { MyTableOperationsBtn, PageDTO } from '@/components/normaltable/typ
 import SearchPopover from './SearchPopover.vue'
 import DetailDialog from './DetailDialog.vue'
 import { getBatchList } from '@/apis/warehouse/batch/index'
-import type { BatchDTO, BatchNumber } from '@/apis/warehouse/batch/type'
+import type { BatchDTO, BatchNumberDTO } from '@/apis/warehouse/batch/type'
 
 // 响应式数据
 interface TableColumn {
@@ -187,7 +187,7 @@ const processBatchData = (data: BatchDTO[]) => {
       key: `goods_${item.id}`, // 商品级别的key
       // 处理批次数据作为子节点
       batches:
-        item.batches?.map((batch: BatchNumber) => ({
+        item.batches?.map((batch: BatchNumberDTO) => ({
           ...batch,
           key: `batch_${batch.id}`, // 批次级别的key
           name: `${item.name} - ${batch.batchNumber}`, // 批次显示名称
@@ -217,9 +217,9 @@ const processBatchData = (data: BatchDTO[]) => {
 
     // 处理批次的仓库数据
     if (item.batches) {
-      item.batches.forEach((batch) => {
+      item.batches.forEach((batch: any) => {
         if (batch.warehouses) {
-          batch.warehouses.forEach((wh) => {
+          batch.warehouses.forEach((wh: any) => {
             batch[wh.warehouseId!] = wh.stockNum
           })
         }
@@ -298,32 +298,36 @@ async function fetchBatchData(): Promise<void> {
 
     console.log('清理后的参数:', params)
 
-    const result = await getBatchList(params)
-    console.log('批次API响应:', result)
+    // 调用API接口（使用回调模式）
+    await getBatchList(
+      params,
+      (data) => {
+        console.log('批次API响应:', data)
+        // 处理数据格式
+        const processedData = processBatchData(data.rows || [])
 
-    if (result.code === 200 && result.data) {
-      // 处理数据格式
-      const processedData = processBatchData(result.data.rows || [])
+        // 转换数据格式适配 NormalTable
+        tablePageData.rows = processedData
+        tablePageData.total = data.total || 0
 
-      // 转换数据格式适配 NormalTable
-      tablePageData.rows = processedData
-      tablePageData.total = result.data.total || 0
+        console.log('更新后的表格数据:', {
+          pageIndex: tablePageData.pageIndex,
+          pageSize: tablePageData.pageSize,
+          total: tablePageData.total,
+          rowsCount: tablePageData.rows.length
+        })
 
-      console.log('更新后的表格数据:', {
-        pageIndex: tablePageData.pageIndex,
-        pageSize: tablePageData.pageSize,
-        total: tablePageData.total,
-        rowsCount: tablePageData.rows.length
-      })
-
-      // 设置表格列（仓库列）
-      extractWarehouseColumns(result.data.rows || [])
-    } else {
-      ElMessage({
-        type: 'warning',
-        message: result.message || '获取批次数据失败'
-      })
-    }
+        // 设置表格列（仓库列）
+        extractWarehouseColumns(data.rows || [])
+      },
+      (error) => {
+        console.error('获取批次数据失败:', error)
+        ElMessage({
+          type: 'warning',
+          message: (error as any)?.message || '获取批次数据失败'
+        })
+      }
+    )
   } catch (error) {
     ElMessage({
       type: 'error',

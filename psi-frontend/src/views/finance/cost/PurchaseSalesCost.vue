@@ -247,7 +247,7 @@ const searchConfig: GoodSearchConfig = {
 }
 
 // 搜索表单数据
-const searchFormData = reactive<SearchFormData>({
+const searchFormData = ref<SearchFormData>({
   number: '',
   supplier: '',
   customer: '',
@@ -269,8 +269,8 @@ const handleSearch = (formData: SearchFormData) => {
 // 刷新功能实现
 const handleRefresh = () => {
   // 清空搜索表单数据
-  Object.keys(searchFormData).forEach((key) => {
-    searchFormData[key] = ''
+  Object.keys(searchFormData.value).forEach((key) => {
+    (searchFormData.value as any)[key] = ''
   })
 
   // 重置分页到第一页
@@ -477,42 +477,42 @@ const filteredTableData = computed(() => {
   let result = [...originalTableData.value]
 
   // 根据供应商过滤
-  if (searchFormData.supplier) {
-    result = result.filter((item) => item.contactUnit.includes(searchFormData.supplier as string))
+  if (searchFormData.value.supplier) {
+    result = result.filter((item) => item.contactUnit.includes(searchFormData.value.supplier as string))
   }
 
   // 根据客户过滤
-  if (searchFormData.customer) {
-    result = result.filter((item) => item.contactUnit.includes(searchFormData.customer as string))
+  if (searchFormData.value.customer) {
+    result = result.filter((item) => item.contactUnit.includes(searchFormData.value.customer as string))
   }
 
   // 根据订单编号过滤
-  if (searchFormData.number) {
-    result = result.filter((item) => item.orderNo.includes(searchFormData.number as string))
+  if (searchFormData.value.number) {
+    result = result.filter((item) => item.orderNo.includes(searchFormData.value.number as string))
   }
 
   // 根据单据类型过滤
-  if (searchFormData.orderType) {
-    result = result.filter((item) => item.orderType === searchFormData.orderType)
+  if (searchFormData.value.orderType) {
+    result = result.filter((item) => item.orderType === searchFormData.value.orderType)
   }
 
   // 根据支出类别过滤
-  if (searchFormData.expenseType) {
-    result = result.filter((item) => item.expenseType === searchFormData.expenseType)
+  if (searchFormData.value.expenseType) {
+    result = result.filter((item) => item.expenseType === searchFormData.value.expenseType)
   }
 
   // 根据结算状态过滤
-  if (searchFormData.settlementStatus) {
-    result = result.filter((item) => item.settlementStatus === searchFormData.settlementStatus)
+  if (searchFormData.value.settlementStatus) {
+    result = result.filter((item) => item.settlementStatus === searchFormData.value.settlementStatus)
   }
 
   // 根据单据日期范围过滤
-  if (searchFormData.startTime) {
-    result = result.filter((item) => item.orderDate >= searchFormData.startTime!)
+  if (searchFormData.value.startTime) {
+    result = result.filter((item) => item.orderDate >= searchFormData.value.startTime!)
   }
 
-  if (searchFormData.endTime) {
-    result = result.filter((item) => item.orderDate <= searchFormData.endTime!)
+  if (searchFormData.value.endTime) {
+    result = result.filter((item) => item.orderDate <= searchFormData.value.endTime!)
   }
 
   return result

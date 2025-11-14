@@ -577,7 +577,7 @@ const handleDeleteLogistics = (row: any) => {
 }
 
 // 获取系统设置
-const fetchSystemSettings = () => {
+const fetchSystemSettings = (): Promise<void> => {
   return getSystemSettings().then(res => {
     console.log('获取系统设置接口完整响应:', res)
     console.log('响应数据 data 字段:', res.data)
