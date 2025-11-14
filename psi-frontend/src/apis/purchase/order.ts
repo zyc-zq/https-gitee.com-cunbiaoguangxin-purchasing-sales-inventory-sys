@@ -941,5 +941,55 @@ export class PurchaseOrderAPI {
     
     return cleaned
   }
+
+  /**
+   * 导入采购订单数据
+   * 接口路径: /j3-purchase/purchase-order/import-bor
+   * 请求方法: POST
+   * 请求类型: multipart/form-data
+   * @param file 要上传的Excel文件
+   * @returns 响应数据
+   */
+  static async importPurchaseOrders(
+    file: File
+  ): Promise<ApiResponse<string>> {
+    try {
+      if (!file) {
+        throw new Error('文件不能为空')
+      }
+
+      // 验证文件类型
+      const fileName = file.name.toLowerCase()
+      if (!fileName.endsWith('.xlsx') && !fileName.endsWith('.xls')) {
+        throw new Error('只支持上传 .xlsx 或 .xls 格式的Excel文件')
+      }
+
+      console.log('📤 [导入采购订单] 开始上传文件:', {
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type,
+        url: `${currBaseUrl}/import-bor`
+      })
+
+      // 使用 postWithFile 方法上传文件
+      const result = await this.http.postWithFile<string>(
+        `${currBaseUrl}/import-bor`,
+        { file },
+        {
+          showLoading: true
+        }
+      )
+
+      console.log('✅ [导入采购订单] 上传成功:', result)
+      return result
+    } catch (error: any) {
+      console.error('❌ [导入采购订单] 上传失败:', error)
+      if (error.response) {
+        console.error('响应数据:', error.response.data)
+        console.error('响应状态:', error.response.status)
+      }
+      throw error
+    }
+  }
 }
 

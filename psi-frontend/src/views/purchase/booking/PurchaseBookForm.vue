@@ -37,6 +37,8 @@
             :show-batch="true"
             :show-refresh="false"
             :table-columns="columns"
+            :import-api="handleImportFile"
+            :template-file-name="'采购订单导入模板'"
             @batch="onBatch"
             @import-data="onImportData"
           />
@@ -345,14 +347,39 @@ const onBatch = () => {
   ElMessage.info('打开批量操作窗口')
 }
 
-/** 承接 OperationButtons 的导入数据 */
-const onImportData = async (rows: any[]) => {
-  // TODO: 调用导入接口
-  // await PurchaseOrderAPI.importPurchaseOrders(rows)
+/** 处理文件导入 - 直接上传文件到接口 */
+const handleImportFile = async (file: File) => {
+  try {
+    const response = await PurchaseOrderAPI.importPurchaseOrders(file)
+    return response
+  } catch (error: any) {
+    // 错误已经在 API 层处理，这里直接抛出
+    throw error
+  }
+}
+
+/** 承接 OperationButtons 的导入数据事件 */
+const onImportData = async (data: any) => {
+  // 如果提供了 importApi，data 会是 { success, result, file } 格式
+  if (data && typeof data === 'object' && 'success' in data) {
+    if (data.success) {
+      // 导入成功
+      ElMessage.success(data.result?.message || '导入成功')
+      // 重新加载列表
+      purchaseSearchRef.value?.search?.({})
+    } else {
+      // 导入失败（错误信息已经在 API 层显示）
+      console.error('导入失败:', data.error)
+    }
+    return
+  }
   
-  // 导入成功后重新加载列表
-  purchaseSearchRef.value?.search?.({})
-  ElMessage.success(`已导入 ${rows.length} 条记录`)
+  // 兼容旧的数据格式（解析Excel后的数据数组）
+  if (Array.isArray(data)) {
+    // TODO: 如果需要支持解析Excel后导入，可以在这里处理
+    ElMessage.success(`已导入 ${data.length} 条记录`)
+    purchaseSearchRef.value?.search?.({})
+  }
 }
 
 /* 删除 */

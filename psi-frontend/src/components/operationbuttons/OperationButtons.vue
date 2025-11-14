@@ -46,9 +46,12 @@
                   :show-file-list="false"
                   accept=".xlsx,.xls"
                   :on-change="handleFileChange"
+                  :disabled="uploading"
                   style="display: inline-block;"
                 >
-                  <el-button type="primary" class="upload-btn">上传模板</el-button>
+                  <el-button type="primary" class="upload-btn" :loading="uploading">
+                    {{ uploading ? '上传中...' : '上传模板' }}
+                  </el-button>
                 </el-upload>
               </div>
               
@@ -107,7 +110,12 @@ const props = defineProps({
     // 期望的列配置格式: [{ prop: 'id', label: 'ID', type: 'number', width: 80 }, ...]
   },
   // 模板文件名
-  templateFileName: { type: String, default: '数据导入模板' }
+  templateFileName: { type: String, default: '数据导入模板' },
+  // 导入API函数 - 如果提供，将直接上传文件到接口；否则解析Excel后emit数据
+  importApi: {
+    type: Function,
+    default: null
+  }
 })
 
 // 定义事件
@@ -122,6 +130,8 @@ const activeTab = ref('import')
 const uploadRef = ref(null)
 const uploadedData = ref([])
 const matchedColumns = ref([])
+const uploading = ref(false)
+const currentFile = ref(null)
 
 const openAddDialog = () => {
   addDialogVisible.value = true
@@ -263,7 +273,40 @@ const downloadDefaultTemplate = () => {
 }
 
 // 处理文件上传
-const handleFileChange = (file) => {
+const handleFileChange = async (file) => {
+  // 如果提供了 importApi 函数，直接上传文件到接口
+  if (props.importApi && typeof props.importApi === 'function') {
+    uploading.value = true
+    currentFile.value = file.raw
+    
+    try {
+      // 调用导入API函数
+      const result = await props.importApi(file.raw)
+      
+      // 上传成功
+      console.log('文件上传成功:', result)
+      
+      // 触发导入成功事件
+      emit('import-data', { success: true, result, file: file.raw })
+      
+      // 清空文件并关闭弹窗
+      clearUploadedData()
+      batchDialogVisible.value = false
+      
+      return
+    } catch (error) {
+      console.error('文件上传失败:', error)
+      // 触发导入失败事件
+      emit('import-data', { success: false, error, file: file.raw })
+      // 不清空文件，让用户可以重试
+      uploading.value = false
+      return
+    } finally {
+      uploading.value = false
+    }
+  }
+  
+  // 如果没有提供 importApi，使用原有的解析Excel逻辑
   const reader = new FileReader()
   reader.onload = (e) => {
     try {
