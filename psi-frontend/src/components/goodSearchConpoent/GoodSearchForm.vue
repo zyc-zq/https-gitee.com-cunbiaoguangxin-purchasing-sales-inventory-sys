@@ -760,6 +760,7 @@ interface Emits {
   (e: 'update:modelValue', value: SearchFormData): void
   (e: 'search', value: SearchFormData): void
   (e: 'confirm', value: any): void
+  (e: 'reset'): void
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -987,6 +988,7 @@ const resetForm = () => {
     searchFormRef.value.resetFields()
   }
   initFormData()
+  emit('reset')
 }
 
 // 监听外部数据变化

@@ -2,18 +2,45 @@
  * @Description: 搜索组件-获取仓库列表（条件+分页）
 -->
 <template>
-  <GoodSearchForm 
-    v-model="searchForm" 
-    :config="searchConfig" 
-    @search="handleSearch"
-    @confirm="handleConfirm"
-  />
+  <div class="warehouse-search-container">
+    <GoodSearchForm 
+      v-model="searchForm" 
+      :config="searchConfig" 
+      @search="handleSearch"
+      @confirm="handleConfirm"
+    />
+    
+    <!-- 搜索结果列表 -->
+    <div v-if="searchResults.length > 0" class="search-results">
+      <el-table
+        :data="searchResults"
+        stripe
+        highlight-current-row
+        @row-click="handleRowClick"
+        style="width: 100%; margin-top: 16px;"
+        max-height="400"
+      >
+        <el-table-column prop="name" label="仓库名称" width="200" />
+        <el-table-column prop="code" label="仓库编号" width="150" />
+        <el-table-column prop="address" label="仓库地址" show-overflow-tooltip />
+      </el-table>
+    </div>
+    
+    <!-- 无搜索结果提示 -->
+    <div v-if="hasSearched && searchResults.length === 0" class="no-results">
+      <el-empty description="未找到匹配的仓库" />
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
+import { ElMessage } from 'element-plus'
 import GoodSearchForm from './GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
+// import { getWarehouseList } from '@/apis/common' // 临时注释，使用本地数据
+import type { Warehouse } from '@/apis/common/type'
+import { filterWarehouses } from './mockData'
 
 // 定义分页数据类型
 interface PaginationModel {
@@ -37,6 +64,16 @@ const emit = defineEmits<{
  * 搜索表单数据
  */
 const searchForm = ref<SearchFormData>({})
+
+/**
+ * 搜索结果列表
+ */
+const searchResults = ref<Warehouse[]>([])
+
+/**
+ * 是否已搜索过
+ */
+const hasSearched = ref(false)
 
 /**
  * 搜索配置
@@ -83,25 +120,47 @@ const searchConfig = reactive<GoodSearchConfig>({
 /**
  * 处理搜索事件
  */
-function handleSearch(formData: SearchFormData) {
-  // 在这里处理搜索逻辑，比如调用API
-  // 可以根据实际需求将参数转换为后端需要的格式
-  const searchParams = {
-    id: formData.warehouseId, // 仓库唯一标识
-    name: formData.warehouseName, // 仓库名称
-    number: formData.warehouseCode, // 仓库编号
-    pageIndex: props.pagination?.pageIndex || 1, // 当前页码
-    pageSize: props.pagination?.pageSize || 20 // 每页数据条数
-  }
+async function handleSearch(formData: SearchFormData) {
+  try {
+    hasSearched.value = true
+    
+    // 构建搜索参数
+    const searchParams: Record<string, any> = {}
+    if (formData.warehouseId) {
+      searchParams.id = formData.warehouseId
+    }
+    if (formData.warehouseName) {
+      searchParams.name = formData.warehouseName
+    }
+    if (formData.warehouseCode) {
+      searchParams.code = formData.warehouseCode
+    }
 
-  // 触发搜索事件，将参数传递给父组件
-  emit('search', searchParams)
+    // 临时使用本地模拟数据
+    // const results = await getWarehouseList(searchParams)
+    const results = filterWarehouses(searchParams)
+    searchResults.value = results || []
+
+    // 触发搜索事件，将参数传递给父组件
+    emit('search', {
+      id: formData.warehouseId,
+      name: formData.warehouseName,
+      number: formData.warehouseCode,
+      pageIndex: props.pagination?.pageIndex || 1,
+      pageSize: props.pagination?.pageSize || 20
+    })
   
   // 触发确认事件，将参数传递给父组件
   emit('confirm', searchParams)
 
-  // 调用搜索API
-  // searchWarehouse(searchParams)
+    if (results.length === 0) {
+      ElMessage.warning('未找到匹配的仓库')
+    }
+  } catch (error: any) {
+    console.error('搜索仓库失败:', error)
+    ElMessage.error('搜索仓库失败，请稍后重试')
+    searchResults.value = []
+  }
 }
 
 /**
@@ -110,6 +169,20 @@ function handleSearch(formData: SearchFormData) {
 function handleConfirm(params: any) {
   // 将 confirm 事件传递给父组件
   emit('confirm', params)
+}
+
+/**
+ * 处理表格行点击事件（选择仓库）
+ */
+function handleRowClick(row: Warehouse) {
+  // 触发确认事件，传递选中的仓库信息
+  emit('confirm', {
+    ...row,
+    // 确保这些字段存在（用于兼容不同的字段名）
+    warehouseName: row.name,
+    warehouseId: row.id
+  })
+  ElMessage.success(`已选择仓库：${row.name}`)
 }
 
 // 暴露方法给父组件

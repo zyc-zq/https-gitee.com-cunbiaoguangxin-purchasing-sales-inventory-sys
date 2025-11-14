@@ -117,7 +117,8 @@ export default {
           // 关闭网络加载提示
           closeLoading()
           // 根据状态码处理数据
-          if ('code' in response.data) {
+          // 确保 response.data 是对象类型，避免使用 'in' 操作符时出错
+          if (response.data && typeof response.data === 'object' && 'code' in response.data) {
             const data = response.data
             switch (data.code) {
               case dataCode.SUCCESS:
@@ -146,8 +147,57 @@ export default {
                 return Promise.resolve(response)
               case dataCode.CONTENT_TYPE_ERR:
               case dataCode.PARAMS_INVALID:
+                // 打印详细的参数错误信息，方便调试
+                console.error('参数错误响应:', {
+                  code: data.code,
+                  message: data.message,
+                  data: data.data,
+                  fullResponse: response.data
+                })
                 ElMessage.warning(data.message || '请求参数或请求头错误')
                 return Promise.resolve(response)
+              case dataCode.SERVER_ERROR:
+                // 服务器错误，检查是否是数据库连接超时
+                const errorData = typeof data.data === 'string' ? data.data : JSON.stringify(data.data)
+                let errorMessage = data.message || '服务器错误'
+                
+                // 优先使用 data.data 中的错误信息（如果它是字符串且不为空）
+                if (typeof data.data === 'string' && data.data.trim()) {
+                  // 识别数据库连接超时错误
+                  if (errorData && (
+                    errorData.includes('JDBC Connection') ||
+                    errorData.includes('wait_timeout') ||
+                    errorData.includes('CommunicationsException') ||
+                    errorData.includes('autoReconnect')
+                  )) {
+                    errorMessage = '数据库连接超时，请稍后重试。如问题持续，请联系管理员检查数据库连接配置。'
+                    console.error('数据库连接超时错误:', {
+                      code: data.code,
+                      message: data.message,
+                      data: data.data
+                    })
+                  } else {
+                    // 使用 data.data 中的具体错误信息（如"明细行不存在"）
+                    errorMessage = data.data
+                    console.error('服务器错误响应:', {
+                      code: data.code,
+                      message: data.message,
+                      data: data.data,
+                      fullResponse: response.data
+                    })
+                  }
+                } else {
+                  // data.data 不是字符串或为空，使用默认的 message
+                  console.error('服务器错误响应:', {
+                    code: data.code,
+                    message: data.message,
+                    data: data.data,
+                    fullResponse: response.data
+                  })
+                }
+                
+                ElMessage.error(errorMessage)
+                return Promise.reject(response)
               default:
                 return Promise.reject(response)
             }

@@ -313,13 +313,6 @@
         </template>
       </el-dialog>
 
-      <!-- 你的商品选择弹窗（文件名：operationpoptable.vue） -->
-      <OperationPopTable
-        v-if="showProductPopup"
-        @confirm="handleTableProductConfirm"
-        @close="showProductPopup = false"
-      />
-
       <!-- 状态栏 -->
       <div class="grid-status">
         <span class="status-item">总条数: {{ totalCount }}</span>
@@ -331,13 +324,13 @@
     </div>
 
     <!-- 底部表单 -->
-    <DocumentForm :fields="purchaseOrderFields" />
+    <DocumentForm ref="documentFormRef" :fields="purchaseOrderFields" />
 
-    <!-- 商品选择弹窗 -->
+    <!-- 商品选择弹窗（用于 el-table） -->
     <OperationPopTable
       v-if="showProductPopup"
-      @confirm="handleProductConfirm"
-      @close="handleProductPopupClose"
+      @confirm="handleTableProductConfirm"
+      @close="showProductPopup = false"
     />
 
     <!-- 生成单据弹窗 -->
@@ -371,6 +364,8 @@ import type { GridReadyEvent, GridApi, ColDef, GridOptions } from 'ag-grid-commu
 import { Check, Refresh, Search, Setting, Edit, Delete } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { usePurchaseStore } from '@/stores/purchase'
+import { PurchaseNoteAPI } from '@/apis/purchase/purchaseOrder'
+import type { PurchaseNoteAddDTO } from '@/apis/purchase/purchaseOrder/type'
 
 import axios from 'axios'
 
@@ -397,11 +392,16 @@ import { ArrowDown } from '@element-plus/icons-vue'
 // 供应商选择对话框
 const showSupplierDialog = ref(false)
 
+// 供应商ID（用于接口调用）
+const supplierId = ref<number | string | null>(null)
+
 // 处理供应商搜索
 function handleSupplierSearch(params: any) {
   if (params && typeof params === 'object') {
     const name = params.name || params.supplierName || ''
+    const id = params.id || params.key || params.supplierId || null
     headerForm.supplier = name || ''
+    supplierId.value = id
   }
   showSupplierDialog.value = false
 }
@@ -409,7 +409,11 @@ function handleSupplierSearch(params: any) {
 // 清除供应商
 function handleClearSupplier() {
   headerForm.supplier = ''
+  supplierId.value = null
 }
+
+// DocumentForm 引用
+const documentFormRef = ref<InstanceType<typeof DocumentForm> | null>(null)
 
 /** 计算 el 内（纯文本）的光标位置 */
 function getCaretPosition(el: HTMLElement): number {
@@ -483,23 +487,55 @@ function onEditableBlur(row: any, field: EditableField, e: Event) {
 const currentWarehouseIndex = ref<number | null>(null)
 const batchWarehouseVisible = ref(false)
 
+// 表格数据定义（需要在 computed 之前定义）
+const tableData = ref([
+  {
+    productName: '',
+    productCode: '',
+    spec: '',
+    attr: '',
+    unit: '',
+    warehouse: '',
+    warehouseId: null,
+    price: '',
+    quantity: '',
+    amount: '',
+    taxRate: '',
+    taxAmount: '',
+    total: '',
+    remark: '',
+    key: null,
+    goodsId: null
+  }
+])
+
 // 总条数和总合计（状态栏数据）
 const totalCount = computed(
   () => tableData.value.filter((r: any) => r.productName && r.quantity > 0).length
 )
 
 const totalSum = computed(() => {
-  return tableData.value
+  const sum = tableData.value
     .filter((r) => r.productName)
-    .reduce((sum, r) => sum + (Number(r.price) || 0) * (Number(r.quantity) || 0), 0)
-    .toFixed(2)
+    .reduce((sum, r) => sum + (Number(r.total) || 0), 0)
+  return Number(sum.toFixed(2))
 })
+
+// 监听总合计变化，同步到 DocumentForm 的单据金额
+watch(totalSum, (newTotal) => {
+  if (documentFormRef.value?.formdata) {
+    documentFormRef.value.formdata.documentCost = newTotal
+    documentFormRef.value.formdata.documentBaseCost = newTotal
+  }
+}, { immediate: true })
 
 /** 单行选择确认 */
 function handleWarehouseConfirm(selected: any) {
   if (!selected || currentWarehouseIndex.value === null) return
   const row = tableData.value[currentWarehouseIndex.value]
   row.warehouse = selected.name || selected.warehouseName || ''
+  // 保存仓库ID（用于提交到后端）
+  row.warehouseId = selected.id || selected.warehouseId || null
   rowPopoverVisible.value[currentWarehouseIndex.value] = false
   recalculate(row)
   ElMessage.success(`已选择仓库：${row.warehouse}`)
@@ -509,48 +545,18 @@ function handleWarehouseConfirm(selected: any) {
 function handleBatchWarehouseSelect(selected: any) {
   if (!selected) return
   const selectedName = selected.name || selected.warehouseName || ''
+  const selectedId = selected.id || selected.warehouseId || null
   tableData.value.forEach((r) => {
     if (r.productName) {
       r.warehouse = selectedName
+      // 保存仓库ID（用于提交到后端）
+      r.warehouseId = selectedId
       recalculate(r)
     }
   })
   batchWarehouseVisible.value = false
   ElMessage.success(`已批量设置仓库：${selectedName}`)
 }
-
-const tableData = ref([
-  {
-    productName: '九九',
-    productCode: '2233535',
-    spec: '',
-    attr: '',
-    unit: '件',
-    warehouse: '',
-    price: 199,
-    quantity: 1,
-    amount: 199,
-    taxRate: 13,
-    taxAmount: 25.87,
-    total: 224.87,
-    remark: ''
-  },
-  {
-    productName: '',
-    productCode: '',
-    spec: '',
-    attr: '',
-    unit: '',
-    warehouse: '',
-    price: '',
-    quantity: '',
-    amount: '',
-    taxRate: '',
-    taxAmount: '',
-    total: '',
-    remark: ''
-  }
-])
 // 根据表格的行数，初始化一模一样长度的弹层可见性数组
 const rowPopoverVisible = ref<boolean[]>(tableData.value.map(() => false))
 
@@ -632,26 +638,38 @@ function updateStatusBar() {
 
 // ====== OperationPopTable -> 表格 的回填（不影响你 ag-grid 的 handleProductConfirm）======
 function handleTableProductConfirm(selected: any[]) {
+  console.log('handleTableProductConfirm 被调用，selected:', selected, 'currentRowIndex:', currentRowIndex.value)
   if (!selected || selected.length === 0 || currentRowIndex.value === null) {
+    console.warn('商品选择失败：selected为空或currentRowIndex为null')
     showProductPopup.value = false
     return
   }
   const first = selected[0]
   const row = tableData.value[currentRowIndex.value]
 
+  if (!row) {
+    console.error('无法找到对应的行数据，索引:', currentRowIndex.value)
+    showProductPopup.value = false
+    return
+  }
+
   // 适配你的商品结构字段名（如有不同自己改一下）
-  row.productName = first.name
-  row.productCode = first.code
-  row.spec = first.model || ''
-  row.attr = first.category || ''
+  row.productName = first.name || first.productName || ''
+  row.productCode = first.code || first.productCode || ''
+  row.spec = first.model || first.spec || ''
+  row.attr = first.category || first.attr || ''
   row.unit = first.unit || ''
   row.warehouse = row.warehouse || '' // 不覆盖已有仓库
-  row.price = first.purchasePrice ?? 0
+  row.price = first.purchasePrice ?? first.price ?? 0
   row.quantity = first.quantity ?? 1
   row.taxRate = row.taxRate ?? 13
+  // 保存商品ID（用于提交到后端）
+  row.key = first.id || first.key || ''
+  row.goodsId = first.id || first.key || ''
 
   recalculate(row)
   showProductPopup.value = false
+  currentRowIndex.value = null // 重置索引
 
   // 保证最后一行始终为空行
   const last = tableData.value[tableData.value.length - 1]
@@ -663,29 +681,38 @@ function handleTableProductConfirm(selected: any[]) {
       attr: '',
       unit: '',
       warehouse: '',
+      warehouseId: null,
       price: '',
       quantity: '',
       amount: '',
       taxRate: '',
       taxAmount: '',
       total: '',
-      remark: ''
+      remark: '',
+      key: null,
+      goodsId: null
     })
+    // 同步添加 rowPopoverVisible 数组项
+    rowPopoverVisible.value.push(false)
   }
 }
 
 // 仓库选项
 // const warehouseOptions = ['1', '23', '九岁', '哈哈哈', '二仓']
 
-// 点击“操作”按钮
+// 点击"操作"按钮
 function openProductPopup(index: number) {
+  console.log('打开商品选择弹窗，行索引:', index)
   currentRowIndex.value = index
   showProductPopup.value = true
+  console.log('currentRowIndex:', currentRowIndex.value, 'showProductPopup:', showProductPopup.value)
 }
 
 // 删除行
 function deleteRow(index: number) {
   tableData.value.splice(index, 1)
+  // 同步更新 rowPopoverVisible 数组
+  rowPopoverVisible.value.splice(index, 1)
   ElMessage.success('已删除该行')
 }
 
@@ -1374,37 +1401,212 @@ const handleProductConfirm = (selectedProducts: any[]) => {
 /**
  * 保存按钮处理函数
  */
-function handleSave() {
+async function handleSave() {
   console.log('保存数据')
   console.log('头部表单数据:', headerForm)
 
-  // 获取当前表格数据
-  const tableData: any[] = []
-  if (grid.options.api) {
-    grid.options.api.forEachNode((node: any) => {
-      if (node.data) {
-        tableData.push(node.data)
+  try {
+    // 获取当前表格数据（优先使用 el-table 的 tableData，如果没有则使用 AG-Grid）
+    let validTableData: any[] = []
+    
+    // 优先使用 el-table 的数据
+    if (tableData.value && tableData.value.length > 0) {
+      // 过滤掉空行（没有商品名称的行）
+      validTableData = tableData.value.filter((row: any) => row.productName && row.productName.trim() !== '')
+    } else if (grid.options.api) {
+      // 如果没有 el-table 数据，使用 AG-Grid 数据
+      grid.options.api.forEachNode((node: any) => {
+        if (node.data && node.data.key != null) {
+          validTableData.push(node.data)
+        }
+      })
+    }
+
+    // 验证是否有商品数据
+    if (validTableData.length === 0) {
+      ElMessage.warning('请至少添加一条商品数据')
+      return
+    }
+
+    // 获取底部表单数据
+    const documentFormData = documentFormRef.value?.formdata
+    if (!documentFormData) {
+      ElMessage.error('无法获取底部表单数据')
+      return
+    }
+
+    // 验证必填字段
+    if (!supplierId.value) {
+      ElMessage.warning('请选择供应商')
+      return
+    }
+    
+    // 验证供应商ID是否在Java int范围内（-2147483648 到 2147483647）
+    const supplierIdNum = Number(supplierId.value)
+    const INT_MIN = -2147483648
+    const INT_MAX = 2147483647
+    if (isNaN(supplierIdNum) || supplierIdNum < INT_MIN || supplierIdNum > INT_MAX) {
+      ElMessage.error(
+        `供应商ID值超出范围（${supplierId.value}）。Java int类型范围：${INT_MIN} 到 ${INT_MAX}。请联系后端开发人员将supplier字段改为Long类型。`
+      )
+      console.error('供应商ID超出范围:', {
+        supplierId: supplierId.value,
+        supplierIdNum,
+        intRange: `${INT_MIN} 到 ${INT_MAX}`
+      })
+      return
+    }
+    if (!headerForm.documentNumber) {
+      ElMessage.warning('请输入单据编号')
+      return
+    }
+    if (!headerForm.documentDate) {
+      ElMessage.warning('请选择单据日期')
+      return
+    }
+    if (!documentFormData.relatedPerson) {
+      ElMessage.warning('请选择关联人员')
+      return
+    }
+    if (!documentFormData.settlementAccount) {
+      ElMessage.warning('请选择结算账户')
+      return
+    }
+    
+    // 验证结算账户ID是否有效
+    // 后端需要字符串类型的账户ID
+    const accountId = documentFormData.settlementAccount
+    if (!accountId) {
+      ElMessage.warning('请选择有效的结算账户')
+      return
+    }
+
+    // 组装采购单主表数据
+    const purchaseNoteBuyDTO = {
+      account: accountId,
+      actual: Number(documentFormData.actualAmount) || 0,
+      cost: Number(documentFormData.documentFee) || 0,
+      data: documentFormData.remarks || '',
+      file: documentFormData.documentAttachment?.[0]?.url || '',
+      logistics: documentFormData.logistics?.number || documentFormData.logistics?.name || '',
+      money: Number(documentFormData.paidAmount) || 0,
+      number: headerForm.documentNumber,
+      people: Number(documentFormData.relatedPerson) || 0,
+      source: 0, // 采购单默认为0，如果是从采购订单生成则为非0
+      supplier: Number(supplierId.value),
+      time: headerForm.documentDate,
+      total: Number(documentFormData.documentCost) || 0
+    }
+
+    // 组装采购单明细数据
+    const purchaseNoteInfoDTOS = validTableData.map((row: any, index: number) => {
+      // 根据实际使用的表格类型，字段名可能不同
+      // el-table 使用: productName, productCode, spec, attr, unit, warehouse, price, quantity, taxRate, amount, taxAmount, total, remark
+      // AG-Grid 使用: name, number, spec, attr, unit, warehouse, price, nums, tax, total, tpt, data
+      
+      const isElTable = row.productName !== undefined
+      
+      // 将 goods ID 转换为字符串类型
+      const goodsId = row.key || row.goodsId || ''
+      if (!goodsId) {
+        throw new Error(`第 ${index + 1} 行的商品ID不能为空，请选择商品`)
+      }
+      const goods = String(goodsId)
+      
+      // 将 warehouse ID 转换为数字类型（后端期望 number 类型）
+      if (!row.warehouseId) {
+        throw new Error(`第 ${index + 1} 行的仓库ID不能为空，请选择仓库`)
+      }
+      const warehouse = Number(row.warehouseId)
+      if (isNaN(warehouse) || warehouse === 0) {
+        throw new Error(`第 ${index + 1} 行的仓库ID格式错误，请重新选择仓库`)
+      }
+      
+      // 确保 unit 是字符串类型
+      const unitValue = row.unit || ''
+      const unit = typeof unitValue === 'string' ? unitValue : String(unitValue)
+      
+      // 计算折扣额和折后金额（el-table 可能没有 discount 字段，默认为 0）
+      const discount = Number(row.discount) || 0
+      // el-table 使用 amount（金额），AG-Grid 使用 total
+      const baseAmount = isElTable ? (Number(row.amount) || 0) : (Number(row.total) || 0)
+      const dsc = baseAmount * (discount / 100)
+      const discountedTotal = baseAmount - dsc
+
+      // 计算税额和价税合计
+      // el-table 使用 taxRate（税率），AG-Grid 使用 tax
+      const taxRate = isElTable ? (Number(row.taxRate) || 0) : (Number(row.tax) || 0)
+      const tat = discountedTotal * (taxRate / 100)
+      const tpt = discountedTotal + tat
+
+      return {
+        account: String(documentFormData.settlementAccount || ''),
+        actual: Number(documentFormData.actualAmount) || 0,
+        attr: row.attr || '',
+        batch: row.batch || '',
+        cost: Number(documentFormData.documentFee) || 0,
+        data: isElTable ? (row.remark || row.data || '') : (row.data || ''),
+        data2: '',
+        discount: discount,
+        dsc: dsc,
+        goods: goods, // 商品ID，字符串类型
+        goodsNumber: isElTable ? (row.productCode || '') : (row.number || ''),
+        logistics: documentFormData.logistics?.number || documentFormData.logistics?.name || '',
+        mfd: new Date().toISOString().split('T')[0], // 生产日期，默认今天
+        money: Number(documentFormData.paidAmount) || 0,
+        name: isElTable ? (row.productName || '') : (row.name || ''),
+        noteTotal: Number(documentFormData.documentCost) || 0,
+        number: headerForm.documentNumber,
+        nums: isElTable ? (Number(row.quantity) || 0) : (Number(row.nums) || 0),
+        people: String(documentFormData.relatedPerson || ''),
+        price: Number(row.price) || 0,
+        serial: '[]', // 序列号，默认为空数组
+        source: '0', // 关联详情ID，默认为0
+        spec: row.spec || '',
+        supplier: String(supplierId.value || ''),
+        tat: tat,
+        tax: taxRate,
+        time: headerForm.documentDate,
+        total: discountedTotal,
+        tpt: tpt,
+        unit: unit, // 确保是字符串类型
+        warehouse: warehouse // 仓库ID，数字类型
       }
     })
+
+    // 组装请求数据
+    const requestData: PurchaseNoteAddDTO = {
+      purchaseNoteBuyDTO,
+      purchaseNoteInfoDTOS
+    }
+
+    console.log('📤 准备提交采购单数据:', JSON.stringify(requestData, null, 2))
+
+    // 调用新增采购单接口
+    const result = await PurchaseNoteAPI.addPurchaseNote(requestData)
+
+    console.log('✅ 采购单保存成功:', result)
+
+    // 保存到 Pinia store（用于页面恢复）
+    purchaseStore.savePurchaseOrderData({
+      headerForm: {
+        supplier: form.supplier || headerForm.supplier,
+        documentDate: headerForm.documentDate,
+        documentNumber: headerForm.documentNumber
+      },
+      tableData: validTableData,
+      isAudited: true,
+      isChecked: isChecked.value
+    })
+
+    // 保存成功后，设置为已审核状态
+    isAudited.value = true
+    ElMessage.success(`采购单保存成功，共 ${validTableData.length} 条商品数据`)
+  } catch (error: any) {
+    console.error('❌ 保存采购单失败:', error)
+    const errorMessage = error.message || error.response?.data?.message || '保存失败，请检查数据后重试'
+    ElMessage.error(errorMessage)
   }
-
-  // 保存到 Pinia store
-  purchaseStore.savePurchaseOrderData({
-    headerForm: {
-      supplier: form.supplier || headerForm.supplier,
-      documentDate: headerForm.documentDate,
-      documentNumber: headerForm.documentNumber
-    },
-    tableData: tableData,
-    isAudited: true,
-    isChecked: isChecked.value
-  })
-
-  console.log('💾 已保存到 store:', tableData.length, '条数据')
-
-  // 保存成功后，设置为已审核状态
-  isAudited.value = true
-  ElMessage.success(`保存成功，已保存 ${tableData.length} 条数据`)
 }
 
 /**

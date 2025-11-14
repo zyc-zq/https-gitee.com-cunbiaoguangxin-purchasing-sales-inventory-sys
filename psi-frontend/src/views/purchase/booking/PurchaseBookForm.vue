@@ -4,12 +4,12 @@
     <div class="toolbar">
       <div class="toolbar-left">
         <!-- 左上角搜索组件 -->
-        <GoodSearchForm
-          :model-value="searchModel"
-          @update:model-value="(val) => Object.assign(searchModel, val)"
+        <PurchaseSearchForm
+          :page-index="currentPage"
+          :page-size="pageSize"
           class="mr-8"
-          @search="onGoodSearch"
-          ref="goodSearchRef"
+          @search="handlePurchaseSearch"
+          ref="purchaseSearchRef"
         />
       </div>
       <div class="toolbar-right">
@@ -37,6 +37,13 @@
             :show-batch="true"
             :show-refresh="false"
             :table-columns="columns"
+            :import-api="handleImportFile"
+            :template-file-name="'采购订单导入模板'"
+            :export-simple-report-api="handleExportSimpleReport"
+            :selected-order-ids="selectedOrderIds"
+            :export-detail-report-api="handleExportDetailReport"
+            export-file-name="简单报表导出"
+            export-detail-file-name="详细报表导出"
             @batch="onBatch"
             @import-data="onImportData"
           />
@@ -95,7 +102,11 @@
           <el-table-column fixed="right" label="相关操作" width="170" align="center">
             <template #default="scope">
               <div class="op-row">
-                <el-button size="small" class="op-btn op-gray" @click="openDetail(scope.row)"
+                <el-button 
+                  size="small" 
+                  class="op-btn op-gray" 
+                  :loading="loadingDetail && currentRow?.id === scope.row.id"
+                  @click="openDetail(scope.row)"
                   >详情</el-button
                 >
                 <el-button size="small" class="op-btn op-gray" @click="onDelete(scope.row)"
@@ -133,10 +144,12 @@
           <el-pagination
             background
             layout="prev, pager, next, sizes, jumper, total"
-            :total="tableData.length"
+            :total="total"
             v-model:current-page="currentPage"
             v-model:page-size="pageSize"
             :page-sizes="[10, 20, 30, 50, 100]"
+            @current-change="handlePageChange"
+            @size-change="handleSizeChange"
           />
         </div>
         <div class="status-right">
@@ -166,26 +179,58 @@ import {
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import PurchaseBookDetailDialog from './PurchaseBookDetailDialog.vue'
+import type { PurchaseOrderListQuery, PurchaseOrderListItem } from '@/apis/purchase/PurchaseBooking/order'
+import { PurchaseOrderAPI } from '@/apis/purchase/PurchaseBooking/order'
+import type { PageDTO } from '@/apis/type'
 
 /** 外部组件 */
-import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
+import { PurchaseSearchForm } from '@/components/goodSearchConpoent'
 import OperationButtons from '@/components/operationbuttons/OperationButtons.vue'
 
 const detailVisible = ref(false)
 const currentRow = ref<RowData | null>(null)
+const loadingDetail = ref(false)
 
-const openDetail = (row: RowData) => {
-  currentRow.value = row
-  detailVisible.value = true
+const openDetail = async (row: RowData) => {
+  if (!row.id) {
+    ElMessage.warning('订单ID不存在，无法获取详情')
+    return
+  }
+
+  loadingDetail.value = true
+  try {
+    // 调用接口获取订单详情
+    const response = await PurchaseOrderAPI.getPurchaseOrderDetail(row.id)
+    
+    if (response.code === 10000 && response.data) {
+      // 将详情数据传递给对话框
+      currentRow.value = {
+        ...row,
+        detailData: response.data
+      }
+      detailVisible.value = true
+    } else {
+      ElMessage.error(response.message || '获取订单详情失败')
+    }
+  } catch (error: any) {
+    console.error('获取订单详情失败:', error)
+    const errorMessage = error?.response?.data?.message || error?.message || '获取订单详情失败，请稍后重试'
+    ElMessage.error(errorMessage)
+  } finally {
+    loadingDetail.value = false
+  }
 }
+
 const handleDetailSave = (payload: any) => {
-  // 这里按需把修改回写到表格或提交后端
-  // 示例：仅提示并关闭
-  ElMessage.success('详情已保存（示例）')
+  // 保存操作已在 PurchaseBookDetailDialog 组件内部完成
+  // 这里只需要关闭对话框并刷新列表
   detailVisible.value = false
+  // 保存成功后刷新列表
+  purchaseSearchRef.value?.search?.({})
 }
 
 interface RowData {
+  id?: number
   org: string
   supplier: string
   date: string
@@ -198,53 +243,11 @@ interface RowData {
   stockStatus: string
   maker: string
   remark: string
+  detailData?: any // 详情数据
 }
 
-/* 示例数据 */
-const tableData = ref<RowData[]>([
-  {
-    org: '默认组织',
-    supplier: '郑州方之花医药科技有限公司',
-    date: '2025-10-26',
-    orderNo: 'CGDD2510262244385',
-    amount: 12500,
-    realAmount: 12500,
-    arrivalDate: '',
-    contact: '张三',
-    auditStatus: '已审核',
-    stockStatus: '未入库',
-    maker: '管理员',
-    remark: '紧急采购订单'
-  },
-  {
-    org: '默认组织',
-    supplier: '北京华康医药有限公司',
-    date: '2025-10-25',
-    orderNo: 'CGDD2510252144123',
-    amount: 8900,
-    realAmount: 8900,
-    arrivalDate: '',
-    contact: '李四',
-    auditStatus: '已审核',
-    stockStatus: '已入库',
-    maker: '管理员',
-    remark: '常规补货'
-  },
-  {
-    org: '默认组织',
-    supplier: '上海康宁医疗器械公司',
-    date: '2025-10-24',
-    orderNo: 'CGDD2510241944088',
-    amount: 25600,
-    realAmount: 25600,
-    arrivalDate: '',
-    contact: '王五',
-    auditStatus: '未审核',
-    stockStatus: '未入库',
-    maker: '管理员',
-    remark: '年度采购计划'
-  }
-])
+/* 表格数据 */
+const tableData = ref<RowData[]>([])
 
 const columns = [
   { prop: 'org', label: '所属组织', width: 120 },
@@ -267,6 +270,40 @@ const handleSelectionChange = (rows: RowData[]) => {
   selected.value = rows
 }
 
+// 获取选中的订单ID数组
+const selectedOrderIds = computed(() => {
+  return selected.value.map(row => {
+    // 优先使用 id 字段，如果没有则使用 orderNo（单据编号）
+    return (row as any).id || row.orderNo || ''
+  }).filter(id => id !== '')
+})
+
+// 导出简单报表的处理函数
+const handleExportSimpleReport = async (orderId: string | number) => {
+  console.log('🔍 [父组件] handleExportSimpleReport 被调用，orderId:', orderId)
+  try {
+    const result = await PurchaseOrderAPI.exportSimpleReport(orderId)
+    console.log('🔍 [父组件] API 调用成功，result:', result)
+    return result
+  } catch (error: any) {
+    console.error('导出简单报表失败:', error)
+    throw error
+  }
+}
+
+// 导出详细报表的处理函数
+const handleExportDetailReport = async (ids: (string | number)[]) => {
+  console.log('🔍 [父组件] handleExportDetailReport 被调用，ids:', ids)
+  try {
+    const result = await PurchaseOrderAPI.exportDetailReport(ids)
+    console.log('🔍 [父组件] API 调用成功，result:', result)
+    return result
+  } catch (error: any) {
+    console.error('导出详细报表失败:', error)
+    throw error
+  }
+}
+
 const sortKey = ref<string>('')
 const sortOrder = ref<'asc' | 'desc' | ''>('')
 const sortTable = (key: string, order: 'asc' | 'desc') => {
@@ -285,162 +322,103 @@ const totalAmount = computed(() => tableData.value.reduce((s, r) => s + (r.amoun
 const totalRealAmount = computed(() => tableData.value.reduce((s, r) => s + (r.realAmount || 0), 0))
 const currentPage = ref(1)
 const pageSize = ref(10)
+const total = ref(0) // 总条数
 const pagedData = computed(() => {
-  const s = (currentPage.value - 1) * pageSize.value
-  return tableData.value.slice(s, s + pageSize.value)
+  // 后端分页，直接返回所有数据
+  return tableData.value
 })
 
-/** ---------------- 搜索组件对接（本地筛选） ---------------- */
-type SearchFormData = {
-  goods?: string
-  number?: string
-  supplier?: any
-  people?: any
-  user?: any
-  startTime?: string
-  endTime?: string
-  startArrival?: string
-  endArrival?: string
-  examine?: number | string // 1 未审核，2 已审核
-  state?: number | string // 1 未入库 / 2 部分入库 / 3 已入库 / 4 关闭
-  data?: string // 备注
-  [k: string]: any
-}
-const searchModel = reactive<SearchFormData>({})
-const goodSearchRef = ref<InstanceType<typeof GoodSearchForm> | null>(null)
+/** ---------------- 搜索组件对接 ---------------- */
+const purchaseSearchRef = ref<InstanceType<typeof PurchaseSearchForm> | null>(null)
 
-const originalAllData = ref<RowData[]>([])
-
-const toTime = (d?: string) => (d ? new Date(d).getTime() : NaN)
-const toText = (v: any) => {
-  if (v == null) return ''
-  if (typeof v === 'object') return v.label || v.name || v.text || String(v.id ?? '')
-  return String(v)
-}
-const includes = (src?: string, kw?: string) =>
-  (src ?? '').toLowerCase().includes((kw ?? '').trim().toLowerCase())
-
-const examineMap: Record<string | number, string> = { 1: '未审核', 2: '已审核' }
-const stockMap: Record<string | number, string> = {
-  1: '未入库',
-  2: '部分入库',
-  3: '已入库',
-  4: '关闭'
+// 将后端数据转换为前端 RowData 格式
+const convertToRowData = (item: PurchaseOrderListItem): RowData => {
+  return {
+    id: item.id,
+    org: item.frame || '默认组织',
+    supplier: item.supplier || '',
+    date: item.documentTime || '',
+    orderNo: item.number || '',
+    amount: typeof item.total === 'string' ? parseFloat(item.total) || 0 : item.total || 0,
+    realAmount: typeof item.actual === 'string' ? parseFloat(item.actual) || 0 : item.actual || 0,
+    arrivalDate: item.arrivalTime || '',
+    contact: item.people || '',
+    auditStatus: item.examine || '未审核',
+    stockStatus: item.state || '未入库',
+    maker: item.user || '',
+    remark: item.data || ''
+  }
 }
 
-const applyLocalFilter = (cond: SearchFormData) => {
-  const list = originalAllData.value.filter((row) => {
-    // goods：当前无商品字段，这里用 remark 兜底模糊
-    if (cond.goods && !includes(row.remark, cond.goods)) return false
-    if (cond.number && !includes(row.orderNo, cond.number)) return false
-    if (cond.supplier && !includes(row.supplier, toText(cond.supplier))) return false
-    if (cond.people && !includes(row.contact, toText(cond.people))) return false
-    if (cond.user && !includes(row.maker, toText(cond.user))) return false
-    if (cond.examine && row.auditStatus !== examineMap[cond.examine]) return false
-    if (cond.state && row.stockStatus !== stockMap[cond.state]) return false
-
-    // 单据时间
-    if (cond.startTime) {
-      const t = toTime(row.date)
-      if (!isNaN(t) && t < toTime(cond.startTime)) return false
-    }
-    if (cond.endTime) {
-      const t = toTime(row.date)
-      const e = toTime(cond.endTime)
-      if (!isNaN(t) && !isNaN(e) && t > new Date(e).setHours(23, 59, 59, 999)) return false
-    }
-
-    // 到货日期
-    if (cond.startArrival) {
-      const t = toTime(row.arrivalDate)
-      if (isNaN(t) || t < toTime(cond.startArrival)) return false
-    }
-    if (cond.endArrival) {
-      const t = toTime(row.arrivalDate)
-      const e = toTime(cond.endArrival)
-      if (isNaN(t) || (!isNaN(e) && t > new Date(e).setHours(23, 59, 59, 999))) return false
-    }
-
-    // 备注
-    if (cond.data && !includes(row.remark, cond.data)) return false
-
-    // 透传自定义字段（GoodSearchForm 若有 customFields）
-    for (const k in cond) {
-      if (
-        ![
-          'goods',
-          'number',
-          'supplier',
-          'people',
-          'user',
-          'startTime',
-          'endTime',
-          'startArrival',
-          'endArrival',
-          'examine',
-          'state',
-          'data'
-        ].includes(k)
-      ) {
-        const v = cond[k]
-        if (v == null || v === '') continue
-        if (!includes(row.remark, toText(v))) return false
-      }
-    }
-    return true
-  })
-
-  tableData.value = list
-  currentPage.value = 1
-}
-
-const onGoodSearch = (payload: SearchFormData) => {
-  applyLocalFilter(payload && Object.keys(payload).length ? payload : searchModel)
+// 处理采购搜索组件的搜索事件
+const handlePurchaseSearch = (query: PurchaseOrderListQuery, result: PageDTO<PurchaseOrderListItem>) => {
+  // 更新表格数据
+  tableData.value = (result.rows || []).map(convertToRowData)
+  total.value = result.total || 0
+  
+  console.log('采购订单搜索完成，共', total.value, '条，当前页', tableData.value.length, '条')
 }
 
 /** ---------------- 批量/导入/刷新 ---------------- */
+    
+
+/** ---------------- 批量/导入/刷新 ---------------- */
 const refreshing = ref(false)
-const onRefresh = () => {
+const onRefresh = async () => {
   if (refreshing.value) return
   refreshing.value = true
-  setTimeout(() => {
-    // 恢复原始数据 + 重置分页
-    tableData.value = JSON.parse(JSON.stringify(originalAllData.value))
+  try {
+    // 重置分页
     currentPage.value = 1
     // 重置搜索组件
-    goodSearchRef.value?.resetForm?.()
-    refreshing.value = false
+    purchaseSearchRef.value?.resetForm?.()
+    // 重新加载数据（通过搜索组件触发）
+    purchaseSearchRef.value?.search?.({})
     ElMessage.success('已刷新')
-  }, 700)
+  } catch (error) {
+    console.error('刷新失败:', error)
+  } finally {
+    refreshing.value = false
+  }
 }
 
 const onBatch = () => {
   ElMessage.info('打开批量操作窗口')
 }
 
-/** 承接 OperationButtons 的导入数据 */
-const onImportData = (rows: any[]) => {
-  // 根据你表的结构，尽量做字段映射；这里示例仅做最小合并处理
-  // 假设导入的字段名与 columns 的 prop 一致
-  const mapped = rows.map((r, i) => ({
-    org: r.org ?? '默认组织',
-    supplier: r.supplier ?? r.供应商 ?? '导入供应商' + (i + 1),
-    date: r.date ?? r.单据时间 ?? new Date().toISOString().slice(0, 10),
-    orderNo: r.orderNo ?? r.单据编号 ?? 'CGDD' + Date.now() + i,
-    amount: Number(r.amount ?? r.单据金额 ?? 0),
-    realAmount: Number(r.realAmount ?? r.实际金额 ?? r.amount ?? 0),
-    arrivalDate: r.arrivalDate ?? r.到货日期 ?? '',
-    contact: r.contact ?? r.关联人员 ?? '',
-    auditStatus: r.auditStatus ?? r.审核状态 ?? '未审核',
-    stockStatus: r.stockStatus ?? r.入库状态 ?? '未入库',
-    maker: r.maker ?? r.制单人 ?? '导入',
-    remark: r.remark ?? r.备注信息 ?? ''
-  })) as RowData[]
+/** 处理文件导入 - 直接上传文件到接口 */
+const handleImportFile = async (file: File) => {
+  try {
+    const response = await PurchaseOrderAPI.importPurchaseOrders(file)
+    return response
+  } catch (error: any) {
+    // 错误已经在 API 层处理，这里直接抛出
+    throw error
+  }
+}
 
-  // 合并到数据源
-  tableData.value = [...tableData.value, ...mapped]
-  originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-  ElMessage.success(`已导入 ${mapped.length} 条记录`)
+/** 承接 OperationButtons 的导入数据事件 */
+const onImportData = async (data: any) => {
+  // 如果提供了 importApi，data 会是 { success, result, file } 格式
+  if (data && typeof data === 'object' && 'success' in data) {
+    if (data.success) {
+      // 导入成功
+      ElMessage.success(data.result?.message || '导入成功')
+      // 重新加载列表
+      purchaseSearchRef.value?.search?.({})
+    } else {
+      // 导入失败（错误信息已经在 API 层显示）
+      console.error('导入失败:', data.error)
+    }
+    return
+  }
+  
+  // 兼容旧的数据格式（解析Excel后的数据数组）
+  if (Array.isArray(data)) {
+    // TODO: 如果需要支持解析Excel后导入，可以在这里处理
+    ElMessage.success(`已导入 ${data.length} 条记录`)
+    purchaseSearchRef.value?.search?.({})
+  }
 }
 
 /* 删除 */
@@ -450,53 +428,102 @@ const onDelete = (row: RowData) => {
     confirmButtonText: '删除',
       cancelButtonText: '取消'
   })
-    .then(() => {
-      const i = tableData.value.findIndex((r) => r.orderNo === row.orderNo)
-      if (i > -1) tableData.value.splice(i, 1)
-      // 更新原始集合，避免刷新后"复活"
-      originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+    .then(async () => {
+      // TODO: 调用删除接口
+      // await PurchaseOrderAPI.deletePurchaseOrder(row.orderNo)
+      // 删除成功后重新加载列表
+      purchaseSearchRef.value?.search?.({})
       ElMessage.success('删除成功')
     })
     .catch(() => {})
 }
 
 /* 批量审核/反审核 */
-const onBatchExamine = (type: 0 | 1) => {
+const onBatchExamine = async (type: 0 | 1) => {
   // type: 0=审核, 1=反审核
+  
+  // 检查是否有选中项
+  if (!selected.value || selected.value.length === 0) {
+    ElMessage.warning('请先选择要操作的单据！')
+    return
+  }
+
   const validRows: RowData[] = []
+  const invalidRows: RowData[] = []
   
   selected.value.forEach((row) => {
-    const currentStatus = row.auditStatus
+    const currentStatus = row.auditStatus || ''
     // 审核：只处理未审核的
-    if (type === 0 && currentStatus === '未审核') {
-      validRows.push(row)
+    if (type === 0) {
+      // 支持多种可能的"未审核"状态值
+      if (currentStatus === '未审核' || currentStatus === '0' || currentStatus === '' || currentStatus === 'false') {
+        validRows.push(row)
+      } else {
+        invalidRows.push(row)
+      }
     }
     // 反审核：只处理已审核的
-    if (type === 1 && currentStatus === '已审核') {
-      validRows.push(row)
+    if (type === 1) {
+      // 支持多种可能的"已审核"状态值
+      if (currentStatus === '已审核' || currentStatus === '1' || currentStatus === 'true') {
+        validRows.push(row)
+      } else {
+        invalidRows.push(row)
+      }
     }
   })
 
   if (validRows.length === 0) {
-    ElMessage.warning('无可操作单据！')
+    const actionName = type === 0 ? '审核' : '反审核'
+    const requiredStatus = type === 0 ? '未审核' : '已审核'
+    if (invalidRows.length > 0) {
+      ElMessage.warning(`选中的 ${invalidRows.length} 条单据状态不符合要求！${actionName}操作只能处理状态为"${requiredStatus}"的单据。`)
+    } else {
+      ElMessage.warning('无可操作单据！')
+    }
+    // 输出调试信息
+    console.log('选中单据状态详情:', selected.value.map(r => ({ orderNo: r.orderNo, auditStatus: r.auditStatus })))
     return
   }
 
-  // 执行批量操作
-  validRows.forEach((row) => {
-    row.auditStatus = type === 0 ? '已审核' : '未审核'
-  })
+  // 提取订单ID
+  const orderIds = validRows
+    .map(row => row.id)
+    .filter(id => id !== undefined && id !== null && id > 0) as number[]
 
-  // 更新原始集合
-  originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-  
-  // 清空选中项
-  selected.value = []
-  if (tableRef.value) {
-    tableRef.value.clearSelection()
+  if (orderIds.length === 0) {
+    ElMessage.error('选中的单据缺少订单ID，无法执行审核操作')
+    return
   }
 
-  ElMessage.success(`操作成功！共处理 ${validRows.length} 条单据`)
+  if (orderIds.length !== validRows.length) {
+    ElMessage.warning(`共选中 ${validRows.length} 条单据，其中 ${orderIds.length} 条有有效订单ID，将处理这 ${orderIds.length} 条`)
+  }
+
+  try {
+    // 根据接口文档，type: 1=审核，0=反审核
+    // 但前端逻辑中 type: 0=审核，1=反审核，所以需要反转
+    const apiType = type === 0 ? 1 : 0
+    
+    // 调用批量审核/反审核接口，传递 ids 和 type 参数
+    await PurchaseOrderAPI.auditPurchaseOrders(orderIds, apiType)
+    
+    // 清空选中项
+    selected.value = []
+    if (tableRef.value) {
+      tableRef.value.clearSelection()
+    }
+
+    // 重新加载列表
+    purchaseSearchRef.value?.search?.({})
+
+    const actionName = type === 0 ? '审核' : '反审核'
+    ElMessage.success(`${actionName}成功！共处理 ${orderIds.length} 条单据`)
+  } catch (error: any) {
+    console.error('批量审核/反审核失败:', error)
+    const errorMessage = error?.response?.data?.message || error?.message || '操作失败，请稍后重试'
+    ElMessage.error(errorMessage)
+  }
 }
 
 /* 批量删除 */
@@ -515,23 +542,40 @@ const onBatchDelete = () => {
       cancelButtonText: '取消'
     }
   )
-    .then(() => {
-      // 获取要删除的单据编号
-      const orderNos = selected.value.map((r) => r.orderNo)
-      
-      // 从数据中删除
-      tableData.value = tableData.value.filter((r) => !orderNos.includes(r.orderNo))
-      
-      // 更新原始集合
-      originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-      
-      // 清空选中项
-      selected.value = []
-      if (tableRef.value) {
-        tableRef.value.clearSelection()
+    .then(async () => {
+      // 提取订单ID
+      const orderIds = selected.value
+        .map(row => row.id)
+        .filter(id => id !== undefined && id !== null && id > 0) as number[]
+
+      if (orderIds.length === 0) {
+        ElMessage.error('选中的单据缺少订单ID，无法执行删除操作')
+        return
       }
 
-      ElMessage.success(`删除成功！共删除 ${orderNos.length} 条单据`)
+      if (orderIds.length !== selected.value.length) {
+        ElMessage.warning(`共选中 ${selected.value.length} 条单据，其中 ${orderIds.length} 条有有效订单ID，将删除这 ${orderIds.length} 条`)
+      }
+
+      try {
+        // 调用批量删除接口
+        await PurchaseOrderAPI.deletePurchaseOrders(orderIds)
+        
+        // 清空选中项
+        selected.value = []
+        if (tableRef.value) {
+          tableRef.value.clearSelection()
+        }
+
+        // 重新加载列表
+        purchaseSearchRef.value?.search?.({})
+
+        ElMessage.success(`删除成功！共删除 ${orderIds.length} 条单据`)
+      } catch (error: any) {
+        console.error('批量删除失败:', error)
+        const errorMessage = error?.response?.data?.message || error?.message || '删除失败，请稍后重试'
+        ElMessage.error(errorMessage)
+      }
     })
     .catch(() => {})
 }
@@ -567,9 +611,23 @@ const xScrollScroll = () => {
   }
 }
 
+// 分页变化处理
+const handlePageChange = (page: number) => {
+  currentPage.value = page
+  // 分页变化会自动触发 PurchaseSearchForm 的搜索
+}
+
+// 每页条数变化处理
+const handleSizeChange = (size: number) => {
+  pageSize.value = size
+  currentPage.value = 1
+  // 分页变化会自动触发 PurchaseSearchForm 的搜索
+}
+
 onMounted(async () => {
-  // 备份原始数据用于重置
-  originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+  // 初始化加载数据（通过搜索组件触发）
+  await nextTick()
+  purchaseSearchRef.value?.search?.({})
 
   await nextTick()
   const tableEl = (tableRef.value?.$el ?? null) as HTMLElement | null

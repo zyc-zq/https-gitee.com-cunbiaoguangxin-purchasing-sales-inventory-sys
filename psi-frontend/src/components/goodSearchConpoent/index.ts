@@ -6,6 +6,7 @@ import Warehouse from './Warehouse.vue'
 import PeopleList from './PeopleList.vue'
 import Account from './Account.vue'
 import Customer from './Customer.vue'
+import PurchaseSearchForm from './PurchaseSearchForm.vue'
 
 
 export { 
@@ -17,7 +18,7 @@ export {
   PeopleList,
   Account,
   Customer,
-  
+  PurchaseSearchForm,
 }
 
 export type { SearchFormData, GoodSearchConfig, CustomField } from './type'

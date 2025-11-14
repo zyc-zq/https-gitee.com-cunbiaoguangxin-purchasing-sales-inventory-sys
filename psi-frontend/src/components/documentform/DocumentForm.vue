@@ -88,7 +88,7 @@
           <!-- 关联人员 -->
           <el-form-item v-if="visibleFields.has('relatedPerson')" label="关联人员" prop="relatedPerson" :rules="[{ required: true, message: '请选择关联人员', trigger: 'change' }]">
             <el-input
-              v-model="formdata.relatedPerson"
+              :model-value="formdata.relatedPersonName || ''"
               placeholder="请选择关联人员"
               readonly
               clearable
@@ -126,14 +126,41 @@
 
           <!-- 结算账户 -->
           <el-form-item v-if="visibleFields.has('settlementAccount')" label="结算账户" prop="settlementAccount" :rules="[{ required: true, message: '请选择结算账户', trigger: 'change' }]">
-            <el-select v-model="formdata.settlementAccount" placeholder="请选择结算账户" clearable style="width: 100%">
-              <el-option
-                v-for="option in settlementAccountOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
+            <el-input
+              :model-value="formdata.settlementAccountName || ''"
+              placeholder="请选择结算账户"
+              readonly
+              clearable
+              style="width: 100%"
+              @focus="showAccountDialog = true"
+              @clear="handleClearSettlementAccount"
+            >
+              <template #suffix>
+                <el-icon @click.stop="showAccountDialog = true" style="cursor: pointer">
+                  <ArrowDown />
+                </el-icon>
+              </template>
+            </el-input>
+
+            <!-- 结算账户搜索对话框 -->
+            <el-dialog
+              v-model="showAccountDialog"
+              title="资金账户搜索"
+              width="720px"
+              append-to-body
+              :close-on-click-modal="false"
+              :modal="true"
+              destroy-on-close
+            >
+              <div @click.stop @mousedown.stop @mouseup.stop>
+                <Account @search="handleAccountSearch" />
+              </div>
+              <template #footer>
+                <div @click.stop @mousedown.stop @mouseup.stop>
+                  <el-button @click="showAccountDialog = false">关闭</el-button>
+                </div>
+              </template>
+            </el-dialog>
           </el-form-item>
 
           <!-- 到货日期 -->
@@ -194,6 +221,7 @@ import { ElMessage, type FormInstance } from 'element-plus'
 import { ArrowDown } from '@element-plus/icons-vue'
 import Logistics from '@/components/lib/Logistics.vue'
 import PeopleList from '@/components/goodSearchConpoent/PeopleList.vue'
+import Account from '@/components/goodSearchConpoent/Account.vue'
 import type { PropType } from 'vue'
 
 // 定义FormData的模型
@@ -205,7 +233,8 @@ interface LogisticsInfo {
 
 interface FormData extends Record<string, any> {
   documentType?: string
-  relatedPerson?: string
+  relatedPerson?: string // 保存人员ID
+  relatedPersonName?: string // 保存人员名称用于显示
   documentAttachment?: any[]
   remarks?: string
   documentCost?: number
@@ -216,7 +245,8 @@ interface FormData extends Record<string, any> {
   paidAmount?: number
   arrivalDate?: string
   receivedAmount?: number
-  settlementAccount?: string
+  settlementAccount?: string // 保存账户ID（用于提交到后端）
+  settlementAccountName?: string // 保存账户名称用于显示
 }
 
 // 动态可见字段
@@ -251,7 +281,8 @@ interface SelectOption {
 // 定义表单数据
 const formdata = reactive<FormData>({
   documentType: 'other_inbound',
-  relatedPerson: '',
+  relatedPerson: '', // 保存人员ID
+  relatedPersonName: '', // 保存人员名称用于显示
   documentAttachment: [],
   remarks: '',
   documentCost: undefined,
@@ -262,7 +293,8 @@ const formdata = reactive<FormData>({
   paidAmount: undefined,
   arrivalDate: '',
   receivedAmount: undefined,
-  settlementAccount: ''
+  settlementAccount: '', // 保存账户ID（用于提交到后端）
+  settlementAccountName: '' // 保存账户名称用于显示
 })
 
 // 定义单据类型选项
@@ -277,12 +309,8 @@ const documentTypeOptions = ref<SelectOption[]>([
 // 人员选择对话框控制
 const showPeopleDialog = ref(false)
 
-// 定义结算账户选项（示例）
-const settlementAccountOptions = ref<SelectOption[]>([
-  { label: '现金账户', value: 'cash' },
-  { label: '银行账户A', value: 'bank_a' },
-  { label: '银行账户B', value: 'bank_b' }
-])
+// 结算账户选择对话框控制
+const showAccountDialog = ref(false)
 
 // 表单实例
 const formRef = ref<FormInstance>()
@@ -359,14 +387,14 @@ watch(documentAmountTotal, (total) => {
 
 // 与供应商信息联动：根据关联人员或供应商信息构建 more 数据
 const supplierMore = computed(() => {
-  // 示例：根据 relatedPerson 推导默认承运商/编号前缀
-  const person = formdata.relatedPerson
-  if (!person) return []
+  // 示例：根据 relatedPersonName 推导默认承运商/编号前缀
+  const personName = formdata.relatedPersonName
+  if (!personName) return []
   // 可以根据实际的人员名称进行匹配
-  if (person.includes('张三') || person.includes('zhangsan')) {
+  if (personName.includes('张三') || personName.includes('zhangsan')) {
     return ['默认承运商: 顺丰速运', '编号前缀: SF-']
   }
-  if (person.includes('李四') || person.includes('lisi')) {
+  if (personName.includes('李四') || personName.includes('lisi')) {
     return ['默认承运商: 中通快递', '编号前缀: ZTO-']
   }
   return []
@@ -377,9 +405,12 @@ const supplierMore = computed(() => {
  */
 function handlePeopleSearch(params: any) {
   if (params && typeof params === 'object') {
-    // 优先使用 name，其次尝试 peopleName
-    const name = params.name || params.peopleName || ''
-    formdata.relatedPerson = name || ''
+    // 保存人员ID
+    const personId = params.id || params.key || ''
+    // 保存人员名称用于显示
+    const personName = params.name || params.peopleName || ''
+    formdata.relatedPerson = personId || ''
+    formdata.relatedPersonName = personName || ''
   }
   showPeopleDialog.value = false
 }
@@ -389,7 +420,56 @@ function handlePeopleSearch(params: any) {
  */
 function handleClearRelatedPerson() {
   formdata.relatedPerson = ''
+  formdata.relatedPersonName = ''
 }
+
+/**
+ * 处理结算账户搜索：从 Account 组件接收搜索结果
+ * 注意：Account 组件会在两种情况下触发 search 事件：
+ * 1. 执行搜索时 - 传递搜索参数（name, number, data 等）
+ * 2. 点击表格行选择账户时 - 传递账户对象（包含 id, name 等）
+ */
+function handleAccountSearch(params: any) {
+  if (params && typeof params === 'object') {
+    // 判断是否是选择账户（包含 id 字段）
+    if (params.id) {
+      // 保存账户ID（AccountListItem.id 是字符串类型，如 'ACC001'）
+      // 如果后端需要数字类型，尝试转换；如果转换失败，保持字符串
+      const accountIdStr = String(params.id)
+      let accountId: string | number = accountIdStr
+      
+      // 尝试转换为数字（如果 id 是纯数字字符串）
+      const accountIdNum = Number(accountIdStr)
+      if (!isNaN(accountIdNum) && accountIdNum > 0) {
+        accountId = accountIdNum
+      }
+      
+      // 保存账户名称用于显示
+      const accountName = params.name || params.accountName || ''
+      
+      if (accountId && accountName) {
+        formdata.settlementAccount = accountId as any
+        formdata.settlementAccountName = accountName
+        // 选择账户后关闭对话框
+        showAccountDialog.value = false
+      }
+    }
+    // 如果是搜索操作（不包含 id），不关闭对话框，继续显示搜索结果
+  }
+}
+
+/**
+ * 清除结算账户
+ */
+function handleClearSettlementAccount() {
+  formdata.settlementAccount = ''
+  formdata.settlementAccountName = ''
+}
+
+// 暴露 formdata 给父组件使用
+defineExpose({
+  formdata
+})
 </script>
 
 <style scoped>
