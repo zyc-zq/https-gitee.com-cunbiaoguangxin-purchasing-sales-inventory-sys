@@ -132,6 +132,15 @@ const routes = [
     },
     component: () => import('@/views/status/404.vue')
   },
+  {
+    path: '/file-manage',
+    name: 'FileManage',
+    meta: {
+      label: '附件管理'
+    },
+    component: () => import('@/views/assistantdate/AttachmentManage.vue')
+  },
+
   // 基础资料
   {
     path: '/product-manage',
@@ -184,4 +193,3 @@ const routes = [
 ]
 
 export default routes
-

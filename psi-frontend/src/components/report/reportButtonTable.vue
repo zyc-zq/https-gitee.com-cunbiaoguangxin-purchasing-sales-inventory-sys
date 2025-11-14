@@ -5,7 +5,7 @@
   - 右侧插槽可扩展汇总/自定义内容；行操作日志通过 rowLogs 提供
 
   关键 Props：
-  - columns: 列配置（prop/label/width/minWidth/sortable/align/slot）
+  - columns: 列配置（prop/label/width/minWidth/sortable/align/slot/formatter）
   - data: 原始数据（组件内做前端分页）
   - total/currentPage/pageSize: 分页控制
   - showSelection/showOperations: 是否显示选择列/操作列
@@ -39,13 +39,8 @@
         :scrollbar-always-on="true"
       >
         <!-- 选择列：支持多选功能 -->
-        <el-table-column
-          v-if="showSelection"
-          type="selection"
-          width="55"
-          align="center"
-        />
-        
+        <el-table-column v-if="showSelection" type="selection" width="55" align="center" />
+
         <!-- 数据列：动态渲染所有配置的列 -->
         <el-table-column
           v-for="column in columns"
@@ -58,9 +53,15 @@
           :align="column.align || 'left'"
           show-overflow-tooltip
         >
-          <!-- 自定义列内容插槽 -->
-          <template #default="scope" v-if="column.slot">
-            <slot :name="column.slot" :row="scope.row"></slot>
+          <template #default="scope">
+            <!-- 如果有自定义列插槽，使用插槽 -->
+            <slot v-if="column.slot" :name="column.slot" :row="scope.row"></slot>
+            <!-- 如果有格式化函数，使用格式化函数 -->
+            <span v-else-if="column.formatter">
+              {{ column.formatter(scope.row, column, scope.row[column.prop], scope.$index) }}
+            </span>
+            <!-- 默认显示 -->
+            <span v-else>{{ scope.row[column.prop] }}</span>
           </template>
         </el-table-column>
 
@@ -72,52 +73,51 @@
           fixed="right"
           align="center"
         >
-            <template #default="scope">
-              <div class="operation-buttons">
-                <div class="button-group">
-                  <!-- 详情按钮 -->
-                  <button 
-                    class="detail-btn"
-                    @click="handleView(scope.row)"
-                  >
-                    详情
+          <template #default="scope">
+            <div class="operation-buttons">
+              <div class="button-group">
+                <!-- 详情按钮 -->
+                <button class="detail-btn" @click="handleView(scope.row)">详情</button>
+                <!-- 删除按钮 -->
+                <button class="delete-btn" @click="handleDelete(scope.row)">删除</button>
+                <!-- 操作日志下拉菜单 -->
+                <el-dropdown trigger="click" class="dropdown-wrapper">
+                  <button class="dropdown-btn">
+                    <el-icon><arrow-down /></el-icon>
                   </button>
-                  <!-- 删除按钮 -->
-                  <button 
-                    class="delete-btn"
-                    @click="handleDelete(scope.row)"
-                  >
-                    删除
-                  </button>
-                  <!-- 操作日志下拉菜单 -->
-                  <el-dropdown trigger="click" class="dropdown-wrapper">
-                    <button class="dropdown-btn">
-                      <el-icon><arrow-down /></el-icon>
-                    </button>
-                    <template #dropdown>
-                      <div class="logs-dropdown" @click.stop>
-                        <div class="logs-list">
-                          <!-- 渲染操作日志列表 -->
-                          <div v-for="(log, idx) in resolveRowLogs(scope.row)" :key="idx" class="log-item">
-                            <div class="log-line">
-                              <span class="time">{{ log.time }}</span>
-                              <span class="sep"> - </span>
-                              <span class="user">{{ log.user }}</span>
-                              <span class="sep"> - </span>
-                              <span class="action">{{ log.action }}</span>
-                            </div>
-                            <!-- 日志项之间的分隔线 -->
-                            <div class="divider" v-if="idx < resolveRowLogs(scope.row).length - 1"></div>
+                  <template #dropdown>
+                    <div class="logs-dropdown" @click.stop>
+                      <div class="logs-list">
+                        <!-- 渲染操作日志列表 -->
+                        <div
+                          v-for="(log, idx) in resolveRowLogs(scope.row)"
+                          :key="idx"
+                          class="log-item"
+                        >
+                          <div class="log-line">
+                            <span class="time">{{ log.time }}</span>
+                            <span class="sep"> - </span>
+                            <span class="user">{{ log.user }}</span>
+                            <span class="sep"> - </span>
+                            <span class="action">{{ log.action }}</span>
                           </div>
-                          <!-- 空状态提示 -->
-                          <div v-if="resolveRowLogs(scope.row).length === 0" class="log-empty">暂无记录</div>
+                          <!-- 日志项之间的分隔线 -->
+                          <div
+                            class="divider"
+                            v-if="idx < resolveRowLogs(scope.row).length - 1"
+                          ></div>
+                        </div>
+                        <!-- 空状态提示 -->
+                        <div v-if="resolveRowLogs(scope.row).length === 0" class="log-empty">
+                          暂无记录
                         </div>
                       </div>
-                    </template>
-                  </el-dropdown>
-                </div>
+                    </div>
+                  </template>
+                </el-dropdown>
               </div>
-            </template>
+            </div>
+          </template>
         </el-table-column>
       </el-table>
     </div>
@@ -161,7 +161,7 @@
     </div>
   </div>
 </template>
-  
+
 <script setup lang="ts">
 /**
  * ReportButtonTable：可配置列的报表表格，内置操作区与分页。
@@ -180,20 +180,21 @@ import { ArrowDown } from '@element-plus/icons-vue'
  * 表格列配置接口
  */
 interface Column {
-  prop: string        // 字段名
-  label: string       // 显示标签
-  width?: string      // 列宽度
-  minWidth?: string   // 最小宽度
-  sortable?: boolean  // 是否可排序
-  align?: 'left' | 'center' | 'right'  // 对齐方式
-  slot?: string       // 自定义插槽名称
+  prop: string // 字段名
+  label: string // 显示标签
+  width?: string // 列宽度
+  minWidth?: string // 最小宽度
+  sortable?: boolean // 是否可排序
+  align?: 'left' | 'center' | 'right' // 对齐方式
+  slot?: string // 自定义插槽名称
+  formatter?: (row: any, column: any, cellValue: any, index: number) => string // 格式化函数
 }
 
 /**
  * 汇总信息项接口
  */
 interface SummaryItem {
-  label: string          // 汇总项标签
+  label: string // 汇总项标签
   value: string | number // 汇总值
 }
 
@@ -201,25 +202,25 @@ interface SummaryItem {
  * 操作日志项接口
  */
 interface LogItem {
-  time: string    // 操作时间
-  user: string    // 操作用户
-  action: string  // 操作内容
+  time: string // 操作时间
+  user: string // 操作用户
+  action: string // 操作内容
 }
 
 /**
  * 组件属性接口
  */
 interface Props {
-  title?: string                    // 表格标题
-  columns: Column[]                 // 列配置数组
-  data: any[]                       // 表格数据
-  total: number                     // 数据总数
-  loading?: boolean                 // 加载状态
-  showSelection?: boolean           // 是否显示选择列
-  showOperations?: boolean          // 是否显示操作列
-  currentPage?: number              // 当前页码
-  pageSize?: number                 // 每页大小
-  summaryData?: SummaryItem[]       // 汇总数据
+  title?: string // 表格标题
+  columns: Column[] // 列配置数组
+  data: any[] // 表格数据
+  total: number // 数据总数
+  loading?: boolean // 加载状态
+  showSelection?: boolean // 是否显示选择列
+  showOperations?: boolean // 是否显示操作列
+  currentPage?: number // 当前页码
+  pageSize?: number // 每页大小
+  summaryData?: SummaryItem[] // 汇总数据
   rowLogs?: (row: any) => LogItem[] // 行日志数据获取函数
 }
 
@@ -227,34 +228,34 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   title: '报表',
   loading: false,
-  showSelection: true,     // 默认显示选择列
-  showOperations: true,    // 默认显示操作列
-  currentPage: 1,          // 默认第一页
-  pageSize: 30,            // 默认每页30条
-  summaryData: () => [],   // 默认空汇总数据
-  rowLogs: () => []        // 默认空日志函数
+  showSelection: true, // 默认显示选择列
+  showOperations: true, // 默认显示操作列
+  currentPage: 1, // 默认第一页
+  pageSize: 30, // 默认每页30条
+  summaryData: () => [], // 默认空汇总数据
+  rowLogs: () => [] // 默认空日志函数
 })
 
 // ========== 事件定义 ==========
 const emit = defineEmits<{
-  'search': [keyword: string, dateRange: any]        // 搜索事件
-  'reset': []                                        // 重置事件
-  'export': []                                       // 导出事件
-  'refresh': []                                      // 刷新事件
-  'view': [row: any]                                 // 查看详情事件
-  'delete': [rows: any[]]                            // 删除事件（支持批量）
-  'edit': [row: any]                                 // 编辑事件
-  'sort-change': [sort: any]                         // 排序变化事件
-  'page-change': [page: number, size: number]        // 分页变化事件
-  'selection-change': [selection: any[]]             // 选择变化事件
+  search: [keyword: string, dateRange: any] // 搜索事件
+  reset: [] // 重置事件
+  export: [] // 导出事件
+  refresh: [] // 刷新事件
+  view: [row: any] // 查看详情事件
+  delete: [rows: any[]] // 删除事件（支持批量）
+  edit: [row: any] // 编辑事件
+  'sort-change': [sort: any] // 排序变化事件
+  'page-change': [page: number, size: number] // 分页变化事件
+  'selection-change': [selection: any[]] // 选择变化事件
 }>()
-  
+
 // ========== 响应式数据 ==========
-const searchKeyword = ref('')        // 搜索关键词
-const dateRange = ref([])            // 日期范围
-const currentPage = ref(props.currentPage)  // 当前页码
-const pageSize = ref(props.pageSize)        // 每页大小
-const selectedRows = ref<any[]>([])         // 选中的行数据
+const searchKeyword = ref('') // 搜索关键词
+const dateRange = ref([]) // 日期范围
+const currentPage = ref(props.currentPage) // 当前页码
+const pageSize = ref(props.pageSize) // 每页大小
+const selectedRows = ref<any[]>([]) // 选中的行数据
 
 // ========== 计算属性 ==========
 
@@ -265,7 +266,7 @@ const selectedRows = ref<any[]>([])         // 选中的行数据
 const tableData = computed(() => {
   // 空数据检查
   if (!props.data || props.data.length === 0) return []
-  
+
   // 计算分页数据
   const start = (currentPage.value - 1) * pageSize.value
   const end = start + pageSize.value
@@ -319,17 +320,19 @@ const handleView = (row: any) => {
 const handleDelete = (row: any) => {
   // 判断是单条删除还是批量删除
   const toDelete = selectedRows.value.length > 0 ? selectedRows.value : [row]
-  
+
   ElMessageBox.confirm('您确定要删除选中数据吗?', '提示', {
     type: 'warning',
     confirmButtonText: '确定',
     cancelButtonText: '取消'
-  }).then(() => {
-    // 确认删除，触发删除事件
-    emit('delete', toDelete)
-  }).catch(() => {
-    // 用户取消删除
   })
+    .then(() => {
+      // 确认删除，触发删除事件
+      emit('delete', toDelete)
+    })
+    .catch(() => {
+      // 用户取消删除
+    })
 }
 
 /**
@@ -408,16 +411,22 @@ const handleDateChange = () => {
 // ========== 监听器 ==========
 
 // 监听当前页码属性变化
-watch(() => props.currentPage, (newVal) => {
-  currentPage.value = newVal
-})
+watch(
+  () => props.currentPage,
+  (newVal) => {
+    currentPage.value = newVal
+  }
+)
 
 // 监听每页大小属性变化
-watch(() => props.pageSize, (newVal) => {
-  pageSize.value = newVal
-})
+watch(
+  () => props.pageSize,
+  (newVal) => {
+    pageSize.value = newVal
+  }
+)
 </script>
-  
+
 <style scoped>
 /* ========== 容器样式 ========== */
 .report-table-container {
@@ -836,11 +845,11 @@ watch(() => props.pageSize, (newVal) => {
     gap: 12px;
     align-items: stretch;
   }
-  
+
   .footer-right {
     justify-content: center;
   }
-  
+
   .summary-content {
     flex-wrap: wrap;
     justify-content: center;

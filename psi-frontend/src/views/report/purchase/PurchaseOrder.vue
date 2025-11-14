@@ -39,161 +39,346 @@
         border
         class="grid-table"
       >
-        <!-- 所属组织列 -->
-        <el-table-column prop="orgName" label="所属组织" width="120" align="center">
-          <template #default="scope">
-            <span class="parent-row">
-              {{ scope.row.orgName }}
-            </span>
-          </template>
-        </el-table-column>
+        <!-- 商品排序模式下的列顺序 -->
+        <template v-if="isProductSort">
+          <!-- 商品名称列 -->
+          <el-table-column prop="productName" label="商品名称" width="150">
+            <template #default="scope">
+              <span class="parent-row">
+                {{ scope.row.productName }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <!-- 供应商列 -->
-        <el-table-column prop="supplierName" label="供应商" width="150">
-          <template #default="scope">
-            <span class="parent-row">
-              {{ scope.row.supplierName }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 辅助属性列 -->
+          <el-table-column prop="auxiliaryAttr" label="辅助属性" width="120">
+            <template #default="scope">
+              <span class="parent-row">
+                {{ scope.row.auxiliaryAttr }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <!-- 其他数据列 - 在父级行显示汇总信息，子级行显示详细信息 -->
-        <el-table-column prop="orderDate" label="单据时间" width="120" align="center">
-          <template #default="scope">
-            <span v-if="!scope.row.isChild">
-              {{ getDateRange(scope.row) }}
-            </span>
-            <span v-else>
-              {{ scope.row.orderDate }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 仓库列 -->
+          <el-table-column prop="warehouse" label="仓库" width="120">
+            <template #default="scope">
+              <span class="parent-row">
+                {{ scope.row.warehouse }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="orderNo" label="单据编号" width="150">
-          <template #default="scope">
-            <span v-if="!scope.row.isChild">
-              {{ getOrderNoSummary(scope.row) }}
-            </span>
-            <span v-else>
-              {{ scope.row.orderNo }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 所属组织列 -->
+          <el-table-column prop="orgName" label="所属组织" width="120" align="center">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getOrgSummary(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.orgName }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="productName" label="商品名称" width="150">
-          <template #default="scope">
-            <span v-if="!scope.row.isChild">
-              {{ getProductSummary(scope.row) }}
-            </span>
-            <span v-else>
-              {{ scope.row.productName }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 供应商列 -->
+          <el-table-column prop="supplierName" label="供应商" width="150">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getSupplierSummary(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.supplierName }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="auxiliaryAttr" label="辅助属性" width="120">
-          <template #default="scope">
-            <span v-if="scope.row.isChild">
-              {{ scope.row.auxiliaryAttr }}
-            </span>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
+          <!-- 单据时间列 -->
+          <el-table-column prop="orderDate" label="单据时间" width="120" align="center">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getDateRange(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.orderDate }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="warehouse" label="仓库" width="120">
-          <template #default="scope">
-            <span v-if="!scope.row.isChild">
-              {{ getWarehouseSummary(scope.row) }}
-            </span>
-            <span v-else>
-              {{ scope.row.warehouse }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 单据编号列 -->
+          <el-table-column prop="orderNo" label="单据编号" width="150">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getOrderNoSummary(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.orderNo }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="unit" label="单位" width="80" align="center">
-          <template #default="scope">
-            <span v-if="scope.row.isChild">
-              {{ scope.row.unit }}
-            </span>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
+          <!-- 单位列 -->
+          <el-table-column prop="unit" label="单位" width="80" align="center">
+            <template #default="scope">
+              <span v-if="scope.row.isChild">
+                {{ scope.row.unit }}
+              </span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="quantity" label="数量" width="100" align="right">
-          <template #default="scope">
-            <span v-if="!scope.row.isChild" class="parent-row">
-              {{ getTotalQuantity(scope.row) }}
-            </span>
-            <span v-else>
-              {{ scope.row.quantity }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 单价列 -->
+          <el-table-column prop="unitPrice" label="单价" width="100" align="right">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild" class="parent-row">
+                {{ getAverageUnitPrice(scope.row) }}
+              </span>
+              <span v-else>
+                {{ calculateUnitPrice(scope.row) }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="amount" label="金额" width="120" align="right">
-          <template #default="scope">
-            <span v-if="!scope.row.isChild" class="parent-row">
-              {{ getTotalAmount(scope.row) }}
-            </span>
-            <span v-else>
-              {{ scope.row.amount }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 数量列 -->
+          <el-table-column prop="quantity" label="数量" width="100" align="right">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild" class="parent-row">
+                {{ getTotalQuantity(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.quantity }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="storageStatus" label="入库状态" width="100" align="center">
-          <template #default="scope">
-            <span v-if="!scope.row.isChild">
-              {{ getStorageStatusSummary(scope.row) }}
-            </span>
-            <span v-else>
-              {{ scope.row.storageStatus }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 金额列 -->
+          <el-table-column prop="amount" label="金额" width="120" align="right">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild" class="parent-row">
+                {{ getTotalAmount(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.amount }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="unstockedQuantity" label="未入库数量" width="120" align="right">
-          <template #default="scope">
-            <span v-if="!scope.row.isChild" class="parent-row">
-              {{ getTotalUnstockedQuantity(scope.row) }}
-            </span>
-            <span v-else>
-              {{ scope.row.unstockedQuantity }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 入库状态列 -->
+          <el-table-column prop="storageStatus" label="入库状态" width="100" align="center">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getStorageStatusSummary(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.storageStatus }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="unstockedAmount" label="未入库金额" width="120" align="right">
-          <template #default="scope">
-            <span v-if="!scope.row.isChild" class="parent-row">
-              {{ getTotalUnstockedAmount(scope.row) }}
-            </span>
-            <span v-else>
-              {{ scope.row.unstockedAmount }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 未入库数量列 -->
+          <el-table-column prop="unstockedQuantity" label="未入库数量" width="120" align="right">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild" class="parent-row">
+                {{ getTotalUnstockedQuantity(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.unstockedQuantity }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="arrivalDate" label="到货日期" width="120" align="center">
-          <template #default="scope">
-            <span v-if="!scope.row.isChild">
-              {{ getArrivalDateRange(scope.row) }}
-            </span>
-            <span v-else>
-              {{ scope.row.arrivalDate }}
-            </span>
-          </template>
-        </el-table-column>
+          <!-- 未入库金额列 -->
+          <el-table-column prop="unstockedAmount" label="未入库金额" width="120" align="right">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild" class="parent-row">
+                {{ getTotalUnstockedAmount(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.unstockedAmount }}
+              </span>
+            </template>
+          </el-table-column>
 
-        <el-table-column prop="remark" label="备注信息" min-width="150">
-          <template #default="scope">
-            <span v-if="scope.row.isChild">
-              {{ scope.row.remark }}
-            </span>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
+          <!-- 到货日期列 -->
+          <el-table-column prop="arrivalDate" label="到货日期" width="120" align="center">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getArrivalDateRange(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.arrivalDate }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <!-- 备注信息列 -->
+          <el-table-column prop="remark" label="备注信息" min-width="150">
+            <template #default="scope">
+              <span v-if="scope.row.isChild">
+                {{ scope.row.remark }}
+              </span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+        </template>
+
+        <!-- 单据排序模式下的列顺序（原顺序） -->
+        <template v-else>
+          <!-- 所属组织列 -->
+          <el-table-column prop="orgName" label="所属组织" width="120" align="center">
+            <template #default="scope">
+              <span class="parent-row">
+                {{ scope.row.orgName }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <!-- 供应商列 -->
+          <el-table-column prop="supplierName" label="供应商" width="150">
+            <template #default="scope">
+              <span class="parent-row">
+                {{ scope.row.supplierName }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <!-- 其他数据列 - 在父级行显示汇总信息，子级行显示详细信息 -->
+          <el-table-column prop="orderDate" label="单据时间" width="120" align="center">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getDateRange(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.orderDate }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="orderNo" label="单据编号" width="150">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getOrderNoSummary(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.orderNo }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="productName" label="商品名称" width="150">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getProductSummary(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.productName }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="auxiliaryAttr" label="辅助属性" width="120">
+            <template #default="scope">
+              <span v-if="scope.row.isChild">
+                {{ scope.row.auxiliaryAttr }}
+              </span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="warehouse" label="仓库" width="120">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getWarehouseSummary(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.warehouse }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="unit" label="单位" width="80" align="center">
+            <template #default="scope">
+              <span v-if="scope.row.isChild">
+                {{ scope.row.unit }}
+              </span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="quantity" label="数量" width="100" align="right">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild" class="parent-row">
+                {{ getTotalQuantity(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.quantity }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="amount" label="金额" width="120" align="right">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild" class="parent-row">
+                {{ getTotalAmount(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.amount }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="storageStatus" label="入库状态" width="100" align="center">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getStorageStatusSummary(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.storageStatus }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="unstockedQuantity" label="未入库数量" width="120" align="right">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild" class="parent-row">
+                {{ getTotalUnstockedQuantity(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.unstockedQuantity }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="unstockedAmount" label="未入库金额" width="120" align="right">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild" class="parent-row">
+                {{ getTotalUnstockedAmount(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.unstockedAmount }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="arrivalDate" label="到货日期" width="120" align="center">
+            <template #default="scope">
+              <span v-if="!scope.row.isChild">
+                {{ getArrivalDateRange(scope.row) }}
+              </span>
+              <span v-else>
+                {{ scope.row.arrivalDate }}
+              </span>
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="remark" label="备注信息" min-width="150">
+            <template #default="scope">
+              <span v-if="scope.row.isChild">
+                {{ scope.row.remark }}
+              </span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+        </template>
       </el-table>
 
       <!-- 分页区域 -->
@@ -236,7 +421,7 @@ const originalTableData = ref([
         supplierName: '上海供应商A',
         orderDate: '2023-10-01',
         orderNo: 'PO20231001001',
-        productName: '原材料A-批次1',
+        productName: 'D-批次1',
         auxiliaryAttr: '规格A',
         warehouse: '一号仓库',
         unit: '吨',
@@ -255,7 +440,7 @@ const originalTableData = ref([
         supplierName: '上海供应商A',
         orderDate: '2023-10-01',
         orderNo: 'PO20231001001',
-        productName: '原材料A-批次2',
+        productName: 'B-批次2',
         auxiliaryAttr: '规格A',
         warehouse: '二号仓库',
         unit: '吨',
@@ -282,7 +467,7 @@ const originalTableData = ref([
         supplierName: '北京供应商B',
         orderDate: '2023-10-05',
         orderNo: 'PO20231005001',
-        productName: '成品B-批次1',
+        productName: 'C-批次1',
         auxiliaryAttr: '型号B',
         warehouse: '一号仓库',
         unit: '件',
@@ -301,7 +486,7 @@ const originalTableData = ref([
         supplierName: '北京供应商B',
         orderDate: '2023-10-05',
         orderNo: 'PO20231005001',
-        productName: '成品B-批次2',
+        productName: 'A-批次2',
         auxiliaryAttr: '型号B',
         warehouse: '二号仓库',
         unit: '件',
@@ -328,7 +513,7 @@ const originalTableData = ref([
         supplierName: '广州供应商C',
         orderDate: '2023-10-08',
         orderNo: 'PO20231008001',
-        productName: '半成品C-批次1',
+        productName: 'B-批次1',
         auxiliaryAttr: '规格C',
         warehouse: '一号仓库',
         unit: '套',
@@ -347,7 +532,7 @@ const originalTableData = ref([
         supplierName: '广州供应商C',
         orderDate: '2023-10-08',
         orderNo: 'PO20231008001',
-        productName: '半成品C-批次2',
+        productName: 'A-批次2',
         auxiliaryAttr: '规格C',
         warehouse: '三号仓库',
         unit: '套',
@@ -364,10 +549,10 @@ const originalTableData = ref([
   }
 ])
 
-// 当前显示的表格数据（只包含父级行）
+// 当前显示的表格数据
 const currentTableData = ref(JSON.parse(JSON.stringify(originalTableData.value)))
 
-// 搜索表单数据
+// 搜索表单数据 - 设置默认排序为"单据排序"
 const searchFormData = reactive<SearchFormData>({
   goods: '',
   number: '',
@@ -383,7 +568,7 @@ const searchFormData = reactive<SearchFormData>({
   state: '',
   data: '',
   warehouse: '', // 仓库字段
-  sortType: ''
+  sortType: '单据排序' // 默认选择单据排序
 })
 
 // 搜索配置 - 使用默认的仓库搜索弹框
@@ -402,7 +587,6 @@ const searchConfig = reactive<GoodSearchConfig>({
   showWarehouse: true, // 启用默认的仓库搜索
   inline: false,
   customFields: [
-    // 移除仓库字段，只保留排列方式
     {
       key: 'sortType',
       type: 'select',
@@ -415,6 +599,11 @@ const searchConfig = reactive<GoodSearchConfig>({
   ]
 })
 
+// 计算是否处于商品排序模式
+const isProductSort = computed(() => {
+  return searchFormData.sortType === '商品排序'
+})
+
 // 处理搜索表单更新
 const handleSearchFormUpdate = (newValue: SearchFormData) => {
   Object.assign(searchFormData, newValue)
@@ -425,6 +614,54 @@ const handleGoodSearch = (formData: SearchFormData) => {
   console.log('搜索条件:', formData)
   applySearchFilters(formData)
   ElMessage.success('搜索完成')
+}
+
+// 将原始数据转换为商品排序模式的数据结构
+const transformToProductStructure = (data: any[]) => {
+  // 首先收集所有子节点
+  const allChildren: any[] = []
+  data.forEach((parent) => {
+    if (parent.children && parent.children.length > 0) {
+      parent.children.forEach((child: any) => {
+        allChildren.push({ ...child })
+      })
+    }
+  })
+
+  // 按商品名称、辅助属性、仓库分组
+  const productGroups: { [key: string]: any[] } = {}
+
+  allChildren.forEach((child) => {
+    const key = `${child.productName}_${child.auxiliaryAttr}_${child.warehouse}`
+    if (!productGroups[key]) {
+      productGroups[key] = []
+    }
+    productGroups[key].push(child)
+  })
+
+  // 创建商品分组数据结构
+  const productData = Object.entries(productGroups).map(([key, children], index) => {
+    const firstChild = children[0]
+    return {
+      id: `product_${index + 1}`,
+      productName: firstChild.productName,
+      auxiliaryAttr: firstChild.auxiliaryAttr,
+      warehouse: firstChild.warehouse,
+      isChild: false,
+      children: children.map((child, childIndex) => ({
+        ...child,
+        id: `product_${index + 1}_child_${childIndex + 1}`,
+        // 子数据的商品名称、辅助属性、仓库与根数据一致
+        productName: firstChild.productName,
+        auxiliaryAttr: firstChild.auxiliaryAttr,
+        warehouse: firstChild.warehouse,
+        isChild: true
+      }))
+    }
+  })
+
+  // 按商品名称拼音首字母排序
+  return productData.sort((a, b) => a.productName.localeCompare(b.productName, 'zh-CN'))
 }
 
 // 应用搜索过滤
@@ -506,22 +743,26 @@ const applySearchFilters = (formData: SearchFormData) => {
 
   // 排序功能
   if (formData.sortType === '商品排序') {
-    filteredData = filteredData.map((parent: { children: any }) => {
-      const sortedChildren = [...(parent.children || [])].sort((a, b) =>
-        a.productName.localeCompare(b.productName)
-      )
-      return { ...parent, children: sortedChildren }
-    })
+    // 商品排序：转换为商品分组结构并按商品名称拼音排序
+    filteredData = transformToProductStructure(filteredData)
   } else if (formData.sortType === '单据排序') {
+    // 单据排序：按单据编号从小到大排列
     filteredData = filteredData.map((parent: { children: any }) => {
       const sortedChildren = [...(parent.children || [])].sort((a, b) =>
         a.orderNo.localeCompare(b.orderNo)
       )
       return { ...parent, children: sortedChildren }
     })
+
+    // 同时按单据编号对父级行进行排序
+    filteredData.sort((a: any, b: any) => {
+      const aFirstOrder = a.children?.[0]?.orderNo || ''
+      const bFirstOrder = b.children?.[0]?.orderNo || ''
+      return aFirstOrder.localeCompare(bFirstOrder)
+    })
   }
 
-  // 更新当前显示的数据（只包含父级行）
+  // 更新当前显示的数据
   currentTableData.value = filteredData
   currentPage.value = 1 // 重置到第一页
 }
@@ -533,7 +774,7 @@ const handleRefresh = () => {
     goodSearchRef.value.resetForm()
   }
 
-  // 重置搜索条件
+  // 重置搜索条件，但保持默认排序为"单据排序"
   Object.assign(searchFormData, {
     goods: '',
     number: '',
@@ -543,7 +784,7 @@ const handleRefresh = () => {
     startArrival: '',
     endArrival: '',
     warehouse: '', // 重置仓库字段
-    sortType: ''
+    sortType: '单据排序' // 重置为默认排序
   })
 
   // 恢复显示所有原始数据
@@ -566,46 +807,79 @@ const handleExport = () => {
 // 准备导出数据
 const prepareExportData = () => {
   const flatData: any[] = []
-  currentTableData.value.forEach((parent: { orgName: any; supplierName: any; children: any[] }) => {
-    // 添加父级数据
-    flatData.push({
-      所属组织: parent.orgName,
-      供应商: parent.supplierName,
-      单据时间: getDateRange(parent),
-      单据编号: getOrderNoSummary(parent),
-      商品名称: getProductSummary(parent),
-      辅助属性: '-',
-      仓库: getWarehouseSummary(parent),
-      单位: '-',
-      数量: getTotalQuantity(parent),
-      金额: getTotalAmount(parent),
-      入库状态: getStorageStatusSummary(parent),
-      未入库数量: getTotalUnstockedQuantity(parent),
-      未入库金额: getTotalUnstockedAmount(parent),
-      到货日期: getArrivalDateRange(parent),
-      备注信息: '-'
-    })
 
-    // 添加子级数据
-    if (parent.children && parent.children.length > 0) {
-      parent.children.forEach(
-        (child: {
-          orgName: any
-          supplierName: any
-          orderDate: any
-          orderNo: any
-          productName: any
-          auxiliaryAttr: any
-          warehouse: any
-          unit: any
-          quantity: any
-          amount: any
-          storageStatus: any
-          unstockedQuantity: any
-          unstockedAmount: any
-          arrivalDate: any
-          remark: any
-        }) => {
+  if (isProductSort.value) {
+    // 商品排序模式下的导出数据
+    currentTableData.value.forEach((parent: any) => {
+      // 添加父级数据（商品信息）
+      flatData.push({
+        商品名称: parent.productName,
+        辅助属性: parent.auxiliaryAttr,
+        仓库: parent.warehouse,
+        所属组织: getOrgSummary(parent),
+        供应商: getSupplierSummary(parent),
+        单据时间: getDateRange(parent),
+        单据编号: getOrderNoSummary(parent),
+        单位: '-',
+        单价: getAverageUnitPrice(parent),
+        数量: getTotalQuantity(parent),
+        金额: getTotalAmount(parent),
+        入库状态: getStorageStatusSummary(parent),
+        未入库数量: getTotalUnstockedQuantity(parent),
+        未入库金额: getTotalUnstockedAmount(parent),
+        到货日期: getArrivalDateRange(parent),
+        备注信息: '-'
+      })
+
+      // 添加子级数据
+      if (parent.children && parent.children.length > 0) {
+        parent.children.forEach((child: any) => {
+          flatData.push({
+            商品名称: child.productName,
+            辅助属性: child.auxiliaryAttr,
+            仓库: child.warehouse,
+            所属组织: child.orgName,
+            供应商: child.supplierName,
+            单据时间: child.orderDate,
+            单据编号: child.orderNo,
+            单位: child.unit,
+            单价: calculateUnitPrice(child),
+            数量: child.quantity,
+            金额: child.amount,
+            入库状态: child.storageStatus,
+            未入库数量: child.unstockedQuantity,
+            未入库金额: child.unstockedAmount,
+            到货日期: child.arrivalDate,
+            备注信息: child.remark
+          })
+        })
+      }
+    })
+  } else {
+    // 单据排序模式下的导出数据
+    currentTableData.value.forEach((parent: any) => {
+      // 添加父级数据
+      flatData.push({
+        所属组织: parent.orgName,
+        供应商: parent.supplierName,
+        单据时间: getDateRange(parent),
+        单据编号: getOrderNoSummary(parent),
+        商品名称: getProductSummary(parent),
+        辅助属性: '-',
+        仓库: getWarehouseSummary(parent),
+        单位: '-',
+        数量: getTotalQuantity(parent),
+        金额: getTotalAmount(parent),
+        入库状态: getStorageStatusSummary(parent),
+        未入库数量: getTotalUnstockedQuantity(parent),
+        未入库金额: getTotalUnstockedAmount(parent),
+        到货日期: getArrivalDateRange(parent),
+        备注信息: '-'
+      })
+
+      // 添加子级数据
+      if (parent.children && parent.children.length > 0) {
+        parent.children.forEach((child: any) => {
           flatData.push({
             所属组织: child.orgName,
             供应商: child.supplierName,
@@ -623,10 +897,11 @@ const prepareExportData = () => {
             到货日期: child.arrivalDate,
             备注信息: child.remark
           })
-        }
-      )
-    }
-  })
+        })
+      }
+    })
+  }
+
   return flatData
 }
 
@@ -677,7 +952,7 @@ const handleCurrentChange = (page: number) => {
   currentPage.value = page
 }
 
-// 辅助函数 - 父级行显示汇总信息（保持不变）
+// 辅助函数 - 父级行显示汇总信息
 const getDateRange = (parent: any) => {
   if (!parent.children || parent.children.length === 0) return '-'
   const dates = parent.children.map((child: any) => child.orderDate)
@@ -696,6 +971,18 @@ const getProductSummary = (parent: any) => {
   if (!parent.children || parent.children.length === 0) return '-'
   const products = [...new Set(parent.children.map((child: any) => child.productName))]
   return products.length === 1 ? products[0] : `${products.length}种商品`
+}
+
+const getOrgSummary = (parent: any) => {
+  if (!parent.children || parent.children.length === 0) return '-'
+  const orgs = [...new Set(parent.children.map((child: any) => child.orgName))]
+  return orgs.length === 1 ? orgs[0] : `${orgs.length}个组织`
+}
+
+const getSupplierSummary = (parent: any) => {
+  if (!parent.children || parent.children.length === 0) return '-'
+  const suppliers = [...new Set(parent.children.map((child: any) => child.supplierName))]
+  return suppliers.length === 1 ? suppliers[0] : `${suppliers.length}个供应商`
 }
 
 const getWarehouseSummary = (parent: any) => {
@@ -743,10 +1030,24 @@ const getArrivalDateRange = (parent: any) => {
   return `${new Date(minDate).toISOString().split('T')[0]} ~ ${new Date(maxDate).toISOString().split('T')[0]}`
 }
 
+// 商品排序模式下的新增辅助函数
+const getAverageUnitPrice = (parent: any) => {
+  if (!parent.children || parent.children.length === 0) return 0
+  const totalAmount = parent.children.reduce((sum: number, child: any) => sum + child.amount, 0)
+  const totalQuantity = parent.children.reduce((sum: number, child: any) => sum + child.quantity, 0)
+  return totalQuantity > 0 ? (totalAmount / totalQuantity).toFixed(2) : 0
+}
+
+const calculateUnitPrice = (child: any) => {
+  return child.quantity > 0 ? (child.amount / child.quantity).toFixed(2) : 0
+}
+
 // 初始化
 onMounted(() => {
   // 初始化数据
   currentTableData.value = JSON.parse(JSON.stringify(originalTableData.value))
+  // 应用默认排序
+  applySearchFilters(searchFormData)
 })
 </script>
 
