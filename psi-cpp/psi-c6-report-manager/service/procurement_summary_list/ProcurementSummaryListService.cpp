@@ -27,29 +27,14 @@ ProcurementSummaryListPageDTO::Wrapper ProcurementSummaryListService::listAll(co
 	for (ProcurementSummaryListViewDO& sub : result)
 	{
 		auto dto = ProcurementSummaryListDTO::createShared();
-		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub, goods, Goods, warehouse, Warehouse, unit, Unit, buyPrice, BuyPrice, buyNums, BuyNums,
-			buyAmount, BuyAmount, brePrice, BrePrice, breNums, BreNums, breAmount, BreAmount, totalNums, TotalNums, totalAmount, TotalAmount,
-			buyTotalAmount, BuyTotalAmount, breTotalAmount, BreTotalAmount, summaryAmount, SummaryAmount);
-
-		// 按分组条件赋值对应字段（确保DTO能正确接收分组维度数据）
-		if (query->supplier && !query->supplier.getValue("").empty()) {
-			dto->supplier = sub.getDynamicField();
-		}
-		else if (query->user && !query->user.getValue("").empty()) {
-			dto->user = sub.getDynamicField();
-		}
-		else if (query->people && !query->people.getValue("").empty()) {
-			dto->people = sub.getDynamicField();
-		}
-		else if (query->orderMethod == "按供应商") {
-			dto->supplier = sub.getDynamicField();
-		}
-		else if (query->orderMethod == "按用户") {
-			dto->user = sub.getDynamicField();
-		}
-		else if (query->orderMethod == "按人员") {
-			dto->people = sub.getDynamicField();
-		}
+		// 修复1：补充 attr 字段的转换（之前遗漏，导致attr始终为null）
+		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub, goods, Goods, attr, Attr, warehouse, Warehouse,
+			                     unit, Unit,buyPrice, BuyPrice, buyNums, BuyNums,
+			                     buyAmount, BuyAmount, brePrice, BrePrice, breNums, BreNums,
+			                     breAmount, BreAmount, totalNums, TotalNums, totalAmount, TotalAmount,
+			                     supplier, Supplier, user, User, people, People,
+			                     buyTotalAmount, BuyTotalAmount, breTotalAmount, BreTotalAmount, 
+			                     summaryAmount, SummaryAmount);
 
 		pages->addData(dto);
 	}

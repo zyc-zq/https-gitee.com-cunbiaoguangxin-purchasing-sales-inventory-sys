@@ -26,16 +26,16 @@ class ProcurementSummaryListQuery : public PageQuery
     API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("procurementSummary.query.user"));
 
     // 开始日期
-    API_DTO_FIELD_DEFAULT(String, startTime, ZH_WORDS_GETTER("procurementSummary.query.startTime"));
+    API_DTO_FIELD(String, startTime, ZH_WORDS_GETTER("procurementSummary.query.startTime"), false, "2024-01-01");
 
     // 结束日期
-    API_DTO_FIELD_DEFAULT(String, endTime, ZH_WORDS_GETTER("procurementSummary.query.endTime"));
+    API_DTO_FIELD(String, endTime, ZH_WORDS_GETTER("procurementSummary.query.endTime"),false, "2026-01-01");
 
     // 关联人员
     API_DTO_FIELD_DEFAULT(String, people, ZH_WORDS_GETTER("procurementSummary.query.people"));
 
     // 分组方式（按商品、供应商、用户、人员）
-    API_DTO_FIELD_DEFAULT(String, orderMethod, ZH_WORDS_GETTER("procurementSummary.query.orderMethod"));
+    API_DTO_FIELD(String, orderMethod, ZH_WORDS_GETTER("procurementSummary.query.orderMethod"), true, ZH_WORDS_GETTER("procurementSummary.query.orderMDefault"));
 };
 
 #include OATPP_CODEGEN_END(DTO)

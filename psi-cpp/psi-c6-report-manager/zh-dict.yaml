@@ -516,6 +516,10 @@ procurementSummary:
     endTime: 结束时间
     people: 关联人员
     orderMethod: 分组方式（按商品、供应商、用户、人员）
+    orderMDefault: 按商品
+    orderMS: 按供应商
+    orderMU: 按用户
+    orderMP: 按人员
   export:
     summary: 采购汇总表导出数据 
     
