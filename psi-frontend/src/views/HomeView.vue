@@ -20,7 +20,34 @@
       ></el-button>
     </div>
     <!-- 导航栏 -->
-    <div class="header-nav"><el-avatar :size="30" :src="user?.avatar" />{{ userInfo }}</div>
+    <div class="header-nav">
+      <el-tooltip content="刷新Token" effect="light" placement="bottom">
+        <el-button link class="nav-btn" @click="handleReload">
+          <el-icon size="18">
+            <IconReset />
+          </el-icon>
+        </el-button>
+      </el-tooltip>
+      <el-dropdown trigger="click" @command="handleCommand">
+        <span class="user-dropdown">
+          <el-avatar :size="30" :src="user?.avatar" />
+          <span class="user-name">{{ user?.username || '游客' }}</span>
+          <el-icon class="el-icon--right">
+            <ArrowDown />
+          </el-icon>
+        </span>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="logout" divided>
+              <el-icon>
+                <IconSwitchButton />
+              </el-icon>
+              <span style="margin-left: 8px">退出登录</span>
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+    </div>
   </div>
   <div class="content-row">
     <!-- 侧边菜单栏 -->
@@ -32,13 +59,20 @@
       background-color="#545c64"
       unique-opened
       :collapse-transition="false"
-      router
+      @select="handleMenuSelect"
     >
       <el-menu-item :index="indexPath">
         <el-icon>
           <IconHomeFilled />
         </el-icon>
         <span>首页</span>
+      </el-menu-item>
+      <!-- 菜单为空时的提示 -->
+      <el-menu-item v-if="menus.length === 0" disabled>
+        <el-icon>
+          <IconWarning />
+        </el-icon>
+        <span style="color: #909399; font-size: 12px;">暂无菜单权限</span>
       </el-menu-item>
       <el-sub-menu v-for="item in menus" :key="item.id" :index="item.id + 'submenu'">
         <template #title>
@@ -53,13 +87,27 @@
             <!-- 如果有三级子菜单，渲染为 sub-menu -->
             <el-sub-menu v-if="i.children && i.children.length > 0" :index="i.id + 'submenu'">
               <template #title>
-                <el-icon>
-                  <component :is="i.icon" />
-                </el-icon>
-                <span>{{ i.text }}</span>
+                <div class="sub-menu-title">
+                  <div class="sub-menu-title-left">
+                    <el-icon>
+                      <component :is="i.icon" />
+                    </el-icon>
+                    <span>{{ i.text }}</span>
+                  </div>
+                  <el-button
+                    v-if="i.hasReport"
+                    class="sub-menu-report-btn"
+                    type="primary"
+                    size="small"
+                    text
+                    @click.stop="openReport(i)"
+                  >
+                    报表
+                  </el-button>
+                </div>
               </template>
               <!-- 三级菜单项 -->
-              <el-menu-item v-for="j in i.children" :key="j.id" :index="j.href">
+              <el-menu-item v-for="j in i.children" :key="j.id" :index="j.href || ''" :disabled="!j.href">
                 <el-icon>
                   <component :is="j.icon" />
                 </el-icon>
@@ -67,7 +115,7 @@
               </el-menu-item>
             </el-sub-menu>
             <!-- 如果没有子菜单，直接渲染为 menu-item -->
-            <el-menu-item v-else :index="i.href" :class="i.hideReport ? 'menu-item-centered' : 'menu-item-with-report'">
+            <el-menu-item v-else :index="i.href || ''" :disabled="!i.href" :class="i.hideReport ? 'menu-item-centered' : 'menu-item-with-report'">
               <div class="menu-item-content">
                 <div class="menu-item-left">
                   <el-icon>
@@ -76,7 +124,7 @@
                   <span>{{ i.text }}</span>
                 </div>
                 <el-button
-                  v-if="(i as any).hasReport"
+                  v-if="i.hasReport"
                   class="report-btn"
                   type="primary"
                   size="small"
@@ -166,23 +214,36 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useUserStore } from '@/stores/user'
 import { useTabStore } from '@/stores/tab'
+import { ElMessage } from 'element-plus'
+import { ArrowDown } from '@element-plus/icons-vue'
 import type { TabPaneName, TabsPaneContext } from 'element-plus'
+import type { Menu } from '@/apis/login/type'
 // 应用名称
 const appName = import.meta.env.VITE_APP_TITLE
 // 当前用户信息
 const ustore = useUserStore()
 // 用户信息提示
-const { user } = storeToRefs(ustore)
+const { user, menus } = storeToRefs(ustore)
 const userInfo = ref('欢迎用户：' + (user.value === null ? '游客' : user.value.username))
-// 菜单数据
-const menus = ustore.getMenus
 // 菜单是是否折叠
 const isCollapse = ref(false)
+// 监听菜单变化，如果菜单为空则提示用户
+const hasShownEmptyMenuWarning = ref(false)
+watch(menus, (newMenus) => {
+  // 只在菜单加载完成且为空时提示一次
+  if (newMenus.length === 0 && ustore.isLoaded && !hasShownEmptyMenuWarning.value) {
+    ElMessage.warning({
+      message: '当前用户暂无菜单权限，请联系管理员分配权限',
+      duration: 5000
+    })
+    hasShownEmptyMenuWarning.value = true
+  }
+}, { immediate: true })
 // 路由数据
 const router = useRouter()
 // 标签页数据
@@ -240,11 +301,43 @@ function handleClose(type: number) {
   }
 }
 
+/** 菜单点击事件处理 */
+function handleMenuSelect(index: string) {
+  // 如果 index 为空或 undefined，不处理
+  if (!index || index.trim() === '') {
+    console.warn('[菜单点击] 菜单项路径为空，无法跳转')
+    return
+  }
+
+  // 如果是首页路径，直接跳转（路由守卫会自动处理标签页）
+  if (index === indexPath.value) {
+    router.push({ path: index })
+    return
+  }
+
+  // 直接进行路由跳转，路由守卫会自动处理标签页的添加和激活
+  // 路由守卫会根据路由的 meta.label 自动添加标签页
+  router.push({ path: index }).catch((err) => {
+    // 如果路由不存在，给出提示
+    if (err.name === 'NavigationFailure' || err.message?.includes('No match')) {
+      ElMessage.warning(`路由 ${index} 不存在，请检查菜单配置`)
+      console.error('[菜单点击] 路由跳转失败:', err)
+    } else {
+      console.error('[菜单点击] 路由跳转异常:', err)
+    }
+  })
+}
+
 /** 打开报表页面 */
 function openReport(menuItem: any) {
-  // 构建报表路径，例如：/purchase-order -> /purchase-order-report
-  const reportPath = menuItem.href + '-report'
+  // 优先使用后端提供的 reportHref，如果没有则使用 href + '-report' 拼接
+  const reportPath = menuItem.reportHref || (menuItem.href ? menuItem.href + '-report' : '')
   const reportLabel = menuItem.text + '报表'
+
+  if (!reportPath) {
+    ElMessage.warning('无法获取报表路径，请检查菜单配置')
+    return
+  }
 
   // 添加到标签页
   tabstore.addTab({ path: reportPath, label: reportLabel })
@@ -252,6 +345,60 @@ function openReport(menuItem: any) {
   tabstore.setActiveIndex(reportPath)
   // 路由跳转
   router.push({ path: reportPath })
+}
+
+/** 刷新token */
+async function handleReload() {
+  try {
+    // 调用 store 的刷新 token 方法
+    await ustore.reloadToken()
+    // 注意：不在这里调用 loadUser()，因为页面刷新后路由守卫会自动调用
+    ElMessage({
+      type: 'success',
+      message: 'Token刷新成功，正在刷新页面...',
+      duration: 1000
+    })
+    // 延迟一下让用户看到成功消息，然后刷新页面
+    // 页面刷新后，路由守卫会自动调用 loadUser() 加载用户信息
+    setTimeout(() => {
+      window.location.reload()
+    }, 500)
+  } catch (err) {
+    ElMessage({
+      type: 'error',
+      message: 'Token刷新失败，请重新登录!'
+    })
+    // 如果刷新失败，跳转到登录页
+    router.push({ name: 'Login' })
+  }
+}
+
+/** 处理下拉菜单命令 */
+function handleCommand(command: string) {
+  if (command === 'logout') {
+    handleLogout()
+  }
+}
+
+/** 退出登录 */
+async function handleLogout() {
+  try {
+    // 调用 store 的退出登录方法（会自动调用后端接口）
+    await ustore.resetSaveData()
+    // 跳转到登录页
+    router.push({ name: 'Login' })
+    ElMessage({
+      type: 'success',
+      message: '退出登录成功!'
+    })
+  } catch (err) {
+    // 即使后端接口失败，也继续清理前端数据并跳转
+    router.push({ name: 'Login' })
+    ElMessage({
+      type: 'warning',
+      message: '退出登录时出现异常，但已清理本地数据'
+    })
+  }
 }
 </script>
 
@@ -312,6 +459,34 @@ function openReport(menuItem: any) {
     padding-right: 15px;
     color: #f8f8f8;
     text-align: right;
+
+    .nav-btn {
+      color: #f8f8f8;
+      padding: 8px;
+    }
+
+    .nav-btn:hover {
+      color: #409eff;
+    }
+
+    .user-dropdown {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #f8f8f8;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background-color 0.3s;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .user-name {
+        font-size: 14px;
+      }
+    }
   }
 }
 .content-row {
@@ -389,6 +564,34 @@ function openReport(menuItem: any) {
 }
 
 .report-btn:hover {
+  opacity: 1;
+}
+
+/* 子菜单标题样式 */
+.sub-menu-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-right: 10px;
+}
+
+.sub-menu-title-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.sub-menu-report-btn {
+  font-size: 12px;
+  padding: 2px 8px;
+  height: 24px;
+  margin-left: 8px;
+  opacity: 0.8;
+}
+
+.sub-menu-report-btn:hover {
   opacity: 1;
 }
 </style>

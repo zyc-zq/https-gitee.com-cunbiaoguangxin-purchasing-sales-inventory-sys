@@ -1,0 +1,99 @@
+===========================================
+后端菜单数据格式要求（报表功能支持）
+===========================================
+
+【需求说明】
+需要在菜单接口返回的数据中，为有报表功能的二级菜单项添加 reportHref 字段，用于指定报表页面的路径。
+
+【修改位置】
+接口：/login/get-menus
+返回类型：MenuTreeVO[]
+
+【字段说明】
+1. hasReport：标识该菜单是否有报表功能
+   - 类型：string ("true"/"false") 或 boolean
+   - 说明：如果为 "true" 或 true，前端会在该菜单页面显示"报表"按钮
+
+2. reportHref：报表页面的路径（新增字段）
+   - 类型：string
+   - 说明：报表页面的完整路径，前端会优先使用此路径进行跳转
+   - 可选：如果不提供，前端会使用 href + '-report' 的方式拼接
+
+【数据格式示例】
+
+修改前（当前格式）：
+{
+  "id": "086",
+  "name": "采购订单",
+  "href": "/purchase-booking",
+  "hasReport": "true",
+  "children": [
+    {
+      "id": "087",
+      "name": "采购订单报表",
+      "href": "/purchase-booking-report",
+      "children": []
+    }
+  ]
+}
+
+修改后（推荐格式）：
+{
+  "id": "086",
+  "name": "采购订单",
+  "href": "/purchase-booking",
+  "hasReport": "true",
+  "reportHref": "/purchase-booking-report",  // ← 新增字段
+  "children": [
+    {
+      "id": "087",
+      "name": "采购订单报表",
+      "href": "/purchase-booking-report",
+      "children": []
+    }
+  ]
+}
+
+【更多示例】
+
+示例1：采购单
+{
+  "id": "088",
+  "name": "采购单",
+  "href": "/purchase-order",
+  "hasReport": "true",
+  "reportHref": "/purchase-order-report"
+}
+
+示例2：采购退货单
+{
+  "id": "089",
+  "name": "采购退货单",
+  "href": "/purchase-return",
+  "hasReport": "true",
+  "reportHref": "/purchase-return-report"
+}
+
+示例3：没有报表功能的菜单（不需要 reportHref）
+{
+  "id": "090",
+  "name": "普通菜单",
+  "href": "/normal-menu",
+  "hasReport": "false"
+  // 不需要 reportHref 字段
+}
+
+【注意事项】
+1. reportHref 字段只在 hasReport 为 "true" 或 true 时需要提供
+2. reportHref 的值应该与前端路由配置中的报表页面路径一致
+3. 如果后端暂时无法提供 reportHref，前端会使用 href + '-report' 的方式作为后备方案
+4. reportHref 应该是完整的路径，例如："/purchase-booking-report"
+
+【前端路由对照表】
+以下是一些已配置的报表路由，供参考：
+- /purchase-booking-report（采购订单报表）
+- /purchase-order-report（采购单报表）
+- /purchase-return-report（采购退货单报表）
+
+===========================================
+

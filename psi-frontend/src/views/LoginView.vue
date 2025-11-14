@@ -241,9 +241,24 @@ function doLogin(code: string) {
         $router.push('/home')
       }, 500)
     },
-    () => {
+    (error) => {
       loading.value = false
-      ElMessage.error('账号或密码错误，请重新输入')
+      // 开发环境下输出详细错误信息
+      if (import.meta.env.DEV) {
+        console.error('[登录失败] 错误详情:', error)
+      }
+      // 根据错误类型显示不同的错误提示
+      let errorMessage = '账号或密码错误，请重新输入'
+      if (error && typeof error === 'object') {
+        if ('message' in error && error.message) {
+          errorMessage = error.message as string
+        } else if ('data' in error && error.data && typeof error.data === 'object' && 'message' in error.data) {
+          errorMessage = (error.data as any).message
+        }
+      } else if (typeof error === 'string') {
+        errorMessage = error
+      }
+      ElMessage.error(errorMessage)
     }
   )
 }
