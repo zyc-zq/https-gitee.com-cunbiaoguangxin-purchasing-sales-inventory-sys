@@ -11,6 +11,9 @@ const routes = [
       {
         path: '/dashboard',
         name: 'Dashboard',
+        meta: {
+          icon: 'mdi:view-dashboard'
+        },
         component: () => import('@/views/dashboard/HomeDashboard.vue')
       }
     ] as RouteRecordRaw[]
