@@ -80,7 +80,8 @@
           <el-tab-pane label="导出数据" name="export">
             <div class="tab-content">
               <div class="export-content">
-                <el-button type="primary" class="export-btn" @click="exportData">导出数据</el-button>
+                <el-button type="primary" class="export-btn" @click="exportSimpleReport">导出简单报表</el-button>
+                <el-button type="success" class="export-btn" @click="exportDetailReport">导出详细报表</el-button>
               </div>
             </div>
           </el-tab-pane>
@@ -90,9 +91,10 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { utils, writeFileXLSX, read } from 'xlsx'
+import { ElMessage } from 'element-plus'
 import AddDialog from './AddDialog.vue'
 
 // 接收父组件传入的按钮显示控制
@@ -103,6 +105,9 @@ const props = defineProps({
   // 导出数据相关
   exportData: { type: Array, default: () => [] },
   exportFileName: { type: String, default: '数据导出' },
+  // 导出详细报表相关
+  exportDetailData: { type: Array, default: () => [] },
+  exportDetailFileName: { type: String, default: '详细报表导出' },
   // 表格列配置 - 用于生成模板
   tableColumns: { 
     type: Array, 
@@ -115,11 +120,21 @@ const props = defineProps({
   importApi: {
     type: Function,
     default: null
+  },
+  // 导出简单报表API函数 - 如果提供，将调用接口导出；否则使用本地数据导出
+  exportSimpleReportApi: {
+    type: Function,
+    default: null
+  },
+  // 选中的订单ID（用于导出简单报表）
+  selectedOrderIds: {
+    type: Array,
+    default: () => []
   }
 })
 
 // 定义事件
-const emit = defineEmits(['add', 'batch', 'refresh', 'export', 'import-data'])
+const emit = defineEmits(['add', 'batch', 'refresh', 'export', 'export-detail', 'import-data'])
 
 // 控制弹窗
 const addDialogVisible = ref(false)
@@ -433,8 +448,82 @@ const clearUploadedData = () => {
   }
 }
 
-const exportData = () => {
+// 下载文件的辅助函数
+const downFile = (blob: any, filename: string) => {
+  const link = document.createElement('a')
+  link.href = window.URL.createObjectURL(blob)
+  link.download = filename
+  link.style.display = 'none'
+  document.body.appendChild(link)
+  link.click()
+  window.URL.revokeObjectURL(link.href)
+  document.body.removeChild(link)
+}
+
+// 导出简单报表
+const exportSimpleReport = async () => {
   emit('export')
+  
+  console.log('🔍 [导出简单报表] 开始执行，检查参数:')
+  console.log('  - exportSimpleReportApi:', props.exportSimpleReportApi)
+  console.log('  - selectedOrderIds:', props.selectedOrderIds)
+  console.log('  - exportSimpleReportApi 类型:', typeof props.exportSimpleReportApi)
+  
+  // 如果提供了导出API函数，使用接口导出
+  if (props.exportSimpleReportApi && typeof props.exportSimpleReportApi === 'function') {
+    console.log('✅ [导出简单报表] 检测到 exportSimpleReportApi，准备调用接口')
+    try {
+      // 检查是否有选中的订单
+      if (!props.selectedOrderIds || props.selectedOrderIds.length === 0) {
+        console.warn('⚠️ [导出简单报表] 没有选中的订单，无法导出')
+        ElMessage.warning('请先选择要导出的订单')
+        return
+      }
+      
+      // 只导出第一个选中的订单
+      const orderId = props.selectedOrderIds[0]
+      
+      console.log('📤 [导出简单报表] 开始调用接口导出，订单ID:', orderId)
+      
+      // 调用API函数
+      const result = await props.exportSimpleReportApi(orderId)
+      
+      // 处理文件下载
+      if (result && result.data) {
+        const headers = result.headers || {}
+        const contentType = headers['content-type'] || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        const blob = new Blob([result.data], { type: contentType })
+        
+        // 从响应头获取文件名，如果没有则使用默认文件名
+        const contentDisposition = headers['content-disposition']
+        let filename = props.exportFileName || '简单报表导出.xlsx'
+        if (contentDisposition) {
+          try {
+            const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
+            if (filenameMatch && filenameMatch[1]) {
+              filename = decodeURIComponent(filenameMatch[1].replace(/['"]/g, ''))
+            }
+          } catch (e) {
+            console.warn('解析文件名失败，使用默认文件名', e)
+          }
+        }
+        
+        downFile(blob, filename)
+        ElMessage.success('导出成功')
+        console.log('✅ [导出简单报表] 导出成功，文件名:', filename)
+      } else {
+        ElMessage.error('导出失败：响应数据为空')
+        console.error('❌ [导出简单报表] 响应数据为空')
+      }
+    } catch (error: any) {
+      console.error('❌ [导出简单报表] 导出失败:', error)
+      ElMessage.error(error.message || '导出失败，请稍后重试')
+    }
+    return
+  }
+  
+  // 如果没有提供API函数，使用本地数据导出（原有逻辑）
+  console.log('⚠️ [导出简单报表] 未提供 exportSimpleReportApi，使用本地数据导出')
   try {
     // 使用传入的数据，如果没有则使用示例数据
     const dataToExport = props.exportData.length > 0 ? props.exportData : [
@@ -448,13 +537,42 @@ const exportData = () => {
     
     // 创建工作簿
     const wb = utils.book_new()
-    utils.book_append_sheet(wb, ws, '数据导出')
+    utils.book_append_sheet(wb, ws, '简单报表')
     
     // 导出文件
     const fileName = `${props.exportFileName}.xlsx`
     writeFileXLSX(wb, fileName)
     
-    console.log('数据导出成功:', fileName)
+    console.log('简单报表导出成功:', fileName)
+  } catch (error) {
+    console.error('导出失败:', error)
+    ElMessage.error('导出失败')
+  }
+}
+
+// 导出详细报表
+const exportDetailReport = () => {
+  emit('export-detail')
+  try {
+    // 使用传入的详细报表数据，如果没有则使用示例数据
+    const dataToExport = props.exportDetailData.length > 0 ? props.exportDetailData : [
+      { 编号: 1, 名称: '示例数据1', 详情: '详细内容1', 备注: '备注信息1' },
+      { 编号: 2, 名称: '示例数据2', 详情: '详细内容2', 备注: '备注信息2' },
+      { 编号: 3, 名称: '示例数据3', 详情: '详细内容3', 备注: '备注信息3' }
+    ]
+    
+    // 创建工作表
+    const ws = utils.json_to_sheet(dataToExport)
+    
+    // 创建工作簿
+    const wb = utils.book_new()
+    utils.book_append_sheet(wb, ws, '详细报表')
+    
+    // 导出文件
+    const fileName = `${props.exportDetailFileName}.xlsx`
+    writeFileXLSX(wb, fileName)
+    
+    console.log('详细报表导出成功:', fileName)
   } catch (error) {
     console.error('导出失败:', error)
   }
@@ -533,6 +651,7 @@ const onRefresh = () => {
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 16px;
   min-height: 200px;
 }
 

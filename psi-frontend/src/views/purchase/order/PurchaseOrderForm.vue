@@ -39,6 +39,9 @@
               :show-batch="true"
               :show-refresh="false"
               :table-columns="columns"
+              :export-simple-report-api="handleExportSimpleReport"
+              :selected-order-ids="selectedOrderIds"
+              export-file-name="简单报表导出"
               @batch="onBatch"
               @import-data="onImportData"
             />
@@ -514,6 +517,7 @@
   
   import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
   import OperationButtons from '@/components/operationbuttons/OperationButtons.vue'
+  import { PurchaseOrderAPI } from '@/apis/purchase/order'
   
   /** 表格行结构 */
   interface WriteoffDetail {
@@ -538,6 +542,7 @@
   }
   
   interface RowData {
+    id?: number | string // 订单ID
     org: string
     supplier: string
     billTime: string
@@ -690,6 +695,25 @@
   const selected = ref<RowData[]>([])
   const handleSelectionChange = (rows: RowData[]) => {
     selected.value = rows
+  }
+  
+  // 获取选中的订单ID数组
+  const selectedOrderIds = computed(() => {
+    return selected.value.map(row => {
+      // 优先使用 id 字段，如果没有则使用 billNo（单据编号）
+      return (row as any).id || row.billNo || ''
+    }).filter(id => id !== '')
+  })
+  
+  // 导出简单报表的处理函数
+  const handleExportSimpleReport = async (orderId: string | number) => {
+    try {
+      const result = await PurchaseOrderAPI.exportSimpleReport(orderId)
+      return result
+    } catch (error: any) {
+      console.error('导出简单报表失败:', error)
+      throw error
+    }
   }
 
   /* 排序 */

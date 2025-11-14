@@ -1,5 +1,6 @@
 import { useHttp, DataUpType } from '@/plugins/http'
 import type { ApiResponse, PageDTO } from '@/apis/type'
+import { read, utils } from 'xlsx'
 
 // 定义一个功能模块基础url，方便替换
 const currBaseUrl = '/j3-purchase/purchase-order'
@@ -971,6 +972,61 @@ export class PurchaseOrderAPI {
         url: `${currBaseUrl}/import-bor`
       })
 
+      // 在上传前读取Excel内容，用于调试
+      try {
+        const fileBuffer = await file.arrayBuffer()
+        const workbook = read(fileBuffer, { type: 'array' })
+        const sheetName = workbook.SheetNames[0]
+        const worksheet = workbook.Sheets[sheetName]
+        
+        // 读取Excel数据（包含表头）
+        const jsonData = utils.sheet_to_json(worksheet, { 
+          header: 1, // 使用数组格式，第一行是表头
+          defval: '' // 空单元格使用空字符串
+        })
+        
+        console.log('📋 [导入采购订单] Excel文件内容预览:')
+        console.log('工作表名称:', sheetName)
+        console.log('总行数:', jsonData.length)
+        console.log('前5行数据:', jsonData.slice(0, 5))
+        
+        // 如果有数据，打印表头和前几行数据
+        if (jsonData.length > 0) {
+          console.log('表头（第1行）:', jsonData[0])
+          if (jsonData.length > 1) {
+            console.log('第2行数据:', jsonData[1])
+          }
+          if (jsonData.length > 2) {
+            console.log('第3行数据:', jsonData[2])
+            console.log('第3行数据类型检查:', jsonData[2].map((cell: any, index: number) => ({
+              index,
+              value: cell,
+              type: typeof cell,
+              isEmpty: cell === null || cell === undefined || cell === '' || String(cell).trim() === ''
+            })))
+          }
+          if (jsonData.length > 3) {
+            console.log('第4行数据:', jsonData[3])
+            console.log('第4行数据类型检查:', jsonData[3].map((cell: any, index: number) => ({
+              index,
+              value: cell,
+              type: typeof cell,
+              isEmpty: cell === null || cell === undefined || cell === '' || String(cell).trim() === ''
+            })))
+          }
+        }
+        
+        // 使用对象格式读取（以表头为key）
+        const jsonDataWithHeaders = utils.sheet_to_json(worksheet, {
+          defval: '',
+          raw: false // 不保留原始值，转换为字符串
+        })
+        console.log('📊 [导入采购订单] Excel数据（对象格式，前3条）:', jsonDataWithHeaders.slice(0, 3))
+        
+      } catch (parseError) {
+        console.warn('⚠️ [导入采购订单] 解析Excel文件失败（不影响上传）:', parseError)
+      }
+
       // 使用 postWithFile 方法上传文件
       const result = await this.http.postWithFile<string>(
         `${currBaseUrl}/import-bor`,
@@ -984,6 +1040,56 @@ export class PurchaseOrderAPI {
       return result
     } catch (error: any) {
       console.error('❌ [导入采购订单] 上传失败:', error)
+      if (error.response) {
+        console.error('响应数据:', error.response.data)
+        console.error('响应状态:', error.response.status)
+        
+        // 如果后端返回了详细的错误信息，打印出来
+        if (error.response.data?.data) {
+          console.error('后端错误详情:', error.response.data.data)
+        }
+      }
+      throw error
+    }
+  }
+
+  /**
+   * 导出简单报表
+   * 接口路径: /purchase-order/export-bor
+   * 请求方法: GET
+   * @param pid 订单ID（字符串类型）
+   * @returns 响应数据（文件流）
+   */
+  static async exportSimpleReport(
+    pid: string | number
+  ): Promise<any> {
+    try {
+      if (pid === undefined || pid === null || pid === '') {
+        throw new Error('订单ID不能为空')
+      }
+
+      // 将 ID 转换为字符串
+      const pidStr = String(pid)
+
+      console.log('📤 [导出简单报表] 开始导出:', {
+        pid: pidStr,
+        url: `/purchase-order/export-bor`
+      })
+
+      // 使用 getFile 方法下载文件
+      const result = await this.http.getFile(
+        `/purchase-order/export-bor`,
+        { pid: pidStr },
+        {
+          responseType: 'blob',
+          showLoading: true
+        }
+      )
+
+      console.log('✅ [导出简单报表] 导出成功')
+      return result
+    } catch (error: any) {
+      console.error('❌ [导出简单报表] 导出失败:', error)
       if (error.response) {
         console.error('响应数据:', error.response.data)
         console.error('响应状态:', error.response.status)
