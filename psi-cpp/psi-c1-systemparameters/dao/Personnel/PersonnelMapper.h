@@ -20,7 +20,7 @@
 #include "domain/do/Personnel/PersonnelDO.h"
 
 /**
- * Ê¾Àı±í×Ö¶ÎÆ¥ÅäÓ³Éä
+ * Ê¾ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½Æ¥ï¿½ï¿½Ó³ï¿½ï¿½
  */
 class PersonnelFileMapper : public Mapper<PersonnelFileDO>
 {
@@ -44,7 +44,7 @@ public:
 };
 
 /**
- * Ê¾Àı±í×Ö¶ÎÆ¥ÅäÓ³Éä-´´½¨ÖÇÄÜÖ¸Õë¶ÔÏó
+ * Ê¾ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½Æ¥ï¿½ï¿½Ó³ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½
  */
 class PtrPersonnelFileMapper : public Mapper<PtrPersonnelFileDO>
 {
@@ -68,7 +68,7 @@ public:
 };
 
 /**
- * ÈËÔ±¹ÜÀíÆ¥ÅäÓ³Éä
+ * ï¿½ï¿½Ô±ï¿½ï¿½ï¿½ï¿½Æ¥ï¿½ï¿½Ó³ï¿½ï¿½
  */
 class PersonnelMapper : public Mapper<PersonnelFileDO>
 {
@@ -87,13 +87,13 @@ public:
 		data.setAdd(resultSet->getString("add"));
 		data.setCard(resultSet->getString("card"));
 		data.setData(resultSet->getString("data"));
-		//data.setMore(resultSet->getString("more"));
+		data.setMore(resultSet->getString("more"));
 		return data;
 	}
 };
 
 /**
- * ÈËÔ±¹ÜÀíÆ¥ÅäÓ³Éä-´´½¨ÖÇÄÜÖ¸Õë¶ÔÏó
+ * ï¿½ï¿½Ô±ï¿½ï¿½ï¿½ï¿½Æ¥ï¿½ï¿½Ó³ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½
  */
 class PtrPersonnelMapper : public Mapper<PtrPersonnelFileDO>
 {

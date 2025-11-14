@@ -73,7 +73,7 @@ bool PersonnelDAO::insert(const PersonnelFileDO& one)
         WHERE f.name = ?
     )";
     
-    // ¹¹Ôì²ÎÊýÁÐ±í
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð±ï¿½
     SqlParams params;
     SQLPARAMS_PUSH(params, "s", std::string, one.getId());
     SQLPARAMS_PUSH(params, "s", std::string, one.getName());
@@ -130,8 +130,9 @@ bool PersonnelDAO::existsByNumber(const oatpp::String& number)
 
 PtrPersonnelFileDO PersonnelDAO::selectById(const string& id)
 {
+    SqlSession session;
     std::string sql = R"(
-        SELECT 
+        SELECT
             p.`id`,
             p.`name`,
             p.`py`,
@@ -147,20 +148,21 @@ PtrPersonnelFileDO PersonnelDAO::selectById(const string& id)
         LEFT JOIN frame f ON p.`frame` = f.`id`
         WHERE p.`id` = ?
     )";
-    return sqlSession->executeQueryOne<PtrPersonnelFileDO>(sql, PtrPersonnelFileMapper(), "%s", id);
+    return session.executeQueryOne<PtrPersonnelFileDO>(sql, PtrPersonnelFileMapper(), "%s", id);
 }
 
 
 bool PersonnelDAO::deleteById(const string& id)
 {
+    SqlSession session;
     string sql = "DELETE FROM people WHERE `id`=?";
-    return sqlSession->executeUpdate(sql, "%s", id);
+    return session.executeUpdate(sql, "%s", id);
 }
 
 bool PersonnelDAO::insert(const std::shared_ptr<PersonnelFileDO>& po)
 {
     if (!po) return false;
-    return insert(*po); // µ÷ÓÃÉÏÃæµÄÖØÔØ
+    return insert(*po); // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }
 
 bool PersonnelDAO::existsById(const oatpp::String& id)
@@ -189,36 +191,38 @@ bool PersonnelDAO::isFrameExist(const oatpp::String& frame)
 
 uint64_t PersonnelDAO::count(const PersonnelQuery::Wrapper& query)
 {
+    SqlSession session;
     SqlParams params;
-    string sql = "SELECT COUNT(*) FROM People ";
-    // ¹¹½¨²éÑ¯Ìõ¼þ
+    string sql = "SELECT COUNT(*) FROM people ";
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½
     sql += queryConditionBuilder(query, params);
-    // Ö´ÐÐ²éÑ¯
-    return sqlSession->executeQueryNumerical(sql, params);
+    // Ö´ï¿½Ð²ï¿½Ñ¯
+    return session.executeQueryNumerical(sql, params);
 }
 
-// DAO²ã£º·ÖÒ³²éÑ¯
-// ¹¦ÄÜ£º¸ù¾Ý²éÑ¯Ìõ¼þ·ÖÒ³²éÑ¯people±íµÄÊý¾Ý
-// DAO²ã£º·ÖÒ³²éÑ¯
-// ¹¦ÄÜ£º¸ù¾Ý²éÑ¯Ìõ¼þ·ÖÒ³²éÑ¯people±íµÄÊý¾Ý
+// DAOï¿½ã£ºï¿½ï¿½Ò³ï¿½ï¿½Ñ¯
+// ï¿½ï¿½ï¿½Ü£ï¿½ï¿½ï¿½ï¿½Ý²ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò³ï¿½ï¿½Ñ¯peopleï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+// DAOï¿½ã£ºï¿½ï¿½Ò³ï¿½ï¿½Ñ¯
+// ï¿½ï¿½ï¿½Ü£ï¿½ï¿½ï¿½ï¿½Ý²ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò³ï¿½ï¿½Ñ¯peopleï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 std::list<PersonnelFileDO> PersonnelDAO::selectWithPage(const PersonnelQuery::Wrapper& query)
 {
+    SqlSession session;
     SqlParams params;
-    string sql = "SELECT id,name,py,number,frame,sex,tel,`add`,`card`,`data`,`more` FROM people ";
-    // ¹¹½¨²éÑ¯Ìõ¼þ
+    string sql = "SELECT id,name,py,number,frame,sex,tel,add,card,data,more FROM people ";
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½
     sql += queryConditionBuilder(query, params);
-    // ¹¹½¨ÅÅÐòÓï¾ä
-    // sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
-    // ¹¹½¨·ÖÒ³Ìõ¼þ
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò³ï¿½ï¿½ï¿½ï¿½
     //sql += " LIMIT " + std::to_string(((query->pageIndex.getValue(1) - 1) * query->pageSize.getValue(10)) + "," + std::to_string(query->pageSize.getValue(10)));
-    // ¼ÆËã·ÖÒ³²ÎÊý
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ò³ï¿½ï¿½ï¿½ï¿½
     int offset = (query->pageIndex.getValue(1) - 1) * query->pageSize.getValue(10);
     int count = query->pageSize.getValue(10);
 
-    // ÕýÈ·Æ´½Ó LIMIT ×Ó¾ä
+    // ï¿½ï¿½È·Æ´ï¿½ï¿½ LIMIT ï¿½Ó¾ï¿½
     sql += " LIMIT " + std::to_string(offset) + ", " + std::to_string(count);
-    // Ö´ÐÐ²éÑ¯
-    return sqlSession->executeQuery<PersonnelFileDO>(sql, PersonnelMapper(), params);
+    // Ö´ï¿½Ð²ï¿½Ñ¯
+    return session.executeQuery<PersonnelFileDO>(sql, PersonnelMapper(), params);
 }
 
 //std::list<PersonnelFileDO> PersonnelDAO::selectByName(const string& name)
@@ -231,10 +235,11 @@ std::list<PersonnelFileDO> PersonnelDAO::selectWithPage(const PersonnelQuery::Wr
 
 std::list<PersonnelFileDO> PersonnelDAO::selectByName(const string& name)
 {
-    // ·½Ê½1£ºÊ¹ÓÃCONCATº¯Êý
-    string sql = "SELECT id, name, py, number, frame, sex, tel, add, card, data, more FROM sample "
+    SqlSession session;
+    // ï¿½ï¿½Ê½1ï¿½ï¿½Ê¹ï¿½ï¿½CONCATï¿½ï¿½ï¿½ï¿½
+    string sql = "SELECT id, name, py, number, frame, sex, tel, add, card, data, more FROM people "
         "WHERE `name` LIKE CONCAT('%', ?, '%')";
 
-    return sqlSession->executeQuery<PersonnelFileDO>(sql, PersonnelMapper(), "%s", name);
-    // ²ÎÊý¸ñÊ½£º"%s" ±íÊ¾Ò»¸ö×Ö·û´®²ÎÊý
+    return session.executeQuery<PersonnelFileDO>(sql, PersonnelMapper(), "%s", name);
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê½ï¿½ï¿½"%s" ï¿½ï¿½Ê¾Ò»ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }

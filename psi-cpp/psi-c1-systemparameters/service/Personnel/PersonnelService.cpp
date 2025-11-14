@@ -304,6 +304,7 @@ PersonnelListPageDTO::Wrapper PersonnelService::listAll(const PersonnelQuery::Wr
 	pages->pageIndex = query->pageIndex;
 	pages->pageSize = query->pageSize;
 
+
 	// 查询数据总条数
 	PersonnelDAO dao;
 	uint64_t count = dao.count(query);
@@ -311,7 +312,6 @@ PersonnelListPageDTO::Wrapper PersonnelService::listAll(const PersonnelQuery::Wr
 	{
 		return pages;
 	}
-
 	// 分页查询数据
 	pages->total = count;
 	pages->calcPages();
