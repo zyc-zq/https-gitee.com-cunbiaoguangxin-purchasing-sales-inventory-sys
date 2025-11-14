@@ -6,7 +6,6 @@ import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j8.finance.otherincome.AddOtherIncomeDTO;
 import com.zeroone.star.project.dto.j8.finance.otherincome.OtherIncomeDTO;
 import com.zeroone.star.project.dto.j8.finance.otherincome.OtherIncomeDetailDTO;
-import com.zeroone.star.project.dto.j8.finance.otherincome.OtherIncomeInfoDTO;
 import com.zeroone.star.project.query.j8.finance.otherincome.OtherIncomeQuery;
 
 /**

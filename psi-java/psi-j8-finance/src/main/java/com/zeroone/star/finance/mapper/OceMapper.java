@@ -2,8 +2,6 @@ package com.zeroone.star.finance.mapper;
 
 import com.zeroone.star.finance.entity.Oce;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zeroone.star.finance.entity.OceInfo;
-import com.zeroone.star.project.vo.JsonVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -33,8 +31,6 @@ public interface OceMapper extends BaseMapper<Oce> {
      * @return Integer 成功插入的条数
      */
     public Integer insertBatchOce(List<Oce> oce);
-
-    Oce selectByOceId(String id);
 
 
     /**

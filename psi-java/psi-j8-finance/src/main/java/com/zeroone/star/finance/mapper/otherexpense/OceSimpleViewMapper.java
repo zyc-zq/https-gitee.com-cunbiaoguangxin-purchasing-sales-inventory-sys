@@ -15,10 +15,6 @@ public interface OceSimpleViewMapper {
     IPage<OceSimpleViewDO> selectByCondition(Page<OceSimpleViewDO> page,
                                              @Param("q") OtherExpenseQuery query);
 
-    List<OceSimpleViewDO> selectByCondition(@Param("q") OtherExpenseQuery query);
-
-    long countByCondition(@Param("q") OtherExpenseQuery query);
-
     List<OceSimpleViewDO> selectByIds(@Param("ids") List<String> ids);
 
     //新增其它支出单

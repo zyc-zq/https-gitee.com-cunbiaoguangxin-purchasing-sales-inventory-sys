@@ -1,8 +1,5 @@
 package com.zeroone.star.finance.entity;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.poi.hpsf.Decimal;

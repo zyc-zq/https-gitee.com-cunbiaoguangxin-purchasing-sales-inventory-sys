@@ -2,7 +2,6 @@ package com.zeroone.star.finance.mapper;
 
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zeroone.star.finance.entity.Account;
 import com.zeroone.star.finance.entity.Supplier;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;

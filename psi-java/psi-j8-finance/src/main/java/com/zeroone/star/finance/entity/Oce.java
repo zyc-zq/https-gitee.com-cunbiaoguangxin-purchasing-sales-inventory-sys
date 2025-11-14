@@ -2,7 +2,6 @@ package com.zeroone.star.finance.entity;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Getter;

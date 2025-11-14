@@ -187,7 +187,7 @@ public class OtherExpenseController implements OtherExpenseApis {
     @SneakyThrows
     @PostMapping(value = "/export", produces = "application/octet-stream")
     @ApiOperation(value = "导出其它支出单")
-    public ResponseEntity<byte[]> export(List<String> ids) {
+    public ResponseEntity<byte[]> export(@RequestBody List<String> ids) {
         return otherExpenseService.export(ids);
     }
 

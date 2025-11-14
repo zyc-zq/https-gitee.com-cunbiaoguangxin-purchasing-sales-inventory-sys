@@ -1,6 +1,5 @@
 package com.zeroone.star.finance.mapper;
 
-import com.zeroone.star.finance.entity.OceBill;
 import com.zeroone.star.finance.entity.OceInfo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;

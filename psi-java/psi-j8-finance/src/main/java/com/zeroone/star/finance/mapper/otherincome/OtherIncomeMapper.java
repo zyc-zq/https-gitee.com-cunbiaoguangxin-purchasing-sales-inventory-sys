@@ -6,7 +6,6 @@ import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -59,9 +58,6 @@ public interface OtherIncomeMapper {
     int deleteInfosByPid(@Param("dto") AddOtherIncomeDTO dto);
 
     int batchInsertInfos(@Param("dto") AddOtherIncomeDTO dto);
-
-    // 数据库端合计校验（可选）
-    BigDecimal sumInfoMoney(@Param("dto") AddOtherIncomeDTO dto);
 
     // 可用于批量场景
     List<String> listAuditedIds(@Param("list") List<String> ids);
