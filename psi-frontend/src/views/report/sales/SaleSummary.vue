@@ -431,71 +431,198 @@ import Customer from '@/components/goodSearchConpoent/Customer.vue'
 import PeopleList from '@/components/goodSearchConpoent/PeopleList.vue'
 import UserList from '@/components/goodSearchConpoent/UserList.vue'
 
+import {
+  salesSummaryUsingGet,
+  salesSummaryOpenApiExportUsingGet
+} from '@/apis/report/sales/xiaoshouhuizongbiao'
+import type {
+  SalesSummaryUsingGetParams,
+  SalesSummaryOpenApiExportUsingGetParams
+} from '@/apis/report/sales/types'
+
+type FilterType = 'product' | 'customer' | 'user' | 'person'
+
+interface SearchFormModel {
+  filterType: FilterType
+  warehouse: string
+  goods: string
+  customer: string
+  user: string
+  people: string
+  startTime: string
+  endTime: string
+  // 下面这些是传给后端用的 id（弹窗选择后再填充）
+  warehouseId?: number | null
+  customerId?: string | null
+  userId?: string | null
+  peopleId?: string | null
+}
+
+type SalesSummaryRow = {
+  id?: number | string
+  personName?: string
+  userName?: string
+  customerName?: string
+  productName?: string
+  auxiliaryAttr?: string
+  warehouse?: string
+  unit?: string
+  billDate?: string
+  saleUnitPrice?: number
+  saleQuantity?: number
+  saleAmount?: number
+  saleReturnUnitPrice?: number
+  saleReturnQuantity?: number
+  saleReturnAmount?: number
+  totalQuantity?: number
+  totalAmount?: number
+}
+
 // 搜索弹框显示状态
 const searchPopoverVisible = ref(false)
 
 // 搜索表单数据 - 默认筛选类型为"按商品"
-const searchForm = reactive({
-  filterType: 'product', // 默认选择"按商品"
-  warehouse: '', // 仓库选择
-  goods: '', // 商品名称
-  customer: '', // 客户
-  user: '', // 用户
-  people: '', // 关联人员
-  startTime: '', // 开始日期
-  endTime: '' // 结束日期
+const searchForm = reactive<SearchFormModel>({
+  filterType: 'product',
+  warehouse: '',
+  goods: '',
+  customer: '',
+  user: '',
+  people: '',
+  startTime: '',
+  endTime: '',
+  warehouseId: null,
+  customerId: null,
+  userId: null,
+  peopleId: null
 })
 
 // 计算字段禁用状态
-const customerDisabled = computed(() => {
-  return searchForm.filterType !== 'customer'
-})
-
-const userDisabled = computed(() => {
-  return searchForm.filterType !== 'user'
-})
-
-const peopleDisabled = computed(() => {
-  return searchForm.filterType !== 'person'
-})
+const customerDisabled = computed(() => searchForm.filterType !== 'customer')
+const userDisabled = computed(() => searchForm.filterType !== 'user')
+const peopleDisabled = computed(() => searchForm.filterType !== 'person')
 
 // 仓库弹窗控制
 const showWarehouseDialog = ref(false)
-// 标记是否正在处理仓库对话框关闭，防止重复触发
 const isClosingWarehouseDialog = ref(false)
 
 // 客户弹窗控制
 const showCustomerDialog = ref(false)
-// 标记是否正在处理客户对话框关闭，防止重复触发
 const isClosingCustomerDialog = ref(false)
 
 // 人员弹窗控制
 const showPeopleDialog = ref(false)
-// 标记是否正在处理人员对话框关闭，防止重复触发
 const isClosingPeopleDialog = ref(false)
 
 // 用户弹窗控制
 const showUserDialog = ref(false)
-// 标记是否正在处理用户对话框关闭，防止重复触发
 const isClosingUserDialog = ref(false)
+
+// 分页相关
+const total = ref(0)
+const currentPage = ref(1)
+const pageSize = ref(10)
+const loading = ref(false)
+
+// 列表数据（当前页）
+const originalTableData = ref<SalesSummaryRow[]>([])
+
+// 计算表格列的显示状态（保持原有行为）
+const showPersonColumn = computed(() => searchForm.filterType === 'person')
+const showUserColumn = computed(() => searchForm.filterType === 'user')
+const showCustomerColumn = computed(() => searchForm.filterType === 'customer')
+
+// 当按商品筛选时，隐藏人员相关列
+const hideColumnsForProduct = computed(() => searchForm.filterType === 'product')
+
+// 过滤后的表格数据 - 保留你原来的前端过滤 + 日期筛选逻辑
+const filteredTableData = computed(() => {
+  let result = [...originalTableData.value]
+  const { filterType, warehouse, goods, customer, user, people, startTime, endTime } = searchForm
+
+  // 仓库过滤
+  if (warehouse) {
+    result = result.filter((item) => (item.warehouse || '').includes(warehouse))
+  }
+
+  // 商品名称过滤
+  if (goods) {
+    result = result.filter((item) => (item.productName || '').includes(goods))
+  }
+
+  // 根据筛选类型进行其他过滤
+  if (filterType === 'customer' && customer) {
+    result = result.filter((item) => (item.customerName || '').includes(customer))
+  }
+
+  if (filterType === 'user' && user) {
+    result = result.filter((item) => (item.userName || '').includes(user))
+  }
+
+  if (filterType === 'person' && people) {
+    result = result.filter((item) => (item.personName || '').includes(people))
+  }
+
+  // 日期范围过滤
+  if (startTime && endTime) {
+    result = result.filter((item) => {
+      if (!item.billDate) return false
+      const billDate = new Date(item.billDate)
+      const startDate = new Date(startTime)
+      const endDateObj = new Date(endTime)
+      return billDate >= startDate && billDate <= endDateObj
+    })
+  } else if (startTime) {
+    // 只有开始日期
+    result = result.filter((item) => {
+      if (!item.billDate) return false
+      const billDate = new Date(item.billDate)
+      const startDate = new Date(startTime)
+      return billDate >= startDate
+    })
+  } else if (endTime) {
+    // 只有结束日期
+    result = result.filter((item) => {
+      if (!item.billDate) return false
+      const billDate = new Date(item.billDate)
+      const endDateObj = new Date(endTime)
+      return billDate <= endDateObj
+    })
+  }
+
+  return result
+})
+
+// 计算销售总金额、销售退货总金额和汇总金额（兼容后端返回 null/undefined）
+const saleTotalAmount = computed(() =>
+  filteredTableData.value.reduce((sum, item) => sum + (Number(item.saleAmount) || 0), 0)
+)
+
+const saleReturnTotalAmount = computed(() =>
+  filteredTableData.value.reduce((sum, item) => sum + (Number(item.saleReturnAmount) || 0), 0)
+)
+
+const totalAmount = computed(() => saleTotalAmount.value - saleReturnTotalAmount.value)
 
 // 筛选类型改变处理
 const handleFilterTypeChange = () => {
-  // 重置相关字段
+  // 重置相关字段（名称 + id）
   if (searchForm.filterType !== 'customer') {
     searchForm.customer = ''
+    searchForm.customerId = null
   }
   if (searchForm.filterType !== 'user') {
     searchForm.user = ''
+    searchForm.userId = null
   }
   if (searchForm.filterType !== 'person') {
     searchForm.people = ''
+    searchForm.peopleId = null
   }
 }
 
 // 仓库相关处理函数
 const handleWarehouseInputFocus = () => {
-  // 如果正在关闭对话框，不重新打开
   if (!isClosingWarehouseDialog.value) {
     showWarehouseDialog.value = true
   }
@@ -503,6 +630,7 @@ const handleWarehouseInputFocus = () => {
 
 const handleClearWarehouse = () => {
   searchForm.warehouse = ''
+  searchForm.warehouseId = null
 }
 
 const handleCloseWarehouseDialog = () => {
@@ -516,14 +644,15 @@ const handleWarehouseDialogUpdate = (val: boolean) => {
 const handleWarehouseDialogSearch = (params: any) => {
   if (params && typeof params === 'object') {
     const name = params.name || params.warehouseName || ''
+    const id = params.id ?? params.warehouseId ?? params.value
     searchForm.warehouse = name
+    searchForm.warehouseId = typeof id === 'number' ? id : id ? Number(id) : null
   }
   showWarehouseDialog.value = false
 }
 
 // 客户相关处理函数
 const handleCustomerInputFocus = () => {
-  // 如果正在关闭对话框，不重新打开
   if (!isClosingCustomerDialog.value && !customerDisabled.value) {
     showCustomerDialog.value = true
   }
@@ -531,6 +660,7 @@ const handleCustomerInputFocus = () => {
 
 const handleClearCustomer = () => {
   searchForm.customer = ''
+  searchForm.customerId = null
 }
 
 const handleCloseCustomerDialog = () => {
@@ -544,14 +674,15 @@ const handleCustomerDialogUpdate = (val: boolean) => {
 const handleCustomerDialogSearch = (params: any) => {
   if (params && typeof params === 'object') {
     const name = params.name || params.customerName || ''
+    const id = params.id ?? params.customerId ?? params.value
     searchForm.customer = name
+    searchForm.customerId = id != null ? String(id) : null
   }
   showCustomerDialog.value = false
 }
 
 // 人员相关处理函数
 const handlePeopleInputFocus = () => {
-  // 如果正在关闭对话框，不重新打开
   if (!isClosingPeopleDialog.value && !peopleDisabled.value) {
     showPeopleDialog.value = true
   }
@@ -559,6 +690,7 @@ const handlePeopleInputFocus = () => {
 
 const handleClearPeople = () => {
   searchForm.people = ''
+  searchForm.peopleId = null
 }
 
 const handleClosePeopleDialog = () => {
@@ -572,14 +704,15 @@ const handlePeopleDialogUpdate = (val: boolean) => {
 const handlePeopleDialogSearch = (params: any) => {
   if (params && typeof params === 'object') {
     const name = params.name || params.peopleName || ''
+    const id = params.id ?? params.peopleId ?? params.value
     searchForm.people = name
+    searchForm.peopleId = id != null ? String(id) : null
   }
   showPeopleDialog.value = false
 }
 
 // 用户相关处理函数
 const handleUserInputFocus = () => {
-  // 如果正在关闭对话框，不重新打开
   if (!isClosingUserDialog.value && !userDisabled.value) {
     showUserDialog.value = true
   }
@@ -587,6 +720,7 @@ const handleUserInputFocus = () => {
 
 const handleClearUser = () => {
   searchForm.user = ''
+  searchForm.userId = null
 }
 
 const handleCloseUserDialog = () => {
@@ -600,15 +734,117 @@ const handleUserDialogUpdate = (val: boolean) => {
 const handleUserDialogSearch = (params: any) => {
   if (params && typeof params === 'object') {
     const name = params.name || params.userName || ''
+    const id = params.id ?? params.userId ?? params.value
     searchForm.user = name
+    searchForm.userId = id != null ? String(id) : null
   }
   showUserDialog.value = false
 }
 
-// 搜索处理
+// 映射筛选类型到后端 groupBy 参数
+const mapFilterTypeToGroupBy = (filterType: FilterType): SalesSummaryUsingGetParams['groupBy'] => {
+  if (filterType === 'customer') return 'customer'
+  if (filterType === 'user') return 'user'
+  if (filterType === 'person') return 'people' // 注意：后端是 people
+  return 'product'
+}
+
+// 构建公共查询参数（搜索 + 导出共用）
+const buildCommonParams = () => {
+  const params: Partial<SalesSummaryUsingGetParams> = {
+    groupBy: mapFilterTypeToGroupBy(searchForm.filterType)
+  }
+
+  if (searchForm.startTime) params.startDate = searchForm.startTime
+  if (searchForm.endTime) params.endDate = searchForm.endTime
+  if (searchForm.goods) params.productName = searchForm.goods
+  if (searchForm.warehouseId != null) params.warehouseId = searchForm.warehouseId ?? undefined
+  if (searchForm.customerId) params.customerId = searchForm.customerId ?? undefined
+  if (searchForm.userId) params.userId = searchForm.userId ?? undefined
+  if (searchForm.peopleId) params.peopleId = searchForm.peopleId ?? undefined
+
+  return params
+}
+
+// 加载表格数据（真正调用后端接口）
+const loadTableData = async () => {
+  loading.value = true
+  try {
+    const params: SalesSummaryUsingGetParams = {
+      pageIndex: currentPage.value,
+      pageSize: pageSize.value,
+      ...buildCommonParams()
+    } as SalesSummaryUsingGetParams
+
+    const res = await salesSummaryUsingGet({ params })
+    const anyRes: any = res
+
+    let pageWrapper: any
+
+    if (anyRes?.data?.data?.rows || anyRes?.data?.data?.total != null) {
+      pageWrapper = anyRes.data.data
+    } else if (anyRes?.data?.rows || anyRes?.data?.total != null) {
+      pageWrapper = anyRes.data
+    } else if (anyRes?.rows || anyRes?.total != null) {
+      pageWrapper = anyRes
+    } else {
+      console.warn('【销售汇总】未识别的分页结构', anyRes)
+      pageWrapper = { rows: [], total: 0 }
+    }
+
+    const list = pageWrapper?.rows ?? []
+    const totalCount = pageWrapper?.total ?? 0
+
+    // 不做字段映射，直接认为后端字段与表格字段一致
+    originalTableData.value = list as SalesSummaryRow[]
+    total.value = totalCount
+    // ✅ 在这里把后端嵌套结构展开成表格用的字段
+    originalTableData.value = list.map((item: any) => {
+      const row: SalesSummaryRow = {
+        // 分组字段（看你需要用到的话，可以放到某个显示字段中）
+        // groupField: item.groupField,
+
+        // 基本信息
+        productName: item.productName,
+        auxiliaryAttr: item.attribute, // 后端是 attribute
+        warehouse: item.warehouse,
+        unit: item.unit,
+
+        // 如果后端有日期字段就用，没有就留空
+        billDate: item.billDate ?? '',
+
+        // 销售单
+        saleUnitPrice: item.sales?.price ?? 0,
+        saleQuantity: item.sales?.quantity ?? 0,
+        saleAmount: item.sales?.amount ?? 0,
+
+        // 销售退货单
+        saleReturnUnitPrice: item.returnSales?.price ?? 0,
+        saleReturnQuantity: item.returnSales?.quantity ?? 0,
+        saleReturnAmount: item.returnSales?.amount ?? 0,
+
+        // 汇总
+        totalQuantity: item.summary?.totalQuantity ?? 0,
+        totalAmount: item.summary?.totalAmount ?? 0
+      }
+
+      return row
+    })
+
+    total.value = totalCount
+  } catch (error: any) {
+    console.error('获取销售汇总失败', error)
+    ElMessage.error(error?.message || '获取销售汇总失败')
+    originalTableData.value = []
+    total.value = 0
+  } finally {
+    loading.value = false
+  }
+}
+
+// 搜索处理：保留原来的提示文案 + 触发接口请求
 const handleSearch = () => {
-  // 构建搜索条件信息
-  const searchConditions = []
+  const searchConditions: string[] = []
   if (searchForm.warehouse) {
     searchConditions.push(`仓库：${searchForm.warehouse}`)
   }
@@ -633,6 +869,9 @@ const handleSearch = () => {
 
   searchPopoverVisible.value = false
   ElMessage.success(`搜索完成，${searchInfo}`)
+
+  currentPage.value = 1
+  loadTableData()
 }
 
 // 重置搜索
@@ -645,100 +884,69 @@ const handleResetSearch = () => {
     user: '',
     people: '',
     startTime: '',
-    endTime: ''
-  })
+    endTime: '',
+    warehouseId: null,
+    customerId: null,
+    userId: null,
+    peopleId: null
+  } as SearchFormModel)
   ElMessage.info('已重置搜索条件')
 }
 
-// 事件处理函数
+// 刷新
 const handleRefresh = () => {
-  // 重置所有搜索条件
   handleResetSearch()
-  // 重新加载数据
+  currentPage.value = 1
   loadTableData()
   ElMessage.success('数据已刷新')
 }
 
-// 导出功能实现
-const handleExport = () => {
-  ElMessage.success('正在导出数据...')
-  setTimeout(() => {
-    const exportData = prepareExportData()
-    downloadCSV(exportData)
+// 导出功能联调后端接口
+const handleExport = async () => {
+  try {
+    ElMessage.info('正在导出数据...')
+
+    const commonParams = buildCommonParams()
+    const params: SalesSummaryOpenApiExportUsingGetParams = {
+      pageIndex: 1,
+      pageSize: 99999,
+      ...(commonParams as any)
+    }
+
+    const res = await salesSummaryOpenApiExportUsingGet({ params })
+    const anyRes: any = res
+
+    const blob: Blob =
+      anyRes instanceof Blob
+        ? anyRes
+        : anyRes?.data instanceof Blob
+          ? anyRes.data
+          : new Blob([anyRes], {
+              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            })
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `销售汇总表_${new Date().toISOString().split('T')[0]}.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
     ElMessage.success('导出成功，已开始下载文件')
-  }, 1000)
-}
-
-// 准备导出数据
-const prepareExportData = () => {
-  const flatData: any[] = []
-  filteredTableData.value.forEach((item) => {
-    flatData.push({
-      关联人员: item.personName,
-      用户: item.userName,
-      客户: item.customerName,
-      商品名称: item.productName,
-      辅助属性: item.auxiliaryAttr,
-      仓库: item.warehouse,
-      单位: item.unit,
-      单据日期: item.billDate,
-      销售单价: item.saleUnitPrice,
-      销售数量: item.saleQuantity,
-      销售金额: item.saleAmount,
-      销售退货单价: item.saleReturnUnitPrice,
-      销售退货数量: item.saleReturnQuantity,
-      销售退货金额: item.saleReturnAmount,
-      汇总数量: item.totalQuantity,
-      汇总金额: item.totalAmount
-    })
-  })
-  return flatData
-}
-
-// 下载CSV文件
-const downloadCSV = (data: any[]) => {
-  if (data.length === 0) {
-    ElMessage.warning('没有数据可导出')
-    return
+  } catch (error: any) {
+    console.error('导出销售汇总失败', error)
+    ElMessage.error(error?.message || '导出销售汇总失败')
   }
-
-  const headers = Object.keys(data[0]).join(',')
-  const rows = data.map((row) =>
-    Object.values(row)
-      .map((value) => `"${value}"`)
-      .join(',')
-  )
-
-  const csvContent = [headers, ...rows].join('\n')
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-  const link = document.createElement('a')
-  const url = URL.createObjectURL(blob)
-
-  link.setAttribute('href', url)
-  link.setAttribute('download', `销售汇总表_${new Date().toISOString().split('T')[0]}.csv`)
-  link.style.visibility = 'hidden'
-
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
 }
 
-// 加载表格数据
-const loadTableData = () => {
-  loading.value = true
-  // 模拟数据加载
-  setTimeout(() => {
-    loading.value = false
-    // 更新分页总数
-    total.value = filteredTableData.value.length
-  }, 500)
-}
-
-// 格式化金额显示
-const formatCurrency = (value: number) => {
+// 金额格式化
+const formatCurrency = (value: number | string | null | undefined) => {
+  const num = Number(value) || 0
   return (
     '¥' +
-    value.toLocaleString('zh-CN', {
+    num.toLocaleString('zh-CN', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     })
@@ -747,230 +955,20 @@ const formatCurrency = (value: number) => {
 
 // 获取金额显示样式
 const getTotalAmountClass = (row: any) => {
-  return row.totalAmount >= 0 ? 'positive-amount' : 'negative-amount'
+  const val = Number(row?.totalAmount) || 0
+  return val >= 0 ? 'positive-amount' : 'negative-amount'
 }
 
-// 计算表格列的显示状态
-const showPersonColumn = computed(() => {
-  const { filterType } = searchForm
-  return filterType === 'person'
-})
-
-const showUserColumn = computed(() => {
-  const { filterType } = searchForm
-  return filterType === 'user'
-})
-
-const showCustomerColumn = computed(() => {
-  const { filterType } = searchForm
-  return filterType === 'customer'
-})
-
-// 当按商品筛选时，隐藏人员相关列
-const hideColumnsForProduct = computed(() => {
-  return searchForm.filterType === 'product'
-})
-
-// 销售汇总表数据 - 添加日期字段
-const originalTableData = ref([
-  {
-    id: 1,
-    personName: '张三',
-    userName: 'user001',
-    customerName: '上海客户A',
-    productName: '原材料A',
-    auxiliaryAttr: '规格A-1',
-    warehouse: '一号仓库',
-    unit: '吨',
-    billDate: '2024-01-15',
-    saleUnitPrice: 500,
-    saleQuantity: 50,
-    saleAmount: 25000,
-    saleReturnUnitPrice: 500,
-    saleReturnQuantity: 5,
-    saleReturnAmount: 2500,
-    totalQuantity: 45,
-    totalAmount: 22500
-  },
-  {
-    id: 2,
-    personName: '李四',
-    userName: 'user002',
-    customerName: '北京客户B',
-    productName: '成品B',
-    auxiliaryAttr: '型号B-2',
-    warehouse: '二号仓库',
-    unit: '件',
-    billDate: '2024-01-20',
-    saleUnitPrice: 400,
-    saleQuantity: 100,
-    saleAmount: 40000,
-    saleReturnUnitPrice: 400,
-    saleReturnQuantity: 10,
-    saleReturnAmount: 4000,
-    totalQuantity: 90,
-    totalAmount: 36000
-  },
-  {
-    id: 3,
-    personName: '王五',
-    userName: 'user003',
-    customerName: '广州客户C',
-    productName: '半成品D',
-    auxiliaryAttr: '规格D-2',
-    warehouse: '一号仓库',
-    unit: '个',
-    billDate: '2024-02-05',
-    saleUnitPrice: 50,
-    saleQuantity: 200,
-    saleAmount: 10000,
-    saleReturnUnitPrice: 50,
-    saleReturnQuantity: 20,
-    saleReturnAmount: 1000,
-    totalQuantity: 180,
-    totalAmount: 9000
-  },
-  {
-    id: 4,
-    personName: '赵六',
-    userName: 'user004',
-    customerName: '深圳客户D',
-    productName: '电子元件E',
-    auxiliaryAttr: '型号E-3',
-    warehouse: '一号仓库',
-    unit: '个',
-    billDate: '2024-02-10',
-    saleUnitPrice: 25,
-    saleQuantity: 500,
-    saleAmount: 12500,
-    saleReturnUnitPrice: 25,
-    saleReturnQuantity: 50,
-    saleReturnAmount: 1250,
-    totalQuantity: 450,
-    totalAmount: 11250
-  },
-  {
-    id: 5,
-    personName: '钱七',
-    userName: 'user005',
-    customerName: '杭州客户E',
-    productName: '包装材料F',
-    auxiliaryAttr: '规格F-1',
-    warehouse: '二号仓库',
-    unit: '卷',
-    billDate: '2024-02-25',
-    saleUnitPrice: 80,
-    saleQuantity: 80,
-    saleAmount: 6400,
-    saleReturnUnitPrice: 80,
-    saleReturnQuantity: 8,
-    saleReturnAmount: 640,
-    totalQuantity: 72,
-    totalAmount: 5760
-  },
-  {
-    id: 6,
-    personName: '孙八',
-    userName: 'user006',
-    customerName: '南京客户F',
-    productName: '原材料G',
-    auxiliaryAttr: '规格G-1',
-    warehouse: '一号仓库',
-    unit: '吨',
-    billDate: '2024-03-05',
-    saleUnitPrice: 600,
-    saleQuantity: 30,
-    saleAmount: 18000,
-    saleReturnUnitPrice: 600,
-    saleReturnQuantity: 3,
-    saleReturnAmount: 1800,
-    totalQuantity: 27,
-    totalAmount: 16200
-  }
-])
-
-// 过滤后的表格数据 - 添加日期搜索功能
-const filteredTableData = computed(() => {
-  let result = [...originalTableData.value]
-  const { filterType, warehouse, goods, customer, user, people, startTime, endTime } = searchForm
-
-  // 仓库过滤
-  if (warehouse) {
-    result = result.filter((item) => item.warehouse.includes(warehouse))
-  }
-
-  // 商品名称过滤：无论什么筛选类型，只要输入了商品名称就进行过滤
-  if (goods) {
-    result = result.filter((item) => item.productName.includes(goods))
-  }
-
-  // 根据筛选类型进行其他过滤
-  if (filterType === 'customer' && customer) {
-    result = result.filter((item) => item.customerName.includes(customer))
-  }
-
-  if (filterType === 'user' && user) {
-    result = result.filter((item) => item.userName.includes(user))
-  }
-
-  if (filterType === 'person' && people) {
-    result = result.filter((item) => item.personName.includes(people))
-  }
-
-  // 日期范围过滤
-  if (startTime && endTime) {
-    result = result.filter((item) => {
-      const billDate = new Date(item.billDate)
-      const startDate = new Date(startTime)
-      const endDate = new Date(endTime)
-      return billDate >= startDate && billDate <= endDate
-    })
-  } else if (startTime) {
-    // 只有开始日期
-    result = result.filter((item) => {
-      const billDate = new Date(item.billDate)
-      const startDate = new Date(startTime)
-      return billDate >= startDate
-    })
-  } else if (endTime) {
-    // 只有结束日期
-    result = result.filter((item) => {
-      const billDate = new Date(item.billDate)
-      const endDate = new Date(endTime)
-      return billDate <= endDate
-    })
-  }
-
-  return result
-})
-
-// 计算销售总金额、销售退货总金额和汇总金额
-const saleTotalAmount = computed(() => {
-  return filteredTableData.value.reduce((sum, item) => sum + item.saleAmount, 0)
-})
-
-const saleReturnTotalAmount = computed(() => {
-  return filteredTableData.value.reduce((sum, item) => sum + item.saleReturnAmount, 0)
-})
-
-const totalAmount = computed(() => {
-  return saleTotalAmount.value - saleReturnTotalAmount.value
-})
-
-// 分页相关
-const total = ref(0)
-const currentPage = ref(1)
-const pageSize = ref(10)
-const loading = ref(false)
-
-// 分页处理
+// 分页处理：触发重新请求
 const handleSizeChange = (size: number) => {
   pageSize.value = size
   currentPage.value = 1
+  loadTableData()
 }
 
 const handleCurrentChange = (page: number) => {
   currentPage.value = page
+  loadTableData()
 }
 
 // 监听弹窗状态，防止重复弹出
@@ -1010,12 +1008,10 @@ watch(showUserDialog, (newVal, oldVal) => {
   }
 })
 
-// 组件挂载时设置默认值
+// 组件挂载时设置默认值并加载一次数据
 onMounted(() => {
-  // 确保默认筛选类型为"按商品"
   searchForm.filterType = 'product'
 
-  // 设置默认日期范围为最近30天
   const endDate = new Date()
   const startDate = new Date()
   startDate.setDate(endDate.getDate() - 30)
@@ -1023,7 +1019,6 @@ onMounted(() => {
   searchForm.startTime = formatDate(startDate)
   searchForm.endTime = formatDate(endDate)
 
-  // 页面加载时自动加载数据
   loadTableData()
 })
 
