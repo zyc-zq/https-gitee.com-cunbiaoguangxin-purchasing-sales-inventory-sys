@@ -179,8 +179,8 @@ import {
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import PurchaseBookDetailDialog from './PurchaseBookDetailDialog.vue'
-import type { PurchaseOrderListQuery, PurchaseOrderListItem } from '@/apis/purchase/order'
-import { PurchaseOrderAPI } from '@/apis/purchase/order'
+import type { PurchaseOrderListQuery, PurchaseOrderListItem } from '@/apis/purchase/PurchaseBooking/order'
+import { PurchaseOrderAPI } from '@/apis/purchase/PurchaseBooking/order'
 import type { PageDTO } from '@/apis/type'
 
 /** 外部组件 */

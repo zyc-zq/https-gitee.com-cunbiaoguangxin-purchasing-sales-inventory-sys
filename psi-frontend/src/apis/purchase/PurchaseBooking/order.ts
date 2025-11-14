@@ -280,6 +280,7 @@ export interface PurchaseOrderGenerateDataDTO {
   warehouse?: string
 }
 
+
 /**
  * 采购订单 API
  */
@@ -1147,5 +1148,6 @@ export class PurchaseOrderAPI {
       throw error
     }
   }
+
 }
 

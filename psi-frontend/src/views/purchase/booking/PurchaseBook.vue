@@ -361,7 +361,7 @@ import type { GridReadyEvent, GridApi, ColDef, GridOptions } from 'ag-grid-commu
 import { Check, Refresh, Search, Setting, Edit, Delete } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { usePurchaseStore } from '@/stores/purchase'
-import { PurchaseOrderAPI, type PurchaseOrderAddDTO } from '@/apis/purchase/order'
+import { PurchaseOrderAPI, type PurchaseOrderAddDTO } from '@/apis/purchase/PurchaseBooking/order'
 
 import axios from 'axios'
 

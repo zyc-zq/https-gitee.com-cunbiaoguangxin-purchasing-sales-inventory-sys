@@ -14,7 +14,7 @@ import { ref, reactive, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import GoodSearchForm from './GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
-import { PurchaseOrderAPI, type PurchaseOrderListQuery, type PurchaseOrderListItem } from '@/apis/purchase/order'
+import { PurchaseOrderAPI, type PurchaseOrderListQuery, type PurchaseOrderListItem } from '@/apis/purchase/PurchaseBooking/order'
 import type { ApiResponse, PageDTO } from '@/apis/type'
 
 /**

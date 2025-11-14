@@ -517,7 +517,7 @@
   
   import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
   import OperationButtons from '@/components/operationbuttons/OperationButtons.vue'
-  import { PurchaseOrderAPI } from '@/apis/purchase/order'
+  import { PurchaseOrderAPI } from '@/apis/purchase/PurchaseBooking/order'
   
   /** 表格行结构 */
   interface WriteoffDetail {
