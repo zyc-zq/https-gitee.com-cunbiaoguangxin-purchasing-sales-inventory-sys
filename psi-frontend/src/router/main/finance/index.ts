@@ -1,6 +1,4 @@
-import { Path } from '@logicflow/core'
 import type { RouteRecordRaw } from 'vue-router'
-import component from 'element-plus/es/components/tree-select/src/tree-select-option.mjs'
 
 /*
  * @Description: 资金管理的路由
