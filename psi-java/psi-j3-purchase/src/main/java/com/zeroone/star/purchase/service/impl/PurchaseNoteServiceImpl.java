@@ -72,6 +72,7 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String addPurchaseNote(PurchaseNoteAddDTO purchaseNoteAddDTO) {
+        //合并
         try {
             // 1. 转换并保存采购单主表数据
             BuyDO buyDO = convertToBuyDO(purchaseNoteAddDTO.getPurchaseNoteBuyDTO());
