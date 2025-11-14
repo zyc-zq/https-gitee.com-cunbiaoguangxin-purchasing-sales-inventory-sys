@@ -50,7 +50,7 @@ std::list<numberDO> ReceiptDAO::selectWithPage(const ReceiptQuery::Wrapper& quer
 	//创建sql参数列表（用于参数查询，防止sql注入）
 	SqlParams params;
 	//构建sql语句（选择字段）
-	string sql = "SELECT number_type,create_time,number FROM number ";
+	string sql = "SELECT number_type,create_time,number FROM number WHERE number_type = ? ";
 
 	//调用queryConditionBuilder方法添加WHERE条件
 	//此方法会根据query中的条件动态添加sql条件
