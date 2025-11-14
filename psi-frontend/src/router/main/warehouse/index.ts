@@ -1,7 +1,9 @@
+import type { RouteRecordRaw } from 'vue-router'
+
 /*
  * @Description: 仓库管理的路由
  */
-const routes = [
+const routes: RouteRecordRaw[] = [
   // 基础查询功能
   {
     path: '/inventory-query',

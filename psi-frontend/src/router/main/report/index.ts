@@ -1,7 +1,9 @@
+import type { RouteRecordRaw } from 'vue-router'
+
 /*
  * @Description: 报表管理的路由
  */
-const routes = [
+const routes: RouteRecordRaw[] = [
   // 采购报表（二级父项）
   {
     path: '/purchase-report',

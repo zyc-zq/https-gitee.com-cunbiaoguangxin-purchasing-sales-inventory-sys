@@ -1,7 +1,9 @@
+import type { RouteRecordRaw } from 'vue-router'
+
 /*
  * @Description: 系统参数的路由
  */
-const routes = [
+const routes: RouteRecordRaw[] = [
   // 高级设置
   {
     path: '/system-settings',

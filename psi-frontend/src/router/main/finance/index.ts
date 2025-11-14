@@ -1,10 +1,11 @@
 import { Path } from '@logicflow/core'
+import type { RouteRecordRaw } from 'vue-router'
 import component from 'element-plus/es/components/tree-select/src/tree-select-option.mjs'
 
 /*
  * @Description: 资金管理的路由
  */
-const routes = [
+const routes: RouteRecordRaw[] = [
   {
     path: '/receipt-order',
     name: 'ReceiptOrder',
@@ -14,10 +15,10 @@ const routes = [
     component: () => import('@/views/finance/receipt/receipt.vue')
   },
   {
-    path:'/receipt-order-report',
-    name:'ReceiptOrderReport',
-    meta:{
-      label:'收款单报表'
+    path: '/receipt-order-report',
+    name: 'ReceiptOrderReport',
+    meta: {
+      label: '收款单报表'
     },
     component: () => import('@/views/finance/receipt/receiptForm.vue')
   },
@@ -30,12 +31,12 @@ const routes = [
     component: () => import('@/views/finance/payment/payment.vue')
   },
   {
-    path:'/payment-order-report',
-    name:'PaymentOrderReport',
-    meta:{
-      label:'付款单报表'
+    path: '/payment-order-report',
+    name: 'PaymentOrderReport',
+    meta: {
+      label: '付款单报表'
     },
-    component:()=>import('@/views/finance/payment/paymentForm.vue')
+    component: () => import('@/views/finance/payment/paymentForm.vue')
   },
   {
     path: '/writeoff-order',
@@ -46,12 +47,12 @@ const routes = [
     component: () => import('@/views/finance/writeoff/writeoff.vue')
   },
   {
-    path:'/writeoff-order-report',
-    name:'WriteoffOrderReport',
-    meta:{
-      label:'核销单报表'
+    path: '/writeoff-order-report',
+    name: 'WriteoffOrderReport',
+    meta: {
+      label: '核销单报表'
     },
-    component:()=>import('@/views/finance/writeoff/writeoffForm.vue')
+    component: () => import('@/views/finance/writeoff/writeoffForm.vue')
   },
   {
     path: '/transfer-account',
@@ -62,12 +63,12 @@ const routes = [
     component: () => import('@/views/finance/transfer/transfer.vue')
   },
   {
-    path:'/transfer-account-report',
-    name:'TransferAccountReport',
-    meta:{
-      label:'转账单报表'
+    path: '/transfer-account-report',
+    name: 'TransferAccountReport',
+    meta: {
+      label: '转账单报表'
     },
-    component:()=>import('@/views/finance/transfer/transferForm.vue')
+    component: () => import('@/views/finance/transfer/transferForm.vue')
   },
   {
     path: '/other-income',

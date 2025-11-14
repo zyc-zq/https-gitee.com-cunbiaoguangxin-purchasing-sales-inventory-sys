@@ -1,7 +1,9 @@
+import type { RouteRecordRaw } from 'vue-router'
+
 /*
  * @Description: 销售管理的路由
  */
-const routes = [
+const routes: RouteRecordRaw[] = [
   {
     path: '/sales-booking',
     name: 'SalesBooking',

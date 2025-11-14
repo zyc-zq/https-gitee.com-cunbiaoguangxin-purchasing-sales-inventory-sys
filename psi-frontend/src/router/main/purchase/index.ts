@@ -1,7 +1,9 @@
+import type { RouteRecordRaw } from 'vue-router'
+
 /*
  * @Description: 采购管理的路由
  */
-const routes = [
+const routes: RouteRecordRaw[] = [
   {
     path: '/purchase-booking',
     name: 'PurchaseBooking',
@@ -53,4 +55,3 @@ const routes = [
 ]
 
 export default routes
-
