@@ -34,6 +34,8 @@ class OrganizationListDTO : public oatpp::DTO, public TreeNode
 	DTO_INIT(OrganizationListDTO, DTO);
 	//组织id
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("organization.field.id"));
+	//所属组织
+	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("organization.field.pid"));
 	//组织名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
 	//组织排序
@@ -57,6 +59,8 @@ class OrganizationTreeDTO : public oatpp::DTO, public TreeNode
 	DTO_INIT(OrganizationTreeDTO, DTO);
 	//组织id
 	API_DTO_FIELD_DEFAULT(String, id, ZH_WORDS_GETTER("organization.field.id"));
+	//所属组织
+	API_DTO_FIELD_DEFAULT(String, pid, ZH_WORDS_GETTER("organization.field.pid"));
 	//组织名称
 	API_DTO_FIELD_DEFAULT(String, name, ZH_WORDS_GETTER("organization.field.name"));
 	//子组织
