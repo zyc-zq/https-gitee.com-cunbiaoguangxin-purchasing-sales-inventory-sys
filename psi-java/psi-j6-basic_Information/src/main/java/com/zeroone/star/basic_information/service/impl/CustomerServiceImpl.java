@@ -25,7 +25,7 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
     MsCustomerMapper msCustomerMapper;
 
     @Override
-    public CustomerDTO getById(Integer id) {
+    public CustomerDTO getById(String id) {
         Customer customer = baseMapper.selectById(id);
         if(customer == null)
         {

@@ -15,24 +15,34 @@ import javax.validation.constraints.NotNull;
 @Data
 @ApiModel("客户添加对象")
 public class CustomerAddDTO {
+
+
     @ApiModelProperty(value = "客户名称", required = true)
     @NotBlank(message = "客户名称不能为空")
     private String name;
+
+    @ApiModelProperty(value = "拼音", required = true)
+    @NotBlank(message = "拼音不能为空")
+    private String py;
 
     @NotNull(message = "客户编号不能为空")
     @ApiModelProperty(value = "客户编号", required = true)
     private String number;
 
     @ApiModelProperty(value = "所属组织", example = "1")
-    private Integer frame;
+    @NotBlank(message = "所属组织不能为空")
+    private String frame;
 
     @ApiModelProperty(value = "所属用户", example = "1")
-    private Integer user;
+    @NotBlank(message = "所属用户不能为空")
+    private String user;
 
     @ApiModelProperty(value = "客户类别", example = "常规类别")
+    @NotBlank(message = "客户类别不能为空")
     private String category;
 
     @ApiModelProperty(value = "客户等级", example = "会员")
+    @NotBlank(message = "客户等级不能为空")
     private String grade;
 
     @ApiModelProperty(value = "开户银行")

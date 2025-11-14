@@ -17,7 +17,7 @@ public interface ISCustomerService extends IService<Customer> {
      * @param id
      * @return
      */
-    CustomerDTO getById(Integer id);
+    CustomerDTO getById(String id);
 
     /**
      * 查询所有
