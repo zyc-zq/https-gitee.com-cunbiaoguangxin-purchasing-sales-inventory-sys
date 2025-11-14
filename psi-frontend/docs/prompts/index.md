@@ -29,3 +29,21 @@
    - 文档最后将 `.claude\agents\migrate-iconify.md` 文档提供的参考链接，补充到该文件的最底部。
 5. 模仿 `src\components\normaltable\type.ts` 类型文件格式，增加 `src\components\ReIcon\type.ts` 文件。
 6. 模仿 `src\components\operationbuttons\index.ts` ，增加 `src\components\ReIcon\index.ts` 文件。
+
+## 03 设计一个基于前端路由的 icon 获取工具
+
+请你阅读 `src\stores\user.ts` 的 `icon: item.icon || 'IconMenu', // 默认图标，如果后端没有提供` 逻辑，注意到从后端接口获取菜单的icon数据时，这里的默认处理逻辑是，默认赋予 `IconMenu` 这款图标。
+
+我需要你更改逻辑，改成根据前端路由的 meta.icon 来设置默认的 icon 值。
+
+### 你需要做的事情
+
+1. 先帮我制作 `src\stores\router-icons\index.ts` 路由图标数据集，用于从扁平化的数组内，提取出icon。以pinia的形式存储 path-icon 映射关系的对象，便于下一个阶段使用。对外称呼为 `useRouterIcons` 路由图标数据集 。
+2. 然后在 `src\router\index.ts` 内，定义完 createRouter 路由对象后，就使用 `useRouterIcons` 初始化并存储 path-icon 映射关系的对象。
+3. 最后在 `src\stores\user.ts` 内，修改 `icon: item.icon || 'IconMenu'` 的逻辑，使用 `useRouterIcons` 提供的对象，基于路由的 path 路径来获取对应的 icon 值。
+
+### 制作 `useRouterIcons` 路由图标数据集
+
+1. 代码风格请你使用 pinia 的 组合式api 来完成，不要写成选项式的代码。
+2. useRouterIcons 使用路由的 path 作为key，使用路由的 meta.icon 作为键值。如果目标路由本身没有提供任何icon，就保留空字符串即可。
+3. 路由的path不需要考虑完整路径或者是短路径，直接使用扁平化路由提供给你的path即可。不做区分和考虑。
