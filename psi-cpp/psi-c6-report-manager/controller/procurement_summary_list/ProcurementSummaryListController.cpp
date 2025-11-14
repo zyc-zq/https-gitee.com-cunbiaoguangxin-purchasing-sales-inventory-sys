@@ -40,7 +40,7 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Procur
     auto result = service.listAll(query);
 
     // 确定是否需要新增第一列
-    string firstColHeader = "";  // 新增第一列的表头名称
+    string firstColHeader = ""; 
     bool needFirstCol = false;
 
     // 处理查询条件（supplier/user/people有值时）
@@ -56,18 +56,19 @@ std::shared_ptr<oatpp::web::server::api::ApiController::OutgoingResponse> Procur
         firstColHeader = ZH_WORDS_GETTER("procurementSummary.field.people");    // 表头：关联人员
         needFirstCol = true;
     }
+    
     // 处理排序方式（无查询条件时）
     else {
         string orderMethod = query->orderMethod ? query->orderMethod.getValue("") : "";
-        if (orderMethod == "按供应商") {
+        if (orderMethod == ZH_WORDS_GETTER("procurementSummary.query.orderMS")) {
             firstColHeader = ZH_WORDS_GETTER("procurementSummary.field.supplier");
             needFirstCol = true;
         }
-        else if (orderMethod == "按用户") {
+        else if (orderMethod == ZH_WORDS_GETTER("procurementSummary.query.orderMU")) {
             firstColHeader = ZH_WORDS_GETTER("procurementSummary.field.user");
             needFirstCol = true;
         }
-        else if (orderMethod == "按人员") {
+        else if (orderMethod == ZH_WORDS_GETTER("procurementSummary.query.orderMP")) {
             firstColHeader = ZH_WORDS_GETTER("procurementSummary.field.people");
             needFirstCol = true;
         }

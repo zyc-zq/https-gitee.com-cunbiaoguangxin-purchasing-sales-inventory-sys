@@ -54,8 +54,13 @@ class ProcurementSummaryListViewDO : public ProcurementSummaryListDO
 	MYSQL_SYNTHESIZE(double, totalNums, TotalNums);
 	// 汇总金额
 	MYSQL_SYNTHESIZE(double, totalAmount, TotalAmount);
-	// 动态字段：供应商、用户、人员
-	MYSQL_SYNTHESIZE(string, dynamicField, DynamicField);
+	// 供应商
+	MYSQL_SYNTHESIZE(string, supplier, Supplier);
+	// 用户
+	MYSQL_SYNTHESIZE(string, usre, User);
+	// 人员
+	MYSQL_SYNTHESIZE(string, people, People);
+
 	MYSQL_SYNTHESIZE(double, buyTotalAmount, BuyTotalAmount);
 	MYSQL_SYNTHESIZE(double, breTotalAmount, BreTotalAmount);
 	MYSQL_SYNTHESIZE(double, summaryAmount, SummaryAmount);

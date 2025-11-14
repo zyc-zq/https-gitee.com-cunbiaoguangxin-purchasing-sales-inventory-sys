@@ -21,10 +21,10 @@ class CashBankListQuery : public PageQuery
     API_DTO_FIELD_DEFAULT(String, supplier, ZH_WORDS_GETTER("cashBank.query.supplier"));
 
     // 开始时间
-    API_DTO_FIELD_DEFAULT(String, startTime, ZH_WORDS_GETTER("cashBank.query.startTime"));
+    API_DTO_FIELD(String, startTime, ZH_WORDS_GETTER("cashBank.query.startTime"), false, "2024-01-01");
 
     // 结束时间
-    API_DTO_FIELD_DEFAULT(String, endTime, ZH_WORDS_GETTER("cashBank.query.endTime"));
+    API_DTO_FIELD(String, endTime, ZH_WORDS_GETTER("cashBank.query.endTime"), false, "2026-01-01");
 
     // 制单人
     API_DTO_FIELD_DEFAULT(String, user, ZH_WORDS_GETTER("cashBank.query.user"));
