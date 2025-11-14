@@ -10,6 +10,89 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 我会与你共同补充细化实现细节。我们先迭代出一轮完整完善的实施清单，然后再由你亲自落实实施下去。
 
+## 代码/编码格式要求
+
+### 1. markdown 文档的 table 编写格式
+
+每当你在 markdown 文档内编写表格时，表格的格式一定是**居中对齐**的，必须满足**居中对齐**的格式要求。
+
+### 2. markdown 文档的 vue 组件代码片段编写格式
+
+错误写法：
+
+1. 代码块语言用 vue，且不带有 `<template>` 标签来包裹。
+
+```vue
+<wd-popup v-model="showModal">
+  <wd-cell-group>
+    <!-- 内容 -->
+  </wd-cell-group>
+</wd-popup>
+```
+
+2. 代码块语言用 html。
+
+```html
+<wd-popup v-model="showModal">
+  <wd-cell-group>
+    <!-- 内容 -->
+  </wd-cell-group>
+</wd-popup>
+```
+
+正确写法：代码块语言用 vue ，且带有 `<template>` 标签来包裹。
+
+```vue
+<template>
+  <wd-popup v-model="showModal">
+    <wd-cell-group>
+      <!-- 内容 -->
+    </wd-cell-group>
+  </wd-popup>
+</template>
+```
+
+### 3. javascript / typescript 的代码注释写法
+
+代码注释写法应该写成 jsdoc 格式。而不是单纯的双斜杠注释。比如：
+
+不合适的双斜线注释写法如下：
+
+```ts
+// 模拟成功响应
+export function successResponse<T>(data: T, message: string = '操作成功') {
+  return {
+    success: true,
+    code: ResultEnum.Success,
+    message,
+    data,
+    timestamp: Date.now()
+  }
+}
+```
+
+合适的，满足期望的 jsdoc 注释写法如下：
+
+```ts
+/** 模拟成功响应 */
+export function successResponse<T>(data: T, message: string = '操作成功') {
+  return {
+    success: true,
+    code: ResultEnum.Success,
+    message,
+    data,
+    timestamp: Date.now()
+  }
+}
+```
+
+### 4. markdown 的多级标题要主动提供序号
+
+对于每一份 markdown 文件的`二级标题`和`三级标题`，你都应该要：
+
+1. 主动添加**数字**序号，便于我阅读文档。
+2. 主动**维护正确的数字序号顺序**。如果你处理的 markdown 文档，其手动添加的序号顺序不对，请你及时的更新序号顺序。
+
 ## 项目概述
 
 这是一个基于 Vue 3 + TypeScript + Vite 构建的进销存管理系统(PSI - Purchase, Sales, Inventory)前端项目。项目使用 Element Plus 作为 UI 组件库,采用 Pinia 进行状态管理,Vue Router 进行路由管理。
