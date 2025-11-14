@@ -77,21 +77,21 @@ const currentFormData = ref<MenuItem>()
 // 菜单模式文本映射
 const getModelText = (model: number | undefined) => {
   if (model === undefined) return '未知'
-  const modelMap: { [key in keyof typeof MenuModel]: string } = {
+  const modelMap: Record<number, string> = {
     [MenuModel.TAB]: '标签模式',
     [MenuModel.NEW_PAGE]: '新页模式'
   }
-  return modelMap[model as keyof typeof MenuModel] || '未知'
+  return modelMap[model] || '未知'
 }
 
 // 菜单类型文本映射
 const getTypeText = (type: number | undefined) => {
   if (type === undefined) return '未知'
-  const typeMap: { [key in keyof typeof MenuType]: string } = {
+  const typeMap: Record<number, string> = {
     [MenuType.INDEPENDENT]: '独立菜单',
     [MenuType.AFFILIATED]: '附属菜单'
   }
-  return typeMap[type as keyof typeof MenuType] || '未知'
+  return typeMap[type] || '未知'
 }
 
 // 获取菜单列表数据

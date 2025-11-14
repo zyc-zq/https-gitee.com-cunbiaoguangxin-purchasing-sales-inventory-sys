@@ -385,15 +385,15 @@ const orgDisplayText = computed(() => {
 /**
  * 获取角色列表
  */
-const fetchRoleList = () => {
+const fetchRoleList = (): Promise<void> => {
   loading.value = true
   
-  getRoleList({
+  return getRoleList({
     pageIndex: page.current,
     pageSize: page.size,
     name: searchParams.name || undefined,
     data: searchParams.data || undefined
-  }).then((res: any) => {
+  }).then((res: any): void => {
     if (res.code === 10000) {
       const data = res.data
       if (data) {
@@ -411,7 +411,7 @@ const fetchRoleList = () => {
     } else {
       ElMessage.error(res.message || '获取角色列表失败')
     }
-  }).catch(error => {
+  }).catch((error): void => {
     console.error('获取角色列表失败:', error)
     ElMessage.error('获取角色列表失败，请稍后重试')
   }).finally(() => {

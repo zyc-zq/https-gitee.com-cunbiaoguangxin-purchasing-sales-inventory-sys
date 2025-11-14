@@ -89,7 +89,7 @@ router.beforeEach(async function (to, from, next) {
     if (!isLoaded) {
       // 加载用户信息
       await store.loadUser()
-      // 加载菜单资源（从后端动态获取）
+      // 加载菜单资源（从后端动态获取或使用静态配置）
       await store.loadMenus()
       // 设置加载完毕
       store.setLoaded(true)

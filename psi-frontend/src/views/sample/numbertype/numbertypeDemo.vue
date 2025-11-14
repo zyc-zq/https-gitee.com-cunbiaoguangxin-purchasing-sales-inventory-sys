@@ -263,9 +263,9 @@ const getCurrentTabLabel = () => {
 
 // 获取默认单据类型显示
 const getDefaultDocumentType = () => {
-  const defaultType = documentTypeOptions
-    .flatMap(group => group.children)
-    .find(item => item.value === generateForm.number_type)
+  const defaultType = (documentTypeOptions as any[])
+    .reduce((acc: any[], group: any) => acc.concat(group.children || []), [])
+    .find((item: any) => item.value === generateForm.number_type)
   return defaultType ? defaultType.label : '采购订单'
 }
 
@@ -322,9 +322,9 @@ const handleSearch = async () => {
     await new Promise(resolve => setTimeout(resolve, 800))
     
     // 模拟返回数据 
-    const selectedType = documentTypeOptions
-      .flatMap(group => group.children)
-      .find(item => item.value === searchForm.number_type)
+    const selectedType = (documentTypeOptions as any[])
+      .reduce((acc: any[], group: any) => acc.concat(group.children || []), [])
+      .find((item: any) => item.value === searchForm.number_type)
     
     const mockData = {
       total: 85,

@@ -449,7 +449,6 @@
               <el-table-column label="成本" align="center">
                 <template #default="{ row }">
                   <div
-                    contenteditable="true"
                     class="editable-cell"
                     @input="onEditableInput(row, 'cost', $event)"
                     @blur="onEditableBlur(row, 'cost', $event)"
@@ -464,7 +463,6 @@
               <el-table-column label="数量" align="center">
                 <template #default="{ row }">
                   <div
-                    contenteditable="true"
                     class="editable-cell"
                     @input="onEditableInput(row, 'quantity', $event)"
                     @blur="onEditableBlur(row, 'quantity', $event)"
@@ -487,7 +485,6 @@
               <el-table-column label="备注信息" align="center">
                 <template #default="{ row }">
                   <div
-                    contenteditable="true"
                     class="editable-cell"
                     @input="onEditableInput(row, 'remark', $event)"
                     @blur="onEditableBlur(row, 'remark', $event)"
@@ -600,7 +597,7 @@ import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import OperationButtons from '@/components/operationbuttons/OperationButtons.vue'
 
 // 搜索模型
-const searchModel = reactive({
+const searchModel = ref({
   productName: '',
   billNo: '',
   startDate: '2020-01-01',

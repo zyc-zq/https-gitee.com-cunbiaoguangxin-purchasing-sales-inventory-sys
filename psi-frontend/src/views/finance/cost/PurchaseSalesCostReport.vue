@@ -270,7 +270,7 @@ const originalTableData = ref([
 const currentTableData = ref(JSON.parse(JSON.stringify(originalTableData.value)))
 
 // 搜索表单数据
-const searchFormData = reactive<SearchFormData>({
+const searchFormData = ref<SearchFormData>({
   number: '',
   supplier: '',
   customer: '',

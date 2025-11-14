@@ -333,7 +333,8 @@ const buildFormData = (formData: any, includeFile: boolean = true): FormData => 
 
   // 调试：查看 FormData 内容
   console.log('构建的 FormData 内容:')
-  for (const [key, value] of submitFormData.entries()) {
+  const entries = Array.from((submitFormData as any).entries() as Iterable<[string, any]>)
+  for (const [key, value] of entries) {
     console.log(`${key}:`, value)
   }
 

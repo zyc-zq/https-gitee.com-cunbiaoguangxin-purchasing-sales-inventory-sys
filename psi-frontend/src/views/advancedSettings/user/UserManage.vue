@@ -241,7 +241,7 @@ const getOrgName = (orgId: string): string => {
  * 获取用户列表
  * @param goFirst 是否跳转到第一页
  */
-const fetchUsers = (goFirst?: number) => {
+const fetchUsers = (goFirst?: number): Promise<void> => {
   loading.value = true
   if (goFirst === 1) page.current = 1
   
@@ -255,7 +255,7 @@ const fetchUsers = (goFirst?: number) => {
   if (searchForm.tel) params.tel = searchForm.tel
   if (searchForm.remark) params.data = searchForm.remark
     
-  getUserList(params).then(res => {
+  return getUserList(params).then((res): void => {
     if (res.code === 10000 && res.data) {
       console.log('用户列表响应:', res.data.rows)
       
@@ -281,7 +281,7 @@ const fetchUsers = (goFirst?: number) => {
     } else {
       ElMessage.error(res.message || '获取用户列表失败')
     }
-  }).catch(err => {
+  }).catch((err): void => {
     console.error('获取用户列表失败:', err)
     ElMessage.error('获取用户列表失败')
   }).finally(() => {

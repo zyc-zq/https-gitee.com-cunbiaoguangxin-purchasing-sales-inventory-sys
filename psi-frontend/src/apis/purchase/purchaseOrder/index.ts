@@ -93,7 +93,7 @@ export class PurchaseNoteAPI {
       if (!buyDTO.people || buyDTO.people === 0) {
         throw new Error('关联人员不能为空')
       }
-      if (!buyDTO.account || buyDTO.account === 0) {
+      if (!buyDTO.account || buyDTO.account === '' || buyDTO.account === '0') {
         throw new Error('结算账户不能为空')
       }
       if (!buyDTO.time || (typeof buyDTO.time === 'string' && buyDTO.time.trim() === '')) {
@@ -116,7 +116,7 @@ export class PurchaseNoteAPI {
       // 清理和格式化数据
       const cleanData: PurchaseNoteAddDTO = {
         purchaseNoteBuyDTO: {
-          account: Number(buyDTO.account),
+          account: buyDTO.account,
           actual: Number(buyDTO.actual) || 0,
           cost: Number(buyDTO.cost) || 0,
           data: buyDTO.data || '',

@@ -93,7 +93,7 @@
 
 <script lang="ts" setup>
 import { ref, reactive, watch, nextTick, computed } from 'vue'
-import { ElMessage, type FormInstance, type UploadFile } from 'element-plus'
+import { ElMessage, ElMessageBox, type FormInstance, type UploadFile } from 'element-plus'
 import { Document } from '@element-plus/icons-vue'
 import type { ImportTemplateList } from '@/apis/sysmanage/import/type'
 
@@ -118,12 +118,20 @@ const isUploading = ref(false)
 // 标记是否删除了原有文件
 const isExistingFileRemoved = ref(false)
 
-const formData = reactive({
+const formData = reactive<{
+  templateName: string
+  saveType: string
+  status: number
+  remark: string
+  file: File | null
+  downloadUrl?: string
+}>({
   templateName: '',
   saveType: 'local',
   status: 1,
   remark: '',
-  file: null as File | null,
+  file: null,
+  downloadUrl: undefined,
   ...props.formData
 })
 

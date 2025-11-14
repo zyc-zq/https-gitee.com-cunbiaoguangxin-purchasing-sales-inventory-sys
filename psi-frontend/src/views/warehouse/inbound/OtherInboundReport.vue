@@ -478,7 +478,6 @@
               <el-table-column label="成本" align="center">
                 <template #default="{ row }">
                   <div
-                    contenteditable="true"
                     class="editable-cell"
                     @input="onEditableInput(row, 'cost', $event)"
                     @blur="onEditableBlur(row, 'cost', $event)"
@@ -493,7 +492,6 @@
               <el-table-column label="数量" align="center">
                 <template #default="{ row }">
                   <div
-                    contenteditable="true"
                     class="editable-cell"
                     @input="onEditableInput(row, 'quantity', $event)"
                     @blur="onEditableBlur(row, 'quantity', $event)"
@@ -516,7 +514,6 @@
               <el-table-column label="备注信息" align="center">
                 <template #default="{ row }">
                   <div
-                    contenteditable="true"
                     class="editable-cell"
                     @input="onEditableInput(row, 'remark', $event)"
                     @blur="onEditableBlur(row, 'remark', $event)"
@@ -630,7 +627,7 @@ import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import OperationButtons from '@/components/operationbuttons/OperationButtons.vue'
 
 // 搜索模型
-const searchModel = reactive({
+const searchModel = ref({
   productName: '',
   billNo: '',
   supplier: '',
@@ -850,7 +847,7 @@ const applyLocalFilter = (cond: SearchFormData) => {
       return false
     }
     // 3. 核对状态过滤
-    if (cond.auditStatus && row.auditStatus !== cond.auditStatus) {
+    if (cond.auditStatus && row.checkStatus !== cond.auditStatus) {
       return false
     }
 
@@ -1216,7 +1213,11 @@ async function loadWarehouseList() {
 const supplierDropdownVisible = ref(false)
 const selectedSupplierName = ref('')
 const supplierSearchKey = ref('')
-const supplierList = ref([])
+interface Supplier {
+  id: number
+  name: string
+}
+const supplierList = ref<Supplier[]>([])
 const supplierTotal = ref(0)
 const supplierPage = ref(1)
 const supplierPageSize = ref(10)
