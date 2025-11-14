@@ -28,13 +28,7 @@
 
     <!-- 表格区域 - 占据主要空间 -->
     <div class="table-container">
-      <el-table
-        :data="pagedTableData"
-        style="width: 100%"
-        v-loading="loading"
-        border
-        class="grid-table"
-      >
+      <el-table :data="tableData" style="width: 100%" v-loading="loading" border class="grid-table">
         <!-- 单据类型列 -->
         <el-table-column prop="orderType" label="单据类型" width="120" align="center">
           <template #default="scope">
@@ -153,54 +147,53 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download, Refresh } from '@element-plus/icons-vue'
 import GoodSearch from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
 
-// 类型定义
-interface SalesReceipt {
-  id: number
-  orderType: string
-  orgName: string
-  customerName: string
-  orderDate: string
-  orderNo: string
-  orderAmount: number
-  actualAmount: number
-  receivedAmount: number
-  receivableBalance: number
-  receiptRate: number
-  writeOffStatus: string
-  remark: string
+import {
+  salesReceiptUsingGet,
+  salesReceiptOpenApiExportUsingGet
+} from '@/apis/report/sales/xiaoshoushoukuanbiao'
+import type {
+  SalesReceiptUsingGetParams,
+  SalesReceiptOpenApiExportUsingGetParams,
+  PageDTO13
+} from '@/apis/report/sales/types'
+
+// ===================== 1. 行数据类型（使用页面自己的命名） =====================
+interface SalesReceiptRow {
+  id?: number | string
+  orderType: string // 单据类型  ← 后端：type
+  orgName: string // 所属组织  ← 后端：frame
+  customerName: string // 客户      ← 后端：customer
+  orderDate: string // 单据时间  ← 后端：time
+  orderNo: string | number // 单据编号  ← 后端：number
+  orderAmount: number // 单据金额  ← 后端：total
+  actualAmount: number // 实际金额  ← 后端：actual
+  receivedAmount: number // 单据收款  ← 后端：invoiceCollection
+  receivableBalance: number // 应收款余额← 后端：accountsReceivableBalance
+  receiptRate: number // 收款率    ← 后端：collectionRate
+  writeOffStatus: string // 核销状态文本：未核销/部分核销/已核销 ← 后端：nucleus(0/1/2)
+  remark: string // 备注信息  ← 后端：data
 }
 
-interface SearchForm {
-  customerName: string
-  customerId: string
-  orderNo: string
-  orderType: string
-  orderStartDate: string
-  orderEndDate: string
-  writeOffStatus: string
-}
-
-// GoodSearch 组件配置和数据
+// ===================== 2. GoodSearch 配置 =====================
 const goodSearchConfig = ref<GoodSearchConfig>({
-  inline: false, // 使用弹框模式
+  inline: false, // 弹框模式
   showGoods: false,
-  showNumber: true, // 显示单据编号
+  showNumber: true, // 单据编号
   showSupplier: false,
-  showCustomer: true, // 显示客户（销售收款表使用客户而不是供应商）
+  showCustomer: true, // 客户
   showPeople: false,
-  showBillDate: true, // 显示单据日期
+  showBillDate: true, // 单据日期
   showArrivalDate: false,
   showUser: false,
   showExamine: false,
   showState: false,
   showRemark: false,
-  // 添加自定义字段
   customFields: [
     {
       key: 'orderType',
@@ -224,8 +217,9 @@ const goodSearchConfig = ref<GoodSearchConfig>({
   ]
 })
 
+// GoodSearch 双向绑定的数据
 const goodSearchForm = ref<SearchFormData>({
-  customer: null, // 销售收款表使用客户
+  customer: null,
   number: '',
   startTime: '',
   endTime: '',
@@ -233,55 +227,159 @@ const goodSearchForm = ref<SearchFormData>({
   writeOffStatus: ''
 })
 
-// 搜索表单数据
-const searchForm = reactive<SearchForm>({
-  customerName: '',
-  customerId: '',
-  orderNo: '',
-  orderType: '',
-  orderStartDate: '',
-  orderEndDate: '',
-  writeOffStatus: ''
+// ===================== 3. 表格 & 分页状态 =====================
+const tableData = ref<SalesReceiptRow[]>([])
+const currentPage = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+const loading = ref(false)
+
+// ===================== 4. 工具函数 =====================
+const formatCurrency = (value: number | string | null | undefined) => {
+  const num = Number(value) || 0
+  return (
+    '¥' +
+    num.toLocaleString('zh-CN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })
+  )
+}
+
+// 销售退货单金额为红色，销售单为绿色
+const getAmountClass = (row: SalesReceiptRow) => {
+  return row.orderType === '销售退货单' ? 'negative-amount' : 'positive-amount'
+}
+
+// 当前页应收款总余额
+const receivableTotalBalance = computed(() => {
+  return tableData.value.reduce((sum, item) => sum + (Number(item.receivableBalance) || 0), 0)
 })
 
-// 处理搜索事件
-const handleSearch = (formData: SearchFormData) => {
-  // 将 GoodSearch 表单数据同步到页面搜索表单
-  if (formData.customer) {
-    searchForm.customerName = formData.customer as string
-  } else {
-    searchForm.customerName = ''
-    searchForm.customerId = ''
+// 为了不改 template，这里让 pagedTableData 直接等于接口返回的数据
+const pagedTableData = computed(() => tableData.value)
+
+// 前端搜索字段 → 后端查询参数适配
+const buildSearchParams = (): Partial<SalesReceiptUsingGetParams> => {
+  const params: Partial<SalesReceiptUsingGetParams> = {}
+  const form = goodSearchForm.value
+
+  // 客户
+  if (form.customer) {
+    params.customer = form.customer as string
   }
 
-  searchForm.orderNo = formData.number || ''
-  searchForm.orderStartDate = formData.startTime || ''
-  searchForm.orderEndDate = formData.endTime || ''
-  searchForm.orderType = (formData.orderType as string) || ''
-  searchForm.writeOffStatus = (formData.writeOffStatus as string) || ''
+  // 单据编号
+  if (form.number) {
+    params.number = form.number as string
+  }
 
+  // 单据开始/结束时间
+  if (form.startTime) {
+    params.begintime = form.startTime as string
+  }
+  if (form.endTime) {
+    params.endtime = form.endTime as string
+  }
+
+  // 单据类型：直接用“销售单/销售退货单”
+  if (form.orderType) {
+    params.type = form.orderType as string
+  }
+
+  // 核销状态：文案 → 数字 0/1/2
+  if (form.writeOffStatus) {
+    let nucleus: 0 | 1 | 2 | undefined
+    if (form.writeOffStatus === '未核销') nucleus = 0
+    else if (form.writeOffStatus === '部分核销') nucleus = 1
+    else if (form.writeOffStatus === '已核销') nucleus = 2
+
+    if (nucleus !== undefined) {
+      params.nucleus = nucleus
+    }
+  }
+
+  return params
+}
+
+// ===================== 5. 调用查询接口，做字段映射 =====================
+const fetchTableData = async () => {
+  loading.value = true
+  try {
+    const params: SalesReceiptUsingGetParams = {
+      pageIndex: currentPage.value,
+      pageSize: pageSize.value,
+      ...(buildSearchParams() as any)
+    }
+
+    const res = await salesReceiptUsingGet({ params })
+    const anyRes: any = res
+
+    let pageWrapper: PageDTO13 | undefined
+
+    // 兼容多种 JsonVO 包装
+    if (anyRes?.data?.data?.rows || anyRes?.data?.data?.total != null) {
+      pageWrapper = anyRes.data.data as PageDTO13
+    } else if (anyRes?.data?.rows || anyRes?.data?.total != null) {
+      pageWrapper = anyRes.data as PageDTO13
+    } else if (anyRes?.rows || anyRes?.total != null) {
+      pageWrapper = anyRes as PageDTO13
+    } else {
+      console.warn('【销售收款表】未识别的分页结构', anyRes)
+      pageWrapper = { rows: [], total: 0 } as PageDTO13
+    }
+
+    const list = pageWrapper?.rows ?? []
+    const totalCount = pageWrapper?.total ?? 0
+
+    // 这里做后端 rows → 前端 SalesReceiptRow 的字段映射
+    tableData.value = list.map((item: any, index: number): SalesReceiptRow => {
+      const nucleus = item.nucleus as 0 | 1 | 2 | undefined
+      let writeOffStatus = ''
+      if (nucleus === 0) writeOffStatus = '未核销'
+      else if (nucleus === 1) writeOffStatus = '部分核销'
+      else if (nucleus === 2) writeOffStatus = '已核销'
+
+      return {
+        id: item.id ?? index,
+        orderType: item.type ?? '',
+        orgName: item.frame ?? '',
+        customerName: item.customer ?? '',
+        orderDate: item.time ?? '',
+        orderNo: item.number ?? '',
+        orderAmount: item.total ?? 0,
+        actualAmount: item.actual ?? 0,
+        receivedAmount: item.invoiceCollection ?? 0,
+        receivableBalance: item.accountsReceivableBalance ?? 0,
+        receiptRate: item.collectionRate ?? 0,
+        writeOffStatus,
+        remark: item.data ?? ''
+      }
+    })
+
+    total.value = totalCount
+  } catch (error: any) {
+    console.error('获取销售收款表失败', error)
+    ElMessage.error(error?.message || '获取销售收款表失败')
+    tableData.value = []
+    total.value = 0
+  } finally {
+    loading.value = false
+  }
+}
+
+// ===================== 6. 搜索 / 刷新 / 分页 =====================
+
+// GoodSearch 搜索回调
+const handleSearch = (formData: SearchFormData) => {
+  Object.assign(goodSearchForm.value, formData)
+  currentPage.value = 1
+  fetchTableData()
   ElMessage.success('搜索完成')
 }
 
-// 事件处理函数
-const handleRefresh = () => {
-  ElMessage.info('执行刷新操作')
-  // 重置搜索条件
-  handleResetSearch()
-}
-
-// 重置搜索
+// 重置搜索条件
 const handleResetSearch = () => {
-  Object.assign(searchForm, {
-    customerName: '',
-    customerId: '',
-    orderNo: '',
-    orderType: '',
-    orderStartDate: '',
-    orderEndDate: '',
-    writeOffStatus: ''
-  })
-  // 同时重置 GoodSearch 表单
   Object.assign(goodSearchForm.value, {
     customer: null,
     number: '',
@@ -293,263 +391,70 @@ const handleResetSearch = () => {
   ElMessage.info('已重置搜索条件')
 }
 
-// 导出功能实现
-const handleExport = () => {
-  ElMessage.success('正在导出数据...')
-
-  setTimeout(() => {
-    const exportData = prepareExportData()
-    downloadCSV(exportData)
-    ElMessage.success('导出成功，已开始下载文件')
-  }, 1000)
+// 刷新按钮：重置 + 重新查询
+const handleRefresh = () => {
+  handleResetSearch()
+  currentPage.value = 1
+  fetchTableData()
+  ElMessage.success('数据已刷新')
 }
 
-// 准备导出数据
-const prepareExportData = () => {
-  const flatData: any[] = []
-
-  originalTableData.value.forEach((item: SalesReceipt) => {
-    flatData.push({
-      单据类型: item.orderType,
-      所属组织: item.orgName,
-      客户: item.customerName,
-      单据时间: item.orderDate,
-      单据编号: item.orderNo,
-      单据金额: item.orderAmount,
-      实际金额: item.actualAmount,
-      单据收款: item.receivedAmount,
-      应收款余额: item.receivableBalance,
-      收款率: `${item.receiptRate}%`,
-      核销状态: item.writeOffStatus,
-      备注信息: item.remark
-    })
-  })
-
-  return flatData
-}
-
-// 下载CSV文件
-const downloadCSV = (data: any[]) => {
-  if (data.length === 0) return
-
-  const headers = Object.keys(data[0]).join(',')
-  const rows = data.map((row) =>
-    Object.values(row)
-      .map((value) => `"${value}"`)
-      .join(',')
-  )
-
-  const csvContent = [headers, ...rows].join('\n')
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-  const link = document.createElement('a')
-  const url = URL.createObjectURL(blob)
-
-  link.setAttribute('href', url)
-  link.setAttribute('download', `销售收款表_${new Date().toISOString().split('T')[0]}.csv`)
-  link.style.visibility = 'hidden'
-
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-}
-
-// 格式化金额显示
-const formatCurrency = (value: number) => {
-  return (
-    '¥' +
-    value.toLocaleString('zh-CN', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })
-  )
-}
-
-// 获取金额显示样式
-const getAmountClass = (row: SalesReceipt) => {
-  return row.orderType === '销售退货单' ? 'negative-amount' : 'positive-amount'
-}
-
-// 销售收款表数据
-const originalTableData = ref<SalesReceipt[]>([
-  {
-    id: 1,
-    orderType: '销售单',
-    orgName: '总部',
-    customerName: '上海客户A',
-    orderDate: '2023-10-01',
-    orderNo: 'XS20231001001',
-    orderAmount: 27120,
-    actualAmount: 27120,
-    receivedAmount: 15000,
-    receivableBalance: 12120,
-    receiptRate: 55,
-    writeOffStatus: '部分核销',
-    remark: '首批销售'
-  },
-  {
-    id: 2,
-    orderType: '销售退货单',
-    orgName: '总部',
-    customerName: '上海客户A',
-    orderDate: '2023-10-05',
-    orderNo: 'XSTH20231005001',
-    orderAmount: -2712,
-    actualAmount: -2712,
-    receivedAmount: 0,
-    receivableBalance: -2712,
-    receiptRate: 0,
-    writeOffStatus: '未核销',
-    remark: '质量问题退货'
-  },
-  {
-    id: 3,
-    orderType: '销售单',
-    orgName: '分部',
-    customerName: '北京客户B',
-    orderDate: '2023-10-10',
-    orderNo: 'XS20231010001',
-    orderAmount: 42940,
-    actualAmount: 42940,
-    receivedAmount: 42940,
-    receivableBalance: 0,
-    receiptRate: 100,
-    writeOffStatus: '已核销',
-    remark: '正常销售'
-  },
-  {
-    id: 4,
-    orderType: '销售单',
-    orgName: '分部',
-    customerName: '北京客户B',
-    orderDate: '2023-10-15',
-    orderNo: 'XS20231015001',
-    orderAmount: 19323,
-    actualAmount: 19323,
-    receivedAmount: 10000,
-    receivableBalance: 9323,
-    receiptRate: 52,
-    writeOffStatus: '部分核销',
-    remark: '追加销售'
-  },
-  {
-    id: 5,
-    orderType: '销售退货单',
-    orgName: '总部',
-    customerName: '广州客户C',
-    orderDate: '2023-10-20',
-    orderNo: 'XSTH20231020001',
-    orderAmount: -1073.5,
-    actualAmount: -1073.5,
-    receivedAmount: 0,
-    receivableBalance: -1073.5,
-    receiptRate: 0,
-    writeOffStatus: '未核销',
-    remark: '规格不符退货'
-  },
-  {
-    id: 6,
-    orderType: '销售单',
-    orgName: '总部',
-    customerName: '深圳客户D',
-    orderDate: '2023-10-25',
-    orderNo: 'XS20231025001',
-    orderAmount: 13418.75,
-    actualAmount: 13418.75,
-    receivedAmount: 5000,
-    receivableBalance: 8418.75,
-    receiptRate: 37,
-    writeOffStatus: '部分核销',
-    remark: '批量销售'
-  },
-  {
-    id: 7,
-    orderType: '销售单',
-    orgName: '分部',
-    customerName: '杭州客户E',
-    orderDate: '2023-10-28',
-    orderNo: 'XS20231028001',
-    orderAmount: 6870.4,
-    actualAmount: 6870.4,
-    receivedAmount: 6870.4,
-    receivableBalance: 0,
-    receiptRate: 100,
-    writeOffStatus: '已核销',
-    remark: '包装材料销售'
-  }
-])
-
-// 过滤后的表格数据
-const filteredTableData = computed(() => {
-  let result = [...originalTableData.value]
-
-  // 根据客户过滤
-  if (searchForm.customerName) {
-    result = result.filter((item) => item.customerName.includes(searchForm.customerName))
-  }
-
-  // 根据订单编号过滤
-  if (searchForm.orderNo) {
-    result = result.filter((item) => item.orderNo.includes(searchForm.orderNo))
-  }
-
-  // 根据单据类型过滤
-  if (searchForm.orderType) {
-    result = result.filter((item) => item.orderType === searchForm.orderType)
-  }
-
-  // 根据核销状态过滤
-  if (searchForm.writeOffStatus) {
-    result = result.filter((item) => item.writeOffStatus === searchForm.writeOffStatus)
-  }
-
-  // 根据单据日期范围过滤
-  if (searchForm.orderStartDate && searchForm.orderEndDate) {
-    result = result.filter((item) => {
-      const orderDate = new Date(item.orderDate)
-      const startDate = new Date(searchForm.orderStartDate)
-      const endDate = new Date(searchForm.orderEndDate)
-      return orderDate >= startDate && orderDate <= endDate
-    })
-  }
-
-  return result
-})
-
-// 分页后的表格数据
-const pagedTableData = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value
-  const end = start + pageSize.value
-  return filteredTableData.value.slice(start, end)
-})
-
-// 计算应收款总余额
-const receivableTotalBalance = computed(() => {
-  return filteredTableData.value.reduce((sum, item) => sum + item.receivableBalance, 0)
-})
-
-// 分页相关
-const total = computed(() => filteredTableData.value.length)
-const currentPage = ref(1)
-const pageSize = ref(10)
-const loading = ref(false)
-
-// 分页处理
+// 分页事件：改变页码/每页条数时重新请求
 const handleSizeChange = (size: number) => {
   pageSize.value = size
   currentPage.value = 1
+  fetchTableData()
 }
 
 const handleCurrentChange = (page: number) => {
   currentPage.value = page
+  fetchTableData()
 }
 
-// 初始化数据
+// ===================== 7. 导出接口 =====================
+const handleExport = async () => {
+  try {
+    ElMessage.info('正在导出数据...')
+
+    const commonParams = buildSearchParams()
+    const params: SalesReceiptOpenApiExportUsingGetParams = {
+      // 一般导出用“当前条件下的所有数据”，所以给个大 pageSize
+      pageIndex: 1,
+      pageSize: 99999,
+      ...(commonParams as any)
+    }
+
+    const res = await salesReceiptOpenApiExportUsingGet({ params })
+    const anyRes: any = res
+
+    const blob: Blob =
+      anyRes instanceof Blob
+        ? anyRes
+        : anyRes?.data instanceof Blob
+          ? anyRes.data
+          : new Blob([anyRes], {
+              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            })
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `销售收款表_${new Date().toISOString().split('T')[0]}.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
+    ElMessage.success('导出成功，已开始下载文件')
+  } catch (error: any) {
+    console.error('导出销售收款表失败', error)
+    ElMessage.error(error?.message || '导出销售收款表失败')
+  }
+}
+
+// ===================== 8. 初始化 =====================
 onMounted(() => {
-  loading.value = true
-  // 模拟API调用
-  setTimeout(() => {
-    loading.value = false
-  }, 500)
+  fetchTableData()
 })
 </script>
 

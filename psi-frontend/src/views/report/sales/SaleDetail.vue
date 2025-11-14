@@ -29,17 +29,11 @@
 
     <!-- 表格区域 - 占据主要空间 -->
     <div class="table-container">
-      <el-table
-        :data="pagedTableData"
-        style="width: 100%"
-        v-loading="loading"
-        border
-        class="grid-table"
-      >
-        <!-- 单位类型列 -->
-        <el-table-column prop="unitType" label="单位类型" width="100" align="center">
+      <el-table :data="tableData" style="width: 100%" v-loading="loading" border class="grid-table">
+        <!-- 单据类型列（由后端 type=0/1 映射） -->
+        <el-table-column prop="orderType" label="单据类型" width="120" align="center">
           <template #default="scope">
-            {{ scope.row.unitType }}
+            {{ scope.row.orderType }}
           </template>
         </el-table-column>
 
@@ -160,7 +154,7 @@
             v-model:current-page="currentPage"
             v-model:page-size="pageSize"
             :page-sizes="[10, 20, 30, 50]"
-            :total="filteredTableData.length"
+            :total="total"
             layout="total, sizes, prev, pager, next, jumper"
             @size-change="handleSizeChange"
             @current-change="handleCurrentChange"
@@ -188,36 +182,73 @@ import { Download, Refresh } from '@element-plus/icons-vue'
 import GoodSearch from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
 
-// 搜索配置 - 使用与采购明细表相同的配置
+import {
+  salesDetailFormQueryUsingGet,
+  salesDetailFormOpenApiExportUsingGet
+} from '@/apis/report/sales/xiaoshoumingxibiao'
+import type {
+  SalesDetailFormQueryUsingGetParams,
+  SalesDetailFormOpenApiExportUsingGetParams,
+  PageDTO14
+} from '@/apis/report/sales/types'
+
+// ====================== 1. 类型定义 ======================
+
+interface SalesDetailRow {
+  id?: number | string
+  unitType: string
+  orgName: string
+  customerName: string
+  orderDate: string
+  orderNo: string
+  orderType: '销售单' | '销售退货单'
+  productName: string
+  auxiliaryAttr: string
+  warehouse: string
+  unit: string
+  unitPrice: number
+  quantity: number
+  discountAmount: number
+  amount: number
+  taxAmount: number
+  totalAmount: number
+  remark: string
+}
+
+// 后端 type(0/1) -> 前端表格里的中文单据类型
+// 0 = 销售退货单, 1 = 销售单
+const mapTypeToOrderType = (type: number | null | undefined): '销售单' | '销售退货单' => {
+  if (type === 0) return '销售退货单'
+  if (type === 1) return '销售单'
+  // 兜底：如果后端给了别的值，就当普通销售单
+  return '销售单'
+}
+
+// 前端搜索里的“单据类型”下拉（销售单/销售退货单） -> 后端的 0/1
+const mapOrderTypeToType = (orderType?: string): 0 | 1 | undefined => {
+  if (orderType === '销售退货单') return 0
+  if (orderType === '销售单') return 1
+  return undefined
+}
+
+// ====================== 2. GoodSearch 配置 ======================
+
 const searchConfig: GoodSearchConfig = {
-  inline: false, // 弹窗模式
+  inline: false,
 
-  /** 是否显示商品名称输入框 */
   showGoods: true,
-  /** 是否显示单据编号输入框 */
   showNumber: true,
-  /** 是否显示供应商选择 */
   showSupplier: false,
-  /** 是否显示客户选择 */
-  showCustomer: true, // 销售明细表需要客户
-  /** 是否显示关联人员选择 */
+  showCustomer: true,
   showPeople: false,
-  /** 是否显示单据日期范围 */
   showBillDate: true,
-  /** 是否显示到货日期范围 */
   showArrivalDate: false,
-  /** 是否显示制单人选择 */
   showUser: false,
-  /** 是否显示审核状态选择 */
   showExamine: false,
-  /** 是否显示入库状态选择 */
   showState: false,
-  /** 是否显示备注输入框 */
   showRemark: true,
-  /** 是否显示仓库选择 */
-  showWarehouse: true, // 启用默认的仓库搜索
+  showWarehouse: true,
 
-  // 自定义字段 - 移除仓库字段，只保留单据类型
   customFields: [
     {
       key: 'orderType',
@@ -231,8 +262,7 @@ const searchConfig: GoodSearchConfig = {
   ]
 }
 
-// 搜索表单数据 - 初始化所有字段
-const searchFormData = reactive<SearchFormData>({
+const getDefaultSearchFormData = (): SearchFormData => ({
   goods: '',
   number: '',
   supplier: '',
@@ -246,348 +276,228 @@ const searchFormData = reactive<SearchFormData>({
   examine: '',
   state: '',
   data: '',
-  warehouse: '', // 仓库字段
+  warehouse: '',
   orderType: ''
 })
 
-// 搜索处理 - 使用与采购明细表相同的逻辑
+const searchFormData = reactive<SearchFormData>(getDefaultSearchFormData())
+
+// ====================== 3. 表格 & 分页状态 ======================
+
+const tableData = ref<SalesDetailRow[]>([])
+const total = ref(0)
+const currentPage = ref(1)
+const pageSize = ref(10)
+const loading = ref(false)
+
+// ====================== 4. 构造查询参数 & 数据映射 ======================
+
+// 从搜索表单构建后端查询参数
+const buildQueryParams = (): Partial<SalesDetailFormQueryUsingGetParams> => {
+  const params: Partial<SalesDetailFormQueryUsingGetParams> = {}
+
+  // 客户：GoodSearch 可能给字符串或对象，这里做个兜底
+  if (searchFormData.customer) {
+    if (typeof searchFormData.customer === 'string') {
+      params.customer = searchFormData.customer
+    } else {
+      const obj = searchFormData.customer as any
+      params.customer = obj.name || obj.customerName || ''
+    }
+  }
+
+  if (searchFormData.data) params.data = searchFormData.data as string
+  if (searchFormData.startTime) params.startTime = searchFormData.startTime as string
+  if (searchFormData.endTime) params.endTime = searchFormData.endTime as string
+  if (searchFormData.goods) params.name = searchFormData.goods as string
+  if (searchFormData.number) params.number = searchFormData.number as string
+  if (searchFormData.warehouse) params.warehouse = searchFormData.warehouse as string
+
+  const t = mapOrderTypeToType(searchFormData.orderType as string)
+  if (t !== undefined) params.type = t
+
+  return params
+}
+
+// 后端 row -> 前端表格行
+const mapBackendRowToItem = (item: any): SalesDetailRow => {
+  return {
+    id: item.id ?? undefined,
+    unitType: '销售单位', // 后端没给，就写个固定文案
+    orgName: item.frame ?? '',
+    customerName: item.customer ?? '',
+    orderDate: item.time ?? '',
+    orderNo: item.number ?? '',
+    orderType: mapTypeToOrderType(item.type),
+    productName: item.name ?? '',
+    auxiliaryAttr: item.attr ?? '',
+    warehouse: item.warehouse ?? '',
+    unit: item.unit ?? '',
+    unitPrice: Number(item.price ?? 0),
+    quantity: Number(item.nums ?? 0),
+    discountAmount: Number(item.dsc ?? 0),
+    amount: Number(item.total ?? 0),
+    taxAmount: Number(item.tat ?? 0),
+    totalAmount: Number(item.tpt ?? 0),
+    remark: item.data ?? ''
+  }
+}
+
+// ====================== 5. 调用查询接口 ======================
+
+const fetchTableData = async () => {
+  loading.value = true
+  try {
+    const params: SalesDetailFormQueryUsingGetParams = {
+      pageIndex: currentPage.value,
+      pageSize: pageSize.value,
+      ...(buildQueryParams() as any)
+    }
+
+    const res = await salesDetailFormQueryUsingGet({ params })
+    console.log('【销售明细表接口返回】', res)
+
+    const anyRes: any = res
+    let pageWrapper: PageDTO14 | undefined
+
+    // 兼容 JsonVO<JsonVO<PageDTO14>> / JsonVO<PageDTO14> / PageDTO14 这几种结构
+    if (anyRes?.data?.data?.rows || anyRes?.data?.data?.total != null) {
+      pageWrapper = anyRes.data.data as PageDTO14
+    } else if (anyRes?.data?.rows || anyRes?.data?.total != null) {
+      pageWrapper = anyRes.data as PageDTO14
+    } else if (anyRes?.rows || anyRes?.total != null) {
+      pageWrapper = anyRes as PageDTO14
+    } else {
+      console.warn('⚠ 未识别的分页结构，请查看接口返回：', anyRes)
+    }
+
+    const rows = pageWrapper?.rows ?? []
+    const totalCount = pageWrapper?.total ?? 0
+
+    tableData.value = rows.map((item: any) => mapBackendRowToItem(item))
+    total.value = totalCount
+  } catch (error: any) {
+    console.error('获取销售明细表失败', error)
+    ElMessage.error(error?.message || '获取销售明细表失败')
+    tableData.value = []
+    total.value = 0
+  } finally {
+    loading.value = false
+  }
+}
+
+// ====================== 6. 搜索 / 刷新 ======================
+
 const handleSearch = (formData: SearchFormData) => {
   Object.assign(searchFormData, formData)
-  // 重置到第一页
   currentPage.value = 1
+  fetchTableData()
   ElMessage.success('搜索完成')
 }
 
-// 刷新功能实现 - 使用与采购明细表相同的逻辑
 const handleRefresh = () => {
-  // 清空搜索表单数据
-  Object.keys(searchFormData).forEach((key) => {
-    searchFormData[key] = ''
-  })
-
-  // 重置分页到第一页
+  Object.assign(searchFormData, getDefaultSearchFormData())
   currentPage.value = 1
-
-  // 显示刷新成功消息
+  fetchTableData()
   ElMessage.success('数据已刷新')
-
-  console.log('刷新完成，搜索条件已清空', searchFormData)
 }
 
-// 导出功能实现 - 使用与采购明细表相同的逻辑
-const handleExport = () => {
-  // 这里实现导出逻辑
-  ElMessage.success('正在导出数据...')
+// ====================== 7. 导出接口（走后端 Blob） ======================
 
-  setTimeout(() => {
-    const exportData = prepareExportData()
-    downloadCSV(exportData)
+const handleExport = async () => {
+  try {
+    ElMessage.info('正在导出数据...')
+
+    const commonParams = buildQueryParams()
+    const params: SalesDetailFormOpenApiExportUsingGetParams = {
+      pageIndex: 1,
+      pageSize: 99999,
+      ...(commonParams as any)
+    }
+
+    const res = await salesDetailFormOpenApiExportUsingGet({ params })
+    console.log('【销售明细表导出接口返回】', res)
+
+    const anyRes: any = res
+    const blob: Blob =
+      anyRes instanceof Blob
+        ? anyRes
+        : anyRes?.data instanceof Blob
+          ? anyRes.data
+          : new Blob([anyRes], {
+              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            })
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `销售明细表_${new Date().toISOString().split('T')[0]}.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
     ElMessage.success('导出成功，已开始下载文件')
-  }, 1000)
+  } catch (error: any) {
+    console.error('导出销售明细表失败', error)
+    ElMessage.error(error?.message || '导出销售明细表失败')
+  }
 }
 
-// 准备导出数据 - 使用与采购明细表相同的逻辑
-const prepareExportData = () => {
-  const flatData: any[] = []
+// ====================== 8. 金额展示 & 合计 ======================
 
-  originalTableData.value.forEach((item) => {
-    flatData.push({
-      单位类型: item.unitType,
-      所属组织: item.orgName,
-      客户: item.customerName,
-      单据时间: item.orderDate,
-      单据编号: item.orderNo,
-      商品名称: item.productName,
-      辅助属性: item.auxiliaryAttr,
-      仓库: item.warehouse,
-      单位: item.unit,
-      单价: item.unitPrice,
-      数量: item.quantity,
-      折扣额: item.discountAmount,
-      金额: item.amount,
-      税额: item.taxAmount,
-      价税合计: item.totalAmount,
-      备注信息: item.remark
-    })
-  })
-
-  return flatData
-}
-
-// 下载CSV文件 - 使用与采购明细表相同的逻辑
-const downloadCSV = (data: any[]) => {
-  const headers = Object.keys(data[0]).join(',')
-  const rows = data.map((row) =>
-    Object.values(row)
-      .map((value) => `"${value}"`)
-      .join(',')
-  )
-
-  const csvContent = [headers, ...rows].join('\n')
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-  const link = document.createElement('a')
-  const url = URL.createObjectURL(blob)
-
-  link.setAttribute('href', url)
-  link.setAttribute('download', `销售明细表_${new Date().toISOString().split('T')[0]}.csv`)
-  link.style.visibility = 'hidden'
-
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-}
-
-// 格式化金额显示 - 使用与采购明细表相同的逻辑
-const formatCurrency = (value: number) => {
+const formatCurrency = (value: number | string | null | undefined) => {
+  const num = Number(value) || 0
   return (
     '¥' +
-    value.toLocaleString('zh-CN', {
+    num.toLocaleString('zh-CN', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     })
   )
 }
 
-// 获取金额显示样式 - 使用与采购明细表相同的逻辑
-const getAmountClass = (row: any) => {
+const getAmountClass = (row: SalesDetailRow) => {
   return row.orderType === '销售退货单' ? 'negative-amount' : 'positive-amount'
 }
 
-// 获取价税合计显示样式 - 使用与采购明细表相同的逻辑
-const getTotalAmountClass = (row: any) => {
+const getTotalAmountClass = (row: SalesDetailRow) => {
   return row.orderType === '销售退货单' ? 'negative-amount' : 'positive-amount'
 }
 
-// 销售明细表数据
-const originalTableData = ref([
-  {
-    id: 1,
-    unitType: '销售单位',
-    orgName: '总部',
-    customerName: '上海客户A',
-    orderDate: '2023-10-01',
-    orderNo: 'XS20231001001',
-    orderType: '销售单',
-    productName: '商品A',
-    auxiliaryAttr: '规格A-1',
-    warehouse: '一号仓库',
-    unit: '件',
-    unitPrice: 500,
-    quantity: 50,
-    discountAmount: 1000,
-    amount: 24000,
-    taxAmount: 3120,
-    totalAmount: 27120,
-    remark: '首批销售'
-  },
-  {
-    id: 2,
-    unitType: '销售单位',
-    orgName: '总部',
-    customerName: '上海客户A',
-    orderDate: '2023-10-05',
-    orderNo: 'XSTH20231005001',
-    orderType: '销售退货单',
-    productName: '商品A',
-    auxiliaryAttr: '规格A-1',
-    warehouse: '一号仓库',
-    unit: '件',
-    unitPrice: 500,
-    quantity: 5,
-    discountAmount: 100,
-    amount: -2400,
-    taxAmount: -312,
-    totalAmount: -2712,
-    remark: '质量问题退货'
-  },
-  {
-    id: 3,
-    unitType: '销售单位',
-    orgName: '分部',
-    customerName: '北京客户B',
-    orderDate: '2023-10-10',
-    orderNo: 'XS20231010001',
-    orderType: '销售单',
-    productName: '商品B',
-    auxiliaryAttr: '型号B-2',
-    warehouse: '二号仓库',
-    unit: '件',
-    unitPrice: 400,
-    quantity: 100,
-    discountAmount: 2000,
-    amount: 38000,
-    taxAmount: 4940,
-    totalAmount: 42940,
-    remark: '正常销售'
-  },
-  {
-    id: 4,
-    unitType: '销售单位',
-    orgName: '分部',
-    customerName: '北京客户B',
-    orderDate: '2023-10-15',
-    orderNo: 'XS20231015001',
-    orderType: '销售单',
-    productName: '商品C',
-    auxiliaryAttr: '型号C-1',
-    warehouse: '二号仓库',
-    unit: '套',
-    unitPrice: 600,
-    quantity: 30,
-    discountAmount: 900,
-    amount: 17100,
-    taxAmount: 2223,
-    totalAmount: 19323,
-    remark: '追加销售'
-  },
-  {
-    id: 5,
-    unitType: '销售单位',
-    orgName: '总部',
-    customerName: '广州客户C',
-    orderDate: '2023-10-20',
-    orderNo: 'XSTH20231020001',
-    orderType: '销售退货单',
-    productName: '商品D',
-    auxiliaryAttr: '规格D-2',
-    warehouse: '一号仓库',
-    unit: '个',
-    unitPrice: 50,
-    quantity: 20,
-    discountAmount: 50,
-    amount: -950,
-    taxAmount: -123.5,
-    totalAmount: -1073.5,
-    remark: '规格不符退货'
-  },
-  {
-    id: 6,
-    unitType: '销售单位',
-    orgName: '总部',
-    customerName: '深圳客户D',
-    orderDate: '2023-10-25',
-    orderNo: 'XS20231025001',
-    orderType: '销售单',
-    productName: '商品E',
-    auxiliaryAttr: '型号E-3',
-    warehouse: '一号仓库',
-    unit: '个',
-    unitPrice: 25,
-    quantity: 500,
-    discountAmount: 625,
-    amount: 11875,
-    taxAmount: 1543.75,
-    totalAmount: 13418.75,
-    remark: '批量销售'
-  },
-  {
-    id: 7,
-    unitType: '销售单位',
-    orgName: '分部',
-    customerName: '杭州客户E',
-    orderDate: '2023-10-28',
-    orderNo: 'XS20231028001',
-    orderType: '销售单',
-    productName: '商品F',
-    auxiliaryAttr: '规格F-1',
-    warehouse: '二号仓库',
-    unit: '卷',
-    unitPrice: 80,
-    quantity: 80,
-    discountAmount: 320,
-    amount: 6080,
-    taxAmount: 790.4,
-    totalAmount: 6870.4,
-    remark: '促销活动销售'
-  }
-])
-
-// 过滤后的表格数据 - 使用与采购明细表相同的过滤逻辑
-const filteredTableData = computed(() => {
-  let result = [...originalTableData.value]
-
-  // 根据客户过滤
-  if (searchFormData.customer) {
-    result = result.filter((item) => item.customerName.includes(searchFormData.customer as string))
-  }
-
-  // 根据商品名称过滤
-  if (searchFormData.goods) {
-    result = result.filter((item) => item.productName.includes(searchFormData.goods as string))
-  }
-
-  // 根据订单编号过滤
-  if (searchFormData.number) {
-    result = result.filter((item) => item.orderNo.includes(searchFormData.number as string))
-  }
-
-  // 根据单据类型过滤
-  if (searchFormData.orderType) {
-    result = result.filter((item) => item.orderType === searchFormData.orderType)
-  }
-
-  // 根据仓库过滤 - 使用默认的仓库搜索（返回字符串）
-  if (searchFormData.warehouse) {
-    const warehouseValue = searchFormData.warehouse
-    result = result.filter((item) => item.warehouse === warehouseValue)
-  }
-
-  // 根据备注过滤
-  if (searchFormData.data) {
-    result = result.filter((item) => item.remark.includes(searchFormData.data as string))
-  }
-
-  // 根据单据日期范围过滤
-  if (searchFormData.startTime) {
-    result = result.filter((item) => item.orderDate >= searchFormData.startTime!)
-  }
-
-  if (searchFormData.endTime) {
-    result = result.filter((item) => item.orderDate <= searchFormData.endTime!)
-  }
-
-  return result
-})
-
-// 分页后的表格数据
-const pagedTableData = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value
-  const end = start + pageSize.value
-  return filteredTableData.value.slice(start, end)
-})
-
-// 计算销售总金额和退货总金额
-const saleTotalAmount = computed(() => {
-  return filteredTableData.value
+// 这里的合计是“当前页”的销售/退货总金额（跟你之前一样）
+const saleTotalAmount = computed(() =>
+  tableData.value
     .filter((item) => item.orderType === '销售单')
-    .reduce((sum, item) => sum + item.totalAmount, 0)
-})
+    .reduce((sum, item) => sum + (item.totalAmount || 0), 0)
+)
 
-const returnTotalAmount = computed(() => {
-  return Math.abs(
-    filteredTableData.value
+const returnTotalAmount = computed(() =>
+  Math.abs(
+    tableData.value
       .filter((item) => item.orderType === '销售退货单')
-      .reduce((sum, item) => sum + item.totalAmount, 0)
+      .reduce((sum, item) => sum + (item.totalAmount || 0), 0)
   )
-})
+)
 
-// 分页相关
-const currentPage = ref(1)
-const pageSize = ref(10)
-const loading = ref(false)
+// ====================== 9. 分页事件 ======================
 
-// 分页处理
 const handleSizeChange = (size: number) => {
   pageSize.value = size
   currentPage.value = 1
+  fetchTableData()
 }
 
 const handleCurrentChange = (page: number) => {
   currentPage.value = page
+  fetchTableData()
 }
 
+// ====================== 10. 初始化 ======================
+
 onMounted(() => {
-  // 组件挂载后的初始化逻辑
+  // 默认就按空条件拉一页数据
+  fetchTableData()
 })
 </script>
 

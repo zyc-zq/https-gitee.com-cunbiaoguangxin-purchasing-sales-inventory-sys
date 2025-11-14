@@ -140,6 +140,20 @@
             <span class="total-cost-highlight">{{ formatCurrency(scope.row.totalCost) }}</span>
           </template>
         </el-table-column>
+        <!-- 毛利润列 -->
+        <el-table-column prop="grossProfit" label="毛利润" width="120" align="right">
+          <template #default="scope">
+            <span>{{ formatCurrency(scope.row.grossProfit) }}</span>
+          </template>
+        </el-table-column>
+
+        <!-- 毛利率列 -->
+        <el-table-column prop="grossProfitMargin" label="毛利率" width="100" align="right">
+          <template #default="scope">
+            <!-- 后端是 0.24 这样的数，这里转成 24.00% 展示 -->
+            <span> {{ (scope.row.grossProfitMargin * 100).toFixed(2) }}% </span>
+          </template>
+        </el-table-column>
       </el-table>
 
       <!-- 分页区域 - 移动到左下角 -->
@@ -159,109 +173,154 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, computed } from 'vue'
+import { reactive, ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Download, Refresh } from '@element-plus/icons-vue'
+import { Download, Refresh, MoreFilled } from '@element-plus/icons-vue'
 
-// 搜索弹框显示状态
+import {
+  salesRankingTableUsingGet,
+  salesRankingTableOpenApiExportUsingGet
+} from '@/apis/report/sales/xiaoshoupaixingbiao'
+import type {
+  SalesRankingTableUsingGetParams,
+  SalesRankingTableOpenApiExportUsingGetParams
+} from '@/apis/report/sales/types'
+
+// ================= 1. 类型定义 =================
+interface SalesRankingRow {
+  id?: number | string
+  productName: string // 商品名称
+  auxiliaryAttr: string // 辅助属性
+  productCode: string // 商品编号（后端是 number，这里统一转成 string）
+  specification: string // 规格型号
+  unit: string // 单位
+  quantity: number // 数量
+  discount: number // 折扣额
+  tax: number // 税额
+  totalWithTax: number // 价税合计
+  cost: number // 成本
+  totalCost: number // 总成本
+  grossProfit: number // 毛利润
+  grossProfitMargin: number // 毛利率（0-1 之间的小数，如 0.24）
+}
+
+interface SearchForm {
+  productName: string
+  productCode: string
+  orderStartDate: string
+  orderEndDate: string
+}
+
+// ================= 2. 搜索弹框 & 表单 =================
 const searchPopoverVisible = ref(false)
 
-// 搜索表单数据
-const searchForm = reactive({
+const searchForm = reactive<SearchForm>({
   productName: '',
   productCode: '',
   orderStartDate: '',
   orderEndDate: ''
 })
 
-// 事件处理函数
-const handleRefresh = () => {
-  ElMessage.info('执行刷新操作')
-  // 重置搜索条件
-  handleResetSearch()
+// ================= 3. 表格 & 分页状态 =================
+const tableData = ref<SalesRankingRow[]>([])
+const total = ref(0)
+const currentPage = ref(1)
+const pageSize = ref(10)
+const loading = ref(false)
+
+// 模板里还是用 :data="filteredTableData"，这里做一个简单映射
+const filteredTableData = computed(() => tableData.value)
+
+// ================= 4. 构建后端查询参数（命名适配） =================
+const buildSearchParams = (): Partial<SalesRankingTableUsingGetParams> => {
+  const params: Partial<SalesRankingTableUsingGetParams> = {}
+
+  // 商品名称 -> productName
+  if (searchForm.productName) {
+    params.productName = searchForm.productName
+  }
+
+  // 商品编号 -> productNumber
+  if (searchForm.productCode) {
+    params.productNumber = searchForm.productCode
+  }
+
+  // 单据开始日期 -> begintime
+  if (searchForm.orderStartDate) {
+    params.begintime = searchForm.orderStartDate
+  }
+
+  // 单据结束日期 -> endtime
+  if (searchForm.orderEndDate) {
+    params.endtime = searchForm.orderEndDate
+  }
+
+  return params
 }
 
-// 导出功能实现
-const handleExport = () => {
-  // 这里实现导出逻辑
-  // 在实际项目中，这里应该调用后端导出接口
-  // 这里我们模拟导出过程
+// ================= 5. 调接口获取数据 =================
+const fetchTableData = async () => {
+  loading.value = true
+  try {
+    const params: SalesRankingTableUsingGetParams = {
+      pageIndex: currentPage.value,
+      pageSize: pageSize.value,
+      ...buildSearchParams()
+    }
 
-  // 准备导出数据
-  const exportData = prepareExportData()
+    const res = await salesRankingTableUsingGet({ params })
+    const anyRes: any = res
 
-  // 模拟导出过程
-  ElMessage.success('正在导出数据...')
+    // 兼容 openapi-ts 可能生成的几种结构：
+    // 1) { code, data: { data: { rows, total } } }
+    // 2) { code, data: { rows, total } }
+    // 3) 直接 { rows, total }
+    const pageWrapper = anyRes?.data?.data ?? anyRes?.data ?? anyRes
 
-  // 模拟下载
-  setTimeout(() => {
-    // 在实际项目中，这里应该处理从后端返回的文件流
-    // 这里我们简单模拟下载一个CSV文件
-    downloadCSV(exportData)
-    ElMessage.success('导出成功，已开始下载文件')
-  }, 1000)
+    const list: any[] = pageWrapper?.rows ?? []
+    const totalCount: number = pageWrapper?.total ?? 0
+
+    // ======= 关键：rows -> 页面字段 映射（按你给的示例） =======
+    tableData.value = list.map((item: any, index: number) => ({
+      id: item.id ?? index,
+      productName: item.productName ?? '',
+      auxiliaryAttr: item.auxiliaryAttribute ?? '', // 辅助属性
+      productCode:
+        item.productNumber !== undefined && item.productNumber !== null
+          ? String(item.productNumber) // 数字转字符串，方便显示
+          : '',
+      specification: item.specificationModel ?? '', // 规格型号
+      unit: item.unit ?? '',
+      quantity: Number(item.quantity ?? 0), // 数量
+      discount: Number(item.discountAmount ?? 0), // 折扣额
+      tax: Number(item.taxAmount ?? 0), // 税额
+      totalWithTax: Number(item.totalAmountWithTax ?? 0), // 价税合计
+      cost: Number(item.cost ?? 0), // 成本
+      totalCost: Number(item.totalCost ?? 0), // 总成本
+      grossProfit: Number(item.grossProfit ?? 0),
+      grossProfitMargin: Number(item.grossProfitMargin ?? 0)
+      // grossProfit / grossProfitMargin 有需要再加列展示即可
+    }))
+
+    total.value = totalCount
+  } catch (error: any) {
+    console.error('获取销售排行表失败', error)
+    ElMessage.error(error?.message || '获取销售排行表失败')
+    tableData.value = []
+    total.value = 0
+  } finally {
+    loading.value = false
+  }
 }
 
-// 准备导出数据
-const prepareExportData = () => {
-  // 准备导出的数据
-  const flatData: any[] = []
-
-  originalTableData.value.forEach((item) => {
-    flatData.push({
-      商品名称: item.productName,
-      辅助属性: item.auxiliaryAttr,
-      商品编号: item.productCode,
-      规格型号: item.specification,
-      单位: item.unit,
-      数量: item.quantity,
-      折扣额: item.discount,
-      税额: item.tax,
-      价税合计: item.totalWithTax,
-      成本: item.cost,
-      总成本: item.totalCost
-    })
-  })
-
-  return flatData
-}
-
-// 下载CSV文件
-const downloadCSV = (data: any[]) => {
-  // 在实际项目中，这里应该处理从后端返回的文件流
-  // 这里我们简单模拟前端生成CSV文件
-
-  // 创建CSV内容
-  const headers = Object.keys(data[0]).join(',')
-  const rows = data.map((row) =>
-    Object.values(row)
-      .map((value) => `"${value}"`)
-      .join(',')
-  )
-
-  const csvContent = [headers, ...rows].join('\n')
-
-  // 创建Blob并下载
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-  const link = document.createElement('a')
-  const url = URL.createObjectURL(blob)
-
-  link.setAttribute('href', url)
-  link.setAttribute('download', `采购排行表_${new Date().toISOString().split('T')[0]}.csv`)
-  link.style.visibility = 'hidden'
-
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-}
-
-// 搜索处理
+// ================= 6. 搜索 / 重置 / 刷新 =================
 const handleSearch = () => {
   searchPopoverVisible.value = false
+  currentPage.value = 1
+  fetchTableData()
   ElMessage.success('搜索完成')
 }
 
-// 重置搜索
 const handleResetSearch = () => {
   Object.assign(searchForm, {
     productName: '',
@@ -272,187 +331,81 @@ const handleResetSearch = () => {
   ElMessage.info('已重置搜索条件')
 }
 
-// 格式化货币显示
-const formatCurrency = (value: number) => {
-  return `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+const handleRefresh = () => {
+  handleResetSearch()
+  currentPage.value = 1
+  fetchTableData()
+  ElMessage.success('数据已刷新')
 }
 
-// 表格数据 - 采购排行表数据
-const originalTableData = ref([
-  {
-    id: 1,
-    productName: '商品A',
-    auxiliaryAttr: '红色',
-    productCode: 'SP001',
-    specification: '规格A',
-    unit: '个',
-    quantity: 1500,
-    discount: 5000,
-    tax: 3000,
-    totalWithTax: 120000,
-    cost: 75,
-    totalCost: 112500
-  },
-  {
-    id: 2,
-    productName: '商品B',
-    auxiliaryAttr: '蓝色',
-    productCode: 'SP002',
-    specification: '规格B',
-    unit: '件',
-    quantity: 1200,
-    discount: 4500,
-    tax: 2700,
-    totalWithTax: 108000,
-    cost: 82,
-    totalCost: 98400
-  },
-  {
-    id: 3,
-    productName: '商品C',
-    auxiliaryAttr: '绿色',
-    productCode: 'SP003',
-    specification: '规格C',
-    unit: '箱',
-    quantity: 980,
-    discount: 3800,
-    tax: 2300,
-    totalWithTax: 95000,
-    cost: 90,
-    totalCost: 88200
-  },
-  {
-    id: 4,
-    productName: '商品D',
-    auxiliaryAttr: '黄色',
-    productCode: 'SP004',
-    specification: '规格D',
-    unit: '套',
-    quantity: 850,
-    discount: 3200,
-    tax: 1900,
-    totalWithTax: 78000,
-    cost: 85,
-    totalCost: 72250
-  },
-  {
-    id: 5,
-    productName: '商品E',
-    auxiliaryAttr: '黑色',
-    productCode: 'SP005',
-    specification: '规格E',
-    unit: '台',
-    quantity: 720,
-    discount: 2800,
-    tax: 1700,
-    totalWithTax: 65000,
-    cost: 80,
-    totalCost: 57600
-  },
-  {
-    id: 6,
-    productName: '商品F',
-    auxiliaryAttr: '白色',
-    productCode: 'SP006',
-    specification: '规格F',
-    unit: '包',
-    quantity: 680,
-    discount: 2500,
-    tax: 1500,
-    totalWithTax: 58000,
-    cost: 78,
-    totalCost: 53040
-  },
-  {
-    id: 7,
-    productName: '商品G',
-    auxiliaryAttr: '紫色',
-    productCode: 'SP007',
-    specification: '规格G',
-    unit: '盒',
-    quantity: 550,
-    discount: 2200,
-    tax: 1300,
-    totalWithTax: 48000,
-    cost: 82,
-    totalCost: 45100
-  },
-  {
-    id: 8,
-    productName: '商品H',
-    auxiliaryAttr: '橙色',
-    productCode: 'SP008',
-    specification: '规格H',
-    unit: '桶',
-    quantity: 480,
-    discount: 1800,
-    tax: 1100,
-    totalWithTax: 42000,
-    cost: 85,
-    totalCost: 40800
-  },
-  {
-    id: 9,
-    productName: '商品I',
-    auxiliaryAttr: '灰色',
-    productCode: 'SP009',
-    specification: '规格I',
-    unit: '卷',
-    quantity: 420,
-    discount: 1500,
-    tax: 900,
-    totalWithTax: 35000,
-    cost: 75,
-    totalCost: 31500
-  },
-  {
-    id: 10,
-    productName: '商品J',
-    auxiliaryAttr: '棕色',
-    productCode: 'SP010',
-    specification: '规格J',
-    unit: '打',
-    quantity: 380,
-    discount: 1200,
-    tax: 700,
-    totalWithTax: 30000,
-    cost: 72,
-    totalCost: 27360
+// ================= 7. 导出（调用后端 Blob 接口） =================
+const handleExport = async () => {
+  try {
+    ElMessage.info('正在导出数据...')
+
+    const baseParams = buildSearchParams()
+    const params: SalesRankingTableOpenApiExportUsingGetParams = {
+      pageIndex: 1,
+      pageSize: 99999, // 一般导出是所有满足条件的数据
+      ...baseParams
+    }
+
+    const res = await salesRankingTableOpenApiExportUsingGet({ params })
+    const anyRes: any = res
+
+    let blob: Blob
+    if (anyRes instanceof Blob) {
+      blob = anyRes
+    } else if (anyRes?.data instanceof Blob) {
+      blob = anyRes.data
+    } else {
+      // 万一后端没按 Blob 返回，至少不会直接报错
+      blob = new Blob([JSON.stringify(anyRes)], {
+        type: 'application/octet-stream'
+      })
+    }
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `销售排行表_${new Date().toISOString().split('T')[0]}.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
+    ElMessage.success('导出成功，已开始下载文件')
+  } catch (error: any) {
+    console.error('导出销售排行表失败', error)
+    ElMessage.error(error?.message || '导出销售排行表失败')
   }
-])
+}
 
-// 过滤后的表格数据
-const filteredTableData = computed(() => {
-  let result = [...originalTableData.value]
+// ================= 8. 工具函数 =================
+const formatCurrency = (value: number | string | null | undefined) => {
+  const num = Number(value) || 0
+  return `¥${num.toLocaleString('zh-CN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`
+}
 
-  // 根据商品名称过滤
-  if (searchForm.productName) {
-    result = result.filter((item) => item.productName.includes(searchForm.productName))
-  }
-
-  // 根据商品编号过滤
-  if (searchForm.productCode) {
-    result = result.filter((item) => item.productCode.includes(searchForm.productCode))
-  }
-
-  return result
-})
-
-// 分页相关
-const total = ref(originalTableData.value.length)
-const currentPage = ref(1)
-const pageSize = ref(10)
-const loading = ref(false)
-
-// 分页处理
+// ================= 9. 分页（服务端分页） =================
 const handleSizeChange = (size: number) => {
   pageSize.value = size
   currentPage.value = 1
+  fetchTableData()
 }
 
 const handleCurrentChange = (page: number) => {
   currentPage.value = page
+  fetchTableData()
 }
+
+// ================= 10. 初始化 =================
+onMounted(() => {
+  fetchTableData()
+})
 </script>
 
 <style scoped>

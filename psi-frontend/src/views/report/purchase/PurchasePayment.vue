@@ -28,13 +28,7 @@
 
     <!-- 表格区域 - 占据主要空间 -->
     <div class="table-container">
-      <el-table
-        :data="filteredTableData"
-        style="width: 100%"
-        v-loading="loading"
-        border
-        class="grid-table"
-      >
+      <el-table :data="tableData" style="width: 100%" v-loading="loading" border class="grid-table">
         <!-- 单据类型列 -->
         <el-table-column prop="orderType" label="单据类型" width="120" align="center">
           <template #default="scope">
@@ -153,27 +147,37 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, computed } from 'vue'
+import { reactive, ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download, Refresh } from '@element-plus/icons-vue'
 import GoodSearch from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from '@/components/goodSearchConpoent/type'
 
-// 类型定义
+import {
+  procurementPaymentFormUsingGet,
+  procurementPaymentFormOpenApiExportUsingGet
+} from '@/apis/report/purchase/caigoufukuanbiao'
+import type {
+  ProcurementPaymentFormUsingGetParams,
+  ProcurementPaymentFormOpenApiExportUsingGetParams,
+  PageDTO7
+} from '@/apis/report/purchase/types'
+
+// ===================== 1. 类型定义 =====================
 interface PurchasePaymentItem {
-  id: number
-  orderType: string
-  orgName: string
-  supplierName: string
-  orderDate: string
-  orderNo: string
-  orderAmount: number
-  actualAmount: number
-  paidAmount: number
-  payableBalance: number
-  paymentRate: number
-  writeOffStatus: string
-  remark: string
+  id: number //
+  orderType: string // 单据类型
+  orgName: string //所属组织
+  supplierName: string //供应商
+  orderDate: string // 单据时间
+  orderNo: string // 单据编号
+  orderAmount: number // 单据金额
+  actualAmount: number // 实际金额
+  paidAmount: number // 单据付款
+  payableBalance: number // 应付款余额
+  paymentRate: number // 付款率
+  writeOffStatus: string // 核销状态
+  remark: string // 备注信息
 }
 
 interface SearchForm {
@@ -186,7 +190,9 @@ interface SearchForm {
   writeOffStatus: string
 }
 
-// 搜索表单数据
+// ===================== 2. 搜索相关 =====================
+
+// 页面内部使用的搜索表单（最终用于拼接口参数）
 const searchForm = reactive<SearchForm>({
   supplierName: '',
   supplierId: '',
@@ -197,21 +203,20 @@ const searchForm = reactive<SearchForm>({
   writeOffStatus: ''
 })
 
-// GoodSearch 组件配置和数据 - 使用自定义字段来扩展搜索条件
+// GoodSearch 组件配置
 const goodSearchConfig = ref<GoodSearchConfig>({
-  inline: false, // 使用弹框模式
+  inline: false, // 弹窗模式
   showGoods: false,
-  showNumber: true, // 显示单据编号
-  showSupplier: true, // 显示供应商
+  showNumber: true, // 单据编号
+  showSupplier: true, // 供应商
   showCustomer: false,
   showPeople: false,
-  showBillDate: true, // 显示单据日期
+  showBillDate: true, // 单据日期
   showArrivalDate: false,
   showUser: false,
   showExamine: false,
   showState: false,
   showRemark: false,
-  // 添加自定义字段
   customFields: [
     {
       key: 'orderType',
@@ -235,6 +240,7 @@ const goodSearchConfig = ref<GoodSearchConfig>({
   ]
 })
 
+// GoodSearch 的表单 v-model
 const goodSearchForm = ref<SearchFormData>({
   supplier: null,
   number: '',
@@ -244,9 +250,8 @@ const goodSearchForm = ref<SearchFormData>({
   writeOffStatus: ''
 })
 
-// 处理搜索事件
+// 处理搜索事件：同步 GoodSearch 数据到 searchForm，然后调接口
 const handleSearch = (formData: SearchFormData) => {
-  // 将 GoodSearch 表单数据同步到页面搜索表单
   if (formData.supplier) {
     searchForm.supplierName = formData.supplier as string
   } else {
@@ -260,17 +265,12 @@ const handleSearch = (formData: SearchFormData) => {
   searchForm.orderType = (formData.orderType as string) || ''
   searchForm.writeOffStatus = (formData.writeOffStatus as string) || ''
 
+  currentPage.value = 1
+  fetchTableData()
   ElMessage.success('搜索完成')
 }
 
-// 事件处理函数
-const handleRefresh = () => {
-  ElMessage.info('执行刷新操作')
-  // 重置搜索条件
-  handleResetSearch()
-}
-
-// 重置搜索
+// 重置搜索条件
 const handleResetSearch = () => {
   Object.assign(searchForm, {
     supplierName: '',
@@ -281,7 +281,6 @@ const handleResetSearch = () => {
     orderEndDate: '',
     writeOffStatus: ''
   })
-  // 同时重置 GoodSearch 表单
   Object.assign(goodSearchForm.value, {
     supplier: null,
     number: '',
@@ -290,25 +289,225 @@ const handleResetSearch = () => {
     orderType: '',
     writeOffStatus: ''
   })
-  ElMessage.info('已重置搜索条件')
 }
 
-// 导出功能实现
-const handleExport = () => {
-  ElMessage.success('正在导出数据...')
-
-  setTimeout(() => {
-    const exportData = prepareExportData()
-    downloadCSV(exportData)
-    ElMessage.success('导出成功，已开始下载文件')
-  }, 1000)
+// 刷新：重置搜索 + 回到第一页 + 重新拉数据
+const handleRefresh = () => {
+  handleResetSearch()
+  currentPage.value = 1
+  fetchTableData()
+  ElMessage.success('数据已刷新')
 }
 
-// 准备导出数据
+// ===================== 3. 表格 & 分页状态 =====================
+
+const tableData = ref<PurchasePaymentItem[]>([])
+const total = ref(0)
+const currentPage = ref(1)
+const pageSize = ref(10)
+const loading = ref(false)
+
+// ===================== 4. 工具函数 =====================
+
+// 格式化金额
+const formatCurrency = (value: number | string | null | undefined) => {
+  const num = Number(value) || 0
+  return (
+    '¥' +
+    num.toLocaleString('zh-CN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })
+  )
+}
+
+// 获取金额显示样式
+const getAmountClass = (row: PurchasePaymentItem) => {
+  return row.orderType === '采购退货单' ? 'negative-amount' : 'positive-amount'
+}
+
+// 把 searchForm 转成后端需要的查询参数
+const buildSearchParams = (): Partial<ProcurementPaymentFormUsingGetParams> => {
+  const params: Partial<ProcurementPaymentFormUsingGetParams> = {}
+
+  if (searchForm.supplierName) {
+    params.supplier = searchForm.supplierName
+  }
+  if (searchForm.orderNo) {
+    params.number = searchForm.orderNo
+  }
+  if (searchForm.orderStartDate) {
+    params.startTime = searchForm.orderStartDate
+  }
+  if (searchForm.orderEndDate) {
+    params.endTime = searchForm.orderEndDate
+  }
+  if (searchForm.orderType) {
+    params.type = searchForm.orderType as ProcurementPaymentFormUsingGetParams['type']
+  }
+  if (searchForm.writeOffStatus) {
+    let n: 0 | 1 | 2 | undefined
+    if (searchForm.writeOffStatus === '未核销') n = 0
+    else if (searchForm.writeOffStatus === '部分核销') n = 1
+    else if (searchForm.writeOffStatus === '已核销') n = 2
+    if (n !== undefined) params.nucleus = n
+  }
+
+  return params
+}
+
+// 把后端的每一行 row 映射成表格用的 PurchasePaymentItem
+const mapBackendRowToItem = (item: any): PurchasePaymentItem => {
+  // 单据类型：后端已经直接给了 "采购单" / "采购退货单"
+  const orderType = typeof item.type === 'string' ? item.type : String(item.type ?? '')
+
+  // 金额相关，全部转成 number，避免字符串影响
+  const orderAmount = Number(item.total ?? 0) // 单据金额
+  const actualAmount = Number(item.actual ?? orderAmount) // 实际金额
+  const paidAmount = Number(item.payment ?? 0) // 单据付款
+  const payableBalance = Number(item.balance != null ? item.balance : orderAmount - paidAmount) // 应付款余额
+
+  // 付款率：后端给的是 "100%" 字符串 → 转成数字 100 给 el-progress 用
+  let paymentRate = 0
+  if (typeof item.rate === 'string') {
+    const num = parseFloat(item.rate.replace('%', ''))
+    paymentRate = isNaN(num) ? 0 : num
+  } else if (typeof item.rate === 'number') {
+    paymentRate = item.rate
+  } else if (orderAmount) {
+    paymentRate = Math.round((paidAmount / orderAmount) * 100)
+  }
+
+  // 核销状态：由 nucleus 数字转换
+  let writeOffStatus = ''
+  if (typeof item.nucleus === 'number') {
+    switch (item.nucleus) {
+      case 0:
+        writeOffStatus = '未核销'
+        break
+      case 1:
+        writeOffStatus = '部分核销'
+        break
+      case 2:
+        writeOffStatus = '已核销'
+        break
+    }
+  }
+
+  const row: PurchasePaymentItem = {
+    id: item.id ?? 0,
+    orderType,
+    // 所属组织：后端字段是 frame
+    orgName: item.frame ?? '',
+    // 供应商
+    supplierName: item.supplier ?? '',
+    // 单据时间
+    orderDate: item.time ?? '',
+    // 单据编号
+    orderNo: item.number ?? '',
+    // 金额相关
+    orderAmount,
+    actualAmount,
+    paidAmount,
+    payableBalance,
+    paymentRate,
+    writeOffStatus,
+    // 备注：后端字段 data
+    remark: item.data ?? ''
+  }
+
+  return row
+}
+
+// ===================== 5. 调用接口获取数据 =====================
+
+const fetchTableData = async () => {
+  loading.value = true
+  try {
+    const params: ProcurementPaymentFormUsingGetParams = {
+      pageIndex: currentPage.value,
+      pageSize: pageSize.value,
+      ...buildSearchParams()
+    }
+
+    const res = await procurementPaymentFormUsingGet({ params })
+
+    console.log('【采购付款表接口返回】', res)
+
+    const anyRes: any = res
+    let pageWrapper: PageDTO7 | undefined
+
+    // 兼容三种常见结构：JsonVO<JsonVO<PageDTO7>> / JsonVO<PageDTO7> / PageDTO7
+    if (anyRes?.data?.data?.rows || anyRes?.data?.data?.total != null) {
+      pageWrapper = anyRes.data.data as PageDTO7
+    } else if (anyRes?.data?.rows || anyRes?.data?.total != null) {
+      pageWrapper = anyRes.data as PageDTO7
+    } else if (anyRes?.rows || anyRes?.total != null) {
+      pageWrapper = anyRes as PageDTO7
+    } else {
+      console.warn('⚠ 未识别的分页结构，请查看上面的接口返回 log', anyRes)
+    }
+
+    const list = pageWrapper?.rows ?? []
+    const totalCount = pageWrapper?.total ?? 0
+
+    console.log('【解析后的 rows】', list, 'total =', totalCount)
+
+    tableData.value = list.map((item: any) => mapBackendRowToItem(item))
+    total.value = totalCount
+  } catch (error: any) {
+    console.error('获取采购付款表失败', error)
+    ElMessage.error(error?.message || '获取采购付款表失败')
+    tableData.value = []
+    total.value = 0
+  } finally {
+    loading.value = false
+  }
+}
+
+// ===================== 6. 导出 =====================
+
+const handleExport = async () => {
+  try {
+    ElMessage.info('正在发送导出请求，请稍候...')
+
+    const params: ProcurementPaymentFormOpenApiExportUsingGetParams = {
+      // 👉 如果你希望导出“当前页”
+      pageIndex: currentPage.value,
+      pageSize: pageSize.value,
+      // 👉 如果希望导出“全部数据”，可以改成 pageIndex:1, pageSize:99999
+      ...buildSearchParams()
+    }
+
+    const res = await procurementPaymentFormOpenApiExportUsingGet({ params })
+
+    // 这个接口的返回类型是 request<string>，一般是：
+    // 1）返回一个简单的提示字符串，比如 "OK" / "success"
+    // 2）返回一个下载地址
+    console.log('【采购付款表导出接口返回】', res)
+
+    ElMessage.success('导出任务已提交，请在后端查看打印结果')
+  } catch (error: any) {
+    console.error('导出采购付款表失败', error)
+    ElMessage.error(error?.message || '导出采购付款表失败')
+  }
+}
+
+// 如果后面要改成直接调后端的导出接口，可以这样用：
+// const handleExport = async () => {
+//   const params: ProcurementPaymentFormOpenApiExportUsingGetParams = {
+//     pageIndex: 1,
+//     pageSize: 9999,
+//     ...buildSearchParams()
+//   }
+//   const url = await procurementPaymentFormOpenApiExportUsingGet({ params })
+//   // 根据你们后端返回的 string 是下载地址还是别的，再做处理
+// }
+
 const prepareExportData = () => {
   const flatData: any[] = []
 
-  originalTableData.value.forEach((item: PurchasePaymentItem) => {
+  tableData.value.forEach((item) => {
     flatData.push({
       单据类型: item.orderType,
       所属组织: item.orgName,
@@ -328,14 +527,13 @@ const prepareExportData = () => {
   return flatData
 }
 
-// 下载CSV文件
 const downloadCSV = (data: any[]) => {
-  if (data.length === 0) return
+  if (!data.length) return
 
   const headers = Object.keys(data[0]).join(',')
   const rows = data.map((row) =>
     Object.values(row)
-      .map((value) => `"${value}"`)
+      .map((value) => `"${value ?? ''}"`)
       .join(',')
   )
 
@@ -353,195 +551,29 @@ const downloadCSV = (data: any[]) => {
   document.body.removeChild(link)
 }
 
-// 格式化金额显示
-const formatCurrency = (value: number) => {
-  return (
-    '¥' +
-    value.toLocaleString('zh-CN', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })
-  )
-}
+// ===================== 7. 统计 & 分页 =====================
 
-// 获取金额显示样式
-const getAmountClass = (row: PurchasePaymentItem) => {
-  return row.orderType === '采购退货单' ? 'negative-amount' : 'positive-amount'
-}
-
-// 采购付款表数据
-const originalTableData = ref<PurchasePaymentItem[]>([
-  {
-    id: 1,
-    orderType: '采购单',
-    orgName: '总部',
-    supplierName: '上海供应商A',
-    orderDate: '2023-10-01',
-    orderNo: 'CG20231001001',
-    orderAmount: 27120,
-    actualAmount: 27120,
-    paidAmount: 15000,
-    payableBalance: 12120,
-    paymentRate: 55,
-    writeOffStatus: '部分核销',
-    remark: '首批采购'
-  },
-  {
-    id: 2,
-    orderType: '采购退货单',
-    orgName: '总部',
-    supplierName: '上海供应商A',
-    orderDate: '2023-10-05',
-    orderNo: 'CGTH20231005001',
-    orderAmount: -2712,
-    actualAmount: -2712,
-    paidAmount: 0,
-    payableBalance: -2712,
-    paymentRate: 0,
-    writeOffStatus: '未核销',
-    remark: '质量问题退货'
-  },
-  {
-    id: 3,
-    orderType: '采购单',
-    orgName: '分部',
-    supplierName: '北京供应商B',
-    orderDate: '2023-10-10',
-    orderNo: 'CG20231010001',
-    orderAmount: 42940,
-    actualAmount: 42940,
-    paidAmount: 42940,
-    payableBalance: 0,
-    paymentRate: 100,
-    writeOffStatus: '已核销',
-    remark: '正常采购'
-  },
-  {
-    id: 4,
-    orderType: '采购单',
-    orgName: '分部',
-    supplierName: '北京供应商B',
-    orderDate: '2023-10-15',
-    orderNo: 'CG20231015001',
-    orderAmount: 19323,
-    actualAmount: 19323,
-    paidAmount: 10000,
-    payableBalance: 9323,
-    paymentRate: 52,
-    writeOffStatus: '部分核销',
-    remark: '追加采购'
-  },
-  {
-    id: 5,
-    orderType: '采购退货单',
-    orgName: '总部',
-    supplierName: '广州供应商C',
-    orderDate: '2023-10-20',
-    orderNo: 'CGTH20231020001',
-    orderAmount: -1073.5,
-    actualAmount: -1073.5,
-    paidAmount: 0,
-    payableBalance: -1073.5,
-    paymentRate: 0,
-    writeOffStatus: '未核销',
-    remark: '规格不符退货'
-  },
-  {
-    id: 6,
-    orderType: '采购单',
-    orgName: '总部',
-    supplierName: '深圳供应商D',
-    orderDate: '2023-10-25',
-    orderNo: 'CG20231025001',
-    orderAmount: 13418.75,
-    actualAmount: 13418.75,
-    paidAmount: 5000,
-    payableBalance: 8418.75,
-    paymentRate: 37,
-    writeOffStatus: '部分核销',
-    remark: '批量采购'
-  },
-  {
-    id: 7,
-    orderType: '采购单',
-    orgName: '分部',
-    supplierName: '杭州供应商E',
-    orderDate: '2023-10-28',
-    orderNo: 'CG20231028001',
-    orderAmount: 6870.4,
-    actualAmount: 6870.4,
-    paidAmount: 6870.4,
-    payableBalance: 0,
-    paymentRate: 100,
-    writeOffStatus: '已核销',
-    remark: '包装材料采购'
-  }
-])
-
-// 过滤后的表格数据
-const filteredTableData = computed(() => {
-  let result = [...originalTableData.value]
-
-  // 根据供应商过滤
-  if (searchForm.supplierName) {
-    result = result.filter((item: PurchasePaymentItem) =>
-      item.supplierName.includes(searchForm.supplierName)
-    )
-  }
-
-  // 根据订单编号过滤
-  if (searchForm.orderNo) {
-    result = result.filter((item: PurchasePaymentItem) => item.orderNo.includes(searchForm.orderNo))
-  }
-
-  // 根据单据类型过滤
-  if (searchForm.orderType) {
-    result = result.filter((item: PurchasePaymentItem) => item.orderType === searchForm.orderType)
-  }
-
-  // 根据核销状态过滤
-  if (searchForm.writeOffStatus) {
-    result = result.filter(
-      (item: PurchasePaymentItem) => item.writeOffStatus === searchForm.writeOffStatus
-    )
-  }
-
-  // 根据单据日期范围过滤
-  if (searchForm.orderStartDate && searchForm.orderEndDate) {
-    result = result.filter((item: PurchasePaymentItem) => {
-      const orderDate = new Date(item.orderDate)
-      const startDate = new Date(searchForm.orderStartDate)
-      const endDate = new Date(searchForm.orderEndDate)
-      return orderDate >= startDate && orderDate <= endDate
-    })
-  }
-
-  return result
-})
-
-// 计算应付款总余额
+// 应付款总余额（按当前页统计）
 const payableTotalBalance = computed(() => {
-  return filteredTableData.value.reduce(
-    (sum: number, item: PurchasePaymentItem) => sum + item.payableBalance,
-    0
-  )
+  return tableData.value.reduce((sum, item) => sum + (item.payableBalance || 0), 0)
 })
 
-// 分页相关
-const total = ref(originalTableData.value.length)
-const currentPage = ref(1)
-const pageSize = ref(10)
-const loading = ref(false)
-
-// 分页处理
+// 分页事件：修改后要重新调接口
 const handleSizeChange = (size: number) => {
   pageSize.value = size
   currentPage.value = 1
+  fetchTableData()
 }
 
 const handleCurrentChange = (page: number) => {
   currentPage.value = page
+  fetchTableData()
 }
+
+// ===================== 8. 初始化 =====================
+onMounted(() => {
+  fetchTableData()
+})
 </script>
 
 <style scoped>
