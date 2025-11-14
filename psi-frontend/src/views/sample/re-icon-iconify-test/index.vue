@@ -1,3 +1,38 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { useRenderIcon } from '@/components/ReIcon/src/hooks'
+import { IconifyIconOffline, IconifyIconOnline, FontIcon } from '@/components/ReIcon'
+
+// 导入图标组件（方式二）
+import HomeIcon from '~icons/ep/home-filled'
+import UserIcon from '~icons/ri/user-fill'
+import SettingIcon from '~icons/ep/setting'
+import LockIcon from '~icons/ri/lock-fill'
+
+// 使用 useRenderIcon Hook
+const renderIconHome = useRenderIcon(HomeIcon, { width: '32px', height: '32px' })
+const renderIconUser = useRenderIcon(UserIcon, { width: '40px', height: '40px', color: '#409eff' })
+const renderIconSetting = useRenderIcon('ep/setting', {
+  width: '32px',
+  height: '32px',
+  color: '#9c27b0'
+})
+
+// 验证清单
+const checks = ref({
+  offlineString: false,
+  offlineImport: false,
+  online: false,
+  hook: false,
+  size: false,
+  noError: false
+})
+
+const allChecked = computed(() => {
+  return Object.values(checks.value).every((check) => check === true)
+})
+</script>
+
 <template>
   <div class="iconify-test-page">
     <el-card class="header-card">
@@ -191,40 +226,6 @@
     </el-card>
   </div>
 </template>
-
-<script setup lang="ts">
-import { ref, computed } from 'vue'
-import { useRenderIcon } from '@/components/ReIcon/src/hooks'
-
-// 导入图标组件（方式二）
-import HomeIcon from '~icons/ep/home-filled'
-import UserIcon from '~icons/ri/user-fill'
-import SettingIcon from '~icons/ep/setting'
-import LockIcon from '~icons/ri/lock-fill'
-
-// 使用 useRenderIcon Hook
-const renderIconHome = useRenderIcon(HomeIcon, { width: '32px', height: '32px' })
-const renderIconUser = useRenderIcon(UserIcon, { width: '40px', height: '40px', color: '#409eff' })
-const renderIconSetting = useRenderIcon('ep/setting', {
-  width: '32px',
-  height: '32px',
-  color: '#9c27b0'
-})
-
-// 验证清单
-const checks = ref({
-  offlineString: false,
-  offlineImport: false,
-  online: false,
-  hook: false,
-  size: false,
-  noError: false
-})
-
-const allChecked = computed(() => {
-  return Object.values(checks.value).every((check) => check === true)
-})
-</script>
 
 <style scoped>
 .iconify-test-page {
