@@ -636,7 +636,7 @@ public class PurchaseNoteServiceImpl implements PurchaseNoteService {
         goodsData.setSell(goodsDO.getSell());
         goodsData.setCode(goodsDO.getCode());
         goodsData.setLocation(goodsDO.getLocation());
-        goodsData.setStock(goodsDO.getStock().intValue());
+        goodsData.setStock(goodsDO.getStock());
         goodsData.setType(goodsDO.getType());
         goodsData.setData(goodsDO.getData());
         goodsData.setImgs(goodsDO.getImgs());

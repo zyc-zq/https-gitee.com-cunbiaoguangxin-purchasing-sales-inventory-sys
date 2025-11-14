@@ -35,7 +35,7 @@ public class GoodsDataDTO {
     @ApiModelProperty(value = "商品位置", example = "")
     private String location;
     @ApiModelProperty(value = "当前库存数量", example = "30")
-    private Integer stock;
+    private BigDecimal stock;
     @ApiModelProperty(value = "商品类型", example = "0")
     private Integer type;
     @ApiModelProperty(value = "商品备注", example = "")
