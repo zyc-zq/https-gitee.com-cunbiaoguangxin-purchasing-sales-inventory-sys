@@ -5,31 +5,33 @@ import { logout } from '@/apis/login'
 import { ElMessage } from 'element-plus'
 import { useRouterIcons } from '@/stores/router-icons'
 
-// 静态菜单配置 - 当后端接口不可用时使用
+const DEFAULT_ICON_VALUE = useRouterIcons().DEFAULT_ICON_VALUE
+
+/** 静态菜单配置 - 当后端接口不可用时使用 */
 const STATIC_MENUS: Array<Menu> = [
   {
     id: 'sysmanage',
     text: '系统配置',
-    icon: 'IconSetting',
+    icon: 'mdi:cogs',
     children: [
       {
         id: 'sysmanage-1',
         text: '字典管理',
-        icon: 'IconBook',
+        icon: 'mdi:book-open-variant',
         href: '/sysmanage/dictionary',
         hideReport: true
       },
       {
         id: 'sysmanage-2',
         text: '导入模板',
-        icon: 'IconUpload',
+        icon: 'mdi:file-import',
         href: '/sysmanage/import',
         hideReport: true
       },
       {
         id: 'sysmanage-3',
         text: '菜单管理',
-        icon: 'IconMenu',
+        icon: 'mdi:menu',
         href: '/sysmanage/menu',
         hideReport: true
       }
@@ -38,41 +40,41 @@ const STATIC_MENUS: Array<Menu> = [
   {
     id: 'sysparams',
     text: '系统参数',
-    icon: 'IconFiles',
+    icon: 'mdi:tune-vertical',
     children: [
       {
         id: 'sysparams-auxiliary',
         text: '辅助资料',
-        icon: 'IconFolder',
+        icon: 'mdi:folder-information',
         children: [
           {
             id: 'sysparams-auxiliary-1',
             text: '收支类别',
-            icon: 'IconDocument',
+            icon: 'mdi:format-list-bulleted-type',
             href: '/income-expense-category'
           },
           {
             id: 'sysparams-auxiliary-2',
             text: '商品类别',
-            icon: 'IconDocument',
+            icon: 'mdi:format-list-bulleted-type',
             href: '/product-category'
           },
           {
             id: 'sysparams-auxiliary-3',
             text: '条码管理',
-            icon: 'IconDocument',
+            icon: 'mdi:barcode',
             href: '/memo-manage'
           },
           {
             id: 'sysparams-auxiliary-4',
             text: '辅助属性',
-            icon: 'IconDocument',
+            icon: 'mdi:tag-multiple',
             href: '/auxiliary-property'
           },
           {
             id: 'sysparams-auxiliary-5',
             text: '常用功能',
-            icon: 'IconDocument',
+            icon: 'mdi:star',
             href: '/attachment-manage'
           }
         ]
@@ -80,36 +82,36 @@ const STATIC_MENUS: Array<Menu> = [
       {
         id: 'sysparams-basic',
         text: '基础资料',
-        icon: 'IconFolder',
+        icon: 'mdi:database',
         children: [
           {
             id: 'sysparams-basic-1',
             text: '商品管理',
-            icon: 'IconDocument',
+            icon: 'mdi:package',
             href: '/product-manage'
           },
           {
             id: 'sysparams-basic-2',
             text: '客户管理',
-            icon: 'IconDocument',
+            icon: 'mdi:account-multiple-outline',
             href: '/customer-manage'
           },
           {
             id: 'sysparams-basic-3',
             text: '供应商管理',
-            icon: 'IconDocument',
+            icon: 'mdi:truck',
             href: '/supplier-manage'
           },
           {
             id: 'sysparams-basic-4',
             text: '仓库管理',
-            icon: 'IconDocument',
+            icon: 'mdi:warehouse',
             href: '/warehouse-manage'
           },
           {
             id: 'sysparams-basic-5',
             text: '资金账户',
-            icon: 'IconDocument',
+            icon: 'mdi:bank',
             href: '/fund-account'
           }
         ]
@@ -117,54 +119,54 @@ const STATIC_MENUS: Array<Menu> = [
       {
         id: 'sysparams-advanced',
         text: '高级设置',
-        icon: 'IconTools',
+        icon: 'mdi:cog-outline',
         children: [
           {
             id: 'sysparams-advanced-1',
             text: '系统设置',
-            icon: 'IconSettings',
+            icon: 'mdi:cog',
             href: '/system-settings'
           },
           {
             id: 'sysparams-advanced-2',
             text: '组织结构',
-            icon: 'IconSitemap',
+            icon: 'mdi:sitemap',
             href: '/org-structure'
           },
           {
             id: 'sysparams-advanced-3',
             text: '用户角色',
-            icon: 'IconUserGroup',
+            icon: 'mdi:account-group',
             href: '/user-role'
           },
           {
             id: 'sysparams-advanced-4',
             text: '用户管理',
-            icon: 'IconUser',
+            icon: 'mdi:account-multiple',
             href: '/user-manage'
           },
           {
             id: 'sysparams-advanced-5',
             text: '人员管理',
-            icon: 'IconIdcard',
+            icon: 'mdi:account-tie',
             href: '/staff-manage'
           },
           {
             id: 'sysparams-advanced-6',
             text: '操作日志',
-            icon: 'IconHistory',
+            icon: 'mdi:history',
             href: '/operation-log'
           },
           {
             id: 'sysparams-advanced-7',
             text: '结账管理',
-            icon: 'IconCheckCircle',
+            icon: 'mdi:calendar-check',
             href: '/account-manage'
           },
           {
             id: 'sysparams-advanced-8',
             text: '单据编号',
-            icon: 'IconOrderedList',
+            icon: 'mdi:numeric',
             href: '/doc-numbering'
           }
         ]
@@ -174,26 +176,26 @@ const STATIC_MENUS: Array<Menu> = [
   {
     id: 'purchase',
     text: '采购管理',
-    icon: 'IconShoppingCart',
+    icon: 'mdi:cart-arrow-down',
     children: [
       {
         id: 'purchase-1',
         text: '采购订单',
-        icon: 'IconDocument',
+        icon: 'mdi:cart-arrow-down',
         href: '/purchase-booking',
         hasReport: true
       },
       {
         id: 'purchase-2',
         text: '采购单',
-        icon: 'IconDocument',
+        icon: 'mdi:cart-check',
         href: '/purchase-order',
         hasReport: true
       },
       {
         id: 'purchase-3',
         text: '采购退货单',
-        icon: 'IconDocument',
+        icon: 'mdi:cart-remove',
         href: '/purchase-return',
         hasReport: true
       }
@@ -202,26 +204,26 @@ const STATIC_MENUS: Array<Menu> = [
   {
     id: 'sales',
     text: '销售管理',
-    icon: 'IconSell',
+    icon: 'mdi:cart-arrow-up',
     children: [
       {
         id: 'sales-1',
         text: '销售订单',
-        icon: 'IconDocument',
+        icon: 'mdi:cart-arrow-up',
         href: '/sales-booking',
         hasReport: true
       },
       {
         id: 'sales-2',
         text: '销售单',
-        icon: 'IconDocument',
+        icon: 'mdi:cart-check',
         href: '/sales-order',
         hasReport: true
       },
       {
         id: 'sales-3',
         text: '销售退货单',
-        icon: 'IconDocument',
+        icon: 'mdi:cart-remove',
         href: '/sales-return',
         hasReport: true
       }
@@ -230,44 +232,44 @@ const STATIC_MENUS: Array<Menu> = [
   {
     id: 'warehouse',
     text: '仓库管理',
-    icon: 'IconOfficeBuilding',
+    icon: 'mdi:warehouse',
     children: [
       {
         id: 'warehouse-1',
         text: '库存查询',
-        icon: 'IconSearch',
+        icon: 'mdi:package-variant',
         href: '/inventory-query'
       },
       {
         id: 'warehouse-2',
         text: '批次查询',
-        icon: 'IconSearch',
+        icon: 'mdi:package-variant-closed',
         href: '/batch-query'
       },
       {
         id: 'warehouse-3',
         text: '库存盘点',
-        icon: 'IconDocument',
+        icon: 'mdi:clipboard-list',
         href: '/inventory-check'
       },
       {
         id: 'warehouse-4',
         text: '其他入库单',
-        icon: 'IconDocument',
+        icon: 'mdi:package-down',
         href: '/other-inbound',
         hasReport: true
       },
       {
         id: 'warehouse-5',
         text: '其他出库单',
-        icon: 'IconDocument',
+        icon: 'mdi:package-up',
         href: '/other-outbound',
         hasReport: true
       },
       {
         id: 'warehouse-6',
         text: '调拨单',
-        icon: 'IconDocument',
+        icon: 'mdi:truck-delivery',
         href: '/transfer-order',
         hasReport: true
       }
@@ -276,61 +278,61 @@ const STATIC_MENUS: Array<Menu> = [
   {
     id: 'finance',
     text: '资金管理',
-    icon: 'IconCoin',
+    icon: 'mdi:cash-multiple',
     children: [
       {
         id: 'finance-1',
         text: '收款单',
-        icon: 'IconDocument',
+        icon: 'mdi:cash-plus',
         href: '/receipt-order',
         hasReport: true
       },
       {
         id: 'finance-2',
         text: '付款单',
-        icon: 'IconDocument',
+        icon: 'mdi:cash-minus',
         href: '/payment-order',
         hasReport: true
       },
       {
         id: 'finance-3',
         text: '核销单',
-        icon: 'IconDocument',
+        icon: 'mdi:check-circle',
         href: '/writeoff-order',
         hasReport: true
       },
       {
         id: 'finance-4',
         text: '转账单',
-        icon: 'IconDocument',
+        icon: 'mdi:bank-transfer',
         href: '/transfer-account',
         hasReport: true
       },
       {
         id: 'finance-5',
         text: '其它收入单',
-        icon: 'IconDocument',
+        icon: 'mdi:cash-plus',
         href: '/other-income',
         hasReport: true
       },
       {
         id: 'finance-6',
         text: '其它支出单',
-        icon: 'IconDocument',
+        icon: 'mdi:cash-minus',
         href: '/other-expense',
         hasReport: true
       },
       {
         id: 'finance-7',
         text: '购销费用',
-        icon: 'IconDocument',
+        icon: 'mdi:currency-usd',
         href: '/purchase-sales-cost',
         hasReport: true
       },
       {
         id: 'finance-8',
         text: '购销发票',
-        icon: 'IconDocument',
+        icon: 'mdi:receipt',
         href: '/purchase-sales-invoice',
         hasReport: true
       }
@@ -339,42 +341,42 @@ const STATIC_MENUS: Array<Menu> = [
   {
     id: 'report',
     text: '报表管理',
-    icon: 'IconDataAnalysis',
+    icon: 'mdi:chart-bar',
     children: [
       {
         id: 'report-purchase',
         text: '采购报表',
-        icon: 'IconTrendCharts',
+        icon: 'mdi:chart-bar',
         href: '/purchase-report',
         children: [
           {
             id: 'report-purchase-1',
             text: '采购订单跟踪表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:chart-timeline',
             href: '/report/purchase/order-followup'
           },
           {
             id: 'report-purchase-2',
             text: '采购明细表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:file-table',
             href: '/report/purchase/detail'
           },
           {
             id: 'report-purchase-3',
             text: '采购汇总表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:file-document',
             href: '/report/purchase/summary'
           },
           {
             id: 'report-purchase-4',
             text: '采购付款表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:cash-check',
             href: '/report/purchase/payment'
           },
           {
             id: 'report-purchase-5',
             text: '采购排行表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:chart-bar',
             href: '/report/purchase/ranking'
           }
         ]
@@ -382,43 +384,43 @@ const STATIC_MENUS: Array<Menu> = [
       {
         id: 'report-sales',
         text: '销售报表',
-        icon: 'IconTrendCharts',
+        icon: 'mdi:chart-bar',
         href: '/sales-report',
         children: [
           {
             id: 'report-sales-1',
             text: '销售订单跟踪表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:chart-timeline',
             href: '/report/sales/order-followup'
           },
           {
             id: 'report-sales-2',
             text: '销售明细表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:file-table',
             href: '/report/sales/detail'
           },
           {
             id: 'report-sales-3',
             text: '销售汇总表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:file-document',
             href: '/report/sales/summary'
           },
           {
             id: 'report-sales-4',
             text: '销售收款表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:cash-check',
             href: '/report/sales/receipt'
           },
           {
             id: 'report-sales-5',
             text: '销售排行表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:chart-bar',
             href: '/report/sales/ranking'
           },
           {
             id: 'report-sales-6',
             text: '销售利润表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:currency-usd',
             href: '/report/sales/profit'
           }
         ]
@@ -426,25 +428,25 @@ const STATIC_MENUS: Array<Menu> = [
       {
         id: 'report-warehouse',
         text: '仓库报表',
-        icon: 'IconTrendCharts',
+        icon: 'mdi:chart-bar',
         href: '/warehouse-report',
         children: [
           {
             id: 'report-warehouse-1',
             text: '商品库存余额表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:warehouse',
             href: '/report/warehouse/inventory-summary'
           },
           {
             id: 'report-warehouse-2',
             text: '商品收发明细表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:file-table',
             href: '/report/warehouse/receipt-detail'
           },
           {
             id: 'report-warehouse-3',
             text: '商品收发汇总表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:file-document',
             href: '/report/warehouse/receipt-summary'
           }
         ]
@@ -452,55 +454,55 @@ const STATIC_MENUS: Array<Menu> = [
       {
         id: 'report-fund',
         text: '资金报表',
-        icon: 'IconTrendCharts',
+        icon: 'mdi:chart-bar',
         href: '/fund-report',
         children: [
           {
             id: 'report-fund-1',
             text: '现金银行报表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:bank',
             href: '/report/fund/current-account'
           },
           {
             id: 'report-fund-2',
             text: '应收款明细表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:file-table',
             href: '/report/fund/receivable-detail'
           },
           {
             id: 'report-fund-3',
             text: '应付款明细表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:file-table',
             href: '/report/fund/payable-detail'
           },
           {
             id: 'report-fund-4',
             text: '其他收支明细表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:file-table',
             href: '/report/fund/other-receipt-detail'
           },
           {
             id: 'report-fund-5',
             text: '客户对账单',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:account-details',
             href: '/report/fund/customer-statement'
           },
           {
             id: 'report-fund-6',
             text: '供应商对账单',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:account-details',
             href: '/report/fund/supplier-statement'
           },
           {
             id: 'report-fund-7',
             text: '利润表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:chart-line',
             href: '/report/fund/profit-statement'
           },
           {
             id: 'report-fund-8',
             text: '往来单位欠款表',
-            icon: 'IconDocumentCopy',
+            icon: 'mdi:account-cash',
             href: '/report/fund/debt-age-analysis'
           }
         ]
@@ -559,7 +561,7 @@ export const useUserStore = defineStore('user', {
     async loadMenus() {
       // 是否使用静态菜单（当后端接口不可用时设置为 true）
       const USE_STATIC_MENUS = false // TODO: 后端接口联调好后改为 false
-      
+
       // 如果使用静态菜单，直接返回静态配置
       if (USE_STATIC_MENUS) {
         if (import.meta.env.DEV) {
@@ -568,7 +570,7 @@ export const useUserStore = defineStore('user', {
         this.menus = STATIC_MENUS
         return
       }
-      
+
       // 否则从后端动态加载菜单
       try {
         // 发送获取菜单请求，添加时间戳参数防止缓存

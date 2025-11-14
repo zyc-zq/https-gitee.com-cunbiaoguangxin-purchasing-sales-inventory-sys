@@ -66,7 +66,13 @@ export interface Menu {
   id: string
   /** 菜单名称 */
   text: string
-  /** 菜单图标 */
+
+  /**
+   * 菜单图标
+   * @description
+   * 一律使用 iconify 的图标标签，格式为 `图标集:图标名` ，**必须满足** 该格式。
+   * 如果没有提供图标，请使用空字符串。
+   */
   icon: string
   /** 菜单路径 */
   href?: string

@@ -13,6 +13,9 @@ export const useRouterIcons = defineStore('router-icons', () => {
   /** 初始化状态标志 */
   const isInitialized = ref(false)
 
+  /** 默认图标 */
+  const DEFAULT_ICON_VALUE = 'mdi:menu' as const
+
   /**
    * 从路由配置中提取 path-icon 映射关系
    * 递归遍历所有路由（包括嵌套路由）
@@ -75,6 +78,8 @@ export const useRouterIcons = defineStore('router-icons', () => {
   }
 
   return {
+    /** 默认图标 */
+    DEFAULT_ICON_VALUE,
     /** 路由路径与图标的映射对象（只读） */
     pathIconMap,
     /** 初始化状态标志 */

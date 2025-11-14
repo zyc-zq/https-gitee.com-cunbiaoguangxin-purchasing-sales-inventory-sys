@@ -53,3 +53,15 @@
 对于 `useRouterIcons` 的使用，请你改成在 `src\router\index.ts` 的 router.beforeEach 路由全局前置守卫内，完成一次初始化。
 
 你仅仅只需要做一次初始化，请在 `useRouterIcons` 内设计合适的变量和相关的机制，确保 `useRouterIcons` 只实现了一次存储数据初始化。
+
+## 04 根据前端icon配置，改写静态菜单的icon取值
+
+1. 全面阅读 `src/router/main/**/index.ts` 的路由配置文件，每个文件只阅读 icon 的取值。
+2. 根据获取到的 icon 值，修改 `src\stores\user.ts` 的 STATIC_MENUS 数组。
+3. 对于二级路由、一级路由这种父级路由，请你做图标替换。
+   - 比如 `报表管理` 是一个一级路由，其icon为 `IconDataAnalysis` ，请你替换成 iconify 的 icon标签。
+   - 比如 `采购报表` 是一个二级路由，其icon为 `IconTrendCharts` ，请你替换成 iconify 的 icon标签。
+4. 做图标替换时，按照以下优先级完成替换：
+   - 先阅读路由配置文件，通过比对 href 是否有对应的值，做一次替换。
+   - 对于没有的对应上路由，请用已有的 icon 名称和路由标题名称，换成语义化的 iconify 标签值。
+5. 图标icon的使用要求，请阅读 `docs\prompts\为路由配置增加icon图标.md` 文档。
