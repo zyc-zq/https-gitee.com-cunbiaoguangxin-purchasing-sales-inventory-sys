@@ -9,7 +9,8 @@ const routes: RouteRecordRaw[] = [
     path: '/inventory-query',
     name: 'WarehouseInventoryQuery',
     meta: {
-      label: '库存查询'
+      label: '库存查询',
+      icon: 'mdi:package-variant'
     },
     component: () => import('@/views/warehouse/inventory/Index.vue')
   },
@@ -17,7 +18,8 @@ const routes: RouteRecordRaw[] = [
     path: '/batch-query',
     name: 'WarehouseBatchQuery',
     meta: {
-      label: '批次查询'
+      label: '批次查询',
+      icon: 'mdi:package-variant-closed'
     },
     component: () => import('@/views/warehouse/batch/Index.vue')
   },
@@ -25,7 +27,8 @@ const routes: RouteRecordRaw[] = [
     path: '/inventory-check',
     name: 'WarehouseInventoryCheck',
     meta: {
-      label: '库存盘点'
+      label: '库存盘点',
+      icon: 'mdi:clipboard-list'
     },
     component: () => import('@/views/warehouse/check/Index.vue')
   },
@@ -35,7 +38,8 @@ const routes: RouteRecordRaw[] = [
     path: '/other-inbound',
     name: 'WarehouseOtherInbound',
     meta: {
-      label: '其他入库单'
+      label: '其他入库单',
+      icon: 'mdi:package-down'
     },
     component: () => import('@/views/warehouse/inbound/OtherInbound.vue')
   },
@@ -43,7 +47,8 @@ const routes: RouteRecordRaw[] = [
     path: '/other-outbound',
     name: 'WarehouseOtherOutbound',
     meta: {
-      label: '其他出库单'
+      label: '其他出库单',
+      icon: 'mdi:package-up'
     },
     component: () => import('@/views/warehouse/outbound/OtherOutbound.vue')
   },
@@ -51,7 +56,8 @@ const routes: RouteRecordRaw[] = [
     path: '/transfer-order',
     name: 'WarehouseTransferOrder',
     meta: {
-      label: '调拨单'
+      label: '调拨单',
+      icon: 'mdi:truck-delivery'
     },
     component: () => import('@/views/warehouse/transfer/TransferOrder.vue')
   },
@@ -61,7 +67,8 @@ const routes: RouteRecordRaw[] = [
     path: '/transfer-order-report',
     name: 'WarehouseTransferOrderReport',
     meta: {
-      label: '调拨单报表'
+      label: '调拨单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/warehouse/transfer/TransferOrderReport.vue')
   },
@@ -69,7 +76,8 @@ const routes: RouteRecordRaw[] = [
     path: '/other-inbound-report',
     name: 'WarehouseOtherInboundReport',
     meta: {
-      label: '其他入库单报表'
+      label: '其他入库单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/warehouse/inbound/OtherInboundReport.vue')
   },
@@ -77,7 +85,8 @@ const routes: RouteRecordRaw[] = [
     path: '/other-outbound-report',
     name: 'WarehouseOtherOutboundReport',
     meta: {
-      label: '其他出库单报表'
+      label: '其他出库单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/warehouse/outbound/OtherOutboundReport.vue')
   },
@@ -87,7 +96,8 @@ const routes: RouteRecordRaw[] = [
     path: '/inbound-order',
     name: 'WarehouseInboundOrder',
     meta: {
-      label: '入库单'
+      label: '入库单',
+      icon: 'mdi:package-down'
     },
     component: () => import('@/views/warehouse/document/InboundOrder.vue')
   },
@@ -95,7 +105,8 @@ const routes: RouteRecordRaw[] = [
     path: '/outbound-order',
     name: 'WarehouseOutboundOrder',
     meta: {
-      label: '出库单'
+      label: '出库单',
+      icon: 'mdi:package-up'
     },
     component: () => import('@/views/warehouse/document/OutboundOrder.vue')
   },
@@ -103,7 +114,8 @@ const routes: RouteRecordRaw[] = [
     path: '/document-transfer-order',
     name: 'WarehouseDocumentTransferOrder',
     meta: {
-      label: '单据调拨单'
+      label: '单据调拨单',
+      icon: 'mdi:truck-delivery'
     },
     component: () => import('@/views/warehouse/document/TransferOrder.vue')
   },
@@ -111,7 +123,8 @@ const routes: RouteRecordRaw[] = [
     path: '/inventory-check-order',
     name: 'WarehouseInventoryCheckOrder',
     meta: {
-      label: '盘点单'
+      label: '盘点单',
+      icon: 'mdi:clipboard-list'
     },
     component: () => import('@/views/warehouse/document/InventoryCheckOrder.vue')
   },
@@ -119,7 +132,8 @@ const routes: RouteRecordRaw[] = [
     path: '/assemble-disassemble',
     name: 'WarehouseAssembleDisassemble',
     meta: {
-      label: '组装拆卸单'
+      label: '组装拆卸单',
+      icon: 'mdi:tools'
     },
     component: () => import('@/views/warehouse/document/AssembleDisassemble.vue')
   },
@@ -129,7 +143,8 @@ const routes: RouteRecordRaw[] = [
     path: '/transfer-account',
     name: 'WarehouseTransferAccount',
     meta: {
-      label: '转账单'
+      label: '转账单',
+      icon: 'mdi:bank-transfer'
     },
     component: () => import('@/views/warehouse/account/TransferAccount.vue')
   },
@@ -139,7 +154,8 @@ const routes: RouteRecordRaw[] = [
     path: '/receipt-order',
     name: 'WarehouseReceiptOrder',
     meta: {
-      label: '收款单'
+      label: '收款单',
+      icon: 'mdi:cash-plus'
     },
     component: () => import('@/views/warehouse/receipt/ReceiptOrder.vue')
   },
@@ -149,7 +165,8 @@ const routes: RouteRecordRaw[] = [
     path: '/payment-order',
     name: 'WarehousePaymentOrder',
     meta: {
-      label: '付款单'
+      label: '付款单',
+      icon: 'mdi:cash-minus'
     },
     component: () => import('@/views/warehouse/payment/PaymentOrder.vue')
   },
@@ -159,7 +176,8 @@ const routes: RouteRecordRaw[] = [
     path: '/writeoff-order',
     name: 'WarehouseWriteoffOrder',
     meta: {
-      label: '核销单'
+      label: '核销单',
+      icon: 'mdi:check-circle'
     },
     component: () => import('@/views/warehouse/writeoff/WriteoffOrder.vue')
   }

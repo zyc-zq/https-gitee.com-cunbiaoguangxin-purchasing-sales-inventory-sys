@@ -8,7 +8,8 @@ const routes: RouteRecordRaw[] = [
     path: '/purchase-booking',
     name: 'PurchaseBooking',
     meta: {
-      label: '采购订单'
+      label: '采购订单',
+      icon: 'mdi:cart-arrow-down'
     },
     component: () => import('@/views/purchase/booking/PurchaseBook.vue')
   },
@@ -16,7 +17,8 @@ const routes: RouteRecordRaw[] = [
     path: '/purchase-booking-report',
     name: 'PurchaseBookingReport',
     meta: {
-      label: '采购订单报表'
+      label: '采购订单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/purchase/booking/PurchaseBookForm.vue')
   },
@@ -24,7 +26,8 @@ const routes: RouteRecordRaw[] = [
     path: '/purchase-order',
     name: 'PurchaseOrder',
     meta: {
-      label: '采购单'
+      label: '采购单',
+      icon: 'mdi:cart-check'
     },
     component: () => import('@/views/purchase/order/PurchaseOrder.vue')
   },
@@ -32,7 +35,8 @@ const routes: RouteRecordRaw[] = [
     path: '/purchase-order-report',
     name: 'PurchaseOrderReport',
     meta: {
-      label: '采购订单报表'
+      label: '采购订单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/purchase/order/PurchaseOrderForm.vue')
   },
@@ -40,7 +44,8 @@ const routes: RouteRecordRaw[] = [
     path: '/purchase-return',
     name: 'PurchaseReturn',
     meta: {
-      label: '采购退货单'
+      label: '采购退货单',
+      icon: 'mdi:cart-remove'
     },
     component: () => import('@/views/purchase/return/PurchaseReturn.vue')
   },
@@ -48,7 +53,8 @@ const routes: RouteRecordRaw[] = [
     path: '/purchase-return-report',
     name: 'PurchaseReturnReport',
     meta: {
-      label: '采购退货单报表'
+      label: '采购退货单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/purchase/return/PurchaseReturnForm.vue')
   }

@@ -8,7 +8,8 @@ const routes: RouteRecordRaw[] = [
     path: '/receipt-order',
     name: 'ReceiptOrder',
     meta: {
-      label: '收款单'
+      label: '收款单',
+      icon: 'mdi:cash-plus'
     },
     component: () => import('@/views/finance/receipt/receipt.vue')
   },
@@ -16,7 +17,8 @@ const routes: RouteRecordRaw[] = [
     path: '/receipt-order-report',
     name: 'ReceiptOrderReport',
     meta: {
-      label: '收款单报表'
+      label: '收款单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/finance/receipt/receiptForm.vue')
   },
@@ -24,7 +26,8 @@ const routes: RouteRecordRaw[] = [
     path: '/payment-order',
     name: 'PaymentOrder',
     meta: {
-      label: '付款单'
+      label: '付款单',
+      icon: 'mdi:cash-minus'
     },
     component: () => import('@/views/finance/payment/payment.vue')
   },
@@ -32,7 +35,8 @@ const routes: RouteRecordRaw[] = [
     path: '/payment-order-report',
     name: 'PaymentOrderReport',
     meta: {
-      label: '付款单报表'
+      label: '付款单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/finance/payment/paymentForm.vue')
   },
@@ -40,7 +44,8 @@ const routes: RouteRecordRaw[] = [
     path: '/writeoff-order',
     name: 'WriteoffOrder',
     meta: {
-      label: '核销单'
+      label: '核销单',
+      icon: 'mdi:check-circle'
     },
     component: () => import('@/views/finance/writeoff/writeoff.vue')
   },
@@ -48,7 +53,8 @@ const routes: RouteRecordRaw[] = [
     path: '/writeoff-order-report',
     name: 'WriteoffOrderReport',
     meta: {
-      label: '核销单报表'
+      label: '核销单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/finance/writeoff/writeoffForm.vue')
   },
@@ -56,7 +62,8 @@ const routes: RouteRecordRaw[] = [
     path: '/transfer-account',
     name: 'TransferAccount',
     meta: {
-      label: '转账单'
+      label: '转账单',
+      icon: 'mdi:bank-transfer'
     },
     component: () => import('@/views/finance/transfer/transfer.vue')
   },
@@ -64,7 +71,8 @@ const routes: RouteRecordRaw[] = [
     path: '/transfer-account-report',
     name: 'TransferAccountReport',
     meta: {
-      label: '转账单报表'
+      label: '转账单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/finance/transfer/transferForm.vue')
   },
@@ -72,7 +80,8 @@ const routes: RouteRecordRaw[] = [
     path: '/other-income',
     name: 'OtherIncome',
     meta: {
-      label: '其它收入单'
+      label: '其它收入单',
+      icon: 'mdi:cash-plus'
     },
     component: () => import('@/views/finance/income/OtherIncome.vue')
   },
@@ -80,7 +89,8 @@ const routes: RouteRecordRaw[] = [
     path: '/other-expense',
     name: 'OtherExpense',
     meta: {
-      label: '其它支出单'
+      label: '其它支出单',
+      icon: 'mdi:cash-minus'
     },
     component: () => import('@/views/finance/expense/OtherExpense.vue')
   },
@@ -88,7 +98,8 @@ const routes: RouteRecordRaw[] = [
     path: '/purchase-sales-cost',
     name: 'PurchaseSalesCost',
     meta: {
-      label: '购销费用'
+      label: '购销费用',
+      icon: 'mdi:currency-usd'
     },
     component: () => import('@/views/finance/cost/PurchaseSalesCost.vue')
   },
@@ -96,7 +107,8 @@ const routes: RouteRecordRaw[] = [
     path: '/purchase-sales-invoice',
     name: 'PurchaseSalesInvoice',
     meta: {
-      label: '购销发票'
+      label: '购销发票',
+      icon: 'mdi:receipt'
     },
     component: () => import('@/views/finance/invoice/PurchaseSalesInvoice.vue')
   },
@@ -104,7 +116,8 @@ const routes: RouteRecordRaw[] = [
     path: '/other-income-report',
     name: 'OtherIncomeReport',
     meta: {
-      label: '其它收入单报表'
+      label: '其它收入单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/finance/income/OtherIncomeReport.vue')
   },
@@ -112,7 +125,8 @@ const routes: RouteRecordRaw[] = [
     path: '/other-expense-report',
     name: 'OtherExpenseReport',
     meta: {
-      label: '其它支出单报表'
+      label: '其它支出单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/finance/expense/OtherExpenseReport.vue')
   },
@@ -120,7 +134,8 @@ const routes: RouteRecordRaw[] = [
     path: '/purchase-sales-cost-report',
     name: 'PurchaseSalesCostReport',
     meta: {
-      label: '购销费用报表'
+      label: '购销费用报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/finance/cost/PurchaseSalesCostReport.vue')
   },
@@ -128,7 +143,8 @@ const routes: RouteRecordRaw[] = [
     path: '/purchase-sales-invoice-report',
     name: 'PurchaseSalesInvoiceReport',
     meta: {
-      label: '购销发票报表'
+      label: '购销发票报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/finance/invoice/PurchaseSalesInvoiceReport.vue')
   }

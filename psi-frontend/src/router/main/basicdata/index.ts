@@ -6,7 +6,7 @@ const routes: RouteRecordRaw[] = [
     name: 'BasicData',
     meta: {
       title: '基础资料',
-      icon: 'el-icon-document'
+      icon: 'mdi:database'
     },
     children: [
       // {

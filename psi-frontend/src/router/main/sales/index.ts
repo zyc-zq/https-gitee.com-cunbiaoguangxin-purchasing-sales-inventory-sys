@@ -8,7 +8,8 @@ const routes: RouteRecordRaw[] = [
     path: '/sales-booking',
     name: 'SalesBooking',
     meta: {
-      label: '销售订单'
+      label: '销售订单',
+      icon: 'mdi:cart-arrow-up'
     },
     component: () => import('@/views/sales/booking/SalesBook.vue')
   },
@@ -16,7 +17,8 @@ const routes: RouteRecordRaw[] = [
     path: '/sales-booking-report',
     name: 'SalesBookingReport',
     meta: {
-      label: '销售订单报表'
+      label: '销售订单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/sales/booking/SalesBookForm.vue')
   },
@@ -24,7 +26,8 @@ const routes: RouteRecordRaw[] = [
     path: '/sales-order',
     name: 'SalesOrder',
     meta: {
-      label: '销售单'
+      label: '销售单',
+      icon: 'mdi:cart-check'
     },
     component: () => import('@/views/sales/order/SalesOrder.vue')
   },
@@ -32,7 +35,8 @@ const routes: RouteRecordRaw[] = [
     path: '/sales-order-report',
     name: 'SalesOrderReport',
     meta: {
-      label: '销售单报表'
+      label: '销售单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/sales/order/SalesOrderForm.vue')
   },
@@ -40,7 +44,8 @@ const routes: RouteRecordRaw[] = [
     path: '/sales-return',
     name: 'SalesReturn',
     meta: {
-      label: '销售退货单'
+      label: '销售退货单',
+      icon: 'mdi:cart-remove'
     },
     component: () => import('@/views/sales/return/SalesReturn.vue')
   },
@@ -48,7 +53,8 @@ const routes: RouteRecordRaw[] = [
     path: '/sales-return-report',
     name: 'SalesReturnReport',
     meta: {
-      label: '销售退货单报表'
+      label: '销售退货单报表',
+      icon: 'mdi:file-chart'
     },
     component: () => import('@/views/sales/return/SalesReturnForm.vue')
   }
