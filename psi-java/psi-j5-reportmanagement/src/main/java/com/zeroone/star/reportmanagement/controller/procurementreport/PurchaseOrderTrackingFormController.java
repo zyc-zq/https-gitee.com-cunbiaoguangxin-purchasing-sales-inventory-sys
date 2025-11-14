@@ -7,6 +7,7 @@ import com.zeroone.star.project.dto.j5.procurementreport.PurchaseOrderTrackingFo
 import com.zeroone.star.project.j5.procurementreport.PurchaseOrderTrackingFormApi;
 import com.zeroone.star.project.query.j5.procurementreport.PurchaseOrderTrackingFormQuery;
 import com.zeroone.star.project.vo.JsonVO;
+import com.zeroone.star.reportmanagement.entity.PurchaseByGoodsExcel;
 import com.zeroone.star.reportmanagement.entity.PurchaseOrderTrackingFormExcel;
 import com.zeroone.star.reportmanagement.service.PurchaseOrderTrackingFormService;
 import io.swagger.annotations.Api;
@@ -53,9 +54,10 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
     public JsonVO<PageDTO<PurchaseOrderTrackingFormDTO>> listPurchaseOrderTrackingForm(
             @Validated PurchaseOrderTrackingFormQuery query
     ){
-        PageDTO<PurchaseOrderTrackingFormDTO> dtoPageDTO = service.listPurchaseOrderTrackingForm(query);
+        PageDTO dtoPageDTO = service.listPurchaseOrderTrackingForm(query);
+
         if (query.getBegintime() != null && query.getEndtime() != null &&
-            query.getBegintime().isAfter(query.getEndtime())){
+                query.getBegintime().isAfter(query.getEndtime())){
             return JsonVO.fail(null);
         }
         return JsonVO.success(dtoPageDTO);
@@ -70,16 +72,90 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
     public ResponseEntity<byte[]> exportPurchaseOrderTrackingFormToExcel(
             PurchaseOrderTrackingFormQuery query
     ) {
-        List<PurchaseOrderTrackingFormDTO> listAllForExport = service.listAllForExport(query);
-        List<PurchaseOrderTrackingFormExcel> excelDtos = new ArrayList<>(listAllForExport.size());
-        for (PurchaseOrderTrackingFormDTO dto : listAllForExport) {
-            PurchaseOrderTrackingFormExcel formExcel = new PurchaseOrderTrackingFormExcel();
-            BeanUtils.copyProperties(dto,formExcel);
-            excelDtos.add(formExcel);
-        }
+
+        List<PurchaseOrderTrackingFormDTO> nestedList = service.listAllForExport(query);
+
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         try {
-            excel.export("采购订单跟踪表",byteArrayOutputStream, PurchaseOrderTrackingFormExcel.class,excelDtos);
+
+            // 根据type执行不同的导出
+            if (query.getType() != null && query.getType() == 1) {
+
+                // Type 1:按商品聚合
+                List<PurchaseByGoodsExcel> flatList = new ArrayList<>();
+
+                for (PurchaseOrderTrackingFormDTO parentProduct : nestedList) {
+                    for (PurchaseOrderTrackingFormDTO childOrder : parentProduct.getItems()) {
+
+                        PurchaseByGoodsExcel excelRow = new PurchaseByGoodsExcel();
+
+                        // 填充父级商品信息
+                        excelRow.setGoodsName(parentProduct.getGoodsName());
+                        excelRow.setAttr(parentProduct.getAttr());
+                        excelRow.setWarehouseName(parentProduct.getWarehouseName());
+
+                        // 填充子级单据行信息
+                        excelRow.setFrameName(childOrder.getFrameName());
+                        excelRow.setSupplierName(childOrder.getSupplierName());
+                        excelRow.setTime(childOrder.getTime());
+                        excelRow.setNumber(childOrder.getNumber());
+                        excelRow.setArrival(childOrder.getArrival());
+                        excelRow.setUnit(childOrder.getUnit());
+                        excelRow.setPrice(childOrder.getPrice());
+                        excelRow.setNums(childOrder.getNums());
+                        excelRow.setTotal(childOrder.getTotal());
+                        excelRow.setItemRemark(childOrder.getItemRemark());
+                        excelRow.setUnstockedQuantity(childOrder.getUnstockedQuantity());
+                        excelRow.setUnstockedAmount(childOrder.getUnstockedAmount());
+                        excelRow.setState(childOrder.getItemState());
+                        flatList.add(excelRow);
+                    }
+                }
+
+                // 使用Type=1的Excel模板导出
+                excel.export("采购订单跟踪表(按商品)", byteArrayOutputStream, PurchaseByGoodsExcel.class, flatList);
+
+            } else {
+
+                // Type 0:按单据聚合
+                List<PurchaseOrderTrackingFormExcel> flatExcelList = new ArrayList<>();
+
+                // 遍历每一个订单
+                for (PurchaseOrderTrackingFormDTO parentOrder : nestedList) {
+                    // 遍历这个订单下的每一个商品Item
+                    for (PurchaseOrderTrackingFormDTO childProduct : parentOrder.getItems()) { // <-- 统一DTO
+
+                        // 为每一个商品创建一个Excel行
+                        PurchaseOrderTrackingFormExcel excelRow = new PurchaseOrderTrackingFormExcel();
+
+                        // 填充父级订单的信息
+                        excelRow.setFrameName(parentOrder.getFrameName());
+                        excelRow.setSupplierName(parentOrder.getSupplierName());
+                        excelRow.setTime(parentOrder.getTime());
+                        excelRow.setNumber(parentOrder.getNumber());
+                        excelRow.setArrival(parentOrder.getArrival());
+
+                        // 填充子级商品的信息
+                        excelRow.setGoodsName(childProduct.getGoodsName());
+                        excelRow.setAttr(childProduct.getAttr());
+                        excelRow.setWarehouseName(childProduct.getWarehouseName());
+                        excelRow.setUnit(childProduct.getUnit());
+                        excelRow.setPrice(childProduct.getPrice());
+                        excelRow.setNums(childProduct.getNums());
+                        excelRow.setTotal(childProduct.getTotal());
+                        excelRow.setItemRemark(childProduct.getItemRemark());
+                        excelRow.setUnstockedQuantity(childProduct.getUnstockedQuantity());
+                        excelRow.setUnstockedAmount(childProduct.getUnstockedAmount());
+                        excelRow.setState(childProduct.getItemState()); // <-- [新的、正确的]
+                        flatExcelList.add(excelRow);
+                    }
+                }
+
+                // 使用Type=0的Excel模板导出
+                excel.export("采购订单跟踪表(按单据)", byteArrayOutputStream, PurchaseOrderTrackingFormExcel.class, flatExcelList);
+            }
+
+            // 返回
             HttpHeaders headers = new HttpHeaders();
             String filename = "rep-" + DateTime.now().toString("yyyyMMddHHmmssS") + ".xlsx";
             headers.setContentDispositionFormData("attachment", filename);
@@ -87,6 +163,7 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
             ResponseEntity<byte[]> res = new ResponseEntity<>(byteArrayOutputStream.toByteArray(), headers, HttpStatus.CREATED);
             byteArrayOutputStream.close();
             return res;
+
         } catch (IOException e) {
             e.printStackTrace();
             return null;

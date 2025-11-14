@@ -40,4 +40,6 @@ public class PurchaseOrderTrackingFormQuery extends PageQuery {
     @ApiModelProperty(value = "仓库", example = "上海主原料仓")
     private String warehouse;
 
+    @ApiModelProperty(value = "排序方式", example = "0", notes = "0=按单据时间排序, 1=按商品名称排序", required = true)
+    private Integer type;
 }

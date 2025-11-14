@@ -15,9 +15,9 @@ import java.time.LocalDate;
 @ColumnWidth(20)
 public class PurchaseOrderTrackingFormExcel {
 
-    @ExcelProperty("所属组织ID")
+    @ExcelProperty("所属组织")
     @ColumnWidth(15)
-    private String frame;
+    private String frameName;
 
     @ExcelProperty("供应商")
     private String supplierName;
@@ -29,7 +29,7 @@ public class PurchaseOrderTrackingFormExcel {
     @ExcelProperty("单据编号")
     private String number;
 
-    @ExcelProperty(value = "入库状态")
+    @ExcelProperty(value = "入库状态", converter = PurchaseOrderStatusConverter.class)
     @ColumnWidth(15)
     private Integer state;
 
@@ -68,4 +68,6 @@ public class PurchaseOrderTrackingFormExcel {
 
     @ExcelProperty("未入库金额")
     private BigDecimal unstockedAmount;
+
+
 }
