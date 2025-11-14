@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,13 +26,45 @@ public class PurchaseOrderTrackingFormServiceImpl implements PurchaseOrderTracki
 
     @Override
     public PageDTO<PurchaseOrderTrackingFormDTO> listPurchaseOrderTrackingForm(PurchaseOrderTrackingFormQuery query) {
-        Page<PurchaseOrderTrackingFormDTO> page = new Page<>(query.getPageIndex(), query.getPageSize());
-        mapper.selectPurchaseOrderTrackingForm(page,query);
+
+        List<PurchaseOrderTrackingFormDTO> allRows;
+
+        //    根据type调用正确的mapper方法
+        if (query.getType() != null && query.getType() == 1) {
+            allRows = mapper.selectPurchaseOrderTrackingFormByGoods(query);
+        } else {
+            allRows = mapper.selectPurchaseOrderTrackingForm(query);
+        }
+
+        //  手动进行分页。
+        int total = allRows.size();
+        int pageIndex = (int) query.getPageIndex();
+        int pageSize = (int) query.getPageSize();
+
+        int start = (pageIndex - 1) * pageSize;
+        int end = Math.min(start + pageSize, total);
+
+        List<PurchaseOrderTrackingFormDTO> pagedList;
+
+        if (start >= total) {
+            pagedList = new ArrayList<>();
+        } else {
+            pagedList = allRows.subList(start, end);
+        }
+
+
+        Page<PurchaseOrderTrackingFormDTO> page = new Page<>(pageIndex, pageSize, total);
+        page.setRecords(pagedList);
+
         return PageDTO.create(page);
     }
 
     @Override
     public List<PurchaseOrderTrackingFormDTO> listAllForExport(PurchaseOrderTrackingFormQuery query) {
-        return mapper.selectAllForExport(query);
+        if (query.getType() != null && query.getType() == 1) {
+            return mapper.selectAllForExportByGoods(query);
+        } else {
+            return mapper.selectAllForExport(query);
+        }
     }
 }

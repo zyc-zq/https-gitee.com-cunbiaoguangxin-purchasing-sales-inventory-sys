@@ -32,8 +32,8 @@ public class SalesRankingTableServiceImpl implements SalesRankingTableService {
 
         // 正常分页查询
         Page<SalesRankingTableDTO> page = new Page<>(query.getPageIndex(), query.getPageSize());
-//        salesRankingMapper.getSalesRankingList(page, query);
-        salesRankingMapper.getSalesRankingListNoPage(query);
+       salesRankingMapper.getSalesRankingList(page, query);
+       //salesRankingMapper.getSalesRankingListNoPage(query);
         return PageDTO.create(page);
 
     }
