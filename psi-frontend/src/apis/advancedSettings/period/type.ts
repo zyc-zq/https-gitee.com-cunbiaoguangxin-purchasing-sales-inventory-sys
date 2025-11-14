@@ -1,24 +1,49 @@
 /**
- * 结账管理模块 - 类型定义
+ * 结账管理 API 类型定义
+ * @file src/apis/advancedSettings/period/type.ts
+ * @description 结账管理模块的 API 类型定义，基于 OpenAPI 规范
  */
 
-export interface ApiResponse<T = any> {
+/**
+ * 结账记录
+ */
+export interface PeriodRecordVO {
+  /** 日期 */
+  date?: string
+  /** 时间 */
+  time?: string
+  /** 用户 */
+  user?: string
+}
+
+/**
+ * 结账记录分页响应
+ */
+export interface PeriodRecordPageRespVO {
+  /** 状态 */
+  state?: string
+  /** 数量 */
+  count?: number
+  /** 信息列表 */
+  info?: PeriodRecordVO[]
+}
+
+/**
+ * 结账响应
+ */
+export interface PeriodJsonVO {
+  /** 状态码，10000 表示成功 */
   code: number
+  /** 提示信息 */
   message: string
-  data?: T
-  total?: number
+  /** 数据对象 */
+  data?: string
 }
 
-export interface PeriodListQuery {
-  page?: number
-  size?: number
+/**
+ * 保存结账请求
+ */
+export interface SavePeriodDTO {
+  /** 数据 */
+  data: string
 }
-
-export interface PeriodItemDTO {
-  id?: string
-  settleDate: string
-  operateTime: string
-  operatorName?: string
-}
-
-

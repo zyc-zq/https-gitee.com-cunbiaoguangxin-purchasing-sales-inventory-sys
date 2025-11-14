@@ -35,7 +35,8 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 // 接口说明：封装于 src/apis/advancedSettings/period/index.ts，路径采用 /period /period/settle /period/reverse
-import { getPeriodList, settlePeriod, reversePeriod } from '@/apis/advancedSettings/period'
+import { queryPeriods, savePeriod, deletePeriod } from '@/apis/advancedSettings/period'
+import type { SavePeriodDTO } from '@/apis/advancedSettings/period/type'
 
 const settleDate = ref<string>('')
 const tableRows = ref<any[]>([])
@@ -47,24 +48,17 @@ const page = reactive({ current: 1, total: 0, size: 30, sizes: [30, 60, 90, 150,
  */
 const fetchList = (goFirst?: number) => {
   if (goFirst === 1) page.current = 1
-  getPeriodList({ page: page.current, size: page.size }).then(res => {
-    if (res.code === 10000) {
-      const data: any = (res as any).data
-      let rows: any[] = []
-      if (data && data.rows) {
-        rows = data.rows
-        page.total = data.total || rows.length
-      } else {
-        rows = (res.data as any[]) || []
-        page.total = (res as any).total || rows.length
-      }
-      tableRows.value = rows.map(item => ({
-        settleDate: item.settleDate || item.date,
-        operateTime: item.operateTime || item.time,
-        operatorName: item.operatorName || item.userName || item.userData?.name || ''
+  queryPeriods({ pageIndex: page.current, pageSize: page.size }).then(res => {
+    if (res.state === 'success' || res.info) {
+      const rows = res.info || []
+      tableRows.value = rows.map((item: any) => ({
+        settleDate: item.date,
+        operateTime: item.time,
+        operatorName: item.user || ''
       }))
+      page.total = res.count || rows.length
     } else {
-      ElMessage.error(res.message || '获取结账记录失败')
+      ElMessage.error('获取结账记录失败')
     }
   }).catch(() => ElMessage.error('获取结账记录失败'))
 }
@@ -75,20 +69,21 @@ const handleSettle = () => {
     ElMessage.warning('请先选择结账日期')
     return
   }
-  settlePeriod(settleDate.value).then(res => {
+  const settleData: SavePeriodDTO = { data: settleDate.value }
+  savePeriod(settleData).then(res => {
     if (res.code === 10000) {
       ElMessage.success('结账成功!')
       fetchList()
     } else {
       ElMessage.error(res.message || '结账失败')
     }
-  }).catch(() => ElMessage.error('结账失败'))
+  }).catch(() => ElMessage('请刷新'))
 }
 
 /** 反结账 */
 const handleReverse = () => {
   ElMessageBox.confirm('您确定要反结账吗?', '提示', { type: 'warning' })
-    .then(() => reversePeriod())
+    .then(() => deletePeriod())
     .then(res => {
       if (res.code === 10000) {
         ElMessage.success('反结账成功!')
@@ -97,7 +92,7 @@ const handleReverse = () => {
         ElMessage.error(res.message || '反结账失败')
       }
     })
-    .catch(() => {})
+    .catch(() => ElMessage('请刷新'))
 }
 
 const handleRefresh = () => { fetchList(); ElMessage.success('刷新成功!') }

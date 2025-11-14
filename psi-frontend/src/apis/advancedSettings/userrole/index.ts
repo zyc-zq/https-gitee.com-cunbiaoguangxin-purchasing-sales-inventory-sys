@@ -1,136 +1,133 @@
 /**
- * 用户角色管理 API 接口
- * @description 用户角色管理模块的 API 接口定义
+ * 用户角色 API 接口
+ * @file src/apis/advancedSettings/userrole/index.ts
+ * @description 用户角色模块的 API 接口定义，基于 OpenAPI 规范
  */
 
 import { useHttp } from '@/plugins/http'
+import type {
+  RoleListPageJsonVO,
+  RoleDetailJsonVO,
+  RoleNameListJsonVO,
+  RoleFunctionPermissionsJsonVO,
+  RoleAddDTO,
+  RoleListDTO
+} from './type'
+
+// 定义一个功能模块基础url，方便替换
+const currBaseUrl = '/c1-systemparameters/role'
 
 /**
- * 角色数据传输对象
+ * 获取角色列表（条件+分页）
+ * @description 调用后端 GET /role/query-all 接口获取角色列表
+ * @param params 查询参数
+ * @returns Promise<RoleListPageJsonVO> 返回角色列表
  */
-export interface RoleDTO {
-  /** 角色ID */
-  id?: string
-  /** 角色名称 */
-  name: string
-  /** 备注信息 */
-  remark?: string
-  /** 功能权限 */
-  functionPermissions?: any
-  /** 数据权限 */
-  dataPermissions?: any
-}
-
-/**
- * 角色详情响应
- */
-export interface RoleDetail {
-  /** 角色ID */
-  id: string
-  /** 角色名称 */
-  name: string
-  /** 备注信息 */
-  remark?: string
-  /** 功能权限 */
-  functionPermissions?: any
-  /** 数据权限 */
-  dataPermissions?: any
-}
-
-/**
- * API 响应格式
- */
-export interface ApiResponse<T = any> {
-  /** 状态码，10000 表示成功 */
-  code: number
-  /** 提示信息 */
-  message: string
-  /** 数据对象 */
-  data?: T
-}
-
-/**
- * 功能权限树节点
- */
-export interface PermissionTreeNode {
-  /** 节点ID */
-  id: string
-  /** 节点名称 */
-  name: string
-  /** 父节点ID */
-  parentId?: string
-  /** 子节点 */
-  children?: PermissionTreeNode[]
-  /** 其他属性 */
-  [key: string]: any
-}
-
-/**
- * 获取功能权限列表（树形结构）
- * @description 调用后端接口获取功能权限树形结构数据
- * @returns Promise<ApiResponse<PermissionTreeNode[]>> 返回功能权限树形结构
- */
-export function getPermissionList(): Promise<ApiResponse<PermissionTreeNode[]>> {
+export function getRoleList(params: {
+  pageIndex: number
+  pageSize: number
+  name?: string
+  data?: string
+}): Promise<RoleListPageJsonVO> {
   const http = useHttp()
-  return http.get<PermissionTreeNode[]>('/role/permission')
+  
+  // 手动构建查询字符串，确保格式正确
+  const queryParams = new URLSearchParams()
+  queryParams.append('pageIndex', params.pageIndex.toString())
+  queryParams.append('pageSize', params.pageSize.toString())
+  
+  if (params.name) queryParams.append('name', params.name)
+  if (params.data) queryParams.append('data', params.data)
+  
+  const queryString = queryParams.toString()
+  const url = `${currBaseUrl}/query-all${queryString ? `?${queryString}` : ''}`
+  
+  console.log('角色列表请求URL:', url) // 调试信息
+  
+  return http.get<RoleListPageJsonVO>(url) as Promise<RoleListPageJsonVO>
 }
 
 /**
- * 获取角色列表
- * @description 调用后端接口获取角色列表
- * @returns Promise<ApiResponse<RoleDTO[]>> 返回角色列表
+ * 获取指定角色详情
+ * @description 调用后端 GET /role/detail 接口获取角色详情
+ * @param id 角色唯一标识
+ * @returns Promise<RoleDetailJsonVO> 返回角色详情
  */
-export function getRoleList(): Promise<ApiResponse<RoleDTO[]>> {
+export function getRoleDetail(id: string): Promise<RoleDetailJsonVO> {
   const http = useHttp()
-  return http.get<RoleDTO[]>('/roles')
+  
+  // 手动构建详情查询URL
+  const url = `${currBaseUrl}/detail?id=${encodeURIComponent(id)}`
+  
+  return http.get<RoleDetailJsonVO>(url) as Promise<RoleDetailJsonVO>
 }
 
 /**
- * 获取角色详情
- * @param id 角色ID
- * @returns Promise<ApiResponse<RoleDetail>> 返回角色详情
+ * 获取角色名称列表（条件）
+ * @description 调用后端 GET /role/list 接口获取角色名称列表
+ * @param keyword 搜索关键词（可选）
+ * @returns Promise<RoleNameListJsonVO> 返回角色名称列表
  */
-export function getRoleDetail(id: string): Promise<ApiResponse<RoleDetail>> {
+export function getRoleNameList(keyword?: string): Promise<RoleNameListJsonVO> {
   const http = useHttp()
-  return http.get<RoleDetail>(`/roles/detail`)
+  
+  let url = `${currBaseUrl}/list`
+  if (keyword) {
+    url += `?keyword=${encodeURIComponent(keyword)}`
+  }
+  
+  return http.get<RoleNameListJsonVO>(url) as Promise<RoleNameListJsonVO>
+}
+
+/**
+ * 获取功能权限列表
+ * @description 调用后端 GET /role/permission 接口获取功能权限列表
+ * @returns Promise<RoleFunctionPermissionsJsonVO> 返回功能权限列表
+ */
+export function getRolePermission(): Promise<RoleFunctionPermissionsJsonVO> {
+  const http = useHttp()
+  return http.get<RoleFunctionPermissionsJsonVO>(currBaseUrl + '/permission') as Promise<RoleFunctionPermissionsJsonVO>
 }
 
 /**
  * 新增角色
+ * @description 调用后端 POST /role/add-role 接口新增角色
  * @param data 角色数据
- * @returns Promise<ApiResponse> 返回新增结果
+ * @returns Promise<any> 返回新增结果
  */
-export function addRole(data: RoleDTO): Promise<ApiResponse> {
+export function addRole(data: RoleAddDTO): Promise<any> {
   const http = useHttp()
-  return http.post('/role/add-role', data)
+  return http.post(currBaseUrl + '/add-role', data) as Promise<any>
 }
 
 /**
  * 修改角色
- * @param id 角色ID
+ * @description 调用后端 PUT /role/modify-role 接口修改角色
  * @param data 角色数据
- * @returns Promise<ApiResponse> 返回修改结果
+ * @returns Promise<any> 返回修改结果
  */
-export function updateRole(id: string, data: RoleDTO): Promise<ApiResponse> {
+export function modifyRole(data: RoleListDTO): Promise<any> {
   const http = useHttp()
-  return http.put(`/role/modify-role`, data)
+  return http.put(currBaseUrl + '/modify-role', data) as Promise<any>
 }
 
 /**
  * 删除角色
- * @param id 角色ID
- * @returns Promise<ApiResponse> 返回删除结果
+ * @description 调用后端 DELETE /role/delete-role 接口删除角色
+ * @param ids 角色ID数组
+ * @returns Promise<any> 返回删除结果
  */
-export function deleteRole(id: string): Promise<ApiResponse> {
+export function deleteRole(ids: string[]): Promise<any> {
   const http = useHttp()
-  return http.delete(`/role/delete-role`)
+  return http.delete(currBaseUrl + '/delete-role', { data: ids }) as Promise<any>
 }
 
 export default {
-  getPermissionList,
   getRoleList,
   getRoleDetail,
+  getRoleNameList,
+  getRolePermission,
   addRole,
-  updateRole,
+  modifyRole,
   deleteRole
 }

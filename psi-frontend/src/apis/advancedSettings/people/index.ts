@@ -1,135 +1,131 @@
-import { useHttp } from '@/plugins/http'
-import type { ApiResponse, OrgNode, PeopleDTO, PeopleListQuery } from './type'
-
 /**
- * 获取组织结构树
- 沿用项目统一组织树接口
+ * 人员管理 API 接口
+ * @file src/apis/advancedSettings/people/index.ts
+ * @description 人员管理模块的 API 接口定义，基于 OpenAPI 规范
  */
-export function getOrgTree() {
-  const http = useHttp()
-  return http.get<OrgNode[]>('/organization/tree') as unknown as Promise<ApiResponse<OrgNode[]>>
-}
 
+import { useHttp } from '@/plugins/http'
+import type {
+  PersonnelListPageJsonVO,
+  PersonnelDetailJsonVO,
+  PersonnelJsonVO,
+  PersonnelDeleteJsonVO,
+  PersonnelImportJsonVO,
+  PersonnelAddDTO,
+  PersonnelEditDTO,
+  PersonnelExportReqDTO
+} from './type'
+
+// 定义一个功能模块基础url，方便替换
+const currBaseUrl = '/c1-systemparameters/personnel'
 /**
  * 获取人员列表（条件+分页）
- * OpenAPI: GET /per
- * - 查询参数：name, number, card, sex, tel, add, data, pageIndex, pageSize
- * - 响应：{ code, message, data: { pageIndex, pageSize, total, pages, rows: [...] } }
- * 适配：将本地查询参数与 OpenAPI 字段名映射，并解析分页结构
+ * @description 调用后端 GET /personnel/query-by-list 接口获取人员列表
+ * @param params 查询参数
+ * @returns Promise<PersonnelListPageJsonVO> 返回人员列表
  */
-export function getPeopleList(params: PeopleListQuery) {
+export function getPersonnelList(params: {
+  pageIndex: number
+  pageSize: number
+  number?: string
+  name?: string
+  sex?: string
+  tel?: string
+  add?: string
+  card?: string
+  data?: string
+}): Promise<PersonnelListPageJsonVO> {
   const http = useHttp()
-  const query: any = {
-    name: params.name,
-    number: params.number,
-    card: params.idCard,
-    sex: params.sex === '' || params.sex === undefined ? undefined : String(params.sex),
-    tel: params.tel,
-    add: params.address,
-    data: params.remark,
-    pageIndex: params.page || 1,
-    pageSize: params.size || 30
-  }
-  return http.get('/per', { params: query }) as unknown as Promise<ApiResponse<any>>
+  
+  // 手动构建查询字符串，绕过全局参数包装
+  const queryString = Object.entries(params)
+    .filter(([_, value]) => value !== undefined && value !== '')
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .join('&');
+  
+  const url = queryString ? `${currBaseUrl}/query-by-list?${queryString}` : `${currBaseUrl}/query-by-list`;
+  
+  return http.get<PersonnelListPageJsonVO>(url) as Promise<PersonnelListPageJsonVO>
 }
-
 /**
  * 获取指定人员详情
- * OpenAPI: GET /per/detail?id=...
+ * @description 调用后端 GET /personnel/detail 接口获取人员详情
+ * @param id 人员编号
+ * @returns Promise<PersonnelDetailJsonVO> 返回人员详情
  */
-export function getPeopleDetail(id: string) {
+export function getPersonnelDetail(id: string): Promise<PersonnelDetailJsonVO> {
   const http = useHttp()
-  return http.get('/per/detail', { params: { id } }) as unknown as Promise<ApiResponse<any>>
+  return http.get<PersonnelDetailJsonVO>(currBaseUrl + '/detail', { params: { id } }) as Promise<PersonnelDetailJsonVO>
 }
 
 /**
  * 新增人员
- * OpenAPI: POST /per/add
- * - 请求体字段映射：
- *   PeopleDTO.name -> name
- *   PeopleDTO.number -> number
- *   PeopleDTO.orgId -> frame
- *   PeopleDTO.sex(number) -> sex(string)
- *   PeopleDTO.tel -> tel
- *   PeopleDTO.address -> add
- *   PeopleDTO.idCard -> card
- *   PeopleDTO.remark -> data
+ * @description 调用后端 POST /personnel/add 接口新增人员
+ * @param data 人员数据
+ * @returns Promise<PersonnelJsonVO> 返回新增结果
  */
-export function addPeople(data: PeopleDTO) {
+export function addPersonnel(data: PersonnelAddDTO): Promise<PersonnelJsonVO> {
   const http = useHttp()
-  const body = {
-    name: data.name,
-    number: data.number,
-    frame: data.orgId || '',
-    sex: data.sex !== undefined && data.sex !== null ? String(data.sex) : '',
-    tel: data.tel || '',
-    add: data.address || '',
-    card: data.idCard || '',
-    data: data.remark || ''
-  }
-  return http.post('/per/add', body) as unknown as Promise<ApiResponse>
+  return http.post<PersonnelJsonVO>(currBaseUrl + '/add', data) as Promise<PersonnelJsonVO>
 }
 
 /**
  * 修改指定人员
- * OpenAPI: PUT /per/modify-per
- * - 接口要求数组，单条编辑封装为长度为 1 的数组
- * - 字段映射同新增
+ * @description 调用后端 PUT /personnel/modify-per 接口修改人员
+ * @param data 人员数据数组
+ * @returns Promise<PersonnelJsonVO> 返回修改结果
  */
-export function updatePeople(id: string, data: Partial<PeopleDTO>) {
+export function modifyPersonnel(data: PersonnelEditDTO[]): Promise<PersonnelJsonVO> {
   const http = useHttp()
-  const item = {
-    id,
-    name: data.name,
-    number: data.number,
-    frame: data.orgId || '',
-    sex: data.sex !== undefined && data.sex !== null ? String(data.sex) : undefined,
-    tel: data.tel,
-    add: data.address,
-    card: data.idCard,
-    data: data.remark
-  }
-  return http.put('/per/modify-per', [item]) as unknown as Promise<ApiResponse>
+  return http.put<PersonnelJsonVO>(currBaseUrl + '/modify-per', data) as Promise<PersonnelJsonVO>
 }
 
 /**
  * 删除指定人员（支持批量）
- * OpenAPI: DELETE /personnel/delete?ids=1,2,3
+ * @description 调用后端 DELETE /personnel/delete 接口删除人员
+ * @param ids 人员ID字符串，多个用逗号分隔
+ * @returns Promise<PersonnelDeleteJsonVO> 返回删除结果
  */
-export function deletePeople(ids: string[] | string) {
+export function deletePersonnel(ids: string): Promise<PersonnelDeleteJsonVO> {
   const http = useHttp()
-  const params = { ids: Array.isArray(ids) ? ids.join(',') : ids }
-  return http.delete('/personnel/delete', { params }) as unknown as Promise<ApiResponse>
+  return http.delete<PersonnelDeleteJsonVO>(currBaseUrl + '/delete', { params: { ids } }) as Promise<PersonnelDeleteJsonVO>
 }
 
 /**
- * 导入人员
- * OpenAPI: POST /personnel/import (multipart/form-data)
+ * 导入数据
+ * @description 调用后端 POST /personnel/import 接口导入人员数据
+ * @param file 上传的文件（FormData）
+ * @returns Promise<PersonnelImportJsonVO> 返回导入结果
  */
-export function importPeople(data: FormData) {
+export function importPersonnel(file: FormData): Promise<PersonnelImportJsonVO> {
   const http = useHttp()
-  return http.post('/personnel/import', data) as unknown as Promise<ApiResponse>
+  return http.post<PersonnelImportJsonVO>(currBaseUrl + '/import', file, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  }) as Promise<PersonnelImportJsonVO>
 }
 
 /**
- * 导出人员
- * OpenAPI: POST /personnel/export  Body: { ids: string[] }
+ * 导出数据
+ * @description 调用后端 POST /personnel/export 接口导出人员数据
+ * @param data 导出请求数据
+ * @returns Promise<Blob> 返回导出文件
  */
-export function exportPeople(ids?: string[]) {
+export function exportPersonnel(data: PersonnelExportReqDTO): Promise<Blob> {
   const http = useHttp()
-  const body = { ids: ids || [] }
-  return http.post('/personnel/export', body, { responseType: 'blob' } as any) as unknown as Promise<any>
+  return http.post(currBaseUrl + '/export', data, { 
+    responseType: 'blob',
+    timeout: 60000 // 增加超时时间，因为导出可能需要较长时间
+  }) as unknown as Promise<Blob>
 }
 
 export default {
-  getOrgTree,
-  getPeopleList,
-  getPeopleDetail,
-  addPeople,
-  updatePeople,
-  deletePeople,
-  importPeople,
-  exportPeople
+  getPersonnelList,
+  getPersonnelDetail,
+  addPersonnel,
+  modifyPersonnel,
+  deletePersonnel,
+  importPersonnel,
+  exportPersonnel
 }
-
-

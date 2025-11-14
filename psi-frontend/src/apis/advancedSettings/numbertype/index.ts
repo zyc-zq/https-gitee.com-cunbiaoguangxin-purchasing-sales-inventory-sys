@@ -1,56 +1,64 @@
 /**
- * 单据编号管理API接口
+ * 单据编号 API 接口
+ * @file src/apis/advancedSettings/numbertype/index.ts
+ * @description 单据编号模块的 API 接口定义，基于 OpenAPI 规范
  */
-import { useHttp } from '@/plugins/http';
-import type { 
-  BaseResponse,
-  GenerateDocumentNumberRequest,
-  GenerateDocumentNumberResponse,
-  QueryDocumentRecordsRequest,
-  QueryDocumentRecordsResponse,
-  DeleteDocumentRecordRequest,
-  DeleteDocumentRecordResponse,
-  DocumentTypeGroup
-} from './type';
+
+import { useHttp } from '@/plugins/http'
+import type {
+  ReceiptPageJsonVO,
+  ReceiptgetJsonVO,
+  ReceiptAddNumberDTO,
+  ReceiptRemoveNumberDTO
+} from './type'
+
+// 定义一个功能模块基础url，方便替换
+const currBaseUrl = '/c1-systemparameters/number-type'
 
 /**
- * 单据编号管理API
+ * 查询所有单据编号记录
+ * @description 调用后端 GET /number-type/query-all 接口查询单据编号记录
+ * @param params 查询参数
+ * @returns Promise<ReceiptPageJsonVO> 返回单据编号列表
  */
-export const documentNumberApi = {
-  /**
-   * 生成单据编号
-   * @param params 生成参数
-   * @returns 生成的单据编号信息
-   */
-  generateDocumentNumber: (params: GenerateDocumentNumberRequest): Promise<BaseResponse<GenerateDocumentNumberResponse>> => {
-    return useHttp().post('/numbertype/getnumber', params);
-  },
+export function queryAllDocument(params: {
+  pageIndex: number
+  pageSize: number
+  NumberType: string
+}): Promise<ReceiptPageJsonVO> {
+  const http = useHttp()
+  const queryParams = new URLSearchParams()
+  queryParams.append('NumberType', params.NumberType)
+  queryParams.append('pageIndex', params.pageIndex.toString())
+  queryParams.append('pageSize', params.pageSize.toString())
+  const url = `${currBaseUrl}/query-all?${queryParams.toString()}`
+  return http.get<ReceiptPageJsonVO>(url) as Promise<ReceiptPageJsonVO>
+}
 
-  /**
-   * 查询单据记录
-   * @param params 查询参数
-   * @returns 单据记录列表
-   */
-  queryDocumentRecords: (params: QueryDocumentRecordsRequest): Promise<BaseResponse<QueryDocumentRecordsResponse>> => {
-    return useHttp().get('/numbertype/query-all', params);
-  },
+/**
+ * 新增单据编号
+ * @description 调用后端 POST /number-type/get-number 接口新增单据编号
+ * @param data 单据编号数据
+ * @returns Promise<ReceiptgetJsonVO> 返回新增结果
+ */
+export function addReceiptNumber(data: ReceiptAddNumberDTO): Promise<ReceiptgetJsonVO> {
+  const http = useHttp()
+  return http.post<ReceiptgetJsonVO>(currBaseUrl + '/get-number', data) as Promise<ReceiptgetJsonVO>
+}
 
-  /**
-   * 删除单据记录
-   * @param params 删除参数
-   * @returns 删除结果
-   */
-  deleteDocumentRecord: (params: DeleteDocumentRecordRequest): Promise<BaseResponse<DeleteDocumentRecordResponse>> => {
-    return useHttp().delete('/numbertype/removenumber', params);
-  }
-};
+/**
+ * 删除单据编号记录
+ * @description 调用后端 DELETE /number-type/remove-number 接口删除单据编号记录
+ * @param data 删除数据
+ * @returns Promise<any> 返回删除结果
+ */
+export function removeReceiptNumber(data: ReceiptRemoveNumberDTO): Promise<any> {
+  const http = useHttp()
+  return http.delete(currBaseUrl + '/remove-number', { data }) as Promise<any>
+}
 
-// 导出默认API对象
-export default documentNumberApi;
-
-// 为了方便使用，也单独导出每个方法
-export const {
-  generateDocumentNumber,
-  queryDocumentRecords,
-  deleteDocumentRecord,
-} = documentNumberApi;
+export default {
+  queryAllDocument,
+  addReceiptNumber,
+  removeReceiptNumber
+}

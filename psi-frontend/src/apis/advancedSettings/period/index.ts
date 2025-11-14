@@ -1,46 +1,55 @@
-import { useHttp } from '@/plugins/http'
-import type { ApiResponse, PeriodListQuery } from './type'
-
 /**
- * 获取结账记录列表（条件 + 分页）
- * 约定接口：GET /period
- * - query: pageIndex, pageSize
- * - 返回结构兼容两类：
- *   1) data: { pageIndex, pageSize, total, rows }
- *   2) data: PeriodItemDTO[]（或 data 缺省，直接 total 字段）
+ * 结账管理 API 接口
+ * @file src/apis/advancedSettings/period/index.ts
+ * @description 结账管理模块的 API 接口定义，基于 OpenAPI 规范
  */
-export function getPeriodList(params: PeriodListQuery) {
+
+import { useHttp } from '@/plugins/http'
+import type {
+  PeriodJsonVO,
+  PeriodRecordPageRespVO,
+  SavePeriodDTO
+} from './type'
+
+// 定义一个功能模块基础url，方便替换
+const currBaseUrl = '/c1-systemparameters/periods'
+/**
+ * 获取结账列表
+ * @description 调用后端 GET /periods/query 接口获取结账列表
+ * @param params 查询参数
+ * @returns Promise<PeriodRecordPageRespVO> 返回结账列表
+ */
+export function queryPeriods(params: {
+  pageIndex: number
+  pageSize: number
+}): Promise<PeriodRecordPageRespVO> {
   const http = useHttp()
-  const query = {
-    pageIndex: params.page || 1,
-    pageSize: params.size || 30
-  }
-  return http.get('/period', { params: query }) as unknown as Promise<ApiResponse<any>>
+  return http.get<PeriodRecordPageRespVO>(currBaseUrl + '/query', { params }) as Promise<PeriodRecordPageRespVO>
 }
 
 /**
  * 结账
- * 约定接口：POST /period/settle
- * - body: { date: 'YYYY-MM-DD' }
+ * @description 调用后端 POST /periods/save 接口进行结账
+ * @param data 结账数据
+ * @returns Promise<PeriodJsonVO> 返回结账结果
  */
-export function settlePeriod(date: string) {
+export function savePeriod(data: SavePeriodDTO): Promise<PeriodJsonVO> {
   const http = useHttp()
-  return http.post('/periods/save', { date }) as unknown as Promise<ApiResponse>
+  return http.post<PeriodJsonVO>(currBaseUrl + '/save', data) as Promise<PeriodJsonVO>
 }
 
 /**
  * 反结账
- * 约定接口：POST /period/reverse
+ * @description 调用后端 DELETE /periods/delete 接口进行反结账
+ * @returns Promise<PeriodJsonVO> 返回反结账结果
  */
-export function reversePeriod() {
+export function deletePeriod(): Promise<PeriodJsonVO> {
   const http = useHttp()
-  return http.post('/period/reverse', {}) as unknown as Promise<ApiResponse>
+  return http.delete<PeriodJsonVO>(currBaseUrl + '/delete') as Promise<PeriodJsonVO>
 }
 
 export default {
-  getPeriodList,
-  settlePeriod,
-  reversePeriod
+  queryPeriods,
+  savePeriod,
+  deletePeriod
 }
-
-

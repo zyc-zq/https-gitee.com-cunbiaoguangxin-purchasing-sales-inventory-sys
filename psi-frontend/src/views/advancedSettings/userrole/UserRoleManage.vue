@@ -1,5 +1,8 @@
 <!--
  * @Description: 用户角色管理页面
+ * 修复了功能权限树勾选状态问题
+ * 修复了参数传递格式问题，避免嵌套参数导致的500错误
+ * 修复了TypeScript类型检查错误，确保dataPermissions一定存在
 -->
 <template>
   <div class="frame area user-role-manage">
@@ -105,6 +108,7 @@
               show-checkbox
               node-key="id"
               :default-checked-keys="checkedKeys"
+              @check-change="handleCheckChange"
             />
           </div>
         </el-tab-pane>
@@ -209,21 +213,31 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, nextTick, computed } from 'vue'
+import { ref, reactive, onMounted, nextTick, computed, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Refresh, MoreFilled, Search } from '@element-plus/icons-vue'
-import { getPermissionList, getRoleList, getRoleDetail, addRole, updateRole, deleteRole } from '@/apis/advancedSettings/userrole'
+import { 
+  getRolePermission, 
+  getRoleList, 
+  getRoleDetail, 
+  addRole, 
+  modifyRole, 
+  deleteRole 
+} from '@/apis/advancedSettings/userrole'
 // 获取组织结构树
-import { getOrgTree } from '@/apis/advancedSettings/organization'
-import type { RoleDTO } from '@/apis/advancedSettings/userrole'
+import { getOrganizationTree } from '@/apis/advancedSettings/organization'
+import type { 
+  RoleAddDTO, 
+  RoleListDTO
+} from '@/apis/advancedSettings/userrole/type'
 
 // 分页配置
 const page = reactive({ 
-  current: 1, 
-  total: 0, 
-  size: 30, 
-  sizes: [30, 60, 90, 150, 300], 
-  count: 5 
+  current: 1,     // 当前页码
+  total: 0,       // 总记录数
+  size: 30,       // 每页显示数量
+  sizes: [30, 60, 90, 150, 300], // 每页显示数量选项
+  count: 5        // 页码按钮数量
 })
 
 // 搜索参数 - 根据接口文档修正
@@ -247,21 +261,47 @@ const dialogTitle = ref('新增角色')
 // 当前活跃标签页
 const activeTab = ref('basic')
 
-// 表单数据
-const formData = reactive<RoleDTO>({
+// 定义数据权限接口，确保类型安全
+interface DataPermissions {
+  customer: string
+  supplier: string
+  warehouse: string
+  account: string
+  user: string
+  personnel: string
+  org: string[]
+}
+
+// 创建默认数据权限对象，确保在初始化时就有值
+const createDefaultDataPermissions = (): DataPermissions => ({
+  customer: 'all',
+  supplier: 'all',
+  warehouse: 'all',
+  account: 'all',
+  user: 'all',
+  personnel: 'all',
+  org: []
+})
+
+// 表单数据 - 修复类型定义，确保dataPermissions一定存在
+const formData = reactive<{
+  id?: string
+  name: string
+  remark?: string
+  data?: string
+  root?: string
+  auth?: string
+  functionPermissions?: any
+  dataPermissions: DataPermissions  // 移除了可选标识，确保一定存在
+}>({
   id: '',
   name: '',
   remark: '',
+  data: '',
+  root: '',
+  auth: '',
   functionPermissions: {},
-  dataPermissions: {
-    customer: 'all',
-    supplier: 'all',
-    warehouse: 'all',
-    account: 'all',
-    user: 'all',
-    personnel: 'all',
-    org: []
-  }
+  dataPermissions: createDefaultDataPermissions() // 使用工厂函数确保有默认值
 })
 
 // 组织机构树数据
@@ -276,11 +316,38 @@ const orgTreeRef = ref()
 // 权限树数据
 const permissionTree = ref<any[]>([])
 
-// 当前选中节点
+// 权限树引用
+const treeRef = ref()
+
+// 当前选中节点 - 使用响应式确保更新
 const checkedKeys = ref<string[]>([])
 
-// 树形引用
-const treeRef = ref()
+// 权限树加载状态
+const permissionTreeLoaded = ref(false)
+
+// 监听权限树数据变化，当数据加载完成后设置选中状态
+watch(permissionTree, (newVal) => {
+  if (newVal && newVal.length > 0) {
+    permissionTreeLoaded.value = true
+    console.log('权限树数据已加载，准备设置选中状态:', checkedKeys.value)
+    
+    // 延迟设置选中状态，确保树组件已渲染
+    nextTick(() => {
+      setTimeout(() => {
+        if (treeRef.value && checkedKeys.value.length > 0) {
+          console.log('设置权限树选中状态:', checkedKeys.value)
+          treeRef.value.setCheckedKeys(checkedKeys.value)
+          
+          // 验证设置是否成功
+          setTimeout(() => {
+            const currentChecked = treeRef.value.getCheckedKeys()
+            console.log('验证 - 当前选中的权限:', currentChecked)
+          }, 100)
+        }
+      }, 100)
+    })
+  }
+}, { deep: true })
 
 // 计算组织机构显示文本
 const orgDisplayText = computed(() => {
@@ -290,6 +357,7 @@ const orgDisplayText = computed(() => {
   
   const selectedNames: string[] = []
   
+  // 递归查找节点名称
   const findNodeName = (nodes: any[], id: string): string | null => {
     for (const node of nodes) {
       if (node.id === id) {
@@ -303,6 +371,7 @@ const orgDisplayText = computed(() => {
     return null
   }
   
+  // 遍历所有选中的节点ID，查找对应的节点名称
   orgCheckedKeys.value.forEach(id => {
     const name = findNodeName(orgTreeData.value, id)
     if (name) {
@@ -319,17 +388,28 @@ const orgDisplayText = computed(() => {
 const fetchRoleList = () => {
   loading.value = true
   
-  // 获取角色列表（条件+分页）接口位置
-  getRoleList().then(res => {
-    if (res && Array.isArray(res)) {
-      tableRows.value = res
-      page.total = res.length
-    } else if (res && res.code === 10000 && res.data) {
-      // 如果API返回的是标准响应格式
-      tableRows.value = res.data
-      page.total = res.data.length
+  getRoleList({
+    pageIndex: page.current,
+    pageSize: page.size,
+    name: searchParams.name || undefined,
+    data: searchParams.data || undefined
+  }).then((res: any) => {
+    if (res.code === 10000) {
+      const data = res.data
+      if (data) {
+        // 映射表格数据
+        tableRows.value = (data.rows || []).map((r: any) => ({
+          id: r.id,
+          name: r.name,
+          remark: r.data
+        }))
+        // 更新总记录数
+        page.total = data.total || 0
+      } else {
+        ElMessage.error('返回数据格式错误')
+      }
     } else {
-      ElMessage.error('获取角色列表失败')
+      ElMessage.error(res.message || '获取角色列表失败')
     }
   }).catch(error => {
     console.error('获取角色列表失败:', error)
@@ -343,19 +423,42 @@ const fetchRoleList = () => {
  * 获取权限树
  */
 const fetchPermissionTree = () => {
-  // 获取功能权限列表接口位置
-  getPermissionList().then(res => {
-    if (res && res.code === 10000 && res.data) {
-      permissionTree.value = res.data
-    } else {
-      // 如果接口返回失败，保持空数据
+  return new Promise((resolve, reject) => {
+    getRolePermission().then((res: any) => {
+      if (res.code === 10000) {
+        const data = res.data
+        if (data && data.functionPermissions) {
+          permissionTree.value = data.functionPermissions
+          console.log('权限树数据结构:', permissionTree.value)
+          
+          // 打印所有权限节点的ID，用于调试
+          const allPermissionIds: string[] = []
+          const extractAllIds = (nodes: any[]) => {
+            nodes.forEach(node => {
+              if (node.id) allPermissionIds.push(node.id)
+              if (node.children) extractAllIds(node.children)
+            })
+          }
+          extractAllIds(permissionTree.value)
+          console.log('权限树中所有节点的ID:', allPermissionIds)
+          
+          resolve(permissionTree.value)
+        } else {
+          permissionTree.value = []
+          ElMessage.error('获取权限树数据失败')
+          reject(new Error('获取权限树数据失败'))
+        }
+      } else {
+        permissionTree.value = []
+        ElMessage.error(res.message || '获取权限树失败')
+        reject(new Error(res.message || '获取权限树失败'))
+      }
+    }).catch(error => {
+      console.error('获取权限树失败:', error)
       permissionTree.value = []
-      ElMessage.error('获取权限树失败')
-    }
-  }).catch(error => {
-    console.error('获取权限树失败:', error)
-    permissionTree.value = []
-    ElMessage.error('获取权限树失败，请稍后重试')
+      ElMessage.error('获取权限树失败，请稍后重试')
+      reject(error)
+    })
   })
 }
 
@@ -363,21 +466,20 @@ const fetchPermissionTree = () => {
  * 获取组织结构树
  */
 const fetchOrgTree = () => {
-  // 调用公共接口获取组织结构树
-  getOrgTree().then(res => {
-    if (res && res.code === 10000 && res.data) {
-      // 根据接口返回的数据结构，可能需要调整
-      // 假设返回的数据是树形结构，包含id、name、children等属性
-      
-      // 在组织结构树前添加"全部数据"和"用户数据"选项
-      orgTreeData.value = [
-        {id:'all',name:'全部数据'},
-        {id:'custom',name:'用户数据'},
-        ...res.data
-      ]
+  getOrganizationTree().then((res: any) => {
+    if (res.code === 10000) {
+      const data = res.data
+      if (data) {
+        orgTreeData.value = [
+          {id:'all',name:'全部数据'},
+          {id:'custom',name:'用户数据'},
+          ...data
+        ]
+      } else {
+        ElMessage.error('获取组织结构树数据失败')
+      }
     } else {
-      // 如果接口返回失败
-      ElMessage.error('获取组织结构树失败')
+      ElMessage.error(res.message || '获取组织结构树失败')
     }
   }).catch(error => {
     console.error('获取组织结构树失败:', error)
@@ -385,42 +487,31 @@ const fetchOrgTree = () => {
   })
 }
 
-
-
 /**
  * 组织机构树选中事件
  */
 const onOrgTreeCheck = (data: any, checkedInfo: any) => {
-  formData.dataPermissions.org = orgTreeRef.value.getCheckedKeys()
+  if (orgTreeRef.value) {
+    formData.dataPermissions.org = orgTreeRef.value.getCheckedKeys()
+  }
+}
+
+/**
+ * 权限树勾选变化事件
+ */
+const handleCheckChange = () => {
+  if (treeRef.value) {
+    checkedKeys.value = treeRef.value.getCheckedKeys()
+    console.log('权限树勾选变化:', checkedKeys.value)
+  }
 }
 
 /**
  * 处理搜索
  */
 const handleSearch = () => {
-  // 由于getRoleList不接受参数，我们需要在前端进行筛选
-  loading.value = true
-  
-  // 模拟异步搜索
-  setTimeout(() => {
-    if (!searchParams.name && !searchParams.data) {
-      // 如果没有搜索条件，显示所有数据
-      fetchRoleList()
-    } else {
-      // 前端筛选逻辑
-      const filteredData = tableRows.value.filter(row => {
-        const nameMatch = !searchParams.name || (row.name && row.name.includes(searchParams.name))
-        const remarkMatch = !searchParams.data || (row.remark && row.remark.includes(searchParams.data))
-        return nameMatch && remarkMatch
-      })
-      
-      tableRows.value = filteredData
-      page.total = filteredData.length
-      page.current = 1
-      loading.value = false
-      ElMessage.success(`找到 ${filteredData.length} 条数据`)
-    }
-  }, 300)
+  page.current = 1
+  fetchRoleList()
 }
 
 /**
@@ -428,7 +519,7 @@ const handleSearch = () => {
  */
 const handleResetSearch = () => {
   searchParams.name = ''
-  searchParams.data = ''  // 修正参数名
+  searchParams.data = ''
   page.current = 1
   fetchRoleList()
   ElMessage.success('搜索条件已重置')
@@ -444,25 +535,22 @@ const handleAdd = () => {
     id: '',
     name: '',
     remark: '',
+    data: '',
+    root: '',
+    auth: '',
     functionPermissions: {},
-    dataPermissions: {
-      customer: 'all',
-      supplier: 'all',
-      warehouse: 'all',
-      account: 'all',
-      user: 'all',
-      personnel: 'all',
-      org: []
-    }
+    dataPermissions: createDefaultDataPermissions()
   })
   checkedKeys.value = []
   orgCheckedKeys.value = []
   dialogVisible.value = true
   
-  // 重置组织机构树选中状态
   nextTick(() => {
     if (orgTreeRef.value) {
       orgTreeRef.value.setCheckedKeys([])
+    }
+    if (treeRef.value) {
+      treeRef.value.setCheckedKeys([])
     }
   })
 }
@@ -470,55 +558,127 @@ const handleAdd = () => {
 /**
  * 处理详情
  */
-const handleDetail = (row: any) => {
+const handleDetail = async (row: any) => {
   dialogTitle.value = '详情'
   activeTab.value = 'basic'
   
-  // 获取指定角色详情接口位置
-  getRoleDetail(row.id).then(res => {
-    if (res && res.code === 10000 && res.data) {
-      const data = res.data
-      Object.assign(formData, {
-        id: data.id,
-        name: data.name,
-        remark: data.remark || '',
-        functionPermissions: data.functionPermissions || {},
-        dataPermissions: data.dataPermissions || {
-          customer: 'all',
-          supplier: 'all',
-          warehouse: 'all',
-          account: 'all',
-          user: 'all',
-          personnel: 'all',
-          org: []
-        }
-      })
-      
-      // 设置勾选的权限
-      if (data.functionPermissions) {
-        checkedKeys.value = Object.keys(data.functionPermissions)
-      }
-      
-      // 设置组织机构
-      if (data.dataPermissions && data.dataPermissions.org) {
-        orgCheckedKeys.value = data.dataPermissions.org
-      }
-      
-      dialogVisible.value = true
-      
-      // 设置组织机构树选中状态
-      nextTick(() => {
-        if (orgTreeRef.value) {
-          orgTreeRef.value.setCheckedKeys(orgCheckedKeys.value)
-        }
-      })
-    } else {
-      ElMessage.error('获取详情失败')
+  try {
+    // 确保权限树已加载
+    if (permissionTree.value.length === 0) {
+      await fetchPermissionTree()
     }
-  }).catch(error => {
+    
+    const res = await getRoleDetail(row.id)
+    console.log('角色详情响应:', res)
+    
+    if (res.code === 10000) {
+      const data = res.data
+      if (data) {
+        const defaultDataPermissions = createDefaultDataPermissions()
+        
+        Object.assign(formData, {
+          id: data.id,
+          name: data.name || '',
+          remark: data.data || '',
+          data: data.data || '',
+          root: data.root || '',
+          auth: data.auth || '',
+          functionPermissions: {},
+          dataPermissions: { ...defaultDataPermissions }
+        })
+        
+        // 重置选中节点
+        checkedKeys.value = []
+        
+        // 解析功能权限（root字段可能是JSON字符串）
+        if (data.root) {
+          try {
+            const rootData = typeof data.root === 'string' ? JSON.parse(data.root) : data.root
+            formData.functionPermissions = rootData
+            
+            // 直接从解析后的对象中提取权限ID
+            const permissionIds: string[] = []
+            if (typeof rootData === 'object' && rootData !== null) {
+              Object.keys(rootData).forEach(key => {
+                if (rootData[key] === true) {
+                  permissionIds.push(key)
+                }
+              })
+            }
+            
+            checkedKeys.value = permissionIds
+            
+            console.log('=== 权限解析调试信息 ===')
+            console.log('原始root数据:', data.root)
+            console.log('解析后的root数据:', rootData)
+            console.log('解析到的权限ID:', permissionIds)
+            console.log('权限树数据:', permissionTree.value)
+            
+          } catch (e) {
+            console.warn('解析功能权限失败:', e)
+            console.log('原始root数据:', data.root)
+          }
+        }
+        
+        // 解析数据权限
+        if (data.auth) {
+          try {
+            const authData = typeof data.auth === 'string' ? JSON.parse(data.auth) : data.auth
+            if (authData.org) {
+              orgCheckedKeys.value = authData.org
+              formData.dataPermissions = { 
+                ...formData.dataPermissions, 
+                ...authData,
+                org: authData.org || []
+              }
+            }
+          } catch (e) {
+            console.warn('解析数据权限失败:', e)
+          }
+        }
+        
+        dialogVisible.value = true
+        
+        // 延迟设置选中状态，确保树组件已完全渲染
+        nextTick(() => {
+          if (orgTreeRef.value) {
+            orgTreeRef.value.setCheckedKeys(orgCheckedKeys.value)
+          }
+          
+          // 多次尝试设置权限树选中状态
+          const trySetCheckedKeys = (attempt = 0) => {
+            if (treeRef.value && permissionTree.value.length > 0) {
+              console.log(`第${attempt + 1}次尝试设置权限树选中状态:`, checkedKeys.value)
+              treeRef.value.setCheckedKeys(checkedKeys.value)
+              
+              // 验证设置是否成功
+              setTimeout(() => {
+                const currentChecked = treeRef.value.getCheckedKeys()
+                console.log(`第${attempt + 1}次验证 - 当前选中的权限:`, currentChecked)
+                
+                // 如果设置失败且还有尝试次数，继续尝试
+                if (currentChecked.length === 0 && checkedKeys.value.length > 0 && attempt < 3) {
+                  setTimeout(() => trySetCheckedKeys(attempt + 1), 200)
+                }
+              }, 200)
+            } else if (attempt < 5) {
+              // 如果树组件还未准备好，继续尝试
+              setTimeout(() => trySetCheckedKeys(attempt + 1), 200)
+            }
+          }
+          
+          trySetCheckedKeys()
+        })
+      } else {
+        ElMessage.error('获取详情数据失败')
+      }
+    } else {
+      ElMessage.error(res.message || '获取详情失败')
+    }
+  } catch (error) {
     console.error('获取详情失败:', error)
     ElMessage.error('获取详情失败，请稍后重试')
-  })
+  }
 }
 
 /**
@@ -530,13 +690,12 @@ const handleDelete = (row: any) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
-    // 删除指定角色接口位置
-    deleteRole(row.id).then(res => {
-      if (res && res.code === 10000) {
+    deleteRole([row.id]).then((res: any) => {
+      if (res.code === 10000) {
         ElMessage.success('删除成功')
         fetchRoleList()
       } else {
-        ElMessage.error('删除失败')
+        ElMessage.error(res.message || '删除失败')
       }
     }).catch(error => {
       console.error('删除角色失败:', error)
@@ -560,40 +719,67 @@ const handleRefresh = () => {
  */
 const handleSave = () => {
   // 获取勾选的权限
-  const checked = treeRef.value.getCheckedKeys()
-  formData.functionPermissions = checked.reduce((acc: any, key: string) => {
-    acc[key] = true
-    return acc
-  }, {})
+  if (treeRef.value) {
+    const checkedKeys = treeRef.value.getCheckedKeys()
+    const halfCheckedKeys = treeRef.value.getHalfCheckedKeys()
+    
+    const allCheckedKeys = [...checkedKeys, ...halfCheckedKeys]
+    
+    formData.functionPermissions = allCheckedKeys.reduce((acc: any, key: string) => {
+      acc[key] = true
+      return acc
+    }, {})
+    
+    console.log('保存的权限:', formData.functionPermissions)
+  }
   
   // 获取组织机构树选中的节点
-  if (orgTreeRef.value) {
+  if (orgTreeRef.value && formData.dataPermissions) {
     formData.dataPermissions.org = orgTreeRef.value.getCheckedKeys()
   }
   
   if (formData.id) {
-    // 修改指定角色接口位置
-    updateRole(formData.id, formData).then(res => {
-      if (res && res.code === 10000) {
+    // 修改角色
+    const updateData: RoleListDTO = {
+      id: formData.id,
+      name: formData.name,
+      data: formData.data || formData.remark || '',
+      root: JSON.stringify(formData.functionPermissions || {}),
+      auth: JSON.stringify(formData.dataPermissions || {})
+    }
+    console.log('修改角色请求数据:', updateData)
+    
+    modifyRole(updateData).then((res: any) => {
+      console.log('修改角色响应:', res)
+      if (res.code === 10000) {
         ElMessage.success('修改成功')
         dialogVisible.value = false
         fetchRoleList()
       } else {
-        ElMessage.error('修改失败')
+        ElMessage.error(res.message || '修改失败')
       }
     }).catch(error => {
       console.error('修改角色失败:', error)
       ElMessage.error('修改失败，请稍后重试')
     })
   } else {
-    // 新增角色接口位置
-    addRole(formData).then(res => {
-      if (res && res.code === 10000) {
+    // 新增角色
+    const addData: RoleAddDTO = {
+      name: formData.name,
+      data: formData.data || formData.remark || '',
+      root: JSON.stringify(formData.functionPermissions || {}),
+      auth: JSON.stringify(formData.dataPermissions || {})
+    }
+    console.log('新增角色请求数据:', addData)
+    
+    addRole(addData).then((res: any) => {
+      console.log('新增角色响应:', res)
+      if (res.code === 10000) {
         ElMessage.success('新增成功')
         dialogVisible.value = false
         fetchRoleList()
       } else {
-        ElMessage.error('新增失败')
+        ElMessage.error(res.message || '新增失败')
       }
     }).catch(error => {
       console.error('新增角色失败:', error)
@@ -607,7 +793,7 @@ const handleSave = () => {
  */
 const onPageSizeChange = (size: number) => { 
   page.size = size
-  page.current = 1 // 重置到第一页
+  page.current = 1
   fetchRoleList()
 }
 
@@ -616,15 +802,14 @@ const onPageSizeChange = (size: number) => {
  */
 const onPageChange = (p: number) => { 
   page.current = p
-  // 由于是前端分页，这里不需要重新获取数据
-  // 如果数据量大，应该使用后端分页
+  fetchRoleList()
 }
 
-// 页面加载时初始化
+// 页面加载时初始化数据
 onMounted(() => {
   fetchRoleList()
   fetchPermissionTree()
-  fetchOrgTree() // 改为调用接口获取组织结构树
+  fetchOrgTree()
 })
 </script>
 
@@ -640,6 +825,7 @@ onMounted(() => {
   }
 }
 
+/* 权限树容器 */
 .permission-tree-container {
   max-height: 400px;
   overflow-y: auto;
@@ -648,6 +834,7 @@ onMounted(() => {
   padding: 10px;
 }
 
+/* 组织机构树容器 */
 .org-tree-container {
   max-height: 300px;
   overflow-y: auto;
