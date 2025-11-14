@@ -38,12 +38,12 @@
         v-for="(menu, index) in menus"
         :key="index"
         :index="menu.path"
-        :title="isCollapse ? menu.text : ''"
+        :title="isCollapse ? menu.title : ''"
       >
         <el-icon>
           <icon-menu />
         </el-icon>
-        <span>{{ menu.text }}</span>
+        <span>{{ menu.title }}</span>
       </el-menu-item>
     </el-menu>
     <!-- 主内容区 -->
@@ -133,6 +133,8 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import sampleRoutes from '@/router/sample/index'
+
 // 默认激活菜单
 const activeIndex = ref('/sample/file')
 // 监听路由地址改变
@@ -147,128 +149,29 @@ watch(
 const appName = import.meta.env.VITE_APP_NAME || '点可云进销存软件'
 // 菜单是是否折叠
 const isCollapse = ref(false)
-// 演示菜单数据，添加新的演示在这里不从数据即可 path代表路由地址 text代表提示文本
-const menus = reactive([
-  {
-    path: '/sample/file',
-    text: '文件上传'
-  },
-  {
-    path: '/sample/excel',
-    text: 'Excel演示'
-  },
-  {
-    path: '/sample/print',
-    text: '打印演示'
-  },
-  {
-    path: '/sample/editor',
-    text: '富文本框演示'
-  },
-  {
-    path: '/sample/pdfobject',
-    text: 'PDF预览演示'
-  },
-  {
-    path: '/sample/echarts',
-    text: '图表演示'
-  },
-  {
-    path: '/sample/formcreate',
-    text: '可视化表单演示'
-  },
-  {
-    path: '/sample/flow',
-    text: '流程图编辑器演示'
-  },
-  {
-    path: '/sample/mytable',
-    text: '自定义表格'
-  },
-  {
-    path: '/sample/myform',
-    text: '自定义表单'
-  },
-  {
-    path: '/sample/mysearch',
-    text: '自定义搜索'
-  },
-  {
-    path: '/sample/mydialog',
-    text: '自定义对话框'
-  },
-  {
-    path: '/sample/inputlist',
-    text: '通用标签管理组件'
-  },
-  {
-    path: '/sample/operationbuttons',
-    text: '操作按钮组件'
-  },
-  {
-    path: '/sample/documentform',
-    text: '单据表单演示'
-  },
-  // 数据表格组件示例
-  {
-    path: '/sample/datatable',
-    text: '结算表格组件'
-  },
-  {
-    path: '/sample/mydatatable',
-    text: '商品数据表格组件'
-  },
-  {
-    path: '/sample/reportButtonTable',
-    text: '报表按钮表格'
-  },
-  {
-    path: '/sample/normaltable',
-    text: '报表目录内含表格组件'
-  },
-  {
-    path: '/sample/test',
-    text: '自定义表格筛选框'
-  },
-  {
-    path: '/sample/mybutton',
-    text: 'MyButton按钮组件'
-  },
-  {
-    path: '/sample/goodsearch',
-    text: '商品搜索组件演示'
-  },
-  {
-    path: '/sample/systemSettings',
-    text: '系统设置'
-  },
-  {
-    path: '/sample/organization',
-    text: '组织机构管理'
-  },
-  {
-    path: '/sample/userrole',
-    text: '用户角色管理'
-  },
-  {
-    path: '/sample/user',
-    text: '用户管理'
-  },
-  {
-    path: '/sample/people',
-    text: '人员管理'
-  },
-  {
-    path: '/sample/OperationLog',
-    text: '操作日志'
-  },
-  {
-    path: '/sample/period',
-    text: '结账管理'
-  },
-  {
-    path: '/sample/numbertype',
-    text: '单据编号'
-  }
-])
+
+/**
+ * 演示菜单数据类型
+ * @description
+ * - path 代表菜单路径
+ * - title 代表菜单标题
+ */
+interface SampleRouteItem {
+  /** 菜单路径 */
+  path: string
+  /** 菜单标题 */
+  title: string
+}
+
+/**
+ * 演示菜单数据
+ * @description
+ * 添加新的演示数据，不允许再这里补充了。请在 `src\router\sample\index.ts` 按照路由规范补充
+ */
+const menus = reactive<SampleRouteItem[]>(
+  sampleRoutes[0].children.map((item) => ({
+    path: item.path,
+    title: item.meta?.title ?? '警告: 菜单标题未设置，请在路由配置中设置'
+  }))
+)
 </script>
