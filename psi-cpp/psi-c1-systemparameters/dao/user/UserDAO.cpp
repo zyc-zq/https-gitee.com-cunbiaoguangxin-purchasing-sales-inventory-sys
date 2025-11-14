@@ -126,13 +126,13 @@ PtrUserDO UserDAO::countByColumn(const string columnName,const string& columnVal
 	SqlParams params;
 	//frame字段要去frame表查
 	if (columnName == "frame") {
-		sql = "SELECT name FROM frame WHERE name = ? LIMIT 1";
+		sql = "SELECT id FROM frame WHERE id = ? LIMIT 1";
 		SQLPARAMS_PUSH(params, "s", std::string, columnValue);
 		return sqlSession->executeQueryOne<PtrUserDO>(sql, FrameOnlyUserMapper(), params);
 	}
 	//role字段要去role表查
 	if (columnName == "role") {
-		sql = "SELECT name FROM role WHERE name = ? LIMIT 1";
+		sql = "SELECT id FROM role WHERE id = ? LIMIT 1";
 		SQLPARAMS_PUSH(params, "s", std::string, columnValue);
 		return sqlSession->executeQueryOne<PtrUserDO>(sql, RoleOnlyUserMapper(), params);
 	}

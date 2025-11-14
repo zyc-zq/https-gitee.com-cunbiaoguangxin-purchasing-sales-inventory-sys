@@ -55,7 +55,7 @@ public:
 	PtrUserDO mapper(ResultSet* resultSet) const override
 	{
 		PtrUserDO userDO = std::make_shared<UserDO>();
-		userDO->setFrame(resultSet->getString("name"));    // 所属组织
+		userDO->setFrame(resultSet->getString("id"));    // 所属组织
 		return userDO;
 	}
 };
@@ -65,7 +65,7 @@ public:
 	PtrUserDO mapper(ResultSet* resultSet) const override
 	{
 		PtrUserDO userDO = std::make_shared<UserDO>();
-		userDO->setRole(resultSet->getString("name"));    // 角色
+		userDO->setRole(resultSet->getString("id"));    // 角色
 		return userDO;
 	}
 };
