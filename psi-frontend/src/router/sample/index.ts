@@ -165,6 +165,14 @@ const routes = [
         name: 'snumbertype',
         path: '/sample/numbertype',
         component: () => import('@/views/sample/numbertype/numbertypeDemo.vue')
+      },
+      {
+        name: 'siconify',
+        path: '/sample/iconify',
+        component: () => import('@/views/sample/re-icon-iconify-test/index.vue'),
+        meta: {
+          label: 'Iconify 图标测试'
+        }
       }
     ]
   }

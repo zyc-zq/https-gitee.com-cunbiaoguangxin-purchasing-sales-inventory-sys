@@ -5,6 +5,8 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+import Icons from 'unplugin-icons/vite'
+import svgLoader from 'vite-svg-loader'
 
 // 本地https支持插件，插件启动的时候需要从Github下载文件，所以没有梯子可能无法正常工作
 // import mkcert from 'vite-plugin-mkcert'
@@ -51,6 +53,13 @@ export default defineConfig({
     }),
     Components({
       resolvers: [ElementPlusResolver()]
+    }),
+    // svg 组件化支持
+    svgLoader(),
+    // 自动按需加载图标
+    Icons({
+      compiler: 'vue3',
+      scale: 1
     })
   ],
   resolve: {

@@ -44,5 +44,11 @@ app.use(http, { router })
 import icon from './plugins/icon'
 app.use(icon)
 
+// 全局注册 iconify 图标组件
+import { IconifyIconOffline, IconifyIconOnline, FontIcon } from '@/components/ReIcon'
+app.component('IconifyIconOffline', IconifyIconOffline)
+app.component('IconifyIconOnline', IconifyIconOnline)
+app.component('FontIcon', FontIcon)
+
 // 所有插件安装和全局组件注册完成后再挂载
 app.mount('#app')
