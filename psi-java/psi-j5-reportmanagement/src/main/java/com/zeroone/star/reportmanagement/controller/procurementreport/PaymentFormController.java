@@ -31,7 +31,6 @@ import java.net.URLEncoder;
 @Slf4j
 public class PaymentFormController implements PaymentFormApi {
     private final PaymentFormService paymentFormService;
-    private final EasyExcelComponent easyExcelComponent;
 
     @GetMapping
     @ApiOperation(value = "获取报表（条件+分页）")
@@ -41,7 +40,7 @@ public class PaymentFormController implements PaymentFormApi {
         return JsonVO.success(pageDTO);
     }
 
-    @GetMapping("/export")
+    @GetMapping(value = "/export", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     @ApiOperation(value = "导出数据")
     @Override
     public ResponseEntity<byte[]> exportPaymentFormToExcel(PaymentFormQuery query) {
