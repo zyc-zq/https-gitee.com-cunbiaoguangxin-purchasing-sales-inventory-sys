@@ -26,5 +26,15 @@ declare module 'vue-router' {
   interface RouteMeta {
     /** 标签页名称 */
     label?: string
+
+    /**
+     * 菜单标题
+     * @description
+     * 目前该值用于演示模块的菜单标题
+     */
+    title?: string
+
+    /** 菜单图标 */
+    icon?: string
   }
 }

@@ -4,7 +4,6 @@ import { useUserStore } from '../stores/user'
 import { useTabStore } from '@/stores/tab'
 import type { RouteRecordRawArray } from '@/types/Route'
 
-
 const routes: any[] = []
 
 routes.push(
@@ -58,6 +57,8 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes
 })
+
+console.log(' 输出扁平化的路由信息: ', router.getRoutes())
 
 // 添加一个路由的全局前置守卫
 router.beforeEach(async function (to, from, next) {
