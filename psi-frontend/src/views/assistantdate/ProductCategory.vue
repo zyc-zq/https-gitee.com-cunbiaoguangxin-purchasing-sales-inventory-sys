@@ -192,6 +192,45 @@ function deleteNodeFromTree(nodes: CategoryData[], uniqueId: string): boolean {
 }
 
 /**
+ * 从树中移除节点（不删除，用于移动操作）
+ */
+function removeNodeFromTree(nodes: CategoryData[], uniqueId: string): CategoryData | null {
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i].uniqueId === uniqueId) {
+      // 找到节点，移除并返回
+      return nodes.splice(i, 1)[0]
+    }
+
+    // 递归在子节点中查找
+    if (nodes[i].children && nodes[i].children!.length > 0) {
+      const removed = removeNodeFromTree(nodes[i].children!, uniqueId)
+      if (removed) return removed
+    }
+  }
+  return null
+}
+
+/**
+ * 根据ID查找节点并返回节点及其父节点数组
+ */
+function findNodeAndParentById(
+  nodes: CategoryData[],
+  id: string
+): { node: CategoryData; parent: CategoryData[] } | null {
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i].id === id) {
+      return { node: nodes[i], parent: nodes }
+    }
+
+    if (nodes[i].children && nodes[i].children!.length > 0) {
+      const result = findNodeAndParentById(nodes[i].children!, id)
+      if (result) return result
+    }
+  }
+  return null
+}
+
+/**
  * 加载数据 - 从后端API加载
  */
 async function loadData() {
@@ -508,6 +547,8 @@ const formDialogAddProps = reactive<MyFormDialogProps<CategoryData>>({
 const editingNodeUniqueId = ref<string>('')
 // 当前编辑的节点原始父ID
 const editingNodeOriginalParentId = ref<string>('0')
+// 当前编辑的节点数据
+const editingNodeData = ref<CategoryData | null>(null)
 
 // 定义操作列按钮数据 - 只有详情和删除
 const taboperbtns = ref<MyTableOperationsBtn[]>([
@@ -589,6 +630,47 @@ function getNodeParentId(nodes: CategoryData[], uniqueId: string): string {
 }
 
 /**
+ * 移动节点到新的父节点
+ */
+function moveNodeToNewParent(
+  nodes: CategoryData[],
+  nodeToMove: CategoryData,
+  newParentId: string
+): boolean {
+  // 1. 从原位置移除节点
+  const removedNode = removeNodeFromTree(nodes, nodeToMove.uniqueId!)
+  if (!removedNode) {
+    console.error('未找到要移动的节点')
+    return false
+  }
+
+  // 2. 更新节点的parentId
+  removedNode.parentId = newParentId
+
+  // 3. 找到新的父节点
+  let newParent: CategoryData[] = nodes
+  if (newParentId !== '0') {
+    const parentNodeInfo = findNodeAndParentById(nodes, newParentId)
+    if (!parentNodeInfo) {
+      console.error('未找到新的父节点')
+      return false
+    }
+    if (!parentNodeInfo.node.children) {
+      parentNodeInfo.node.children = []
+    }
+    newParent = parentNodeInfo.node.children
+  }
+
+  // 4. 将节点添加到新父节点
+  newParent.push(removedNode)
+
+  // 5. 对新父节点的子节点按sort排序
+  newParent.sort((a, b) => a.sort - b.sort)
+
+  return true
+}
+
+/**
  * 表格操作栏事件处理
  * @param index 当前操作行索引
  * @param row 当前操作行数据
@@ -610,6 +692,7 @@ function handleOperation(index: number, row: CategoryData, evtname: string) {
       // 记录当前编辑的节点唯一ID和原始父ID
       editingNodeUniqueId.value = row.uniqueId || ''
       editingNodeOriginalParentId.value = getNodeParentId(treeData.value, row.uniqueId || '')
+      editingNodeData.value = { ...row }
 
       // 填充表单数据
       Object.assign(formDialogEditProps.data, row)
@@ -689,8 +772,7 @@ function handleAdd() {
  */
 async function onEditSubmit(data: CategoryData) {
   try {
-    const nodeInfo = findNodeAndParent(treeData.value, editingNodeUniqueId.value)
-    if (!nodeInfo) {
+    if (!editingNodeData.value) {
       ElMessage.error('未找到要修改的节点')
       return
     }
@@ -705,24 +787,53 @@ async function onEditSubmit(data: CategoryData) {
 
     const response = await updateCategory(updateData)
     if (response.code === 10000) {
-      // 更新本地数据
-      const { node } = nodeInfo
-      node.name = data.name
-      node.sort = data.sort
-      node.remark = data.remark
-      node.parentId = data.parentId
+      // 检查父类别是否发生变化
+      const parentIdChanged = data.parentId !== editingNodeOriginalParentId.value
 
-      // 更新表格数据
-      tabdata.value.rows = [...treeData.value]
+      if (parentIdChanged) {
+        // 父类别发生变化，需要移动节点
+        const moveSuccess = moveNodeToNewParent(
+          treeData.value,
+          editingNodeData.value,
+          data.parentId || '0'
+        )
 
-      // 同时更新原始数据
-      const originalNodeInfo = findNodeAndParent(originalTreeData.value, editingNodeUniqueId.value)
-      if (originalNodeInfo) {
-        const { node: originalNode } = originalNodeInfo
-        originalNode.name = data.name
-        originalNode.sort = data.sort
-        originalNode.remark = data.remark
-        originalNode.parentId = data.parentId
+        if (!moveSuccess) {
+          ElMessage.warning('节点移动失败，将重新加载数据')
+          // 如果移动失败，重新加载数据
+          await loadData()
+        } else {
+          // 同时更新原始数据
+          moveNodeToNewParent(originalTreeData.value, editingNodeData.value, data.parentId || '0')
+
+          // 更新表格数据
+          tabdata.value.rows = [...treeData.value]
+          tabdata.value.total = calculateTotalNodes(treeData.value)
+        }
+      } else {
+        // 父类别没有变化，只更新节点数据
+        const nodeInfo = findNodeAndParent(treeData.value, editingNodeUniqueId.value)
+        if (nodeInfo) {
+          const { node } = nodeInfo
+          node.name = data.name
+          node.sort = data.sort
+          node.remark = data.remark
+
+          // 更新表格数据
+          tabdata.value.rows = [...treeData.value]
+        }
+
+        // 同时更新原始数据
+        const originalNodeInfo = findNodeAndParent(
+          originalTreeData.value,
+          editingNodeUniqueId.value
+        )
+        if (originalNodeInfo) {
+          const { node: originalNode } = originalNodeInfo
+          originalNode.name = data.name
+          originalNode.sort = data.sort
+          originalNode.remark = data.remark
+        }
       }
 
       // 如果当前在搜索状态，重新搜索
