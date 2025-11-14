@@ -130,14 +130,8 @@
                   align="center"
                 />
                 <el-table-column 
-                  prop="number"
-                  label="流水号"
-                  width="100"
-                  align="center"
-                />
-                <el-table-column 
                   prop="document_number"
-                  label="完整单据编号"
+                  label="单据编号"
                   width="200"
                   align="center"
                 />
@@ -186,6 +180,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { queryAllDocument, addReceiptNumber, removeReceiptNumber } from '@/apis/advancedSettings/numbertype'
+import type { ReceiptAddNumberDTO, ReceiptRemoveNumberDTO } from '@/apis/advancedSettings/numbertype/type'
 
 // 左侧标签页
 const tabs = [
@@ -278,22 +274,18 @@ const handleGenerate = async () => {
 
   generating.value = true
   try {
-    // TODO: 调用生成单据编号的API
-    // const response = await generateDocumentNumber({
-    //   number_type: generateForm.number_type
-    // })
-    
-    // 模拟API调用
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    // 模拟返回数据 - 根据数据库表结构
-    const documentNumber = `${generateForm.number_type}-${new Date().getTime()}`
-    
-    ElMessage.success(`单据编号生成成功：${documentNumber}`)
-    
-    // 重置表单
-    generateForm.number_type = 'CGDD'
-    
+    const addData: ReceiptAddNumberDTO = {
+      NumberType: generateForm.number_type
+    }
+    const res = await addReceiptNumber(addData)
+    if (res.code === 10000 && res.data) {
+      const documentNumber = res.data.number || 0
+      ElMessage.success(`单据编号生成成功：${documentNumber}`)
+      // 重置表单
+      generateForm.number_type = 'CGDD'
+    } else {
+      ElMessage.error(res.message || '生成单据编号失败')
+    }
   } catch (error) {
     console.error('生成单据编号失败:', error)
     ElMessage.error('生成单据编号失败')
@@ -311,51 +303,45 @@ const handleSearch = async () => {
 
   loading.value = true
   try {
-    // TODO: 调用查询单据记录的API
-    // const response = await getDocumentRecords({
-    //   number_type: searchForm.number_type,
-    //   page: pagination.current,
-    //   size: pagination.size
-    // })
+    const res = await queryAllDocument({
+      NumberType: searchForm.number_type,
+      pageIndex: pagination.current,
+      pageSize: pagination.size
+    })
     
-    // 模拟API调用
-    await new Promise(resolve => setTimeout(resolve, 800))
-    
-    // 模拟返回数据 
-    const selectedType = documentTypeOptions
-      .flatMap(group => group.children)
-      .find(item => item.value === searchForm.number_type)
-    
-    const mockData = {
-      total: 85,
-      rows: Array.from({ length: Math.min(pagination.size, 85) }, (_, index) => {
-        // 生成模拟数据
-        const id = index + 1 + (pagination.current - 1) * pagination.size
-        const number = Math.floor(Math.random() * 1000) + 1
-        const create_time = new Date(Date.now() - Math.random() * 10000000000).toLocaleString()
-        const document_number = `${searchForm.number_type}-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${String(number).padStart(3, '0')}`
-        
-        return {
-          id, // 内部使用，不显示在表格中
-          number_type: selectedType?.label || searchForm.number_type,
-          number,
-          create_time,
-          document_number
-        }
-      })
+    // 增强错误处理
+    if (res.code === 10000 && res.data) {
+      const rows = res.data.rows || []
+      const selectedType = documentTypeOptions
+        .flatMap(group => group.children)
+        .find(item => item.value === searchForm.number_type)
+      
+      tableData.value = rows.map((item: any) => ({
+        id: item.number,
+        number_type: selectedType?.label || searchForm.number_type,
+        number: item.number,
+        create_time: item.create_time,
+        document_number: `${searchForm.number_type}-${item.number}`
+      }))
+      pagination.total = res.data.total || 0
+    } else if (res.code === 9994) {
+      // 处理特定的 9994 错误
+      ElMessage.error('系统参数配置错误，请联系管理员')
+      console.error('Map access error:', res.message)
+    } else {
+      ElMessage.error(res.message || '查询单据记录失败')
     }
-    
-    tableData.value = mockData.rows
-    pagination.total = mockData.total
-    
-  } catch (error) {
+  } catch (error: any) {
     console.error('查询单据记录失败:', error)
-    ElMessage.error('查询单据记录失败')
+    if (error.code === 9994) {
+      ElMessage.error('系统配置错误，请检查单据类型参数')
+    } else {
+      ElMessage.error('查询单据记录失败')
+    }
   } finally {
     loading.value = false
   }
 }
-
 // 重置查询
 const handleReset = () => {
   searchForm.number_type = ''
@@ -380,26 +366,21 @@ const handleDelete = async (row: any) => {
     // 标记删除中状态
     row.deleting = true
     
-    // TODO: 调用删除API
-    // await deleteDocumentRecord(row.id)
-    
-    // 模拟API调用
-    await new Promise(resolve => setTimeout(resolve, 500))
-    
-    // 从表格中移除
-    const index = tableData.value.findIndex(item => item.id === row.id)
-    if (index > -1) {
-      tableData.value.splice(index, 1)
-      pagination.total -= 1
-      
-      // 如果当前页没有数据了，且不是第一页，则跳转到前一页
-      if (tableData.value.length === 0 && pagination.current > 1) {
-        pagination.current -= 1
-        handleSearch()
-      }
+    // 调用删除API
+    const removeData: ReceiptRemoveNumberDTO = {
+      numberType: searchForm.number_type,
+      number: row.number,
+      create_time: row.create_time
     }
+    const res = await removeReceiptNumber(removeData)
     
-    ElMessage.success('删除成功')
+    if (res && (res as any).code === 10000) {
+      ElMessage.success('删除成功')
+      // 重新查询列表
+      handleSearch()
+    } else {
+      ElMessage.error((res as any)?.message || '删除失败')
+    }
     
   } catch (error) {
     if (error !== 'cancel') {

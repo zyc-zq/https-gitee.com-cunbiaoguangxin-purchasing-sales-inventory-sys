@@ -1,183 +1,211 @@
 /**
  * 系统设置 API 接口
  * @file src/apis/advancedSettings/systemSettings/index.ts
- * @description 系统设置模块的 API 接口定义，包括获取和保存系统配置
  */
 
 import { useHttp } from '@/plugins/http'
+import { useUserStore } from '@/stores/user'
+import type { SystemJsonVO, SaveSystemRequest, SystemRespJsonVO, SystemDTO } from './type'
 
+const currBaseUrl = '/c1-systemparameters/sys'
 /**
- * 系统配置数据传输对象
+ * 通用安全请求封装函数（局部修复 Token 过期问题）
+ * @param requestFn 实际的请求函数（比如 http.get 或 http.put）
+ * @param args 参数
+ * @returns Promise<T>
  */
-export interface SystemDTO {
-  /** 配置项 ID */
-  id?: string
-  /** 配置名称 */
-  name?: string
-  /** 配置内容 */
-  info?: string
-  /** 备注信息 */
-  remark?: string
-}
+async function safeRequest<T>(requestFn: Function, ...args: any[]): Promise<T> {
+  const store = useUserStore()
+  const http = useHttp()
 
-/**
- * 保存配置请求数据格式
- */
-export type SaveSystemRequest = SystemDTO[]
+  try {
+    // 第一次请求
+    return await requestFn(...args)
+  } catch (err: any) {
+    // 判断是否是 token 失效
+    const msg = err?.message || err?.response?.data?.message || ''
+    const code = err?.response?.data?.code
 
-/**
- * 获取配置响应格式
- */
-export interface SystemJsonVO {
-  /** 状态码，10000 表示成功 */
-  code: number
-  /** 提示信息 */
-  message: string
-  /** 数据对象 */
-  data?: SystemDTO[]
-}
+    if (
+      code === 401 ||
+      msg.includes('Token: check fail') ||
+      msg.includes('Jwt expired') ||
+      msg.includes('token')
+    ) {
+      console.warn('检测到 Token 失效，尝试刷新...')
+      try {
+        await store.reloadToken()
+        console.log('Token 刷新成功，重新发起请求')
+        return await requestFn(...args) // 🔁 重试请求
+      } catch (refreshErr) {
+        console.error('刷新 token 失败，请重新登录')
+        store.resetSaveData()
+        throw new Error('登录已过期，请重新登录')
+      }
+    }
 
-/**
- * 保存配置响应格式
- */
-export interface SystemRespJsonVO {
-  /** 状态码，10000 表示成功 */
-  code: number
-  /** 提示信息 */
-  message: string
-  /** 数据对象 */
-  data?: number
+    // 其他错误直接抛出
+    throw err
+  }
 }
 
 /**
  * 获取系统配置信息
- * @description 调用后端 GET /getMsg 接口获取所有系统配置
- * @returns Promise<SystemJsonVO> 返回配置列表
- * 
- * @example
- * ```typescript
- * const response = await getSystemSettings()
- * if (response.code === 10000) {
- *   console.log('配置数据:', response.data)
- * }
- * ```
+ * GET /sys/get-msg
  */
-export function getSystemSettings(): Promise<SystemJsonVO> {
+export async function getSystemSettings(): Promise<SystemJsonVO> {
   const http = useHttp()
-  return http.get<SystemJsonVO>('/getMsg') as Promise<SystemJsonVO>
+  return safeRequest<SystemJsonVO>(() =>
+    http.get<SystemJsonVO>(currBaseUrl + '/get-msg')
+  )
 }
 
 /**
  * 保存系统配置信息
- * @description 调用后端 PUT /system/putMsg 接口保存系统配置
- * @param configs 配置数据数组，根据 OpenAPI 规范是 SystemDTO 对象数组
- * @returns Promise<SystemRespJsonVO> 返回保存结果
- * 
- * @example
- * ```typescript
- * const configs = [
- *   {
- *     id: 'basic_system_name',
- *     name: '系统名称',
- *     info: '点可云进销存软件',
- *     remark: '系统基础配置'
- *   }
- * ]
- * const response = await saveSystemSettings(configs)
- * if (response.code === 10000) {
- *   console.log('保存成功')
- * }
- * ```
+ * PUT /sys/put-msg
  */
-export function saveSystemSettings(configs: SaveSystemRequest): Promise<SystemRespJsonVO> {
+export async function saveSystemSettings(configs: SaveSystemRequest): Promise<SystemRespJsonVO> {
   const http = useHttp()
-  return http.put<SystemRespJsonVO>('/system/putMsg', configs) as Promise<SystemRespJsonVO>
+  
+  // 修改为UTF-8编码
+  return safeRequest<SystemRespJsonVO>(() =>
+    http.put<SystemRespJsonVO>(currBaseUrl + '/put-msg', configs, {
+      headers: {
+        'Content-Type': 'application/json', 
+        'Authorization': `Bearer ${useUserStore().getToken}`
+      }
+    })
+  )
 }
 
 /**
- * 数据转换工具函数
- * @description 将前端表单数据转换为后端 API 格式
+ * 数据转换工具类（修复ID问题和数据结构）
  */
 export class SystemConfigTransformer {
-  /**
-   * 将前端表单数据转换为后端 API 格式
-   * @param formData 前端表单数据
-   * @returns SaveSystemRequest 后端 API 格式数据
-   */
+  // 存储原始配置映射，用于保存时使用原有ID
+  private static originalConfigMap: Map<string, SystemDTO> = new Map()
+
+  static initializeWithOriginalConfigs(configs: SystemDTO[]) {
+    this.originalConfigMap.clear()
+    configs.forEach(config => {
+      if (config.name) {
+        this.originalConfigMap.set(config.name, config)
+      }
+    })
+  }
+
   static transformToApiFormat(formData: any): SaveSystemRequest {
     const configs: SaveSystemRequest = []
     
-    // 基础信息配置
-    if (formData.basic) {
-      configs.push(
-        { id: 'basic_system_name', name: '系统名称', info: formData.basic.systemName || '', remark: '系统基础配置' },
-        { id: 'basic_company_name', name: '公司名称', info: formData.basic.companyName || '', remark: '公司基础信息' },
-        { id: 'basic_filing_info', name: '备案信息', info: formData.basic.filingInfo || '', remark: '备案相关信息' },
-        { id: 'basic_notice', name: '公告信息', info: formData.basic.notice || '', remark: '系统公告内容' }
-      )
+    // 基础信息 - 使用原有ID
+    const basicConfigs = [
+      { name: 'name', value: formData.basic.systemName, remark: '软件名称' },
+      { name: 'company', value: formData.basic.companyName, remark: '公司名称' },
+      { name: 'icp', value: formData.basic.filingInfo, remark: '备案信息' },
+      { name: 'notice', value: formData.basic.notice, remark: '公告信息' }
+    ]
+
+    basicConfigs.forEach(item => {
+      const originalConfig = this.originalConfigMap.get(item.name)
+      configs.push({
+        id: originalConfig?.id || this.generateId(),
+        name: item.name,
+        info: JSON.stringify(item.value || ''),
+        remark: item.remark
+      })
+    })
+    
+    // 功能参数 - 使用原有ID
+    const func = formData.function
+    const functionData = {
+      examine: func.autoAudit,
+      tax: func.enableTax,
+      rate: func.taxRate || 0,
+      contain: func.allowNegativeInventory,
+      overflow: false,
+      valuation: func.pricingMethod || 'base',
+      branch: func.accountingType === 'warehouse' ? 0 : 1,
+      rule: this.mapCostRule(func.costRule),
+      digit: {
+        nums: func.quantityDecimal || 0,
+        money: func.amountDecimal || 2
+      },
+      days: func.reportDays?.toString() || '30'
     }
     
-    // 功能参数配置
-    if (formData.function) {
-      const func = formData.function
-      configs.push(
-        { id: 'func_auto_audit', name: '自动审核', info: func.autoAudit ? '1' : '0', remark: '是否启用自动审核' },
-        { id: 'func_enable_tax', name: '启用税金', info: func.enableTax ? '1' : '0', remark: '是否启用税金计算' },
-        { id: 'func_tax_rate', name: '税率', info: (func.taxRate || 13).toString(), remark: '增值税税率百分比' },
-        { id: 'func_negative_inventory', name: '允许负库存', info: func.allowNegativeInventory ? '1' : '0', remark: '是否允许负库存' },
-        { id: 'func_pricing_method', name: '计价方法', info: func.pricingMethod || '', remark: '商品计价方式' },
-        { id: 'func_accounting_type', name: '核算类型', info: func.accountingType || '', remark: '库存核算方式' },
-        { id: 'func_cost_rule', name: '成本规则', info: func.costRule || '', remark: '成本计算规则' },
-        { id: 'func_quantity_decimal', name: '数量小数位数', info: (func.quantityDecimal || 2).toString(), remark: '数量显示小数位数' },
-        { id: 'func_amount_decimal', name: '金额小数位数', info: (func.amountDecimal || 2).toString(), remark: '金额显示小数位数' },
-        { id: 'func_report_days', name: '报表天数', info: (func.reportDays || 365).toString(), remark: '报表统计天数' }
-      )
-    }
+    const funOriginalConfig = this.originalConfigMap.get('fun')
+    configs.push({
+      id: funOriginalConfig?.id || this.generateId(),
+      name: 'fun',
+      info: JSON.stringify(functionData),
+      remark: '功能参数'
+    })
     
-    // 物流配置
+    // 物流配置 - 使用原有ID
     if (formData.logistics && Array.isArray(formData.logistics)) {
-      formData.logistics.forEach((logistics: any) => {
-        configs.push({
-          id: `logistics_${logistics.key || ''}`,
-          name: logistics.name || '',
-          info: logistics.enabled ? '1' : '0',
-          remark: `物流服务商${logistics.name || ''}的启用状态`
-        })
+      const logisticsData = formData.logistics.map((logistics: any) => ({
+        key: logistics.key,
+        name: logistics.name,
+        enable: logistics.enabled
+      }))
+      
+      const logisticsOriginalConfig = this.originalConfigMap.get('logistics')
+      configs.push({
+        id: logisticsOriginalConfig?.id || this.generateId(),
+        name: 'logistics',
+        info: JSON.stringify(logisticsData),
+        remark: '物流配置'
       })
     }
     
-    // 列表配置（品牌、单位、类别等）
+    // 列表配置 - 使用原有ID
     const listConfigs = [
-      { key: 'brand', name: '商品品牌', data: formData.brand },
-      { key: 'unit', name: '计量单位', data: formData.unit },
-      { key: 'customer_category', name: '客户类别', data: formData.customerCategory },
-      { key: 'customer_grade', name: '客户等级', data: formData.customerGrade },
-      { key: 'supplier_category', name: '供应商类别', data: formData.supplierCategory }
+      { key: 'brand', name: 'brand', data: formData.brand, remark: '商品品牌' },
+      { key: 'unit', name: 'unit', data: formData.unit, remark: '计量单位' },
+      { key: 'customerCategory', name: 'crCategory', data: formData.customerCategory, remark: '客户类别' },
+      { key: 'customerGrade', name: 'crGrade', data: formData.customerGrade, remark: '客户等级' },
+      { key: 'supplierCategory', name: 'srCategory', data: formData.supplierCategory, remark: '供应商类别' }
     ]
     
     listConfigs.forEach(config => {
       if (config.data && Array.isArray(config.data)) {
+        const originalConfig = this.originalConfigMap.get(config.name)
         configs.push({
-          id: `list_${config.key}`,
+          id: originalConfig?.id || this.generateId(),
           name: config.name,
           info: JSON.stringify(config.data),
-          remark: `${config.name}列表配置`
+          remark: config.remark
         })
       }
     })
     
+    console.log('转换后的API数据:', configs)
     return configs
   }
-  
-  /**
-   * 将后端 API 格式数据转换为前端表单数据
-   * @param configs 后端 API 格式数据
-   * @returns any 前端表单数据
-   */
+
   static transformFromApiFormat(configs: SystemDTO[]): any {
+    // 初始化原始配置映射
+    this.initializeWithOriginalConfigs(configs)
+
     const formData: any = {
-      basic: {},
-      function: {},
+      basic: {
+        systemName: '',
+        companyName: '',
+        filingInfo: '',
+        notice: ''
+      },
+      function: {
+        autoAudit: false,
+        enableTax: false,
+        taxRate: 0,
+        allowNegativeInventory: false,
+        pricingMethod: 'base',
+        accountingType: 'warehouse',
+        costRule: 'def',
+        quantityDecimal: 0,
+        amountDecimal: 2,
+        reportDays: 30
+      },
       logistics: [],
       brand: [],
       unit: [],
@@ -185,91 +213,134 @@ export class SystemConfigTransformer {
       customerGrade: [],
       supplierCategory: []
     }
-    
-    configs.forEach(config => {
-      const { id, name, info } = config
+
+    if (!Array.isArray(configs)) {
+      console.warn('配置数据不是数组格式:', configs)
+      return formData
+    }
+
+    console.log('开始解析API数据，共', configs.length, '条配置')
+
+    configs.forEach((config, index) => {
+      const { name, info } = config
       
-      if (!id || !info) return
-      
-      // 基础信息
-      if (id.indexOf('basic_') === 0) {
-        switch (id) {
-          case 'basic_system_name':
-            formData.basic.systemName = info
-            break
-          case 'basic_company_name':
-            formData.basic.companyName = info
-            break
-          case 'basic_filing_info':
-            formData.basic.filingInfo = info
-            break
-          case 'basic_notice':
-            formData.basic.notice = info
-            break
-        }
+      if (!name || info === undefined || info === null) {
+        console.warn(`配置项${index}缺少name或info，跳过`)
+        return
       }
-      
-      // 功能参数
-      else if (id.indexOf('func_') === 0) {
-        switch (id) {
-          case 'func_auto_audit':
-            formData.function.autoAudit = info === '1'
-            break
-          case 'func_enable_tax':
-            formData.function.enableTax = info === '1'
-            break
-          case 'func_tax_rate':
-            formData.function.taxRate = parseInt(info) || 13
-            break
-          case 'func_negative_inventory':
-            formData.function.allowNegativeInventory = info === '1'
-            break
-          case 'func_pricing_method':
-            formData.function.pricingMethod = info
-            break
-          case 'func_accounting_type':
-            formData.function.accountingType = info
-            break
-          case 'func_cost_rule':
-            formData.function.costRule = info
-            break
-          case 'func_quantity_decimal':
-            formData.function.quantityDecimal = parseInt(info) || 2
-            break
-          case 'func_amount_decimal':
-            formData.function.amountDecimal = parseInt(info) || 2
-            break
-          case 'func_report_days':
-            formData.function.reportDays = parseInt(info) || 365
-            break
-        }
-      }
-      
-      // 物流配置
-      else if (id.indexOf('logistics_') === 0) {
-        const key = id.replace('logistics_', '')
-        formData.logistics.push({
-          key,
-          name: name || '',
-          enabled: info === '1'
-        })
-      }
-      
-      // 列表配置
-      else if (id.indexOf('list_') === 0) {
-        try {
-          const listData = JSON.parse(info)
-          const listKey = id.replace('list_', '')
-          if (Array.isArray(listData)) {
-            formData[listKey] = listData
+
+      try {
+        let parsedInfo
+        if (typeof info === 'string') {
+          try {
+            parsedInfo = JSON.parse(info)
+          } catch (jsonError) {
+            console.warn(`配置项${index} name:${name} JSON解析失败，使用原始值:`, info)
+            parsedInfo = info
           }
-        } catch (e) {
-          console.warn('解析列表配置失败:', id, info)
+        } else {
+          parsedInfo = info
         }
+
+        console.log(`配置项${index} name:${name}, 解析后值:`, parsedInfo)
+
+        switch (name) {
+          case 'name':
+            formData.basic.systemName = String(parsedInfo || '')
+            break
+          case 'company':
+            formData.basic.companyName = String(parsedInfo || '')
+            break
+          case 'icp':
+            formData.basic.filingInfo = String(parsedInfo || '')
+            break
+          case 'notice':
+            formData.basic.notice = String(parsedInfo || '')
+            break
+          case 'fun':
+            if (typeof parsedInfo === 'object') {
+              formData.function.autoAudit = Boolean(parsedInfo.examine)
+              formData.function.enableTax = Boolean(parsedInfo.tax)
+              formData.function.taxRate = Number(parsedInfo.rate) || 0
+              formData.function.allowNegativeInventory = Boolean(parsedInfo.contain)
+              formData.function.pricingMethod = String(parsedInfo.valuation || 'base')
+              formData.function.accountingType = parsedInfo.branch === 0 ? 'warehouse' : 'headquarters'
+              formData.function.costRule = this.reverseMapCostRule(parsedInfo.rule)
+              
+              if (parsedInfo.digit && typeof parsedInfo.digit === 'object') {
+                formData.function.quantityDecimal = Number(parsedInfo.digit.nums) || 0
+                formData.function.amountDecimal = Number(parsedInfo.digit.money) || 2
+              }
+              
+              formData.function.reportDays = Number(parsedInfo.days) || 30
+            }
+            break
+          case 'logistics':
+            if (Array.isArray(parsedInfo)) {
+              formData.logistics = parsedInfo.map((item: any) => ({
+                key: item.key,
+                name: item.name,
+                enabled: Boolean(item.enable)
+              }))
+            }
+            break
+          case 'brand':
+            if (Array.isArray(parsedInfo)) {
+              formData.brand = parsedInfo
+            }
+            break
+          case 'unit':
+            if (Array.isArray(parsedInfo)) {
+              formData.unit = parsedInfo
+            }
+            break
+          case 'crCategory':
+            if (Array.isArray(parsedInfo)) {
+              formData.customerCategory = parsedInfo
+            }
+            break
+          case 'crGrade':
+            if (Array.isArray(parsedInfo)) {
+              formData.customerGrade = parsedInfo
+            }
+            break
+          case 'srCategory':
+            if (Array.isArray(parsedInfo)) {
+              formData.supplierCategory = parsedInfo
+            }
+            break
+        }
+      } catch (e) {
+        console.error(`配置项${index} 处理失败:`, name, info, e)
       }
     })
     
+    console.log('最终转换的表单数据:', formData)
     return formData
+  }
+
+  private static generateId(): string {
+    return Math.random().toString(36).substr(2, 9)
+  }
+
+  private static mapCostRule(rule: string): string {
+    const ruleMap: Record<string, string> = {
+      'balance': 'def',
+      'attr': 'aux',
+      'batch': 'batch',
+      'aab': 'attr_batch'
+    }
+    return ruleMap[rule] || 'def'
+  }
+
+  private static reverseMapCostRule(rule: string): string {
+    const ruleMap: Record<string, string> = {
+      'def': 'balance',
+      'aux': 'attr',
+      'batch': 'batch',
+      'attr_batch': 'aab'
+    }
+    return ruleMap[rule] || 'balance'
   }
 }
 

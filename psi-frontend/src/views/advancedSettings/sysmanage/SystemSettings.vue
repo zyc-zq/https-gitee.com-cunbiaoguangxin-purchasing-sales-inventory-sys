@@ -20,7 +20,9 @@
       <div class="settings-content">
         <div class="content-header">
           <h2>{{ getCurrentTabLabel() }}</h2>
-          <el-button type="primary" @click="handleSave">保存设置</el-button>
+          <div>
+            <el-button type="primary" @click="handleSave">保存设置</el-button>
+          </div>
         </div>
 
         <div class="content-body">
@@ -54,42 +56,88 @@
               <el-table-column prop="name" label="功能名称" width="200" />
               <el-table-column label="功能配置" width="300">
                 <template #default="{ row }">
-                  <el-switch v-if="row.key === 'autoAudit'" v-model="row.value" @change="handleFunctionChange(row)" />
+                  <el-switch 
+                    v-if="row.key === 'autoAudit'" 
+                    v-model="row.value" 
+                    @change="() => handleFunctionChange(row)" 
+                  />
                   <div v-else-if="row.key === 'enableTax'" class="tax-config">
-                    <el-switch v-model="row.value" @change="handleFunctionChange(row)" />
+                    <el-switch 
+                      v-model="row.value" 
+                      @change="() => handleFunctionChange(row)" 
+                    />
                     <span class="tax-label">增值税税率</span>
-                    <el-input v-model="row.extra" type="number" :min="0" :max="100" class="tax-input" @change="handleFunctionChange(row)" />
+                    <el-input 
+                      v-model="row.extra" 
+                      type="number" 
+                      :min="0" 
+                      :max="100" 
+                      class="tax-input" 
+                      @change="() => handleFunctionChange(row)" 
+                      @input="() => handleFunctionChange(row)"
+                    />
                     <span>%</span>
                   </div>
-                  <el-switch v-else-if="row.key === 'allowNegativeInventory'" v-model="row.value" @change="handleFunctionChange(row)" />
-                  <el-select v-else-if="row.key === 'pricingMethod'" v-model="row.value" @change="handleFunctionChange(row)">
+                  <el-switch 
+                    v-else-if="row.key === 'allowNegativeInventory'" 
+                    v-model="row.value" 
+                    @change="() => handleFunctionChange(row)" 
+                  />
+                  <el-select 
+                    v-else-if="row.key === 'pricingMethod'" 
+                    v-model="row.value" 
+                    @change="() => handleFunctionChange(row)"
+                  >
                     <el-option label="先进先出" value="fifo" />
                     <el-option label="基础计价" value="base" />
                     <el-option label="移动平均" value="ma" />
                   </el-select>
-                  <el-select v-else-if="row.key === 'accountingType'" v-model="row.value" @change="handleFunctionChange(row)">
+                  <el-select 
+                    v-else-if="row.key === 'accountingType'" 
+                    v-model="row.value" 
+                    @change="() => handleFunctionChange(row)"
+                  >
                     <el-option label="分仓核算" value="warehouse" />
                     <el-option label="总仓核算" value="headquarters" />
                   </el-select>
-                  <el-select v-else-if="row.key === 'costRule'" v-model="row.value" @change="handleFunctionChange(row)">
+                  <el-select 
+                    v-else-if="row.key === 'costRule'" 
+                    v-model="row.value" 
+                    @change="() => handleFunctionChange(row)"
+                  >
                     <el-option label="结存结余" value="balance" />
                     <el-option label="辅助属性" value="attr" />
                     <el-option label="批次日期" value="batch" />
                     <el-option label="属性批次" value="aab" />
                   </el-select>
-                  <el-select v-else-if="row.key === 'quantityDecimal'" v-model="row.value" @change="handleFunctionChange(row)">
+                  <el-select 
+                    v-else-if="row.key === 'quantityDecimal'" 
+                    v-model="row.value" 
+                    @change="() => handleFunctionChange(row)"
+                  >
                     <el-option label="0位小数" :value="0" />
                     <el-option label="1位小数" :value="1" />
                     <el-option label="2位小数" :value="2" />
                     <el-option label="3位小数" :value="3" />
                     <el-option label="4位小数" :value="4" />
                   </el-select>
-                  <el-select v-else-if="row.key === 'amountDecimal'" v-model="row.value" @change="handleFunctionChange(row)">
+                  <el-select 
+                    v-else-if="row.key === 'amountDecimal'" 
+                    v-model="row.value" 
+                    @change="() => handleFunctionChange(row)"
+                  >
                     <el-option label="2位小数" :value="2" />
                     <el-option label="3位小数" :value="3" />
                     <el-option label="4位小数" :value="4" />
                   </el-select>
-                  <el-input-number v-else-if="row.key === 'reportDays'" v-model="row.value" :min="0" :precision="0" style="width: 120px" @change="handleFunctionChange(row)" />
+                  <el-input-number 
+                    v-else-if="row.key === 'reportDays'" 
+                    v-model="row.value" 
+                    :min="0" 
+                    :precision="0" 
+                    style="width: 120px" 
+                    @change="() => handleFunctionChange(row)"
+                  />
                 </template>
               </el-table-column>
               <el-table-column prop="description" label="功能说明" />
@@ -144,8 +192,46 @@ import { getSystemSettings, saveSystemSettings, SystemConfigTransformer } from '
 import type { MyFormProps } from '@/components/myform/type'
 import type { MyTableColumn, PageDTO } from '@/components/mytable/type'
 
+// 定义表单数据类型
+interface BasicConfig {
+  systemName: string
+  companyName: string
+  filingInfo: string
+  notice: string
+}
+
+interface FunctionConfig {
+  autoAudit: boolean
+  enableTax: boolean
+  taxRate: number
+  allowNegativeInventory: boolean
+  pricingMethod: string
+  accountingType: string
+  costRule: string
+  quantityDecimal: number
+  amountDecimal: number
+  reportDays: number
+}
+
+interface LogisticsConfig {
+  key: string
+  name: string
+  enabled: boolean
+}
+
+interface SystemSettingsFormData {
+  basic: BasicConfig
+  function: FunctionConfig
+  logistics: LogisticsConfig[]
+  brand: string[]
+  unit: string[]
+  customerCategory: string[]
+  customerGrade: string[]
+  supplierCategory: string[]
+}
+
 // 表单数据
-const formData = reactive({
+const formData = reactive<SystemSettingsFormData>({
   basic: {
     systemName: '',
     companyName: '',
@@ -187,8 +273,139 @@ const tabs = [
 ]
 const currentTab = ref('basic')
 
-// 功能参数表格数据（演示页结构）
-const functionTableDataArr = computed(() => functionRows)
+// 功能参数表格数据
+const functionRows = ref([
+  {
+    key: 'autoAudit',
+    name: '自动审核',
+    value: formData.function.autoAudit,
+    type: 'switch',
+    description: '启用后单据模块将自动审核'
+  },
+  {
+    key: 'enableTax',
+    name: '启用税金',
+    value: formData.function.enableTax,
+    extra: formData.function.taxRate,
+    description: '增值税税率'
+  },
+  {
+    key: 'allowNegativeInventory',
+    name: '允许负库存',
+    value: formData.function.allowNegativeInventory,
+    type: 'switch',
+    description: '启用后商品库存将允许为负数'
+  },
+  {
+    key: 'pricingMethod',
+    name: '计价方法',
+    value: formData.function.pricingMethod,
+    type: 'select',
+    options: [
+      { label: '先进先出', value: 'fifo' },
+      { label: '基础计价', value: 'base' },
+      { label: '移动平均', value: 'ma' }
+    ],
+    description: '根据实际情况选择相应计价方法'
+  },
+  {
+    key: 'accountingType',
+    name: '核算类型',
+    value: formData.function.accountingType,
+    type: 'select',
+    options: [
+      { label: '分仓核算', value: 'warehouse' },
+      { label: '总仓核算', value: 'headquarters' }
+    ],
+    description: '根据实际情况选择相应核算类型'
+  },
+  {
+    key: 'costRule',
+    name: '成本规则',
+    value: formData.function.costRule,
+    type: 'select',
+    options: [
+      { label: '结存结余', value: 'balance' },
+      { label: '辅助属性', value: 'attr' },
+      { label: '批次日期', value: 'batch' },
+      { label: '属性批次', value: 'aab' }
+    ],
+    description: '根据实际情况选择相应成本规则'
+  },
+  {
+    key: 'quantityDecimal',
+    name: '数量位数',
+    value: formData.function.quantityDecimal,
+    type: 'select',
+    options: [
+      { label: '0位小数', value: 0 },
+      { label: '1位小数', value: 1 },
+      { label: '2位小数', value: 2 },
+      { label: '3位小数', value: 3 },
+      { label: '4位小数', value: 4 }
+    ],
+    description: '全局数量小数位数范围'
+  },
+  {
+    key: 'amountDecimal',
+    name: '金额位数',
+    value: formData.function.amountDecimal,
+    type: 'select',
+    options: [
+      { label: '2位小数', value: 2 },
+      { label: '3位小数', value: 3 },
+      { label: '4位小数', value: 4 }
+    ],
+    description: '全局金额小数位数范围'
+  },
+  {
+    key: 'reportDays',
+    name: '报表天数',
+    value: formData.function.reportDays,
+    type: 'number',
+    description: '全局报表统计天数范围'
+  }
+])
+
+// 功能参数表格数据计算属性
+const functionTableDataArr = computed(() => {
+  // 每次计算时同步最新的表单数据到表格数据
+  const rows = functionRows.value.map(row => {
+    const newRow = { ...row }
+    switch (row.key) {
+      case 'autoAudit':
+        newRow.value = formData.function.autoAudit
+        break
+      case 'enableTax':
+        newRow.value = formData.function.enableTax
+        newRow.extra = formData.function.taxRate
+        break
+      case 'allowNegativeInventory':
+        newRow.value = formData.function.allowNegativeInventory
+        break
+      case 'pricingMethod':
+        newRow.value = formData.function.pricingMethod
+        break
+      case 'accountingType':
+        newRow.value = formData.function.accountingType
+        break
+      case 'costRule':
+        newRow.value = formData.function.costRule
+        break
+      case 'quantityDecimal':
+        newRow.value = formData.function.quantityDecimal
+        break
+      case 'amountDecimal':
+        newRow.value = formData.function.amountDecimal
+        break
+      case 'reportDays':
+        newRow.value = formData.function.reportDays
+        break
+    }
+    return newRow
+  })
+  return rows
+})
 
 // 功能参数表格列配置
 const functionColumns: MyTableColumn[] = [
@@ -212,100 +429,6 @@ const logisticsColumns: MyTableColumn[] = [
   { prop: 'enabled', label: '启用状态', width: '150' },
   { prop: 'operate', label: '操作', width: '120' }
 ]
-
-// 功能参数行数据
-const functionRows = reactive([
-  {
-    key: 'autoAudit',
-    name: '自动审核',
-    value: computed(() => formData.function.autoAudit),
-    type: 'switch',
-    description: '启用后单据模块将自动审核'
-  },
-  {
-    key: 'enableTax',
-    name: '启用税金',
-    value: computed(() => formData.function.enableTax),
-    extra: computed(() => formData.function.taxRate),
-    description: '增值税税率'
-  },
-  {
-    key: 'allowNegativeInventory',
-    name: '允许负库存',
-    value: computed(() => formData.function.allowNegativeInventory),
-    type: 'switch',
-    description: '启用后商品库存将允许为负数'
-  },
-  {
-    key: 'pricingMethod',
-    name: '计价方法',
-    value: computed(() => formData.function.pricingMethod),
-    type: 'select',
-    options: [
-      { label: '先进先出', value: 'fifo' },
-      { label: '基础计价', value: 'base' },
-      { label: '移动平均', value: 'ma' }
-    ],
-    description: '根据实际情况选择相应计价方法'
-  },
-  {
-    key: 'accountingType',
-    name: '核算类型',
-    value: computed(() => formData.function.accountingType),
-    type: 'select',
-    options: [
-      { label: '分仓核算', value: 'warehouse' },
-      { label: '总仓核算', value: 'headquarters' }
-    ],
-    description: '根据实际情况选择相应核算类型'
-  },
-  {
-    key: 'costRule',
-    name: '成本规则',
-    value: computed(() => formData.function.costRule),
-    type: 'select',
-    options: [
-      { label: '结存结余', value: 'balance' },
-      { label: '辅助属性', value: 'attr' },
-      { label: '批次日期', value: 'batch' },
-      { label: '属性批次', value: 'aab' }
-    ],
-    description: '根据实际情况选择相应成本规则'
-  },
-  {
-    key: 'quantityDecimal',
-    name: '数量位数',
-    value: computed(() => formData.function.quantityDecimal),
-    type: 'select',
-    options: [
-      { label: '0位小数', value: 0 },
-      { label: '1位小数', value: 1 },
-      { label: '2位小数', value: 2 },
-      { label: '3位小数', value: 3 },
-      { label: '4位小数', value: 4 }
-    ],
-    description: '全局数量小数位数范围'
-  },
-  {
-    key: 'amountDecimal',
-    name: '金额位数',
-    value: computed(() => formData.function.amountDecimal),
-    type: 'select',
-    options: [
-      { label: '2位小数', value: 2 },
-      { label: '3位小数', value: 3 },
-      { label: '4位小数', value: 4 }
-    ],
-    description: '全局金额小数位数范围'
-  },
-  {
-    key: 'reportDays',
-    name: '报表天数',
-    value: computed(() => formData.function.reportDays),
-    type: 'number',
-    description: '全局报表统计天数范围'
-  }
-])
 
 // 工具函数
 const isListConfig = (prop: string) => {
@@ -348,39 +471,88 @@ const getCurrentTabLabel = () => {
   const tab = tabs.find((t) => t.name === currentTab.value)
   return tab ? tab.label : '系统设置'
 }
+
+// 测试当前数据状态
+const handleTestData = () => {
+  console.log('🧪 当前表单数据:', JSON.parse(JSON.stringify(formData)))
+  console.log('🧪 当前功能参数表格数据:', functionTableDataArr.value)
+}
+
+// 功能参数变更处理
 const handleFunctionChange = (row: any) => {
+  console.log('功能参数变更:', row.key, '值:', row.value, '额外值:', row.extra)
+  
   switch (row.key) {
     case 'autoAudit':
-      formData.function.autoAudit = row.value
+      formData.function.autoAudit = Boolean(row.value)
       break
     case 'enableTax':
-      formData.function.enableTax = row.value
-      if (row.extra !== undefined) {
-        formData.function.taxRate = row.extra
+      formData.function.enableTax = Boolean(row.value)
+      if (row.extra !== undefined && row.extra !== null) {
+        formData.function.taxRate = Number(row.extra) || 13
       }
       break
     case 'allowNegativeInventory':
-      formData.function.allowNegativeInventory = row.value
+      formData.function.allowNegativeInventory = Boolean(row.value)
       break
     case 'pricingMethod':
-      formData.function.pricingMethod = row.value
+      formData.function.pricingMethod = String(row.value || 'fifo')
       break
     case 'accountingType':
-      formData.function.accountingType = row.value
+      formData.function.accountingType = String(row.value || 'warehouse')
       break
     case 'costRule':
-      formData.function.costRule = row.value
+      formData.function.costRule = String(row.value || 'balance')
       break
     case 'quantityDecimal':
-      formData.function.quantityDecimal = row.value
+      formData.function.quantityDecimal = Number(row.value) || 2
       break
     case 'amountDecimal':
-      formData.function.amountDecimal = row.value
+      formData.function.amountDecimal = Number(row.value) || 2
       break
     case 'reportDays':
-      formData.function.reportDays = row.value
+      formData.function.reportDays = Number(row.value) || 365
       break
   }
+  
+  // 立即更新表格数据
+  updateFunctionRows()
+}
+
+// 添加更新函数行数据的函数
+const updateFunctionRows = () => {
+  functionRows.value.forEach(row => {
+    switch (row.key) {
+      case 'autoAudit':
+        row.value = formData.function.autoAudit
+        break
+      case 'enableTax':
+        row.value = formData.function.enableTax
+        row.extra = formData.function.taxRate
+        break
+      case 'allowNegativeInventory':
+        row.value = formData.function.allowNegativeInventory
+        break
+      case 'pricingMethod':
+        row.value = formData.function.pricingMethod
+        break
+      case 'accountingType':
+        row.value = formData.function.accountingType
+        break
+      case 'costRule':
+        row.value = formData.function.costRule
+        break
+      case 'quantityDecimal':
+        row.value = formData.function.quantityDecimal
+        break
+      case 'amountDecimal':
+        row.value = formData.function.amountDecimal
+        break
+      case 'reportDays':
+        row.value = formData.function.reportDays
+        break
+    }
+  })
 }
 
 const handleLogisticsChange = () => {
@@ -407,36 +579,68 @@ const handleDeleteLogistics = (row: any) => {
 // 获取系统设置
 const fetchSystemSettings = () => {
   return getSystemSettings().then(res => {
+    console.log('获取系统设置接口完整响应:', res)
+    console.log('响应数据 data 字段:', res.data)
+    
     if (res.code === 10000) {
+      // 检查数据是否存在
+      if (!res.data || res.data.length === 0) {
+        console.warn('后端返回空数据数组，使用默认值')
+        ElMessage.info('暂无系统配置数据，使用默认值')
+        return
+      }
+      
       // 使用数据转换器将后端格式转换为前端格式
       const transformedData = SystemConfigTransformer.transformFromApiFormat(res.data || [])
-      // 手动合并数据，避免使用Object.assign
+      console.log('转换后的数据:', transformedData)
+      
+      // 详细检查每个字段
+      console.log('🔍 基础信息:', transformedData.basic)
+      console.log('🔍 功能参数:', transformedData.function)
+      console.log('🔍 物流配置:', transformedData.logistics)
+      console.log('🔍 品牌列表:', transformedData.brand)
+      
+      // 手动合并数据，确保每个字段都被正确处理
       if (transformedData.basic) {
-        formData.basic = { ...formData.basic, ...transformedData.basic }
+        // 修复类型错误：使用类型安全的属性访问
+        const basicKeys = Object.keys(transformedData.basic) as Array<keyof BasicConfig>
+        basicKeys.forEach(key => {
+          if (transformedData.basic[key] !== undefined) {
+            formData.basic[key] = transformedData.basic[key]
+          }
+        })
       }
+      
       if (transformedData.function) {
-        formData.function = { ...formData.function, ...transformedData.function }
+        // 修复类型错误：使用类型安全的属性访问
+        const functionKeys = Object.keys(transformedData.function) as Array<keyof FunctionConfig>
+        functionKeys.forEach(key => {
+          if (transformedData.function[key] !== undefined) {
+              formData.function[key] = transformedData.function[key] as never
+          }
+        })
       }
-      if (transformedData.logistics) {
+      
+      if (transformedData.logistics && Array.isArray(transformedData.logistics)) {
         formData.logistics = [...transformedData.logistics]
       }
-      if (transformedData.brand) {
-        formData.brand = [...transformedData.brand] as never[]
-      }
-      if (transformedData.unit) {
-        formData.unit = [...transformedData.unit] as never[]
-      }
-      if (transformedData.customerCategory) {
-        formData.customerCategory = [...transformedData.customerCategory] as never[]
-      }
-      if (transformedData.customerGrade) {
-        formData.customerGrade = [...transformedData.customerGrade] as never[]
-      }
-      if (transformedData.supplierCategory) {
-        formData.supplierCategory = [...transformedData.supplierCategory] as never[]
-      }
+      
+      // 列表配置 - 修复类型错误
+      const listConfigs = ['brand', 'unit', 'customerCategory', 'customerGrade', 'supplierCategory'] as const
+      listConfigs.forEach(key => {
+        if (transformedData[key] && Array.isArray(transformedData[key])) {
+          // 使用类型断言确保类型安全
+          formData[key] = [...transformedData[key] as string[]]
+        }
+      })
+      
+      // 数据加载完成后，更新功能参数表格数据
+      updateFunctionRows()
+      
+      console.log('最终表单数据:', JSON.parse(JSON.stringify(formData)))
       ElMessage.success('配置信息加载成功')
     } else {
+      console.error('接口返回错误:', res.message)
       ElMessage.error(res.message || '获取配置信息失败')
     }
   }).catch(error => {
@@ -446,11 +650,11 @@ const fetchSystemSettings = () => {
 }
 
 // 保存设置
-const handleSave = (data: any) => {
+const handleSave = () => {
   ElMessageBox.confirm('确定要保存系统设置吗？', '确认保存', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
   }).then(() => {
     // 使用数据转换器将前端格式转换为后端格式
     const apiData = SystemConfigTransformer.transformToApiFormat(formData)
@@ -458,6 +662,8 @@ const handleSave = (data: any) => {
   }).then(res => {
     if (res.code === 10000) {
       ElMessage.success('系统设置保存成功！')
+      // 保存成功后重新加载配置，确保数据同步
+      fetchSystemSettings()
     } else {
       ElMessage.error(res.message || '保存失败，请稍后重试')
     }
@@ -473,7 +679,10 @@ const handleSave = (data: any) => {
 
 // 页面加载时获取数据
 onMounted(() => {
-  fetchSystemSettings()
+  fetchSystemSettings().finally(() => {
+    // 确保表单有默认值
+    console.log('当前表单数据:', JSON.parse(JSON.stringify(formData)))
+  })
 })
 </script>
 
