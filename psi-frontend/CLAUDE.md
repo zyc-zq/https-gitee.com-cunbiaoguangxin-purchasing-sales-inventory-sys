@@ -93,6 +93,17 @@ export function successResponse<T>(data: T, message: string = '操作成功') {
 1. 主动添加**数字**序号，便于我阅读文档。
 2. 主动**维护正确的数字序号顺序**。如果你处理的 markdown 文档，其手动添加的序号顺序不对，请你及时的更新序号顺序。
 
+## 报告编写规范
+
+在大多数情况下，你的更改是**不需要**编写任何说明报告的。但是每当你需要编写报告时，请你首先遵循以下要求：
+
+- 报告地址： 默认在 `docs\reports` 文件夹内编写报告。
+- 报告文件格式： `*.md` 通常是 markdown 文件格式。
+- 报告文件名称命名要求：
+  1. 前缀以日期命名。包括年月日。日期格式 `YYYY-MM-DD` 。
+  2. 用小写英文加短横杠的方式命名。
+- 报告语言： 默认用简体中文。
+
 ## 项目概述
 
 这是一个基于 Vue 3 + TypeScript + Vite 构建的进销存管理系统(PSI - Purchase, Sales, Inventory)前端项目。项目使用 Element Plus 作为 UI 组件库,采用 Pinia 进行状态管理,Vue Router 进行路由管理。
