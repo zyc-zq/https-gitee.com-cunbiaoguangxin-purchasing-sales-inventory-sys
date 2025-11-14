@@ -5,114 +5,141 @@
 #include <fstream>
 #include <iostream>
 
-/**
- * 构建查询条件
- */
-std::string CashBankListDAO::queryConditionBuilder(const CashBankListQuery::Wrapper& query, SqlParams& params)
-{
-    std::stringstream sqlCondition;
-    bool hasCondition = false;
-
-    // 账户名称筛选
-    if (query->accountName) {
-        sqlCondition << " AND a.name = ?";
-        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
-        hasCondition = true;
-    }
-
-    // 客户筛选
-    if (query->customer) {
-        sqlCondition << " AND (ice.customer = ? OR imy.customer = ? OR sell.customer = ? OR sre.customer = ?)";
-        std::string custId = query->customer.getValue("");
-        SQLPARAMS_PUSH(params, "s", std::string, custId);
-        SQLPARAMS_PUSH(params, "s", std::string, custId);
-        SQLPARAMS_PUSH(params, "s", std::string, custId);
-        SQLPARAMS_PUSH(params, "s", std::string, custId);
-        hasCondition = true;
-    }
-
-    // 供应商筛选
-    if (query->supplier) {
-        sqlCondition << " AND (bre.supplier = ? OR oce.supplier = ? OR omy.supplier = ? OR buy.supplier = ?)";
-        std::string suppId = query->supplier.getValue("");
-        SQLPARAMS_PUSH(params, "s", std::string, suppId);
-        SQLPARAMS_PUSH(params, "s", std::string, suppId);
-        SQLPARAMS_PUSH(params, "s", std::string, suppId);
-        SQLPARAMS_PUSH(params, "s", std::string, suppId);
-        hasCondition = true;
-    }
-
-    // 开始时间筛选
-    if (query->startTime) {
-        sqlCondition << " AND COALESCE(allot.time, bre.time, ice.time, imy.time, sell.time, sre.time, oce.time, omy.time, buy.time) >= ?";
-        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
-        hasCondition = true;
-    }
-
-    // 结束时间筛选
-    if (query->endTime) {
-        sqlCondition << " AND COALESCE(allot.time, bre.time, ice.time, imy.time, sell.time, sre.time, oce.time, omy.time, buy.time) <= ?";
-        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
-        hasCondition = true;
-    }
-
-    // 制单人筛选
-    if (query->user) {
-        sqlCondition << " AND (allot.user = ? OR bre.user = ? OR ice.user = ? OR imy.user = ? OR sell.user = ? OR sre.user = ? OR oce.user = ? OR omy.user = ? OR buy.user = ?)";
-        std::string userId = query->user.getValue("");
-        SQLPARAMS_PUSH(params, "s", std::string, userId);
-        SQLPARAMS_PUSH(params, "s", std::string, userId);
-        SQLPARAMS_PUSH(params, "s", std::string, userId);
-        SQLPARAMS_PUSH(params, "s", std::string, userId);
-        SQLPARAMS_PUSH(params, "s", std::string, userId);
-        SQLPARAMS_PUSH(params, "s", std::string, userId);
-        SQLPARAMS_PUSH(params, "s", std::string, userId);
-        SQLPARAMS_PUSH(params, "s", std::string, userId);
-        SQLPARAMS_PUSH(params, "s", std::string, userId);
-        hasCondition = true;
-    }
-
-    return sqlCondition.str();
-}
-
 uint64_t CashBankListDAO::count(const CashBankListQuery::Wrapper& query)
 {
     SqlParams params;
     std::stringstream sql;
 
     sql << "SELECT COUNT(*) FROM ("
-        "(SELECT DISTINCT CONCAT(a.id, '_allot_in_', allot.id) AS unique_id "  // 转入流水唯一标识
+        // 1. allot转入流水
+        "(SELECT DISTINCT CONCAT(a.id, '_allot_in_', allot.id) AS unique_id "
         "FROM account a "
-        "LEFT JOIN allot_info ai ON ai.tat = a.id "  // 转入账户：tat关联
+        "LEFT JOIN allot_info ai ON ai.tat = a.id "
         "LEFT JOIN allot ON allot.id = ai.pid AND allot.id IS NOT NULL "
         "LEFT JOIN frame f_allot ON allot.frame = f_allot.id "
         "LEFT JOIN user u_allot ON allot.user = u_allot.id "
-        "WHERE allot.id IS NOT NULL) "
+        "WHERE allot.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->startTime) { 
+        sql << "AND allot.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) {
+        sql << "AND allot.time <= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) {
+        sql << "AND allot.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    // 客户/供应商条件
+    if (query->customer || query->supplier) { 
+        sql << "AND 1 = 0 "; 
+    }
+    sql << ") "
         "UNION ALL "
-        "(SELECT DISTINCT CONCAT(a.id, '_allot_out_', allot.id) AS unique_id "  // 转出流水唯一标识
+        // 2. allot转出流水
+        "(SELECT DISTINCT CONCAT(a.id, '_allot_out_', allot.id) AS unique_id "
         "FROM account a "
-        "LEFT JOIN allot_info ai ON ai.account = a.id "  // 转出账户：account关联
+        "LEFT JOIN allot_info ai ON ai.account = a.id "
         "LEFT JOIN allot ON allot.id = ai.pid AND allot.id IS NOT NULL "
         "LEFT JOIN frame f_allot ON allot.frame = f_allot.id "
         "LEFT JOIN user u_allot ON allot.user = u_allot.id "
-        "WHERE allot.id IS NOT NULL) "
+        "WHERE allot.id IS NOT NULL ";
+    if (query->accountName) {
+        sql << "AND a.name = ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue("")); 
+    }
+    if (query->startTime) { 
+        sql << "AND allot.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) { 
+        sql << "AND allot.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+    }
+    if (query->user) {
+        sql << "AND allot.user = (SELECT id FROM user WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    // 客户/供应商条
+    if (query->customer || query->supplier) {
+        sql << "AND 1 = 0 ";
+    }
+    sql << ") "
         "UNION ALL "
+        // 3. bre表
         "(SELECT DISTINCT CONCAT(a.id, '_bre_', bre.id) AS unique_id "
         "FROM account a "
         "LEFT JOIN bre ON bre.account = a.id AND bre.id IS NOT NULL "
         "LEFT JOIN supplier s_bre ON bre.supplier = s_bre.id "
         "LEFT JOIN frame f_bre ON bre.frame = f_bre.id "
         "LEFT JOIN user u_bre ON bre.user = u_bre.id "
-        "WHERE bre.id IS NOT NULL) "
+        "WHERE bre.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->supplier) {
+        sql << "AND bre.supplier = (SELECT id FROM supplier WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->supplier.getValue("")); 
+    }
+    if (query->startTime) { 
+        sql << "AND bre.time >= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) {
+        sql << "AND bre.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) { 
+        sql << "AND bre.user = (SELECT id FROM user WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    // 客户条件
+    if (query->customer) { 
+        sql << "AND 1 = 0 "; 
+    }
+    sql << ") "
         "UNION ALL "
+        // 4. ice表
         "(SELECT DISTINCT CONCAT(a.id, '_ice_', ice.id) AS unique_id "
         "FROM account a "
         "LEFT JOIN ice ON ice.account = a.id AND ice.id IS NOT NULL "
         "LEFT JOIN customer c_ice ON ice.customer = c_ice.id "
         "LEFT JOIN frame f_ice ON ice.frame = f_ice.id "
         "LEFT JOIN user u_ice ON ice.user = u_ice.id "
-        "WHERE ice.id IS NOT NULL) "
+        "WHERE ice.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->customer) {
+        sql << "AND ice.customer = (SELECT id FROM customer WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue("")); 
+    }
+    if (query->startTime) { 
+        sql << "AND ice.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) { 
+        sql << "AND ice.time <= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) { 
+        sql << "AND ice.user = (SELECT id FROM user WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    // 供应商条件
+    if (query->supplier) { 
+        sql << "AND 1 = 0 ";
+    }
+    sql << ") "
         "UNION ALL "
+        // 5. imy表
         "(SELECT DISTINCT CONCAT(a.id, '_imy_', imy.id) AS unique_id "
         "FROM account a "
         "LEFT JOIN imy_info ii ON ii.account = a.id "
@@ -120,32 +147,135 @@ uint64_t CashBankListDAO::count(const CashBankListQuery::Wrapper& query)
         "LEFT JOIN customer c_imy ON imy.customer = c_imy.id "
         "LEFT JOIN frame f_imy ON imy.frame = f_imy.id "
         "LEFT JOIN user u_imy ON imy.user = u_imy.id "
-        "WHERE imy.id IS NOT NULL) "
+        "WHERE imy.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue("")); 
+    }
+    if (query->customer) {
+        sql << "AND imy.customer = (SELECT id FROM customer WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue("")); 
+    }
+    if (query->startTime) {
+        sql << "AND imy.time >= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+    }
+    if (query->endTime) { 
+        sql << "AND imy.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+    }
+    if (query->user) { 
+        sql << "AND imy.user = (SELECT id FROM user WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    // 供应商条件
+    if (query->supplier) { 
+        sql << "AND 1 = 0 "; 
+    }
+    sql << ") "
         "UNION ALL "
+        // 6. sell表
         "(SELECT DISTINCT CONCAT(a.id, '_sell_', sell.id) AS unique_id "
         "FROM account a "
         "LEFT JOIN sell ON sell.account = a.id AND sell.id IS NOT NULL "
         "LEFT JOIN customer c_sell ON sell.customer = c_sell.id "
         "LEFT JOIN frame f_sell ON sell.frame = f_sell.id "
         "LEFT JOIN user u_sell ON sell.user = u_sell.id "
-        "WHERE sell.id IS NOT NULL) "
+        "WHERE sell.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->customer) {
+        sql << "AND sell.customer = (SELECT id FROM customer WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue("")); 
+    }
+    if (query->startTime) {
+        sql << "AND sell.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+    }
+    if (query->endTime) { 
+        sql << "AND sell.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+    }
+    if (query->user) {
+        sql << "AND sell.user = (SELECT id FROM user WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+    }
+    // 供应商条件
+    if (query->supplier) { 
+        sql << "AND 1 = 0 "; 
+    }
+    sql << ") "
         "UNION ALL "
+        // 7. sre表
         "(SELECT DISTINCT CONCAT(a.id, '_sre_', sre.id) AS unique_id "
         "FROM account a "
         "LEFT JOIN sre ON sre.account = a.id AND sre.id IS NOT NULL "
         "LEFT JOIN customer c_sre ON sre.customer = c_sre.id "
         "LEFT JOIN frame f_sre ON sre.frame = f_sre.id "
         "LEFT JOIN user u_sre ON sre.user = u_sre.id "
-        "WHERE sre.id IS NOT NULL) "
+        "WHERE sre.id IS NOT NULL ";
+    if (query->accountName) {
+        sql << "AND a.name = ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue("")); 
+    }
+    if (query->customer) {
+        sql << "AND sre.customer = (SELECT id FROM customer WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue("")); 
+    }
+    if (query->startTime) {
+        sql << "AND sre.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) {
+        sql << "AND sre.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) {
+        sql << "AND sre.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+    }
+    // 供应商条件
+    if (query->supplier) { 
+        sql << "AND 1 = 0 "; }
+    sql << ") "
         "UNION ALL "
+        // 8. oce表
         "(SELECT DISTINCT CONCAT(a.id, '_oce_', oce.id) AS unique_id "
         "FROM account a "
         "LEFT JOIN oce ON oce.account = a.id AND oce.id IS NOT NULL "
         "LEFT JOIN supplier s_oce ON oce.supplier = s_oce.id "
         "LEFT JOIN frame f_oce ON oce.frame = f_oce.id "
         "LEFT JOIN user u_oce ON oce.user = u_oce.id "
-        "WHERE oce.id IS NOT NULL) "
+        "WHERE oce.id IS NOT NULL ";
+    if (query->accountName) {
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue("")); 
+    }
+    if (query->supplier) { 
+        sql << "AND oce.supplier = (SELECT id FROM supplier WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->supplier.getValue("")); 
+    }
+    if (query->startTime) { 
+        sql << "AND oce.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) { 
+        sql << "AND oce.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) {
+        sql << "AND oce.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    // 客户条件
+    if (query->customer) { 
+        sql << "AND 1 = 0 "; 
+    }
+    sql << ") "
         "UNION ALL "
+        // 9. omy表
         "(SELECT DISTINCT CONCAT(a.id, '_omy_', omy.id) AS unique_id "
         "FROM account a "
         "LEFT JOIN omy_info oi ON oi.account = a.id "
@@ -153,21 +283,67 @@ uint64_t CashBankListDAO::count(const CashBankListQuery::Wrapper& query)
         "LEFT JOIN supplier s_omy ON omy.supplier = s_omy.id "
         "LEFT JOIN frame f_omy ON omy.frame = f_omy.id "
         "LEFT JOIN user u_omy ON omy.user = u_omy.id "
-        "WHERE omy.id IS NOT NULL) "
+        "WHERE omy.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue("")); 
+    }
+    if (query->supplier) { 
+        sql << "AND omy.supplier = (SELECT id FROM supplier WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->supplier.getValue(""));
+    }
+    if (query->startTime) {
+        sql << "AND omy.time >= ? "; 
+    SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) {
+        sql << "AND omy.time <= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+    }
+    if (query->user) {
+        sql << "AND omy.user = (SELECT id FROM user WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    // 客户条件
+    if (query->customer) { 
+        sql << "AND 1 = 0 ";
+    }
+    sql << ") "
         "UNION ALL "
+        // 10. buy表
         "(SELECT DISTINCT CONCAT(a.id, '_buy_', buy.id) AS unique_id "
         "FROM account a "
         "LEFT JOIN buy ON buy.account = a.id AND buy.id IS NOT NULL "
         "LEFT JOIN supplier s_buy ON buy.supplier = s_buy.id "
         "LEFT JOIN frame f_buy ON buy.frame = f_buy.id "
         "LEFT JOIN user u_buy ON buy.user = u_buy.id "
-        "WHERE buy.id IS NOT NULL) "
-        ") AS sub_query WHERE 1=1 ";
+        "WHERE buy.id IS NOT NULL ";
+    if (query->accountName) {
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->supplier) { 
+        sql << "AND buy.supplier = (SELECT id FROM supplier WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->supplier.getValue("")); 
+    }
+    if (query->startTime) {
+        sql << "AND buy.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+    }
+    if (query->endTime) {
+        sql << "AND buy.time <= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+    }
+    if (query->user) {
+        sql << "AND buy.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    // 客户条件
+    if (query->customer) {
+        sql << "AND 1 = 0 ";
+    }
+    sql << ")) AS sub_query";
 
-    // 拼接查询条件
-    sql << queryConditionBuilder(query, params);
-
-    //std::cout << "[CashBankListDAO] Count SQL:" << sql.str() << std::endl;
     return getSqlSession()->executeQueryNumerical(sql.str(), params);
 }
 
@@ -185,19 +361,18 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "number, "
         "income, "
         "outcome, "
-        // 账户余额
         "initial + "
         "SUM(income) OVER (PARTITION BY accountId ORDER BY "
-        "CASE WHEN time IS NOT NULL THEN time ELSE '' END ASC, number ASC) - "
+        "CASE WHEN time IS NOT NULL THEN time ELSE '1970-01-01 00:00:00' END ASC, number ASC) - "
         "SUM(outcome) OVER (PARTITION BY accountId ORDER BY "
-        "CASE WHEN time IS NOT NULL THEN time ELSE '' END ASC, number ASC) AS balance, "
+        "CASE WHEN time IS NOT NULL THEN time ELSE '1970-01-01 00:00:00' END ASC, number ASC) AS balance, "
         "user, "
         "data, "
-        "accountTotalIncome, "
-        "accountTotalOutcome, "
+        "SUM(income) OVER (PARTITION BY accountId) AS accountTotalIncome, "
+        "SUM(outcome) OVER (PARTITION BY accountId) AS accountTotalOutcome, "
         "initial "
         "FROM ("
-        // 1. allot转入流水（收入）
+        // 1. allot转入流水
         "(SELECT "
         "a.id AS accountId, "
         "a.name AS accountName, "
@@ -210,17 +385,36 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "0 AS outcome, "
         "u_allot.name AS user, "
         "allot.data AS data, "
-        "a.initial AS initial, "
-        "SUM(allot.total) OVER (PARTITION BY a.id) AS accountTotalIncome, "  // 账户总收入
-        "0 AS accountTotalOutcome "  // 转入流水无支出
+        "a.initial AS initial "  
         "FROM account a "
         "LEFT JOIN allot_info ai ON ai.tat = a.id "
         "LEFT JOIN allot ON allot.id = ai.pid AND allot.id IS NOT NULL "
         "LEFT JOIN frame f_allot ON allot.frame = f_allot.id "
         "LEFT JOIN user u_allot ON allot.user = u_allot.id "
-        "WHERE allot.id IS NOT NULL) "
+        "WHERE allot.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue("")); 
+    }
+    if (query->startTime) { 
+        sql << "AND allot.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) { 
+        sql << "AND allot.time <= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) { 
+        sql << "AND allot.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    // 客户/供应商条件
+    if (query->customer || query->supplier) { 
+        sql << "AND 1 = 0 "; 
+    }
+    sql << ") "
         "UNION ALL "
-        // 2. allot转出流水（支出）
+        // 2. allot转出流水
         "(SELECT "
         "a.id AS accountId, "
         "a.name AS accountName, "
@@ -233,15 +427,34 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "allot.total AS outcome, "
         "u_allot.name AS user, "
         "allot.data AS data, "
-        "a.initial AS initial, "
-        "0 AS accountTotalIncome, "  // 转出流水无收入
-        "SUM(allot.total) OVER (PARTITION BY a.id) AS accountTotalOutcome "  // 账户总支出
+        "a.initial AS initial " 
         "FROM account a "
         "LEFT JOIN allot_info ai ON ai.account = a.id "
         "LEFT JOIN allot ON allot.id = ai.pid AND allot.id IS NOT NULL "
         "LEFT JOIN frame f_allot ON allot.frame = f_allot.id "
         "LEFT JOIN user u_allot ON allot.user = u_allot.id "
-        "WHERE allot.id IS NOT NULL) "
+        "WHERE allot.id IS NOT NULL ";
+    if (query->accountName) {
+        sql << "AND a.name = ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue("")); 
+    }
+    if (query->startTime) { 
+        sql << "AND allot.time >= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) { 
+        sql << "AND allot.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) { 
+        sql << "AND allot.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+    }
+    // 客户/供应商条件
+    if (query->customer || query->supplier) { 
+        sql << "AND 1 = 0 "; 
+    }
+    sql << ") "
         "UNION ALL "
         // 3. bre表
         "(SELECT "
@@ -256,15 +469,38 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "0 AS outcome, "
         "u_bre.name AS user, "
         "bre.data AS data, "
-        "a.initial AS initial, "
-        "SUM(bre.actual) OVER (PARTITION BY a.id) AS accountTotalIncome, "
-        "0 AS accountTotalOutcome "
+        "a.initial AS initial "  
         "FROM account a "
         "LEFT JOIN bre ON bre.account = a.id AND bre.id IS NOT NULL "
         "LEFT JOIN supplier s_bre ON bre.supplier = s_bre.id "
         "LEFT JOIN frame f_bre ON bre.frame = f_bre.id "
         "LEFT JOIN user u_bre ON bre.user = u_bre.id "
-        "WHERE bre.id IS NOT NULL) "
+        "WHERE bre.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->supplier) { 
+        sql << "AND bre.supplier = (SELECT id FROM supplier WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->supplier.getValue(""));
+    }
+    if (query->startTime) { 
+        sql << "AND bre.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) { 
+        sql << "AND bre.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) { 
+        sql << "AND bre.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+    }
+    // 客户条件
+    if (query->customer) { 
+        sql << "AND 1 = 0 ";
+    }
+    sql << ") "
         "UNION ALL "
         // 4. ice表
         "(SELECT "
@@ -279,15 +515,38 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "0 AS outcome, "
         "u_ice.name AS user, "
         "ice.data AS data, "
-        "a.initial AS initial, "
-        "SUM(ice.actual) OVER (PARTITION BY a.id) AS accountTotalIncome, "
-        "0 AS accountTotalOutcome "
+        "a.initial AS initial " 
         "FROM account a "
         "LEFT JOIN ice ON ice.account = a.id AND ice.id IS NOT NULL "
         "LEFT JOIN customer c_ice ON ice.customer = c_ice.id "
         "LEFT JOIN frame f_ice ON ice.frame = f_ice.id "
         "LEFT JOIN user u_ice ON ice.user = u_ice.id "
-        "WHERE ice.id IS NOT NULL) "
+        "WHERE ice.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->customer) { 
+        sql << "AND ice.customer = (SELECT id FROM customer WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue("")); 
+    }
+    if (query->startTime) { 
+        sql << "AND ice.time >= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+    }
+    if (query->endTime) { 
+        sql << "AND ice.time <= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) { 
+        sql << "AND ice.user = (SELECT id FROM user WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    // 供应商条件
+    if (query->supplier) { 
+        sql << "AND 1 = 0 ";
+    }
+    sql << ") "
         "UNION ALL "
         // 5. imy表
         "(SELECT "
@@ -302,16 +561,38 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "0 AS outcome, "
         "u_imy.name AS user, "
         "imy.data AS data, "
-        "a.initial AS initial, "
-        "SUM(imy.total) OVER (PARTITION BY a.id) AS accountTotalIncome, "
-        "0 AS accountTotalOutcome "
+        "a.initial AS initial "
         "FROM account a "
         "LEFT JOIN imy_info ii ON ii.account = a.id "
         "LEFT JOIN imy ON imy.id = ii.pid AND imy.id IS NOT NULL "
         "LEFT JOIN customer c_imy ON imy.customer = c_imy.id "
         "LEFT JOIN frame f_imy ON imy.frame = f_imy.id "
         "LEFT JOIN user u_imy ON imy.user = u_imy.id "
-        "WHERE imy.id IS NOT NULL) "
+        "WHERE imy.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue("")); 
+    }
+    if (query->customer) {
+        sql << "AND imy.customer = (SELECT id FROM customer WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue(""));
+    }
+    if (query->startTime) { 
+        sql << "AND imy.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+    }
+    if (query->endTime) {
+        sql << "AND imy.time <= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+    }
+    if (query->user) { 
+        sql << "AND imy.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+    }
+    if (query->supplier) {
+        sql << "AND 1 = 0 "; 
+    }
+    sql << ") "
         "UNION ALL "
         // 6. sell表
         "(SELECT "
@@ -326,15 +607,37 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "0 AS outcome, "
         "u_sell.name AS user, "
         "sell.data AS data, "
-        "a.initial AS initial, "
-        "SUM(sell.actual) OVER (PARTITION BY a.id) AS accountTotalIncome, "
-        "0 AS accountTotalOutcome "
+        "a.initial AS initial " 
         "FROM account a "
         "LEFT JOIN sell ON sell.account = a.id AND sell.id IS NOT NULL "
         "LEFT JOIN customer c_sell ON sell.customer = c_sell.id "
         "LEFT JOIN frame f_sell ON sell.frame = f_sell.id "
         "LEFT JOIN user u_sell ON sell.user = u_sell.id "
-        "WHERE sell.id IS NOT NULL) "
+        "WHERE sell.id IS NOT NULL ";
+    if (query->accountName) {
+        sql << "AND a.name = ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue("")); 
+    }
+    if (query->customer) { 
+        sql << "AND sell.customer = (SELECT id FROM customer WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue("")); 
+    }
+    if (query->startTime) {
+        sql << "AND sell.time >= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+    }
+    if (query->endTime) { 
+        sql << "AND sell.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) { 
+        sql << "AND sell.user = (SELECT id FROM user WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+    }
+    if (query->supplier) {
+        sql << "AND 1 = 0 ";
+    }
+    sql << ") "
         "UNION ALL "
         // 7. sre表
         "(SELECT "
@@ -349,15 +652,37 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "sre.actual AS outcome, "
         "u_sre.name AS user, "
         "sre.data AS data, "
-        "a.initial AS initial, "
-        "0 AS accountTotalIncome, "
-        "SUM(sre.actual) OVER (PARTITION BY a.id) AS accountTotalOutcome "
+        "a.initial AS initial "  
         "FROM account a "
         "LEFT JOIN sre ON sre.account = a.id AND sre.id IS NOT NULL "
         "LEFT JOIN customer c_sre ON sre.customer = c_sre.id "
         "LEFT JOIN frame f_sre ON sre.frame = f_sre.id "
         "LEFT JOIN user u_sre ON sre.user = u_sre.id "
-        "WHERE sre.id IS NOT NULL) "
+        "WHERE sre.id IS NOT NULL ";
+    if (query->accountName) {
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->customer) { 
+        sql << "AND sre.customer = (SELECT id FROM customer WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->customer.getValue("")); 
+    }
+    if (query->startTime) { 
+        sql << "AND sre.time >= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+    }
+    if (query->endTime) { 
+        sql << "AND sre.time <= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+    }
+    if (query->user) { 
+        sql << "AND sre.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue("")); 
+    }
+    if (query->supplier) { 
+        sql << "AND 1 = 0 "; 
+    }
+    sql << ") "
         "UNION ALL "
         // 8. oce表
         "(SELECT "
@@ -372,15 +697,37 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "oce.actual AS outcome, "
         "u_oce.name AS user, "
         "oce.data AS data, "
-        "a.initial AS initial, "
-        "0 AS accountTotalIncome, "
-        "SUM(oce.actual) OVER (PARTITION BY a.id) AS accountTotalOutcome "
+        "a.initial AS initial "  
         "FROM account a "
         "LEFT JOIN oce ON oce.account = a.id AND oce.id IS NOT NULL "
         "LEFT JOIN supplier s_oce ON oce.supplier = s_oce.id "
         "LEFT JOIN frame f_oce ON oce.frame = f_oce.id "
         "LEFT JOIN user u_oce ON oce.user = u_oce.id "
-        "WHERE oce.id IS NOT NULL) "
+        "WHERE oce.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->supplier) { 
+        sql << "AND oce.supplier = (SELECT id FROM supplier WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->supplier.getValue(""));
+    }
+    if (query->startTime) { 
+        sql << "AND oce.time >= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) {
+        sql << "AND oce.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+    }
+    if (query->user) {
+        sql << "AND oce.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+    }
+    if (query->customer) {
+        sql << "AND 1 = 0 ";
+    }
+    sql << ") "
         "UNION ALL "
         // 9. omy表
         "(SELECT "
@@ -395,16 +742,38 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "omy.total AS outcome, "
         "u_omy.name AS user, "
         "omy.data AS data, "
-        "a.initial AS initial, "
-        "0 AS accountTotalIncome, "
-        "SUM(omy.total) OVER (PARTITION BY a.id) AS accountTotalOutcome "
+        "a.initial AS initial "  // 移除分支内的总收支计算
         "FROM account a "
         "LEFT JOIN omy_info oi ON oi.account = a.id "
         "LEFT JOIN omy ON omy.id = oi.pid AND omy.id IS NOT NULL "
         "LEFT JOIN supplier s_omy ON omy.supplier = s_omy.id "
         "LEFT JOIN frame f_omy ON omy.frame = f_omy.id "
         "LEFT JOIN user u_omy ON omy.user = u_omy.id "
-        "WHERE omy.id IS NOT NULL) "
+        "WHERE omy.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->supplier) { 
+        sql << "AND omy.supplier = (SELECT id FROM supplier WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->supplier.getValue("")); 
+    }
+    if (query->startTime) { 
+        sql << "AND omy.time >= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue("")); 
+    }
+    if (query->endTime) {
+        sql << "AND omy.time <= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue(""));
+    }
+    if (query->user) { 
+        sql << "AND omy.user = (SELECT id FROM user WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+    }
+    if (query->customer) {
+        sql << "AND 1 = 0 ";
+    }
+    sql << ") "
         "UNION ALL "
         // 10. buy表
         "(SELECT "
@@ -419,25 +788,41 @@ std::list<CashBankListViewDO> CashBankListDAO::selectWithPage(const CashBankList
         "buy.actual AS outcome, "
         "u_buy.name AS user, "
         "buy.data AS data, "
-        "a.initial AS initial, "
-        "0 AS accountTotalIncome, "
-        "SUM(buy.actual) OVER (PARTITION BY a.id) AS accountTotalOutcome "
+        "a.initial AS initial " 
         "FROM account a "
         "LEFT JOIN buy ON buy.account = a.id AND buy.id IS NOT NULL "
         "LEFT JOIN supplier s_buy ON buy.supplier = s_buy.id "
         "LEFT JOIN frame f_buy ON buy.frame = f_buy.id "
         "LEFT JOIN user u_buy ON buy.user = u_buy.id "
-        "WHERE buy.id IS NOT NULL) "
-        ") AS all_flows WHERE 1=1 ";
+        "WHERE buy.id IS NOT NULL ";
+    if (query->accountName) { 
+        sql << "AND a.name = ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->accountName.getValue(""));
+    }
+    if (query->supplier) { 
+        sql << "AND buy.supplier = (SELECT id FROM supplier WHERE name = ? LIMIT 1) "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->supplier.getValue("")); 
+    }
+    if (query->startTime) { 
+        sql << "AND buy.time >= ? ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->startTime.getValue(""));
+    }
+    if (query->endTime) { 
+        sql << "AND buy.time <= ? "; 
+        SQLPARAMS_PUSH(params, "s", std::string, query->endTime.getValue("")); 
+    }
+    if (query->user) {
+        sql << "AND buy.user = (SELECT id FROM user WHERE name = ? LIMIT 1) ";
+        SQLPARAMS_PUSH(params, "s", std::string, query->user.getValue(""));
+    }
+    if (query->customer) {
+        sql << "AND 1 = 0 "; 
+    }
+    sql << ") "
+        ") AS all_flows "
+        "ORDER BY accountName ASC, time ASC, number ASC "
+        "LIMIT " << (query->pageIndex - 1) * query->pageSize << "," << query->pageSize;
 
-    // 拼接查询条件
-    sql << queryConditionBuilder(query, params);
-    sql << " ORDER BY accountName ASC, time ASC, number ASC ";
-    // 分页逻辑
-    uint64_t offset = (query->pageIndex - 1) * query->pageSize;
-    sql << " LIMIT " << offset << "," << query->pageSize;
-
-    //std::cout << "[CashBankListDAO] Query SQL:" << sql.str() << std::endl;
     return getSqlSession()->executeQuery<CashBankListViewDO>(
         sql.str(),
         CashBankListMapper(),
