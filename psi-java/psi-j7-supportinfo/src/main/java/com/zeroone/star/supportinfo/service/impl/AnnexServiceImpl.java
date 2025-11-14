@@ -83,37 +83,12 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
 
 
 
-    @Override
-    public boolean deleteById(String id){
-        // 参数校验--id不为空
-        if (id == null || id.trim().isEmpty()) {
-            throw new RuntimeException("附件ID不能为空");
-        }
-        //查询附件
-        try {
-            Annex annex = annexMapper.selectById(id);
-            if (annex == null) {
-                throw new Exception("附件不存在");
-            }//删
 
-            String filePath = annex.getSavePath();
-            File file = new File(filePath);
-            if (file.exists()) {
-                boolean deleted = file.delete();
-                if (!deleted) {
-                    throw new Exception("附件删除失败");
-                }
-            }
-
-            //删除数据库
-            return annexMapper.deleteById(id) > 0;
-        }catch (Exception e){
-            throw new RuntimeException("附件删除失败: " + e.getMessage());
-        }
-    }
 
     @Override
     public boolean update(AnnexDTO dto) throws Exception {
+
+        //修改附件逻辑本质是修改数据库的信息，文件的内容不会改变
         try {
             // 参数校验--id不为空
             if (dto == null || dto.getId() == null) {
@@ -140,11 +115,7 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
             if (dto.getSavePath() == null || dto.getSavePath().trim().isEmpty()) {
                 throw new Exception("文件保存路径不能为空");
             }
-            File file = new File(dto.getSavePath());
-            if (!file.exists()) {
-                throw new Exception("文件不存在: " + dto.getSavePath());
-            }
-
+            //去掉再次的文件校验，id存在那么数据库的save_path就是正确的
             Annex annex=msAnnexMapper.annexDtoToAnnex(dto);
             int res=baseMapper.updateById(annex);
 
@@ -172,11 +143,6 @@ public class AnnexServiceImpl extends ServiceImpl<AnnexMapper, Annex> implements
         newAnnex.setStatus(dto.getStatus());
         if (newAnnex.getSavePath() == null || newAnnex.getSavePath().trim().isEmpty()) {
             throw new Exception("文件保存路径不能为空");
-        }
-        // 验证文件是否存在
-        File newFile = new File(newAnnex.getSavePath());
-        if (!newFile.exists()) {
-            throw new Exception("新文件不存在: " + newAnnex.getSavePath());
         }
         return newAnnex;
     }

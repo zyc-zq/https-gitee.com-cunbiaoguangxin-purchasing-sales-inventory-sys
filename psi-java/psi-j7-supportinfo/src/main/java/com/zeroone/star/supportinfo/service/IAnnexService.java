@@ -27,8 +27,6 @@ public interface IAnnexService extends IService<Annex> {
 
     void saveAttachment(MultipartFile file, FastDfsFileInfo info, String fileServerUrl);
 
-    //删除附件
-    boolean deleteById(String id);
 
     //修改附件
     boolean update(AnnexDTO dto) throws Exception;
