@@ -72,15 +72,17 @@
         <el-icon>
           <IconWarning />
         </el-icon>
-        <span style="color: #909399; font-size: 12px;">暂无菜单权限</span>
+        <span style="color: #909399; font-size: 12px">暂无菜单权限</span>
       </el-menu-item>
+
       <el-sub-menu v-for="item in menus" :key="item.id" :index="item.id + 'submenu'">
         <template #title>
           <el-icon>
-            <component :is="item.icon" />
+            <component :is="useRenderIcon(item.icon)" />
           </el-icon>
           <span>{{ item.text }}</span>
         </template>
+
         <el-menu-item-group>
           <!-- 处理二级菜单项 -->
           <template v-for="i in item.children" :key="i.id">
@@ -90,7 +92,7 @@
                 <div class="sub-menu-title">
                   <div class="sub-menu-title-left">
                     <el-icon>
-                      <component :is="i.icon" />
+                      <component :is="useRenderIcon(i.icon)" />
                     </el-icon>
                     <span>{{ i.text }}</span>
                   </div>
@@ -106,20 +108,32 @@
                   </el-button>
                 </div>
               </template>
+
               <!-- 三级菜单项 -->
-              <el-menu-item v-for="j in i.children" :key="j.id" :index="j.href || ''" :disabled="!j.href">
+              <el-menu-item
+                v-for="j in i.children"
+                :key="j.id"
+                :index="j.href || ''"
+                :disabled="!j.href"
+              >
                 <el-icon>
-                  <component :is="j.icon" />
+                  <component :is="useRenderIcon(j.icon)" />
                 </el-icon>
                 {{ j.text }}
               </el-menu-item>
             </el-sub-menu>
+
             <!-- 如果没有子菜单，直接渲染为 menu-item -->
-            <el-menu-item v-else :index="i.href || ''" :disabled="!i.href" :class="i.hideReport ? 'menu-item-centered' : 'menu-item-with-report'">
+            <el-menu-item
+              v-else
+              :index="i.href || ''"
+              :disabled="!i.href"
+              :class="i.hideReport ? 'menu-item-centered' : 'menu-item-with-report'"
+            >
               <div class="menu-item-content">
                 <div class="menu-item-left">
                   <el-icon>
-                    <component :is="i.icon" />
+                    <component :is="useRenderIcon(i.icon)" />
                   </el-icon>
                   <span>{{ i.text }}</span>
                 </div>
@@ -158,6 +172,7 @@
             <span style="padding-left: 5px">首页</span>
           </template>
         </el-tab-pane>
+
         <!-- 动态标签页 -->
         <el-tab-pane
           v-for="(item, index) in tabs"
@@ -167,6 +182,7 @@
           closable
           style="height: 0"
         />
+
         <!-- 操作标签页 -->
         <el-tab-pane style="height: 0" name="tab-operation">
           <template #label>
@@ -205,6 +221,7 @@
           </template>
         </el-tab-pane>
       </el-tabs>
+
       <!-- 二级路由 -->
       <div class="routerPage">
         <router-view />
@@ -223,6 +240,7 @@ import { ElMessage } from 'element-plus'
 import { ArrowDown } from '@element-plus/icons-vue'
 import type { TabPaneName, TabsPaneContext } from 'element-plus'
 import type { Menu } from '@/apis/login/type'
+import { useRenderIcon } from '@/components/ReIcon/src/hooks'
 // 应用名称
 const appName = import.meta.env.VITE_APP_TITLE
 // 当前用户信息
@@ -234,16 +252,20 @@ const userInfo = ref('欢迎用户：' + (user.value === null ? '游客' : user.
 const isCollapse = ref(false)
 // 监听菜单变化，如果菜单为空则提示用户
 const hasShownEmptyMenuWarning = ref(false)
-watch(menus, (newMenus) => {
-  // 只在菜单加载完成且为空时提示一次
-  if (newMenus.length === 0 && ustore.isLoaded && !hasShownEmptyMenuWarning.value) {
-    ElMessage.warning({
-      message: '当前用户暂无菜单权限，请联系管理员分配权限',
-      duration: 5000
-    })
-    hasShownEmptyMenuWarning.value = true
-  }
-}, { immediate: true })
+watch(
+  menus,
+  (newMenus) => {
+    // 只在菜单加载完成且为空时提示一次
+    if (newMenus.length === 0 && ustore.isLoaded && !hasShownEmptyMenuWarning.value) {
+      ElMessage.warning({
+        message: '当前用户暂无菜单权限，请联系管理员分配权限',
+        duration: 5000
+      })
+      hasShownEmptyMenuWarning.value = true
+    }
+  },
+  { immediate: true }
+)
 // 路由数据
 const router = useRouter()
 // 标签页数据
