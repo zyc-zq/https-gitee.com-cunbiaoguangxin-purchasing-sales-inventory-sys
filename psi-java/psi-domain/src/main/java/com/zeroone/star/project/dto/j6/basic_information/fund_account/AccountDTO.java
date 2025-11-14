@@ -22,6 +22,7 @@ import java.util.Date;
  * @author goldenHour
  * @version 1.0.0
  */
+
 @ApiModel(description = "获取账户详情/更新账户DTO")
 @Data
 @Builder
