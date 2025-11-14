@@ -3,6 +3,7 @@ import type { Menu, MenuTreeVO, Oauth2TokenDTO, UserInfo } from '@/apis/login/ty
 import { DataUpType, useHttp } from '@/plugins/http'
 import { logout } from '@/apis/login'
 import { ElMessage } from 'element-plus'
+import { useRouterIcons } from '@/stores/router-icons'
 
 export const useUserStore = defineStore('user', {
   state: () => ({
@@ -342,11 +343,14 @@ export const useUserStore = defineStore('user', {
         
         // 获取报表路径（优先使用 reportHref，如果没有则使用 href + '-report'）
         const reportHref = item.reportHref || undefined
-        
+
+        // 如果后端没有提供图标，则尝试从路由配置中获取
+        const frontendIcon = href ? useRouterIcons().getIconByPath(href) : ''
+
         const menu: Menu = {
           id: String(item.id),
           text: item.name || '',
-          icon: item.icon || 'IconMenu', // 默认图标，如果后端没有提供
+          icon: item.icon || frontendIcon || 'IconMenu', // 优先使用后端图标，其次使用路由图标，最后使用默认图标
           href: href,
           pid: item.pid ? String(item.pid) : undefined,
           hideReport: item.hideReport || false,

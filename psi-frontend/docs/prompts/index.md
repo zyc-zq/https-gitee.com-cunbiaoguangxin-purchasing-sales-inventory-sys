@@ -47,3 +47,9 @@
 1. 代码风格请你使用 pinia 的 组合式api 来完成，不要写成选项式的代码。
 2. useRouterIcons 使用路由的 path 作为key，使用路由的 meta.icon 作为键值。如果目标路由本身没有提供任何icon，就保留空字符串即可。
 3. 路由的path不需要考虑完整路径或者是短路径，直接使用扁平化路由提供给你的path即可。不做区分和考虑。
+
+### 01 做法更改
+
+对于 `useRouterIcons` 的使用，请你改成在 `src\router\index.ts` 的 router.beforeEach 路由全局前置守卫内，完成一次初始化。
+
+你仅仅只需要做一次初始化，请在 `useRouterIcons` 内设计合适的变量和相关的机制，确保 `useRouterIcons` 只实现了一次存储数据初始化。

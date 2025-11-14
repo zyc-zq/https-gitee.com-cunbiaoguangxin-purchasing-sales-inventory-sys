@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '../stores/user'
 import { useTabStore } from '@/stores/tab'
+import { useRouterIcons } from '@/stores/router-icons'
 import type { RouteRecordRawArray } from '@/types/Route'
 
 const routes: any[] = []
@@ -62,6 +63,9 @@ console.log(' 输出扁平化的路由信息: ', router.getRoutes())
 
 // 添加一个路由的全局前置守卫
 router.beforeEach(async function (to, from, next) {
+  // 初始化路由图标映射（仅执行一次）
+  const routerIconsStore = useRouterIcons()
+  routerIconsStore.extractIconsFromRoutes(router.getRoutes())
   // 判断是否是白名单页面
   if (
     to.name === 'Login' ||
