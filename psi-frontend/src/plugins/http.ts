@@ -211,17 +211,35 @@ export default {
           console.error(error)
           // 网络错误处理
           if (!(error as AxiosError).response) {
-            if (
-              (error as any).code === 'ECONNABORTED' ||
+            const networkError = (error as any).code === 'ECONNABORTED' ||
               (error as AxiosError).message?.includes('timeout')
-            ) {
-              return Promise.reject(new Error('请求超时，请稍后重试'))
-            }
-            return Promise.reject(new Error('网络错误，请检查网络连接'))
+              ? new Error('请求超时，请稍后重试')
+              : new Error('网络错误，请检查网络连接')
+            
+            // 保留原始错误信息
+            ;(networkError as any).originalError = error
+            ;(networkError as any).config = (error as AxiosError).config
+            
+            return Promise.reject(networkError)
           }
 
           // HTTP状态码错误处理
           const status = (error as AxiosError).response?.status
+          const responseData = (error as AxiosError).response?.data
+          
+          // 尝试从响应数据中提取详细错误信息
+          let errorMessage = ''
+          if (responseData && typeof responseData === 'object') {
+            // Spring Boot 错误格式: { timestamp, status, error, message, path }
+            if ('message' in responseData && responseData.message) {
+              errorMessage = String(responseData.message)
+            } else if ('error' in responseData && responseData.error) {
+              errorMessage = String(responseData.error)
+            } else if ('msg' in responseData && responseData.msg) {
+              errorMessage = String(responseData.msg)
+            }
+          }
+          
           const commonErrors: Record<number, string> = {
             400: '请求参数错误',
             401: '未授权，请重新登录',
@@ -233,8 +251,28 @@ export default {
             503: '服务暂不可用',
             504: '网关超时'
           }
-          const message = commonErrors[status as number] || `请求失败（状态码：${status}）`
-          return Promise.reject(new Error(message))
+          
+          // 如果有详细错误信息，优先使用；否则使用通用错误信息
+          const defaultMessage = commonErrors[status as number] || `请求失败（状态码：${status}）`
+          const message = errorMessage || defaultMessage
+          
+          // 记录详细错误信息到控制台，方便调试
+          console.error(`HTTP ${status} 错误详情:`, {
+            status,
+            message: errorMessage || '(无详细错误信息)',
+            path: (responseData as any)?.path || (error as AxiosError).config?.url,
+            timestamp: (responseData as any)?.timestamp,
+            fullResponse: responseData
+          })
+          
+          // 创建新的错误对象，但保留原始的 response 和 config 信息
+          const enhancedError = new Error(message) as any
+          enhancedError.response = (error as AxiosError).response
+          enhancedError.config = (error as AxiosError).config
+          enhancedError.status = status
+          enhancedError.responseData = responseData
+          
+          return Promise.reject(enhancedError)
         }
       }
     )

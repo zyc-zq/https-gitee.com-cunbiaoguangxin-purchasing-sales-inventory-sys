@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import type { Menu, MenuTreeVO, Oauth2TokenDTO, UserInfo } from '@/apis/login/type'
 import { DataUpType, useHttp } from '@/plugins/http'
 import { logout } from '@/apis/login'
+import { ElMessage } from 'element-plus'
 
 export const useUserStore = defineStore('user', {
   state: () => ({
@@ -260,12 +261,41 @@ export const useUserStore = defineStore('user', {
           }
           this.menus = []
         }
-      } catch (error) {
-        if (import.meta.env.DEV) {
-          console.error('[加载菜单] 请求失败:', error)
-        }
+      } catch (error: any) {
+        // 记录详细错误信息
+        console.error('[加载菜单] 请求失败:', error)
+        console.error('[加载菜单] 错误详情:', {
+          message: error?.message,
+          status: error?.status || error?.response?.status,
+          response: error?.response,
+          responseData: error?.responseData || error?.response?.data,
+          config: error?.config,
+          url: error?.config?.url || error?.responseData?.path
+        })
+        
         // 请求失败时清空菜单，避免显示旧数据
         this.menus = []
+        
+        // 根据不同的错误状态码显示不同的提示
+        const status = error?.status || error?.response?.status
+        if (status === 500) {
+          const errorMsg = error?.message || '获取菜单失败，服务器内部错误'
+          const responseData = error?.responseData || error?.response?.data
+          const detailMsg = responseData?.message || responseData?.error || ''
+          const fullMsg = detailMsg ? `${errorMsg} (${detailMsg})` : errorMsg
+          ElMessage.error(`加载菜单失败: ${fullMsg}。请检查后端服务是否正常运行，或联系管理员。`)
+        } else if (status === 401) {
+          ElMessage.error('未授权，请重新登录')
+        } else if (status === 403) {
+          ElMessage.error('权限不足，无法加载菜单')
+        } else if (status === 404) {
+          ElMessage.error('菜单接口不存在，请联系管理员')
+        } else if (status) {
+          ElMessage.error(`加载菜单失败: ${error?.message || `HTTP ${status} 错误`}`)
+        } else {
+          ElMessage.error(`加载菜单失败: ${error?.message || '未知错误'}`)
+        }
+        
         throw error
       }
     },
