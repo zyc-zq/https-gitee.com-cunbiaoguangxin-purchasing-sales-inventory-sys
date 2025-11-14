@@ -72,6 +72,9 @@ public class PurchaseOrderTrackingFormController implements PurchaseOrderTrackin
     public ResponseEntity<byte[]> exportPurchaseOrderTrackingFormToExcel(
             PurchaseOrderTrackingFormQuery query
     ) {
+        if (query.getType() == null){
+            return ResponseEntity.badRequest().build();
+        }
 
         List<PurchaseOrderTrackingFormDTO> nestedList = service.listAllForExport(query);
 

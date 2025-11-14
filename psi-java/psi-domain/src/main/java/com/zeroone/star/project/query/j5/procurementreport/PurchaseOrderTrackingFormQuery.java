@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
+
+import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 
@@ -40,6 +42,7 @@ public class PurchaseOrderTrackingFormQuery extends PageQuery {
     @ApiModelProperty(value = "仓库", example = "上海主原料仓")
     private String warehouse;
 
+    @NotNull(message = "排序方式(type)不能为空")
     @ApiModelProperty(value = "排序方式", example = "0", notes = "0=按单据时间排序, 1=按商品名称排序", required = true)
     private Integer type;
 }
