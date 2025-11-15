@@ -49,11 +49,17 @@ public:
 	// 定义修改接口端点
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/user/mod-user", modUser, BODY_DTO(UserModDTO::Wrapper, dto), executeModUser(dto));
 
-	// 定义删除用户接口描述
-	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.del-user.summary"), delUser, UserJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
+	//// 定义删除用户接口描述
+	//API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.del-user.summary"), delUser, UserJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH(););
 
-	// 定义删除接口端点
-	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/user/del-user", delUser, BODY_DTO(String, id), executeDelUser(id));
+	//// 定义删除接口端点
+	//API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/user/del-user", delUser, QUERY(String, id), executeDelUser(id));
+	// 接口描述（带查询参数声明）
+	API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("user.del-user.summary"), delUser, UserJsonVO::Wrapper, API_TAG, API_DEF_ADD_AUTH();
+	API_DEF_ADD_QUERY_PARAMS(String, "id", ZH_WORDS_GETTER("user.field.id"), "ae65c714d48d4f34b52479f5482c0edd", true);
+		);
+	// 接口端点（QUERY 对应查询参数 URL）
+	API_HANDLER_ENDPOINT_AUTH(API_M_DEL, "/user/del-user", delUser, QUERY(String, id), executeDelUser(id));
 
 	// 定义查询所有用户信息接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("user.query-all.summary"), queryAllUser, UserQuery, UserPageJsonVO::Wrapper, API_TAG);
