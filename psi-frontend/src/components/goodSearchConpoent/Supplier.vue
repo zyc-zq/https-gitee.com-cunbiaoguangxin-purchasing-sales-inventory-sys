@@ -14,6 +14,7 @@
 import { ref, reactive } from 'vue'
 import GoodSearchForm from './GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
+import { SupplierAPI } from '@/apis/basicdata/supplier'
 
 // 定义分页数据类型
 interface PaginationModel {
@@ -84,16 +85,6 @@ const searchConfig = reactive<GoodSearchConfig>({
       ]
     },
     {
-      key: 'contactPerson',
-      label: '请输入联系人员',
-      type: 'input'
-    },
-    {
-      key: 'contactPhone',
-      label: '请输入联系电话',
-      type: 'input'
-    },
-    {
       key: 'remark',
       label: '请输入备注信息',
       type: 'input'
@@ -104,26 +95,27 @@ const searchConfig = reactive<GoodSearchConfig>({
 /**
  * 处理搜索事件
  */
-function handleSearch(formData: SearchFormData) {
+async function handleSearch(formData: SearchFormData) {
   // 在这里处理搜索逻辑，比如调用API
   // 可以根据实际需求将参数转换为后端需要的格式
   const searchParams = {
     name: formData.supplierName, // 供应商名称
-    number: formData.supplierCode, // 供应商编号
+    code: formData.supplierCode, // 供应商编号（使用API期望的字段名）
     category: formData.supplierCategory, // 供应商类别
-    contacts: formData.contactPerson, // 联系人员
-    tel: formData.contactPhone, // 联系电话
-    user: formData.user, // 所属用户（使用 UserList 组件选择）
-    data: formData.remark, // 备注信息
+    belongUser: formData.user, // 所属用户（使用API期望的字段名）
+    remark: formData.remark, // 备注信息（使用API期望的字段名）
     pageIndex: props.pagination?.pageIndex || 1, // 当前页码
     pageSize: props.pagination?.pageSize || 20 // 每页数据条数
   }
 
-  // 触发搜索事件，将参数传递给父组件
-  emit('search', searchParams)
-
-  // 调用搜索API
-  // searchSupplier(searchParams)
+  // 直接调用basicdata目录下的SupplierAPI进行搜索
+  try {
+    const result = await SupplierAPI.getSupplierList(searchParams)
+    console.log('搜索供应商结果:', result)
+    // 可以根据需要处理结果
+  } catch (error) {
+    console.error('搜索供应商失败:', error)
+  }
 }
 
 // 暴露方法给父组件

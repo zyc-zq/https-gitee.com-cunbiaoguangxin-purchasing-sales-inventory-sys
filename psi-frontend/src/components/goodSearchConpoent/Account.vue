@@ -10,6 +10,7 @@
 import { ref, reactive } from 'vue'
 import GoodSearchForm from './GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
+import { AccountAPI } from '@/apis/basicdata/account'
 
 // 定义分页数据类型
 interface PaginationModel {
@@ -58,24 +59,29 @@ const searchConfig = reactive<GoodSearchConfig>({
   // 自定义字段
   customFields: [
     { key: 'accountName', label: '请输入账户名称', type: 'input' },
-    { key: 'accountCode', label: '请输入账户编号', type: 'input' },
-    { key: 'remark', label: '请输入备注信息', type: 'input' }
+    { key: 'accountCode', label: '请输入账户编号', type: 'input' }
   ]
 })
 
 /**
  * 处理搜索事件
  */
-function handleSearch(formData: SearchFormData) {
+async function handleSearch(formData: SearchFormData) {
   const searchParams = {
     name: formData.accountName, // 账户名称
     number: formData.accountCode, // 账户编号
-    data: formData.remark, // 备注信息
     pageIndex: props.pagination?.pageIndex || 1,
     pageSize: props.pagination?.pageSize || 20
   }
 
-  emit('search', searchParams)
+  // 直接调用basicdata目录下的AccountAPI进行搜索
+  try {
+    const result = await AccountAPI.getAccountList(searchParams)
+    console.log('搜索账户结果:', result)
+    // 可以根据需要处理结果
+  } catch (error) {
+    console.error('搜索账户失败:', error)
+  }
 }
 
 // 暴露方法给父组件
