@@ -30,7 +30,7 @@ public:
 		auto time_t = std::chrono::system_clock::to_time_t(now);
 
 		std::stringstream time;
-		time << std::put_time(std::localtime(&time_t), "%Y-%m-%d");
+		time << std::put_time(std::localtime(&time_t), "%Y%m%d");
 
 		return time.str();
 	}
