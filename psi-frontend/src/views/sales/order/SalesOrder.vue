@@ -377,6 +377,10 @@ import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
 import Customer from '@/components/goodSearchConpoent/Customer.vue'
 import { ArrowDown } from '@element-plus/icons-vue'
 
+// 导入销售单API
+import { saleOrderApi } from '@/apis/sales/order'
+import type { SaleDTO, SaleDetailItem } from '@/apis/sales/order/type'
+
 // 当前选中的行索引
 const currentWarehouseIndex = ref<number | null>(null)
 // 批量弹层控制
@@ -604,7 +608,7 @@ watch(
   { immediate: true }
 )
 
-// ====== 常规/扫码 开关（放在“商品名称”表头）======
+// ====== 常规/扫码 开关（放在"商品名称"表头）======
 const scanMode = ref(false)
 
 // ====== 批量设置：仓库 ======
@@ -705,7 +709,7 @@ function handleTableProductConfirm(selected: any[]) {
       total: '',
       remark: ''
     })
-    // 👇 新增的这一行，也要有一个对应的“弹层是否显示”的位置
+    // 👇 新增的这一行，也要有一个对应的"弹层是否显示"的位置
     rowPopoverVisible.value.push(false)
   }
 }
@@ -713,7 +717,7 @@ function handleTableProductConfirm(selected: any[]) {
 // 仓库选项
 // const warehouseOptions = ['1', '23', '九岁', '哈哈哈', '二仓']
 
-// 点击“操作”按钮
+// 点击"操作"按钮
 function openProductPopup(index: number) {
   currentRowIndex.value = index
   showProductPopup.value = true
@@ -1417,37 +1421,76 @@ function handleOpenSupplierPopup() {
 /**
  * 保存按钮处理函数
  */
-function handleSave() {
+async function handleSave() {
   console.log('保存数据')
   console.log('头部表单数据:', headerForm)
 
-  // 获取当前表格数据
-  const tableData: any[] = []
-  if (grid.options.api) {
-    grid.options.api.forEachNode((node: any) => {
-      if (node.data) {
-        tableData.push(node.data)
-      }
-    })
+  try {
+    // 获取当前表格数据
+    const tableData: any[] = []
+    if (grid.options.api) {
+      grid.options.api.forEachNode((node: any) => {
+        if (node.data && node.data.key != null) {
+          tableData.push(node.data)
+        }
+      })
+    }
+
+    // 构建销售单数据
+    const saleData: SaleDTO = {
+      customer: form.supplier || headerForm.customer,
+      time: headerForm.documentDate,
+      number: headerForm.documentNumber,
+      examine: false, // 未审核
+      check: isChecked.value,
+      items: tableData.map((item) => ({
+        goods: item.key,
+        goodsName: item.name,
+        goodsCode: item.number,
+        spec: item.spec,
+        attr: item.attr,
+        unit: item.unit,
+        warehouse: item.warehouse,
+        warehouseId: item.warehouseId,
+        price: item.price,
+        nums: item.nums,
+        discount: item.discount,
+        dsc: item.dsc,
+        total: item.total,
+        tax: item.tax,
+        tat: item.tat,
+        tpt: item.tpt,
+        data: item.data
+      }))
+    }
+
+    // 调用保存API
+    const response = await saleOrderApi.addSale(saleData)
+
+    if (response.code === 10000) {
+      // 保存成功后，设置为已审核状态
+      isAudited.value = true
+
+      // 保存到 Pinia store
+      purchaseStore.savePurchaseOrderData({
+        headerForm: {
+          supplier: form.supplier || headerForm.customer,
+          documentDate: headerForm.documentDate,
+          documentNumber: headerForm.documentNumber
+        },
+        tableData: tableData,
+        isAudited: true,
+        isChecked: isChecked.value
+      })
+
+      ElMessage.success(`保存成功，已保存 ${tableData.length} 条数据`)
+    } else {
+      ElMessage.error(response.message || '保存失败')
+    }
+  } catch (error) {
+    console.error('保存失败:', error)
+    ElMessage.error('保存失败，请重试')
   }
-
-  // 保存到 Pinia store
-  purchaseStore.savePurchaseOrderData({
-    headerForm: {
-      supplier: form.supplier || headerForm.customer,
-      documentDate: headerForm.documentDate,
-      documentNumber: headerForm.documentNumber
-    },
-    tableData: tableData,
-    isAudited: true,
-    isChecked: isChecked.value
-  })
-
-  console.log('💾 已保存到 store:', tableData.length, '条数据')
-
-  // 保存成功后，设置为已审核状态
-  isAudited.value = true
-  ElMessage.success(`保存成功，已保存 ${tableData.length} 条数据`)
 }
 
 /**
@@ -1533,38 +1576,68 @@ function handleGenerate() {
 /**
  * 反审核按钮处理函数
  */
-function handleUnaudit() {
+async function handleUnaudit() {
   console.log('反审核')
-  // 恢复到未审核状态
-  isAudited.value = false
-  // 同时重置核对状态
-  isChecked.value = false
-  ElMessage.success('已反审核，恢复到未审核状态')
+  try {
+    // 这里需要获取销售单ID，暂时用模拟数据
+    const saleId = '1' // 实际应该从数据中获取
+    const response = await saleOrderApi.examineSales([saleId], false)
+
+    if (response.code === 10000) {
+      isAudited.value = false
+      // 同时重置核对状态
+      isChecked.value = false
+      ElMessage.success('已反审核，恢复到未审核状态')
+    } else {
+      ElMessage.error(response.message || '反审核失败')
+    }
+  } catch (error) {
+    console.error('反审核失败:', error)
+    ElMessage.error('反审核失败，请重试')
+  }
 }
 
 /**
  * 核对按钮处理函数
  */
-function handleCheck() {
+async function handleCheck() {
   console.log('核对数据')
-  // 这里可以添加核对逻辑，比如：
-  // 1. 检查表格数据完整性
-  // 2. 校验金额计算是否正确
-  // 3. 核对底部表单的各项金额
+  try {
+    // 这里需要获取销售单ID，暂时用模拟数据
+    const saleId = '1' // 实际应该从数据中获取
+    const response = await saleOrderApi.checkSales([saleId], true)
 
-  // 设置为已核对状态
-  isChecked.value = true
-  ElMessage.success('数据核对完成')
+    if (response.code === 10000) {
+      isChecked.value = true
+      ElMessage.success('数据核对完成')
+    } else {
+      ElMessage.error(response.message || '核对失败')
+    }
+  } catch (error) {
+    console.error('核对失败:', error)
+    ElMessage.error('核对失败，请重试')
+  }
 }
 
 /**
  * 反核对按钮处理函数
  */
-function handleUncheck() {
+async function handleUncheck() {
   console.log('反核对数据')
-  // 取消核对状态
-  isChecked.value = false
-  ElMessage.success('已取消核对')
+  try {
+    const saleId = '1' // 实际应该从数据中获取
+    const response = await saleOrderApi.checkSales([saleId], false)
+
+    if (response.code === 10000) {
+      isChecked.value = false
+      ElMessage.success('已取消核对')
+    } else {
+      ElMessage.error(response.message || '反核对失败')
+    }
+  } catch (error) {
+    console.error('反核对失败:', error)
+    ElMessage.error('反核对失败，请重试')
+  }
 }
 
 /**
@@ -1643,7 +1716,6 @@ onMounted(() => {
   // 如果需要从后端加载数据，可以在这里调用 API
 })
 </script>
-
 <style scoped>
 :deep(.el-button) {
   color: #333; /* 图标和文字黑色 */
