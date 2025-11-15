@@ -26,11 +26,7 @@ public:
 		API_DEF_ADD_AUTH();//添加权限验证
 		API_DEF_ADD_TAG(API_TAG);//将接口添加到分组
 		API_DEF_ADD_TITLE(ZH_WORDS_GETTER("barcode.interface.pagequery"));//添加接口描述
-<<<<<<< HEAD
 		API_DEF_ADD_QUERY_PARAMS(Int32, "type", ZH_WORDS_GETTER("barcode.field.type"), 0, false);//添加参数
-=======
-		API_DEF_ADD_QUERY_PARAMS(String, "type", ZH_WORDS_GETTER("barcode.field.type"), "ALL", false);//添加参数
->>>>>>> c3-haitanghuaweimian
 		API_DEF_ADD_QUERY_PARAMS(String, "name", ZH_WORDS_GETTER("barcode.field.name"), "zzz", false);//添加参数
 		API_DEF_ADD_QUERY_PARAMS(String, "content", ZH_WORDS_GETTER("barcode.field.content"), "zzz", false);//添加参数
 		API_DEF_ADD_QUERY_PARAMS(String, "notes", ZH_WORDS_GETTER("barcode.field.notes"), "zzz", false);//添加参数
@@ -158,16 +154,11 @@ private:
 	//添加条形码
 	StringJsonVO::Wrapper executeAddBarcode(const BarcodeAddDTO::Wrapper& dto);
 	// 执行传输图片处理
-<<<<<<< HEAD
 	std::shared_ptr<OutgoingResponse> execDownloadBarcodePic(const String& content, const Int32& type);
-=======
-	std::shared_ptr<OutgoingResponse> execDownloadBarcodePic(const String& content, const String& type);
 	// 3.3 修改数据
 	StringJsonVO::Wrapper ModifyBarcode(const BarcodeDTO::Wrapper& dto, const PayloadDTO& payload);
 	// 3.3 删除数据
 	ListJsonVO<String>::Wrapper RemoveBarcode(const List<String>& ids);
-
->>>>>>> c3-haitanghuaweimian
 };
 #undef API_TAG
 #include OATPP_CODEGEN_END(ApiController) 
