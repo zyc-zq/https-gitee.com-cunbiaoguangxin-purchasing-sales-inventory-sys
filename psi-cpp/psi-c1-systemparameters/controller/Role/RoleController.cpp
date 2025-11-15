@@ -81,6 +81,20 @@ ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(con
 			jvo->setStatus(ResultStatus(u8"传入ID格式不正确", 10003));
 			return jvo;
 		}
+		//////////////////////////
+		/////////////////////////
+		// 3.检查id是否存在
+		RoleService checkIsExists;
+		std::cout << "==" << std::endl;
+		if (!checkIsExists.isRoleIDExists(id)) {
+			jvo->setStatus(ResultStatus(u8"用户Id不存在", 10004));
+			return jvo;
+		}
+		std::cout << "==" << std::endl;
+
+
+		////////////////////////
+		////////////////////////
 	}
 
 	RoleService service;
