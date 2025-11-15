@@ -140,7 +140,7 @@ async function handleSearch(formData: SearchFormData) {
     name: formData.supplierName, // 供应商名称
     code: formData.supplierCode, // 供应商编号（使用API期望的字段名）
     category: formData.supplierCategory, // 供应商类别
-    belongUser: formData.user, // 所属用户（使用API期望的字段名）
+    belongUser: formData.user ?? undefined, // 所属用户（使用API期望的字段名，将null转换为undefined）
     remark: formData.remark, // 备注信息（使用API期望的字段名）
     pageIndex: props.pagination?.pageIndex || 1, // 当前页码
     pageSize: props.pagination?.pageSize || 20 // 每页数据条数
@@ -154,6 +154,19 @@ async function handleSearch(formData: SearchFormData) {
   } catch (error) {
     console.error('搜索供应商失败:', error)
   }
+}
+
+/**
+ * 处理表格行点击事件（选择供应商）
+ */
+function handleRowClick(row: SupplierListItem) {
+  // 触发搜索事件，传递选中的供应商信息
+  emit('search', {
+    ...row,
+    supplierName: row.name,
+    supplierId: row.id
+  })
+  ElMessage.success(`已选择供应商：${row.name}`)
 }
 
 // 暴露方法给父组件

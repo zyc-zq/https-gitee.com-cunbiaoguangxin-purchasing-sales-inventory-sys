@@ -125,6 +125,19 @@ async function handleSearch(formData: SearchFormData) {
   }
 }
 
+/**
+ * 处理表格行点击事件（选择账户）
+ */
+function handleRowClick(row: AccountListItem) {
+  // 触发搜索事件，传递选中的账户信息
+  emit('search', {
+    ...row,
+    accountName: row.name,
+    accountId: row.id
+  })
+  ElMessage.success(`已选择账户：${row.name}`)
+}
+
 // 暴露方法给父组件
 defineExpose({
   getFormData: () => searchForm.value,

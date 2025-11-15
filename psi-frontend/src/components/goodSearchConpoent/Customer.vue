@@ -138,7 +138,7 @@ async function handleSearch(formData: SearchFormData) {
     grade: formData.customerLevel, // 客户等级（使用API期望的字段名）
     contact_person: formData.contactPerson, // 联系人（使用API期望的字段名）
     telephone: formData.contactPhone, // 联系电话（使用API期望的字段名）
-    username: formData.user, // 所属用户（使用API期望的字段名）
+    username: formData.user ?? undefined, // 所属用户（使用API期望的字段名，将null转换为undefined）
     memo: formData.remark, // 备注信息（使用API期望的字段名）
     pageIndex: props.pagination?.pageIndex || 1,
     pageSize: props.pagination?.pageSize || 20
@@ -152,6 +152,19 @@ async function handleSearch(formData: SearchFormData) {
   } catch (error) {
     console.error('搜索客户失败:', error)
   }
+}
+
+/**
+ * 处理表格行点击事件（选择客户）
+ */
+function handleRowClick(row: CustomerListItem) {
+  // 触发搜索事件，传递选中的客户信息
+  emit('search', {
+    ...row,
+    customerName: row.name,
+    customerId: row.id
+  })
+  ElMessage.success(`已选择客户：${row.name}`)
 }
 
 // 暴露方法给父组件
