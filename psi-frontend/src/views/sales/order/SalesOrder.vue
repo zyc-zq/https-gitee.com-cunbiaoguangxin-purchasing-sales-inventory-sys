@@ -1444,6 +1444,7 @@ async function handleSave() {
       examine: false, // 未审核
       check: isChecked.value,
       items: tableData.map((item) => ({
+        pid: '', // 所属销售单ID，新建时为空字符串
         goods: item.key,
         goodsName: item.name,
         goodsCode: item.number,

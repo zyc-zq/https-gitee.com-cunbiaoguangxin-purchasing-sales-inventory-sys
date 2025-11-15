@@ -1114,7 +1114,7 @@ const loadOrderData = async (orderId: string) => {
     }
 
     const listResponse = await salesBookApi.getSaleOrdersList(query)
-    if (listResponse.code === 10000 && listResponse.data.rows.length > 0) {
+    if (listResponse.code === 10000 && listResponse.data?.rows && listResponse.data.rows.length > 0) {
       const order = listResponse.data.rows[0]
       currentOrderId.value = order.id || ''
 

@@ -526,6 +526,7 @@ interface InvoiceDetail {
 }
 
 interface RowData {
+  id: string
   org: string
   customer: string
   billTime: string
@@ -565,7 +566,7 @@ async function loadSaleList() {
 
     const response = await saleOrderApi.getSaleList(params)
 
-    if (response.code === 10000 && response.data) {
+    if (response.code === 10000 && response.data?.rows) {
       // 转换后端数据为前端表格格式
       tableData.value = response.data.rows.map((item) => ({
         id: item.id,
@@ -641,6 +642,7 @@ function getInvoiceStatusText(status: number): string {
 function getMockData(): RowData[] {
   return [
     {
+      id: 'mock-1',
       org: '默认组织',
       customer: '楚渝帅',
       billTime: '2025-10-30',
@@ -668,6 +670,7 @@ function getMockData(): RowData[] {
       ]
     },
     {
+      id: 'mock-2',
       org: '默认组织',
       customer: 'jack',
       billTime: '2025-10-30',
@@ -807,6 +810,7 @@ const onBatch = () => {
 /* 导入（保持原逻辑） */
 const onImportData = (rows: any[]) => {
   const mapped: RowData[] = rows.map((r, i) => ({
+    id: r.id ?? 'import-' + Date.now() + '-' + i,
     org: r.org ?? '默认组织',
     customer: r.customer ?? r.客户 ?? '导入客户' + (i + 1),
     billTime: r.billTime ?? r.单据时间 ?? new Date().toISOString().slice(0, 10),

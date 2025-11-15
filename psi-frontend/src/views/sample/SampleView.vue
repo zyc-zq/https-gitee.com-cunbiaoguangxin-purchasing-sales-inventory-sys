@@ -169,7 +169,7 @@ interface SampleRouteItem {
  * 添加新的演示数据，不允许再这里补充了。请在 `src\router\sample\index.ts` 按照路由规范补充
  */
 const menus = reactive<SampleRouteItem[]>(
-  sampleRoutes[0].children.map((item) => ({
+  (sampleRoutes[0]?.children || []).map((item) => ({
     path: item.path,
     title: item.meta?.title ?? '警告: 菜单标题未设置，请在路由配置中设置'
   }))

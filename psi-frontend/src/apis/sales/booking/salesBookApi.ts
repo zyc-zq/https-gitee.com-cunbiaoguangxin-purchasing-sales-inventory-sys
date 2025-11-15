@@ -28,6 +28,7 @@ export interface SaleOrderData {
  * 销售订单查询参数
  */
 export interface SaleOrderQuery extends PageQuery {
+  id?: string
   number?: string
   customer?: string
   time?: string

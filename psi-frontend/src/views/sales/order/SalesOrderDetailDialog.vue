@@ -863,8 +863,9 @@ const footer = reactive({
 const save = async () => {
   try {
     // 构建销售单数据
+    const orderId = props.record?.id || '' // 如果是编辑，传递ID
     const saleData: SaleDTO = {
-      id: props.record?.id, // 如果是编辑，传递ID
+      id: orderId,
       customer: customerModel.value.name,
       time: header.documentDate,
       number: header.documentNumber,
@@ -873,18 +874,19 @@ const save = async () => {
       items: tableData.value
         .filter((item) => item.productName) // 只包含有商品的行
         .map((item) => ({
+          pid: orderId, // 所属销售单ID
           goodsName: item.productName,
           goodsCode: item.productCode,
           spec: item.spec,
           attr: item.attr,
           unit: item.unit,
           warehouse: item.warehouse,
-          price: item.price,
-          nums: item.quantity,
-          total: item.amount,
-          tax: item.taxRate,
-          tat: item.taxAmount,
-          tpt: item.total,
+          price: typeof item.price === 'string' ? parseFloat(item.price) || 0 : (item.price || 0),
+          nums: typeof item.quantity === 'string' ? parseFloat(item.quantity) || 0 : (item.quantity || 0),
+          total: typeof item.amount === 'string' ? parseFloat(item.amount) || 0 : (item.amount || 0),
+          tax: typeof item.taxRate === 'string' ? parseFloat(item.taxRate) || 0 : (item.taxRate || 0),
+          tat: typeof item.taxAmount === 'string' ? parseFloat(item.taxAmount) || 0 : (item.taxAmount || 0),
+          tpt: typeof item.total === 'string' ? parseFloat(item.total) || 0 : (item.total || 0),
           data: item.remark
         }))
     }
