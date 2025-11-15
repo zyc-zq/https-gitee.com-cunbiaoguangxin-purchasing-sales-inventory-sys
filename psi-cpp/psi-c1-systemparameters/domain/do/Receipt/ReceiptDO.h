@@ -21,6 +21,9 @@ class numberDO : public BaseDO
 	//创建时间 --> string  mysql将DAYETIME转化为字符串传输过来 
 	MYSQL_SYNTHESIZE(string, create_time, Create_time);
 
+	//单据编号（拼接好的）
+	MYSQL_SYNTHESIZE(string, receipts, Receipts);
+
 public:
 	/**
 	* 构造函数，配置数据库表名和字段映射

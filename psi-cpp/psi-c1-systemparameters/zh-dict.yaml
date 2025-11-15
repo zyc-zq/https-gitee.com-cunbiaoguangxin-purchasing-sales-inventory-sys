@@ -395,6 +395,7 @@ receipt:
   NumberType: 单据类型
   number: 编号
   Create_time: 创建时间
+  receipts: 单据编号
    
 # user:
 #  tag: 用户示例接口

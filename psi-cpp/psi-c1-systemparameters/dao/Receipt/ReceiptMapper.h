@@ -26,6 +26,9 @@ public:
 			if (!resultSet->isNull("number_type"))data.setNumber_type(resultSet->getString("number_type"));
 			if (!resultSet->isNull("create_time"))data.setCreate_time(resultSet->getString("create_time"));
 			if (!resultSet->isNull("number"))data.setNumber(resultSet->getInt("number"));
+			//Æ´½Óµ¥¾Ý±àºÅ
+			string receipts = data.getNumber_type()  + data.getCreate_time() + std::to_string(data.getNumber());
+			data.setReceipts(receipts);
 
 		}
 		catch (const std::exception& e)
