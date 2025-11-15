@@ -25,7 +25,7 @@ public:
 	// 修改数据
 	bool updateData(const WarehouseDetailDTO::Wrapper& dto);
 	// 通过ID删除数据
-	bool removeData(const string& ids);
+	bool removeData(const oatpp::List<oatpp::String>& ids);
 
 };
 

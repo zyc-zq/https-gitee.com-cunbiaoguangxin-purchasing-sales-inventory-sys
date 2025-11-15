@@ -111,26 +111,14 @@ bool WarehouseService::updateData(const WarehouseDetailDTO::Wrapper& dto)
 	return dao.update(data) == 1;
 }
 
-bool WarehouseService::removeData(const string& ids)
+bool WarehouseService::removeData(const oatpp::List<oatpp::String>& ids)
 {
 	WarehouseDAO dao;
-	//// 开启事务
-	//dao.getSqlSession()->beginTransaction();
-	//// 循环删除
-	//int rows = 0;
-	//for (auto one : *ids.get())
-	//{
-	//	rows += dao.WarehouseDelete_is_warehouse_ById(one.getValue({}));
-	//}
-	//// 判断是否全部删除成功
-	//if (rows == ids->size()) {
-	//	// 提交事务
-	//	dao.getSqlSession()->commitTransaction();
-	//	return true;
-	//}
-	//// 回滚事务
-	//dao.getSqlSession()->rollbackTransaction();
-
-	//改：直接删除
-	return dao.WarehouseDelete_is_warehouse_ById(ids) == 1;
+	std::list<std::string> datas;
+	for (auto one : *ids.get())
+		datas.emplace_back(one.getValue({}));
+	int rows = dao.deleteByIds<WarehouseDO>(datas);
+	if (rows == ids->size())
+		return true;
+	return false;
 }

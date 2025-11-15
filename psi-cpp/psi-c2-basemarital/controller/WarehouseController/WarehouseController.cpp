@@ -108,24 +108,25 @@ StringJsonVO::Wrapper WarehouseController::execUpdate(const WarehouseDetailDTO::
 	return jvo; // 此时返回类型与声明一致
 }
 
-// 删除仓库
-// WarehouseController.cpp 中修改 execRemove 函数
-StringJsonVO::Wrapper WarehouseController::WarehouseController::execRemove(const String& ids)
+ListJsonVO<String>::Wrapper WarehouseController::execRemove(const List<String>& ids)
 {
-	auto jvo = StringJsonVO::createShared();
 
-	// 参数校验：判断 ids 列表是否为空
+	auto jvo = ListJsonVO<String>::createShared();
+
+
 	if (ids->empty()) {
+
 		jvo->init(nullptr, RS_PARAMS_INVALID);
 		return jvo;
 	}
 
+
 	WarehouseService service;
-	if (service.removeData(ids.getValue("")) ){
-		jvo->success(ids); // 成功返回删除的 id 列表
+	if (service.removeData(ids)) {
+		jvo->success(ids);
 	}
 	else {
-		jvo->fail(nullptr); // 失败返回错误状态
+		jvo->fail(nullptr);
 	}
 
 	return jvo;
