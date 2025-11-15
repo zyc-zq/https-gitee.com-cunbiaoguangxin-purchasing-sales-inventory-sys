@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @ApiModel("销售利润表详细查询参数")
@@ -31,42 +32,44 @@ public class SalesProfitDetailedDTO {
     @ApiModelProperty(value = "单据编号", example = "100001")
     private String number;
 
+    // 商品明细字段
     @ExcelProperty("商品名称")
-    @ApiModelProperty(value = "商品名称", example = "刀具")
+    @ApiModelProperty(value = "商品名称")
     private String goodsName;
 
     @ExcelProperty("辅助属性")
-    @ApiModelProperty(value = "辅助属性", example = "")
+    @ApiModelProperty(value = "辅助属性")
     private String attr;
 
     @ExcelProperty("单位")
-    @ApiModelProperty(value = "单位", example = "个")
+    @ApiModelProperty(value = "单位")
     private String unit;
 
     @ExcelProperty("单价")
-    @ApiModelProperty(value = "单价", example = "1")
+    @ApiModelProperty(value = "单价")
     private String price;
 
     @ExcelProperty("数量")
-    @ApiModelProperty(value = "数量", example = "")
+    @ApiModelProperty(value = "数量")
     private String nums;
 
     @ExcelProperty("折扣额")
-    @ApiModelProperty(value = "折扣额", example = "")
+    @ApiModelProperty(value = "折扣额")
     private BigDecimal discountInfo;
 
     @ExcelProperty("金额")
-    @ApiModelProperty(value = "金额", example = "")
+    @ApiModelProperty(value = "金额")
     private BigDecimal totalInfo;
 
     @ExcelProperty("税率")
-    @ApiModelProperty(value = "税率", example = "")
+    @ApiModelProperty(value = "税率")
     private BigDecimal tax;
 
     @ExcelProperty("价税合计")
-    @ApiModelProperty(value = "价税合计", example = "")
+    @ApiModelProperty(value = "价税合计")
     private BigDecimal tpt;
 
+    // 单据金额字段
     @ExcelProperty("单据金额")
     @ApiModelProperty(value = "单据金额", example = "0")
     private BigDecimal total;
@@ -79,6 +82,7 @@ public class SalesProfitDetailedDTO {
     @ApiModelProperty(value = "实际金额", example = "0")
     private BigDecimal actual;
 
+    // 成本利润字段
     @ExcelProperty("成本")
     @ApiModelProperty(value = "成本", example = "2.0000")
     private BigDecimal buy;
@@ -103,6 +107,7 @@ public class SalesProfitDetailedDTO {
     @ApiModelProperty(value = "净利率", example = "0")
     private BigDecimal netProfitMargin;
 
+    // 核销相关字段
     @ExcelProperty("核销金额")
     @ApiModelProperty(value = "核销金额", example = "0")
     private BigDecimal money;
@@ -111,6 +116,7 @@ public class SalesProfitDetailedDTO {
     @ApiModelProperty(value = "核销状态", example = "1")
     private Integer nucleus;
 
+    // 人员字段
     @ExcelProperty("制单人")
     @ApiModelProperty(value = "制单人", example = "101")
     private String user;
@@ -122,5 +128,7 @@ public class SalesProfitDetailedDTO {
     @ExcelProperty("备注信息")
     @ApiModelProperty(value = "备注信息", example = "暂无")
     private String data;
-}
 
+    @ApiModelProperty(value = "单商品数据")
+    private List<SalesProductDetail> list;
+}

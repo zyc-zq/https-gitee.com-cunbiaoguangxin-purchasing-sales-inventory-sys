@@ -7,6 +7,8 @@ import com.zeroone.star.project.query.j5.salesreport.SalesQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import org.springframework.http.ResponseEntity;
 
+import java.io.IOException;
+
 /**
  * 销售利润Api
  * @author 言语
@@ -26,6 +28,6 @@ public interface SalesProfitApi {
      * @param query 查询参数
      * @return 往来单位欠款列表
      */
-    ResponseEntity<byte[]> exportSalesProfitFormToExcel(SalesQuery query);
+    ResponseEntity<byte[]> exportSalesProfitFormToExcel(SalesQuery query) throws IOException;
 
 }
