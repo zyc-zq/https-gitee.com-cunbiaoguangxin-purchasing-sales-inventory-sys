@@ -2,102 +2,104 @@
 USE `zo_psi`;
 SET NAMES utf8mb4;
 
-INSERT INTO `menu` (`id`, `pid`, `name`, `key`, `model`, `type`, `resource`, `sort`, `ico`, `root`, `data`) VALUES
-('000',	 NULL,	'默认菜单',	'',	0,	0,	'#group',	0,	'',	'',	'隐藏菜单'),
-('018', '000',	'系统参数',	'system',	0,	0,	'#group',	7,	'el-icon-menu',	'',	'系统设置组'),
-('035',	'064',	'菜单管理',	'menu',	0,	0,	'/develop/menu',	4,	'',	'admin',	'管理专属'),
-('058',	'000',	'首页',	'home',	0,	0,	'/home',	0,	'el-icon-monitor',	'',	'主页'),
-('063',	'018',	'基础资料',	'base',	0,	0,	'#group',	1,	'',	'',	'基础资料组'),
-('064',	'000',	'系统配置',	'develop',	0,	0,	'#group',	8,	'el-icon-setting',	'',	'开发工具组'),
-('066',	'018',	'辅助资料',	'assist',	0,	0,	'#group',	2,	'',	'form',	'辅助资料组'),
-('067',	'018',	'高级设置',	'senior',	0,	0,	'#group',	3,	'',	'',	'高级设置组'),
-('068',	'063',	'客户管理',	'customer',	0,	0,	'/system/customer',	1,	'',	'base',	''),
-('069',	'063',	'供应商管理',	'supplier',	0,	0,	'/system/supplier',	2,	'',	'base',	''),
-('070',	'067',	'组织机构',	'frame',	0,	0,	'/system/frame',	2,	'',	'senior',	''),
-('071',	'067',	'用户角色',	'role',	0,	0,	'/system/role',	3,	'',	'senior',	''),
-('072',	'067',	'用户管理',	'user',	0,	0,	'/system/user',	4,	'',	'senior',	''),
-('073',	'064',	'表单字段',	'field',	0,	0,	'/develop/field',	3,	'',	'admin',	'管理专属'),
-('074',	'067',	'操作日志',	'log',	0,	0,	'/system/log',	6,	'',	'senior',	''),
-('075',	'067',	'系统设置',	'sys',	0,	0,	'/system/sys',	1,	'',	'senior',	''),
-('076',	'067',	'数据备份',	'backup',	0,	0,	'/system/backup',	9,	'',	'senior',	''),
-('077',	'066',	'商品类别',	'category',	0,	0,	'/system/category',	1,	'',	'assist',	''),
-('078',	'066',	'条码管理',	'code',	0,	0,	'/system/code',	2,	'',	'assist',	''),
-('079',	'066',	'辅助属性',	'attribute',	0,	0,	'/system/attribute',	3,	'',	'assist',	''),
-('080',	'066',	'常用功能',	'often',	0,	0,	'/system/often',	4,	'',	'assist',	''),
-('081',	'063',	'仓库管理',	'warehouse',	0,	0,	'/system/warehouse',	4,	'',	'base',	''),
-('082',	'063',	'资金账户',	'account',	0,	0,	'/system/account',	5,	'',	'base',	''),
-('083',	'063',	'商品管理',	'goods',	0,	0,	'/system/goods',	3,	'',	'base',	''),
-('085',	'000',	'采购',	'purchase',	0,	0,	'#group',	1,	'el-icon-shopping-cart-2',	'',	'采购组'),
-('086',	'085',	'采购订单',	'bor',	0,	0,	'/purchase/bor',	0,	'',	'bor|add',	''),
-('087',	'086',	'报表|采购订单报表',	'borForm',	0,	1,	'/purchase/borForm',	0,	'',	'bor',	''),
-('088',	'085',	'采购单',	'buy',	0,	0,	'/purchase/buy',	1,	'',	'buy|add',	''),
-('089',	'088',	'报表|采购单报表',	'buyForm',	0,	1,	'/purchase/buyForm',	0,	'',	'buy',	''),
-('090',	'085',	'采购退货单',	'bre',	0,	0,	'/purchase/bre',	2,	'',	'bre|add',	''),
-('091',	'090',	'报表|采购退货单报表',	'breForm',	0,	1,	'/purchase/breForm',	0,	'',	'bre',	''),
-('092',	'000',	'销售',	'sale',	0,	0,	'#group',	2,	'el-icon-shopping-cart-full',	'',	'销售组'),
-('093',	'092',	'销售订单',	'sor',	0,	0,	'/sale/sor',	0,	'',	'sor|add',	''),
-('094',	'093',	'报表|销售订单报表',	'sorForm',	0,	1,	'/sale/sorForm',	0,	'',	'sor',	''),
-('095',	'092',	'销售单',	'sell',	0,	0,	'/sale/sell',	1,	'',	'sell|add',	''),
-('096',	'095',	'报表|销售单报表',	'sellForm',	0,	1,	'/sale/sellForm',	0,	'',	'sell',	''),
-('097',	'092',	'销售退货单',	'sre',	0,	0,	'/sale/sre',	2,	'',	'sre|add',	''),
-('098',	'097',	'报表|销售退货单报表',	'sreForm',	0,	1,	'/sale/sreForm',	0,	'',	'sre',	''),
-('102',	'000',	'仓库',	'room',	0,	0,	'#group',	4,	'el-icon-house',	'',	'仓库组'),
-('103',	'102',	'其它入库单',	'entry',	0,	0,	'/room/entry',	6,	'',	'entry|add',	''),
-('104',	'103',	'报表|其它入库单报表',	'entryForm',	0,	1,	'/room/entryForm',	0,	'',	'entry',	''),
-('105',	'102',	'其它出库单',	'extry',	0,	0,	'/room/extry',	7,	'',	'extry|add',	''),
-('106',	'105',	'报表|其它出库单报表',	'extryForm',	0,	1,	'/room/extryForm',	0,	'',	'extry',	''),
-('108',	'102',	'调拨单',	'swap',	0,	0,	'/room/swap',	5,	'',	'swap|add',	''),
-('109',	'108',	'报表|调拨单报表',	'swapForm',	0,	1,	'/room/swapForm',	0,	'',	'swap',	''),
-('116',	'102',	'库存查询',	'stock',	0,	0,	'/room/stock',	1,	'',	'stock',	''),
-('117',	'102',	'库存盘点',	'inventory',	0,	0,	'/room/inventory',	4,	'',	'inventory',	''),
-('118',	'102',	'批次查询',	'batch',	0,	0,	'/room/batch',	2,	'',	'batch',	''),
-('119',	'102',	'序列查询',	'serial',	0,	0,	'/room/serial',	3,	'',	'serial',	''),
-('120',	'000',	'资金',	'fund',	0,	0,	'#group',	5,	'el-icon-coin',	'',	'资金组'),
-('121',	'120',	'收款单',	'imy',	0,	0,	'/fund/imy',	1,	'',	'imy|add',	''),
-('122',	'121',	'报表|收款单报表',	'imyForm',	0,	1,	'/fund/imyForm',	0,	'',	'imy',	''),
-('123',	'120',	'付款单',	'omy',	0,	0,	'/fund/omy',	2,	'',	'omy|add',	''),
-('124',	'123',	'报表|付款单报表',	'omyForm',	0,	1,	'/fund/omyForm',	0,	'',	'omy',	''),
-('125',	'120',	'核销单',	'bill',	0,	0,	'/fund/bill',	3,	'',	'bill|add',	''),
-('126',	'125',	'报表|核销单报表',	'billForm',	0,	1,	'/fund/billForm',	0,	'',	'bill',	''),
-('127',	'120',	'其它收入单',	'ice',	0,	0,	'/fund/ice',	5,	'',	'ice|add',	''),
-('128',	'127',	'报表|其它收入单报表 ',	'iceForm',	0,	1,	'/fund/iceForm',	0,	'',	'ice',	''),
-('129',	'120',	'其它支出单',	'oce',	0,	0,	'/fund/oce',	6,	'',	'oce|add',	''),
-('130',	'129',	'报表|其它支出单报表',	'oceForm',	0,	1,	'/fund/oceForm',	0,	'',	'oce',	''),
-('131',	'120',	'转账单',	'allot',	0,	0,	'/fund/allot',	4,	'',	'allot|add',	''),
-('132',	'131',	'报表|转账单报表',	'allotForm',	0,	1,	'/fund/allotForm',	0,	'',	'allot',	''),
-('133',	'067',	'人员管理',	'people',	0,	0,	'/system/people',	5,	'',	'senior',	''),
-('134',	'000',	'报表',	'sheet',	0,	0,	'#group',	6,	'el-icon-tickets',	'',	'报表组'),
-('135',	'134',	'采购报表',	'brt',	0,	0,	'#group',	1,	'',	'',	'采购报表组'),
-('136',	'135',	'采购订单跟踪表',	'btt',	0,	0,	'/sheet/btt',	1,	'',	'brt',	''),
-('137',	'135',	'采购明细表',	'blt',	0,	0,	'/sheet/blt',	2,	'',	'brt',	''),
-('138',	'135',	'采购汇总表',	'bsy',	0,	0,	'/sheet/bsy',	3,	'',	'brt',	''),
-('140',	'135',	'采购付款表',	'bbt',	0,	0,	'/sheet/bbt',	4,	'',	'brt',	''),
-('141',	'134',	'销售报表',	'srt',	0,	0,	'#group',	2,	'',	'',	'销售报表组'),
-('142',	'141',	'销售订单跟踪表',	'stt',	0,	0,	'/sheet/stt',	1,	'',	'srt',	''),
-('143',	'141',	'销售明细表',	'slt',	0,	0,	'/sheet/slt',	2,	'',	'srt',	''),
-('144',	'141',	'销售汇总表',	'ssy',	0,	0,	'/sheet/ssy',	3,	'',	'srt',	''),
-('148',	'141',	'销售收款表',	'sbt',	0,	0,	'/sheet/sbt',	4,	'',	'srt',	''),
-('149',	'165',	'销售利润表',	'mpt',	0,	0,	'/sheet/mpt',	1,	'',	'mrt',	''),
-('150',	'165',	'销售排行表',	'mot',	0,	0,	'/sheet/mot',	2,	'',	'mrt',	''),
-('151',	'134',	'仓库报表',	'wrf',	0,	0,	'#group',	5,	'',	'',	'仓库报表组'),
-('152',	'134',	'资金报表',	'crt',	0,	0,	'#group',	6,	'',	'',	'资金报表组'),
-('153',	'151',	'商品库存余额表',	'wbs',	0,	0,	'/sheet/wbs',	1,	'',	'wrf',	''),
-('154',	'151',	'商品收发明细表',	'wds',	0,	0,	'/sheet/wds',	2,	'',	'wrf',	''),
-('155',	'151',	'商品收发汇总表',	'wss',	0,	0,	'/sheet/wss',	3,	'',	'wrf',	''),
-('156',	'152',	'现金银行报表',	'cbf',	0,	0,	'/sheet/cbf',	1,	'',	'crt',	''),
-('157',	'152',	'应付账款明细表',	'cps',	0,	0,	'/sheet/cps',	3,	'',	'crt',	''),
-('158',	'152',	'应收账款明细表',	'crs',	0,	0,	'/sheet/crs',	2,	'',	'crt',	''),
-('159',	'152',	'客户对账单',	'cct',	0,	0,	'/sheet/cct',	4,	'',	'crt',	''),
-('160',	'152',	'供应商对账单',	'cst',	0,	0,	'/sheet/cst',	5,	'',	'crt',	''),
-('161',	'152',	'其它收支明细表',	'cos',	0,	0,	'/sheet/cos',	6,	'',	'crt',	''),
-('162',	'152',	'利润表',	'cit',	0,	0,	'/sheet/cit',	7,	'',	'crt',	''),
-('163',	'152',	'往来单位欠款表',	'cds',	0,	0,	'/sheet/cds',	8,	'',	'crt',	''),
-('165',	'134',	'销售报表',	'mrt',	0,	0,	'#group',	4,	'',	'',	'销售报表组'),
-('168',	'135',	'采购排行表',	'bot',	0,	0,	'/sheet/bot',	5,	'',	'brt',	''),
-('170',	'066',	'收支类别',	'iet',	0,	0,	'/system/iet',	1,	'',	'assist',	''),
-('171',	'120',	'购销发票',	'invoice',	0,	0,	'/fund/invoice',	8,	'',	'invoice',	''),
-('172',	'171',	'报表|购销发票报表',	'invoiceForm',	0,	1,	'/fund/invoiceForm',	0,	'',	'invoice',	''),
-('173',	'120',	'购销费用',	'cost',	0,	0,	'/fund/cost',	7,	'',	'cost',	''),
-('174',	'173',	'报表|购销费用报表',	'costForm',	0,	1,	'/fund/costForm',	0,	'',	'cost',	''),
-('175',	'067',	'数据核准',	'summary',	0,	0,	'/system/summary',	8,	'',	'senior',	''),
-('176',	'067',	'结账管理',	'period',	0,	0,	'/system/period',	7,	'',	'senior',	'');
+INSERT INTO `menu` VALUES ('000', NULL, '默认菜单', '', 0, 0, '#group', 0, '', '', '隐藏菜单');
+INSERT INTO `menu` VALUES ('018', '000', '系统参数', 'system', 0, 0, '#group', 2, 'el-icon-menu', '', '系统设置组');
+INSERT INTO `menu` VALUES ('035', '064', '菜单管理', 'menu', 0, 0, '/sysmanage/menu', 4, '', 'sysconfig', '管理专属');
+INSERT INTO `menu` VALUES ('058', '000', '首页', 'home', 0, 0, '/dashboard', 0, 'el-icon-monitor', 'home', '主页');
+INSERT INTO `menu` VALUES ('063', '018', '基础资料', 'base', 0, 0, '#group', 1, '', '', '基础资料组');
+INSERT INTO `menu` VALUES ('064', '000', '系统配置', 'develop', 0, 0, '#group', 1, 'el-icon-setting', '', '开发工具组');
+INSERT INTO `menu` VALUES ('066', '018', '辅助资料', 'assist', 0, 0, '#group', 2, '', 'form', '辅助资料组');
+INSERT INTO `menu` VALUES ('067', '018', '高级设置', 'senior', 0, 0, '#group', 3, '', '', '高级设置组');
+INSERT INTO `menu` VALUES ('068', '063', '客户管理', 'customer', 0, 0, '/customer-manage', 1, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('069', '063', '供应商管理', 'supplier', 0, 0, '/supplier-manage', 2, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('070', '067', '组织结构', 'frame', 0, 0, '/org-structure', 2, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('071', '067', '用户角色', 'role', 0, 0, '/user-role', 3, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('072', '067', '用户管理', 'user', 0, 0, '/user-manage', 4, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('074', '067', '操作日志', 'log', 0, 0, '/operation-log', 6, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('075', '067', '系统设置', 'sys', 0, 0, '/system-settings', 1, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('076', '067', '数据备份', 'backup', 0, 0, '/system/backup', 9, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('077', '066', '商品类别', 'category', 0, 0, '/product-category', 1, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('078', '066', '条码管理', 'code', 0, 0, '/memo-manage', 2, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('079', '066', '辅助属性', 'attribute', 0, 0, '/auxiliary-property', 3, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('080', '066', '常用功能', 'often', 0, 0, '/attachment-manage', 4, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('081', '063', '仓库管理', 'warehouse', 0, 0, '/warehouse-manage', 4, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('082', '063', '资金账户', 'account', 0, 0, '/fund-account', 5, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('083', '063', '商品管理', 'goods', 0, 0, '/product-manage', 3, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('085', '000', '采购管理', 'purchase', 0, 0, '#group', 3, 'el-icon-shopping-cart-2', '', '采购组');
+INSERT INTO `menu` VALUES ('086', '085', '采购订单', 'bor', 0, 0, '/purchase-booking', 0, '', 'purchase', '');
+INSERT INTO `menu` VALUES ('087', '086', '采购订单报表', 'borForm', 0, 1, '/purchase-booking-report', 0, '', 'purchase', '');
+INSERT INTO `menu` VALUES ('088', '085', '采购单', 'buy', 0, 0, '/purchase-order', 1, '', 'purchase', '');
+INSERT INTO `menu` VALUES ('089', '088', '采购单报表', 'buyForm', 0, 1, '/purchase-order-report', 0, '', 'purchase', '');
+INSERT INTO `menu` VALUES ('090', '085', '采购退货单', 'bre', 0, 0, '/purchase-return', 2, '', 'purchase', '');
+INSERT INTO `menu` VALUES ('091', '090', '采购退货单报表', 'breForm', 0, 1, '/purchase-return-report', 0, '', 'purchase', '');
+INSERT INTO `menu` VALUES ('092', '000', '销售管理', 'sale', 0, 0, '#group', 4, 'el-icon-shopping-cart-full', '', '销售组');
+INSERT INTO `menu` VALUES ('093', '092', '销售订单', 'sor', 0, 0, '/sales-booking', 0, '', 'sales', '');
+INSERT INTO `menu` VALUES ('094', '093', '销售订单报表', 'sorForm', 0, 1, '/sales-booking-report', 0, '', 'sales', '');
+INSERT INTO `menu` VALUES ('095', '092', '销售单', 'sell', 0, 0, '/sales-order', 1, '', 'sales', '');
+INSERT INTO `menu` VALUES ('096', '095', '销售单报表', 'sellForm', 0, 1, '/sales-order-report', 0, '', 'sales', '');
+INSERT INTO `menu` VALUES ('097', '092', '销售退货单', 'sre', 0, 0, '/sales-return', 2, '', 'sales', '');
+INSERT INTO `menu` VALUES ('098', '097', '销售退货单报表', 'sreForm', 0, 1, '/sales-return-report', 0, '', 'sales', '');
+INSERT INTO `menu` VALUES ('102', '000', '仓库管理', 'room', 0, 0, '#group', 5, 'el-icon-house', '', '仓库组');
+INSERT INTO `menu` VALUES ('103', '102', '其它入库单', 'entry', 0, 0, '/other-inbound', 6, '', 'warehouse', '');
+INSERT INTO `menu` VALUES ('104', '103', '其它入库单报表', 'entryForm', 0, 1, '/other-inbound-report', 0, '', 'warehouse', '');
+INSERT INTO `menu` VALUES ('105', '102', '其它出库单', 'extry', 0, 0, '/other-outbound', 7, '', 'warehouse', '');
+INSERT INTO `menu` VALUES ('106', '105', '其它出库单报表', 'extryForm', 0, 1, '/other-outbound-report', 0, '', 'warehouse', '');
+INSERT INTO `menu` VALUES ('108', '102', '调拨单', 'swap', 0, 0, '/transfer-order', 5, '', 'warehouse', '');
+INSERT INTO `menu` VALUES ('109', '108', '调拨单报表', 'swapForm', 0, 1, '/transfer-order-report', 0, '', 'warehouse', '');
+INSERT INTO `menu` VALUES ('116', '102', '库存查询', 'stock', 0, 0, '/inventory-query', 1, '', 'warehouse', '');
+INSERT INTO `menu` VALUES ('117', '102', '库存盘点', 'inventory', 0, 0, '/inventory-check', 4, '', 'warehouse', '');
+INSERT INTO `menu` VALUES ('118', '102', '批次查询', 'batch', 0, 0, '/batch-query', 2, '', 'warehouse', '');
+INSERT INTO `menu` VALUES ('119', '102', '序列查询', 'serial', 0, 0, '/room/serial', 3, '', 'warehouse', '');
+INSERT INTO `menu` VALUES ('120', '000', '资金管理', 'fund', 0, 0, '#group', 6, 'el-icon-coin', '', '资金组');
+INSERT INTO `menu` VALUES ('121', '120', '收款单', 'imy', 0, 0, '/receipt-order', 1, '', 'finance', '');
+INSERT INTO `menu` VALUES ('122', '121', '收款单报表', 'imyForm', 0, 1, '/receipt-order-report', 0, '', 'finance', '');
+INSERT INTO `menu` VALUES ('123', '120', '付款单', 'omy', 0, 0, '/payment-order', 2, '', 'finance', '');
+INSERT INTO `menu` VALUES ('124', '123', '付款单报表', 'omyForm', 0, 1, '/payment-order-report', 0, '', 'finance', '');
+INSERT INTO `menu` VALUES ('125', '120', '核销单', 'bill', 0, 0, '/writeoff-order', 3, '', 'finance', '');
+INSERT INTO `menu` VALUES ('126', '125', '核销单报表', 'billForm', 0, 1, '/writeoff-order-report', 0, '', 'finance', '');
+INSERT INTO `menu` VALUES ('127', '120', '其它收入单', 'ice', 0, 0, '/other-income', 5, '', 'finance', '');
+INSERT INTO `menu` VALUES ('128', '127', '其它收入单报表 ', 'iceForm', 0, 1, '/other-income-report', 0, '', 'finance', '');
+INSERT INTO `menu` VALUES ('129', '120', '其它支出单', 'oce', 0, 0, '/other-expense', 6, '', 'finance', '');
+INSERT INTO `menu` VALUES ('130', '129', '其它支出单报表', 'oceForm', 0, 1, '/other-expense-report', 0, '', 'finance', '');
+INSERT INTO `menu` VALUES ('131', '120', '转账单', 'allot', 0, 0, '/transfer-account', 4, '', 'finance', '');
+INSERT INTO `menu` VALUES ('132', '131', '转账单报表', 'allotForm', 0, 1, '/transfer-account-report', 0, '', 'finance', '');
+INSERT INTO `menu` VALUES ('133', '067', '人员管理', 'people', 0, 0, '/staff-manage', 5, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('134', '000', '报表管理', 'sheet', 0, 0, '#group', 7, 'el-icon-tickets', '', '报表组');
+INSERT INTO `menu` VALUES ('135', '134', '采购报表', 'brt', 0, 0, '#group', 1, '', '', '采购报表组');
+INSERT INTO `menu` VALUES ('136', '135', '采购订单跟踪表', 'btt', 0, 0, '/report/purchase/order-followup', 1, '', 'report', '');
+INSERT INTO `menu` VALUES ('137', '135', '采购明细表', 'blt', 0, 0, '/report/purchase/detail', 2, '', 'report', '');
+INSERT INTO `menu` VALUES ('138', '135', '采购汇总表', 'bsy', 0, 0, '/report/purchase/summary', 3, '', 'report', '');
+INSERT INTO `menu` VALUES ('140', '135', '采购付款表', 'bbt', 0, 0, '/report/purchase/payment', 4, '', 'report', '');
+INSERT INTO `menu` VALUES ('141', '134', '销售报表', 'srt', 0, 0, '#group', 2, '', '', '销售报表组');
+INSERT INTO `menu` VALUES ('142', '141', '销售订单跟踪表', 'stt', 0, 0, '/report/sales/order-followup', 1, '', 'report', '');
+INSERT INTO `menu` VALUES ('143', '141', '销售明细表', 'slt', 0, 0, '/report/sales/detail', 2, '', 'report', '');
+INSERT INTO `menu` VALUES ('144', '141', '销售汇总表', 'ssy', 0, 0, '/report/sales/summary', 3, '', 'report', '');
+INSERT INTO `menu` VALUES ('148', '141', '销售收款表', 'sbt', 0, 0, '/report/sales/receipt', 4, '', 'report', '');
+INSERT INTO `menu` VALUES ('149', '165', '销售利润表', 'mpt', 0, 0, '/report/sales/profit', 1, '', 'report', '');
+INSERT INTO `menu` VALUES ('150', '165', '销售排行表', 'mot', 0, 0, '/report/sales/ranking', 2, '', 'report', '');
+INSERT INTO `menu` VALUES ('151', '134', '仓库报表', 'wrf', 0, 0, '#group', 5, '', '', '仓库报表组');
+INSERT INTO `menu` VALUES ('152', '134', '资金报表', 'crt', 0, 0, '#group', 6, '', '', '资金报表组');
+INSERT INTO `menu` VALUES ('153', '151', '商品库存余额表', 'wbs', 0, 0, '/report/warehouse/inventory-summary', 1, '', 'report', '');
+INSERT INTO `menu` VALUES ('154', '151', '商品收发明细表', 'wds', 0, 0, '/report/warehouse/receipt-detail', 2, '', 'report', '');
+INSERT INTO `menu` VALUES ('155', '151', '商品收发汇总表', 'wss', 0, 0, '/report/warehouse/receipt-summary', 3, '', 'report', '');
+INSERT INTO `menu` VALUES ('156', '152', '现金银行报表', 'cbf', 0, 0, '/report/fund/current-account', 1, '', 'report', '');
+INSERT INTO `menu` VALUES ('157', '152', '应付账款明细表', 'cps', 0, 0, '/report/fund/payable-detail', 3, '', 'report', '');
+INSERT INTO `menu` VALUES ('158', '152', '应收账款明细表', 'crs', 0, 0, '/report/fund/receivable-detail', 2, '', 'report', '');
+INSERT INTO `menu` VALUES ('159', '152', '客户对账单', 'cct', 0, 0, '/report/fund/customer-statement', 4, '', 'report', '');
+INSERT INTO `menu` VALUES ('160', '152', '供应商对账单', 'cst', 0, 0, '/report/fund/supplier-statement', 5, '', 'report', '');
+INSERT INTO `menu` VALUES ('161', '152', '其它收支明细表', 'cos', 0, 0, '/report/fund/other-receipt-detail', 6, '', 'report', '');
+INSERT INTO `menu` VALUES ('162', '152', '利润表', 'cit', 0, 0, '/report/fund/profit-statement', 7, '', 'report', '');
+INSERT INTO `menu` VALUES ('163', '152', '往来单位欠款表', 'cds', 0, 0, '/report/fund/debt-age-analysis', 8, '', 'report', '');
+INSERT INTO `menu` VALUES ('165', '134', '销售报表', 'mrt', 0, 0, '#group', 4, '', '', '销售报表组');
+INSERT INTO `menu` VALUES ('168', '135', '采购排行表', 'bot', 0, 0, '/report/purchase/ranking', 5, '', 'report', '');
+INSERT INTO `menu` VALUES ('170', '066', '收支类别', 'iet', 0, 0, '/income-expense-category', 1, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('171', '120', '购销发票', 'invoice', 0, 0, '/purchase-sales-invoice', 8, '', 'finance', '');
+INSERT INTO `menu` VALUES ('172', '171', '购销发票报表', 'invoiceForm', 0, 1, '/purchase-sales-invoice-report', 0, '', 'finance', '');
+INSERT INTO `menu` VALUES ('173', '120', '购销费用', 'cost', 0, 0, '/purchase-sales-cost', 7, '', 'finance', '');
+INSERT INTO `menu` VALUES ('174', '173', '购销费用报表', 'costForm', 0, 1, '/purchase-sales-cost-report', 0, '', 'finance', '');
+INSERT INTO `menu` VALUES ('175', '067', '数据核准', 'summary', 0, 0, '/system/summary', 8, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('176', '067', '结账管理', 'period', 0, 0, '/account-manage', 7, '', 'sysparams', '');
+INSERT INTO `menu` VALUES ('177', '064', '导入模板', 'tmplimport', 0, 0, '/sysmanage/import', 3, NULL, 'sysconfig', NULL);
+INSERT INTO `menu` VALUES ('178', '067', '单据编号', 'docnumbering', 0, 0, '/doc-numbering', 0, NULL, NULL, NULL);
+INSERT INTO `menu` VALUES ('179', '064', '字典管理', 'dictionary', 0, 0, '/sysmanage/dictionary', 0, NULL, 'sysconfig', NULL);
+INSERT INTO `menu` VALUES ('180', '066', '附件管理', 'annex', 0, 0, '/file-manage', 5, NULL, 'sysparams', NULL);
