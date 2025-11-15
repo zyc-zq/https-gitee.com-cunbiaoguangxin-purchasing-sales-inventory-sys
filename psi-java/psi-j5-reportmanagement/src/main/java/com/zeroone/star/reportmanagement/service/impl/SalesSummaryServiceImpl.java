@@ -19,8 +19,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.*;
 
-import static java.util.Optional.ofNullable;
-import static javafx.beans.binding.Bindings.convert;
+
 
 /*
 * 销售汇总表实现类

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zeroone.star.project.dto.j5.salesreport.SalesReceiptDTO;
 import com.zeroone.star.project.query.j5.salesreport.SalesReceiptQuery;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -29,5 +30,5 @@ public interface SalesReceiptMapper {
      * @param query 查询条件
      * @return 返回符合条件的销售订单跟踪 DTO 列表
      */
-    List<SalesReceiptDTO> selectAllWithCondition(SalesReceiptQuery query);
+    List<SalesReceiptDTO> selectAllWithCondition(@Param("query") SalesReceiptQuery query);
 }

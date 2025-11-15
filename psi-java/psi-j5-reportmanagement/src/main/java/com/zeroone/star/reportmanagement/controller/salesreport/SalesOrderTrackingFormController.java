@@ -14,10 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 /**
  * 销售订单跟踪表控制器类
@@ -34,12 +33,19 @@ public class SalesOrderTrackingFormController implements SalesOrderTrackingFormA
     private SalesOrderTrackingFormService service;
 
     @GetMapping
-    @ResponseBody
     @ApiOperation(value = "获取报表（条件+分页）")
     @Override
-    public JsonVO<PageDTO<SalesOrderTrackingFormDTO>> listSalesOrderTrackingForm(SalesOrderTrackingFormQuery query) {
-        return JsonVO.success(service.listAllPage(query));
+    public JsonVO<PageDTO<SalesOrderTrackingFormDTO>> listSalesOrderTrackingForm(@Validated SalesOrderTrackingFormQuery query) {
+        PageDTO dtoPageDTO = service.listAllPage(query);
+
+        if (query.getBegintime() != null && query.getEndtime() != null &&
+                query.getBegintime().isAfter(query.getEndtime())){
+            return JsonVO.fail(null);
+        }
+        return JsonVO.success(dtoPageDTO);
     }
+
+
 
     @SneakyThrows
     @GetMapping(value = "/export", produces = "application/octet-stream")

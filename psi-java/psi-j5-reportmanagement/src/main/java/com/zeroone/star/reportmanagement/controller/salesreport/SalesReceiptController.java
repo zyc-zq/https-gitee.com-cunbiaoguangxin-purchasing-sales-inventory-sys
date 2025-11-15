@@ -17,6 +17,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -39,7 +40,7 @@ public class SalesReceiptController implements SalesReceiptApi {
     @ApiOperation(value = "获取报表（条件+分页）")
     @ResponseBody
     @Override
-    public JsonVO<PageDTO<SalesReceiptDTO>> listSalesReceipt(SalesReceiptQuery query) {
+    public JsonVO<PageDTO<SalesReceiptDTO>> listSalesReceipt(@Validated  SalesReceiptQuery query) {
         return JsonVO.success(service.listAllPage(query));
     }
 
