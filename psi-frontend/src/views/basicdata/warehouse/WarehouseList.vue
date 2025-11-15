@@ -20,7 +20,7 @@
                   class="form-input"
                 />
                 <el-input
-                  v-model="searchForm.code"
+                  v-model="searchForm.number"
                   placeholder="请输入仓库编号"
                   clearable
                   size="large"
@@ -124,7 +124,7 @@
             </div>
             <div class="form-item">
               <label class="required">仓库编号</label>
-              <el-input v-model="warehouseForm.code" placeholder="请输入仓库编号" />
+              <el-input v-model="warehouseForm.number" placeholder="请输入仓库编号" />
             </div>
           </div>
           <div class="form-grid">
@@ -235,6 +235,7 @@ import {
   type MyTableColumn,
   type MyTableOperationsBtn
 } from '@/components/normaltable/type'
+import { WarehouseAPI, type Warehouse, type WarehouseQuery } from '@/apis/basicdata/warehouse'
 
 // 组织树形数据
 const organizationOptions = ref([
@@ -262,24 +263,24 @@ const organizationOptions = ref([
   }
 ])
 
-// 接口定义
-interface Warehouse {
-  id: string
+// 接口定义已从warehouse.ts导入，这里不再重复定义
+// 定义组件内部使用的表单数据接口，映射到后端字段
+interface WarehouseForm {
   name: string
-  code: string
-  deptName: string | string[]
-  contactPerson?: string
-  contactPhone?: string
-  address?: string
-  remark?: string
+  number: string
+  frame: string | string[]
+  contacts?: string
+  tel?: string
+  add?: string
+  data?: string
 }
 
 // 响应式数据
 const dropdownVisible = ref(false)
-const warehouseList = ref<Warehouse[]>([
-  { id: '1', name: '1', code: '2', deptName: '法师贰', remark: '', contactPerson: '', contactPhone: '', address: '' },
-  { id: '2', name: '23', code: '13212', deptName: '默认组织', remark: '', contactPerson: '', contactPhone: '', address: '' }
-])
+const warehouseList = ref<Warehouse[]>([])
+const loading = ref(false)
+const currentPage = ref(1)
+const pageSize = ref(10)
 
 const dialogVisible = ref(false)
 const batchDialogVisible = ref(false)
@@ -295,22 +296,22 @@ const tablePageData = ref<PageDTO<Warehouse>>(createPageDTO())
 // 表格列配置
 const tabdatacolumns: MyTableColumn[] = [
   { prop: 'name', label: '仓库名称', width: 180 },
-  { prop: 'code', label: '仓库编号', width: 120 },
+  { prop: 'number', label: '仓库编号', width: 120 },
   { 
-    prop: 'deptName', 
+    prop: 'frame', 
     label: '所属组织', 
     width: 150,
     formatter: (row: any) => {
-      if (Array.isArray(row.deptName) && row.deptName.length > 0) {
-        return row.deptName[row.deptName.length - 1]
+      if (Array.isArray(row.frame) && row.frame.length > 0) {
+        return row.frame[row.frame.length - 1]
       }
-      return row.deptName || ''
+      return row.frame || ''
     }
   },
-  { prop: 'contactPerson', label: '联系人员', width: 120 },
-  { prop: 'contactPhone', label: '联系电话', width: 120 },
-  { prop: 'address', label: '仓库地址', width: 200 },
-  { prop: 'remark', label: '备注信息' },
+  { prop: 'contacts', label: '联系人员', width: 120 },
+  { prop: 'tel', label: '联系电话', width: 120 },
+  { prop: 'add', label: '仓库地址', width: 200 },
+  { prop: 'data', label: '备注信息' },
   { prop: 'operate', label: '相关操作', width: 150, fixed: 'right' }
 ]
 
@@ -359,70 +360,110 @@ const tableAttr = reactive({
 })
 
 // 搜索表单
-const searchForm = reactive({
+const searchForm = reactive<WarehouseQuery>({
+  pageIndex: 1,
+  pageSize: 10,
   name: '',
-  code: '',
-  deptName: [] as string[],
-  contactPerson: '',
-  contactPhone: '',
-  address: '',
-  remark: ''
+  number: '',
+  add: '',
+  tel: '',
+  contacts: '',
+  data: ''
 })
 
 // 仓库表单
 const warehouseForm = reactive<Partial<Warehouse>>({
   name: '',
-  code: '',
-  deptName: ['默认组织'],
-  contactPerson: '',
-  contactPhone: '',
-  address: '',
-  remark: ''
+  number: '',
+  frame: ['默认组织'],
+  contacts: '',
+  tel: '',
+  add: '',
+  data: ''
 })
 
-// 过滤函数
-const filteredWarehouses = computed(() => {
-  return warehouseList.value.filter((warehouse) => {
-    const nameMatch =
-      !searchForm.name || warehouse.name.toLowerCase().includes(searchForm.name.toLowerCase())
-    const codeMatch =
-      !searchForm.code || warehouse.code.toLowerCase().includes(searchForm.code.toLowerCase())
-    const contactPersonMatch = !searchForm.contactPerson || 
-      (warehouse.contactPerson && warehouse.contactPerson.includes(searchForm.contactPerson))
-    const contactPhoneMatch = !searchForm.contactPhone || 
-      (warehouse.contactPhone && warehouse.contactPhone.includes(searchForm.contactPhone))
-    const addressMatch = !searchForm.address || 
-      (warehouse.address && warehouse.address.includes(searchForm.address))
-    const remarkMatch =
-      !searchForm.remark || (warehouse.remark && warehouse.remark.includes(searchForm.remark))
+// 加载仓库数据的方法
+const loadWarehouseList = async () => {
+  try {
+    loading.value = true
     
-    // 处理组织过滤
-    const deptNameMatch = !searchForm.deptName || searchForm.deptName.length === 0 || 
-      (Array.isArray(searchForm.deptName) && searchForm.deptName.length > 0 && 
-       (Array.isArray(warehouse.deptName) && warehouse.deptName.some(item => searchForm.deptName!.includes(item)) || 
-        warehouse.deptName === searchForm.deptName[searchForm.deptName.length - 1]))
-
-    return nameMatch && codeMatch && contactPersonMatch && contactPhoneMatch && 
-           addressMatch && remarkMatch && deptNameMatch
-  })
-})
-
-// 更新表格数据
-const updateTableData = () => {
-  const filtered = filteredWarehouses.value
-  tablePageData.value = {
-    ...tablePageData.value,
-    rows: filtered.slice(
-      (tablePageData.value.pageIndex - 1) * tablePageData.value.pageSize,
-      tablePageData.value.pageIndex * tablePageData.value.pageSize
-    ),
-    total: filtered.length
+    // 验证分页参数 - 防止无效参数导致的错误
+    const currentPageNum = Number(currentPage.value) || 1
+    const pageSizeNum = Number(pageSize.value) || 10
+    
+    searchForm.pageIndex = currentPageNum
+    searchForm.pageSize = pageSizeNum
+    
+    const response = await WarehouseAPI.getWarehouseList(searchForm)
+    
+    // 严格检查响应数据结构 - 防止"_Map_base::at"错误
+    if (!response) {
+      throw new Error('未收到响应数据')
+    }
+    
+    if (response.code !== 10000) {
+      throw new Error(response.message || `请求失败: ${response.code}`)
+    }
+    
+    // 验证data字段存在且为对象
+    if (!response.data || typeof response.data !== 'object') {
+      throw new Error('响应数据格式错误')
+    }
+    
+    const data = response.data
+    
+    // 验证rows字段并进行类型转换
+    if (Array.isArray(data.rows)) {
+      // 对每个仓库数据进行类型检查和字段验证
+      warehouseList.value = data.rows.map((item: any) => {
+        // 确保每个仓库对象都有必要的字段且类型正确
+        return {
+          id: String(item.id || ''),
+          name: String(item.name || ''),
+          number: String(item.number || ''),
+          // 处理frame字段，确保返回数组格式便于展示
+          frame: item.frame ? (Array.isArray(item.frame) ? item.frame : [String(item.frame)]) : [''],
+          contacts: String(item.contacts || ''),
+          tel: String(item.tel || ''),
+          add: String(item.add || ''),
+          data: String(item.data || '')
+        }
+      })
+    } else {
+      warehouseList.value = []
+    }
+    
+    // 安全地设置表格分页数据
+    tablePageData.value = {
+      ...tablePageData.value,
+      total: Number(data.total) || 0,
+      pageIndex: Number(data.pageIndex) || currentPageNum,
+      pageSize: Number(data.pageSize) || pageSizeNum,
+      pages: Number(data.pages) || 1,
+      rows: warehouseList.value // 使用已处理的数据
+    }
+  } catch (error) {
+    console.error('加载仓库列表失败:', error)
+    // 错误分类处理
+    if (error instanceof Error) {
+      ElMessage.error(error.message)
+    } else {
+      ElMessage.error('网络错误，请稍后重试')
+    }
+    // 确保数据清空，避免错误数据渲染
+    warehouseList.value = []
+    tablePageData.value = createPageDTO()
+  } finally {
+    loading.value = false
   }
 }
 
+// 重置过滤函数，现在由后端处理过滤
+const filteredWarehouses = computed(() => warehouseList.value)
+
 // 生命周期
 onMounted(() => {
-  updateTableData()
+  loadWarehouseList()
   document.addEventListener('click', handleDocumentClick)
 })
 
@@ -439,23 +480,24 @@ function handleDocumentClick(event: MouseEvent) {
 }
 
 function handleSearch() {
-  tablePageData.value.pageIndex = 1
+  currentPage.value = 1
   dropdownVisible.value = false
-  updateTableData()
+  loadWarehouseList()
 }
 
 function handleResetSearch() {
   Object.assign(searchForm, {
+    pageIndex: 1,
+    pageSize: 10,
     name: '',
-    code: '',
-    deptName: [],
-    contactPerson: '',
-    contactPhone: '',
-    address: '',
-    remark: ''
+    number: '',
+    add: '',
+    tel: '',
+    contacts: '',
+    data: ''
   })
-  tablePageData.value.pageIndex = 1
-  updateTableData()
+  currentPage.value = 1
+  loadWarehouseList()
 }
 
 const handleSelectionChange = (val: any[]) => {
@@ -464,7 +506,9 @@ const handleSelectionChange = (val: any[]) => {
 
 const handlePageChange = (data: PageDTO<any>) => {
   tablePageData.value = data
-  updateTableData()
+  currentPage.value = data.pageIndex
+  pageSize.value = data.pageSize
+  loadWarehouseList()
 }
 
 const handleTableOperClick = (index: number, row: any, evtname: string) => {
@@ -480,91 +524,232 @@ function handleAdd() {
   currentWarehouseId.value = ''
   Object.assign(warehouseForm, {
     name: '',
-    code: '',
-    deptName: ['默认组织'],
-    contactPerson: '',
-    contactPhone: '',
-    address: '',
-    remark: ''
+    number: '',
+    frame: ['默认组织'],
+    contacts: '',
+    tel: '',
+    add: '',
+    data: ''
   })
   activeTab.value = 'basic'
   dialogVisible.value = true
 }
 
-function handleView(row: Warehouse) {
-  dialogType.value = 'edit'
-  currentWarehouseId.value = row.id
-  // 确保deptName是数组格式
-  const deptNameValue = Array.isArray(row.deptName) ? row.deptName : [row.deptName]
-  Object.assign(warehouseForm, {
-    name: row.name,
-    code: row.code,
-    deptName: deptNameValue,
-    contactPerson: row.contactPerson || '',
-    contactPhone: row.contactPhone || '',
-    address: row.address || '',
-    remark: row.remark || ''
-  })
-  activeTab.value = 'basic'
-  dialogVisible.value = true
-}
-
-function handleDelete(row: Warehouse) {
-  ElMessageBox.confirm(`确定要删除仓库「${row.name}」吗？`, '删除确认', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  })
-    .then(() => {
-      warehouseList.value = warehouseList.value.filter((warehouse) => warehouse.id !== row.id)
-      ElMessage.success('删除成功')
-      updateTableData()
-    })
-    .catch(() => {
-      // 取消删除
-    })
-}
-
-function handleSave() {
-  if (!warehouseForm.name || !warehouseForm.code || !warehouseForm.deptName) {
-    ElMessage.error('请填写必填项')
-    return
-  }
-
-  if (dialogType.value === 'add') {
-    const newWarehouse: Warehouse = {
-      id: Date.now().toString(),
-      name: warehouseForm.name!,
-      code: warehouseForm.code!,
-      deptName: warehouseForm.deptName!,
-      contactPerson: warehouseForm.contactPerson,
-      contactPhone: warehouseForm.contactPhone,
-      address: warehouseForm.address,
-      remark: warehouseForm.remark
+const handleView = async (row: Warehouse) => {
+  try {
+    // 验证row对象和id字段
+    if (!row || !row.id) {
+      ElMessage.error('无效的仓库数据')
+      return
     }
-    warehouseList.value.unshift(newWarehouse)
-    ElMessage.success('新增成功')
-  } else {
-    const index = warehouseList.value.findIndex(
-      (warehouse) => warehouse.id === currentWarehouseId.value
-    )
-    if (index !== -1) {
-      warehouseList.value[index] = {
-        ...warehouseList.value[index],
-        name: warehouseForm.name!,
-        code: warehouseForm.code!,
-        deptName: warehouseForm.deptName!,
-        contactPerson: warehouseForm.contactPerson,
-        contactPhone: warehouseForm.contactPhone,
-        address: warehouseForm.address,
-        remark: warehouseForm.remark
+    
+    loading.value = true
+    const response = await WarehouseAPI.getWarehouseDetail(row.id)
+    
+    // 严格按照http.ts中定义的JsonVO<T>格式处理响应
+    if (response && response.code === 10000 && response.data) {
+      const warehouse = response.data
+      dialogType.value = 'edit'
+      currentWarehouseId.value = warehouse.id || ''
+      // 确保frame是数组格式
+      const frameValue = Array.isArray(warehouse.frame) ? warehouse.frame : [warehouse.frame || '默认组织']
+      Object.assign(warehouseForm, {
+        name: warehouse.name || '',
+        number: warehouse.number || '',
+        frame: frameValue,
+        contacts: warehouse.contacts || '',
+        tel: warehouse.tel || '',
+        add: warehouse.add || '',
+        data: warehouse.data || ''
+      })
+      activeTab.value = 'basic'
+      dialogVisible.value = true
+    } else {
+      // 使用响应中的message字段，遵循http.ts中的错误处理格式
+      ElMessage.error(response?.message || '获取仓库详情失败')
+    }
+  } catch (error) {
+    console.error('查看仓库详情失败:', error)
+    
+    // 优化错误处理，根据http.ts格式分类处理
+    if (error && typeof error === 'object' && 'response' in error) {
+      const axiosError = error as any
+      if (axiosError.response && axiosError.response.data) {
+        const { data } = axiosError.response
+        if (data && typeof data === 'object') {
+          ElMessage.error(data.message || '服务器错误')
+        } else {
+          ElMessage.error('服务器返回格式错误')
+        }
+      } else {
+        ElMessage.error('网络连接失败')
       }
-      ElMessage.success('更新成功')
+    } else if (error instanceof Error) {
+      ElMessage.error(error.message)
+    } else {
+      ElMessage.error('未知错误')
     }
+  } finally {
+    loading.value = false
   }
+}
 
-  dialogVisible.value = false
-  updateTableData()
+const handleDelete = async (row: Warehouse) => {
+  try {
+    // 验证row对象
+    if (!row || !row.id) {
+      ElMessage.error('无效的仓库数据')
+      return
+    }
+    
+    const confirmResult = await ElMessageBox.confirm(
+      `确定要删除仓库「${row.name}」吗？`, 
+      '删除确认', 
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    if (confirmResult === 'confirm') {
+      loading.value = true
+      const response = await WarehouseAPI.deleteWarehouse(row.id)
+      
+      // 严格按照http.ts中定义的JsonVO<T>格式处理响应
+      if (response && response.code === 10000) {
+        ElMessage.success('删除成功')
+        loadWarehouseList() // 重新加载列表
+      } else {
+        // 使用响应中的message字段，遵循http.ts中的错误处理格式
+        ElMessage.error(response?.message || '删除失败')
+      }
+    }
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') { // 不是用户取消操作
+      console.error('删除仓库失败:', error)
+      
+      // 优化错误处理，根据http.ts格式分类处理
+      if (error && typeof error === 'object' && 'response' in error) {
+        const axiosError = error as any
+        if (axiosError.response && axiosError.response.data) {
+          const { data } = axiosError.response
+          if (data && typeof data === 'object') {
+            ElMessage.error(data.message || '服务器错误')
+          } else {
+            ElMessage.error('服务器返回格式错误')
+          }
+        } else {
+          ElMessage.error('网络连接失败')
+        }
+      } else if (error instanceof Error) {
+        ElMessage.error(error.message)
+      } else {
+        ElMessage.error('未知错误')
+      }
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleSave = async () => {
+  try {
+    // 数据验证 - 防止"_Map_base::at"错误
+    if (!warehouseForm.name || !warehouseForm.name.trim()) {
+      ElMessage.error('请填写仓库名称')
+      return
+    }
+    if (!warehouseForm.number || !warehouseForm.number.trim()) {
+      ElMessage.error('请填写仓库编号')
+      return
+    }
+    if (!warehouseForm.frame) {
+      ElMessage.error('请选择所属组织')
+      return
+    }
+    
+    // 准备提交数据 - 确保符合C++后端数据类型要求
+    // 只包含非空字段，避免Unknown field错误
+    const submitData: Partial<Warehouse> = {};
+    
+    // 必填字段
+    if (warehouseForm.name) {
+      submitData.name = warehouseForm.name.trim();
+    }
+    if (warehouseForm.number) {
+      submitData.number = warehouseForm.number.trim();
+    }
+    // 确保frame是字符串类型，符合C++后端要求
+    if (warehouseForm.frame) {
+      submitData.frame = Array.isArray(warehouseForm.frame) 
+        ? warehouseForm.frame.join(',') 
+        : warehouseForm.frame.toString();
+    }
+    
+    // 可选字段，只添加非空值
+    if (warehouseForm.contacts && warehouseForm.contacts.trim()) {
+      submitData.contacts = warehouseForm.contacts.trim();
+    }
+    if (warehouseForm.tel && warehouseForm.tel.trim()) {
+      submitData.tel = warehouseForm.tel.trim();
+    }
+    if (warehouseForm.add && warehouseForm.add.trim()) {
+      submitData.add = warehouseForm.add.trim();
+    }
+    if (warehouseForm.data && warehouseForm.data.trim()) {
+      submitData.data = warehouseForm.data.trim();
+    }
+    
+    loading.value = true
+    let response
+    
+    if (dialogType.value === 'add') {
+      response = await WarehouseAPI.addWarehouse(submitData)
+    } else {
+      // 确保有ID才能更新
+      if (!currentWarehouseId.value) {
+        throw new Error('仓库ID不能为空')
+      }
+      response = await WarehouseAPI.updateWarehouse(currentWarehouseId.value, submitData)
+    }
+    
+    // 严格按照http.ts中定义的JsonVO<T>格式处理响应
+    if (response && response.code === 10000) {
+      ElMessage.success(dialogType.value === 'add' ? '新增成功' : '更新成功')
+      dialogVisible.value = false
+      loadWarehouseList() // 重新加载列表
+    } else {
+      // 使用响应中的message字段，遵循http.ts中的错误处理格式
+      ElMessage.error(response?.message || (dialogType.value === 'add' ? '新增失败' : '更新失败'))
+    }
+  } catch (error) {
+    console.error(`${dialogType.value === 'add' ? '新增' : '更新'}仓库失败:`, error)
+    
+    // 优化错误处理，根据http.ts格式分类处理
+    if (error && typeof error === 'object' && 'response' in error) {
+      const axiosError = error as any
+      // 服务器返回的错误
+      if (axiosError.response && axiosError.response.data) {
+        const { data } = axiosError.response
+        // 符合JsonVO格式的错误
+        if (data && typeof data === 'object') {
+          ElMessage.error(data.message || '服务器错误')
+        } else {
+          ElMessage.error('服务器返回格式错误')
+        }
+      } else {
+        ElMessage.error('网络连接失败')
+      }
+    } else if (error instanceof Error) {
+      // 客户端验证错误
+      ElMessage.error(error.message)
+    } else {
+      ElMessage.error('未知错误')
+    }
+  } finally {
+    loading.value = false
+  }
 }
 
 function handleDialogClose() {
@@ -572,11 +757,7 @@ function handleDialogClose() {
 }
 
 function handleRefresh() {
-  ElMessage.info('正在刷新数据...')
-  setTimeout(() => {
-    ElMessage.success('数据刷新成功')
-    updateTableData()
-  }, 500)
+  loadWarehouseList()
 }
 
 function handleBatch() {

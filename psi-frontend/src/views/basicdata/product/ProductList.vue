@@ -346,7 +346,12 @@
           </div>
           <div class="custom-table-container" style="margin-top: 30px">
             <NormalTable
-              :tabdata="{ rows: attributeTableData, total: attributeTableData.length, pageIndex: 1, pageSize: 10 }"
+              :tabdata="{
+                rows: attributeTableData,
+                total: attributeTableData.length,
+                pageIndex: 1,
+                pageSize: 10
+              }"
               :tabdatacolumns="attributeTableColumns"
               emptyText="暂无数据"
               :istabpage="false"
@@ -388,7 +393,12 @@
             style="margin-bottom: 15px"
           >
             <NormalTable
-              :tabdata="{ rows: discountStrategies, total: discountStrategies.length, pageIndex: 1, pageSize: 10 }"
+              :tabdata="{
+                rows: discountStrategies,
+                total: discountStrategies.length,
+                pageIndex: 1,
+                pageSize: 10
+              }"
               :tabdatacolumns="discountTableColumns"
               :taboperbtns="discountTableButtons"
               @taboper-click="handleDiscountTableOperate"
@@ -625,6 +635,23 @@ import {
   type MyTableColumn,
   type MyTableOperationsBtn
 } from '@/components/normaltable/type'
+import { ProductAPI } from '@/apis/basicdata/product'
+import type { Product, ProductQuery, AddProductRequest } from '@/apis/basicdata/product'
+
+// API错误处理函数
+const handleApiError = (error: any, operation: string): void => {
+  console.error(`${operation}失败:`, error)
+
+  // 尝试获取错误信息
+  let errorMessage = '操作失败，请稍后重试'
+  if (error?.response?.data?.message) {
+    errorMessage = error.response.data.message
+  } else if (error?.message) {
+    errorMessage = error.message
+  }
+
+  ElMessage.error(errorMessage)
+}
 
 // 三点下拉菜单可见性
 const dropdownVisible = ref(false)
@@ -774,7 +801,11 @@ interface Product {
 }
 
 // 折扣表格操作处理函数（预留，便于后续扩展）
-const handleDiscountTableOperate = (index: number, row: Record<string, unknown>, evtName: string) => {
+const handleDiscountTableOperate = (
+  index: number,
+  row: Record<string, unknown>,
+  evtName: string
+) => {
   console.log('Table operation:', evtName, row)
 }
 
@@ -955,15 +986,28 @@ const filteredProducts = computed(() => {
 })
 
 // 更新表格数据
-const updateTableData = () => {
-  const filtered = filteredProducts.value
-  tablePageData.value = {
-    ...tablePageData.value,
-    rows: filtered.slice(
-      (tablePageData.value.pageIndex - 1) * tablePageData.value.pageSize,
-      tablePageData.value.pageIndex * tablePageData.value.pageSize
-    ),
-    total: filtered.length
+const updateTableData = async () => {
+  try {
+    // 构建查询参数
+    const queryParams: ProductQuery = {
+      name: searchForm.name || undefined,
+      code: searchForm.code || undefined,
+      model: searchForm.model || undefined,
+      category: Array.isArray(searchForm.category)
+        ? searchForm.category[searchForm.category.length - 1]
+        : searchForm.category || undefined,
+      brand: searchForm.brand || undefined,
+      type: searchForm.type || undefined,
+      barcode: searchForm.barcode || undefined,
+      remark: searchForm.remark || undefined,
+      pageIndex: tablePageData.value.pageIndex,
+      pageSize: tablePageData.value.pageSize
+    }
+
+    const response = await ProductAPI.getProductList(queryParams)
+    tablePageData.value = response.data
+  } catch (error) {
+    handleApiError(error, '获取商品列表')
   }
 }
 
@@ -1061,11 +1105,8 @@ const handleBatchDialogClose = () => {
 // 刷新
 const handleRefresh = () => {
   ElMessage.info('正在刷新数据...')
-  setTimeout(() => {
-    tablePageData.value.pageIndex = 1
-    updateTableData()
-    ElMessage.success('数据刷新成功')
-  }, 500)
+  tablePageData.value.pageIndex = 1
+  updateTableData()
 }
 
 // 处理折扣策略操作
@@ -1196,7 +1237,7 @@ const handleDialogClose = () => {
 }
 
 // 处理保存
-const handleSave = () => {
+const handleSave = async () => {
   if (
     !productForm.name ||
     !productForm.code ||
@@ -1218,57 +1259,141 @@ const handleSave = () => {
     return
   }
 
-  const productData = JSON.parse(JSON.stringify(productForm))
-  if (!productForm.id) {
-    const newProduct = {
-      id: Date.now().toString(),
-      ...productData
+  try {
+    // 构建请求数据，确保正确的字段映射
+    const requestData: AddProductRequest = {
+      name: productForm.name,
+      code: productForm.code,
+      model: productForm.model || undefined,
+      category: productForm.category,
+      brand: productForm.brand || undefined,
+      unit: productForm.unit,
+      purchasePrice: Number(productForm.purchasePrice), // 确保是数字类型
+      salesPrice: Number(productForm.salesPrice), // 确保是数字类型
+      barcode: productForm.barcode || undefined,
+      location: productForm.location || undefined,
+      stockThreshold: Number(productForm.stockThreshold), // 确保是数字类型
+      type: productForm.type,
+      remark: productForm.remark || undefined,
+      py: productForm.name || undefined, // 拼音字段，使用名称作为基础
+      spec: productForm.model || productForm.code, // 规格字段
+      batchProduct: !!productForm.config.batchProduct, // 确保是布尔类型
+      validPeriod: !!productForm.config.validPeriod, // 确保是布尔类型
+      shelfLife: productForm.config.shelfLife ? Number(productForm.config.shelfLife) : 0,
+      warningThreshold: productForm.config.warningThreshold
+        ? Number(productForm.config.warningThreshold)
+        : 0,
+      // 安全地序列化JSON数据
+      attributes:
+        typeof productForm.attributes === 'object'
+          ? JSON.stringify(productForm.attributes || {})
+          : '{}',
+      images: Array.isArray(productForm.detail.images) ? productForm.detail.images : [],
+      content: productForm.detail.content || undefined,
+      // 安全地序列化拓展信息
+      extension:
+        typeof productForm.extension === 'object'
+          ? JSON.stringify(productForm.extension || {})
+          : '{}'
     }
-    tableData.value.push(newProduct)
-    ElMessage.success('商品新增成功')
-  } else {
-    const index = tableData.value.findIndex((item) => item.id === productForm.id)
-    if (index > -1) {
-      tableData.value[index] = {
-        ...tableData.value[index],
-        ...productData
-      }
+
+    if (!productForm.id) {
+      // 新增商品
+      await ProductAPI.addProduct(requestData)
+      ElMessage.success('商品新增成功')
+    } else {
+      // 编辑商品 - 合并id到请求数据中以匹配API要求
+      await ProductAPI.updateProduct({ ...requestData, id: productForm.id })
       ElMessage.success('商品更新成功')
     }
-  }
 
-  dialogVisible.value = false
-  updateTableData()
+    dialogVisible.value = false
+    updateTableData()
+  } catch (error) {
+    handleApiError(error, productForm.id ? '更新商品' : '新增商品')
+  }
 }
 
 // 查看商品详情
-const handleView = (product: Product) => {
-  productForm.id = product.id
-  productForm.name = product.name || ''
-  productForm.code = product.code || ''
-  productForm.model = product.model || ''
-  productForm.category = product.category || ''
-  productForm.brand = product.brand || ''
-  productForm.unit = product.unit || ''
-  productForm.purchasePrice = product.purchasePrice || 0
-  productForm.salesPrice = product.salesPrice || 0
-  productForm.barcode = product.barcode || ''
-  productForm.location = product.location || ''
-  productForm.stockThreshold = product.stockThreshold || 30
-  productForm.type = product.type || '常规商品'
-  productForm.remark = product.remark || ''
+const handleView = async (product: Product) => {
+  try {
+    // 调用API获取商品详情
+    const response = await ProductAPI.getProductDetail(product.id)
+    const detailData = response.data
 
-  productForm.detail.images = product.detail?.images || []
-  productForm.detail.content = product.detail?.content || ''
+    // 填充表单数据，确保字段类型正确
+    productForm.id = detailData.id
+    productForm.name = String(detailData.name || '')
+    productForm.code = String(detailData.code || '')
+    productForm.model = String(detailData.model || '')
+    productForm.category = String(detailData.category || '')
+    productForm.brand = String(detailData.brand || '')
+    productForm.unit = String(detailData.unit || '')
+    productForm.purchasePrice = Number(detailData.purchasePrice) || 0
+    productForm.salesPrice = Number(detailData.salesPrice) || 0
+    productForm.barcode = String(detailData.barcode || '')
+    productForm.location = String(detailData.location || '')
+    productForm.stockThreshold = Number(detailData.stockThreshold) || 30
+    productForm.type = String(detailData.type || '常规商品')
+    productForm.remark = String(detailData.remark || '')
 
-  // 加载拓展信息
-  productForm.extension.multiSelect1 = product.extension?.multiSelect1 || []
-  productForm.extension.attachment = product.extension?.attachment || ''
-  productForm.extension.multiSelect2 = product.extension?.multiSelect2 || []
-  productForm.extension.singleSelect = product.extension?.singleSelect || ''
-  productForm.extension.multiText = product.extension?.multiText || ''
+    // 解析配置信息，确保类型正确
+    productForm.config.batchProduct = Boolean(detailData.batchProduct)
+    productForm.config.validPeriod = Boolean(detailData.validPeriod)
+    productForm.config.shelfLife = Number(detailData.shelfLife) || 0
+    productForm.config.warningThreshold = Number(detailData.warningThreshold) || 0
 
-  dialogVisible.value = true
+    // 解析详情信息，确保数据结构正确
+    productForm.detail.images = Array.isArray(detailData.images) ? detailData.images : []
+    productForm.detail.content = String(detailData.content || '')
+
+    // 解析辅助属性，安全处理可能的JSON字符串
+    try {
+      if (typeof detailData.attributes === 'string') {
+        productForm.attributes = JSON.parse(detailData.attributes)
+      } else if (typeof detailData.attributes === 'object' && detailData.attributes !== null) {
+        productForm.attributes = detailData.attributes
+      } else {
+        productForm.attributes = {}
+      }
+    } catch (e) {
+      console.warn('解析attributes失败，使用默认值:', e)
+      productForm.attributes = {}
+    }
+
+    // 解析拓展信息，安全处理可能的JSON字符串
+    try {
+      let extensionData = {}
+      if (typeof detailData.extension === 'string') {
+        extensionData = JSON.parse(detailData.extension)
+      } else if (typeof detailData.extension === 'object' && detailData.extension !== null) {
+        extensionData = detailData.extension
+      }
+
+      // 确保拓展信息结构完整
+      productForm.extension = {
+        multiSelect1: Array.isArray(extensionData.multiSelect1) ? extensionData.multiSelect1 : [],
+        attachment: String(extensionData.attachment || ''),
+        multiSelect2: Array.isArray(extensionData.multiSelect2) ? extensionData.multiSelect2 : [],
+        singleSelect: String(extensionData.singleSelect || ''),
+        multiText: String(extensionData.multiText || '')
+      }
+    } catch (e) {
+      console.warn('解析extension失败，使用默认值:', e)
+      // 重置为默认的拓展信息结构
+      productForm.extension = {
+        multiSelect1: [],
+        attachment: '',
+        multiSelect2: [],
+        singleSelect: '',
+        multiText: ''
+      }
+    }
+
+    dialogVisible.value = true
+  } catch (error) {
+    handleApiError(error, '获取商品详情')
+  }
 }
 
 // 删除商品
@@ -1278,12 +1403,19 @@ const handleDelete = (product: Product) => {
     cancelButtonText: '取消',
     type: 'warning'
   })
-    .then(() => {
-      const index = tableData.value.findIndex((item) => item.id === product.id)
-      if (index > -1) {
-        tableData.value.splice(index, 1)
-        ElMessage.success('删除成功')
-        updateTableData()
+    .then(async () => {
+      try {
+        // 调用删除API
+        await ProductAPI.deleteProduct(product.id)
+
+        const index = tableData.value.findIndex((item) => item.id === product.id)
+        if (index > -1) {
+          tableData.value.splice(index, 1)
+          ElMessage.success('删除成功')
+          updateTableData()
+        }
+      } catch (error) {
+        handleApiError(error, '删除商品')
       }
     })
     .catch(() => {

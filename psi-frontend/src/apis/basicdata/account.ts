@@ -1,139 +1,254 @@
 import { useHttp } from '@/plugins/http'
 import type { PageQuery } from '@/apis/type'
 
-// 资金账户基础接口 - 与AccountList.vue组件匹配的类型
-export interface Account {
-  id: number | string
-  code: string
+// 资金账户基础接口 - 根据API定义
+interface FundsDTO {
   name: string
-  type: string
+  number: string
+  frame: number
+  time: number
   balance: number
-  bank: string
-  accountNo: string
-  status: number
-  createTime: string
-  updateTime?: string
+  data: string
 }
 
-// 资金账户查询参数
-export interface AccountQuery extends PageQuery {
-  name?: string
-  code?: string
-  type?: string
-  status?: number
+// 账户详情接口
+interface AccountDetailDTO {
+  accountname: string
+  accountnumber: string
+  frame: string
+  time: string
+  initial: number
+  balance: number
+  data: string
+  id: string
+}
+
+// 添加账户接口
+interface AddAccountDTO {
+  accountname: string
+  accountnumber: string
+  frame: string
+  time: string
+  initial: number
+  balance: number
+  data: string
 }
 
 // API响应格式
-export interface ApiResponse<T = string> {
+export interface ApiResponse<T = any> {
   code: number
   data: T
   message: string
 }
 
-// 分页响应格式 - 使用records字段，与组件中的访问方式匹配
+// 分页响应格式
 export interface PageResponse<T> {
-  records: T[]
+  pageIndex: number
+  pageSize: number
   total: number
-  pageIndex?: number
-  pageSize?: number
+  pages: number
+  rows: T[]
+}
+
+// 资金账户查询参数
+export interface AccountQuery extends PageQuery {
+  name?: string
+  number?: string
 }
 
 export class AccountAPI {
   private static http = useHttp()
 
   /**
-   * 获取账户列表 - 与AccountList.vue组件匹配的数据结构
+   * 获取资金账户列表 - 使用/c2-sysbase/funds/get接口
+   * 注意：http.ts的get方法默认使用form格式提交参数，通过params属性传递
    */
-  static async getAccountList(params: AccountQuery & { current?: number; size?: number }) {
+  static async getAccountList(params: AccountQuery) {
     try {
-      return await this.http.get('/account/list', { params })
-    } catch (error) {
-      console.error('获取账户列表失败:', error)
-      // 返回模拟数据，使用records字段而不是rows
-      return {
-        data: {
-          records: [
-            { id: 1, code: 'ACC001', name: '测试账户1', type: '银行账户', balance: 10000.00, bank: '工商银行', accountNo: '6222021234567890123', status: 1, createTime: '2023-05-01 10:00:00' },
-            { id: 2, code: 'ACC002', name: '测试账户2', type: '第三方支付', balance: 5000.00, bank: '支付宝', accountNo: 'alipay@example.com', status: 1, createTime: '2023-05-02 14:30:00' },
-            { id: 3, code: 'ACC003', name: '测试账户3', type: '现金账户', balance: 1000.00, bank: '', accountNo: '', status: 1, createTime: '2023-05-03 09:15:00' },
-            { id: 4, code: 'ACC004', name: '测试账户4', type: '银行账户', balance: 20000.00, bank: '建设银行', accountNo: '6227001234567890123', status: 0, createTime: '2023-05-04 16:45:00' },
-            { id: 5, code: 'ACC005', name: '测试账户5', type: '第三方支付', balance: 3000.00, bank: '微信支付', accountNo: 'wxpay@example.com', status: 1, createTime: '2023-05-05 11:20:00' }
-          ],
-          total: 5
-        }
+      // 确保参数格式正确，转换为string类型避免JSON解析错误
+      const queryParams = {
+        pageIndex: params.pageIndex || 1,
+        pageSize: params.pageSize || 10,
+        name: params.name || '',
+        number: params.number || ''
       }
+      
+      // GET请求直接传递参数，不需要嵌套在params中
+      const response = await this.http.get('/c2-sysbase/funds/get', queryParams)
+      
+      // 验证响应的有效性
+      if (response === null || response === undefined) {
+        throw new Error('获取资金账户列表：响应为空')
+      }
+      
+      return response
+    } catch (error) {
+      console.error('获取资金账户列表失败:', error)
+      // 包装错误，提供更详细的信息
+      const errorMessage = error instanceof Error ? error.message : '未知错误'
+      throw new Error(`获取资金账户列表失败: ${errorMessage}`)
     }
   }
 
   /**
-   * 获取账户详情
+   * 获取资金账户详情 - 使用/c2-sysbase/funds/query-fund-detail接口
+   * 注意：http.ts的get方法默认使用form格式提交参数
    */
   static async getAccountDetail(id: number | string) {
     try {
-      return await this.http.get('/account/detail', { params: { id } })
-    } catch (error) {
-      console.error('获取账户详情失败:', error)
-      return {
-        data: {
-          id,
-          code: 'ACC001',
-          name: '测试账户详情',
-          type: '银行账户',
-          balance: 10000.00,
-          bank: '工商银行',
-          accountNo: '6222021234567890123',
-          status: 1,
-          createTime: '2023-05-01 10:00:00'
-        }
+      // 确保id为字符串类型，防止参数格式错误
+      const validId = String(id).trim()
+      if (!validId) {
+        throw new Error('账户ID不能为空')
       }
-    }
-  }
-
-  /**
-   * 新增账户 - 与AccountList.vue组件中的调用匹配
-   */
-  static async addAccount(data: Partial<Account>) {
-    try {
-      return await this.http.post('/account/add', data)
+      
+      // GET请求直接传递id参数，不需要嵌套在params中
+      const response = await this.http.get('/c2-sysbase/funds/query-fund-detail', { id: validId })
+      
+      // 验证响应的有效性
+      if (response === null || response === undefined) {
+        throw new Error('获取资金账户详情：响应为空')
+      }
+      
+      return response
     } catch (error) {
-      console.error('新增账户失败:', error)
-      return { data: { success: true } }
+      console.error('获取资金账户详情失败:', error)
+      // 包装错误，提供更详细的信息
+      const errorMessage = error instanceof Error ? error.message : '未知错误'
+      throw new Error(`获取资金账户详情失败: ${errorMessage}`)
     }
   }
 
   /**
-   * 更新账户 - 与AccountList.vue组件中的调用匹配
+   * 新增资金账户 - 使用/c2-sysbase/funds/add-account接口
+   * 注意：http.ts的post方法默认使用JSON格式提交数据
    */
-  static async updateAccount(id: number | string, data: Partial<Account>) {
+  static async addAccount(data: Partial<AddAccountDTO>) {
     try {
-      return await this.http.put(`/account/${id}`, data)
+      // 确保数据格式正确，转换为API需要的字段名和类型
+      const accountData: AddAccountDTO = {
+        accountname: data.accountname || '',
+        accountnumber: data.accountnumber || '',
+        frame: data.frame || '',
+        time: data.time || '',
+        initial: data.initial || 0,
+        balance: data.balance || 0,
+        data: data.data || ''
+      }
+      
+      // POST请求直接传递数据，不需要嵌套
+      const response = await this.http.post('/c2-sysbase/funds/add-account', accountData)
+      
+      // 验证响应的有效性
+      if (response === null || response === undefined) {
+        throw new Error('新增资金账户：响应为空')
+      }
+      
+      return response
     } catch (error) {
-      console.error('更新账户失败:', error)
-      return { data: { success: true } }
+      console.error('新增资金账户失败:', error)
+      // 包装错误，提供更详细的信息
+      const errorMessage = error instanceof Error ? error.message : '未知错误'
+      throw new Error(`新增资金账户失败: ${errorMessage}`)
     }
   }
 
   /**
-   * 删除账户 - 与AccountList.vue组件中的调用匹配
+   * 更新资金账户 - 根据API文档调整接口
+   * 注意：确保数据格式正确，防止JSON解析错误
+   */
+  static async updateAccount(id: number | string, data: Partial<AddAccountDTO>) {
+    try {
+      // 确保id为字符串类型
+      const validId = String(id).trim()
+      if (!validId) {
+        throw new Error('账户ID不能为空')
+      }
+      
+      // 确保数据格式正确
+      const updateData = {
+        id: validId,
+        accountname: data.accountname || '',
+        accountnumber: data.accountnumber || '',
+        frame: data.frame || '',
+        time: data.time || '',
+        initial: data.initial || 0,
+        balance: data.balance || 0,
+        data: data.data || ''
+      }
+      
+      // PUT请求直接传递数据
+      const response = await this.http.put('/c2-sysbase/funds/update-account', updateData)
+      
+      // 验证响应的有效性
+      if (response === null || response === undefined) {
+        throw new Error('更新资金账户：响应为空')
+      }
+      
+      return response
+    } catch (error) {
+      console.error('更新资金账户失败:', error)
+      // 包装错误，提供更详细的信息
+      const errorMessage = error instanceof Error ? error.message : '未知错误'
+      throw new Error(`更新资金账户失败: ${errorMessage}`)
+    }
+  }
+
+  /**
+   * 删除资金账户 - 使用/c2-sysbase/funds/delete接口
+   * 注意：http.ts的delete方法默认使用JSON格式提交数据，不要使用params嵌套
    */
   static async deleteAccount(id: number | string) {
     try {
-      return await this.http.delete(`/account/${id}`)
+      // 确保id为字符串类型
+      const validId = String(id).trim()
+      if (!validId) {
+        throw new Error('账户ID不能为空')
+      }
+      
+      // DELETE请求直接传递id参数，不需要嵌套在params中
+      const response = await this.http.delete('/c2-sysbase/funds/delete', { id: validId })
+      
+      // 验证响应的有效性
+      if (response === null || response === undefined) {
+        throw new Error('删除资金账户：响应为空')
+      }
+      
+      return response
     } catch (error) {
-      console.error('删除账户失败:', error)
-      return { data: { success: true } }
+      console.error('删除资金账户失败:', error)
+      // 包装错误，提供更详细的信息
+      const errorMessage = error instanceof Error ? error.message : '未知错误'
+      throw new Error(`删除资金账户失败: ${errorMessage}`)
     }
   }
   
   /**
-   * 批量删除账户 - 与AccountList.vue组件中的调用匹配
+   * 批量删除资金账户 - 根据API文档调整
+   * 注意：确保数据格式正确，防止JSON解析错误
    */
   static async batchDeleteAccount(ids: (number | string)[]) {
     try {
-      return await this.http.delete('/account/batch', { data: { ids } })
+      // 确保ids数组格式正确，所有元素转换为字符串
+      const validIds = ids.map(id => String(id).trim()).filter(id => id)
+      if (validIds.length === 0) {
+        throw new Error('账户ID列表不能为空')
+      }
+      
+      // 批量删除使用delete方法，直接传递ids数组
+      const response = await this.http.delete('/c2-sysbase/funds/batch-delete', { ids: validIds })
+      
+      // 验证响应的有效性
+      if (response === null || response === undefined) {
+        throw new Error('批量删除资金账户：响应为空')
+      }
+      
+      return response
     } catch (error) {
-      console.error('批量删除账户失败:', error)
-      return { data: { success: true } }
+      console.error('批量删除资金账户失败:', error)
+      // 包装错误，提供更详细的信息
+      const errorMessage = error instanceof Error ? error.message : '未知错误'
+      throw new Error(`批量删除资金账户失败: ${errorMessage}`)
     }
   }
 }
