@@ -61,14 +61,27 @@ bool RoleService::isRoleNameExists(const oatpp::String& name)
 // 检查角色ID是否已存在
 bool RoleService::isRoleIDExists(const oatpp::String& id)
 {
+    // 参数验证
     if (!id || id->empty()) return false;
 
     try {
-        // 直接调用已有的selectByIdtwo方法检查角色是否存在
-        auto role = roleDAO.selectByIdtwo(std::string(id->c_str()));
-        return role != nullptr;
-    } catch (const std::exception& e) {
-        // 异常情况下返回false
+        // 使用直接的数据库查询检查角色是否存在，只查询count而不获取完整对象
+        std::ostringstream sql;
+        sql << "SELECT COUNT(*) FROM role WHERE id = ?";
+
+        SqlParams params;
+        // 安全转换oatpp::String为std::string
+        std::string roleId = *id;
+        SQLPARAMS_PUSH(params, "s", std::string, roleId);
+
+        SqlSession sqlSession;
+        uint64_t count = sqlSession.executeQueryNumerical(sql.str(), params);
+
+        // 如果count大于0，说明角色存在
+        return count > 0;
+    }
+    catch (const std::exception& e) {
+        // 捕获异常，确保方法不会崩溃
         return false;
     }
 }
