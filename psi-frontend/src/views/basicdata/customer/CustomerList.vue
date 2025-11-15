@@ -372,7 +372,8 @@
 <script setup lang="ts">
 import '../styles/common-styles.css'
 import { ref, reactive, computed, onMounted, onUnmounted, h } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
+import type { ElForm } from 'element-plus'
 import { Search, Plus, Collection, Refresh } from '@element-plus/icons-vue'
 import NormalTable from '@/components/normaltable/NormalTable.vue'
 import {
@@ -381,6 +382,7 @@ import {
   type MyTableColumn,
   type MyTableOperationsBtn
 } from '@/components/normaltable/type'
+import { CustomerAPI, type Customer, type CustomerQuery, type Contact } from '@/apis/basicdata/customer'
 
 // 接口定义
 interface Customer {
@@ -428,58 +430,56 @@ const organizationTreeData = ref([
     ]
   }
 ])
-const customerList = ref<Customer[]>([
-  {
-    id: '1',
-    name: 'OPE',
-    code: 'OPE1',
-    category: '常规类别',
-    level: '常规级别',
-    organization: ['默认组织'],
-    ownerUser: ['管理员'],
-    remark: '这是一个测试客户'
-  },
-  {
-    id: '2',
-    name: '测试客户5',
-    code: 'BH0005',
-    category: '常规类别',
-    level: '常规级别',
-    organization: ['默认组织'],
-    ownerUser: ['管理员'],
-    remark: 'VIP客户'
-  },
-  {
-    id: '3',
-    name: '测试客户3',
-    code: 'BH0003',
-    category: '常规类别',
-    level: '常规级别',
-    organization: ['默认组织'],
-    ownerUser: ['管理员'],
-    remark: '普通客户'
-  },
-  {
-    id: '4',
-    name: '测试客户4',
-    code: 'BH0004',
-    category: '常规类别',
-    level: '常规级别',
-    organization: ['默认组织'],
-    ownerUser: ['管理员'],
-    remark: '新客户'
-  },
-  {
-    id: '5',
-    name: '测试客户2',
-    code: 'BH0002',
-    category: '常规类别',
-    level: '常规级别',
-    organization: ['默认组织'],
-    ownerUser: ['管理员'],
-    remark: '优质客户'
+const customerList = ref<Customer[]>([])
+
+// 使用静态方法而不是实例方法
+
+// 安全数据访问函数
+function safeGet<T>(obj: any, path: string | string[], defaultValue: T): T {
+  try {
+    if (!obj || typeof obj !== 'object') return defaultValue;
+    
+    const keys = Array.isArray(path) ? path : path.split('.');
+    let result: any = obj;
+    
+    for (const key of keys) {
+      // 处理数组索引访问
+      const arrayMatch = key.match(/^(\w+)\[(\d+)\]$/);
+      if (arrayMatch) {
+        const arrayName = arrayMatch[1];
+        const index = parseInt(arrayMatch[2], 10);
+        
+        if (!Array.isArray(result[arrayName]) || index < 0 || index >= result[arrayName].length) {
+          return defaultValue;
+        }
+        result = result[arrayName][index];
+      } else {
+        if (result === null || result === undefined || !Object.prototype.hasOwnProperty.call(result, key)) {
+          return defaultValue;
+        }
+        result = result[key];
+      }
+    }
+    
+    return result !== undefined ? result : defaultValue;
+  } catch (error) {
+    console.error('安全属性访问错误:', error);
+    return defaultValue;
   }
-])
+}
+
+// 安全解析JSON
+function safeParseJSON<T>(jsonString: string | null | undefined, defaultValue: T): T {
+  if (!jsonString || typeof jsonString !== 'string') return defaultValue;
+  
+  try {
+    const parsed = JSON.parse(jsonString);
+    return parsed === null ? defaultValue : parsed;
+  } catch (error) {
+    console.error('JSON解析错误:', error, '\n输入内容:', jsonString);
+    return defaultValue;
+  }
+}
 
 const dialogVisible = ref(false)
 const batchDialogVisible = ref(false)
@@ -488,6 +488,9 @@ const batchActiveTab = ref('import')
 const dialogType = ref<'add' | 'edit'>('add')
 const currentCustomerId = ref('')
 const selectedCustomers = ref<Customer[]>([])
+// 新增加载状态，提高用户体验
+const loadingDetail = ref(false)
+const saveLoading = ref(false)
 
 // 分页数据
 const tablePageData = ref<PageDTO<Customer>>(createPageDTO())
@@ -678,19 +681,23 @@ const contactTableOperBtns = ref<MyTableOperationsBtn[]>([
 // 计算属性
 const filteredCustomers = computed(() => {
   return customerList.value.filter((customer) => {
-    const nameMatch =
-      !searchForm.name || customer.name.toLowerCase().includes(searchForm.name.toLowerCase())
-    const codeMatch =
-      !searchForm.code || customer.code.toLowerCase().includes(searchForm.code.toLowerCase())
-    const categoryMatch = !searchForm.category || customer.category === searchForm.category
-    const levelMatch = !searchForm.level || customer.level === searchForm.level
-    const ownerUserMatch =
-      !searchForm.ownerUser.length || customer.ownerUser[0] === searchForm.ownerUser[0]
-    const remarkMatch =
-      !searchForm.remark || (customer.remark && customer.remark.includes(searchForm.remark))
+    // 安全访问属性，避免空引用
+    const name = safeGet(customer, 'name', '').toLowerCase();
+    const code = safeGet(customer, 'code', '').toLowerCase();
+    const category = safeGet(customer, 'category', '');
+    const level = safeGet(customer, 'level', '');
+    const ownerUser = safeGet(customer, 'ownerUser[0]', '');
+    const remark = safeGet(customer, 'remark', '');
+    
+    const nameMatch = !searchForm.name || name.includes(searchForm.name.toLowerCase());
+    const codeMatch = !searchForm.code || code.includes(searchForm.code.toLowerCase());
+    const categoryMatch = !searchForm.category || category === searchForm.category;
+    const levelMatch = !searchForm.level || level === searchForm.level;
+    const ownerUserMatch = !searchForm.ownerUser.length || ownerUser === safeGet(searchForm.ownerUser, '[0]', '');
+    const remarkMatch = !searchForm.remark || remark.includes(searchForm.remark);
 
-    return nameMatch && codeMatch && categoryMatch && levelMatch && ownerUserMatch && remarkMatch
-  })
+    return nameMatch && codeMatch && categoryMatch && levelMatch && ownerUserMatch && remarkMatch;
+  });
 })
 
 // 更新表格数据
@@ -708,9 +715,87 @@ const updateTableData = () => {
 
 // 生命周期
 onMounted(() => {
-  updateTableData()
+  loadCustomerList()
   document.addEventListener('click', handleDocumentClick)
 })
+
+// 加载客户列表
+async function loadCustomerList() {
+  try {
+    // 记录请求开始时间，用于性能监控
+    const startTime = Date.now();
+    
+    // 构建查询参数，使用安全访问并进行数据验证
+    const query: CustomerQuery = {
+      page: Math.max(1, parseInt(String(tablePageData.value.pageIndex || 1), 10)),
+      pageSize: Math.max(1, Math.min(100, parseInt(String(tablePageData.value.pageSize || 10), 10))),
+      name: safeGet(searchForm, 'name', '').trim(),
+      number: safeGet(searchForm, 'code', '').trim(),
+      category: safeGet(searchForm, 'category', '') || undefined,
+      level: safeGet(searchForm, 'level', '') || undefined,
+      contact_person: safeGet(searchForm, 'contactPerson', '').trim() || undefined,
+      contact_phone: safeGet(searchForm, 'phone', '').trim() || undefined
+    }
+    
+    console.log('请求客户列表参数:', query);
+    
+    const response = await CustomerAPI.getCustomerList(query)
+    
+    // 记录请求耗时
+    const endTime = Date.now();
+    console.log('获取客户列表耗时:', endTime - startTime, 'ms');
+    
+    // 确保response是有效的JSON对象
+    const safeResponse = typeof response === 'string' ? safeParseJSON(response, {}) : response;
+    
+    // 安全处理响应 - 适配C++后端（使用code 10000或200作为成功状态码）
+    if ((safeGet(safeResponse, 'code', -1) === 10000 || safeGet(safeResponse, 'code', -1) === 200) && safeGet(safeResponse, 'data')) {
+      // 安全转换数据格式 - 使用rows而不是items以适配C++后端
+      const rows = safeGet(safeResponse, 'data.rows', []);
+      if (Array.isArray(rows)) {
+        // 转换API返回的数据格式以适应前端展示
+        customerList.value = rows.map((row: any) => {
+          try {
+            return {
+              id: safeGet(row, 'id', ''),
+              name: safeGet(row, 'name', ''),
+              code: safeGet(row, 'number', ''),
+              category: safeGet(row, 'category', '常规类别'),
+              level: safeGet(row, 'level', '常规等级'),
+              organization: [safeGet(row, 'organization', '默认组织')],
+              ownerUser: [safeGet(row, 'owner_user', '管理员')],
+              remark: safeGet(row, 'remark', '')
+            };
+          } catch (itemError) {
+            console.error('处理客户数据项失败:', itemError, '数据项:', row);
+            return null;
+          }
+        }).filter(Boolean); // 过滤无效数据
+      }
+      tablePageData.value.total = Math.max(0, parseInt(String(safeGet(safeResponse, 'data.total', 0)), 10))
+    } else {
+      const errorMsg = safeGet(safeResponse, 'message', '获取客户列表失败');
+      console.warn('API返回错误:', errorMsg);
+      ElMessage.warning(errorMsg);
+    }
+  } catch (error) {
+    console.error('加载客户列表失败:', error);
+    // 更详细的错误信息处理
+    let errorMessage = '加载客户列表失败';
+    
+    if (error instanceof Error) {
+      if (error.name === 'TypeError' || error.name === 'SyntaxError') {
+        errorMessage = '数据格式错误，请联系管理员';
+      } else if (error.message.includes('timeout')) {
+        errorMessage = '请求超时，请稍后重试';
+      }
+    }
+    
+    ElMessage.error(errorMessage);
+  } finally {
+    updateTableData()
+  }
+}
 
 onUnmounted(() => {
   document.removeEventListener('click', handleDocumentClick)
@@ -727,7 +812,7 @@ function handleDocumentClick(event: MouseEvent) {
 function handleSearch() {
   tablePageData.value.pageIndex = 1
   dropdownVisible.value = false
-  updateTableData()
+  loadCustomerList()
 }
 
 function handleResetSearch() {
@@ -742,7 +827,7 @@ function handleResetSearch() {
     remark: ''
   })
   tablePageData.value.pageIndex = 1
-  updateTableData()
+  loadCustomerList()
 }
 
 // 处理选中项变化
@@ -753,7 +838,7 @@ const handleSelectionChange = (val: Customer[]) => {
 // 分页处理函数
 const handlePageChange = (data: PageDTO<Customer>) => {
   tablePageData.value = data
-  updateTableData()
+  loadCustomerList()
 }
 
 // 表格操作处理函数
@@ -786,50 +871,111 @@ function handleAdd() {
   dialogVisible.value = true
 }
 
-function handleView(row: Customer) {
-  dialogType.value = 'edit'
-  currentCustomerId.value = row.id
-  Object.assign(customerForm, {
-    name: row.name,
-    code: row.code,
-    organization: [row.organization],
-    ownerUser: [row.ownerUser[0]],
-    category: row.category,
-    level: row.level,
-    bank: row.bank || '',
-    bankAccount: row.bankAccount || '',
-    taxNumber: row.taxNumber || '',
-    remark: row.remark || ''
-  })
-  // 模拟联系人数据
-  contactList.value = [
-    {
-      id: Date.now().toString(),
-      name: '联系人1',
-      phone: '13800138000',
-      address: '联系地址1',
-      remark: '主联系人',
-      isMain: true
+async function handleView(row: Customer) {
+  try {
+    // 确保row.id存在
+    if (!safeGet(row, 'id', '')) {
+      ElMessage.error('无效的客户数据')
+      return
     }
-  ]
-  activeTab.value = 'basic'
-  dialogVisible.value = true
+    
+    // 新增加载状态
+    loadingDetail.value = true
+    const response = await CustomerAPI.getCustomerDetail(row.id)
+    
+    // 确保response是有效的JSON对象
+    const safeResponse = typeof response === 'string' ? safeParseJSON(response, {}) : response;
+    
+    if (safeGet(safeResponse, 'code', -1) === 0 && safeGet(safeResponse, 'data')) {
+      dialogType.value = 'edit'
+      currentCustomerId.value = safeGet(row, 'id', '')
+      const customer = safeResponse.data
+      
+      // 安全转换数据格式以适应表单
+      Object.assign(customerForm, {
+        name: safeGet(customer, 'name', ''),
+        code: safeGet(customer, 'number', ''),
+        organization: [safeGet(customer, 'organization', '默认组织')],
+        ownerUser: [safeGet(customer, 'owner_user', '管理员')],
+        category: safeGet(customer, 'category', '常规类别'),
+        level: safeGet(customer, 'level', '常规等级'),
+        bank: safeGet(customer, 'bank_name', ''),
+        bankAccount: safeGet(customer, 'bank_account', ''),
+        taxNumber: safeGet(customer, 'tax_number', ''),
+        remark: safeGet(customer, 'remark', '')
+      })
+      
+      // 安全加载联系人数据，确保contacts是数组
+      const contacts = safeGet(customer, 'contacts', []);
+      contactList.value = Array.isArray(contacts) ? contacts.map((contact: any) => ({
+        id: safeGet(contact, 'id', ''),
+        name: safeGet(contact, 'name', ''),
+        phone: safeGet(contact, 'phone', ''),
+        email: safeGet(contact, 'email', ''),
+        address: safeGet(contact, 'address', ''),
+        remark: safeGet(contact, 'remark', '')
+      })).filter(item => item.name || item.phone) : [];
+      
+      activeTab.value = 'basic'
+      dialogVisible.value = true
+    } else {
+      ElMessage.error(safeGet(safeResponse, 'message', '获取客户详情失败'))
+    }
+  } catch (error) {
+    console.error('获取客户详情失败:', error)
+    let errorMessage = '获取客户详情失败';
+    
+    if (error instanceof Error) {
+      if (error.name === 'TypeError' || error.name === 'SyntaxError') {
+        errorMessage = '数据格式错误，请联系管理员';
+      } else if (error.message.includes('timeout')) {
+        errorMessage = '请求超时，请稍后重试';
+      }
+    }
+    
+    ElMessage.error(errorMessage)
+  } finally {
+    // 无论成功失败都要重置加载状态
+    loadingDetail.value = false
+  }
 }
 
-function handleDelete(row: Customer) {
-  ElMessageBox.confirm(`确定要删除客户「${row.name}」吗？`, '删除确认', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  })
-    .then(() => {
-      customerList.value = customerList.value.filter((customer) => customer.id !== row.id)
+async function handleDelete(row: Customer) {
+  try {
+    // 确保ID存在
+    const customerId = safeGet(row, 'id', '')
+    if (!customerId) {
+      ElMessage.error('无效的客户数据')
+      return
+    }
+    
+    // 增加二次确认
+    await ElMessageBox.confirm(
+      `确定要删除客户「${safeGet(row, 'name', '')}」吗？此操作不可撤销。`,
+      '删除确认',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    const response = await CustomerAPI.deleteCustomer(customerId)
+    
+    // 安全检查响应
+    if (safeGet(response, 'code', -1) === 0) {
       ElMessage.success('删除成功')
-      updateTableData()
-    })
-    .catch(() => {
-      // 取消删除
-    })
+      loadCustomerList() // 重新加载列表
+    } else {
+      ElMessage.error(safeGet(response, 'message', '删除失败'))
+    }
+  } catch (error) {
+    // 处理用户取消操作和其他错误
+    if (error !== 'cancel') {
+      console.error('删除客户失败:', error)
+      ElMessage.error('删除失败，请检查网络连接或稍后重试')
+    }
+  }
 }
 
 function handleAddContact() {
@@ -948,59 +1094,95 @@ function handleContactDialogClose() {
   contactDialogVisible.value = false
 }
 
-function handleSave() {
-  if (
-    !customerForm.name ||
-    !customerForm.code ||
-    !customerForm.organization ||
-    !customerForm.ownerUser ||
-    !customerForm.ownerUser.length
-  ) {
-    ElMessage.error('请填写必填项')
-    return
+async function handleSave() {
+  // 安全的参数验证
+  const name = safeGet(customerForm, 'name', '').trim();
+  const code = safeGet(customerForm, 'code', '').trim();
+  
+  if (!name) {
+    ElMessage.error('请填写客户名称');
+    return;
+  }
+  
+  if (!code) {
+    ElMessage.error('请填写客户编号');
+    return;
   }
 
-  if (dialogType.value === 'add') {
-    const newCustomer: Customer = {
-      id: Date.now().toString(),
-      name: customerForm.name!,
-      code: customerForm.code!,
-      category: customerForm.category || '常规类别',
-      level: customerForm.level || '常规等级',
-      balance: 0,
-      organization: customerForm.organization || [],
-      ownerUser: customerForm.ownerUser!,
-      bank: customerForm.bank,
-      bankAccount: customerForm.bankAccount,
-      taxNumber: customerForm.taxNumber,
-      remark: customerForm.remark
+  try {
+    // 新增加载状态
+    saveLoading.value = true
+    
+    // 安全构建请求数据 - 只包含API需要的字段，避免传递多余字段
+    const customerData = {
+      name: name,
+      number: code,
+      category: safeGet(customerForm, 'category', '常规类别'),
+      level: safeGet(customerForm, 'level', '常规等级'),
+      organization: Array.isArray(safeGet(customerForm, 'organization', [])) 
+        ? safeGet(customerForm, 'organization[0]', '默认组织')
+        : safeGet(customerForm, 'organization', '默认组织'),
+      ownerUser: Array.isArray(safeGet(customerForm, 'ownerUser', []))
+        ? safeGet(customerForm, 'ownerUser[0]', '管理员')
+        : safeGet(customerForm, 'ownerUser', '管理员'),
+      bank_name: safeGet(customerForm, 'bank', ''),
+      bank_account: safeGet(customerForm, 'bankAccount', ''),
+      tax_number: safeGet(customerForm, 'taxNumber', ''),
+      // 安全处理联系人数据，过滤无效联系人
+      contacts: Array.isArray(contactList.value) 
+        ? contactList.value.filter((contact: any) => contact.name || contact.phone)
+        : []
     }
-    customerList.value.unshift(newCustomer)
-    ElMessage.success('新增成功')
-  } else {
-    const index = customerList.value.findIndex(
-      (customer) => customer.id === currentCustomerId.value
-    )
-    if (index !== -1) {
-      customerList.value[index] = {
-        ...customerList.value[index],
-        name: customerForm.name!,
-        code: customerForm.code!,
-        category: customerForm.category || '常规类别',
-        level: customerForm.level || '常规等级',
-        organization: customerForm.organization || [],
-        ownerUser: customerForm.ownerUser!,
-        bank: customerForm.bank,
-        bankAccount: customerForm.bankAccount,
-        taxNumber: customerForm.taxNumber,
-        remark: customerForm.remark
+
+    let response
+    if (dialogType.value === 'add') {
+      // 新增客户 - 确保传递正确的数据结构
+      console.log('新增客户数据:', customerData);
+      response = await CustomerAPI.addCustomer(customerData)
+    } else {
+      // 更新客户 - 确保ID存在且传递正确的数据结构
+      const customerId = safeGet(currentCustomerId, 'value', '');
+      if (!customerId) {
+        ElMessage.error('客户信息不完整，无法更新')
+        return
       }
-      ElMessage.success('更新成功')
+      customerData.id = customerId
+      console.log('更新客户数据:', customerData);
+      response = await CustomerAPI.updateCustomer(customerData)
     }
-  }
 
-  dialogVisible.value = false
-  updateTableData()
+    // 确保response是有效的JSON对象
+    const safeResponse = typeof response === 'string' ? safeParseJSON(response, {}) : response;
+    
+    if (safeGet(safeResponse, 'code', -1) === 0) {
+      ElMessage.success(dialogType.value === 'add' ? '新增成功' : '更新成功')
+      dialogVisible.value = false
+      loadCustomerList() // 重新加载列表
+    } else {
+      const errorMsg = safeGet(safeResponse, 'message', dialogType.value === 'add' ? '新增失败' : '更新失败');
+      console.warn('保存客户失败:', errorMsg);
+      ElMessage.error(errorMsg);
+    }
+  } catch (error) {
+    console.error(dialogType.value === 'add' ? '新增客户失败:' : '更新客户失败:', error)
+    
+    let errorMessage = dialogType.value === 'add' ? '新增失败' : '更新失败';
+    
+    if (error instanceof Error) {
+      if (error.name === 'TypeError' || error.name === 'SyntaxError') {
+        errorMessage = '数据格式错误，请联系管理员';
+      } else if (error.message.includes('timeout')) {
+        errorMessage = '请求超时，请稍后重试';
+      } else if (error.message.includes('network')) {
+        errorMessage = '网络连接异常，请检查网络';
+      }
+    }
+    
+    ElMessage.error(errorMessage)
+  } finally {
+    // 无论成功失败都要重置加载状态
+    saveLoading.value = false
+  }
 }
 
 function handleDialogClose() {
@@ -1009,10 +1191,7 @@ function handleDialogClose() {
 
 function handleRefresh() {
   ElMessage.info('正在刷新数据...')
-  setTimeout(() => {
-    ElMessage.success('数据刷新成功')
-    updateTableData()
-  }, 500)
+  loadCustomerList()
 }
 
 // 批量操作相关函数

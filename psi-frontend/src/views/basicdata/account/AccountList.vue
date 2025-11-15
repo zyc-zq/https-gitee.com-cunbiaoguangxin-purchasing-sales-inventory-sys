@@ -20,7 +20,7 @@
                   class="form-input"
                 />
                 <el-input
-                  v-model="searchForm.code"
+                  v-model="searchForm.number"
                   placeholder="请输入账户编号"
                   clearable
                   size="large"
@@ -29,7 +29,7 @@
               </div>
               <div class="form-row">
                 <el-input
-                  v-model="searchForm.remark"
+                  v-model="searchForm.data"
                   placeholder="请输入备注信息"
                   clearable
                   size="large"
@@ -144,14 +144,14 @@
         </div>
         <div class="form-item">
           <label class="required">账户编号</label>
-          <el-input v-model="accountForm.code" placeholder="请输入账户编号" />
+          <el-input v-model="accountForm.number" placeholder="请输入账户编号" />
         </div>
       </div>
       <div class="form-grid">
         <div class="form-item">
           <label class="required">所属组织</label>
           <el-select 
-            v-model="accountForm.org" 
+            v-model="accountForm.frame" 
             placeholder="请选择所属组织"
             filterable
             remote
@@ -189,11 +189,11 @@
           </el-select>
         </div>
         <div class="form-item">
-          <label class="required">余额日期</label>
+          <label class="required">时间</label>
           <el-date-picker
-            v-model="accountForm.balanceDate"
+            v-model="accountForm.time"
             type="date"
-            placeholder="请输入余额日期"
+            placeholder="请选择时间"
             style="width: 100%"
           />
         </div>
@@ -201,6 +201,16 @@
       <div class="form-grid">
         <div class="form-item">
           <label class="required">期初余额</label>
+          <el-input-number
+            v-model="accountForm.initial"
+            :precision="2"
+            :step="0.01"
+            :min="0"
+            style="width: 100%"
+          />
+        </div>
+        <div class="form-item">
+          <label class="required">当前余额</label>
           <el-input-number
             v-model="accountForm.balance"
             :precision="2"
@@ -213,7 +223,7 @@
       <div class="form-item full-width">
         <label>备注信息</label>
         <el-input
-          v-model="accountForm.remark"
+          v-model="accountForm.data"
           placeholder="请输入备注信息"
           type="textarea"
           :rows="3"
@@ -250,37 +260,37 @@ import {
   type MyTableOperationsBtn
 } from '@/components/normaltable/type'
 
-// 接口定义
+// 导入API类和类型定义
+import { AccountAPI, type FundsDTO, type AccountDetailDTO, type AddAccountDTO } from '@/apis/basicdata/account'
+import type { JsonVO } from '@/apis/http'
+
+// 资金账户接口 - 与account.ts保持一致
 interface Account {
   id: string
   name: string
-  code: string
-  org: string
+  number: string
+  frame: string
+  time: string
   balance: number
-  balanceDate?: string
-  remark: string
+  initial?: number
+  data?: string
 }
 
+// 资金账户查询参数
 interface AccountQuery {
   name: string
-  code: string
+  number: string
   remark: string
 }
 
 // 响应式数据
 const dropdownVisible = ref(false)
-const accountList = ref<Account[]>([
-  { id: '1', name: '111', code: '222', org: '默认组织', balance: -702, remark: '' },
-  { id: '2', name: '四川账户', code: '4523423', org: '四川', balance: -1339871.27, remark: '' },
-  { id: '3', name: '让让让', code: 'qweqwe', org: '默认组织', balance: 809306790, remark: '' },
-  { id: '4', name: 'qwe', code: 'qwe', org: '达利西亚', balance: 651164523, remark: '' },
-  { id: '5', name: '中国现金', code: '111', org: '默认组织', balance: 605841123.56, remark: '' },
-  { id: '6', name: '1', code: '1', org: '默认组织', balance: 11359430, remark: '' }
-])
+const accountList = ref<Account[]>([])
 const dialogVisible = ref(false)
 const dialogType = ref<'add' | 'edit'>('add')
 const currentAccount = ref<Account | null>(null)
 const selectedAccounts = ref<Account[]>([])
+const loading = ref(false)
 
 // 组织列表数据
 const orgList = ref<string[]>([
@@ -320,10 +330,11 @@ const tablePageData = ref<PageDTO<Account>>(createPageDTO())
 // 表格列配置
 const tabdatacolumns: MyTableColumn[] = [
   { prop: 'name', label: '账户名称', width: 180 },
-  { prop: 'code', label: '账户编号', width: 150 },
-  { prop: 'org', label: '所属组织', width: 120 },
+  { prop: 'number', label: '账户编号', width: 150 },
+  { prop: 'frame', label: '所属组织', width: 120 },
+  { prop: 'time', label: '时间', width: 120 },
   { prop: 'balance', label: '账户余额', width: 150 },
-  { prop: 'remark', label: '备注信息' },
+  { prop: 'data', label: '备注信息' },
   { prop: 'operate', label: '相关操作', width: 150, fixed: 'right' }
 ]
 
@@ -357,48 +368,144 @@ const tableAttr = reactive({
 // 表单数据
 const searchForm = reactive<AccountQuery>({
   name: '',
-  code: '',
-  remark: ''
+  number: '',
+  data: ''
 })
 
-const accountForm = reactive<Partial<Account>>({
+// 账户表单数据 - 使用API要求的字段名
+const accountForm = reactive({
   name: '',
-  code: '',
-  org: '默认组织',
+  number: '',
+  frame: '默认组织',
+  time: new Date().toISOString().split('T')[0],
+  initial: 0,
   balance: 0,
-  balanceDate: new Date().toISOString().split('T')[0],
-  remark: ''
+  data: ''
 })
 
-// 计算属性
-const filteredAccounts = computed(() => {
-  return accountList.value.filter((account) => {
-    const nameMatch =
-      !searchForm.name || account.name.toLowerCase().includes(searchForm.name.toLowerCase())
-    const codeMatch =
-      !searchForm.code || account.code.toLowerCase().includes(searchForm.code.toLowerCase())
-    const remarkMatch =
-      !searchForm.remark || account.remark.toLowerCase().includes(searchForm.remark.toLowerCase())
-    return nameMatch && codeMatch && remarkMatch
-  })
-})
+// 安全的数据转换工具函数
+function safeParseData(data: any): any {
+  if (data === null || data === undefined) return null
+  
+  // 处理日期对象
+  if (data instanceof Date) {
+    return data.toISOString().split('T')[0]
+  }
+  
+  // 处理数组
+  if (Array.isArray(data)) {
+    return data.map(item => safeParseData(item))
+  }
+  
+  // 处理对象
+  if (typeof data === 'object') {
+    const parsedObj: Record<string, any> = {}
+    Object.keys(data).forEach(key => {
+      // 确保所有ID字段都转换为字符串
+      if (key.toLowerCase().includes('id') || key === 'number') {
+        parsedObj[key] = String(data[key] || '')
+      } else {
+        parsedObj[key] = safeParseData(data[key])
+      }
+    })
+    return parsedObj
+  }
+  
+  // 确保数字类型正确处理
+  if (typeof data === 'number' && isNaN(data)) {
+    return 0
+  }
+  
+  return data
+}
+
+// 从API获取账户列表数据
+const fetchAccountList = async () => {
+  try {
+    loading.value = true
+    // 准备查询参数，移除空字符串和无效值，避免JSON解析错误
+    const params: any = {
+      pageIndex: Number(tablePageData.value.pageIndex) || 1,
+      pageSize: Number(tablePageData.value.pageSize) || 10
+    }
+    
+    if (searchForm.name && searchForm.name.trim()) {
+      params.name = searchForm.name.trim()
+    }
+    if (searchForm.number && searchForm.number.trim()) {
+      params.number = searchForm.number.trim()
+    }
+    if (searchForm.data && searchForm.data.trim()) {
+      params.data = searchForm.data.trim()
+    }
+    
+    // 记录请求参数，用于调试
+    console.log('Fetching account list with params:', params)
+    
+    const response = await AccountAPI.getAccountList(params)
+    
+    // 安全解析响应数据
+    const safeResponse = safeParseData(response)
+    
+    // 验证响应结构
+    if (!safeResponse || typeof safeResponse !== 'object') {
+      throw new Error('无效的响应数据结构')
+    }
+    
+    if (safeResponse.code === 0 && safeResponse.data) {
+      // 转换数据格式，确保字段名称匹配
+      accountList.value = safeResponse.data.rows.map((item: any) => ({
+        id: String(item.id) || '',
+        name: String(item.name) || '',
+        number: String(item.number) || '',
+        frame: String(item.frame) || '',
+        time: String(item.time) || '',
+        balance: Number(item.balance) || 0,
+        initial: Number(item.initial) || 0,
+        data: String(item.data) || ''
+      }))
+      
+      // 更新分页数据
+      tablePageData.value = {
+        ...tablePageData.value,
+        total: Number(safeResponse.data.total) || 0,
+        pages: Number(safeResponse.data.pages) || 0,
+        rows: accountList.value
+      }
+    } else {
+      ElMessage.error(safeResponse?.message || '获取账户列表失败')
+    }
+  } catch (error) {
+    accountList.value = []
+    tablePageData.value.rows = []
+    console.error('获取账户列表异常:', error)
+    
+    // 提供更详细的错误信息
+    const errorMessage = error instanceof Error ? error.message : '未知错误'
+    
+    // 针对不同错误类型提供更友好的提示
+    if (errorMessage.includes('Cannot use \'in\' operator') || errorMessage.includes('null')) {
+      ElMessage.error('网络请求异常，请检查服务器连接')
+    } else if (errorMessage.includes('JSON') || errorMessage.includes('parse')) {
+      ElMessage.error('数据格式错误，请稍后重试')
+    } else if (errorMessage.includes('timeout')) {
+      ElMessage.error('请求超时，请检查网络连接')
+    } else {
+      ElMessage.error(`获取账户列表失败: ${errorMessage}`)
+    }
+  } finally {
+    loading.value = false
+  }
+}
 
 // 更新表格数据
 const updateTableData = () => {
-  const filtered = filteredAccounts.value
-  tablePageData.value = {
-    ...tablePageData.value,
-    rows: filtered.slice(
-      (tablePageData.value.pageIndex - 1) * tablePageData.value.pageSize,
-      tablePageData.value.pageIndex * tablePageData.value.pageSize
-    ),
-    total: filtered.length
-  }
+  fetchAccountList()
 }
 
 // 生命周期
 onMounted(() => {
-  updateTableData()
+  fetchAccountList()
   document.addEventListener('click', handleDocumentClick)
 })
 
@@ -492,15 +599,15 @@ function handleDocumentClick(event: MouseEvent) {
 function handleSearch() {
   tablePageData.value.pageIndex = 1
   dropdownVisible.value = false
-  updateTableData()
+  fetchAccountList()
 }
 
 function handleResetSearch() {
   searchForm.name = ''
-  searchForm.code = ''
+  searchForm.number = ''
   searchForm.remark = ''
   tablePageData.value.pageIndex = 1
-  updateTableData()
+  fetchAccountList()
 }
 
 // 处理选中项变化
@@ -509,9 +616,9 @@ const handleSelectionChange = (val: Account[]) => {
 }
 
 // 分页处理函数
-const handlePageChange = (data: PageDTO<Account>) => {
+const handlePageChange = async (data: PageDTO<Account>) => {
   tablePageData.value = data
-  updateTableData()
+  await fetchAccountList()
 }
 
 // 表格操作处理函数
@@ -528,11 +635,12 @@ function handleAdd() {
   currentAccount.value = null
   Object.assign(accountForm, {
     name: '',
-    code: '',
-    org: '默认组织',
+    number: '',
+    frame: '默认组织',
+    time: new Date().toISOString().split('T')[0],
+    initial: 0,
     balance: 0,
-    balanceDate: new Date().toISOString().split('T')[0],
-    remark: ''
+    data: ''
   })
   dialogVisible.value = true
 }
@@ -542,81 +650,236 @@ function handleView(row: Account) {
   currentAccount.value = row
   Object.assign(accountForm, {
     name: row.name,
-    code: row.code,
-    org: row.org,
+    number: row.number,
+    frame: row.frame,
+    time: row.time,
+    initial: row.initial || 0,
     balance: row.balance,
-    balanceDate: row.balanceDate || new Date().toISOString().split('T')[0],
-    remark: row.remark
+    data: row.data || ''
   })
   dialogVisible.value = true
 }
 
-function handleDelete(row: Account) {
-  ElMessageBox.confirm(`确定要删除账户「${row.name}」吗？`, '删除确认', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  })
-    .then(() => {
-      accountList.value = accountList.value.filter((account) => account.id !== row.id)
-      ElMessage.success('删除成功')
-      updateTableData()
-    })
-    .catch(() => {
-      // 取消删除
-    })
-}
-
-function handleSave() {
-  if (!accountForm.name || !accountForm.code || !accountForm.org) {
-    ElMessage.error('请填写必填项')
-    return
-  }
-
-  if (dialogType.value === 'add') {
-    const newAccount: Account = {
-      id: Date.now().toString(),
-      name: accountForm.name!,
-      code: accountForm.code!,
-      org: accountForm.org!,
-      balance: accountForm.balance || 0,
-      balanceDate: accountForm.balanceDate,
-      remark: accountForm.remark || ''
+async function handleDelete(row: Account) {
+  try {
+    // 确保row对象和id存在
+    if (!row || !row.id) {
+      ElMessage.warning('无效的账户数据')
+      return
     }
-    accountList.value.unshift(newAccount)
-    ElMessage.success('新增成功')
-  } else {
-    if (currentAccount.value) {
-      const index = accountList.value.findIndex((acc) => acc.id === currentAccount.value!.id)
-      if (index !== -1) {
-        accountList.value[index] = {
-          ...accountList.value[index],
-          name: accountForm.name!,
-          code: accountForm.code!,
-          org: accountForm.org!,
-          balance: accountForm.balance || 0,
-          balanceDate: accountForm.balanceDate,
-          remark: accountForm.remark || ''
-        }
-        ElMessage.success('更新成功')
+    
+    await ElMessageBox.confirm(`确定要删除账户「${row.name || '未知'}」吗？`, '删除确认', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    loading.value = true
+    
+    // 确保id转换为字符串，防止C++后端解析错误
+    const response = await AccountAPI.deleteAccount(String(row.id))
+    
+    // 安全解析响应
+    const safeResponse = safeParseData(response)
+    
+    // 处理不同可能的响应格式
+    if (safeResponse) {
+      if (safeResponse.code === 0 || safeResponse.success === true || safeResponse.ok === true) {
+        ElMessage.success('删除成功')
+        await fetchAccountList() // 重新加载列表
+      } else {
+        ElMessage.error(safeResponse.message || safeResponse.msg || '删除失败')
+      }
+    } else {
+      throw new Error('无响应数据')
+    }
+  } catch (error: any) {
+    console.error('删除账户异常:', error)
+    // 避免处理取消操作的错误
+    if (error !== 'cancel') {
+      const errorMessage = error instanceof Error ? error.message : '未知错误'
+      
+      // 针对不同错误类型提供更友好的提示
+      if (errorMessage.includes('Cannot use \'in\' operator') || errorMessage.includes('null')) {
+        ElMessage.error('网络请求异常，请检查服务器连接')
+      } else if (errorMessage.includes('权限') || errorMessage.includes('Permission')) {
+        ElMessage.error('没有删除权限，请联系管理员')
+      } else if (errorMessage.includes('JSON') || errorMessage.includes('parse')) {
+        ElMessage.error('数据格式错误，请稍后重试')
+      } else if (errorMessage.includes('timeout')) {
+        ElMessage.error('请求超时，请检查网络连接')
+      } else {
+        ElMessage.error(`删除账户失败: ${errorMessage}`)
       }
     }
+  } finally {
+    loading.value = false
   }
+}
 
-  dialogVisible.value = false
-  updateTableData()
+// 表单验证
+function validateForm(): string[] {
+  const errors: string[] = []
+  
+  // 安全检查表单数据
+  if (!accountForm) {
+    errors.push('表单数据异常')
+    return errors
+  }
+  
+  if (!accountForm.name || accountForm.name.trim() === '') {
+    errors.push('请输入账户名称')
+  }
+  
+  if (!accountForm.number || accountForm.number.trim() === '') {
+    errors.push('请输入账户编号')
+  }
+  
+  if (!accountForm.frame || accountForm.frame.trim() === '') {
+    errors.push('请选择所属组织')
+  }
+  
+  if (!accountForm.time) {
+    errors.push('请选择时间')
+  }
+  
+  // 验证数字字段
+  const initialValue = Number(accountForm.initial || 0)
+  const balanceValue = Number(accountForm.balance || 0)
+  
+  if (isNaN(initialValue) || initialValue < 0) {
+    errors.push('期初余额必须是非负数')
+  }
+  
+  if (isNaN(balanceValue) || balanceValue < 0) {
+    errors.push('当前余额必须是非负数')
+  }
+  
+  return errors
+}
+
+async function handleSave() {
+  try {
+    // 表单验证
+    const errors = validateForm()
+    if (errors.length > 0) {
+      errors.forEach(msg => ElMessage.error(msg))
+      return
+    }
+    
+    loading.value = true
+    
+    if (dialogType.value === 'add') {
+      // 准备新增数据，进行数据转换和安全处理
+      const addData = {
+        accountname: accountForm.name?.trim() || '',
+        accountnumber: accountForm.number?.trim() || '',
+        frame: accountForm.frame?.trim() || '',
+        time: accountForm.time || new Date().toISOString().split('T')[0],
+        initial: Number(accountForm.initial || 0),
+        balance: Number(accountForm.balance || 0),
+        data: accountForm.data?.trim() || ''
+      }
+      
+      const response = await AccountAPI.addAccount(addData)
+      
+      // 安全解析和验证响应
+      const safeResponse = safeParseData(response)
+      
+      // 处理不同可能的响应格式
+      if (safeResponse && 
+          (safeResponse.code === 0 || 
+           safeResponse.success === true || 
+           safeResponse.ok === true || 
+           (safeResponse.data && safeResponse.data.code === 0))) {
+        
+        ElMessage.success('新增成功')
+        dialogVisible.value = false
+        await fetchAccountList() // 重新加载列表
+      } else {
+        // 提取错误消息
+        const errorMsg = safeResponse?.message || 
+                        safeResponse?.msg || 
+                        safeResponse?.data?.message || 
+                        '新增失败'
+        ElMessage.error(errorMsg)
+      }
+    } else if (currentAccount.value) {
+      // 准备更新数据，进行数据转换和安全处理
+      const updateData = {
+        accountname: accountForm.name?.trim() || '',
+        accountnumber: accountForm.number?.trim() || '',
+        frame: accountForm.frame?.trim() || '',
+        time: accountForm.time || new Date().toISOString().split('T')[0],
+        initial: Number(accountForm.initial || 0),
+        balance: Number(accountForm.balance || 0),
+        data: accountForm.data?.trim() || ''
+      }
+      
+      // 确保id转换为字符串
+      const response = await AccountAPI.updateAccount(String(currentAccount.value.id), updateData)
+      
+      // 安全解析和验证响应
+      const safeResponse = safeParseData(response)
+      
+      // 处理不同可能的响应格式
+      if (safeResponse && 
+          (safeResponse.code === 0 || 
+           safeResponse.success === true || 
+           safeResponse.ok === true || 
+           (safeResponse.data && safeResponse.data.code === 0))) {
+        
+        ElMessage.success('更新成功')
+        dialogVisible.value = false
+        await fetchAccountList() // 重新加载列表
+      } else {
+        // 提取错误消息
+        const errorMsg = safeResponse?.message || 
+                        safeResponse?.msg || 
+                        safeResponse?.data?.message || 
+                        '更新失败'
+        ElMessage.error(errorMsg)
+      }
+    }
+  } catch (error) {
+    console.error('保存账户异常:', error)
+    
+    // 提供更详细的错误信息
+    const errorMessage = error instanceof Error ? 
+                        error.message : 
+                        (error?.message || '未知错误')
+    
+    // 针对不同错误类型提供更友好的提示
+    if (errorMessage.includes('Cannot use \'in\' operator') || errorMessage.includes('null')) {
+      ElMessage.error('网络请求异常，请检查服务器连接')
+    } else if (errorMessage.includes('JSON') || 
+               errorMessage.includes('parse') || 
+               errorMessage.includes('Map_base::at')) {
+      ElMessage.error('数据格式错误，请检查输入内容')
+    } else if (errorMessage.includes('权限') || errorMessage.includes('Permission')) {
+      ElMessage.error('没有保存权限，请联系管理员')
+    } else if (errorMessage.includes('timeout')) {
+      ElMessage.error('请求超时，请检查网络连接')
+    } else if (errorMessage.includes('账户名称') || errorMessage.includes('accountname')) {
+      ElMessage.error('账户名称已存在或格式不正确')
+    } else if (errorMessage.includes('账户编号') || errorMessage.includes('accountnumber')) {
+      ElMessage.error('账户编号已存在或格式不正确')
+    } else {
+      ElMessage.error(`保存账户失败: ${errorMessage}`)
+    }
+  } finally {
+    loading.value = false
+  }
 }
 
 function handleDialogClose() {
   dialogVisible.value = false
 }
 
-function handleRefresh() {
+async function handleRefresh() {
   ElMessage.info('正在刷新数据...')
-  setTimeout(() => {
-    ElMessage.success('数据刷新成功')
-    updateTableData()
-  }, 500)
+  await fetchAccountList()
+  ElMessage.success('数据刷新成功')
 }
 
 function formatPrice(price: number) {

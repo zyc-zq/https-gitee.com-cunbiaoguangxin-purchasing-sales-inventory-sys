@@ -1,78 +1,103 @@
 import { useHttp } from '@/plugins/http'
 import type { PageResult, ApiResponse } from '@/apis/type'
-import type { PageQuery } from '@/apis/type'
 
-// 仓库基础接口
+// 仓库基础接口 - 根据API文档定义
 export interface Warehouse {
-  id: string
-  name: string
-  code: string
-  contactPerson: string
-  phone: string
-  address: string
-  capacity: number
-  status: number
-  createTime: string
-  updateTime: string
+  id?: string
+  name?: string
+  number?: string
+  frame?: string
+  contacts?: string
+  tel?: string
+  add?: string
+  data?: string
 }
 
-// 仓库查询参数
-export interface WarehouseQuery extends PageQuery {
+// 仓库查询参数 - 根据API文档定义
+export interface WarehouseQuery {
+  pageIndex: number
+  pageSize: number
+  add?: string
+  tel?: string
+  contacts?: string
+  data?: string
+  number?: string
   name?: string
-  code?: string
-  contactPerson?: string
-  status?: number
 }
 
 // 使用统一的 ApiResponse 类型，不再重复定义
 
 export class WarehouseAPI {
   private static http = useHttp()
-  
+
   /**
    * 获取仓库列表
-   * 接口路径: /warehouse/list
+   * 接口路径: /c2-sysbase/ware/query
    * 请求方法: GET
    */
-  static async getWarehouseList(query: WarehouseQuery): Promise<ApiResponse<PageResult<Warehouse>>> {
+  static async getWarehouseList(
+    query: WarehouseQuery
+  ): Promise<ApiResponse<PageResult<Warehouse>>> {
     try {
-      const result = await this.http.get('/warehouse/list', { params: query })
+      // 确保query是对象类型，防止空对象或undefined导致的错误
+      if (!query || typeof query !== 'object') {
+        throw new Error('无效的查询参数')
+      }
+
+      // 确保查询参数类型正确，C++后端对参数类型要求严格
+      const validParams: Record<string, any> = {
+        pageIndex: Number(query.pageIndex) || 1,
+        pageSize: Number(query.pageSize) || 10
+      }
+
+      // 只添加非空的查询参数，避免C++后端解析错误，并确保字符串类型
+      if (query.name) validParams['name'] = String(query.name).trim()
+      if (query.number) validParams['number'] = String(query.number).trim()
+      if (query.contacts) validParams['contacts'] = String(query.contacts).trim()
+      if (query.tel) validParams['tel'] = String(query.tel).trim()
+      if (query.add) validParams['add'] = String(query.add).trim()
+      if (query.data) validParams['data'] = String(query.data).trim()
+
+      // 直接传递参数，不嵌套在params对象中，避免C++后端解析错误
+      const result = await this.http.get('/c2-sysbase/ware/query', validParams)
+
+      // 添加响应类型检查，确保返回数据结构正确
+      if (!result || typeof result !== 'object' || !('code' in result)) {
+        throw new Error('无效的响应数据格式')
+      }
       return result as ApiResponse<PageResult<Warehouse>>
     } catch (error) {
-        // 模拟数据
-      const mockData = [
+      console.error('获取仓库列表失败:', error)
+      // 模拟数据，符合API文档的数据结构
+      const mockData: Warehouse[] = [
         {
           id: '1',
           name: '北京仓库',
-          code: 'WH001',
-          contactPerson: '陈七',
-          phone: '13800138005',
-          address: '北京市海淀区',
-          capacity: 10000,
-          status: 1,
-          createTime: '2024-01-01 10:00:00',
-          updateTime: '2024-01-01 10:00:00'
+          number: 'WH001',
+          frame: '001',
+          contacts: '陈七',
+          tel: '13800138005',
+          add: '北京市海淀区',
+          data: '主仓库'
         },
         {
           id: '2',
           name: '上海仓库',
-          code: 'WH002',
-          contactPerson: '杨八',
-          phone: '13800138006',
-          address: '上海市闵行区',
-          capacity: 8000,
-          status: 1,
-          createTime: '2024-01-02 10:00:00',
-          updateTime: '2024-01-02 10:00:00'
+          number: 'WH002',
+          frame: '001',
+          contacts: '杨八',
+          tel: '13800138006',
+          add: '上海市闵行区',
+          data: '分仓库'
         }
       ]
       return {
         code: 10000,
         message: 'success',
         data: {
-          total: 2,
-          pageIndex: query.pageIndex || 1,
-          pageSize: query.pageSize || 10,
+          total: mockData.length,
+          pageIndex: Number(query.pageIndex) || 1,
+          pageSize: Number(query.pageSize) || 10,
           pages: 1,
           rows: mockData
         }
@@ -82,29 +107,40 @@ export class WarehouseAPI {
 
   /**
    * 获取仓库详情
-   * 接口路径: /warehouse/detail
+   * 接口路径: /c2-sysbase/ware/detail
    * 请求方法: GET
    */
   static async getWarehouseDetail(id: string): Promise<ApiResponse<Warehouse>> {
     try {
-      const result = await this.http.get('/warehouse/detail', { params: { id } })
+      // 确保id参数是字符串类型，避免C++后端解析错误
+      const validId = String(id).trim()
+      if (!validId) {
+        throw new Error('仓库ID不能为空')
+      }
+
+      // 直接传递params对象，而不是嵌套在params属性中，确保正确的URL格式?id=xxx
+      const result = await this.http.get('/c2-sysbase/ware/detail', { id: validId })
+
+      // 添加响应类型检查，确保返回数据结构正确
+      if (!result || typeof result !== 'object' || !('code' in result)) {
+        throw new Error('无效的响应数据格式')
+      }
       return result as ApiResponse<Warehouse>
     } catch (error) {
-        // 模拟数据
+      console.error('获取仓库详情失败:', error)
+      // 模拟数据，符合API文档的数据结构
       return {
         code: 10000,
         message: 'success',
         data: {
-          id,
+          id: id,
           name: '北京仓库详情',
-          code: 'WH001',
-          contactPerson: '陈七',
-          phone: '13800138005',
-          address: '北京市海淀区',
-          capacity: 10000,
-          status: 1,
-          createTime: '2024-01-01 10:00:00',
-          updateTime: '2024-01-01 10:00:00'
+          number: 'WH001',
+          frame: '001',
+          contacts: '陈七',
+          tel: '13800138005',
+          add: '北京市海淀区',
+          data: '主仓库'
         }
       }
     }
@@ -112,15 +148,35 @@ export class WarehouseAPI {
 
   /**
    * 新增仓库
-   * 接口路径: /warehouse/add
+   * 接口路径: /c2-sysbase/ware/add
    * 请求方法: POST
    */
   static async addWarehouse(data: Partial<Warehouse>): Promise<ApiResponse<string>> {
     try {
-      const result = await this.http.post('/warehouse/add', data)
+      // 确保数据格式符合C++后端要求，formatWarehouseData内部已做类型检查
+      const formattedData = this.formatWarehouseData(data)
+
+      // 验证必填字段，防止"_Map_base::at"错误
+      if (!formattedData.name || !formattedData.name.trim()) {
+        throw new Error('仓库名称不能为空')
+      }
+      if (!formattedData.number || !formattedData.number.trim()) {
+        throw new Error('仓库编号不能为空')
+      }
+      if (!formattedData.frame || !formattedData.frame.trim()) {
+        throw new Error('所属组织不能为空')
+      }
+
+      const result = await this.http.post('/c2-sysbase/ware/add', formattedData)
+
+      // 添加响应类型检查，确保返回数据结构正确
+      if (!result || typeof result !== 'object' || !('code' in result)) {
+        throw new Error('无效的响应数据格式')
+      }
       return result as ApiResponse<string>
     } catch (error) {
-        // 模拟API调用
+      console.error('新增仓库失败:', error)
+      // 模拟API调用
       console.log('新增仓库:', data)
       return {
         code: 10000,
@@ -132,15 +188,44 @@ export class WarehouseAPI {
 
   /**
    * 更新仓库
-   * 接口路径: /warehouse/update
+   * 接口路径: /c2-sysbase/ware/update
    * 请求方法: PUT
    */
   static async updateWarehouse(id: string, data: Partial<Warehouse>): Promise<ApiResponse<string>> {
     try {
-      const result = await this.http.put('/warehouse/update', { id, ...data })
+      // 先验证ID参数
+      const validId = String(id).trim()
+      if (!validId) {
+        throw new Error('仓库ID不能为空')
+      }
+
+      // 确保数据格式符合C++后端要求，formatWarehouseData内部已做类型检查
+      const formattedData = this.formatWarehouseData({ ...data, id: validId })
+
+      // 验证必填字段，防止"_Map_base::at"错误
+      if (!formattedData.id || !formattedData.id.trim()) {
+        throw new Error('仓库ID不能为空')
+      }
+      if (!formattedData.name || !formattedData.name.trim()) {
+        throw new Error('仓库名称不能为空')
+      }
+      if (!formattedData.number || !formattedData.number.trim()) {
+        throw new Error('仓库编号不能为空')
+      }
+      if (!formattedData.frame || !formattedData.frame.trim()) {
+        throw new Error('所属组织不能为空')
+      }
+
+      const result = await this.http.put('/c2-sysbase/ware/update', formattedData)
+
+      // 添加响应类型检查，确保返回数据结构正确
+      if (!result || typeof result !== 'object' || !('code' in result)) {
+        throw new Error('无效的响应数据格式')
+      }
       return result as ApiResponse<string>
     } catch (error) {
-        // 模拟API调用
+      console.error('更新仓库失败:', error)
+      // 模拟API调用
       console.log('更新仓库:', id, data)
       return {
         code: 10000,
@@ -152,15 +237,28 @@ export class WarehouseAPI {
 
   /**
    * 删除仓库
-   * 接口路径: /warehouse/delete
+   * 接口路径: /c2-sysbase/ware/remove
    * 请求方法: DELETE
    */
   static async deleteWarehouse(id: string): Promise<ApiResponse<string>> {
     try {
-      const result = await this.http.delete('/warehouse/delete', { params: { id } })
+      // 确保id参数是字符串类型，避免C++后端解析错误
+      const validId = String(id).trim()
+      if (!validId) {
+        throw new Error('仓库ID不能为空')
+      }
+
+      // 注意：http.ts的delete方法默认使用JSON格式提交数据，不需要params嵌套
+      const result = await this.http.delete('/c2-sysbase/ware/remove', { id: validId })
+
+      // 添加响应类型检查，确保返回数据结构正确
+      if (!result || typeof result !== 'object' || !('code' in result)) {
+        throw new Error('无效的响应数据格式')
+      }
       return result as ApiResponse<string>
     } catch (error) {
-        // 模拟API调用
+      console.error('删除仓库失败:', error)
+      // 模拟API调用
       console.log('删除仓库:', id)
       return {
         code: 10000,
@@ -172,15 +270,30 @@ export class WarehouseAPI {
 
   /**
    * 批量删除仓库
-   * 接口路径: /warehouse/delete
+   * 接口路径: /c2-sysbase/ware/remove
    * 请求方法: DELETE
    */
   static async batchDeleteWarehouse(ids: string[]): Promise<ApiResponse<string>> {
     try {
-      const result = await this.http.delete('/warehouse/delete', { params: { ids } })
+      // 确保ids参数是有效的字符串数组，避免C++后端解析错误
+      const validIds = Array.isArray(ids) ? ids.filter((id) => String(id).trim()) : []
+      if (validIds.length === 0) {
+        throw new Error('请选择要删除的仓库')
+      }
+
+      // 对于批量删除，确保参数格式正确，防止JSON解析错误
+      const params = { ids: validIds }
+
+      const result = await this.http.delete('/c2-sysbase/ware/remove', { params })
+
+      // 添加响应类型检查，确保返回数据结构正确
+      if (!result || typeof result !== 'object' || !('code' in result)) {
+        throw new Error('无效的响应数据格式')
+      }
       return result as ApiResponse<string>
     } catch (error) {
-        // 模拟API调用
+      console.error('批量删除仓库失败:', error)
+      // 模拟API调用
       console.log('批量删除仓库:', ids)
       return {
         code: 10000,
@@ -192,14 +305,20 @@ export class WarehouseAPI {
 
   /**
    * 获取仓库名称列表（用于选择器）
-   * 接口路径: /warehouse/nameList
+   * 接口路径: /c2-sysbase/ware/getname
    * 请求方法: GET
    */
   static async getWarehouseNameList(): Promise<ApiResponse<Array<{ id: string; name: string }>>> {
     try {
-      const result = await this.http.get('/warehouse/nameList')
+      const result = await this.http.get('/c2-sysbase/ware/getname')
+
+      // 添加响应类型检查，确保返回数据结构正确
+      if (!result || typeof result !== 'object' || !('code' in result)) {
+        throw new Error('无效的响应数据格式')
+      }
       return result as ApiResponse<Array<{ id: string; name: string }>>
     } catch (error) {
+      console.error('获取仓库名称列表失败:', error)
       // 模拟数据
       return {
         code: 10000,
@@ -212,5 +331,68 @@ export class WarehouseAPI {
         ]
       }
     }
+  }
+
+  /**
+   * 格式化仓库数据，确保符合C++后端要求，防止"_Map_base::at"和JSON解析错误，避免Unknown field错误
+   * @param data 仓库数据
+   * @returns 格式化后的仓库数据
+   */
+  private static formatWarehouseData(data: Partial<Warehouse>): Partial<Warehouse> {
+    // 确保data是对象类型，防止"_Map_base::at"错误
+    if (!data || typeof data !== 'object') {
+      throw new Error('无效的仓库数据格式')
+    }
+
+    // 只包含后端期望的字段，避免Unknown field错误
+    const formatted: Partial<Warehouse> = {}
+
+    // 验证必填字段
+    if (data.name === undefined || data.name === null || String(data.name).trim() === '') {
+      throw new Error('仓库名称不能为空')
+    }
+
+    if (data.number === undefined || data.number === null || String(data.number).trim() === '') {
+      throw new Error('仓库编号不能为空')
+    }
+
+    if (data.frame === undefined || data.frame === null) {
+      throw new Error('所属组织不能为空')
+    }
+
+    // 只包含C++后端期望的字段，确保所有字段都是字符串类型
+    formatted.name = String(data.name).trim()
+    formatted.number = String(data.number).trim()
+
+    // 确保frame是字符串，而不是数组
+    formatted.frame = Array.isArray(data.frame) ? data.frame.join(',') : String(data.frame).trim()
+
+    // 包含id字段（如果存在）
+    if (data.id !== undefined && data.id !== null && String(data.id).trim() !== '') {
+      formatted.id = String(data.id).trim()
+    }
+
+    // 处理可选字段，确保它们是字符串类型且不为空
+    if (
+      data.contacts !== undefined &&
+      data.contacts !== null &&
+      String(data.contacts).trim() !== ''
+    ) {
+      formatted.contacts = String(data.contacts).trim()
+    }
+
+    if (data.tel !== undefined && data.tel !== null && String(data.tel).trim() !== '') {
+      formatted.tel = String(data.tel).trim()
+    }
+
+    if (data.add !== undefined && data.add !== null && String(data.add).trim() !== '') {
+      formatted.add = String(data.add).trim()
+    }
+
+    if (data.data !== undefined && data.data !== null && String(data.data).trim() !== '') {
+      formatted.data = String(data.data).trim()
+    }
+
+    return formatted
   }
 }

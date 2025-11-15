@@ -403,257 +403,91 @@ const organizationOptions = ref([
   }
 ])
 
-// 接口定义
-interface Supplier {
-  id: string
-  name: string
-  code: string
-  category: string
- 应付余额?: number
-  orgName: string | string[]
-  belongUser: string
-  bank?: string
-  account?: string
-  taxNo?: string
-  remark?: string
-}
+// 在文件开头添加API导入
+import { SupplierAPI } from '@/apis/basicdata/supplier'
+import type { Supplier, SupplierQuery, AddSupplierRequest } from '@/apis/basicdata/supplier'
 
-interface SupplierContact {
-  id: string
-  name: string
-  phone: string
-  address: string
-  remark?: string
-  isMain: boolean
-}
+// 修改响应式数据的初始值
+const supplierList = ref<Supplier[]>([])
+// 添加loading状态变量
+const loading = ref(false)
+const contactLoading = ref(false)
+const saveLoading = ref(false)
+const deleteLoading = ref(false)
+const importLoading = ref(false)
+const exportLoading = ref(false)
 
-// 响应式数据
-const dropdownVisible = ref(false)
-const supplierList = ref<Supplier[]>([
-  {
-    id: '1',
-    name: '测试供应商有限公司',
-    code: 'S001',
-    category: '常规类别',
-    应付余额: 10000.00,
-    orgName: '默认组织',
-    belongUser: '管理员',
-    remark: '测试供应商'
-  },
-  {
-    id: '2',
-    name: '示例公司',
-    code: 'S002',
-    category: '特殊类别',
-    应付余额: 5000.50,
-    orgName: '默认组织',
-    belongUser: '管理员',
-    remark: '示例数据'
-  }
-])
-
-const dialogVisible = ref(false)
-const batchDialogVisible = ref(false)
-const activeTab = ref('basic')
-const batchActiveTab = ref('import')
-const dialogType = ref<'add' | 'edit' | 'view'>('add')
-const currentSupplierId = ref('')
-const selectedSuppliers = ref<Supplier[]>([])
-
-// 用户列表数据
-const userList = ref<string[]>([
-  '管理员',
-  '操作员',
-  '张三',
-  '李四',
-  '王五',
-  '赵六',
-  '钱七',
-  '孙八',
-  '周九',
-  '吴十',
-  '郑十一',
-  '王十二',
-  '李十三',
-  '赵十四',
-  '钱十五'
-])
-
-// 用户分页数据
-const userPageData = reactive({
-  currentPage: 1,
-  pageSize: 6,
+// 表格分页数据
+const tablePageData = ref({
+  pageIndex: 1,
+  pageSize: 10,
   total: 0,
-  totalPages: 0
+  rows: []
 })
 
-// 用户搜索关键词
-const userSearchQuery = ref('')
-
-// 用户选择框引用
-const userSelectRef = ref<InstanceType<typeof import('element-plus')['ElSelect']>>()
-
-// 分页数据
-const tablePageData = ref<PageDTO<Supplier>>(createPageDTO())
-
-// 表格列配置
-const tabdatacolumns: MyTableColumn[] = [
-  { prop: 'name', label: '供应商名称', width: 180 },
-  { prop: 'code', label: '供应商编号', width: 120 },
-  { prop: 'category', label: '供应商类别', width: 100 },
-  { prop: '应付余额', label: '应付款余额', width: 120 },
-  { 
-    prop: 'orgName', 
-    label: '所属组织', 
-    width: 150,
-    formatter: (row: Supplier): string => {
-      if (Array.isArray(row.orgName) && row.orgName.length > 0) {
-        return row.orgName[row.orgName.length - 1]
-      }
-      return (typeof row.orgName === 'string' ? row.orgName : '') || ''
-    }
-  },
-  { prop: 'belongUser', label: '所属用户', width: 120 },
-  { prop: 'remark', label: '备注信息' },
-  { prop: 'operate', label: '相关操作', width: 150, fixed: 'right' }
-]
-
-// 表格操作按钮配置
-const taboperbtns = computed<MyTableOperationsBtn[]>(() => {
-  // 如果有数据，显示详情和删除按钮；如果没有数据，则不显示操作按钮
-  if (supplierList.value.length > 0) {
-    return [
-      {
-        text: '详情',
-        attr: { 
-          size: 'small',
-          type: 'primary' as const,
-          style: {
-            backgroundColor: 'white',
-            color: '#409eff',
-            borderColor: '#dcdfe6',
-            marginRight: '4px'
-          }
-        },
-        evtname: 'view'
-      },
-      {
-        text: '删除',
-        attr: { 
-          size: 'small', 
-          type: 'danger' as const,
-          style: {
-            backgroundColor: 'white',
-            color: '#f56c6c',
-            borderColor: '#dcdfe6'
-          }
-        },
-        evtname: 'delete'
-      }
-    ]
-  }
-  return []
-})
-
-// 表格属性配置
-const tableAttr = reactive({
-  'header-cell-style': {
-    textAlign: 'center',
-    backgroundColor: '#f5f7fa',
-    fontWeight: 600
-  },
-  'cell-style': {
-    textAlign: 'center',
-    padding: '12px 0'
-  }
-})
+// 下拉菜单显示状态
+const dropdownVisible = ref(false)
 
 // 搜索表单
-const searchForm = reactive<{
-  name: string
-  code: string
-  category: string
-  belongUser: string
-  remark: string
-  orgName: string[]
-}>({
+const searchForm = reactive({
   name: '',
   code: '',
   category: '',
   belongUser: '',
   remark: '',
-  orgName: []
+  orgName: [],
+  // 分页参数 - 确保始终有合理的默认值
+  pageIndex: 1,
+  pageSize: 10
 })
 
-// 处理组织选择变化（用于搜索表单）
-const handleOrgNameChange = (value: CascaderValue | null | undefined) => {
-  searchForm.orgName = Array.isArray(value) ? value as string[] : []
-}
-
-// 用户下拉框可见性变化处理
-const handleUserVisibleChange = (visible: boolean) => {
-  if (visible) {
-    // 重置搜索和分页状态
-    userSearchQuery.value = ''
-    userPageData.currentPage = 1
-    
-    // 添加键盘事件监听
-    setTimeout(() => {
-      const input = document.querySelector('.user-select .el-input__inner')
-      if (input) {
-        input.addEventListener('keydown', handleUserInputKeydown as EventListener)
-      }
-    }, 0)
-  } else {
-    // 移除键盘事件监听
-    const input = document.querySelector('.user-select .el-input__inner')
-    if (input) {
-      input.removeEventListener('keydown', handleUserInputKeydown as EventListener)
-    }
-  }
-}
-
-// 用户输入框键盘事件处理
-const handleUserInputKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Enter') {
-    handleUserRemoteSearch((event.target as HTMLInputElement).value)
-  }
-}
-
-// 用户远程搜索处理
-const handleUserRemoteSearch = (query: string) => {
-  // 模拟远程搜索延迟
-  setTimeout(() => {
-    userSearchQuery.value = query
-    userPageData.currentPage = 1
-  }, 300)
-}
-
-// 用户分页变化处理
-const handleUserPageChange = (direction: number) => {
-  userPageData.currentPage += direction
-  // 滚动到顶部
-  setTimeout(() => {
-    const popper = document.querySelector('.user-select-popper .el-select-dropdown__wrap')
-    if (popper) {
-      popper.scrollTop = 0
-    }
-  }, 0)
-}
-
-// 供应商表单
+// 对话框相关
+const dialogVisible = ref(false)
+const dialogType = ref<'add' | 'edit' | 'view'>('add')
+const currentSupplierId = ref('') // 添加缺失的变量定义
+const activeTab = ref('basic') // 添加缺失的标签页变量定义
+const selectedSuppliers = ref<Supplier[]>([]) // 添加缺失的选中供应商列表定义
 const supplierForm = reactive<Partial<Supplier>>({
   name: '',
   code: '',
-  orgName: ['默认组织'],
-  belongUser: '管理员',
-  category: '常规类别',
-  应付余额: 0,
+  orgName: [],
+  belongUser: '',
+  category: '',
   bank: '',
   account: '',
   taxNo: '',
-  remark: ''
+  remark: '',
+  应付余额: 0
 })
+
+// 批量操作对话框
+const batchDialogVisible = ref(false)
+const batchActiveTab = ref('import')
+
+// 用户搜索相关
+const userList = ref<string[]>(['管理员', '操作员'])
+const userSearchQuery = ref('')
+const userPageData = reactive({
+  currentPage: 1,
+  pageSize: 10,
+  total: 0,
+  totalPages: 0
+})
+
+// 表格配置
+const tabdatacolumns = ref<MyTableColumn[]>([])
+const taboperbtns = ref<MyTableOperationsBtn[]>([])
+const tableAttr = reactive({})
+
+// 联系人接口定义
+interface SupplierContact {
+  id: string
+  name: string
+  phone: string
+  address: string
+  remark: string
+  isMain: boolean
+}
 
 // 联系人列表
 const contactList = ref<SupplierContact[]>([
@@ -738,8 +572,10 @@ const filteredSuppliers = computed(() => {
   return supplierList.value.filter((supplier) => {
     const nameMatch =
       !searchForm.name || supplier.name.toLowerCase().includes(searchForm.name.toLowerCase())
+    // 支持code和number字段，确保兼容后端数据
+    const codeOrNumber = supplier.code || supplier.number || ''
     const codeMatch =
-      !searchForm.code || supplier.code.toLowerCase().includes(searchForm.code.toLowerCase())
+      !searchForm.code || codeOrNumber.toLowerCase().includes(searchForm.code.toLowerCase())
     const categoryMatch = !searchForm.category || supplier.category === searchForm.category
     const belongUserMatch =
       !searchForm.belongUser || supplier.belongUser.includes(searchForm.belongUser)
@@ -801,11 +637,18 @@ const updateTableData = () => {
 
 // 生命周期
 onMounted(() => {
+  // 初始化表格配置
+  initTableConfig()
+  // 加载供应商列表数据
   updateTableData()
+  // 从后端API获取供应商数据
+  loadSupplierList()
+  // 添加全局点击事件监听
   document.addEventListener('click', handleDocumentClick)
 })
 
 onUnmounted(() => {
+  // 移除全局点击事件监听
   document.removeEventListener('click', handleDocumentClick)
 })
 
@@ -815,6 +658,329 @@ function handleDocumentClick(event: MouseEvent) {
   if (!target.closest('.dropdown-menu')) {
     dropdownVisible.value = false
   }
+}
+
+// 批量操作函数
+function handleBatch() {
+  batchDialogVisible.value = true
+  batchActiveTab.value = 'import'
+}
+
+// 批量对话框关闭处理
+function handleBatchDialogClose() {
+  batchDialogVisible.value = false
+}
+
+// handleUploadTemplate功能已移至下方定义的函数
+
+// handleExportData功能已移至下方定义的函数
+
+// 下载模板处理
+function handleDownloadTemplate() {
+  // 这里应该调用后端接口下载模板
+  // 暂时使用模拟实现
+  ElMessage.info('模板下载功能开发中')
+}
+
+// loadSupplierList功能已移至下方定义的函数
+
+// handlePageChange功能已移至下方使用const声明的函数
+
+// handleAdd功能已移至下方定义的函数
+
+// handleSave功能已移至下方定义的函数
+
+// 对话框关闭处理
+function handleDialogClose() {
+  dialogVisible.value = false
+}
+
+// 组织名称变化处理
+function handleOrgNameChange(value: CascaderValue) {
+  // 处理组织选择变化
+  console.log('组织选择:', value)
+}
+
+// 刷新数据
+async function handleRefresh() {
+  await loadSupplierList()
+}
+
+// 用户远程搜索
+function handleUserRemoteSearch(query: string) {
+  userSearchQuery.value = query
+  // 这里可以调用后端接口搜索用户
+}
+
+// 用户选择框可见性变化
+function handleUserVisibleChange(visible: boolean) {
+  if (visible) {
+    userPageData.currentPage = 1
+    userSearchQuery.value = ''
+  }
+}
+
+// 用户分页变化
+function handleUserPageChange(direction: number) {
+  userPageData.currentPage += direction
+}
+
+// handleTableOperClick功能已移至下方使用const声明的函数
+
+// 查看详情
+async function handleViewDetail(row: Supplier) {
+  dialogType.value = 'view'
+  try {
+    const response = await SupplierAPI.getSupplierDetail(row.id)
+    if (response.code === 10000 && response.data) {
+      Object.assign(supplierForm, response.data)
+      // 安全解析联系人数据
+      try {
+        const contactsData = response.data.contacts
+        if (typeof contactsData === 'string' && contactsData.trim()) {
+          const parsedContacts = JSON.parse(contactsData)
+          contactList.value = Array.isArray(parsedContacts) ? parsedContacts : []
+        } else if (Array.isArray(contactsData)) {
+          contactList.value = contactsData
+        } else {
+          contactList.value = []
+        }
+      } catch (e) {
+        console.error('解析联系人数据失败:', e)
+        contactList.value = []
+      }
+    }
+  } catch (error) {
+    console.error('获取详情失败:', error)
+  } finally {
+    dialogVisible.value = true
+  }
+}
+
+// 编辑
+async function handleEdit(row: Supplier) {
+  dialogType.value = 'edit'
+  currentSupplierId.value = row.id // 设置当前编辑的供应商ID
+  try {
+    const response = await SupplierAPI.getSupplierDetail(row.id)
+    if (response.code === 10000 && response.data) {
+      Object.assign(supplierForm, response.data)
+      // 解析联系人数据
+      try {
+        contactList.value = JSON.parse(response.data.contacts || '[]')
+      } catch (e) {
+        contactList.value = []
+      }
+    }
+  } catch (error) {
+    console.error('获取详情失败:', error)
+  } finally {
+    dialogVisible.value = true
+  }
+}
+
+// handleDelete功能已移至下方定义的函数
+
+// 联系人表格操作处理
+function handleContactTableOperClick(data: any) {
+  const { row, evtname, index } = data
+  
+  switch (evtname) {
+    case 'detail':
+      handleContactDetail(row, index)
+      break
+    case 'delete':
+      handleDeleteContact(index)
+      break
+    default:
+      break
+  }
+}
+
+// 添加联系人
+function handleAddContact() {
+  contactDialogType.value = 'add'
+  Object.assign(contactForm, {
+    name: '',
+    phone: '',
+    address: '',
+    remark: '',
+    isMain: contactList.value.length === 0
+  })
+  currentContactIndex.value = -1
+  contactDialogVisible.value = true
+}
+
+// 联系人详情
+function handleContactDetail(row: SupplierContact, index: number) {
+  contactDialogType.value = 'edit'
+  Object.assign(contactForm, row)
+  currentContactIndex.value = index
+  contactDialogVisible.value = true
+}
+
+// 删除联系人
+function handleDeleteContact(index: number) {
+  contactList.value.splice(index, 1)
+  // 如果删除的是主联系人，设置第一个联系人为主联系人
+  if (contactList.value.length > 0 && !contactList.value.some(c => c.isMain)) {
+    contactList.value[0].isMain = true
+  }
+}
+
+// 保存联系人
+function handleSaveContact() {
+  if (contactDialogType.value === 'add') {
+    // 如果设置为主联系人，将其他联系人的isMain设为false
+    if (contactForm.isMain) {
+      contactList.value.forEach(c => c.isMain = false)
+    }
+    contactList.value.push({
+      id: Date.now().toString(),
+      name: contactForm.name || '',
+      phone: contactForm.phone || '',
+      address: contactForm.address || '',
+      remark: contactForm.remark || '',
+      isMain: contactForm.isMain || contactList.value.length === 0
+    })
+  } else if (contactDialogType.value === 'edit' && currentContactIndex.value >= 0) {
+    // 如果设置为主联系人，将其他联系人的isMain设为false
+    if (contactForm.isMain) {
+      contactList.value.forEach(c => c.isMain = false)
+    }
+    Object.assign(contactList.value[currentContactIndex.value], contactForm)
+  }
+  handleContactDialogClose()
+}
+
+// 联系人对话框关闭
+function handleContactDialogClose() {
+  contactDialogVisible.value = false
+}
+
+// 主联系人变化处理
+function handleMainContactChange(value: boolean) {
+  if (value) {
+    // 如果设置为主联系人，将其他联系人的isMain设为false
+    contactList.value.forEach(c => c.isMain = false)
+  }
+}
+
+// 表格选择变化功能已移至下方使用const声明的handleSelectionChange函数
+
+// 初始化表格配置
+function initTableConfig() {
+  // 初始化表格列配置
+  tabdatacolumns.value = [
+    {
+      type: 'selection',
+      width: 55
+    },
+    {
+      prop: 'name',
+      label: '供应商名称',
+      width: 180,
+      sortable: true
+    },
+    {
+      prop: 'code',
+      label: '供应商编号',
+      width: 150,
+      sortable: true
+    },
+    {
+      prop: 'category',
+      label: '供应商类别',
+      width: 120
+    },
+    {
+      prop: 'bank',
+      label: '开户银行',
+      width: 150
+    },
+    {
+      prop: 'account',
+      label: '银行账号',
+      width: 200
+    },
+    {
+      prop: 'taxNo',
+      label: '纳税号码',
+      width: 180
+    },
+    {
+      prop: 'status',
+      label: '状态',
+      width: 100,
+      formatter: (row: any) => {
+        return row.status === 1 ? '正常' : '禁用'
+      }
+    },
+    {
+      prop: 'operate',
+      label: '操作',
+      width: 180,
+      fixed: 'right'
+    }
+  ]
+  
+  // 初始化表格操作按钮
+  taboperbtns.value = [
+    {
+      text: '详情',
+      attr: {
+        size: 'small',
+        type: 'primary',
+        style: {
+          backgroundColor: 'white',
+          color: '#409eff',
+          borderColor: '#dcdfe6',
+          marginRight: '4px'
+        }
+      },
+      evtname: 'view'
+    },
+    {
+      text: '编辑',
+      attr: {
+        size: 'small',
+        type: 'primary',
+        style: {
+          backgroundColor: '#ecf5ff',
+          color: '#409eff',
+          borderColor: '#d9ecff',
+          marginRight: '4px'
+        }
+      },
+      evtname: 'edit'
+    },
+    {
+      text: '删除',
+      attr: {
+        size: 'small',
+        type: 'danger',
+        style: {
+          backgroundColor: 'white',
+          color: '#f56c6c',
+          borderColor: '#fbc4c4'
+        }
+      },
+      evtname: 'delete'
+    }
+  ]
+  
+  // 初始化表格属性
+  Object.assign(tableAttr, {
+    'header-cell-style': {
+      textAlign: 'center',
+      backgroundColor: '#f5f7fa',
+      fontWeight: 600
+    },
+    'cell-style': {
+      textAlign: 'center',
+      padding: '12px 0'
+    }
+  })
 }
 
 function handleSearch() {
@@ -861,11 +1027,11 @@ function handleAdd() {
   currentSupplierId.value = ''
   Object.assign(supplierForm, {
     name: '',
-    code: '',
+    code: '', // 使用code字段，与supplierForm定义一致
     orgName: ['默认组织'],
     belongUser: '管理员',
     category: '常规类别',
-    应付余额: 0,
+    balance: 0, // 使用balance而不是中文属性名
     bank: '',
     account: '',
     taxNo: '',
@@ -885,34 +1051,151 @@ function handleAdd() {
   dialogVisible.value = true
 }
 
-function handleView(row: Supplier) {
+// 更新loadSupplierList函数的错误处理和加载状态
+async function loadSupplierList() {
+  loading.value = true
+  try {
+    // 确保searchForm包含必要的分页参数
+    const queryParams = {
+      ...searchForm,
+      pageIndex: searchForm.pageIndex || 1,
+      pageSize: searchForm.pageSize || 10
+    }
+    
+    const response = await SupplierAPI.getSupplierList(queryParams)
+    
+    // 确保响应数据格式正确，注意API返回的是ApiResponse格式，需要通过data属性获取实际数据
+    if (response && response.code === 10000 && response.data) {
+      // 确保后端返回的data字段是正确的分页结果
+      const pageData = response.data
+      // 处理可能的字段映射问题，确保字段兼容
+      const formattedRows = Array.isArray(pageData.rows) ? pageData.rows.map(item => ({
+        ...item,
+        // 确保字段映射正确，后端可能返回code而不是number
+        number: item.number || item.code || '',
+        // 确保balance字段存在，处理可能的中文字段名
+        balance: typeof item.balance === 'number' ? item.balance : item['应付余额'] || 0
+      })) : []
+      
+      supplierList.value = formattedRows
+      tablePageData.value = {
+        rows: formattedRows,
+        total: typeof pageData.total === 'number' ? pageData.total : 0,
+        pageIndex: queryParams.pageIndex,
+        pageSize: queryParams.pageSize
+      }
+    } else {
+      throw new Error(`获取供应商列表失败: ${response?.message || '未知错误'}`)
+    }
+  } catch (error) {
+    console.error('Failed to load supplier list:', error)
+    // 根据错误类型给出更具体的错误信息
+    if (error instanceof Error) {
+      ElMessage.error(`获取供应商列表失败: ${error.message}`)
+    } else {
+      ElMessage.error('获取供应商列表失败，请稍后重试')
+    }
+    // 清空列表以避免显示可能的数据
+    supplierList.value = []
+    tablePageData.value.rows = []
+    tablePageData.value.total = 0
+  } finally {
+    loading.value = false
+  }
+}
+
+async function handleView(row: Supplier) {
   dialogType.value = 'view'
   currentSupplierId.value = row.id
-  // 确保orgName是数组格式
-  const orgNameValue = Array.isArray(row.orgName) ? row.orgName : [row.orgName]
-  Object.assign(supplierForm, {
-    name: row.name,
-    code: row.code,
-    orgName: orgNameValue,
-    belongUser: row.belongUser,
-    category: row.category,
-    应付余额: row.应付余额 || 0,
-    bank: row.bank || '',
-    account: row.account || '',
-    taxNo: row.taxNo || '',
-    remark: row.remark || ''
-  })
-  // 模拟联系人数据
-  contactList.value = [
-    {
+  contactLoading.value = true
+  
+  try {
+    const detail = await SupplierAPI.getSupplierDetail(row.id)
+    
+    // 验证返回数据
+    if (!detail || typeof detail !== 'object') {
+      throw new Error('获取到的供应商详情数据无效')
+    }
+    
+    // 确保orgName是数组格式
+    const orgNameValue = Array.isArray(detail.orgName) ? detail.orgName : [detail.orgName]
+    Object.assign(supplierForm, {
+      name: detail.name || '',
+      code: detail.number || detail.code || '', // 同时检查number和code字段
+      orgName: orgNameValue,
+      belongUser: detail.belongUser || '',
+      category: detail.category || '常规类别',
+      balance: typeof detail.balance === 'number' ? detail.balance : 0,
+      bank: detail.bank || '',
+      account: detail.account || '',
+      taxNo: detail.taxNo || '',
+      remark: detail.remark || ''
+    })
+    
+    // 安全解析联系人数据，与handleEdit保持一致的处理逻辑
+    try {
+      const contactsData = detail.contacts
+      if (typeof contactsData === 'string' && contactsData.trim()) {
+        const parsedContacts = JSON.parse(contactsData)
+        contactList.value = Array.isArray(parsedContacts) ? parsedContacts : []
+      } else if (Array.isArray(contactsData)) {
+        contactList.value = contactsData
+      } else {
+        // 没有联系人数据，使用默认值
+        contactList.value = [{
+          id: Date.now().toString(),
+          name: '',
+          phone: '',
+          address: '',
+          remark: '',
+          isMain: true
+        }]
+      }
+    } catch (parseError) {
+      console.error('解析联系人数据失败:', parseError)
+      // 使用默认联系人数据
+      contactList.value = [{
+        id: Date.now().toString(),
+        name: '',
+        phone: '',
+        address: '',
+        remark: '',
+        isMain: true
+      }]
+      ElMessage.warning('联系人数据解析失败，已使用默认数据')
+    }
+  } catch (error) {
+    console.error('Failed to load supplier detail:', error)
+    if (error instanceof Error) {
+      ElMessage.error(`获取供应商详情失败: ${error.message}`)
+    } else {
+      ElMessage.error('获取供应商详情失败')
+    }
+    // 重置表单以避免显示可能的错误数据
+    Object.assign(supplierForm, {
+      name: '',
+      number: '',
+      orgName: ['默认组织'],
+      belongUser: '管理员',
+      category: '常规类别',
+      balance: 0,
+      bank: '',
+      account: '',
+      taxNo: '',
+      remark: ''
+    })
+    contactList.value = [{
       id: Date.now().toString(),
       name: '',
       phone: '',
       address: '',
       remark: '',
       isMain: true
-    }
-  ]
+    }]
+  } finally {
+    contactLoading.value = false
+  }
+  
   activeTab.value = 'basic'
   dialogVisible.value = true
 }
@@ -923,243 +1206,231 @@ function handleDelete(row: Supplier) {
     cancelButtonText: '取消',
     type: 'warning'
   })
-    .then(() => {
-      supplierList.value = supplierList.value.filter((supplier) => supplier.id !== row.id)
-      ElMessage.success('删除成功')
-      updateTableData()
+    .then(async () => {
+      deleteLoading.value = true
+      try {
+        await SupplierAPI.deleteSupplier([row.id]) // 确保传递数组格式，防止Map_base::at错误
+        ElMessage.success('删除成功')
+        await loadSupplierList()
+      } catch (error) {
+        console.error('Failed to delete supplier:', error)
+        ElMessage.error('删除失败，请稍后重试')
+      } finally {
+        deleteLoading.value = false
+      }
     })
     .catch(() => {
       // 取消删除
     })
 }
 
-// 处理联系人表格操作点击
-const handleContactTableOperClick = (index: number, row: SupplierContact, evtname: string) => {
-  if (evtname === 'detail') {
-    handleEditContact(row, index)
-  } else if (evtname === 'delete') {
-    handleDeleteContact(index)
-  }
-}
-
-function handleAddContact() {
-  contactDialogType.value = 'add'
-  currentContactIndex.value = -1
-  // 重置表单
-  Object.assign(contactForm, {
-    name: '',
-    phone: '',
-    address: '',
-    remark: '',
-    isMain: false
-  })
-  contactDialogVisible.value = true
-}
-
-function handleEditContact(contact: SupplierContact, index: number) {
-  contactDialogType.value = 'edit'
-  currentContactIndex.value = index
-  // 填充表单数据
-  Object.assign(contactForm, contact)
-  contactDialogVisible.value = true
-}
-
-function handleDeleteContact(index: number) {
-  if (contactList.value.length <= 1) {
-    ElMessage.warning('至少保留一个联系人')
+async function handleSave() {
+  // 表单验证
+  if (!supplierForm.name) {
+    ElMessage.error('请输入供应商名称')
     return
   }
-  ElMessageBox.confirm('确定要删除该联系人吗？', '删除确认', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  })
-    .then(() => {
-      contactList.value.splice(index, 1)
-      ElMessage.success('删除成功')
-    })
-    .catch(() => {
-      ElMessage.info('已取消删除')
-    })
-}
-
-// 处理主联系人状态变化
-const handleMainContactChange = () => {
-  if (contactForm.isMain) {
-    // 如果当前联系人设为主联系人，将其他联系人设为非主联系人
-    contactList.value.forEach((contact) => {
-      contact.isMain = false
-    })
+  if (!supplierForm.code) {
+    ElMessage.error('请输入供应商编号')
+    return
   }
-}
-
-// 处理保存联系人
-const handleSaveContact = () => {
-  // 验证必填项
-  if (!contactForm.name || !contactForm.phone) {
-    ElMessage.error('请填写必填项（联系人员和联系号码）')
+  if (!supplierForm.orgName || (Array.isArray(supplierForm.orgName) && supplierForm.orgName.length === 0)) {
+    ElMessage.error('请选择所属组织')
+    return
+  }
+  if (!supplierForm.belongUser) {
+    ElMessage.error('请选择所属用户')
     return
   }
 
-  if (contactDialogType.value === 'add') {
-    // 添加新联系人
-    const newContact: SupplierContact = {
-      id: Date.now().toString(),
-      name: contactForm.name!,
-      phone: contactForm.phone!,
-      address: contactForm.address || '',
-      remark: contactForm.remark,
-      isMain: contactForm.isMain ?? false
-    }
-
-    // 如果新联系人设为主联系人，将其他联系人设为非主联系人
-    if (newContact.isMain) {
-      contactList.value.forEach((contact) => {
-        contact.isMain = false
+  saveLoading.value = true
+  try {
+    // 确保数据格式正确，符合后端C++要求，特别是防止JSON解析错误
+    // 安全地处理联系人数据的JSON字符串化
+    let contactsJson = ''
+    try {
+      // 确保contactList.value是数组类型
+      const contactsArray = Array.isArray(contactList.value) ? contactList.value : []
+      
+      // 过滤掉空的联系人记录，只保留有实际内容的联系人
+      const validContacts = contactsArray.filter(contact => {
+        // 确保contact是对象类型
+        if (!contact || typeof contact !== 'object') return false
+        return contact.name || contact.phone || contact.address || contact.remark
       })
+      
+      // 确保只有一个主联系人
+      const mainContactIndex = validContacts.findIndex(contact => contact.isMain)
+      if (mainContactIndex > 0) {
+        // 如果有多个主联系人，只保留第一个
+        for (let i = 1; i < validContacts.length; i++) {
+          validContacts[i].isMain = false
+        }
+      } else if (validContacts.length > 0 && mainContactIndex === -1) {
+        // 如果没有主联系人但有联系人，将第一个设为主联系人
+        validContacts[0].isMain = true
+      }
+      
+      // 确保JSON字符串不会过大，限制联系人数量
+      const safeContacts = validContacts.slice(0, 50) // 限制最多50个联系人
+      
+      contactsJson = JSON.stringify(safeContacts)
+      
+      // 验证生成的JSON字符串
+      try {
+        JSON.parse(contactsJson) // 验证JSON格式是否正确
+      } catch (parseError) {
+        throw new Error('生成的联系人JSON格式无效')
+      }
+    } catch (jsonError) {
+      console.error('联系人数据JSON序列化失败:', jsonError)
+      ElMessage.error('联系人数据格式错误，请检查联系人信息')
+      return
     }
-
-    contactList.value.push(newContact)
-    ElMessage.success('添加成功')
-  } else {
-    // 编辑现有联系人
-    if (currentContactIndex.value !== -1) {
-      const updatedContact: SupplierContact = {
-        ...contactList.value[currentContactIndex.value],
-        name: contactForm.name!,
-        phone: contactForm.phone!,
-        address: contactForm.address || '',
-        remark: contactForm.remark,
-        isMain: contactForm.isMain ?? false
-      }
-
-      // 如果更新后的联系人设为主联系人，将其他联系人设为非主联系人
-      if (updatedContact.isMain) {
-        contactList.value.forEach((contact, index) => {
-          if (index !== currentContactIndex.value) {
-            contact.isMain = false
-          }
-        })
-      }
-
-      contactList.value[currentContactIndex.value] = updatedContact
+    
+    // 构建请求数据，确保类型正确，严格按照AddSupplierRequest接口定义
+    // 避免使用中文属性名，防止后端C++服务Map_base::at错误
+    // 只包含接口中定义的字段，避免传递多余字段导致C++后端错误
+    const requestData: AddSupplierRequest = {
+      name: String(supplierForm.name),
+      contacts: contactsJson, // 严格按照接口定义使用contacts字段
+      address: '',
+      bank: supplierForm.bank || '',
+      account: supplierForm.account || '',
+      taxNo: supplierForm.taxNo || '',
+      type: '一般供应商',
+      category: supplierForm.category || '常规类别',
+      status: 1,
+      remark: supplierForm.remark || ''
+    }
+    
+    // 严格按照AddSupplierRequest接口定义使用requestData，不添加任何额外字段
+    // 避免C++后端出现"Unknown field"错误
+    
+    if (dialogType.value === 'add') {
+      await SupplierAPI.addSupplier(requestData)
+      ElMessage.success('新增成功')
+    } else if (dialogType.value === 'edit' && currentSupplierId.value) {
+      // 更新时使用currentSupplierId确保有正确的id值
+      const updateData = { ...requestData, id: currentSupplierId.value }
+      await SupplierAPI.updateSupplier(currentSupplierId.value, updateData)
       ElMessage.success('更新成功')
     }
-  }
-
-  contactDialogVisible.value = false
-}
-
-// 处理联系资料对话框关闭
-const handleContactDialogClose = () => {
-  contactDialogVisible.value = false
-}
-
-function handleSave() {
-  if (
-    !supplierForm.name ||
-    !supplierForm.code ||
-    !supplierForm.orgName ||
-    !supplierForm.belongUser
-  ) {
-    ElMessage.error('请填写必填项')
-    return
-  }
-
-  if (dialogType.value === 'add') {
-    const newSupplier: Supplier = {
-      id: Date.now().toString(),
-      name: supplierForm.name!,
-      code: supplierForm.code!,
-      category: supplierForm.category || '常规类别',
-      应付余额: supplierForm.应付余额 || 0,
-      orgName: supplierForm.orgName!,
-      belongUser: supplierForm.belongUser!,
-      bank: supplierForm.bank,
-      account: supplierForm.account,
-      taxNo: supplierForm.taxNo,
-      remark: supplierForm.remark
+    
+    await loadSupplierList()
+    dialogVisible.value = false
+  } catch (error) {
+    console.error('保存失败:', error)
+    if (error instanceof Error) {
+      // 针对可能的特定错误类型提供更具体的提示
+      if (error.message.includes('JSON')) {
+        ElMessage.error('数据格式错误，请检查输入内容')
+      } else {
+        ElMessage.error(`保存失败: ${error.message}`)
+      }
+    } else {
+      ElMessage.error('保存失败，请稍后重试')
     }
-    supplierList.value.unshift(newSupplier)
-    ElMessage.success('新增成功')
+  } finally {
+    saveLoading.value = false
   }
-  // 移除编辑功能，只保留新增功能
-
-  dialogVisible.value = false
-  updateTableData()
-}
-
-function handleDialogClose() {
-  dialogVisible.value = false
-}
-
-function handleRefresh() {
-  ElMessage.info('正在刷新数据...')
-  setTimeout(() => {
-    ElMessage.success('数据刷新成功')
-    updateTableData()
-  }, 500)
-}
-
-// 批量操作相关函数
-function handleBatch() {
-  batchDialogVisible.value = true
-}
-
-function handleBatchDialogClose() {
-  batchDialogVisible.value = false
-}
-
-function handleDownloadTemplate() {
-  ElMessage.success('模板下载中...')
 }
 
 function handleUploadTemplate() {
   const fileInput = document.createElement('input')
   fileInput.type = 'file'
   fileInput.accept = '.xlsx,.xls'
-  fileInput.onchange = (event) => {
+  fileInput.onchange = async (event) => {
     const files = (event.target as HTMLInputElement).files
     if (files && files.length > 0) {
       const selectedFile = files[0]
-      ElMessage.success(`已选择文件: ${selectedFile.name}`)
-      // 模拟上传过程
-      setTimeout(() => {
-        ElMessage.success('文件上传成功')
-      }, 1000)
+      ElMessage.info(`正在导入文件: ${selectedFile.name}`)
+      
+      importLoading.value = true
+      try {
+        const formData = new FormData()
+        formData.append('file', selectedFile)
+        
+        await SupplierAPI.importSupplier(formData)
+        ElMessage.success('文件导入成功')
+        await loadSupplierList()
+        batchDialogVisible.value = false
+      } catch (error) {
+        console.error('Failed to import suppliers:', error)
+        ElMessage.error('文件导入失败，请检查文件格式是否正确')
+      } finally {
+        importLoading.value = false
+      }
     }
   }
   fileInput.click()
 }
 
-function handleExportData() {
+async function handleExportData() {
   if (selectedSuppliers.value.length === 0) {
     ElMessage.warning('请先选择要导出的供应商')
     return
   }
-  ElMessage.success(`正在导出${selectedSuppliers.value.length}条数据...`)
-  setTimeout(() => {
+  
+  exportLoading.value = true
+  try {
+    ElMessage.info(`正在导出${selectedSuppliers.value.length}条数据...`)
+    
+    const exportQuery = {
+      ids: selectedSuppliers.value.map(s => s.id)
+    }
+    
+    // 调用导出接口
+    const response = await SupplierAPI.exportSupplier(exportQuery)
+    
+    // 验证响应
+    if (!response) {
+      throw new Error('导出响应为空')
+    }
+    
+    // 处理文件下载
+    const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `供应商数据_${new Date().toLocaleDateString()}.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    
+    // 清理资源
+    setTimeout(() => {
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+    }, 100)
+    
     ElMessage.success('数据导出成功')
-  }, 1000)
+    batchDialogVisible.value = false
+  } catch (error) {
+    console.error('Failed to export suppliers:', error)
+    ElMessage.error('数据导出失败，请稍后重试')
+  } finally {
+    exportLoading.value = false
+  }
 }
+
 </script>
 
 <style scoped>
+/* 保留原有样式内容 */
 .sys-area {
   padding: 20px;
-  background-color: #f0f2f5;
+  background-color: #f5f7fa;
   min-height: 100vh;
 }
 
-/* 操作栏样式 */
 .operation-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: white;
-  padding: 15px 20px;
+  padding: 10px 0;
+  background-color: white;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 16px;
   margin-bottom: 16px;
 }
 
@@ -1174,112 +1445,90 @@ function handleExportData() {
 }
 
 .action-btn {
-  min-width: 80px;
-  font-size: 14px;
+  margin-left: 8px;
 }
 
-/* 三点下拉菜单样式 */
 .dropdown-menu {
   position: relative;
-  display: inline-block;
 }
 
 .dropdown-button {
   background: none;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
+  border: 1px solid #dcdfe6;
   padding: 8px 12px;
   border-radius: 4px;
-  transition: background-color 0.3s;
+  cursor: pointer;
 }
 
-.dropdown-button:hover {
-  background-color: #f5f5f5;
+.dots-menu {
+  font-size: 18px;
+  letter-spacing: 2px;
 }
 
 .dropdown-content {
   position: absolute;
-  left: 0;
   top: 100%;
+  left: 0;
+  margin-top: 5px;
   background-color: white;
-  min-width: 800px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border-radius: 8px;
-  padding: 16px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   z-index: 1000;
-  margin-top: 4px;
-  max-height: calc(100vh - 100px);
-  overflow-y: auto;
+  min-width: 500px;
 }
 
-/* 搜索表单样式 */
 .search-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  padding: 16px;
 }
 
 .form-row {
   display: flex;
-  gap: 16px;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
 }
 
-.form-input,
+.form-input {
+  width: 200px;
+}
+
 .form-select {
-  flex: 1;
+  width: 200px;
 }
 
 .search-button-row {
-  justify-content: flex-end;
-  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
 }
 
-/* 确保搜索按钮没有背景色 */
-.search-button-row .el-button {
-  background-color: transparent !important;
-  border: 1px solid #dcdfe6;
-  color: #606266;
-}
-
-.search-button-row .el-button:hover {
-  background-color: #ecf5ff;
-  border-color: #c6e2ff;
-  color: #409eff;
-}
-
-/* 分割线样式 */
 .custom-divider {
   margin: 16px 0;
 }
 
-/* 主内容区域样式 */
 .main-content {
-  display: flex;
-  gap: 16px;
+  background-color: white;
+  border-radius: 8px;
+  padding: 16px;
 }
 
 .table-section {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  width: 100%;
 }
 
-/* 表格容器样式 */
 .table-container {
-  flex: 1;
+  width: 100%;
   overflow-x: auto;
-  margin-bottom: 16px;
 }
 
-/* 表单样式 */
+/* 对话框样式 */
 .form-content {
-  padding: 20px 0;
+  padding: 10px 0;
 }
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 20px;
   margin-bottom: 20px;
 }
@@ -1287,222 +1536,184 @@ function handleExportData() {
 .form-item {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
 }
 
 .form-item label {
-  font-size: 14px;
-  color: #606266;
+  font-weight: 500;
 }
 
-.form-item label.required::before {
+.required::before {
   content: '*';
   color: #f56c6c;
   margin-right: 4px;
 }
 
-.rate-input-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.rate-unit {
-  color: #606266;
-  font-size: 14px;
-}
-
-/* 联系人部分样式 */
+/* 联系资料样式 */
 .contact-section {
-  margin-top: 10px;
-}
-
-/* 用户选择框样式 */
-.user-select {
-  width: 100%;
-}
-
-.user-select-item {
-  padding: 5px 0;
-}
-
-.search-tip {
-  padding: 10px;
-  text-align: center;
-  color: #909399;
-  font-size: 14px;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  border-top: 1px solid #ebeef5;
-  margin-top: 5px;
-}
-
-.pagination-info {
-  color: #606266;
-  font-size: 14px;
-}
-
-.user-select-popper .el-select-dropdown__wrap {
-  max-height: 250px;
+  margin-bottom: 20px;
 }
 
 .section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #ebeef5;
+  font-weight: 600;
+  margin-bottom: 10px;
 }
 
 .contact-table-container {
   border: 1px solid #ebeef5;
   border-radius: 4px;
-  overflow: hidden;
 }
 
 .no-data {
   text-align: center;
-  padding: 40px;
+  padding: 40px 0;
   color: #909399;
-  font-size: 14px;
 }
 
-/* 联系资料表单样式 */
+/* 联系表单样式 */
 .contact-form-content {
-  padding: 20px 0;
+  padding: 10px 0;
+}
+
+.contact-form-content .form-item {
+  margin-bottom: 20px;
 }
 
 /* 批量操作对话框样式 */
-.batch-tabs .el-tabs__content {
-  padding: 20px 0;
+.batch-tabs .el-tabs__header {
+  margin-bottom: 20px;
 }
 
 .import-content {
-  min-height: 200px;
+  padding: 20px;
 }
 
 .import-instructions {
-  margin: 0 0 30px 0;
+  margin-bottom: 20px;
   padding-left: 20px;
-  color: #606266;
-  font-size: 14px;
-  line-height: 28px;
 }
 
 .import-instructions li {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  color: #606266;
 }
 
 .import-actions {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   justify-content: center;
+  margin-top: 20px;
 }
 
-/* 导出数据样式 */
 .export-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 200px;
+  padding: 20px;
+  text-align: center;
   cursor: pointer;
 }
 
 .export-button-container {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  padding: 20px;
-  border: 1px dashed #dcdfe6;
+  gap: 10px;
+  padding: 10px 20px;
+  border: 1px solid #409eff;
   border-radius: 4px;
-  width: 150px;
-  transition: all 0.3s ease;
+  color: #409eff;
+  transition: all 0.3s;
 }
 
 .export-button-container:hover {
-  border-color: #409eff;
-  color: #409eff;
+  background-color: #409eff;
+  color: white;
 }
 
 .export-icon {
-  font-size: 32px;
-  margin-bottom: 10px;
-  transform: rotate(180deg);
+  font-size: 20px;
 }
 
 .export-text {
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 500;
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .operation-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-  }
-
-  .operation-right {
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
-  .form-row {
-    flex-direction: column;
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .contact-grid {
-    grid-template-columns: 1fr;
-  }
+/* 用户选择器样式 */
+.user-select {
+  width: 100%;
 }
 
-/* 表格样式 */
-:deep(.el-table) {
-  border: 1px solid #ebeef5;
+.user-select-popper {
+  width: 400px;
 }
 
-:deep(.el-table__header th) {
-  text-align: center;
+.search-tip {
+  padding: 10px;
   background-color: #f5f7fa;
-  padding: 12px 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
-}
-
-:deep(.el-table__body td) {
   text-align: center;
-  padding: 12px 0;
   font-size: 14px;
   color: #606266;
   border-bottom: 1px solid #ebeef5;
 }
 
-:deep(.el-table__body tr:hover > td) {
+.user-select-item {
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.user-select-item:hover {
   background-color: #f5f7fa;
 }
 
-/* 确保选择框居中 */
-:deep(.el-table__row .el-checkbox__inner) {
-  margin: 0 auto;
-  display: block;
+.pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  border-top: 1px solid #ebeef5;
 }
 
-/* 操作按钮样式 */
-:deep(.el-table .el-button--small) {
-  padding: 6px 12px;
-  font-size: 13px;
+.pagination-info {
+  font-size: 14px;
+  color: #606266;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .operation-bar {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  
+  .operation-left,
+  .operation-right {
+    justify-content: center;
+  }
+  
+  .dropdown-content {
+    min-width: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* 表格样式调整 */
+:deep(.el-table) {
+  .el-table__header-wrapper,
+  .el-table__body-wrapper {
+    overflow-x: hidden;
+  }
+  
+  .el-table__header,
+  .el-table__body {
+    table-layout: auto;
+  }
 }
 </style>
