@@ -5,8 +5,6 @@ import { logout } from '@/apis/login'
 import { ElMessage } from 'element-plus'
 import { useRouterIcons } from '@/stores/router-icons'
 
-const DEFAULT_ICON_VALUE = useRouterIcons().DEFAULT_ICON_VALUE
-
 /** 静态菜单配置 - 当后端接口不可用时使用 */
 const STATIC_MENUS: Array<Menu> = [
   {

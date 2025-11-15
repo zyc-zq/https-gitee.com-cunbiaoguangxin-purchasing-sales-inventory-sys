@@ -14,7 +14,7 @@
       ref="tableRef"
       class="table-content"
       border
-      :data="tabdata.rows"
+      :data="tabdata?.rows || []"
       :="reltabattr"
       @row-dblclick="handleRowDblclick"
       @selection-change="handleSelectionChange"
@@ -68,7 +68,7 @@
                 </template>
                 <!-- 否则显示原始值 -->
                 <template v-else>
-                  {{ scope.row[column.prop] }}
+                  {{ scope.row?.[column.prop] ?? '' }}
                 </template>
               </template>
               <!-- 操作列 -->
@@ -105,9 +105,9 @@
         size="small"
         layout="prev, pager, next, jumper, sizes, total"
         :page-sizes="[20, 30, 60, 90, 150, 300]"
-        :total="tabdata.total"
-        :current-page="tabdata.pageIndex"
-        :page-size="tabdata.pageSize"
+        :total="tabdata?.total || 0"
+        :current-page="tabdata?.pageIndex || 1"
+        :page-size="tabdata?.pageSize || 10"
         :pager-count="pagerCount || 7"
         @size-change="handlePageSizeChange"
         @current-change="handleCurrentPageChange"
@@ -273,7 +273,9 @@ const tabopercolumnattr = computed<MyTableOperationsColumn>(() => {
 
 // 序号计算
 function index(val: number) {
-  return (props.tabdata.pageIndex - 1) * props.tabdata.pageSize + val + 1
+  const pageIndex = props.tabdata?.pageIndex || 1
+  const pageSize = props.tabdata?.pageSize || 10
+  return (pageIndex - 1) * pageSize + val + 1
 }
 
 /**
@@ -313,8 +315,9 @@ function handleRowDblclick(row: T) {
  * @param val 每页数据条数
  */
 const handlePageSizeChange = (val: number) => {
+  const currentData = props.tabdata || createPageDTO()
   emit('update:tabdata', {
-    ...props.tabdata,
+    ...currentData,
     pageSize: val,
     pageIndex: 1
   })
@@ -325,15 +328,16 @@ const handlePageSizeChange = (val: number) => {
  * @param val 当前页码
  */
 const handleCurrentPageChange = (val: number) => {
+  const currentData = props.tabdata || createPageDTO()
   emit('update:tabdata', {
-    ...props.tabdata,
+    ...currentData,
     pageIndex: val
   })
 }
 
 // 暴露方法给父组件
 defineExpose({
-  tableData: () => props.tabdata.rows,
+  tableData: () => props.tabdata?.rows || [],
   tableRef,
   // 树形表格相关方法
   toggleRowExpansion: (row: any, expanded?: boolean) => {
