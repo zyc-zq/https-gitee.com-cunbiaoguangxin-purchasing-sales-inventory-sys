@@ -208,11 +208,11 @@ std::list<PersonnelFileDO> PersonnelDAO::selectWithPage(const PersonnelQuery::Wr
 {
     SqlSession session;
     SqlParams params;
-    string sql = "SELECT id,name,py,number,frame,sex,tel,add,card,data,more FROM people ";
+    string sql = "SELECT id,name,py,number,frame,sex,tel,`add`,card,data,more FROM people ";
     // ������ѯ����
     sql += queryConditionBuilder(query, params);
     // �����������
-    sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
+    // sql += " ORDER BY IFNULL(`update_time`, `create_time`) DESC, `id` DESC ";
     // ������ҳ����
     //sql += " LIMIT " + std::to_string(((query->pageIndex.getValue(1) - 1) * query->pageSize.getValue(10)) + "," + std::to_string(query->pageSize.getValue(10)));
     // �����ҳ����

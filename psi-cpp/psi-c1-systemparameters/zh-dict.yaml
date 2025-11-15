@@ -154,7 +154,7 @@ per:
  mod-per: 
   summary: 修改指定人员
  field:
-  id: 人员编号
+  id: 人员id
   name: 人员名称
   card: 身份证号
   sex: 人员性别
