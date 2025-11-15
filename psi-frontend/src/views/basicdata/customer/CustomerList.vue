@@ -382,9 +382,9 @@ import {
   type MyTableColumn,
   type MyTableOperationsBtn
 } from '@/components/normaltable/type'
-import { CustomerAPI, type Customer, type CustomerQuery, type Contact } from '@/apis/basicdata/customer'
+import { CustomerAPI, type CustomerQuery } from '@/apis/basicdata/customer'
 
-// 接口定义
+// 接口定义 - 本地使用的Customer类型（与API返回的Customer不同）
 interface Customer {
   id: string
   name: string
@@ -404,6 +404,7 @@ interface Contact {
   id: string
   name: string
   phone: string
+  email?: string
   address: string
   remark?: string
   isMain: boolean
@@ -727,14 +728,15 @@ async function loadCustomerList() {
     
     // 构建查询参数，使用安全访问并进行数据验证
     const query: CustomerQuery = {
-      page: Math.max(1, parseInt(String(tablePageData.value.pageIndex || 1), 10)),
+      pageIndex: Math.max(1, parseInt(String(tablePageData.value.pageIndex || 1), 10)),
       pageSize: Math.max(1, Math.min(100, parseInt(String(tablePageData.value.pageSize || 10), 10))),
+      page: Math.max(1, parseInt(String(tablePageData.value.pageIndex || 1), 10)), // 兼容page参数
       name: safeGet(searchForm, 'name', '').trim(),
       number: safeGet(searchForm, 'code', '').trim(),
       category: safeGet(searchForm, 'category', '') || undefined,
       level: safeGet(searchForm, 'level', '') || undefined,
       contact_person: safeGet(searchForm, 'contactPerson', '').trim() || undefined,
-      contact_phone: safeGet(searchForm, 'phone', '').trim() || undefined
+      telephone: safeGet(searchForm, 'phone', '').trim() || undefined
     }
     
     console.log('请求客户列表参数:', query);
@@ -749,12 +751,14 @@ async function loadCustomerList() {
     const safeResponse = typeof response === 'string' ? safeParseJSON(response, {}) : response;
     
     // 安全处理响应 - 适配C++后端（使用code 10000或200作为成功状态码）
-    if ((safeGet(safeResponse, 'code', -1) === 10000 || safeGet(safeResponse, 'code', -1) === 200) && safeGet(safeResponse, 'data')) {
+    const responseCode = safeGet(safeResponse, 'code', -1) as number;
+    const responseData = safeGet(safeResponse, 'data', null);
+    if ((responseCode === 10000 || responseCode === 200) && responseData) {
       // 安全转换数据格式 - 使用rows而不是items以适配C++后端
       const rows = safeGet(safeResponse, 'data.rows', []);
       if (Array.isArray(rows)) {
         // 转换API返回的数据格式以适应前端展示
-        customerList.value = rows.map((row: any) => {
+        customerList.value = rows.map((row: any): Customer | null => {
           try {
             return {
               id: safeGet(row, 'id', ''),
@@ -770,7 +774,7 @@ async function loadCustomerList() {
             console.error('处理客户数据项失败:', itemError, '数据项:', row);
             return null;
           }
-        }).filter(Boolean); // 过滤无效数据
+        }).filter((item): item is Customer => item !== null); // 过滤无效数据
       }
       tablePageData.value.total = Math.max(0, parseInt(String(safeGet(safeResponse, 'data.total', 0)), 10))
     } else {
@@ -886,10 +890,12 @@ async function handleView(row: Customer) {
     // 确保response是有效的JSON对象
     const safeResponse = typeof response === 'string' ? safeParseJSON(response, {}) : response;
     
-    if (safeGet(safeResponse, 'code', -1) === 0 && safeGet(safeResponse, 'data')) {
+    const detailCode = safeGet(safeResponse, 'code', -1) as number;
+    const detailData = safeGet(safeResponse, 'data', null);
+    if (detailCode === 0 && detailData) {
       dialogType.value = 'edit'
       currentCustomerId.value = safeGet(row, 'id', '')
-      const customer = safeResponse.data
+      const customer = detailData as any
       
       // 安全转换数据格式以适应表单
       Object.assign(customerForm, {
@@ -907,13 +913,14 @@ async function handleView(row: Customer) {
       
       // 安全加载联系人数据，确保contacts是数组
       const contacts = safeGet(customer, 'contacts', []);
-      contactList.value = Array.isArray(contacts) ? contacts.map((contact: any) => ({
+      contactList.value = Array.isArray(contacts) ? contacts.map((contact: any): Contact => ({
         id: safeGet(contact, 'id', ''),
         name: safeGet(contact, 'name', ''),
         phone: safeGet(contact, 'phone', ''),
         email: safeGet(contact, 'email', ''),
         address: safeGet(contact, 'address', ''),
-        remark: safeGet(contact, 'remark', '')
+        remark: safeGet(contact, 'remark', ''),
+        isMain: safeGet(contact, 'isMain', false)
       })).filter(item => item.name || item.phone) : [];
       
       activeTab.value = 'basic'
@@ -963,7 +970,7 @@ async function handleDelete(row: Customer) {
     const response = await CustomerAPI.deleteCustomer(customerId)
     
     // 安全检查响应
-    if (safeGet(response, 'code', -1) === 0) {
+    if ((safeGet(response, 'code', -1) as number) === 0) {
       ElMessage.success('删除成功')
       loadCustomerList() // 重新加载列表
     } else {
@@ -1141,20 +1148,19 @@ async function handleSave() {
       response = await CustomerAPI.addCustomer(customerData)
     } else {
       // 更新客户 - 确保ID存在且传递正确的数据结构
-      const customerId = safeGet(currentCustomerId, 'value', '');
+      const customerId = currentCustomerId.value;
       if (!customerId) {
         ElMessage.error('客户信息不完整，无法更新')
         return
       }
-      customerData.id = customerId
       console.log('更新客户数据:', customerData);
-      response = await CustomerAPI.updateCustomer(customerData)
+      response = await CustomerAPI.updateCustomer(customerId, customerData)
     }
 
     // 确保response是有效的JSON对象
     const safeResponse = typeof response === 'string' ? safeParseJSON(response, {}) : response;
     
-    if (safeGet(safeResponse, 'code', -1) === 0) {
+    if ((safeGet(safeResponse, 'code', -1) as number) === 0) {
       ElMessage.success(dialogType.value === 'add' ? '新增成功' : '更新成功')
       dialogVisible.value = false
       loadCustomerList() // 重新加载列表

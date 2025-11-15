@@ -58,8 +58,10 @@ export interface CustomerQuery extends PageQuery {
   contact_person?: string // 联系人员
   category?: string // 客户类别
   grade?: string // 客户等级
+  level?: string // 客户等级（前端使用）
   telephone?: string // 联系电话
   memo?: string // 备注信息
+  page?: number // 兼容page参数
 }
 
 // 新增客户请求接口
@@ -99,7 +101,7 @@ export class CustomerAPI {
       const pageSizeValue = Number(query.pageSize) || 10;
       
       // 创建参数对象，避免参数重复（只使用pageIndex，不使用page）
-      const rawParams = {
+      const rawParams: Record<string, any> = {
         pageIndex: pageIndexValue,
         pageSize: pageSizeValue
       };
@@ -141,21 +143,21 @@ export class CustomerAPI {
       
       // 2. 处理数据结构，确保使用rows而不是items
       // 尝试多种可能的数据路径，以确保兼容性
-      let rows = safeGet(response, 'data.rows', []);
+      let rows: any[] = safeGet(response, 'data.rows', []) as any[];
       
       // 如果rows为空，尝试从其他可能的路径获取数据
       if (!Array.isArray(rows) || rows.length === 0) {
         // 尝试从data.items获取
-        rows = safeGet(response, 'data.items', []);
+        rows = safeGet(response, 'data.items', []) as any[];
         // 如果还是空，尝试直接从data获取（如果data本身是数组）
         if (!Array.isArray(rows) || rows.length === 0) {
-          rows = Array.isArray(response.data) ? response.data : [];
+          rows = Array.isArray(response.data) ? (response.data as any[]) : [];
         }
       }
       
       // 3. 转换rows中的数据格式，确保字段名与Customer接口一致
-      const formattedRows = rows.map((row: any) => {
-        if (!row || typeof row !== 'object') return null;
+      const formattedRows: Customer[] = rows.map((row: any) => {
+        if (!row || typeof row !== 'object') return null as any;
         
         // 映射字段名，确保与Customer接口一致
         // 特别注意后端字段名可能与前端接口定义不同
@@ -175,7 +177,7 @@ export class CustomerAPI {
           createTime: safeGet(row, 'createTime', ''),
           updateTime: safeGet(row, 'updateTime', '')
         };
-      }).filter(Boolean); // 过滤掉null值
+      }).filter((row): row is Customer => row !== null); // 过滤掉null值
       
       // 确保返回的数据结构符合ApiResponse<PageResult<Customer>>格式
       // 使用10000作为成功状态码，以匹配http.ts中的拦截器配置

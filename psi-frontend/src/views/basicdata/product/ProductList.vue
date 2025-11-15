@@ -636,7 +636,8 @@ import {
   type MyTableOperationsBtn
 } from '@/components/normaltable/type'
 import { ProductAPI } from '@/apis/basicdata/product'
-import type { Product, ProductQuery, AddProductRequest } from '@/apis/basicdata/product'
+import type { ProductQuery, AddProductRequest } from '@/apis/basicdata/product'
+import type { Product as ApiProduct } from '@/apis/basicdata/product'
 
 // API错误处理函数
 const handleApiError = (error: any, operation: string): void => {
@@ -1005,7 +1006,9 @@ const updateTableData = async () => {
     }
 
     const response = await ProductAPI.getProductList(queryParams)
-    tablePageData.value = response.data
+    if (response.data) {
+      tablePageData.value = response.data
+    }
   } catch (error) {
     handleApiError(error, '获取商品列表')
   }
@@ -1265,7 +1268,7 @@ const handleSave = async () => {
       name: productForm.name,
       code: productForm.code,
       model: productForm.model || undefined,
-      category: productForm.category,
+      category: typeof productForm.category === 'string' ? Number(productForm.category) || undefined : productForm.category,
       brand: productForm.brand || undefined,
       unit: productForm.unit,
       purchasePrice: Number(productForm.purchasePrice), // 确保是数字类型
@@ -1302,8 +1305,25 @@ const handleSave = async () => {
       await ProductAPI.addProduct(requestData)
       ElMessage.success('商品新增成功')
     } else {
-      // 编辑商品 - 合并id到请求数据中以匹配API要求
-      await ProductAPI.updateProduct({ ...requestData, id: productForm.id })
+      // 编辑商品 - 构建Product对象
+      const updateData: ApiProduct = {
+        id: productForm.id,
+        name: requestData.name,
+        number: requestData.code || '',
+        py: requestData.py,
+        spec: requestData.spec,
+        category: requestData.category?.toString(),
+        brand: requestData.brand,
+        unit: requestData.unit,
+        buy: requestData.purchasePrice,
+        sell: requestData.salesPrice,
+        code: requestData.barcode,
+        location: requestData.location,
+        stock: requestData.stockThreshold,
+        type: typeof requestData.type === 'string' ? Number(requestData.type) : requestData.type,
+        data: requestData.remark
+      }
+      await ProductAPI.updateProduct(updateData)
       ElMessage.success('商品更新成功')
     }
 
@@ -1321,53 +1341,61 @@ const handleView = async (product: Product) => {
     const response = await ProductAPI.getProductDetail(product.id)
     const detailData = response.data
 
+    if (!detailData) {
+      ElMessage.error('获取商品详情失败')
+      return
+    }
+
     // 填充表单数据，确保字段类型正确
     productForm.id = detailData.id
     productForm.name = String(detailData.name || '')
-    productForm.code = String(detailData.code || '')
-    productForm.model = String(detailData.model || '')
+    productForm.code = String(detailData.code || detailData.number || '')
+    productForm.model = String(detailData.spec || '')
     productForm.category = String(detailData.category || '')
     productForm.brand = String(detailData.brand || '')
     productForm.unit = String(detailData.unit || '')
-    productForm.purchasePrice = Number(detailData.purchasePrice) || 0
-    productForm.salesPrice = Number(detailData.salesPrice) || 0
-    productForm.barcode = String(detailData.barcode || '')
+    productForm.purchasePrice = Number(detailData.buy) || 0
+    productForm.salesPrice = Number(detailData.sell) || 0
+    productForm.barcode = String(detailData.code || '')
     productForm.location = String(detailData.location || '')
-    productForm.stockThreshold = Number(detailData.stockThreshold) || 30
+    productForm.stockThreshold = Number(detailData.stock || detailData.threshold) || 30
     productForm.type = String(detailData.type || '常规商品')
-    productForm.remark = String(detailData.remark || '')
+    productForm.remark = String(detailData.data || detailData.memo || '')
 
     // 解析配置信息，确保类型正确
-    productForm.config.batchProduct = Boolean(detailData.batchProduct)
-    productForm.config.validPeriod = Boolean(detailData.validPeriod)
-    productForm.config.shelfLife = Number(detailData.shelfLife) || 0
-    productForm.config.warningThreshold = Number(detailData.warningThreshold) || 0
+    productForm.config.batchProduct = Boolean(detailData.batch)
+    productForm.config.validPeriod = Boolean(detailData.validity)
+    productForm.config.shelfLife = Number(detailData.validity) || 0
+    productForm.config.warningThreshold = Number(detailData.protect || detailData.threshold) || 0
 
     // 解析详情信息，确保数据结构正确
-    productForm.detail.images = Array.isArray(detailData.images) ? detailData.images : []
-    productForm.detail.content = String(detailData.content || '')
+    const imgs = detailData.imgs || ''
+    productForm.detail.images = typeof imgs === 'string' && imgs ? imgs.split(',').filter(Boolean) : []
+    productForm.detail.content = String(detailData.details || '')
 
     // 解析辅助属性，安全处理可能的JSON字符串
     try {
-      if (typeof detailData.attributes === 'string') {
-        productForm.attributes = JSON.parse(detailData.attributes)
-      } else if (typeof detailData.attributes === 'object' && detailData.attributes !== null) {
-        productForm.attributes = detailData.attributes
+      const attributes = (detailData as any).attributes
+      if (typeof attributes === 'string') {
+        productForm.attributes = JSON.parse(attributes)
+      } else if (typeof attributes === 'object' && attributes !== null) {
+        productForm.attributes = attributes
       } else {
-        productForm.attributes = {}
+        productForm.attributes = {} as any
       }
     } catch (e) {
       console.warn('解析attributes失败，使用默认值:', e)
-      productForm.attributes = {}
+      productForm.attributes = {} as any
     }
 
     // 解析拓展信息，安全处理可能的JSON字符串
     try {
-      let extensionData = {}
-      if (typeof detailData.extension === 'string') {
-        extensionData = JSON.parse(detailData.extension)
-      } else if (typeof detailData.extension === 'object' && detailData.extension !== null) {
-        extensionData = detailData.extension
+      let extensionData: any = {}
+      const extension = (detailData as any).extension
+      if (typeof extension === 'string') {
+        extensionData = JSON.parse(extension)
+      } else if (typeof extension === 'object' && extension !== null) {
+        extensionData = extension
       }
 
       // 确保拓展信息结构完整
@@ -1406,7 +1434,7 @@ const handleDelete = (product: Product) => {
     .then(async () => {
       try {
         // 调用删除API
-        await ProductAPI.deleteProduct(product.id)
+        await ProductAPI.deleteProduct([product.id])
 
         const index = tableData.value.findIndex((item) => item.id === product.id)
         if (index > -1) {

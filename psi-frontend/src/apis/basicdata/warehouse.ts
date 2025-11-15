@@ -6,11 +6,16 @@ export interface Warehouse {
   id?: string
   name?: string
   number?: string
-  frame?: string
+  frame?: string | string[] // 支持字符串或数组格式
   contacts?: string
   tel?: string
   add?: string
   data?: string
+  contactPerson?: string // 联系人员（前端使用）
+  contactPhone?: string // 联系电话（前端使用）
+  address?: string // 仓库地址（前端使用）
+  deptName?: string // 部门名称（前端使用）
+  remark?: string // 备注（前端使用）
 }
 
 // 仓库查询参数 - 根据API文档定义
@@ -23,6 +28,10 @@ export interface WarehouseQuery {
   data?: string
   number?: string
   name?: string
+  contactPerson?: string // 联系人员（前端使用）
+  contactPhone?: string // 联系电话（前端使用）
+  address?: string // 仓库地址（前端使用）
+  deptName?: string // 部门名称（前端使用）
 }
 
 // 使用统一的 ApiResponse 类型，不再重复定义
@@ -163,7 +172,10 @@ export class WarehouseAPI {
       if (!formattedData.number || !formattedData.number.trim()) {
         throw new Error('仓库编号不能为空')
       }
-      if (!formattedData.frame || !formattedData.frame.trim()) {
+      const frameValue = Array.isArray(formattedData.frame) 
+        ? formattedData.frame.join('') 
+        : formattedData.frame || ''
+      if (!frameValue || !frameValue.trim()) {
         throw new Error('所属组织不能为空')
       }
 
@@ -212,7 +224,10 @@ export class WarehouseAPI {
       if (!formattedData.number || !formattedData.number.trim()) {
         throw new Error('仓库编号不能为空')
       }
-      if (!formattedData.frame || !formattedData.frame.trim()) {
+      const frameValue = Array.isArray(formattedData.frame) 
+        ? formattedData.frame.join('') 
+        : formattedData.frame || ''
+      if (!frameValue || !frameValue.trim()) {
         throw new Error('所属组织不能为空')
       }
 

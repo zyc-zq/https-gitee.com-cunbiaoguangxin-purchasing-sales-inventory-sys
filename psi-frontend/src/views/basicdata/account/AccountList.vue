@@ -261,7 +261,7 @@ import {
 } from '@/components/normaltable/type'
 
 // 导入API类和类型定义
-import { AccountAPI, type FundsDTO, type AccountDetailDTO, type AddAccountDTO } from '@/apis/basicdata/account'
+import { AccountAPI, type FundsDTO, type AccountDetailDTO, type AddAccountDTO, type AccountQuery } from '@/apis/basicdata/account'
 import type { JsonVO } from '@/apis/http'
 
 // 资金账户接口 - 与account.ts保持一致
@@ -274,13 +274,6 @@ interface Account {
   balance: number
   initial?: number
   data?: string
-}
-
-// 资金账户查询参数
-interface AccountQuery {
-  name: string
-  number: string
-  remark: string
 }
 
 // 响应式数据
@@ -367,6 +360,8 @@ const tableAttr = reactive({
 
 // 表单数据
 const searchForm = reactive<AccountQuery>({
+  pageIndex: 1,
+  pageSize: 10,
   name: '',
   number: '',
   data: ''
@@ -605,7 +600,7 @@ function handleSearch() {
 function handleResetSearch() {
   searchForm.name = ''
   searchForm.number = ''
-  searchForm.remark = ''
+  searchForm.data = ''
   tablePageData.value.pageIndex = 1
   fetchAccountList()
 }
@@ -847,7 +842,7 @@ async function handleSave() {
     // 提供更详细的错误信息
     const errorMessage = error instanceof Error ? 
                         error.message : 
-                        (error?.message || '未知错误')
+                        ((error as any)?.message || '未知错误')
     
     // 针对不同错误类型提供更友好的提示
     if (errorMessage.includes('Cannot use \'in\' operator') || errorMessage.includes('null')) {

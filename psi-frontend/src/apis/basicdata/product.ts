@@ -28,6 +28,8 @@ export interface Product {
   protect?: number // 保质期
   threshold?: number // 预警阈值
   more?: string // 扩展信息
+  enabled?: number // 是否启用 1:启用 0:禁用
+  remark?: string // 备注
   // 兼容旧字段
   goods_unit?: string
   specification_model?: string
@@ -46,6 +48,9 @@ export interface ProductQuery extends PageQuery {
   name?: string // 商品名称
   number?: string // 商品编号
   code?: string // 商品条码
+  barcode?: string // 商品条码（前端使用）
+  model?: string // 商品型号（前端使用）
+  remark?: string // 商品备注（前端使用）
   brand?: string // 商品品牌
   goods_unit?: string // 商品单位
   specification_model?: string // 规格型号
@@ -81,7 +86,7 @@ export interface AddProductRequest {
   type?: number | string; // 类型
   category?: number;      // 分类ID
   brand?: string;         // 品牌
-  bar_code?: string;      // 条码
+  // bar_code 已移除，使用 code 字段代替
   batch?: number | string;// 批次管理(0:否 1:是)
   validity?: number | string;// 有效期(天)
   threshold?: number | string;// 最低库存
@@ -282,7 +287,7 @@ export class ProductAPI {
           name: '测试商品1',
           py: 'CSSP1',
           number: 'P001',
-          code: 'BAR001',
+          code: '6901234567890',
           spec: '标准版',
           unit: '个',
           buy: 100,
@@ -291,7 +296,6 @@ export class ProductAPI {
           type: 1,
           category: '电子产品',
           brand: '品牌A',
-          bar_code: '6901234567890',
           batch: 1,
           validity: 180,
           threshold: 10,
@@ -312,7 +316,7 @@ export class ProductAPI {
           name: '测试商品2',
           py: 'CSSP2',
           number: 'P002',
-          code: 'BAR002',
+          code: '6901234567891',
           spec: '高级版',
           unit: '个',
           buy: 200,
@@ -321,7 +325,6 @@ export class ProductAPI {
           type: 2,
           category: '办公用品',
           brand: '品牌B',
-          bar_code: '6901234567891',
           batch: 2,
           validity: 365,
           threshold: 5,
@@ -374,7 +377,7 @@ export class ProductAPI {
           name: '测试商品1',
           py: 'CSSP1',
           number: 'P001',
-          code: 'BAR001',
+          code: '6901234567890',
           spec: '标准版',
           unit: '个',
           buy: 100,
@@ -383,7 +386,6 @@ export class ProductAPI {
           type: 1,
           category: '电子产品',
           brand: '品牌A',
-          bar_code: '6901234567890',
           batch: 1,
           validity: 180,
           threshold: 10,
@@ -658,7 +660,7 @@ export class ProductAPI {
         params: query,
         responseType: 'blob'
       });
-      return response as Blob;
+      return response as unknown as Blob;
     } catch (error) {
       console.error('导出数据失败:', error);
       // 返回模拟的空blob

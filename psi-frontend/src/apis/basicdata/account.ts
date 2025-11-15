@@ -2,7 +2,7 @@ import { useHttp } from '@/plugins/http'
 import type { PageQuery } from '@/apis/type'
 
 // 资金账户基础接口 - 根据API定义
-interface FundsDTO {
+export interface FundsDTO {
   name: string
   number: string
   frame: number
@@ -12,7 +12,7 @@ interface FundsDTO {
 }
 
 // 账户详情接口
-interface AccountDetailDTO {
+export interface AccountDetailDTO {
   accountname: string
   accountnumber: string
   frame: string
@@ -24,7 +24,7 @@ interface AccountDetailDTO {
 }
 
 // 添加账户接口
-interface AddAccountDTO {
+export interface AddAccountDTO {
   accountname: string
   accountnumber: string
   frame: string
@@ -54,6 +54,7 @@ export interface PageResponse<T> {
 export interface AccountQuery extends PageQuery {
   name?: string
   number?: string
+  data?: string // 搜索关键词
 }
 
 export class AccountAPI {

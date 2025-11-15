@@ -368,18 +368,27 @@ const searchForm = reactive<WarehouseQuery>({
   add: '',
   tel: '',
   contacts: '',
-  data: ''
+  data: '',
+  contactPerson: '',
+  contactPhone: '',
+  address: '',
+  deptName: ''
 })
 
 // 仓库表单
 const warehouseForm = reactive<Partial<Warehouse>>({
   name: '',
   number: '',
-  frame: ['默认组织'],
+  frame: '默认组织', // frame 应该是字符串，不是数组
   contacts: '',
   tel: '',
   add: '',
-  data: ''
+  data: '',
+  contactPerson: '',
+  contactPhone: '',
+  address: '',
+  deptName: '',
+  remark: ''
 })
 
 // 加载仓库数据的方法

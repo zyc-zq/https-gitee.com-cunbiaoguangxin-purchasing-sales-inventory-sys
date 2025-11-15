@@ -405,7 +405,13 @@ const organizationOptions = ref([
 
 // 在文件开头添加API导入
 import { SupplierAPI } from '@/apis/basicdata/supplier'
-import type { Supplier, SupplierQuery, AddSupplierRequest } from '@/apis/basicdata/supplier'
+import type { Supplier as ApiSupplier, SupplierQuery, AddSupplierRequest, SupplierExportQuery } from '@/apis/basicdata/supplier'
+
+// 扩展 Supplier 类型以包含前端使用的字段
+interface Supplier extends ApiSupplier {
+  orgName?: string[] | string
+  belongUser?: string
+}
 
 // 修改响应式数据的初始值
 const supplierList = ref<Supplier[]>([])
@@ -418,7 +424,12 @@ const importLoading = ref(false)
 const exportLoading = ref(false)
 
 // 表格分页数据
-const tablePageData = ref({
+const tablePageData = ref<{
+  pageIndex: number
+  pageSize: number
+  total: number
+  rows: Supplier[]
+}>({
   pageIndex: 1,
   pageSize: 10,
   total: 0,
@@ -429,7 +440,16 @@ const tablePageData = ref({
 const dropdownVisible = ref(false)
 
 // 搜索表单
-const searchForm = reactive({
+const searchForm = reactive<{
+  name: string
+  code: string
+  category: string
+  belongUser: string
+  remark: string
+  orgName: string[]
+  pageIndex: number
+  pageSize: number
+}>({
   name: '',
   code: '',
   category: '',
@@ -578,7 +598,7 @@ const filteredSuppliers = computed(() => {
       !searchForm.code || codeOrNumber.toLowerCase().includes(searchForm.code.toLowerCase())
     const categoryMatch = !searchForm.category || supplier.category === searchForm.category
     const belongUserMatch =
-      !searchForm.belongUser || supplier.belongUser.includes(searchForm.belongUser)
+      !searchForm.belongUser || (supplier.belongUser && supplier.belongUser.includes(searchForm.belongUser))
     const remarkMatch =
       !searchForm.remark || (supplier.remark && supplier.remark.includes(searchForm.remark))
     
@@ -696,7 +716,7 @@ function handleDialogClose() {
 }
 
 // 组织名称变化处理
-function handleOrgNameChange(value: CascaderValue) {
+function handleOrgNameChange(value: CascaderValue | null | undefined) {
   // 处理组织选择变化
   console.log('组织选择:', value)
 }
@@ -859,7 +879,7 @@ function handleContactDialogClose() {
 }
 
 // 主联系人变化处理
-function handleMainContactChange(value: boolean) {
+function handleMainContactChange(value: string | number | boolean) {
   if (value) {
     // 如果设置为主联系人，将其他联系人的isMain设为false
     contactList.value.forEach(c => c.isMain = false)
@@ -873,8 +893,10 @@ function initTableConfig() {
   // 初始化表格列配置
   tabdatacolumns.value = [
     {
-      type: 'selection',
-      width: 55
+      type: 'selection' as const,
+      width: 55,
+      label: '',
+      prop: ''
     },
     {
       prop: 'name',
@@ -1009,7 +1031,12 @@ const handleSelectionChange = (val: Supplier[]) => {
 
 // 分页处理函数
 const handlePageChange = (data: PageDTO<Supplier>) => {
-  tablePageData.value = data
+  tablePageData.value = {
+    pageIndex: data.pageIndex,
+    pageSize: data.pageSize,
+    total: data.total,
+    rows: data.rows || []
+  }
   updateTableData()
 }
 
@@ -1110,20 +1137,22 @@ async function handleView(row: Supplier) {
   contactLoading.value = true
   
   try {
-    const detail = await SupplierAPI.getSupplierDetail(row.id)
+    const response = await SupplierAPI.getSupplierDetail(row.id)
     
     // 验证返回数据
-    if (!detail || typeof detail !== 'object') {
+    if (!response || !response.data) {
       throw new Error('获取到的供应商详情数据无效')
     }
     
+    const detail = response.data
+    
     // 确保orgName是数组格式
-    const orgNameValue = Array.isArray(detail.orgName) ? detail.orgName : [detail.orgName]
+    const orgNameValue = Array.isArray((detail as any).orgName) ? (detail as any).orgName : [(detail as any).orgName]
     Object.assign(supplierForm, {
       name: detail.name || '',
       code: detail.number || detail.code || '', // 同时检查number和code字段
       orgName: orgNameValue,
-      belongUser: detail.belongUser || '',
+      belongUser: (detail as any).belongUser || '',
       category: detail.category || '常规类别',
       balance: typeof detail.balance === 'number' ? detail.balance : 0,
       bank: detail.bank || '',
@@ -1376,12 +1405,13 @@ async function handleExportData() {
   try {
     ElMessage.info(`正在导出${selectedSuppliers.value.length}条数据...`)
     
-    const exportQuery = {
-      ids: selectedSuppliers.value.map(s => s.id)
+    // 调用导出接口 - 使用搜索表单的值构建导出查询参数
+    const exportParams: SupplierExportQuery = {
+      code: searchForm.code || undefined,
+      name: searchForm.name || undefined,
+      category: searchForm.category || undefined
     }
-    
-    // 调用导出接口
-    const response = await SupplierAPI.exportSupplier(exportQuery)
+    const response = await SupplierAPI.exportSupplier(exportParams)
     
     // 验证响应
     if (!response) {
