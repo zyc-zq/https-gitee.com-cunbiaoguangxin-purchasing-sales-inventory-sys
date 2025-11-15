@@ -35,13 +35,13 @@ public:
 		API_DEF_ADD_PAGE_PARAMS();
 		// 定义其他查询参数描述
 		// 供应商、明细状态、单据开始日期、单据结束日期
-		API_DEF_ADD_QUERY_PARAMS(String, "supplier", ZH_WORDS_GETTER("supplier_statement.request.supplier"), "", true);
-		API_DEF_ADD_QUERY_PARAMS(Boolean, "type", ZH_WORDS_GETTER("supplier_statement.request.type"), false, true);
-		API_DEF_ADD_QUERY_PARAMS(String, "startTime", ZH_WORDS_GETTER("supplier_statement.request.startTime"), "2024-10-01", false);
-		API_DEF_ADD_QUERY_PARAMS(String, "endTime", ZH_WORDS_GETTER("supplier_statement.request.endTime"), "2025-10-31", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "supplier", ZH_WORDS_GETTER("supplier_statement.request.supplier"), "sy11", true);
+		API_DEF_ADD_QUERY_PARAMS(Boolean, "type", ZH_WORDS_GETTER("supplier_statement.request.type"), true, true);
+		API_DEF_ADD_QUERY_PARAMS(String, "startTime", ZH_WORDS_GETTER("supplier_statement.request.startTime"), "2025-10-01", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "endTime", ZH_WORDS_GETTER("supplier_statement.request.endTime"), "2025-11-30", false);
 	}
 	// 3.2 定义查询接口处理
-	ENDPOINT(API_M_GET, "/supplier_statement", querySupplierStatement, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/supplierStatement", querySupplierStatement, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 解析查询参数为Query领域模型
 		API_HANDLER_QUERY_PARAM(userQuery, SupplierStatementQuery, queryParams);
 		// 呼叫执行函数响应结果
@@ -51,7 +51,7 @@ public:
 	// 3.1 定义导出接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("supplier_statement.export.summary"), exportSupplierStatement, SupplierStatementQuery, Void, ZH_WORDS_GETTER("supplier_statement.tag"));
 	// 3.2 定义导出接口处理
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/supplier_statement/export", exportSupplierStatement, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/supplierStatement/export", exportSupplierStatement, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SupplierStatementQuery, queryParams); return execExportSupplierStatement(userQuery););
 
 	// 3.1 定义测试声明式服务调用的接口2描述

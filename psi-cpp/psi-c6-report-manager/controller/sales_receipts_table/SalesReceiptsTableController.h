@@ -34,15 +34,15 @@ public: // 3 定义接口
 		API_DEF_ADD_PAGE_PARAMS();
 		// 定义其他查询参数描述
 		// 客户、单据编号、单据开始日期、单据结束日期、核销状态、单据类型
-		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sales_receipts_table.field.customer"), "", false);
-		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("sales_receipts_table.field.number"), "", false);
-		API_DEF_ADD_QUERY_PARAMS(String, "startTime", ZH_WORDS_GETTER("sales_receipts_table.field.startTime"), "2024-10-01", false);
-		API_DEF_ADD_QUERY_PARAMS(String, "endTime", ZH_WORDS_GETTER("sales_receipts_table.field.endTime"), "2025-10-31", false);
-		API_DEF_ADD_QUERY_PARAMS(Int32, "nucleus", ZH_WORDS_GETTER("sales_receipts_table.field.nucleus"), 0, false);
-		API_DEF_ADD_QUERY_PARAMS(String, "type", ZH_WORDS_GETTER("sales_receipts_table.field.type"), "", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "customer", ZH_WORDS_GETTER("sales_receipts_table.field.customer"), "sy5", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "number", ZH_WORDS_GETTER("sales_receipts_table.field.number"), "2510", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "startTime", ZH_WORDS_GETTER("sales_receipts_table.field.startTime"), "2025-10-01", false);
+		API_DEF_ADD_QUERY_PARAMS(String, "endTime", ZH_WORDS_GETTER("sales_receipts_table.field.endTime"), "2025-11-30", false);
+		API_DEF_ADD_QUERY_PARAMS(Int32, "nucleus", ZH_WORDS_GETTER("sales_receipts_table.field.nucleus"), 2, false);
+		API_DEF_ADD_QUERY_PARAMS(String, "type", ZH_WORDS_GETTER("sales_receipts_table.field.type"), "sre", false);
 	}
 	// 3.2 定义查询接口处理
-	ENDPOINT(API_M_GET, "/sales_receipts_table", querySalesReceiptsTable, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/salesReceiptsTable", querySalesReceiptsTable, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		// 解析查询参数为Query领域模型
 		API_HANDLER_QUERY_PARAM(userQuery, SalesReceiptsTableQuery, queryParams);
 		// 呼叫执行函数响应结果
@@ -52,7 +52,7 @@ public: // 3 定义接口
 	// 3.1 定义导出接口描述
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("sales_receipts_table.export.summary"), exportSalesReceiptsTable, SalesReceiptsTableQuery, Void, ZH_WORDS_GETTER("sales_receipts_table.tag"));
 	// 3.2 定义导出接口处理
-	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/sales_receipts_table/export", exportSalesReceiptsTable, QUERIES(QueryParams, queryParams),
+	API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/salesReceiptsTable/export", exportSalesReceiptsTable, QUERIES(QueryParams, queryParams),
 		API_HANDLER_QUERY_PARAM(userQuery, SalesReceiptsTableQuery, queryParams); return execExportSalesReceiptsTable(userQuery););
 
 
