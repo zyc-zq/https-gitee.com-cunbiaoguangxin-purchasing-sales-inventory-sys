@@ -30,13 +30,7 @@ public class SalesQuery extends PageQuery {
     private String people;
     @ApiModelProperty(value = "单据类型",example = "销售单")
     private String type;
-    //@ApiModelProperty(value = "所属组织",example = "工厂")
-    private String frame;
-    //@ApiModelProperty(value = "核销状态",example = "1")
-    private Integer nucleus;
     @ApiModelProperty(value = "明细" , example = "隐藏明细",required = true)
     private String data;
-    //@ApiModelProperty(value = "备注信息" , example = "暂无")
-    private String dataB;
 
 }
