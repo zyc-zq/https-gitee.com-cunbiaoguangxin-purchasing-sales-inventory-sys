@@ -36,7 +36,7 @@ StringJsonVO::Wrapper RoleController::executeAddRole(const RoleAddDTO::Wrapper& 
 		return jvo;
 	}
 
-	if (dto->name->empty() || dto->data->empty() || dto->root->empty() || dto->auth->empty()) {
+	if (dto->name->empty() || dto->root->empty() || dto->auth->empty()) {
 
 		jvo->setStatus(ResultStatus(u8"传入数据为空", 10001));
 		return jvo;
