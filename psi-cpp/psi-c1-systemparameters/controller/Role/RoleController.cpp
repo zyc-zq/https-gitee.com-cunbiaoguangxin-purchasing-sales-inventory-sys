@@ -69,6 +69,8 @@ ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(con
 	// 定义返回数据对象
 	auto jvo = ListJsonVO<DeleteResultDTO::Wrapper>::createShared();
 
+	RoleService service;
+
 	// 遍历每个ID并进行合法性验证
 	for (const auto& id : *ids) {
 		// 1. 检查ID是否为空
@@ -78,12 +80,16 @@ ListJsonVO<DeleteResultDTO::Wrapper>::Wrapper RoleController::execRemoveRole(con
 		}
 		//2. 检查ID是否是UUID格式
 		if (!uuid::is_valid_uuid(*id)) {
-			jvo->setStatus(ResultStatus(u8"传入ID格式不正确", 10003));
+			jvo->setStatus(ResultStatus(u8"传入ID格式不正确", 10004));
+			return jvo;
+		}
+
+		//检查角色id是否存在
+		if (!service.isRoleIDExists(id)) {
+			jvo->setStatus(ResultStatus(u8"传入角色ID不存在", 10005));
 			return jvo;
 		}
 	}
-
-	RoleService service;
 	// 在删除前检查每个角色与用户的关联数量
 	SqlSession sqlSession;
 	for (const auto& id : *ids) {
