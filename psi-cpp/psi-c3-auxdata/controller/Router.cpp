@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "barcode/BarcodeController.h"
 #include "inout-category/InoutCategoryController.h"
 #include "goods-category/GoodsCategoryController.h"
 
@@ -44,6 +45,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	//#TIP :系统扩展路由定义，写在这个后面
+	ROUTER_SIMPLE_BIND(BarcodeController);
 	ROUTER_SIMPLE_BIND(GoodsCategoryController);
 	// 绑定收支类别管理控制器
 	ROUTER_SIMPLE_BIND(InoutCategoryController);

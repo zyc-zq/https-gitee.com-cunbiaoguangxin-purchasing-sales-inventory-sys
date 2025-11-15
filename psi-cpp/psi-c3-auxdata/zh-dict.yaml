@@ -1,3 +1,20 @@
+# 条码管理
+barcode:
+ apiTag: 条码管理
+ interface:
+  pagequery: 获取条码列表（条件+分页）
+  idquery: 获取指定条码详情
+  add: 新增条码
+  query-pic: 获取指定条码图片
+  modify: 修改指定条码
+  delete: 删除指定条码
+ field:
+  id: 条码ID
+  name: 条码名称
+  content: 条码内容
+  notes: 条码备注
+  type: 条码类型[0:二维码:1一维码]
+#收支类别
 inout-category:
  field:
   name: 收支类别名称
