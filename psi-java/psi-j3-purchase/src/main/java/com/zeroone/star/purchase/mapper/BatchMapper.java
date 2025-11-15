@@ -1,6 +1,6 @@
 package com.zeroone.star.purchase.mapper;
 
-import com.zeroone.star.purchase.DO.batchDO;
+import com.zeroone.star.purchase.DO.BatchDO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -13,6 +13,6 @@ import org.apache.ibatis.annotations.Mapper;
  * @since 2025-10-27
  */
 @Mapper
-public interface BatchMapper extends BaseMapper<batchDO> {
+public interface BatchMapper extends BaseMapper<BatchDO> {
 
 }

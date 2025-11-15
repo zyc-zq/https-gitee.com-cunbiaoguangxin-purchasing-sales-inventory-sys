@@ -13,6 +13,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnBreAuditDTO;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -25,7 +27,6 @@ import java.util.List;
  * @since 2025-10-27
  */
 public interface IBreService extends IService<BreDO> {
-
 
 
 
@@ -59,5 +60,27 @@ public interface IBreService extends IService<BreDO> {
      * 核对反核对接口
      */
     JsonVO<Integer> checkOut(CheckOutReturnGoodsDTO checkOutReturnGoodsDTO);
+
+    /**
+     * @param purchaseReturnBreAuditDTO 采购退货单审核DTO
+     * @author 斗气化码
+     * 批量审核/反审核
+     */
+    JsonVO<String> approve(PurchaseReturnBreAuditDTO purchaseReturnBreAuditDTO);
+
+    /**
+     * @param file 导入文件
+     * @author 斗气化码
+     * 导入数据
+     */
+    JsonVO<String> importData(MultipartFile file);
+
+    /**
+     * @param ids 导出采购退货单简单报表id
+     * @author 斗气化码
+     * 导出简单报表
+     */
+    ResponseEntity<byte[]> exportBre(List<String> ids);
+
 }
 

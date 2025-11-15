@@ -1,5 +1,7 @@
 package com.zeroone.star.purchase.DO;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,10 +17,10 @@ import java.io.Serializable;
 @TableName("user") // 指定对应的数据表名
 public class UserDO implements Serializable {
     private static final long serialVersionUID = 1L;
-
     /**
      * 主键ID
      */
+    @TableId(type = IdType.AUTO)
     private String id;
 
     /**
@@ -80,23 +82,4 @@ public class UserDO implements Serializable {
      * 扩展信息
      */
     private String more;
-
-    @Override
-    public String toString() {
-        return "UserDO{" +
-                "id='" + id + '\'' +
-                ", name='" + name + '\'' +
-                ", py='" + py + '\'' +
-                ", tel='" + tel + '\'' +
-                ", frame='" + frame + '\'' +
-                ", role='" + role + '\'' +
-                ", user='" + user + '\'' +
-                ", pwd='" + pwd + '\'' +
-                ", img='" + img + '\'' +
-                ", token='" + token + '\'' +
-                ", expire=" + expire +
-                ", data='" + data + '\'' +
-                ", more='" + more + '\'' +
-                '}';
-    }
 }

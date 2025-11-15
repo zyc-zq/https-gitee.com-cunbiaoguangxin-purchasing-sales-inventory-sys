@@ -2,7 +2,9 @@ package com.zeroone.star.project.dto.j3.purchase;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
@@ -14,6 +16,8 @@ import java.time.LocalDateTime;
  */
 @Data
 @ApiModel("采购退货单详情参数")
+@AllArgsConstructor
+@NoArgsConstructor
 public class PurchaseReturnBreInfoDTO {
     @ApiModelProperty(value = "主键", example = "A000001")
     private String id;

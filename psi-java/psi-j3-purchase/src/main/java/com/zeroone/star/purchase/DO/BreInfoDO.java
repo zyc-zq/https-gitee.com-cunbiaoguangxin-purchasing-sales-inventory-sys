@@ -5,7 +5,6 @@ import lombok.*;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 
 /**
  * <p>
@@ -63,7 +62,7 @@ public class BreInfoDO implements Serializable {
     /**
      * 生产日期
      */
-    private LocalDate mfd;
+    private String mfd;
 
     /**
      * 单价

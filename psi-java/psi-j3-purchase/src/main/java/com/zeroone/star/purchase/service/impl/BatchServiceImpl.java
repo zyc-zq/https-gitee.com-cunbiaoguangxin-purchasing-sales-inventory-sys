@@ -1,6 +1,6 @@
 package com.zeroone.star.purchase.service.impl;
 
-import com.zeroone.star.purchase.DO.batchDO;
+import com.zeroone.star.purchase.DO.BatchDO;
 import com.zeroone.star.purchase.mapper.BatchMapper;
 import com.zeroone.star.purchase.service.IBatchService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -15,6 +15,6 @@ import org.springframework.stereotype.Service;
  * @since 2025-10-27
  */
 @Service
-public class BatchServiceImpl extends ServiceImpl<BatchMapper, batchDO> implements IBatchService {
+public class BatchServiceImpl extends ServiceImpl<BatchMapper, BatchDO> implements IBatchService {
 
 }

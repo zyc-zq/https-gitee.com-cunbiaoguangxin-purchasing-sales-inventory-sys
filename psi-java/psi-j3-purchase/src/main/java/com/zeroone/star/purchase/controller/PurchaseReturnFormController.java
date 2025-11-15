@@ -1,6 +1,4 @@
 package com.zeroone.star.purchase.controller;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.zeroone.star.project.dto.j3.purchase.PurchaseUpdateDTO;
 import com.zeroone.star.project.j3.purchase.PurchaseReturnFormApis;
 import com.zeroone.star.project.vo.JsonVO;
 
@@ -11,11 +9,15 @@ import com.zeroone.star.purchase.service.IBreBillService;
 import com.zeroone.star.purchase.service.IBreInfoService;
 
 import com.zeroone.star.purchase.service.IBreService;
+import com.zeroone.star.project.components.fastdfs.FastDfsClientComponent;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import com.zeroone.star.project.dto.PageDTO;
@@ -27,13 +29,11 @@ import org.springframework.validation.annotation.Validated;
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
 
 import io.swagger.annotations.ApiImplicitParam;
-import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
-import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Author: 小夏
@@ -73,8 +73,9 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     private final BreInfoServiceImpl breInfoService;
     /**
      * 删除采购退货单接口
+     *
      * @param pid 需要删除的订单 id
-     * @return 删除状态 @return 删除状态 若删除失败 会返回第一个pid
+     * @return 删除状态 0表示失败 1表示成功
      */
     @DeleteMapping("/delete")
     @ApiOperation(value = "删除采购退货单 (支持批量)")
@@ -109,6 +110,12 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
 
      * @author xiaoliu
 
+
+    public JsonVO<Integer> checkOut(@RequestBody List<String> pid) {
+        return null;
+    }
+
+    /**
      * @param purchaseReturnQuery
      * @return
      * @Author: xiaoliu
@@ -153,6 +160,7 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      * @param purchaseReturnAddDTO 采购退货单详情
      * @return 采购退货单id
      * @Author:
+     * @Author: xiaoliu
      * @CreateTime: 2025-10-20
      * 新增采购退货单
      */
@@ -177,22 +185,24 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     }
 
     /**
-     * @param ids 待审核采购退货单id
+     * @param purchaseReturnBreAuditDTO 采购退货单审核DTO
      * @return 审核结果
      * @author 斗气化码
      * 批量审核/反审核
      */
-    @PostMapping("/approve")
-    @ApiOperation(value = "批量审核/反审核")
-    @ApiImplicitParam(name = "ids", value = "待审核采购退货单id", required = true)
+    @PutMapping("/approve")
+    @ApiOperation(value = "审核/反审核（支持批量）")
     @Override
-    public JsonVO<String> approve(List<Long> ids) {
-        return null;
+    public JsonVO<String> approve(@RequestBody PurchaseReturnBreAuditDTO purchaseReturnBreAuditDTO) {
+        return breService.approve(purchaseReturnBreAuditDTO);
     }
+
+    @Autowired
+    FastDfsClientComponent dfs;
 
     /**
      * @param file  导入文件
-     * @param query 导入查询参数
+     * @param file 导入文件
      * @return 导入结果
      * @author 斗气化码
      * 导入数据
@@ -200,22 +210,21 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
     @PostMapping("/import")
     @ApiOperation(value = "导入数据")
     @Override
-    public JsonVO<ImportResultVO> importData(@RequestParam("file") MultipartFile file, BreAuditQuery query) {
-        return null;
+    public JsonVO<String> importData(@RequestParam("file") MultipartFile file) {
+        return breService.importData(file);
     }
 
     /**
-     * @param breDTOList 导出采购退货单简单报表列表
+     * @param ids 导出采购退货单简单报表id
      * @return 带有导出报表信息的响应实体
      * @author 斗气化码
      * 导出简单报表
      */
-    @GetMapping("/bre-export")
+    @GetMapping(value = "/bre-export", produces = "application/octet-stream")
     @ApiOperation(value = "导出简单报表")
-    @ApiImplicitParam(name = "breDTOList", value = "导出采购退货单简单报表列表", required = true)
     @Override
-    public ResponseEntity<byte[]> exportBre(List<PurchaseReturnBreDTO> breDTOList) {
-        return null;
+    public ResponseEntity<byte[]> exportBre(@RequestParam("ids") List<String> ids) {
+        return breService.exportBre(ids);
     }
 
     /**
@@ -227,10 +236,10 @@ public class PurchaseReturnFormController implements PurchaseReturnFormApis {
      * @since 2025-10-20
      * 导出详细报表
      */
-    @GetMapping("/breInfo-export")
-    @ApiOperation(value = "采购退货单的详细报表")
+    @GetMapping(value = "/breInfo-export", produces = "application/octet-zip")
+    @ApiOperation(value = "导出详细报表")
     @Override
-    public ResponseEntity<byte[]> exportBreInfo(@RequestParam List<String> ids) {
+    public ResponseEntity<byte[]> exportBreInfo(@RequestParam("ids") List<String> ids) {
         return breService.exportBreInfo(ids);
     }
 }

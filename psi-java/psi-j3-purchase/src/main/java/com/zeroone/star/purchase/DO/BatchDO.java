@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 @TableName("batch")
 @AllArgsConstructor
 @NoArgsConstructor
-public class batchDO {
+public class BatchDO {
 
     @ApiModelProperty(value = "所属商品",example = "铅笔")
     private String goods;

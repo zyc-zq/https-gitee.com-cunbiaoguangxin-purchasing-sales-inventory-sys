@@ -6,12 +6,14 @@ import lombok.Setter;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+
 import java.time.LocalDateTime;
 import java.util.Date;
 
+
 /**
  * @author 斗气化码
- * @Data 2025/10/26
+ * @Data 2025/10/30
  * @Description: 采购退货单
  */
 @Getter
@@ -44,7 +46,7 @@ public class BreDO implements Serializable {
      * 单据时间
      */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime time;
+    private String time;
 
     /**
      * 单据编号

@@ -90,7 +90,7 @@ public class BreInfoServiceImpl extends ServiceImpl<BreInfoMapper, BreInfoDO> im
         breInfoDO.setUnit(purchaseReturnItemsDTO.getUnit());
         breInfoDO.setWarehouse(purchaseReturnItemsDTO.getWarehouse());
         breInfoDO.setBatch(purchaseReturnItemsDTO.getBatch());
-        breInfoDO.setMfd(dateformat(purchaseReturnItemsDTO.getMfd()));
+        breInfoDO.setMfd(String.valueOf(dateformat(purchaseReturnItemsDTO.getMfd())));
         breInfoDO.setPrice(purchaseReturnItemsDTO.getPrice());
         breInfoDO.setNums(purchaseReturnItemsDTO.getNums());
         breInfoDO.setTotal(purchaseReturnItemsDTO.getTotal());

@@ -3,13 +3,14 @@ package com.zeroone.star.project.j3.purchase;
 import com.zeroone.star.project.dto.j3.purchase.*;
 import com.zeroone.star.project.dto.PageDTO;
 
+
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnAddDTO;
+
 import com.zeroone.star.project.query.j3.purchase.PurchaseReturnQuery;
 import com.zeroone.star.project.vo.JsonVO;
 import com.zeroone.star.project.query.j3.purchase.BreAuditQuery;
 import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnDetailVO;
 import com.zeroone.star.project.vo.j3.purchase.PurchaseReturnListVO;
-import com.zeroone.star.project.vo.j3.purchase.ImportResultVO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
@@ -76,28 +77,26 @@ public interface PurchaseReturnFormApis {
     /**
      * @author 斗气化码
      * 批量审核与反审核采购退货单
-     * @param ids 待审核采购退货单id
+     * @param purchaseReturnBreAuditDTO 采购退货单审核DTO
      * @return 操作结果
      */
-    JsonVO<String> approve(@NotEmpty(message = "待审核采购退货单id不能为空") List<Long> ids);
+    JsonVO<String> approve(@NotNull(message = "采购退货单审核DTO不能为空") PurchaseReturnBreAuditDTO purchaseReturnBreAuditDTO);
 
     /**
      * @author 斗气化码
      * 批量导入采购退货单
      * @param file 导入文件
-     * @param query 导入查询参数
      * @return 导入结果
      */
-    JsonVO<ImportResultVO> importData(@NotNull(message = "导入文件不能为空") MultipartFile file,
-                                      @NotNull(message = "查询参数不能为空") BreAuditQuery query);
+    JsonVO<String> importData(@NotNull(message = "导入文件不能为空") MultipartFile file);
 
     /**
      * @author 斗气化码
      * 批量导出采购退货单简单报表
-     * @param purchaseReturnBreDTOList 导出采购退货单简单报表列表
+     * @param ids 导出采购退货单简单报表id
      * @return 采购退货单简单信息
      */
-    ResponseEntity<byte[]> exportBre(@NotEmpty(message = "导出数据列表不能为空") List<PurchaseReturnBreDTO> purchaseReturnBreDTOList);
+    ResponseEntity<byte[]> exportBre(@NotEmpty(message = "导出数据id不能为空") List<String> ids);
 
     /**
      * @author 斗气化码
@@ -105,5 +104,5 @@ public interface PurchaseReturnFormApis {
      * @Param ids 采购退货单id
      * @return 采购退货单详细信息
      */
-    ResponseEntity<byte[]> exportBreInfo(@NotEmpty(message = "导出数据列表不能为空") List<String> ids);
+    ResponseEntity<byte[]> exportBreInfo(@NotEmpty(message = "导出数据id不能为空") List<String> ids);
 }
