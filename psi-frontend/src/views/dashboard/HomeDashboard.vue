@@ -179,7 +179,7 @@ async function fetchAssets() {
 async function fetchFundsData() {
   const { data } = await getFunds()
   if (!data) return
-  fundsData.value = data.list
+  fundsData.value = (data.list || []).slice(0, 5)
   drawFunds()
 }
 
@@ -240,13 +240,25 @@ function drawFunds() {
     itemStyle: { color: d.value >= 0 ? COLOR_POS : COLOR_NEG }
   }))
 
+  // 一个简单的换行函数：每 6 个字符换一行，你可以根据实际长度调整
+  const wrapLabel = (value: string) => {
+    const maxLen = 7 // 每行最多几个字符
+    if (!value || value.length <= maxLen) return value
+    const lines: string[] = []
+    for (let i = 0; i < value.length; i += maxLen) {
+      lines.push(value.slice(i, i + maxLen))
+    }
+    return lines.join('\n') // 用换行符分行
+  }
+
   const option: echarts.EChartsOption = {
     tooltip: { trigger: 'item', formatter: '{b}：{c}' },
-    grid: { top: 20, left: 60, right: 20, bottom: 40 },
+    grid: { top: 20, left: 60, right: 20, bottom: 80 },
     xAxis: {
       type: 'category',
       data: categories,
-      axisLabel: { color: '#666', fontSize: 13 },
+      axisLabel: { color: '#666', fontSize: 13, formatter: (value: string) => wrapLabel(value) },
+
       axisLine: { lineStyle: { color: '#ccc' } },
       axisTick: { show: false }
     },
@@ -260,7 +272,7 @@ function drawFunds() {
       {
         type: 'bar',
         data: seriesData,
-        barWidth: 200,
+        barWidth: 100,
         label: { show: true, position: 'top', color: '#333', fontWeight: 600, formatter: '{c}' },
         itemStyle: { borderRadius: [4, 4, 0, 0] }
       }
