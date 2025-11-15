@@ -41,6 +41,7 @@ import GoodSearchForm from './GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
 import type { AccountListItem } from '@/apis/common/type'
 import { filterAccounts } from './mockData'
+import { AccountAPI } from '@/apis/basicdata/account'
 
 // 定义分页数据类型
 interface PaginationModel {
@@ -99,55 +100,29 @@ const searchConfig = reactive<GoodSearchConfig>({
   // 自定义字段
   customFields: [
     { key: 'accountName', label: '请输入账户名称', type: 'input' },
-    { key: 'accountCode', label: '请输入账户编号', type: 'input' },
-    { key: 'remark', label: '请输入备注信息', type: 'input' }
+    { key: 'accountCode', label: '请输入账户编号', type: 'input' }
   ]
 })
 
 /**
  * 处理搜索事件
  */
-function handleSearch(formData: SearchFormData) {
-  try {
-    hasSearched.value = true
-    
-    const searchParams: Record<string, any> = {
-      name: formData.accountName, // 账户名称
-      number: formData.accountCode, // 账户编号
-      data: formData.remark // 备注信息
-    }
-
-    // 临时使用本地模拟数据
-    const results = filterAccounts(searchParams)
-    searchResults.value = results || []
-
-    emit('search', {
-      ...searchParams,
-      pageIndex: props.pagination?.pageIndex || 1,
-      pageSize: props.pagination?.pageSize || 20
-    })
-
-    if (results.length === 0) {
-      ElMessage.warning('未找到匹配的账户')
-    }
-  } catch (error: any) {
-    console.error('搜索账户失败:', error)
-    ElMessage.error('搜索账户失败，请稍后重试')
-    searchResults.value = []
+async function handleSearch(formData: SearchFormData) {
+  const searchParams = {
+    name: formData.accountName, // 账户名称
+    number: formData.accountCode, // 账户编号
+    pageIndex: props.pagination?.pageIndex || 1,
+    pageSize: props.pagination?.pageSize || 20
   }
-}
 
-/**
- * 处理表格行点击事件（选择账户）
- */
-function handleRowClick(row: AccountListItem) {
-  emit('search', {
-    ...row,
-    name: row.name,
-    number: row.accountNo,
-    accountName: row.name
-  })
-  ElMessage.success(`已选择账户：${row.name}`)
+  // 直接调用basicdata目录下的AccountAPI进行搜索
+  try {
+    const result = await AccountAPI.getAccountList(searchParams)
+    console.log('搜索账户结果:', result)
+    // 可以根据需要处理结果
+  } catch (error) {
+    console.error('搜索账户失败:', error)
+  }
 }
 
 // 暴露方法给父组件

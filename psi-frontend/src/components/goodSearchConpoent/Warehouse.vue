@@ -38,6 +38,7 @@ import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import GoodSearchForm from './GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
+import { WarehouseAPI } from '@/apis/basicdata/warehouse'
 // import { getWarehouseList } from '@/apis/common' // 临时注释，使用本地数据
 import type { Warehouse } from '@/apis/common/type'
 import { filterWarehouses } from './mockData'
@@ -100,11 +101,6 @@ const searchConfig = reactive<GoodSearchConfig>({
   // 自定义字段
   customFields: [
     {
-      key: 'warehouseId',
-      label: '请输入仓库唯一标识',
-      type: 'input'
-    },
-    {
       key: 'warehouseName',
       label: '请输入仓库名称',
       type: 'input'
@@ -121,45 +117,22 @@ const searchConfig = reactive<GoodSearchConfig>({
  * 处理搜索事件
  */
 async function handleSearch(formData: SearchFormData) {
+  // 在这里处理搜索逻辑，比如调用API
+  // 可以根据实际需求将参数转换为后端需要的格式
+  const searchParams = {
+    name: formData.warehouseName, // 仓库名称
+    number: formData.warehouseCode, // 仓库编号
+    pageIndex: props.pagination?.pageIndex || 1, // 当前页码
+    pageSize: props.pagination?.pageSize || 20 // 每页数据条数
+  }
+
+  // 直接调用basicdata目录下的WarehouseAPI进行搜索
   try {
-    hasSearched.value = true
-    
-    // 构建搜索参数
-    const searchParams: Record<string, any> = {}
-    if (formData.warehouseId) {
-      searchParams.id = formData.warehouseId
-    }
-    if (formData.warehouseName) {
-      searchParams.name = formData.warehouseName
-    }
-    if (formData.warehouseCode) {
-      searchParams.code = formData.warehouseCode
-    }
-
-    // 临时使用本地模拟数据
-    // const results = await getWarehouseList(searchParams)
-    const results = filterWarehouses(searchParams)
-    searchResults.value = results || []
-
-    // 触发搜索事件，将参数传递给父组件
-    emit('search', {
-      id: formData.warehouseId,
-      name: formData.warehouseName,
-      number: formData.warehouseCode,
-      pageIndex: props.pagination?.pageIndex || 1,
-      pageSize: props.pagination?.pageSize || 20
-    })
-  
-  // 触发确认事件，将参数传递给父组件
-  emit('confirm', searchParams)
-
-    if (results.length === 0) {
-      ElMessage.warning('未找到匹配的仓库')
-    }
-  } catch (error: any) {
+    const result = await WarehouseAPI.getWarehouseList(searchParams)
+    console.log('搜索仓库结果:', result)
+    // 可以根据需要处理结果
+  } catch (error) {
     console.error('搜索仓库失败:', error)
-    ElMessage.error('搜索仓库失败，请稍后重试')
-    searchResults.value = []
   }
 }
 

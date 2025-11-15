@@ -38,6 +38,7 @@ import GoodSearchForm from './GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
 import type { CustomerListItem } from '@/apis/common/type'
 import { filterCustomers } from './mockData'
+import { CustomerAPI } from '@/apis/basicdata/customer'
 
 // 定义分页数据类型
 interface PaginationModel {
@@ -129,52 +130,28 @@ const searchConfig = reactive<GoodSearchConfig>({
 /**
  * 处理搜索事件
  */
-function handleSearch(formData: SearchFormData) {
-  try {
-    hasSearched.value = true
-    
-    const searchParams: Record<string, any> = {
-      name: formData.customerName, // 客户名称
-      number: formData.customerCode, // 客户编号
-      category: formData.customerCategory, // 客户类别
-      level: formData.customerLevel, // 客户等级
-      contacts: formData.contactPerson, // 联系人
-      tel: formData.contactPhone, // 联系电话
-      user: formData.user, // 所属用户（使用 UserList 组件选择）
-      data: formData.remark // 备注
-    }
-
-    // 临时使用本地模拟数据
-    const results = filterCustomers(searchParams)
-    searchResults.value = results || []
-
-    emit('search', {
-      ...searchParams,
-      pageIndex: props.pagination?.pageIndex || 1,
-      pageSize: props.pagination?.pageSize || 20
-    })
-
-    if (results.length === 0) {
-      ElMessage.warning('未找到匹配的客户')
-    }
-  } catch (error: any) {
-    console.error('搜索客户失败:', error)
-    ElMessage.error('搜索客户失败，请稍后重试')
-    searchResults.value = []
+async function handleSearch(formData: SearchFormData) {
+  const searchParams = {
+    name: formData.customerName, // 客户名称
+    number: formData.customerCode, // 客户编号
+    category: formData.customerCategory, // 客户类别
+    grade: formData.customerLevel, // 客户等级（使用API期望的字段名）
+    contact_person: formData.contactPerson, // 联系人（使用API期望的字段名）
+    telephone: formData.contactPhone, // 联系电话（使用API期望的字段名）
+    username: formData.user, // 所属用户（使用API期望的字段名）
+    memo: formData.remark, // 备注信息（使用API期望的字段名）
+    pageIndex: props.pagination?.pageIndex || 1,
+    pageSize: props.pagination?.pageSize || 20
   }
-}
 
-/**
- * 处理表格行点击事件（选择客户）
- */
-function handleRowClick(row: CustomerListItem) {
-  emit('search', {
-    ...row,
-    name: row.name,
-    number: row.code,
-    customerName: row.name
-  })
-  ElMessage.success(`已选择客户：${row.name}`)
+  // 直接调用basicdata目录下的CustomerAPI进行搜索
+  try {
+    const result = await CustomerAPI.getCustomerList(searchParams)
+    console.log('搜索客户结果:', result)
+    // 可以根据需要处理结果
+  } catch (error) {
+    console.error('搜索客户失败:', error)
+  }
 }
 
 // 暴露方法给父组件

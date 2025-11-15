@@ -40,6 +40,7 @@ import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import GoodSearchForm from './GoodSearchForm.vue'
 import type { SearchFormData, GoodSearchConfig } from './type'
+import { SupplierAPI } from '@/apis/basicdata/supplier'
 import type { SupplierListItem } from '@/apis/common/type'
 import { filterSuppliers } from './mockData'
 
@@ -122,16 +123,6 @@ const searchConfig = reactive<GoodSearchConfig>({
       ]
     },
     {
-      key: 'contactPerson',
-      label: '请输入联系人员',
-      type: 'input'
-    },
-    {
-      key: 'contactPhone',
-      label: '请输入联系电话',
-      type: 'input'
-    },
-    {
       key: 'remark',
       label: '请输入备注信息',
       type: 'input'
@@ -142,54 +133,27 @@ const searchConfig = reactive<GoodSearchConfig>({
 /**
  * 处理搜索事件
  */
-function handleSearch(formData: SearchFormData) {
-  try {
-    hasSearched.value = true
-    
-    // 构建搜索参数
-    const searchParams: Record<string, any> = {
-      name: formData.supplierName, // 供应商名称
-      number: formData.supplierCode, // 供应商编号
-      category: formData.supplierCategory, // 供应商类别
-      contacts: formData.contactPerson, // 联系人员
-      tel: formData.contactPhone, // 联系电话
-      user: formData.user, // 所属用户（使用 UserList 组件选择）
-      data: formData.remark // 备注信息
-    }
-
-    // 临时使用本地模拟数据
-    const results = filterSuppliers(searchParams)
-    searchResults.value = results || []
-
-    // 触发搜索事件，将参数传递给父组件
-    emit('search', {
-      ...searchParams,
-      pageIndex: props.pagination?.pageIndex || 1,
-      pageSize: props.pagination?.pageSize || 20
-    })
-
-    if (results.length === 0) {
-      ElMessage.warning('未找到匹配的供应商')
-    }
-  } catch (error: any) {
-    console.error('搜索供应商失败:', error)
-    ElMessage.error('搜索供应商失败，请稍后重试')
-    searchResults.value = []
+async function handleSearch(formData: SearchFormData) {
+  // 在这里处理搜索逻辑，比如调用API
+  // 可以根据实际需求将参数转换为后端需要的格式
+  const searchParams = {
+    name: formData.supplierName, // 供应商名称
+    code: formData.supplierCode, // 供应商编号（使用API期望的字段名）
+    category: formData.supplierCategory, // 供应商类别
+    belongUser: formData.user, // 所属用户（使用API期望的字段名）
+    remark: formData.remark, // 备注信息（使用API期望的字段名）
+    pageIndex: props.pagination?.pageIndex || 1, // 当前页码
+    pageSize: props.pagination?.pageSize || 20 // 每页数据条数
   }
-}
 
-/**
- * 处理表格行点击事件（选择供应商）
- */
-function handleRowClick(row: SupplierListItem) {
-  // 触发搜索事件，传递选中的供应商信息
-  emit('search', {
-    ...row,
-    name: row.name,
-    number: row.code,
-    supplierName: row.name
-  })
-  ElMessage.success(`已选择供应商：${row.name}`)
+  // 直接调用basicdata目录下的SupplierAPI进行搜索
+  try {
+    const result = await SupplierAPI.getSupplierList(searchParams)
+    console.log('搜索供应商结果:', result)
+    // 可以根据需要处理结果
+  } catch (error) {
+    console.error('搜索供应商失败:', error)
+  }
 }
 
 // 暴露方法给父组件
