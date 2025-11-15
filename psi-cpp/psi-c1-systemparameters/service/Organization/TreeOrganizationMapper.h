@@ -39,6 +39,7 @@ public:
 		res->sort = source->getSort();
 		res->remark = source->getData();
 		res->id = source->getId();
+		res->pid = source->getPid();
 		return res;
 	}
 };
@@ -56,6 +57,7 @@ public:
 		// À©Õ¹ÊôĞÔÓ³Éä
 		res->name = source->getName();
 		res->id = source->getId();
+		res->pid = source->getPid();
 		return res;
 	}
 };
