@@ -32,7 +32,7 @@ ReceiptPageDTO::Wrapper ReceiptService::listAll(const ReceiptQuery::Wrapper& que
 		* @param src: 属性值来源对象
 		* @param ...: 字段参数：目标对象字段名,来源对象get方法名称(去除get后剩余部分)。如:id,Id,name,Name......
 		*/
-		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub, numberType, Number_type,number,Number, create_time,Create_time);
+		ZO_STAR_DOMAIN_DO_TO_DTO(dto, sub, numberType, Number_type,number,Number, create_time,Create_time, receipt, Receipts);
 		pages->addData(dto);
 	}
 
@@ -58,10 +58,6 @@ ReceiptgetDTO::Wrapper ReceiptService::addNumber(const ReceiptAddNumberDTO::Wrap
 
 	//执行dao层的插入函数
 	dao.insertNumber(data);
-	
-	
-	
-
 	/**
 	* DO转DTO
 	*/
