@@ -817,6 +817,38 @@ const header = reactive({
   documentNumber: ''
 })
 
+// 监听对话框打开，初始化数据
+watch(
+  () => props.visible,
+  (newVal) => {
+    if (newVal) {
+      // 对话框打开时，如果有 record，加载数据
+      if (props.record) {
+        // 确保 customerModel 始终有值
+        if (!customerModel.value) {
+          customerModel.value = { name: '' }
+        }
+        // 加载记录数据（如果需要）
+        if (props.record.customer) {
+          customerModel.value.name = props.record.customer || ''
+        }
+        if (props.record.billTime) {
+          header.documentDate = props.record.billTime || ''
+        }
+        if (props.record.billNo) {
+          header.documentNumber = props.record.billNo || ''
+        }
+      } else {
+        // 新建时，确保所有数据都有默认值
+        customerModel.value = customerModel.value || { name: '' }
+        header.documentDate = header.documentDate || ''
+        header.documentNumber = header.documentNumber || ''
+      }
+    }
+  },
+  { immediate: true }
+)
+
 // 客户选择对话框
 const showCustomerDialog = ref(false)
 
@@ -835,18 +867,20 @@ function handleClearCustomer() {
 }
 
 // 总条数和总合计（状态栏数据）
-const totalCount = computed(
-  () => tableData.value.filter((r: any) => r.productName && r.quantity > 0).length
-)
+const totalCount = computed(() => {
+  if (!tableData.value || !Array.isArray(tableData.value)) return 0
+  return tableData.value.filter((r: any) => r && r.productName && r.quantity > 0).length
+})
 
 const totalSum = computed(() => {
+  if (!tableData.value || !Array.isArray(tableData.value)) return '0.00'
   const sum = tableData.value
     // 只统计有商品的行
-    .filter((r) => r.productName)
+    .filter((r) => r && r.productName)
     // 累加每一行的价税合计
     .reduce((acc, r) => acc + (Number(r.total) || 0), 0)
 
-  return sum.toFixed(2)
+  return (sum || 0).toFixed(2)
 })
 
 /* 底部表单 */

@@ -17,6 +17,12 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     open: true,
+    // 配置 HMR WebSocket，使用与主服务器相同的端口
+    hmr: {
+      protocol: 'ws',
+      host: 'localhost',
+      port: 3000
+    },
     proxy: {
       '/api': {
         changeOrigin: true,
