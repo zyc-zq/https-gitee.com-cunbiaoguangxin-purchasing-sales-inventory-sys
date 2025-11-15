@@ -37,15 +37,7 @@ export interface AttachmentQuery extends PageQuery {
   status?: number
 }
 
-/**
- * 附件上传参数
- */
-export interface UploadAttachmentParams {
-  /** 上传的文件 */
-  file: File
-}
-
-// Java组接口基础路径
+// Java组接口基础路径 - 根据服务器资源文档修正
 const JAVA_BASE_URL = '/j7-sysargs/attachment'
 
 /**
@@ -53,7 +45,9 @@ const JAVA_BASE_URL = '/j7-sysargs/attachment'
  */
 export const getAttachmentList = async (params: AttachmentQuery) => {
   const http = useHttp()
-  return http.get<PageDTO<AttachmentInfo>>(`${JAVA_BASE_URL}/list`, params)
+  return http.get<PageDTO<AttachmentInfo>>(`${JAVA_BASE_URL}/list`, params, {
+    showLoading: true
+  })
 }
 
 /**
@@ -65,7 +59,8 @@ export const uploadAttachment = async (file: File) => {
     `${JAVA_BASE_URL}/add`,
     { file },
     {
-      timeout: 60000 // 增加超时时间到60秒
+      timeout: 60000, // 增加超时时间到60秒
+      showLoading: true
     }
   )
 }
@@ -73,9 +68,11 @@ export const uploadAttachment = async (file: File) => {
 /**
  * 修改附件
  */
-export const updateAttachment = async (data: Partial<AttachmentInfo>) => {
+export const updateAttachment = async (data: AttachmentInfo) => {
   const http = useHttp()
-  return http.put<string>(`${JAVA_BASE_URL}/update`, data)
+  return http.put<string>(`${JAVA_BASE_URL}/update`, data, {
+    showLoading: true
+  })
 }
 
 /**
@@ -83,5 +80,7 @@ export const updateAttachment = async (data: Partial<AttachmentInfo>) => {
  */
 export const deleteAttachment = async (id: string) => {
   const http = useHttp()
-  return http.delete<string>(`${JAVA_BASE_URL}/${id}`)
+  return http.delete<string>(`${JAVA_BASE_URL}/${id}`, null, {
+    showLoading: true
+  })
 }

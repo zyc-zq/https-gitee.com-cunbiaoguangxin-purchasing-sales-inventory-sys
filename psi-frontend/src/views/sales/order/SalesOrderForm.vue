@@ -499,6 +499,10 @@ import SalesOrderDetailDialog from './SalesOrderDetailDialog.vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import OperationButtons from '@/components/operationbuttons/OperationButtons.vue'
 
+// 导入销售单API
+import { saleOrderApi } from '@/apis/sales/order'
+import type { SaleListItem, SaleQueryParams } from '@/apis/sales/order/type'
+
 /** 表格行结构 */
 interface WriteoffDetail {
   billType: string
@@ -545,86 +549,150 @@ interface RowData {
 }
 
 /* 示例数据：你可以等接接口以后直接替换 */
-const tableData = ref<RowData[]>([
-  {
-    org: '默认组织',
-    customer: '楚渝帅',
-    billTime: '2025-10-30',
-    billNo: 'XSD2510302238442',
-    billAmount: 720781,
-    realAmount: 702335.5,
-    receiptAmount: 675731.5,
-    writeoffAmount: 675430.5,
-    feeAmount: 0,
-    relatedPerson: '崔渝帅',
-    auditStatus: '已审核',
-    writeoffStatus: '已核销',
-    feeStatus: '无需结算',
-    invoiceStatus: '未开具',
-    checkStatus: '已核对',
-    maker: '管理员',
-    remark: '',
-    writeoffDetails: [
-      {
-        billType: '采购退货单',
-        billTime: '2025-10-30',
-        billNo: 'CGTHD2510302238442',
-        amount: 31
-      }
-    ]
-  },
-  {
-    org: '默认组织',
-    customer: 'jack',
-    billTime: '2025-10-30',
-    billNo: 'XSD251030111001',
-    billAmount: 98,
-    realAmount: 97,
-    receiptAmount: 97,
-    writeoffAmount: 0,
-    feeAmount: 0,
-    relatedPerson: 'jack',
-    auditStatus: '已审核',
-    writeoffStatus: '部分核销',
-    feeStatus: '无需结算',
-    invoiceStatus: '未开具',
-    checkStatus: '未核对',
-    maker: '管理员',
-    remark: '',
-    writeoffDetails: [
-      { billType: '销售收款单', billTime: '2025-10-29', billNo: 'SKD2510290001', amount: 50 },
-      { billType: '销售收款单', billTime: '2025-10-30', billNo: 'SKD2510300006', amount: 30 }
-    ]
-  },
-  {
-    org: '默认组织',
-    customer: 'ruih',
-    billTime: '2025-10-29',
-    billNo: 'XSD251029888000',
-    billAmount: 3000,
-    realAmount: 3000,
-    receiptAmount: 2500,
-    writeoffAmount: 0,
-    feeAmount: 200,
-    relatedPerson: 'ruih',
-    auditStatus: '未审核',
-    writeoffStatus: '未核销',
-    feeStatus: '未结算',
-    invoiceStatus: '已开具',
-    checkStatus: '未核对',
-    maker: '管理员',
-    remark: '演示',
-    feeDetails: [{ expenseType: '物流费', amount: 200, settleAmount: 0, settleStatus: '未结算' }],
-    invoiceDetails: [
-      {
-        invoiceDate: '2025-10-29',
-        invoiceNo: 'FP20251029001',
-        invoiceTitle: '湖北点可云科技有限公司',
-        invoiceAmount: 3000
-      }
-    ]
+const tableData = ref<RowData[]>([])
+
+// 从后端加载销售单列表
+async function loadSaleList() {
+  try {
+    const params: SaleQueryParams = {
+      pageIndex: currentPage.value,
+      pageSize: pageSize.value,
+      customer: searchModel.customer || undefined,
+      number: searchModel.number || undefined,
+      startTime: searchModel.startTime || undefined,
+      endTime: searchModel.endTime || undefined
+    }
+
+    const response = await saleOrderApi.getSaleList(params)
+
+    if (response.code === 10000 && response.data) {
+      // 转换后端数据为前端表格格式
+      tableData.value = response.data.rows.map((item) => ({
+        id: item.id,
+        org: item.frame,
+        customer: item.customer,
+        billTime: item.time,
+        billNo: item.number,
+        billAmount: item.total,
+        realAmount: item.actual,
+        receiptAmount: item.money,
+        writeoffAmount: 0, // 需要从其他接口获取
+        feeAmount: item.cost,
+        relatedPerson: item.people,
+        auditStatus: item.examine === 1 ? '已审核' : '未审核',
+        writeoffStatus: getWriteoffStatusText(item.nucleus),
+        feeStatus: getFeeStatusText(item.cse),
+        invoiceStatus: getInvoiceStatusText(item.invoice),
+        checkStatus: item.check === 1 ? '已核对' : '未核对',
+        maker: item.user,
+        remark: item.data,
+        writeoffDetails: [],
+        feeDetails: [],
+        invoiceDetails: []
+      }))
+
+      // 更新原始数据
+      originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+    } else {
+      ElMessage.error(response.message || '获取数据失败')
+    }
+  } catch (error) {
+    console.error('加载销售单列表失败:', error)
+    ElMessage.error('获取数据失败')
+    // 使用模拟数据
+    tableData.value = getMockData()
+    originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
   }
-])
+}
+
+// 辅助函数：获取核销状态文本
+function getWriteoffStatusText(status: number): string {
+  const statusMap: Record<number, string> = {
+    0: '未核销',
+    1: '部分核销',
+    2: '已核销'
+  }
+  return statusMap[status] || '未知'
+}
+
+// 辅助函数：获取费用状态文本
+function getFeeStatusText(status: number): string {
+  const statusMap: Record<number, string> = {
+    0: '未结算',
+    1: '部分结算',
+    2: '已结算',
+    3: '无需结算'
+  }
+  return statusMap[status] || '未知'
+}
+
+// 辅助函数：获取发票状态文本
+function getInvoiceStatusText(status: number): string {
+  const statusMap: Record<number, string> = {
+    0: '未开具',
+    1: '部分开具',
+    2: '已开具',
+    3: '无需开具'
+  }
+  return statusMap[status] || '未知'
+}
+
+// 模拟数据（备用）
+function getMockData(): RowData[] {
+  return [
+    {
+      org: '默认组织',
+      customer: '楚渝帅',
+      billTime: '2025-10-30',
+      billNo: 'XSD2510302238442',
+      billAmount: 720781,
+      realAmount: 702335.5,
+      receiptAmount: 675731.5,
+      writeoffAmount: 675430.5,
+      feeAmount: 0,
+      relatedPerson: '崔渝帅',
+      auditStatus: '已审核',
+      writeoffStatus: '已核销',
+      feeStatus: '无需结算',
+      invoiceStatus: '未开具',
+      checkStatus: '已核对',
+      maker: '管理员',
+      remark: '',
+      writeoffDetails: [
+        {
+          billType: '采购退货单',
+          billTime: '2025-10-30',
+          billNo: 'CGTHD2510302238442',
+          amount: 31
+        }
+      ]
+    },
+    {
+      org: '默认组织',
+      customer: 'jack',
+      billTime: '2025-10-30',
+      billNo: 'XSD251030111001',
+      billAmount: 98,
+      realAmount: 97,
+      receiptAmount: 97,
+      writeoffAmount: 0,
+      feeAmount: 0,
+      relatedPerson: 'jack',
+      auditStatus: '已审核',
+      writeoffStatus: '部分核销',
+      feeStatus: '无需结算',
+      invoiceStatus: '未开具',
+      checkStatus: '未核对',
+      maker: '管理员',
+      remark: '',
+      writeoffDetails: [
+        { billType: '销售收款单', billTime: '2025-10-29', billNo: 'SKD2510290001', amount: 50 },
+        { billType: '销售收款单', billTime: '2025-10-30', billNo: 'SKD2510300006', amount: 30 }
+      ]
+    }
+  ]
+}
+
 // 给 OperationButtons 用的列描述（不是表格必须按这个渲染）
 const columns = [
   { prop: 'org', label: '所属组织', width: 120 },
@@ -713,18 +781,22 @@ const onGoodSearch = (payload: SearchFormData) => {
 
 /* 刷新 */
 const refreshing = ref(false)
-const onRefresh = () => {
+const onRefresh = async () => {
   if (refreshing.value) return
   refreshing.value = true
-  setTimeout(() => {
-    tableData.value = JSON.parse(JSON.stringify(originalAllData.value))
+  try {
+    await loadSaleList()
     currentPage.value = 1
     goodSearchRef.value?.resetForm?.()
-    refreshing.value = false
     sortKey.value = ''
     sortOrder.value = ''
     ElMessage.success('已刷新为默认排序')
-  }, 600)
+  } catch (error) {
+    console.error('刷新失败:', error)
+    ElMessage.error('刷新失败')
+  } finally {
+    refreshing.value = false
+  }
 }
 
 /* 批量 */
@@ -774,134 +846,144 @@ const handleDetailSave = () => {
 }
 
 /* 删除 */
-const onDelete = (row: RowData) => {
-  ElMessageBox.confirm(`确定删除单据【${row.billNo}】吗？`, '提示', {
-    type: 'warning',
-    confirmButtonText: '删除',
-    cancelButtonText: '取消'
-  })
-    .then(() => {
+const onDelete = async (row: RowData) => {
+  try {
+    await ElMessageBox.confirm(`确定删除单据【${row.billNo}】吗？`, '提示', {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消'
+    })
+
+    // 调用删除API
+    const response = await saleOrderApi.deleteSales([row.id])
+
+    if (response.code === 10000) {
       const i = tableData.value.findIndex((r) => r.billNo === row.billNo)
       if (i > -1) tableData.value.splice(i, 1)
       originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
       ElMessage.success('删除成功')
-    })
-    .catch(() => {})
+    } else {
+      ElMessage.error(response.message || '删除失败')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除失败:', error)
+      ElMessage.error('删除失败，请重试')
+    }
+  }
 }
 
 /* 批量审核/反审核 */
-const onBatchExamine = (type: 0 | 1) => {
+const onBatchExamine = async (type: 0 | 1) => {
   // type: 0=审核, 1=反审核
-  const validRows: RowData[] = []
-  
-  selected.value.forEach((row) => {
-    const currentStatus = row.auditStatus
-    // 审核：只处理未审核的
-    if (type === 0 && currentStatus === '未审核') {
-      validRows.push(row)
-    }
-    // 反审核：只处理已审核的
-    if (type === 1 && currentStatus === '已审核') {
-      validRows.push(row)
-    }
-  })
-
-  if (validRows.length === 0) {
-    ElMessage.warning('无可操作单据！')
-    return
-  }
-
-  // 执行批量操作
-  validRows.forEach((row) => {
-    row.auditStatus = type === 0 ? '已审核' : '未审核'
-  })
-
-  // 更新原始集合
-  originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-  
-  // 清空选中项
-  selected.value = []
-  if (tableRef.value) {
-    tableRef.value.clearSelection()
-  }
-
-  ElMessage.success(`操作成功！共处理 ${validRows.length} 条单据`)
-}
-
-/* 批量核对/反核对 */
-const onBatchCheck = (type: 0 | 1) => {
-  // type: 0=核对, 1=反核对
-  const validRows: RowData[] = []
-  
-  selected.value.forEach((row) => {
-    const currentStatus = row.checkStatus
-    // 核对：只处理未核对的
-    if (type === 0 && currentStatus === '未核对') {
-      validRows.push(row)
-    }
-    // 反核对：只处理已核对的
-    if (type === 1 && currentStatus === '已核对') {
-      validRows.push(row)
-    }
-  })
-
-  if (validRows.length === 0) {
-    ElMessage.warning('无可操作单据！')
-    return
-  }
-
-  // 执行批量操作
-  validRows.forEach((row) => {
-    row.checkStatus = type === 0 ? '已核对' : '未核对'
-  })
-
-  // 更新原始集合
-  originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-  
-  // 清空选中项
-  selected.value = []
-  if (tableRef.value) {
-    tableRef.value.clearSelection()
-  }
-
-  ElMessage.success(`操作成功！共处理 ${validRows.length} 条单据`)
-}
-
-/* 批量删除 */
-const onBatchDelete = () => {
   if (selected.value.length === 0) {
-    ElMessage.warning('未选择要删除的数据！')
+    ElMessage.warning('请选择要操作的单据！')
     return
   }
 
-  ElMessageBox.confirm(
-    `确定删除选中的 ${selected.value.length} 条单据吗？`,
-    '提示',
-    {
-      type: 'warning',
-      confirmButtonText: '删除',
-      cancelButtonText: '取消'
-    }
-  )
-    .then(() => {
-      // 获取要删除的单据编号
-      const billNos = selected.value.map((r) => r.billNo)
-      
-      // 从数据中删除
-      tableData.value = tableData.value.filter((r) => !billNos.includes(r.billNo))
-      
-      // 更新原始集合
-      originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-      
+  try {
+    const ids = selected.value.map((row) => row.id)
+    const response = await saleOrderApi.examineSales(ids, type === 0)
+
+    if (response.code === 10000) {
+      // 更新本地数据状态
+      selected.value.forEach((row) => {
+        row.auditStatus = type === 0 ? '已审核' : '未审核'
+      })
+
       // 清空选中项
       selected.value = []
       if (tableRef.value) {
         tableRef.value.clearSelection()
       }
 
-      ElMessage.success(`删除成功！共删除 ${billNos.length} 条单据`)
+      ElMessage.success(`操作成功！共处理 ${ids.length} 条单据`)
+    } else {
+      ElMessage.error(response.message || '操作失败')
+    }
+  } catch (error) {
+    console.error('批量操作失败:', error)
+    ElMessage.error('操作失败，请重试')
+  }
+}
+
+/* 批量核对/反核对 */
+const onBatchCheck = async (type: 0 | 1) => {
+  // type: 0=核对, 1=反核对
+  if (selected.value.length === 0) {
+    ElMessage.warning('请选择要操作的单据！')
+    return
+  }
+
+  try {
+    const ids = selected.value.map((row) => row.id)
+    const response = await saleOrderApi.checkSales(ids, type === 0)
+
+    if (response.code === 10000) {
+      // 更新本地数据状态
+      selected.value.forEach((row) => {
+        row.checkStatus = type === 0 ? '已核对' : '未核对'
+      })
+
+      // 清空选中项
+      selected.value = []
+      if (tableRef.value) {
+        tableRef.value.clearSelection()
+      }
+
+      ElMessage.success(`操作成功！共处理 ${ids.length} 条单据`)
+    } else {
+      ElMessage.error(response.message || '操作失败')
+    }
+  } catch (error) {
+    console.error('批量操作失败:', error)
+    ElMessage.error('操作失败，请重试')
+  }
+}
+
+/* 批量删除 */
+const onBatchDelete = async () => {
+  if (selected.value.length === 0) {
+    ElMessage.warning('未选择要删除的数据！')
+    return
+  }
+
+  try {
+    await ElMessageBox.confirm(`确定删除选中的 ${selected.value.length} 条单据吗？`, '提示', {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消'
     })
-    .catch(() => {})
+
+    // 获取要删除的单据编号
+    const ids = selected.value.map((r) => r.id)
+
+    // 调用删除API
+    const response = await saleOrderApi.deleteSales(ids)
+
+    if (response.code === 10000) {
+      // 从数据中删除
+      tableData.value = tableData.value.filter((r) => !ids.includes(r.id))
+
+      // 更新原始集合
+      originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+
+      // 清空选中项
+      selected.value = []
+      if (tableRef.value) {
+        tableRef.value.clearSelection()
+      }
+
+      ElMessage.success(`删除成功！共删除 ${ids.length} 条单据`)
+    } else {
+      ElMessage.error(response.message || '删除失败')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('批量删除失败:', error)
+      ElMessage.error('删除失败，请重试')
+    }
+  }
 }
 
 /* 固定横向滚动条联动 */
@@ -933,7 +1015,7 @@ const xScrollScroll = () => {
 
 onMounted(async () => {
   // 初始化原始数据
-  originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+  await loadSaleList()
 
   await nextTick()
   const tableEl = (tableRef.value?.$el ?? null) as HTMLElement | null

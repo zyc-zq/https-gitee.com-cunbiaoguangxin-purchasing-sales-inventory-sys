@@ -3,6 +3,11 @@
     <!-- 页面标题 -->
     <div class="page-header">
       <h2>附件管理</h2>
+      <el-breadcrumb separator="/">
+        <el-breadcrumb-item>系统参数</el-breadcrumb-item>
+        <el-breadcrumb-item>条码管理</el-breadcrumb-item>
+        <el-breadcrumb-item>附件管理</el-breadcrumb-item>
+      </el-breadcrumb>
     </div>
 
     <!-- 搜索区域 -->
@@ -116,6 +121,7 @@
       v-model="editDialogVisible"
       :title="editForm.id ? '编辑附件' : '上传附件'"
       width="500px"
+      @close="handleDialogClose"
     >
       <el-form ref="editFormRef" :model="editForm" :rules="editFormRules" label-width="80px">
         <el-form-item label="文件名" prop="name">
@@ -262,9 +268,9 @@ const loadData = async () => {
     } else {
       ElMessage.error(res.message || '获取数据失败')
     }
-  } catch (error) {
-    ElMessage.error('网络错误，请稍后重试')
+  } catch (error: any) {
     console.error('加载附件列表失败:', error)
+    ElMessage.error(error.message || '网络错误，请稍后重试')
   } finally {
     loading.value = false
   }
@@ -351,6 +357,13 @@ const handleFileChange = (file: any) => {
   }
 }
 
+// 对话框关闭处理
+const handleDialogClose = () => {
+  selectedFile.value = null
+  fileSizeWarning.value = false
+  submitting.value = false
+}
+
 // 提交表单
 const handleSubmit = async () => {
   if (!editFormRef.value) return
@@ -365,23 +378,15 @@ const handleSubmit = async () => {
   submitting.value = true
   try {
     if (editForm.id) {
-      // 更新附件 - 只更新基本信息，不涉及文件本身
-      const updateData = {
-        id: editForm.id,
-        name: editForm.name,
-        status: editForm.status,
-        remark: editForm.remark
-        // 注意：不包含 fileType, savePath, saveType，这些应该由后端决定
-      }
-
-      const res = await updateAttachment(updateData)
+      // 更新附件 - 发送完整的附件信息
+      const res = await updateAttachment(editForm)
       if (res.code === 10000) {
         ElMessage.success('更新成功')
         editDialogVisible.value = false
         loadData()
       } else {
         // 处理文件不存在的特定错误
-        if (res.message.includes('文件不存在')) {
+        if (res.message?.includes('文件不存在')) {
           ElMessage.error('文件存储异常，请联系管理员检查文件存储服务')
         } else {
           ElMessage.error(res.message || '更新失败')
@@ -395,7 +400,6 @@ const handleSubmit = async () => {
         return
       }
 
-      // 使用带超时配置的上传
       const res = await uploadAttachment(selectedFile.value)
       if (res.code === 10000) {
         ElMessage.success('上传成功')
@@ -409,10 +413,10 @@ const handleSubmit = async () => {
     console.error('操作失败:', error)
     if (error?.message?.includes('超时')) {
       ElMessage.error('上传超时，请检查网络连接或文件大小，然后重试')
-    } else if (error?.data?.message?.includes('文件不存在')) {
+    } else if (error?.message?.includes('文件不存在')) {
       ElMessage.error('文件存储异常，请联系管理员检查文件存储服务')
     } else {
-      ElMessage.error('操作失败，请稍后重试')
+      ElMessage.error(error.message || '操作失败，请稍后重试')
     }
   } finally {
     submitting.value = false

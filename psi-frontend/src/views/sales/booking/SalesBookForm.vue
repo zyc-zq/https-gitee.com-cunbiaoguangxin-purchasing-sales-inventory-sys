@@ -26,8 +26,8 @@
                 <el-button type="info">操作</el-button>
               </template>
               <ul>
-                <li @click="onBatchExamine(0)">审核</li>
-                <li @click="onBatchExamine(1)">反审核</li>
+                <li @click="onBatchExamine(1)">审核</li>
+                <li @click="onBatchExamine(0)">反审核</li>
               </ul>
             </el-popover>
             <el-button @click="onBatchDelete" type="info">删除</el-button>
@@ -56,6 +56,7 @@
           style="width: 100%"
           :header-cell-style="{ background: '#fafafa' }"
           @selection-change="handleSelectionChange"
+          v-loading="loading"
         >
           <el-table-column fixed="left" type="selection" width="48" align="center" />
 
@@ -108,10 +109,10 @@
                   <template #dropdown>
                     <!-- 只展示信息，禁交互 -->
                     <el-dropdown-menu class="info-dropdown">
-                      <el-dropdown-item>单据号：{{ scope.row.orderNo }}</el-dropdown-item>
+                      <el-dropdown-item>单据号：{{ scope.row.number }}</el-dropdown-item>
                       <el-dropdown-item>客户：{{ scope.row.customer }}</el-dropdown-item>
                       <el-dropdown-item
-                        >金额：{{ scope.row.amount.toLocaleString() }}</el-dropdown-item
+                        >金额：{{ scope.row.total?.toLocaleString() }}</el-dropdown-item
                       >
                     </el-dropdown-menu>
                   </template>
@@ -133,10 +134,12 @@
           <el-pagination
             background
             layout="prev, pager, next, sizes, jumper, total"
-            :total="tableData.length"
+            :total="totalCount"
             v-model:current-page="currentPage"
             v-model:page-size="pageSize"
             :page-sizes="[10, 20, 30, 50, 100]"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
           />
         </div>
         <div class="status-right">
@@ -171,85 +174,72 @@ import SalesBookDetailDialog from './SalesBookDetailDialog.vue'
 import GoodSearchForm from '@/components/goodSearchConpoent/GoodSearchForm.vue'
 import OperationButtons from '@/components/operationbuttons/OperationButtons.vue'
 
-const detailVisible = ref(false)
-const currentRow = ref<RowData | null>(null)
+// 导入API
+import salesBookApi, {
+  type SaleOrderData,
+  type SaleOrderQuery,
+  type SaleOrderVerifyRequest
+} from '@/apis/sales/booking/salesBookApi'
 
-const openDetail = (row: RowData) => {
+const detailVisible = ref(false)
+const currentRow = ref<SaleOrderData | null>(null)
+
+// 加载状态
+const loading = ref(false)
+const refreshing = ref(false)
+
+const openDetail = (row: SaleOrderData) => {
   currentRow.value = row
   detailVisible.value = true
 }
+
 const handleDetailSave = (payload: any) => {
-  // 这里按需把修改回写到表格或提交后端
-  // 示例：仅提示并关闭
-  ElMessage.success('详情已保存（示例）')
+  ElMessage.success('详情已保存')
   detailVisible.value = false
+  // 刷新列表
+  loadTableData()
 }
 
-interface RowData {
-  org: string
-  customer: string
-  date: string
-  orderNo: string
-  amount: number
-  realAmount: number
-  deliveryDate: string
-  contact: string
-  auditStatus: string
-  stockStatus: string
-  maker: string
-  remark: string
-}
+// 表格数据
+const tableData = ref<SaleOrderData[]>([])
 
-/* 示例数据 */
-const tableData = ref<RowData[]>([
-  {
-    org: '默认组织',
-    customer: '测试顾客2',
-    date: '2025-10-29',
-    orderNo: 'XSDD2510291253338',
-    amount: 2034,
-    realAmount: 1800,
-    deliveryDate: '',
-    contact: '张三',
-    auditStatus: '已审核',
-    stockStatus: '未出库',
-    maker: '管理员',
-    remark: ''
-  },
-  {
-    org: '默认组织',
-    customer: '点可云',
-    date: '2025-10-28',
-    orderNo: 'XSDD251028156003',
-    amount: 11243500,
-    realAmount: 9950000,
-    deliveryDate: '',
-    contact: '崔静静',
-    auditStatus: '已审核',
-    stockStatus: '已出库',
-    maker: '管理员',
-    remark: ''
-  }
-])
+// 分页数据
+const totalCount = ref(0)
+const currentPage = ref(1)
+const pageSize = ref(10)
 
 const columns = [
-  { prop: 'org', label: '所属组织', width: 120 },
+  { prop: 'frame', label: '所属组织', width: 120 },
   { prop: 'customer', label: '客户', width: 120 },
-  { prop: 'date', label: '单据时间', width: 130, sortable: true },
-  { prop: 'orderNo', label: '单据编号', width: 200, sortable: true },
-  { prop: 'amount', label: '单据金额', width: 130, sortable: true },
-  { prop: 'realAmount', label: '实际金额', width: 130, sortable: true },
-  { prop: 'deliveryDate', label: '到货日期', width: 130 },
-  { prop: 'contact', label: '关联人员', width: 120 },
-  { prop: 'auditStatus', label: '审核状态', width: 100 },
-  { prop: 'stockStatus', label: '出库状态', width: 100 },
-  { prop: 'maker', label: '制单人', width: 100 },
-  { prop: 'remark', label: '备注信息', width: 180 }
+  { prop: 'time', label: '单据时间', width: 130, sortable: true },
+  { prop: 'number', label: '单据编号', width: 200, sortable: true },
+  { prop: 'total', label: '单据金额', width: 130, sortable: true },
+  { prop: 'actual', label: '实际金额', width: 130, sortable: true },
+  { prop: 'arrival', label: '到货日期', width: 130 },
+  { prop: 'people', label: '关联人员', width: 120 },
+  { prop: 'examine', label: '审核状态', width: 100 },
+  { prop: 'state', label: '出库状态', width: 100 },
+  { prop: 'user', label: '制单人', width: 100 },
+  { prop: 'data', label: '备注信息', width: 180 }
 ]
 
+// 审核状态映射
+const examineMap: Record<number, string> = {
+  0: '未审核',
+  1: '已审核'
+}
+
+// 出库状态映射
+const stateMap: Record<number, string> = {
+  0: '未出库',
+  1: '部分出库',
+  2: '已出库',
+  3: '关闭'
+}
+
 /* 选择 / 排序 */
-const selected = ref<RowData[]>([])
-const handleSelectionChange = (rows: RowData[]) => {
+const selected = ref<SaleOrderData[]>([])
+const handleSelectionChange = (rows: SaleOrderData[]) => {
   selected.value = rows
 }
 
@@ -259,24 +249,24 @@ const sortTable = (key: string, order: 'asc' | 'desc') => {
   sortKey.value = key
   sortOrder.value = order
   tableData.value.sort((a, b) => {
-    const va = a[key as keyof RowData] as any
-    const vb = b[key as keyof RowData] as any
+    const va = a[key as keyof SaleOrderData] as any
+    const vb = b[key as keyof SaleOrderData] as any
     if (order === 'asc') return va > vb ? 1 : va < vb ? -1 : 0
     return va < vb ? 1 : va > vb ? -1 : 0
   })
 }
 
-/* 合计 / 分页 */
-const totalAmount = computed(() => tableData.value.reduce((s, r) => s + (r.amount || 0), 0))
-const totalRealAmount = computed(() => tableData.value.reduce((s, r) => s + (r.realAmount || 0), 0))
-const currentPage = ref(1)
-const pageSize = ref(10)
+/* 合计 */
+const totalAmount = computed(() => tableData.value.reduce((s, r) => s + (r.total || 0), 0))
+const totalRealAmount = computed(() => tableData.value.reduce((s, r) => s + (r.actual || 0), 0))
+
+// 分页数据
 const pagedData = computed(() => {
   const s = (currentPage.value - 1) * pageSize.value
   return tableData.value.slice(s, s + pageSize.value)
 })
 
-/** ---------------- 搜索组件对接（本地筛选） ---------------- */
+/** ---------------- 搜索组件对接（后端筛选） ---------------- */
 type SearchFormData = {
   goods?: string
   number?: string
@@ -287,117 +277,84 @@ type SearchFormData = {
   endTime?: string
   startArrival?: string
   endArrival?: string
-  examine?: number | string // 1 未审核，2 已审核
-  state?: number | string // 1 未出库 / 2 部分出库 / 3 已出库 / 4 关闭
-  data?: string // 备注
+  examine?: number | string
+  state?: number | string
+  data?: string
   [k: string]: any
 }
+
 const searchModel = reactive<SearchFormData>({})
 const goodSearchRef = ref<InstanceType<typeof GoodSearchForm> | null>(null)
 
-const originalAllData = ref<RowData[]>([])
-
-const toTime = (d?: string) => (d ? new Date(d).getTime() : NaN)
-const toText = (v: any) => {
-  if (v == null) return ''
-  if (typeof v === 'object') return v.label || v.name || v.text || String(v.id ?? '')
-  return String(v)
-}
-const includes = (src?: string, kw?: string) =>
-  (src ?? '').toLowerCase().includes((kw ?? '').trim().toLowerCase())
-
-const examineMap: Record<string | number, string> = { 1: '未审核', 2: '已审核' }
-const stockMap: Record<string | number, string> = {
-  1: '未出库',
-  2: '部分出库',
-  3: '已出库',
-  4: '关闭'
-}
-
-const applyLocalFilter = (cond: SearchFormData) => {
-  const list = originalAllData.value.filter((row) => {
-    // goods：当前无商品字段，这里用 remark 兜底模糊
-    if (cond.goods && !includes(row.remark, cond.goods)) return false
-    if (cond.number && !includes(row.orderNo, cond.number)) return false
-    if (cond.supplier && !includes(row.customer, toText(cond.supplier))) return false
-    if (cond.people && !includes(row.contact, toText(cond.people))) return false
-    if (cond.user && !includes(row.maker, toText(cond.user))) return false
-    if (cond.examine && row.auditStatus !== examineMap[cond.examine]) return false
-    if (cond.state && row.stockStatus !== stockMap[cond.state]) return false
-
-    // 单据时间
-    if (cond.startTime) {
-      const t = toTime(row.date)
-      if (!isNaN(t) && t < toTime(cond.startTime)) return false
-    }
-    if (cond.endTime) {
-      const t = toTime(row.date)
-      const e = toTime(cond.endTime)
-      if (!isNaN(t) && !isNaN(e) && t > new Date(e).setHours(23, 59, 59, 999)) return false
+// 加载表格数据
+const loadTableData = async (queryParams?: SaleOrderQuery) => {
+  try {
+    loading.value = true
+    const params: SaleOrderQuery = {
+      pageIndex: currentPage.value,
+      pageSize: pageSize.value,
+      ...queryParams
     }
 
-    // 到货日期
-    if (cond.startArrival) {
-      const t = toTime(row.deliveryDate)
-      if (isNaN(t) || t < toTime(cond.startArrival)) return false
-    }
-    if (cond.endArrival) {
-      const t = toTime(row.deliveryDate)
-      const e = toTime(cond.endArrival)
-      if (isNaN(t) || (!isNaN(e) && t > new Date(e).setHours(23, 59, 59, 999))) return false
-    }
+    const response = await salesBookApi.getSaleOrdersList(params)
+    if (response.code === 10000 && response.data) {
+      tableData.value = response.data.rows || []
+      totalCount.value = response.data.total || 0
 
-    // 备注
-    if (cond.data && !includes(row.remark, cond.data)) return false
-
-    // 透传自定义字段（GoodSearchForm 若有 customFields）
-    for (const k in cond) {
-      if (
-        ![
-          'goods',
-          'number',
-          'supplier',
-          'people',
-          'user',
-          'startTime',
-          'endTime',
-          'startArrival',
-          'endArrival',
-          'examine',
-          'state',
-          'data'
-        ].includes(k)
-      ) {
-        const v = cond[k]
-        if (v == null || v === '') continue
-        if (!includes(row.remark, toText(v))) return false
-      }
+      // 处理状态显示
+      tableData.value.forEach((item) => {
+        if (item.examine !== undefined) {
+          ;(item as any).examineText = examineMap[item.examine] || '未知'
+        }
+        if (item.state !== undefined) {
+          ;(item as any).stateText = stateMap[item.state] || '未知'
+        }
+      })
+    } else {
+      ElMessage.error(response.message || '获取数据失败')
     }
-    return true
-  })
-
-  tableData.value = list
-  currentPage.value = 1
+  } catch (error) {
+    console.error('加载数据失败:', error)
+    ElMessage.error('加载数据失败')
+  } finally {
+    loading.value = false
+  }
 }
 
 const onGoodSearch = (payload: SearchFormData) => {
-  applyLocalFilter(payload && Object.keys(payload).length ? payload : searchModel)
+  // 构建查询参数
+  const queryParams: SaleOrderQuery = {
+    pageIndex: 1,
+    pageSize: pageSize.value
+  }
+
+  if (payload.number) queryParams.number = payload.number
+  if (payload.customer) queryParams.customer = payload.customer
+  if (payload.startTime) queryParams.startTime = payload.startTime
+  if (payload.endTime) queryParams.endTime = payload.endTime
+  if (payload.examine) queryParams.examine = Number(payload.examine)
+  if (payload.state) queryParams.state = Number(payload.state)
+  if (payload.user) queryParams.user = payload.user
+  if (payload.data) queryParams.data = payload.data // 修复：现在 SaleOrderQuery 有 data 属性了
+
+  currentPage.value = 1
+  loadTableData(queryParams)
 }
 
 /** ---------------- 批量/导入/刷新 ---------------- */
-const refreshing = ref(false)
 const onRefresh = () => {
   if (refreshing.value) return
   refreshing.value = true
-  setTimeout(() => {
-    // 恢复原始数据 + 重置分页
-    tableData.value = JSON.parse(JSON.stringify(originalAllData.value))
-    currentPage.value = 1
-    // 重置搜索组件
-    goodSearchRef.value?.resetForm?.()
-    refreshing.value = false
-    ElMessage.success('已刷新')
-  }, 700)
+  loadTableData()
+    .then(() => {
+      ElMessage.success('已刷新')
+    })
+    .catch(() => {
+      // 错误处理
+    })
+    .finally(() => {
+      refreshing.value = false
+    })
 }
 
 const onBatch = () => {
@@ -405,84 +362,85 @@ const onBatch = () => {
 }
 
 /** 承接 OperationButtons 的导入数据 */
-const onImportData = (rows: any[]) => {
-  // 根据你表的结构，尽量做字段映射；这里示例仅做最小合并处理
-  // 假设导入的字段名与 columns 的 prop 一致
-  const mapped = rows.map((r, i) => ({
-    org: r.org ?? '默认组织',
-    customer: r.customer ?? r.客户 ?? '导入客户' + (i + 1),
-    date: r.date ?? r.单据时间 ?? new Date().toISOString().slice(0, 10),
-    orderNo: r.orderNo ?? r.单据编号 ?? 'XSDD' + Date.now() + i,
-    amount: Number(r.amount ?? r.单据金额 ?? 0),
-    realAmount: Number(r.realAmount ?? r.实际金额 ?? r.amount ?? 0),
-    deliveryDate: r.deliveryDate ?? r.到货日期 ?? '',
-    contact: r.contact ?? r.关联人员 ?? '',
-    auditStatus: r.auditStatus ?? r.审核状态 ?? '未审核',
-    stockStatus: r.stockStatus ?? r.出库状态 ?? '未出库',
-    maker: r.maker ?? r.制单人 ?? '导入',
-    remark: r.remark ?? r.备注信息 ?? ''
-  })) as RowData[]
-
-  // 合并到数据源
-  tableData.value = [...tableData.value, ...mapped]
-  originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-  ElMessage.success(`已导入 ${mapped.length} 条记录`)
+const onImportData = async (file: File) => {
+  try {
+    const response = await salesBookApi.importSaleOrders(file)
+    if (response.code === 10000) {
+      ElMessage.success('导入成功')
+      loadTableData()
+    } else {
+      ElMessage.error(response.message || '导入失败')
+    }
+  } catch (error) {
+    console.error('导入失败:', error)
+    ElMessage.error('导入失败')
+  }
 }
 
 /* 删除 */
-const onDelete = (row: RowData) => {
-  ElMessageBox.confirm(`确定删除单据【${row.orderNo}】吗？`, '提示', {
+const onDelete = (row: SaleOrderData) => {
+  ElMessageBox.confirm(`确定删除单据【${row.number}】吗？`, '提示', {
     type: 'warning',
     confirmButtonText: '删除',
     cancelButtonText: '取消'
   })
-    .then(() => {
-      const i = tableData.value.findIndex((r) => r.orderNo === row.orderNo)
-      if (i > -1) tableData.value.splice(i, 1)
-      // 更新原始集合，避免刷新后"复活"
-      originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-      ElMessage.success('删除成功')
+    .then(async () => {
+      if (!row.id) {
+        ElMessage.error('单据ID不存在')
+        return
+      }
+      try {
+        // 修复：直接传递数组，而不是对象包装
+        const response = await salesBookApi.deleteSaleOrders([row.id])
+        if (response.code === 10000) {
+          ElMessage.success('删除成功')
+          loadTableData()
+        } else {
+          ElMessage.error(response.message || '删除失败')
+        }
+      } catch (error) {
+        console.error('删除失败:', error)
+        ElMessage.error('删除失败')
+      }
     })
     .catch(() => {})
 }
 
 /* 批量审核/反审核 */
-const onBatchExamine = (type: 0 | 1) => {
-  // type: 0=审核, 1=反审核
-  const validRows: RowData[] = []
-  
-  selected.value.forEach((row) => {
-    const currentStatus = row.auditStatus
-    // 审核：只处理未审核的
-    if (type === 0 && currentStatus === '未审核') {
-      validRows.push(row)
-    }
-    // 反审核：只处理已审核的
-    if (type === 1 && currentStatus === '已审核') {
-      validRows.push(row)
-    }
-  })
-
-  if (validRows.length === 0) {
-    ElMessage.warning('无可操作单据！')
+const onBatchExamine = async (type: 1 | 0) => {
+  if (selected.value.length === 0) {
+    ElMessage.warning('请选择要操作的单据')
     return
   }
 
-  // 执行批量操作
-  validRows.forEach((row) => {
-    row.auditStatus = type === 0 ? '已审核' : '未审核'
-  })
-
-  // 更新原始集合
-  originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-  
-  // 清空选中项
-  selected.value = []
-  if (tableRef.value) {
-    tableRef.value.clearSelection()
+  const validRows = selected.value.filter((row) => row.id)
+  if (validRows.length === 0) {
+    ElMessage.warning('选中的单据没有有效的ID')
+    return
   }
 
-  ElMessage.success(`操作成功！共处理 ${validRows.length} 条单据`)
+  const ids = validRows.map((row) => row.id!)
+
+  try {
+    const request: SaleOrderVerifyRequest = {
+      ids,
+      num: type
+    }
+    const response = await salesBookApi.verifySaleOrders(request)
+    if (response.code === 10000) {
+      ElMessage.success(`操作成功！共处理 ${validRows.length} 条单据`)
+      selected.value = []
+      if (tableRef.value) {
+        tableRef.value.clearSelection()
+      }
+      loadTableData()
+    } else {
+      ElMessage.error(response.message || '操作失败')
+    }
+  } catch (error) {
+    console.error('操作失败:', error)
+    ElMessage.error('操作失败')
+  }
 }
 
 /* 批量删除 */
@@ -492,34 +450,51 @@ const onBatchDelete = () => {
     return
   }
 
-  ElMessageBox.confirm(
-    `确定删除选中的 ${selected.value.length} 条单据吗？`,
-    '提示',
-    {
-      type: 'warning',
-      confirmButtonText: '删除',
-      cancelButtonText: '取消'
-    }
-  )
-    .then(() => {
-      // 获取要删除的单据编号
-      const orderNos = selected.value.map((r) => r.orderNo)
-      
-      // 从数据中删除
-      tableData.value = tableData.value.filter((r) => !orderNos.includes(r.orderNo))
-      
-      // 更新原始集合
-      originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
-      
-      // 清空选中项
-      selected.value = []
-      if (tableRef.value) {
-        tableRef.value.clearSelection()
-      }
+  const validRows = selected.value.filter((row) => row.id)
+  if (validRows.length === 0) {
+    ElMessage.warning('选中的单据没有有效的ID')
+    return
+  }
 
-      ElMessage.success(`删除成功！共删除 ${orderNos.length} 条单据`)
+  const ids = validRows.map((row) => row.id!)
+
+  ElMessageBox.confirm(`确定删除选中的 ${validRows.length} 条单据吗？`, '提示', {
+    type: 'warning',
+    confirmButtonText: '删除',
+    cancelButtonText: '取消'
+  })
+    .then(async () => {
+      try {
+        // 修复：直接传递数组，而不是对象包装
+        const response = await salesBookApi.deleteSaleOrders(ids)
+        if (response.code === 10000) {
+          ElMessage.success(`删除成功！共删除 ${validRows.length} 条单据`)
+          selected.value = []
+          if (tableRef.value) {
+            tableRef.value.clearSelection()
+          }
+          loadTableData()
+        } else {
+          ElMessage.error(response.message || '删除失败')
+        }
+      } catch (error) {
+        console.error('删除失败:', error)
+        ElMessage.error('删除失败')
+      }
     })
     .catch(() => {})
+}
+
+// 分页处理
+const handleSizeChange = (newSize: number) => {
+  pageSize.value = newSize
+  currentPage.value = 1
+  loadTableData()
+}
+
+const handleCurrentChange = (newPage: number) => {
+  currentPage.value = newPage
+  loadTableData()
 }
 
 /* —— 固定横向滚动条：仅显示这一个，隐藏表格内部横向条 —— */
@@ -554,8 +529,8 @@ const xScrollScroll = () => {
 }
 
 onMounted(async () => {
-  // 备份原始数据用于重置
-  originalAllData.value = JSON.parse(JSON.stringify(tableData.value))
+  // 加载初始数据
+  loadTableData()
 
   await nextTick()
   const tableEl = (tableRef.value?.$el ?? null) as HTMLElement | null
@@ -610,7 +585,7 @@ onBeforeUnmount(() => {
 
 :root {
   --status-h: 20px;
-} /* 状态栏高度（同步 x-scroll 粘附位置） */
+}
 
 .sales-book-form {
   display: flex;
@@ -733,7 +708,7 @@ onBeforeUnmount(() => {
   padding: 0 10px;
   transition: all 0.15s ease;
 }
-/* 消除相邻边框双线，确保删除与下拉“贴合”（el-dropdown 也参与） */
+/* 消除相邻边框双线，确保删除与下拉"贴合"（el-dropdown 也参与） */
 .op-row > * + * {
   margin-left: -1px;
 }

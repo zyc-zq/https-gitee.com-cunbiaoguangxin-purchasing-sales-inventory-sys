@@ -74,9 +74,18 @@
 
         <!-- 右侧操作按钮组 -->
         <div class="action-buttons-container">
-          <!-- 未审核状态：显示保存和刷新 -->
+          <!-- 未审核状态：显示保存和审核 -->
           <ButtonGroup v-if="!isAudited" align="right" gap="0px">
-            <BusinessButton action-type="save" @action="handleSave" />
+            <BusinessButton action-type="save" @action="handleSave" :loading="saving" />
+            <!-- 使用 el-button 替代 BusinessButton 的审核按钮 -->
+            <el-button
+              :loading="auditing"
+              @click="handleAudit"
+              type="primary"
+              class="business-button"
+            >
+              审核
+            </el-button>
             <BusinessButton action-type="refresh" @action="handleRefresh" />
             <el-button type="primary" @click="handleOpenReport"> 报表 </el-button>
           </ButtonGroup>
@@ -84,7 +93,7 @@
           <!-- 已审核状态：显示生成、反审核和刷新 -->
           <ButtonGroup v-else align="right" gap="0px">
             <BusinessButton action-type="generate" @action="handleGenerate" />
-            <BusinessButton action-type="unaudit" @action="handleUnaudit" />
+            <BusinessButton action-type="unaudit" @action="handleUnaudit" :loading="auditing" />
             <BusinessButton action-type="refresh" @action="handleRefresh" />
             <el-button type="primary" @click="handleOpenReport"> 报表 </el-button>
           </ButtonGroup>
@@ -305,7 +314,7 @@
         </template>
       </el-dialog>
 
-      <!-- 你的商品选择弹窗（文件名：operationpoptable.vue） -->
+      <!-- 商品选择弹窗 -->
       <OperationPopTable
         v-if="showProductPopup"
         @confirm="handleTableProductConfirm"
@@ -333,8 +342,9 @@
       :close-on-click-modal="false"
     >
       <div class="generate-options">
+        <el-button class="generate-option-btn" @click="handleGenerateSaleOrder"> 销售单 </el-button>
         <el-button class="generate-option-btn" @click="handleGeneratePurchaseOrder">
-          销售单
+          采购订单
         </el-button>
       </div>
     </el-dialog>
@@ -354,7 +364,7 @@ import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import type { GridReadyEvent, GridApi, ColDef, GridOptions } from 'ag-grid-community'
 import { Check, Refresh, Search, Setting, Edit, Delete } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { usePurchaseStore } from '@/stores/purchase'
 
 import axios from 'axios'
@@ -378,6 +388,24 @@ import { nextTick } from 'vue'
 import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
 import Customer from '@/components/goodSearchConpoent/Customer.vue'
 import { ArrowDown } from '@element-plus/icons-vue'
+
+// 导入API和类型
+import salesBookApi, {
+  type SaleOrderData,
+  type SaleOrderQuery,
+  type SaleOrderVerifyRequest,
+  type SaleOrderDetailData,
+  type GenerateSaleOrderData,
+  type GeneratePurchaseOrderData
+} from '@/apis/sales/booking/salesBookApi'
+
+// 定义 headerForm 的接口
+interface HeaderForm {
+  supplier: string
+  customer: string
+  documentDate: string
+  documentNumber: string
+}
 
 // 当前选中的行索引
 const currentWarehouseIndex = ref<number | null>(null)
@@ -420,7 +448,6 @@ function handleCustomerSearch(params: any) {
   if (params && typeof params === 'object') {
     const name = params.name || params.customerName || ''
     headerForm.customer = name || ''
-    form.supplier = name || null
   }
   showCustomerDialog.value = false
 }
@@ -428,7 +455,6 @@ function handleCustomerSearch(params: any) {
 // 清除客户
 function handleClearCustomer() {
   headerForm.customer = ''
-  form.supplier = null
 }
 
 /** 计算 el 内（纯文本）的光标位置 */
@@ -510,7 +536,7 @@ const totalCount = computed(
 const totalSum = computed(() => {
   return tableData.value
     .filter((r) => r.productName)
-    .reduce((sum, r) => sum + (Number(r.price) || 0) * (Number(r.quantity) || 0), 0)
+    .reduce((sum, r) => sum + (Number(r.total) || 0), 0)
     .toFixed(2)
 })
 
@@ -544,6 +570,15 @@ async function loadWarehouseList() {
 onMounted(() => {
   loadWarehouseList()
 })
+
+// ========== 后端接口集成 ==========
+
+// 当前订单ID
+const currentOrderId = ref<string>('')
+// 加载状态
+const saving = ref(false)
+const auditing = ref(false)
+
 // ① 先定义表格数据
 const tableData = ref([
   {
@@ -577,6 +612,7 @@ const tableData = ref([
     remark: ''
   }
 ])
+
 // ② 然后根据表格的行数，初始化一模一样长度的弹层可见性数组
 const rowPopoverVisible = ref<boolean[]>(tableData.value.map(() => false))
 
@@ -607,7 +643,7 @@ watch(
   { immediate: true }
 )
 
-// ====== 常规/扫码 开关（放在“商品名称”表头）======
+// ====== 常规/扫码 开关（放在"商品名称"表头）======
 const scanMode = ref(false)
 
 // ====== 批量设置：仓库 ======
@@ -708,7 +744,7 @@ function handleTableProductConfirm(selected: any[]) {
       total: '',
       remark: ''
     })
-    // 👇 新增的这一行，也要有一个对应的“弹层是否显示”的位置
+    // 👇 新增的这一行，也要有一个对应的"弹层是否显示"的位置
     rowPopoverVisible.value.push(false)
   }
 }
@@ -716,7 +752,7 @@ function handleTableProductConfirm(selected: any[]) {
 // 仓库选项
 // const warehouseOptions = ['1', '23', '九岁', '哈哈哈', '二仓']
 
-// 点击“操作”按钮
+// 点击"操作"按钮
 function openProductPopup(index: number) {
   currentRowIndex.value = index
   showProductPopup.value = true
@@ -758,8 +794,9 @@ const purchaseBookFields = [
   'remarks' // 备注信息
 ]
 
-// 头部表单数据
-const headerForm = reactive({
+// 头部表单数据 - 使用明确的类型定义
+const headerForm = reactive<HeaderForm>({
+  supplier: '',
   customer: '',
   documentDate: '2025-11-01',
   documentNumber: 'XSDD2511012119410'
@@ -770,11 +807,6 @@ const purchaseStore = usePurchaseStore()
 
 // 定义响应式数据
 const rowData = ref<any[]>([])
-
-// 表单数据
-const form = reactive({
-  supplier: null as string | null // 供应商
-})
 
 // 商品弹窗控制
 const showProductPopup = ref(false)
@@ -789,6 +821,553 @@ const showGeneratePopup = ref(false)
 // 生成唯一ID的辅助函数
 const getUniqid = () => {
   return Date.now().toString(36) + Math.random().toString(36).substring(2)
+}
+
+// ========== 后端接口实现 ==========
+
+/**
+ * 保存销售订单
+ */
+const saveSaleOrder = async () => {
+  if (saving.value) return
+
+  try {
+    saving.value = true
+
+    // 获取有效的商品数据
+    const validTableData = tableData.value.filter(
+      (row) =>
+        row.productName && row.productName.trim() !== '' && row.quantity && Number(row.quantity) > 0
+    )
+
+    if (validTableData.length === 0) {
+      ElMessage.warning('请添加至少一个商品')
+      return
+    }
+
+    if (!headerForm.customer) {
+      ElMessage.warning('请选择客户')
+      return
+    }
+
+    if (!headerForm.documentDate) {
+      ElMessage.warning('请选择单据日期')
+      return
+    }
+
+    if (!headerForm.documentNumber) {
+      ElMessage.warning('请输入单据编号')
+      return
+    }
+
+    // 构建保存数据
+    const saveData: SaleOrderData = {
+      customer: headerForm.customer,
+      time: `${headerForm.documentDate}T00:00:00`,
+      number: headerForm.documentNumber,
+      total: parseFloat(totalSum.value) || 0,
+      actual: parseFloat(totalSum.value) || 0,
+      examine: isAudited.value ? 1 : 0,
+      state: 0, // 未出库
+      user: '当前用户', // 需要从用户信息获取
+      people: '', // 关联人员
+      logistics: '', // 物流信息
+      data: '', // 备注信息
+      frame: '默认组织', // 所属组织
+      arrival: '' // 到货日期
+    }
+
+    console.log('📦 保存数据:', saveData)
+    console.log('📊 商品数据条数:', validTableData.length)
+
+    // 如果有ID则是修改，否则是新增
+    let response
+    if (currentOrderId.value) {
+      saveData.id = currentOrderId.value
+      response = await salesBookApi.updateSaleOrder(saveData)
+    } else {
+      response = await salesBookApi.addSaleOrder(saveData)
+    }
+
+    if (response.code === 10000) {
+      // 保存成功，记录订单ID
+      if (!currentOrderId.value) {
+        currentOrderId.value = saveData.id || ''
+      }
+
+      // 保存到 Pinia store
+      purchaseStore.savePurchaseBookData({
+        headerForm: {
+          supplier: headerForm.supplier,
+          customer: headerForm.customer,
+          documentDate: headerForm.documentDate,
+          documentNumber: headerForm.documentNumber
+        },
+        tableData: tableData.value,
+        isAudited: isAudited.value
+      })
+
+      ElMessage.success(`✅ 保存成功，共 ${validTableData.length} 条商品数据`)
+      console.log('✅ 保存成功，订单ID:', currentOrderId.value)
+    } else {
+      ElMessage.error(response.message || '保存失败')
+    }
+  } catch (error) {
+    console.error('❌ 保存失败:', error)
+    ElMessage.error('保存失败，请检查网络连接')
+  } finally {
+    saving.value = false
+  }
+}
+
+/**
+ * 审核销售订单
+ */
+const auditSaleOrder = async () => {
+  if (auditing.value) return
+
+  if (!currentOrderId.value) {
+    ElMessage.warning('请先保存订单再进行审核')
+    return
+  }
+
+  try {
+    auditing.value = true
+
+    const request: SaleOrderVerifyRequest = {
+      ids: [currentOrderId.value],
+      num: 1 // 审核
+    }
+
+    const response = await salesBookApi.verifySaleOrders(request)
+    if (response.code === 10000) {
+      isAudited.value = true
+      ElMessage.success('✅ 审核成功')
+      console.log('✅ 审核成功')
+    } else {
+      ElMessage.error(response.message || '审核失败')
+    }
+  } catch (error) {
+    console.error('❌ 审核失败:', error)
+    ElMessage.error('审核失败')
+  } finally {
+    auditing.value = false
+  }
+}
+
+/**
+ * 反审核销售订单
+ */
+const unauditSaleOrder = async () => {
+  if (auditing.value) return
+
+  if (!currentOrderId.value) {
+    ElMessage.warning('订单ID不存在')
+    return
+  }
+
+  try {
+    auditing.value = true
+
+    const request: SaleOrderVerifyRequest = {
+      ids: [currentOrderId.value],
+      num: 0 // 反审核
+    }
+
+    const response = await salesBookApi.verifySaleOrders(request)
+    if (response.code === 10000) {
+      isAudited.value = false
+      ElMessage.success('✅ 反审核成功')
+      console.log('✅ 反审核成功')
+    } else {
+      ElMessage.error(response.message || '反审核失败')
+    }
+  } catch (error) {
+    console.error('❌ 反审核失败:', error)
+    ElMessage.error('反审核失败')
+  } finally {
+    auditing.value = false
+  }
+}
+
+/**
+ * 删除销售订单
+ */
+const deleteSaleOrder = async () => {
+  if (!currentOrderId.value) {
+    ElMessage.warning('没有可删除的订单')
+    return
+  }
+
+  try {
+    await ElMessageBox.confirm('确定删除当前销售订单吗？', '提示', {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消'
+    })
+
+    const response = await salesBookApi.deleteSaleOrders([currentOrderId.value])
+    if (response.code === 10000) {
+      ElMessage.success('✅ 删除成功')
+      // 重置表单
+      resetForm()
+      console.log('✅ 删除成功')
+    } else {
+      ElMessage.error(response.message || '删除失败')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('❌ 删除失败:', error)
+      ElMessage.error('删除失败')
+    }
+  }
+}
+
+/**
+ * 导入销售订单数据
+ */
+const importSaleOrders = async (file: File) => {
+  try {
+    const response = await salesBookApi.importSaleOrders(file)
+    if (response.code === 10000) {
+      ElMessage.success('✅ 导入成功')
+      // 导入成功后，如果需要重新加载当前订单数据，检查是否有当前订单ID
+      if (currentOrderId.value) {
+        loadOrderData(currentOrderId.value)
+      } else {
+        // 如果没有当前订单，可以刷新界面或重置表单
+        handleRefresh()
+      }
+    } else {
+      ElMessage.error(response.message || '导入失败')
+    }
+  } catch (error) {
+    console.error('❌ 导入失败:', error)
+    ElMessage.error('导入失败')
+  }
+}
+
+/**
+ * 导出详细报表
+ */
+const exportDetailReport = async () => {
+  if (!currentOrderId.value) {
+    ElMessage.warning('请先保存订单再导出')
+    return
+  }
+
+  try {
+    const response = await salesBookApi.exportDetailReport([currentOrderId.value])
+    // 处理文件下载
+    downloadFile(response, '销售订单详细报表.xlsx')
+    ElMessage.success('✅ 导出成功')
+  } catch (error) {
+    console.error('❌ 导出失败:', error)
+    ElMessage.error('导出失败')
+  }
+}
+
+/**
+ * 导出简单报表
+ */
+const exportSimpleReport = async () => {
+  if (!currentOrderId.value) {
+    ElMessage.warning('请先保存订单再导出')
+    return
+  }
+
+  try {
+    const response = await salesBookApi.exportSimpleReport([currentOrderId.value])
+    // 处理文件下载
+    downloadFile(response, '销售订单简单报表.xlsx')
+    ElMessage.success('✅ 导出成功')
+  } catch (error) {
+    console.error('❌ 导出失败:', error)
+    ElMessage.error('导出失败')
+  }
+}
+
+/**
+ * 文件下载工具函数
+ */
+const downloadFile = (blob: Blob, filename: string) => {
+  const url = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  window.URL.revokeObjectURL(url)
+}
+
+/**
+ * 加载订单数据（用于编辑现有订单）
+ */
+const loadOrderData = async (orderId: string) => {
+  try {
+    // 加载订单基本信息
+    const query: SaleOrderQuery = {
+      pageIndex: 1,
+      pageSize: 1,
+      id: orderId
+    }
+
+    const listResponse = await salesBookApi.getSaleOrdersList(query)
+    if (listResponse.code === 10000 && listResponse.data.rows.length > 0) {
+      const order = listResponse.data.rows[0]
+      currentOrderId.value = order.id || ''
+
+      // 填充表头数据
+      headerForm.customer = order.customer || ''
+      headerForm.documentDate = order.time ? order.time.split('T')[0] : ''
+      headerForm.documentNumber = order.number || ''
+
+      // 设置审核状态
+      isAudited.value = order.examine === 1
+
+      // 加载订单详情
+      const detailResponse = await salesBookApi.getSaleOrderInfo({
+        number: order.number
+      })
+
+      if (detailResponse.code === 10000 && detailResponse.data) {
+        // 处理详情数据，填充到表格
+        processOrderDetails(detailResponse.data)
+      }
+
+      ElMessage.success('✅ 订单数据加载成功')
+    }
+  } catch (error) {
+    console.error('❌ 加载订单数据失败:', error)
+    ElMessage.error('加载订单数据失败')
+  }
+}
+
+/**
+ * 处理订单详情数据
+ */
+const processOrderDetails = (detailData: any) => {
+  // 根据后端返回的数据结构处理详情数据
+  // 这里需要根据实际数据结构进行调整
+  if (Array.isArray(detailData) && detailData.length > 0) {
+    const details = detailData[0] // 取第一个数组
+    tableData.value = details.map((item: any) => ({
+      productName: item.goods || '',
+      productCode: item.code || '',
+      spec: item.spec || '',
+      attr: item.attr || '',
+      unit: item.unit || '',
+      warehouse: item.warehouse || '',
+      price: item.price || 0,
+      quantity: item.nums || 0,
+      amount: item.total || 0,
+      taxRate: item.tax || 0,
+      taxAmount: item.tat || 0,
+      total: item.tpt || 0,
+      remark: item.data || ''
+    }))
+
+    // 确保最后有一个空行
+    if (tableData.value.length > 0 && tableData.value[tableData.value.length - 1].productName) {
+      tableData.value.push(createEmptyRow())
+    }
+
+    // 同步更新弹层可见性数组
+    rowPopoverVisible.value = tableData.value.map(() => false)
+  }
+}
+
+/**
+ * 创建空行
+ */
+const createEmptyRow = () => ({
+  productName: '',
+  productCode: '',
+  spec: '',
+  attr: '',
+  unit: '',
+  warehouse: '',
+  price: '',
+  quantity: '',
+  amount: '',
+  taxRate: '',
+  taxAmount: '',
+  total: '',
+  remark: ''
+})
+
+/**
+ * 获取生成销售单数据
+ */
+const getGenerateSaleOrderData = async () => {
+  if (!currentOrderId.value) {
+    ElMessage.warning('请先保存订单')
+    return null
+  }
+
+  try {
+    const response = await salesBookApi.getGenerateSaleOrderData(currentOrderId.value)
+    if (response.code === 10000) {
+      return response.data
+    } else {
+      ElMessage.error(response.message || '获取生成数据失败')
+      return null
+    }
+  } catch (error) {
+    console.error('❌ 获取生成销售单数据失败:', error)
+    ElMessage.error('获取生成数据失败')
+    return null
+  }
+}
+
+/**
+ * 获取生成采购订单数据
+ */
+const getGeneratePurchaseOrderData = async () => {
+  if (!currentOrderId.value) {
+    ElMessage.warning('请先保存订单')
+    return null
+  }
+
+  try {
+    const response = await salesBookApi.getGeneratePurchaseOrderData(currentOrderId.value)
+    if (response.code === 10000) {
+      return response.data
+    } else {
+      ElMessage.error(response.message || '获取生成数据失败')
+      return null
+    }
+  } catch (error) {
+    console.error('❌ 获取生成采购订单数据失败:', error)
+    ElMessage.error('获取生成数据失败')
+    return null
+  }
+}
+
+// ========== 按钮处理函数 ==========
+
+/**
+ * 保存按钮处理函数
+ */
+function handleSave() {
+  saveSaleOrder()
+}
+
+/**
+ * 审核按钮处理函数
+ */
+function handleAudit() {
+  auditSaleOrder()
+}
+
+/**
+ * 反审核按钮处理函数
+ */
+function handleUnaudit() {
+  unauditSaleOrder()
+}
+
+/**
+ * 刷新按钮处理函数
+ */
+function handleRefresh() {
+  // 重置表单
+  resetForm()
+  ElMessage.success('已刷新')
+}
+
+/**
+ * 重置表单
+ */
+const resetForm = () => {
+  headerForm.customer = ''
+  headerForm.documentDate = '2025-11-01' // 默认日期
+  headerForm.documentNumber = `XSDD${new Date().getTime()}`
+  tableData.value = [createEmptyRow()]
+  currentOrderId.value = ''
+  isAudited.value = false
+  rowPopoverVisible.value = [false]
+}
+
+/**
+ * 生成销售单
+ */
+const handleGenerateSaleOrder = async () => {
+  const generateData = await getGenerateSaleOrderData()
+  if (generateData) {
+    // 使用 Pinia Store 存储传输数据
+    const transferData = {
+      tableData: tableData.value.filter((row) => row.productName),
+      customer: headerForm.customer,
+      documentDate: headerForm.documentDate,
+      documentNumber: headerForm.documentNumber,
+      from: 'sales-booking',
+      generateData: generateData
+    }
+
+    purchaseStore.setTransferData(transferData)
+
+    // 跳转到销售单页面
+    router.push({
+      path: '/sales-order',
+      query: {
+        from: 'sales-booking',
+        dataTransfer: 'true'
+      }
+    })
+
+    ElMessage.success('正在跳转到销售单页面')
+  }
+}
+
+/**
+ * 生成采购订单
+ */
+const handleGeneratePurchaseOrder = async () => {
+  const generateData = await getGeneratePurchaseOrderData()
+  if (generateData) {
+    // 使用 Pinia Store 存储传输数据
+    const transferData = {
+      tableData: tableData.value.filter((row) => row.productName),
+      supplier: headerForm.customer, // 注意：采购订单用 supplier
+      documentDate: headerForm.documentDate,
+      documentNumber: headerForm.documentNumber,
+      from: 'sales-booking',
+      generateData: generateData
+    }
+
+    purchaseStore.setTransferData(transferData)
+
+    // 跳转到采购订单页面
+    router.push({
+      path: '/purchase-booking',
+      query: {
+        from: 'sales-booking',
+        dataTransfer: 'true'
+      }
+    })
+
+    ElMessage.success('正在跳转到采购订单页面')
+  }
+}
+
+/**
+ * 生成按钮处理函数
+ */
+function handleGenerate() {
+  console.log('打开生成弹窗')
+  showGeneratePopup.value = true
+}
+
+/**
+ * 打开报表页面
+ */
+function handleOpenReport() {
+  console.log('打开销售订单报表')
+  router.push({
+    path: '/sales-booking-report'
+  })
 }
 
 // Grid 配置
@@ -925,7 +1504,7 @@ const grid = reactive({
         dispose: {
           model: 'bor',
           source: () => {
-            return form.supplier
+            return headerForm.customer
           }
         }
       },
@@ -1046,7 +1625,7 @@ const onGridReady = (params: GridReadyEvent) => {
     const transferData = purchaseStore.getTransferData
 
     if (transferData) {
-      console.log('📥 [PurchaseBook] 接收到传输数据:', transferData)
+      console.log('📥 [SalesBook] 接收到传输数据:', transferData)
       console.log('  - 来源:', transferData.from)
       console.log('  - 数据条数:', transferData.tableData?.length || 0)
       console.log('  - 时间戳:', transferData.timestamp)
@@ -1055,7 +1634,6 @@ const onGridReady = (params: GridReadyEvent) => {
       const transferDataAny = transferData as any
       if (transferDataAny.customer || transferDataAny.supplier) {
         headerForm.customer = transferDataAny.customer || transferDataAny.supplier || ''
-        form.supplier = transferDataAny.customer || transferDataAny.supplier || null
       }
       if (transferData.documentDate) {
         headerForm.documentDate = transferData.documentDate
@@ -1114,14 +1692,13 @@ const onGridReady = (params: GridReadyEvent) => {
   // 优先级2: 尝试从 Store 恢复之前保存的数据（返回本页面）
   const savedData = purchaseStore.getPurchaseBookData
   if (savedData && params.api) {
-    console.log('🔄 [PurchaseBook] 检测到已保存的数据，恢复中...')
+    console.log('🔄 [SalesBook] 检测到已保存的数据，恢复中...')
     console.log('  - 数据条数:', savedData.tableData?.length || 0)
 
     // 恢复表头数据
     const savedHeaderForm = savedData.headerForm as any
     if (savedHeaderForm.customer || savedHeaderForm.supplier) {
       headerForm.customer = savedHeaderForm.customer || savedHeaderForm.supplier || ''
-      form.supplier = savedHeaderForm.customer || savedHeaderForm.supplier || null
     }
     if (savedData.headerForm.documentDate) {
       headerForm.documentDate = savedData.headerForm.documentDate
@@ -1161,7 +1738,7 @@ const onGridReady = (params: GridReadyEvent) => {
       // 重新计算网格数据
       handleGrid()
 
-      console.log('✅ [PurchaseBook] 已恢复 ' + restoredRows.length + ' 条数据')
+      console.log('✅ [SalesBook] 已恢复 ' + restoredRows.length + ' 条数据')
       // 静默恢复数据，不显示提示信息
     } else {
       // 如果没有表格数据，添加一行空白
@@ -1172,7 +1749,7 @@ const onGridReady = (params: GridReadyEvent) => {
 
   // 优先级3: 正常初始化：添加一行空白数据
   if (params.api) {
-    console.log('🆕 [PurchaseBook] 初始化空白表格')
+    console.log('🆕 [SalesBook] 初始化空白表格')
     addGridRow(params.api)
   }
 }
@@ -1432,230 +2009,6 @@ function handleOpenSupplierPopup() {
   ElMessage.info('客户选择功能开发中')
 }
 
-/**
- * 保存按钮处理函数
- */
-function handleSave() {
-  console.log('保存数据')
-  console.log('头部表单数据:', headerForm)
-
-  // 获取当前表格数据
-  const tableData: any[] = []
-  if (grid.options.api) {
-    grid.options.api.forEachNode((node: any) => {
-      if (node.data) {
-        tableData.push(node.data)
-      }
-    })
-  }
-
-  // 保存到 Pinia store
-  purchaseStore.savePurchaseBookData({
-    headerForm: {
-      supplier: form.supplier || '',
-      documentDate: headerForm.documentDate,
-      documentNumber: headerForm.documentNumber
-    },
-    tableData: tableData,
-    isAudited: true
-  })
-
-  console.log('已保存到 store:', tableData.length, '条数据')
-
-  // 保存成功后，设置为已审核状态
-  isAudited.value = true
-  ElMessage.success(`保存成功，已保存 ${tableData.length} 条数据`)
-}
-
-/**
- * 刷新按钮处理函数
- */
-function handleRefresh() {
-  console.log('刷新数据')
-
-  // 从 store 恢复数据
-  const savedData = purchaseStore.getPurchaseBookData
-
-  if (savedData && grid.options.api) {
-    // 恢复表头数据
-    if (savedData.headerForm.supplier) {
-      form.supplier = savedData.headerForm.supplier
-    }
-    if (savedData.headerForm.documentDate) {
-      headerForm.documentDate = savedData.headerForm.documentDate
-    }
-    if (savedData.headerForm.documentNumber) {
-      headerForm.documentNumber = savedData.headerForm.documentNumber
-    }
-
-    // 清空现有表格数据
-    const rowsToRemove: any[] = []
-    grid.options.api.forEachNode((node: any) => {
-      if (node.data) {
-        rowsToRemove.push(node.data)
-      }
-    })
-    if (rowsToRemove.length > 0) {
-      grid.options.api.applyTransaction({ remove: rowsToRemove })
-    }
-
-    // 恢复表格数据
-    if (savedData.tableData && savedData.tableData.length > 0) {
-      const restoredRows = savedData.tableData.map((item: any) => ({
-        ...item,
-        uniqid: item.uniqid || getUniqid()
-      }))
-      grid.options.api.applyTransaction({ add: restoredRows })
-
-      // 重新计算网格数据
-      handleGrid()
-
-      ElMessage.success(`已恢复 ${restoredRows.length} 条数据`)
-    } else {
-      // 如果没有保存的数据，添加一行空白
-      addGridRow(grid.options.api)
-      ElMessage.success('已刷新为空白数据')
-    }
-
-    // 恢复审核状态
-    isAudited.value = savedData.isAudited || false
-  } else {
-    // 如果没有保存的数据，清空表格并添加一行空白
-    if (grid.options.api) {
-      const rowsToRemove: any[] = []
-      grid.options.api.forEachNode((node: any) => {
-        if (node.data) {
-          rowsToRemove.push(node.data)
-        }
-      })
-      if (rowsToRemove.length > 0) {
-        grid.options.api.applyTransaction({ remove: rowsToRemove })
-      }
-      addGridRow(grid.options.api)
-    }
-    ElMessage.success('数据已刷新')
-  }
-}
-
-/**
- * 生成按钮处理函数
- */
-function handleGenerate() {
-  console.log('打开生成弹窗')
-  showGeneratePopup.value = true
-}
-
-/**
- * 反审核按钮处理函数
- */
-function handleUnaudit() {
-  console.log('反审核')
-  // 恢复到未审核状态
-  isAudited.value = false
-  ElMessage.success('已反审核，恢复到未审核状态')
-}
-
-/**
- * 打开报表页面
- */
-function handleOpenReport() {
-  console.log('打开采购订单报表')
-  router.push({
-    path: '/sales-booking-report'
-  })
-}
-
-/**
- * 生成采购单处理函数
- */
-function handleGeneratePurchaseOrder() {
-  console.log('🚀 [handleGeneratePurchaseOrder] 开始执行')
-
-  // 先保存当前页面的完整数据到 Store（用于返回时恢复）
-  const allTableData: any[] = []
-  if (grid.options.api) {
-    grid.options.api.forEachNode((node: any) => {
-      if (node.data) {
-        // 保存所有数据，包括空行
-        allTableData.push(node.data)
-      }
-    })
-  }
-
-  purchaseStore.savePurchaseBookData({
-    headerForm: {
-      customer: headerForm.customer || form.supplier || '',
-      documentDate: headerForm.documentDate,
-      documentNumber: headerForm.documentNumber
-    } as any,
-    tableData: allTableData,
-    isAudited: isAudited.value
-  })
-  console.log('💾 已保存当前页面数据到 Store，共', allTableData.length, '条')
-
-  // 获取有效的表格数据用于传输
-  const validTableData = allTableData.filter((item) => item.key != null)
-  console.log('📊 有效数据条数:', validTableData.length)
-
-  // 关闭弹窗
-  showGeneratePopup.value = false
-  console.log('✅ 弹窗已关闭')
-
-  // 使用 Pinia Store 存储传输数据
-  const transferData = {
-    tableData: validTableData,
-    customer: headerForm.customer || form.supplier || '',
-    documentDate: headerForm.documentDate,
-    documentNumber: headerForm.documentNumber,
-    from: 'purchase-booking'
-  }
-  console.log('📦 准备传输的数据:', transferData)
-
-  // 检查方法是否存在
-  if (typeof purchaseStore.setTransferData === 'function') {
-    purchaseStore.setTransferData(transferData)
-    console.log('✅ 传输数据已存储到 Store')
-  } else {
-    console.error('❌ setTransferData 方法不存在，使用备用方案')
-    // 备用方案：直接设置 state
-    purchaseStore.$patch({
-      transferData: {
-        ...transferData,
-        timestamp: Date.now()
-      }
-    })
-    console.log('✅ 使用 $patch 存储传输数据')
-  }
-  ///////////////////////////////////////////////////////////////////////////////////////////////////
-  // 跳转到采购单页面
-  const salesRoute = {
-    path: '/sales-order',
-    query: {
-      from: 'sales-booking',
-      dataTransfer: 'true'
-    }
-  }
-  console.log('🎯 准备跳转到:', salesRoute)
-
-  router
-    .push(salesRoute)
-    .then(() => {
-      console.log('✅ 路由跳转成功')
-    })
-    .catch((error: any) => {
-      console.error('❌ 路由跳转失败:', error)
-    })
-
-  // 显示提示信息
-  if (validTableData.length === 0) {
-    ElMessage.info('正在跳转到销售单页面（无商品数据）')
-  } else {
-    ElMessage.success(`正在跳转到采购单页面，共 ${validTableData.length} 条数据`)
-  }
-
-  console.log('🏁 [handleGeneratePurchaseOrder] 执行完成')
-}
-
 // 在组件挂载后的操作
 onMounted(() => {
   // 设置 context 的 componentParent 为当前实例
@@ -1664,6 +2017,11 @@ onMounted(() => {
       quickEnter: onQuickEnter,
       handleOpenProductPopup: handleOpenProductPopup
     }
+  }
+
+  // 如果有路由参数，加载订单数据
+  if (route.query.orderId) {
+    loadOrderData(route.query.orderId as string)
   }
 
   // 初始化一些示例数据（可选）

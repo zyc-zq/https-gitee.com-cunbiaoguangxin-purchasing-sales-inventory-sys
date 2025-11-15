@@ -12,6 +12,7 @@ export interface PurchaseBookData {
     supplier: string
     documentDate: string
     documentNumber: string
+    customer?: string
   }
   tableData: any[]
   isAudited: boolean
@@ -133,5 +134,3 @@ export const usePurchaseStore = defineStore('purchase', {
     }
   }
 })
-
-

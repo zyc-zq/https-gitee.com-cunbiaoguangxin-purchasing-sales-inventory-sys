@@ -368,6 +368,10 @@ import DocumentForm from '@/components/documentform/DocumentForm.vue'
 import { useRouter } from 'vue-router'
 import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
 
+// 导入销售单API
+import { saleOrderApi } from '@/apis/sales/order'
+import type { SaleDTO, SaleDetailItem } from '@/apis/sales/order/type'
+
 // 新增：核对状态
 const isChecked = ref(false)
 
@@ -385,18 +389,24 @@ function toggleRowPopover(index: number) {
 }
 
 // 核对 / 反核对
-function toggleCheck() {
-  // 这里你以后可以换成真正的接口调用
-  if (!isChecked.value) {
-    // 当前是“未核对” -> 去核对
-    // todo: 调接口...
-    isChecked.value = true
-    ElMessage.success('核对单据成功')
-  } else {
-    // 当前是“已核对” -> 反核对
-    // todo: 调接口...
-    isChecked.value = false
-    ElMessage.success('反核对成功')
+async function toggleCheck() {
+  try {
+    if (!props.record?.id) {
+      ElMessage.warning('请先保存单据')
+      return
+    }
+
+    const response = await saleOrderApi.checkSales([props.record.id], !isChecked.value)
+
+    if (response.code === 10000) {
+      isChecked.value = !isChecked.value
+      ElMessage.success(isChecked.value ? '核对单据成功' : '反核对成功')
+    } else {
+      ElMessage.error(response.message || '操作失败')
+    }
+  } catch (error) {
+    console.error('核对操作失败:', error)
+    ElMessage.error('操作失败，请重试')
   }
 }
 
@@ -424,10 +434,27 @@ const router = useRouter()
 
 /* 审核状态 */
 const isApproved = ref(true)
-const toggleApprove = () => {
-  // 已审核 -> 反审核：切到未审核（显示“保存+审核”）
-  // 未审核 -> 审核：切回已审核（显示“生成+反审核”）
-  isApproved.value = !isApproved.value
+
+// 审核/反审核
+const toggleApprove = async () => {
+  try {
+    if (!props.record?.id) {
+      ElMessage.warning('请先保存单据')
+      return
+    }
+
+    const response = await saleOrderApi.examineSales([props.record.id], !isApproved.value)
+
+    if (response.code === 10000) {
+      isApproved.value = !isApproved.value
+      ElMessage.success(isApproved.value ? '审核成功' : '反审核成功')
+    } else {
+      ElMessage.error(response.message || '操作失败')
+    }
+  } catch (error) {
+    console.error('审核操作失败:', error)
+    ElMessage.error('操作失败，请重试')
+  }
 }
 
 // 生成：携带数据并跳转到【销售退货单】
@@ -640,7 +667,7 @@ watch(
   { immediate: true }
 )
 
-// ====== 常规/扫码 开关（放在“商品名称”表头）======
+// ====== 常规/扫码 开关（放在"商品名称"表头）======
 const scanMode = ref(false)
 
 // ====== 批量设置：仓库 ======
@@ -733,11 +760,11 @@ function handleTableProductConfirm(selected: any[]) {
       total: '',
       remark: ''
     })
-    // 👇 新增的这一行，也要有一个对应的“弹层是否显示”的位置
+    // 👇 新增的这一行，也要有一个对应的"弹层是否显示"的位置
     rowPopoverVisible.value.push(false)
   }
 }
-// 点击“操作”按钮
+// 点击"操作"按钮
 function openProductPopup(index: number) {
   currentRowIndex.value = index
   showProductPopup.value = true
@@ -807,23 +834,6 @@ function handleClearCustomer() {
   customerModel.value = { name: '' }
 }
 
-// /* 表格数据 */
-// const tableData = ref([
-//   {
-//     name: '小米',
-//     code: '0001',
-//     unit: 'kg',
-//     warehouse: '仓库A',
-//     qty: 1,
-//     price: 15,
-//     amount: 15,
-//     taxRate: 13,
-//     tax: 1.95,
-//     total: 16.95,
-//     remark: ''
-//   }
-// ])
-
 // 总条数和总合计（状态栏数据）
 const totalCount = computed(
   () => tableData.value.filter((r: any) => r.productName && r.quantity > 0).length
@@ -849,23 +859,64 @@ const footer = reactive({
   remark: ''
 })
 
-// const toggleApprove = () => {
-//   isApproved.value = !isApproved.value
-// }
-
 /* 保存 */
-const save = () => {
-  emit('save', {
-    header,
-    customer: customerModel.value,
-    tableData: tableData.value,
-    footer,
-    isApproved: isApproved.value
-  })
-  innerVisible.value = true
+const save = async () => {
+  try {
+    // 构建销售单数据
+    const saleData: SaleDTO = {
+      id: props.record?.id, // 如果是编辑，传递ID
+      customer: customerModel.value.name,
+      time: header.documentDate,
+      number: header.documentNumber,
+      examine: isApproved.value,
+      check: isChecked.value,
+      items: tableData.value
+        .filter((item) => item.productName) // 只包含有商品的行
+        .map((item) => ({
+          goodsName: item.productName,
+          goodsCode: item.productCode,
+          spec: item.spec,
+          attr: item.attr,
+          unit: item.unit,
+          warehouse: item.warehouse,
+          price: item.price,
+          nums: item.quantity,
+          total: item.amount,
+          tax: item.taxRate,
+          tat: item.taxAmount,
+          tpt: item.total,
+          data: item.remark
+        }))
+    }
+
+    let response
+    if (saleData.id) {
+      // 更新现有销售单
+      response = await saleOrderApi.updateSale(saleData)
+    } else {
+      // 新增销售单
+      response = await saleOrderApi.addSale(saleData)
+    }
+
+    if (response.code === 10000) {
+      emit('save', {
+        header,
+        customer: customerModel.value,
+        tableData: tableData.value,
+        footer,
+        isApproved: isApproved.value
+      })
+      ElMessage.success('保存成功')
+      innerVisible.value = false
+    } else {
+      ElMessage.error(response.message || '保存失败')
+    }
+  } catch (error) {
+    console.error('保存失败:', error)
+    ElMessage.error('保存失败，请重试')
+  }
 }
 </script>
-
 <style scoped>
 /* ===== 按钮图标黑白化风格 ===== */
 :deep(.el-button) {

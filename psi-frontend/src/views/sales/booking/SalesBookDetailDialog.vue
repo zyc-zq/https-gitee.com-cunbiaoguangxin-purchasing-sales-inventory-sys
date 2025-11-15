@@ -62,13 +62,13 @@
             </template>
           </el-dropdown>
 
-          <el-button class="ml8" @click="toggleApprove">反审核</el-button>
+          <el-button class="ml8" @click="toggleApprove" :loading="verifyLoading">反审核</el-button>
         </template>
 
-        <!-- 未审核时：显示 保存 + 审核（隐藏“生成”） -->
+        <!-- 未审核时：显示 保存 + 审核（隐藏"生成"） -->
         <template v-else>
-          <el-button type="primary" @click="save">保存</el-button>
-          <el-button class="ml8" @click="toggleApprove">审核</el-button>
+          <el-button type="primary" @click="save" :loading="saveLoading">保存</el-button>
+          <el-button class="ml8" @click="toggleApprove" :loading="verifyLoading">审核</el-button>
         </template>
       </div>
     </div>
@@ -300,7 +300,7 @@
           </template>
         </el-dialog>
 
-        <!-- 你的商品选择弹窗（文件名：operationpoptable.vue） -->
+        <!-- 商品选择弹窗 -->
         <OperationPopTable
           v-if="showProductPopup"
           @confirm="handleTableProductConfirm"
@@ -346,47 +346,80 @@ import DocumentForm from '@/components/documentform/DocumentForm.vue'
 import { useRouter } from 'vue-router'
 import Warehouse from '@/components/goodSearchConpoent/Warehouse.vue'
 
-// 当前选中的行索引
-const currentWarehouseIndex = ref<number | null>(null)
-// 批量弹层控制
-const batchWarehouseVisible = ref(false)
+// 导入API
+import salesBookApi, {
+  type SaleOrderData,
+  type SaleOrderDetailData,
+  type SaleOrderVerifyRequest
+} from '@/apis/sales/booking/salesBookApi'
 
-/** 切换某行的弹层显示状态 */
-function toggleRowPopover(index: number) {
-  // 先关闭其他行的弹层
-  rowPopoverVisible.value = rowPopoverVisible.value.map(() => false)
-  // 再切换当前行
-  rowPopoverVisible.value[index] = !rowPopoverVisible.value[index]
+// 定义表格行数据类型
+interface TableDataRow {
+  productName: string
+  productCode: string
+  spec: string
+  attr: string
+  unit: string
+  warehouse: string
+  price: number | string
+  quantity: number | string
+  warenumber: number | string
+  amount: number | string
+  taxRate: number | string
+  taxAmount: number | string
+  total: number | string
+  remark: string
 }
 
-/** 单行选择确认 */
-function handleWarehouseConfirm(selected: any) {
-  if (!selected || currentWarehouseIndex.value === null) return
-  const row = tableData.value[currentWarehouseIndex.value]
-  row.warehouse = selected.name || selected.warehouseName || ''
-  rowPopoverVisible.value[currentWarehouseIndex.value] = false
-  ElMessage.success(`已选择仓库：${row.warehouse}`)
+// 日期格式化函数
+const formatDateTime = (dateString: string): string => {
+  if (!dateString) return ''
+  // 将 YYYY-MM-DD 格式转换为 YYYY-MM-DDTHH:mm:ss 格式
+  return `${dateString}T00:00:00`
 }
 
-/** 批量选择确认 */
-function handleBatchWarehouseSelect(selected: any) {
-  if (!selected) return
-  const selectedName = selected.name || selected.warehouseName || ''
-  tableData.value.forEach((r) => {
-    if (r.productName) r.warehouse = selectedName
-  })
-  batchWarehouseVisible.value = false
-  ElMessage.success(`已批量设置仓库：${selectedName}`)
+// 日期格式化函数（仅日期部分）
+const formatDateOnly = (dateString: string): string => {
+  if (!dateString) return ''
+  // 提取日期部分，去掉时间部分
+  return dateString.split('T')[0]
 }
+
+// 加载状态
+const saveLoading = ref(false)
+const verifyLoading = ref(false)
 
 const router = useRouter()
 
 /* 审核状态 */
-const isApproved = ref(true)
-const toggleApprove = () => {
-  // 已审核 -> 反审核：切到未审核（显示“保存+审核”）
-  // 未审核 -> 审核：切回已审核（显示“生成+反审核”）
-  isApproved.value = !isApproved.value
+const isApproved = ref(false)
+
+const toggleApprove = async () => {
+  if (!props.record?.id) {
+    ElMessage.error('单据ID不存在')
+    return
+  }
+
+  try {
+    verifyLoading.value = true
+    const num = isApproved.value ? 0 : 1 // 当前已审核则反审核，未审核则审核
+    const response = await salesBookApi.verifySaleOrders({
+      ids: [props.record.id],
+      num
+    })
+    if (response.code === 10000) {
+      isApproved.value = !isApproved.value
+      ElMessage.success(isApproved.value ? '审核成功' : '反审核成功')
+      emit('save', { ...props.record, examine: isApproved.value ? 1 : 0 })
+    } else {
+      ElMessage.error(response.message || '操作失败')
+    }
+  } catch (error) {
+    console.error('操作失败:', error)
+    ElMessage.error('操作失败')
+  } finally {
+    verifyLoading.value = false
+  }
 }
 
 /* 生成下拉：携带数据并跳转 */
@@ -412,7 +445,7 @@ function generateTo(type: 'sale' | 'purchase') {
   let targetRoute = {}
   if (type === 'sale') {
     targetRoute = {
-      path: '/sales-order', // ✅ 与你现有路径一致
+      path: '/sales-order',
       query: {
         from: 'sales-booking',
         dataTransfer: 'true'
@@ -420,7 +453,7 @@ function generateTo(type: 'sale' | 'purchase') {
     }
   } else {
     targetRoute = {
-      path: '/purchase-booking', // ✅ 与你现有路径一致
+      path: '/purchase-booking',
       query: {
         from: 'sales-booking',
         dataTransfer: 'true'
@@ -519,6 +552,7 @@ function onEditableBlur(row: any, field: EditableField, e: Event) {
   row[field] = Number.isFinite(num) ? String(num) : ''
   recalculate(row)
 }
+
 // 仓库选择变化时触发
 function handleWarehouseChange(row: any) {
   // 更新当前行仓库数据
@@ -529,28 +563,41 @@ function handleWarehouseChange(row: any) {
   ElMessage.success(`已选择仓库：${row.warehouse}`)
 }
 
-// 从后端加载仓库列表
-async function loadWarehouseList() {
-  // try {
-  //   const { data } = await axios.get('/api/warehouse/list') // ✅ 你的后端接口
-  //   if (Array.isArray(data)) {
-  //     warehouseOptions.value = data.map((item: any) => item.name || item)
-  //   } else if (data?.data) {
-  //     warehouseOptions.value = data.data.map((item: any) => item.name || item)
-  //   }
-  //   console.log('✅ 仓库数据已加载：', warehouseOptions.value)
-  // } catch (err) {
-  //   console.error('❌ 仓库数据加载失败：', err)
-  //   ElMessage.error('获取仓库列表失败')
-  // }
+// 当前选中的行索引
+const currentWarehouseIndex = ref<number | null>(null)
+// 批量弹层控制
+const batchWarehouseVisible = ref(false)
+
+/** 切换某行的弹层显示状态 */
+function toggleRowPopover(index: number) {
+  // 先关闭其他行的弹层
+  rowPopoverVisible.value = rowPopoverVisible.value.map(() => false)
+  // 再切换当前行
+  rowPopoverVisible.value[index] = !rowPopoverVisible.value[index]
 }
 
-// 页面加载时获取仓库数据
-onMounted(() => {
-  loadWarehouseList()
-})
+/** 单行选择确认 */
+function handleWarehouseConfirm(selected: any) {
+  if (!selected || currentWarehouseIndex.value === null) return
+  const row = tableData.value[currentWarehouseIndex.value]
+  row.warehouse = selected.name || selected.warehouseName || ''
+  rowPopoverVisible.value[currentWarehouseIndex.value] = false
+  ElMessage.success(`已选择仓库：${row.warehouse}`)
+}
+
+/** 批量选择确认 */
+function handleBatchWarehouseSelect(selected: any) {
+  if (!selected) return
+  const selectedName = selected.name || selected.warehouseName || ''
+  tableData.value.forEach((r) => {
+    if (r.productName) r.warehouse = selectedName
+  })
+  batchWarehouseVisible.value = false
+  ElMessage.success(`已批量设置仓库：${selectedName}`)
+}
+
 // ① 先定义表格数据
-const tableData = ref([
+const tableData = ref<TableDataRow[]>([
   {
     productName: '九九',
     productCode: '2233535',
@@ -587,6 +634,7 @@ const tableData = ref([
 
 // ② 然后根据表格的行数，初始化一模一样长度的弹层可见性数组
 const rowPopoverVisible = ref<boolean[]>(tableData.value.map(() => false))
+
 // ====== 列显隐（设置⚙）======
 const showColumnSetting = ref(false)
 const columnLabels: Record<string, string> = {
@@ -615,7 +663,7 @@ watch(
   { immediate: true }
 )
 
-// ====== 常规/扫码 开关（放在“商品名称”表头）======
+// ====== 常规/扫码 开关（放在"商品名称"表头）======
 const scanMode = ref(false)
 
 // ====== 批量设置：仓库 ======
@@ -645,9 +693,9 @@ function applyTaxBatch() {
 
 // ====== 金额/税额/合计 计算 ======
 function recalculate(row: any) {
-  const price = parseFloat(row.price) || 0
-  const qty = parseFloat(row.quantity) || 0
-  const rate = parseFloat(row.taxRate) || 0
+  const price = parseFloat(row.price as string) || 0
+  const qty = parseFloat(row.quantity as string) || 0
+  const rate = parseFloat(row.taxRate as string) || 0
 
   // 计算金额、税额、总计
   row.amount = +(price * qty).toFixed(2)
@@ -657,6 +705,7 @@ function recalculate(row: any) {
   // 计算完后立即刷新状态栏
   updateStatusBar()
 }
+
 // === 状态栏更新 ===
 function updateStatusBar() {
   // 重新计算总条数和总合计
@@ -667,7 +716,7 @@ function updateStatusBar() {
   console.log(`状态栏已更新：总条数=${totalCount}，总合计=${totalSum.toFixed(2)}`)
 }
 
-// ====== OperationPopTable -> 表格 的回填（不影响你 ag-grid 的 handleProductConfirm）======
+// ====== OperationPopTable -> 表格 的回填 ======
 function handleTableProductConfirm(selected: any[]) {
   if (!selected || selected.length === 0 || currentRowIndex.value === null) {
     showProductPopup.value = false
@@ -709,11 +758,12 @@ function handleTableProductConfirm(selected: any[]) {
       total: '',
       remark: ''
     })
-    // 👇 新增的这一行，也要有一个对应的“弹层是否显示”的位置
+    // 👇 新增的这一行，也要有一个对应的"弹层是否显示"的位置
     rowPopoverVisible.value.push(false)
   }
 }
-// 点击“操作”按钮
+
+// 点击"操作"按钮
 function openProductPopup(index: number) {
   currentRowIndex.value = index
   showProductPopup.value = true
@@ -746,7 +796,7 @@ const purchaseBookFields = [
 /* props & emits */
 interface Props {
   visible: boolean
-  record?: any
+  record?: SaleOrderData | null
 }
 const props = defineProps<Props>()
 const emit = defineEmits(['update:visible', 'save'])
@@ -763,23 +813,6 @@ const header = reactive({
   documentDate: '',
   documentNumber: ''
 })
-
-// /* 表格数据 */
-// const tableData = ref([
-//   {
-//     name: '小米',
-//     code: '0001',
-//     unit: 'kg',
-//     warehouse: '仓库A',
-//     qty: 1,
-//     price: 15,
-//     amount: 15,
-//     taxRate: 13,
-//     tax: 1.95,
-//     total: 16.95,
-//     remark: ''
-//   }
-// ])
 
 // 总条数和总合计（状态栏数据）
 const totalCount = computed(
@@ -806,20 +839,105 @@ const footer = reactive({
   remark: ''
 })
 
-// const toggleApprove = () => {
-//   isApproved.value = !isApproved.value
-// }
+// 监听record变化，加载详情数据
+watch(
+  () => props.record,
+  async (newRecord) => {
+    if (newRecord && newRecord.id) {
+      // 加载详情数据
+      try {
+        const response = await salesBookApi.getSaleOrderInfo({ number: newRecord.number })
+        if (response.code === 10000 && response.data) {
+          // 这里假设响应数据是二维数组，我们取第一个数组
+          const detailList = response.data[0] || []
+          // 将详情数据转换为表格数据
+          tableData.value = detailList.map(
+            (item: SaleOrderDetailData) =>
+              ({
+                productName: item.goods || '',
+                productCode: '', // 需要根据实际情况映射
+                spec: '', // 需要根据实际情况映射
+                attr: item.attr || '',
+                unit: item.unit || '',
+                warehouse: item.warehouse || '',
+                price: item.price || 0,
+                quantity: item.nums || 0,
+                warenumber: item.handle || 0,
+                amount: item.total || 0,
+                taxRate: item.tax || 0,
+                taxAmount: item.tat || 0,
+                total: item.tpt || 0,
+                remark: item.data || ''
+              }) as TableDataRow
+          )
+
+          // 填充表头 - 格式化日期显示
+          header.documentDate = formatDateOnly(newRecord.time || '')
+          header.documentNumber = newRecord.number || ''
+
+          // 设置审核状态
+          isApproved.value = newRecord.examine === 1
+
+          // 设置客户信息
+          if (newRecord.customer) {
+            customerModel.value = { name: newRecord.customer }
+          }
+        } else {
+          ElMessage.error(response.message || '获取详情失败')
+        }
+      } catch (error) {
+        console.error('加载详情失败:', error)
+        ElMessage.error('加载详情失败')
+      }
+    }
+  },
+  { immediate: true }
+)
 
 /* 保存 */
-const save = () => {
-  emit('save', {
-    header,
-    customer: customerModel.value,
-    tableData: tableData.value,
-    footer,
-    isApproved: isApproved.value
-  })
-  innerVisible.value = true
+const save = async () => {
+  // 构建保存数据 - 修复日期格式
+  const saveData: SaleOrderData = {
+    id: props.record?.id,
+    customer: customerModel.value ? (customerModel.value as any).name : '',
+    time: formatDateTime(header.documentDate), // 格式化日期时间
+    number: header.documentNumber,
+    total: parseFloat(totalSum.value),
+    actual: parseFloat(totalSum.value),
+    examine: isApproved.value ? 1 : 0,
+    state: 0, // 未出库
+    user: '当前用户', // 需要从用户信息获取
+    people: footer.relatedPerson,
+    logistics: footer.logistics,
+    data: footer.remark,
+    frame: '默认组织', // 所属组织
+    arrival: formatDateTime(footer.arrivalDate) // 格式化到货日期
+  }
+
+  console.log('保存数据:', saveData)
+
+  try {
+    saveLoading.value = true
+    let response
+    if (saveData.id) {
+      response = await salesBookApi.updateSaleOrder(saveData)
+    } else {
+      response = await salesBookApi.addSaleOrder(saveData)
+    }
+
+    if (response.code === 10000) {
+      ElMessage.success('保存成功')
+      emit('save', saveData)
+      innerVisible.value = false
+    } else {
+      ElMessage.error(response.message || '保存失败')
+    }
+  } catch (error) {
+    console.error('保存失败:', error)
+    ElMessage.error('保存失败')
+  } finally {
+    saveLoading.value = false
+  }
 }
 </script>
 
