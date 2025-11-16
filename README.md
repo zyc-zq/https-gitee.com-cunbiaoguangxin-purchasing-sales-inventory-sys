@@ -191,6 +191,22 @@ https://docs.spring.io/spring-data/mongodb/docs/current/reference/html/#requirem
 | `MongoDB`   | 4.4.17                                                       | https://www.mongodb.com/try/download/community               |
 | `Jenkins`   | latest                                                       | https://www.jenkins.io/zh/doc/book/installing/               |
 
+## 部分功能预览图
+
+![01](./documents/00、preview-pic/01.png)
+
+![02](./documents/00、preview-pic/02.png)
+
+![03](./documents/00、preview-pic/03.png)
+
+![04](./documents/00、preview-pic/04.png)
+
+![05](./documents/00、preview-pic/05.png)
+
+![06](./documents/00、preview-pic/06.png)
+
+![07](./documents/00、preview-pic/07.png)
+
 ## 特别鸣谢
 
 `zero-one-psi`的诞生离不开开源软件和社区的支持，感谢以下开源项目及项目维护者：
