@@ -20,6 +20,9 @@
 #include "Router.h"
 #include "ApiHelper.h"
 #include "barcode/BarcodeController.h"
+#include "attachment/AttachmentController.h"
+#include <oatpp/web/server/HttpConnectionHandler.hpp>
+#include <oatpp/network/Server.hpp>
 #include "inout-category/InoutCategoryController.h"
 #include "goods-category/GoodsCategoryController.h"
 
@@ -49,4 +52,5 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(GoodsCategoryController);
 	// 绑定收支类别管理控制器
 	ROUTER_SIMPLE_BIND(InoutCategoryController);
+	ROUTER_SIMPLE_BIND(AttachmentController);
 }

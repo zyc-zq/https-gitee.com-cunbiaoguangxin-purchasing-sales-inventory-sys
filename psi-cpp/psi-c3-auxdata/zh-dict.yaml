@@ -72,3 +72,25 @@ goodsCategory:
     parentId: 父类别ID
     sort: 类别排序
     data: 备注信息
+
+attachment: 
+ tags:
+  t1: 附件管理
+ modify:
+  summary: 修改附件
+ remove:
+  summary: 删除附件
+ query:
+   summary: 获取附件列表（条件+分页）
+ add:
+   summary: 上传附件
+field:
+  name: 文件名称
+  id: 唯一标识
+  file_type: 文件类型，值对应字典表value
+  save_type: 文件存储方式，值对应字典表value
+  save_path: 文件存储路径，不要将服务器域名和端口存储到数据库
+  remark: 备注
+  status: 数据状态 0 未使用 1使用中
+  tags:
+   t1: 附件管理
