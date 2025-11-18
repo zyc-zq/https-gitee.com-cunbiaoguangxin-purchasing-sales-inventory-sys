@@ -1,4 +1,4 @@
-﻿# CMakeList.txt: 顶层 CMake 项目文件，在此处执行全局配置
+# CMakeList.txt: 顶层 CMake 项目文件，在此处执行全局配置
 # 并包含子项目。
 #
 cmake_minimum_required (VERSION 3.8)
@@ -167,3 +167,7 @@ endif()
 add_subdirectory ("psi-c1-systemparameters")
 add_subdirectory ("psi-c2-basemarital")
 add_subdirectory ("psi-c3-auxdata")
+add_subdirectory ("psi-c4-purchasereturnorder")
+add_subdirectory ("psi-c4-purchaseorder")
+add_subdirectory ("psi-c4-purchasedingdan")
+
