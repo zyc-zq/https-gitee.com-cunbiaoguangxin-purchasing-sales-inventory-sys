@@ -166,3 +166,4 @@ endif()
 # 在后面添加你的模块
 add_subdirectory ("psi-c1-systemparameters")
 add_subdirectory ("psi-c2-basemarital")
+add_subdirectory ("psi-c3-auxdata")
