@@ -40,6 +40,8 @@
         <module>psi-j1-homepage</module>
         <module>psi-j1-sysconfig</module>
         <module>psi-j2-storemanagement</module>
+        <module>psi-sale</module>
+        <module>psi-fund</module>
     </modules>
     <properties>
         <!-- 项目版本号 -->
