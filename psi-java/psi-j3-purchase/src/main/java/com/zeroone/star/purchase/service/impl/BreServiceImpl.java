@@ -1,4 +1,5 @@
 package com.zeroone.star.purchase.service.impl;
+import cn.hutool.core.date.DateTime;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.dto.j3.purchase.PurchaseReturnDetailReportDTO;
 
@@ -25,6 +26,7 @@ import com.zeroone.star.purchase.service.IBreInfoService;
 import com.zeroone.star.purchase.service.IBreService;
 
 
+import com.zeroone.star.purchase.utils.ExcelHelper;
 import com.zeroone.star.purchase.utils.PurchaseExcelExportDetailUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -962,16 +964,21 @@ public class BreServiceImpl extends ServiceImpl<BreMapper, BreDO> implements IBr
         totalLine.setNumber("总单据收款:" + money);
         totalLine.setTotal("总核销金额:" + cancel);
         totalLine.setActual("总单据费用:" + cost);
-
+        exportList.add(totalLine);
         // 定义输出流
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         // 生成Excel
         excel.export("采购退货单列表", out, PurchaseReturnExportExcel.class, exportList);
         // 响应到前端
         HttpHeaders headers = new HttpHeaders();
-        String filename = "采购退货单列表.xlsx";
-        headers.setContentDispositionFormData("attachment", filename);
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        String filename = "采购退货单列表-" + DateTime.now().toString("yyyyMMddHHmmss") + ".xlsx";
+
+        headers.setContentDisposition(ContentDisposition.builder("attachment")
+                .filename(filename, StandardCharsets.UTF_8)
+                .build());
+        headers.setContentType(MediaType.parseMediaType(
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+        headers.setCacheControl("no-cache, no-store, must-revalidate");
         ResponseEntity<byte[]> res = new ResponseEntity<>(out.toByteArray(), headers, HttpStatus.OK);
         out.close();
         return res;

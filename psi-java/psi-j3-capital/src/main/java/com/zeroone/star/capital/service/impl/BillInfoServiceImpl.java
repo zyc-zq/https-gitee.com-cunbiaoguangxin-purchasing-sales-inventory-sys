@@ -18,14 +18,14 @@ import com.zeroone.star.capital.mapper.OmyMapper;
 import com.zeroone.star.capital.service.IBillInfoService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zeroone.star.project.components.easyexcel.EasyExcelComponent;
-import com.zeroone.star.purchase.DO.*;
-import com.zeroone.star.purchase.mapper.BreBillMapper;
-import com.zeroone.star.purchase.mapper.BreMapper;
-import com.zeroone.star.purchase.mapper.ImyMapper;
-import com.zeroone.star.purchase.mapper.SellBillMapper;
-import com.zeroone.star.purchase.mapper.SellMapper;
-import com.zeroone.star.purchase.mapper.SreBillMapper;
-import com.zeroone.star.purchase.mapper.SreMapper;
+import com.zeroone.star.capital.DO.*;
+import com.zeroone.star.capital.mapper.BreBillMapper;
+import com.zeroone.star.capital.mapper.BreMapper;
+import com.zeroone.star.capital.mapper.ImyMapper;
+import com.zeroone.star.capital.mapper.SellBillMapper;
+import com.zeroone.star.capital.mapper.SellMapper;
+import com.zeroone.star.capital.mapper.SreBillMapper;
+import com.zeroone.star.capital.mapper.SreMapper;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
@@ -297,7 +297,7 @@ public class BillInfoServiceImpl extends ServiceImpl<BillInfoMapper, BillInfoDO>
                         case "采购退货单":
                             BreDO breDO = breMapper.selectById(sourceId);
                             if (breDO != null) {
-                                docDate = breDO.getTime() != null ? breDO.getTime().toLocalDate() : LocalDate.now();
+                                docDate = breDO.getTime() != null ? LocalDate.parse(breDO.getTime()) : LocalDate.now();
                                 docMoney = breDO.getTotal() != null ? breDO.getTotal() : BigDecimal.ZERO;
                                 docNumber = breDO.getNumber() != null ? breDO.getNumber() : "";
                             }

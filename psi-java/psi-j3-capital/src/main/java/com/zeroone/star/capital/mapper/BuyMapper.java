@@ -3,7 +3,7 @@ package com.zeroone.star.capital.mapper;
 
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zeroone.star.purchase.DO.BuyDO;
+import com.zeroone.star.capital.DO.BuyDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.springframework.stereotype.Component;
 

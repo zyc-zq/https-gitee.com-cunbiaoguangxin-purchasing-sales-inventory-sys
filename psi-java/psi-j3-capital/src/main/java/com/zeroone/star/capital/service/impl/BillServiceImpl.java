@@ -9,10 +9,11 @@ import com.alibaba.excel.EasyExcel;
 import com.zeroone.star.capital.DO.BillDO;
 import com.zeroone.star.capital.DO.ImyDO;
 import com.zeroone.star.capital.mapper.BillMapper;
-import com.zeroone.star.capital.service.IBillService;
+
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 
+import com.zeroone.star.capital.service.IBillService;
 import com.zeroone.star.project.dto.PageDTO;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetBillWrittenDTO;
 import com.zeroone.star.project.dto.j3.capital.VerificationSheetPendingBillOffDTO;
@@ -66,9 +67,7 @@ import com.zeroone.star.project.vo.j3.capital.VerificationSheetDetailVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetAddVO;
 import com.zeroone.star.project.vo.j3.capital.VerificationSheetModifyVO;
-import com.zeroone.star.purchase.mapper.BuyMapper;
-import com.zeroone.star.purchase.DO.*;
-import com.zeroone.star.purchase.mapper.*;
+ 
 
 
 import javax.annotation.PostConstruct;
@@ -286,7 +285,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                 case "bre": {
                     BreDO bre = (BreDO) data;
                     total = bre.getTotal();
-                    time = bre.getTime();
+                    time = LocalDateTime.parse(bre.getTime());
                     String pid = bre.getId();
                     BreBillDO breBillDO = breBillMapper.selectOne(
                             new QueryWrapper<BreBillDO>().eq("pid", pid).eq("source", billInfoDO.getId())
@@ -449,7 +448,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     breBillDO.setPid(detail.getSource());
                     breBillDO.setType(detail.getBill());
                     breBillDO.setSource(billInfoDO.getId());
-                    breBillDO.setTime(detail.getTime());
+                    breBillDO.setTime(String.valueOf(detail.getTime()));
                     breBillDO.setMoney(detail.getMoney());
                     breBillMapper.insert(breBillDO);
                     break;
@@ -614,7 +613,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, BillDO> implements 
                     breBillDO.setPid(detail.getSource());
                     breBillDO.setType(detail.getBill());
                     breBillDO.setSource(billInfoDO.getId());
-                    breBillDO.setTime(detail.getTime());
+                    breBillDO.setTime(String.valueOf(detail.getTime()));
                     breBillDO.setMoney(detail.getMoney());
                     breBillMapper.insert(breBillDO);
                     break;

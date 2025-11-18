@@ -1,12 +1,5 @@
 package com.zeroone.star.capital;
 
-import com.zeroone.star.purchase.mapper.BreBillMapper;
-import com.zeroone.star.purchase.mapper.BreMapper;
-import com.zeroone.star.purchase.mapper.ImyMapper;
-import com.zeroone.star.purchase.mapper.SellBillMapper;
-import com.zeroone.star.purchase.mapper.SellMapper;
-import com.zeroone.star.purchase.mapper.SreBillMapper;
-import com.zeroone.star.purchase.mapper.SreMapper;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
@@ -30,7 +23,6 @@ import org.springframework.context.annotation.Bean;
 @SpringBootApplication
 @MapperScan({
         "com.zeroone.star.capital.mapper",
-        "com.zeroone.star.purchase.mapper"
 })
 public class CapitalApplication {
     public static void main(String[] args) {

@@ -2,7 +2,7 @@ package com.zeroone.star.capital.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zeroone.star.purchase.DO.BuyDO;
+import com.zeroone.star.capital.DO.BuyDO;
 
 /**
  * <p>
