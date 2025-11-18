@@ -1,7 +1,5 @@
 package com.zeroone.star.oauth2.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,9 +7,11 @@ import java.io.Serializable;
 
 /**
  * <p>
- * 菜单
+ * 菜单信息
  * </p>
- * @author 阿伟
+ *
+ * @author heavydrink
+ * @since 2025-10-22
  */
 @Getter
 @Setter
@@ -19,56 +19,57 @@ public class Menu implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 菜单编号
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
+    private String id;
 
     /**
-     * 菜单名
+     * 所属菜单
+     */
+    private String pid;
+
+    /**
+     * 菜单名称
      */
     private String name;
 
     /**
-     * 链接地址
+     * 菜单标识
      */
-    private String linkUrl;
+    private String key;
 
     /**
-     * 路由地址
+     * 菜单模式[0:标签模式|1:新页模式]
      */
-    private String path;
+    private Boolean model;
 
     /**
-     * 显示优先级别
+     * 菜单类型[0:独立菜单|1:附属菜单]
      */
-    private Integer priority;
+    private Boolean type;
 
     /**
-     * 图标
+     * 菜单地址
      */
-    private String icon;
+    private String resource;
 
     /**
-     * 描述
+     * 菜单排序
      */
-    private String description;
+    private Integer sort;
 
     /**
-     * 父级菜单编号
+     * 菜单图标
      */
-    private Integer parentMenuId;
+    private String ico;
 
     /**
-     * 层次级别
+     * 权限标识
      */
-    private Integer level;
+    private String root;
 
     /**
-     * 是否启用 0 禁用 1 启用
+     * 备注信息
      */
-    private Integer isEnable;
+    private String data;
 
 
 }

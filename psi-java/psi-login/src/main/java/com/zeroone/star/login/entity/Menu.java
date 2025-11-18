@@ -1,11 +1,14 @@
 package com.zeroone.star.login.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.zeroone.star.project.vo.login.Fun;
+import com.zeroone.star.project.vo.login.MenuTreeVO;
 import lombok.Getter;
 import lombok.Setter;
 
+import javax.swing.plaf.ProgressBarUI;
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * <p>
@@ -17,58 +20,33 @@ import java.io.Serializable;
 @Setter
 public class Menu implements Serializable {
 
-    private static final long serialVersionUID = 1L;
-
     /**
      * 菜单编号
      */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
-
+    private String id;
+    /**
+     * 所属菜单id(父节点)
+     */
+    private String pid;
     /**
      * 菜单名
      */
     private String name;
-
     /**
-     * 链接地址
+     * 路由路劲
      */
-    private String linkUrl;
-
+    private String href;
     /**
-     * 路由地址
+     * 菜单排序
      */
-    private String path;
-
+    private Integer sort;
     /**
-     * 显示优先级别
+     * 菜单类型
      */
-    private Integer priority;
-
+    private String hasReport;
     /**
-     * 图标
+     * 子菜单
      */
-    private String icon;
-
-    /**
-     * 描述
-     */
-    private String description;
-
-    /**
-     * 父级菜单编号
-     */
-    private Integer parentMenuId;
-
-    /**
-     * 层次级别
-     */
-    private Integer level;
-
-    /**
-     * 是否启用 0 禁用 1 启用
-     */
-    private Integer isEnable;
-
+    private List<MenuTreeVO> children = new ArrayList<>();
 
 }

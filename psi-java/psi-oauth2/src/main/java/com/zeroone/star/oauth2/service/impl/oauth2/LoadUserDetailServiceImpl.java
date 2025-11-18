@@ -30,12 +30,13 @@ public class LoadUserDetailServiceImpl implements LoadUserDetailService {
     @Resource
     IRoleService roleService;
 
+
     @Override
     public SecurityUser loadUserDetailForMgr(String username) throws UsernameNotFoundException {
         // TODO：通过用户名查询用户,需要根据你的数据库设计来修改代码
         // 1 通过用户名查找用户对象
         User user = new User();
-        user.setUsername(username);
+        user.setUser(username);
         user = userService.getOne(new QueryWrapper<>(user));
         if (user == null) {
             throw new UsernameNotFoundException("用户名或密码错误");
@@ -44,7 +45,7 @@ public class LoadUserDetailServiceImpl implements LoadUserDetailService {
         // 2 通过用户ID获取角色列表
         List<Role> roles = roleService.listRoleByUserId(user.getId());
         // 3 构建权限角色对象
-        return SecurityUser.create(user, user.getUsername(), user.getPassword(), roles.stream().map(Role::getKeyword).collect(Collectors.toList()));
+        return SecurityUser.create(user, user.getUser(), user.getPwd(), roles.stream().map(role -> role.getKeyword()).collect(Collectors.toList()));
     }
 
     @Override
