@@ -42,6 +42,7 @@
         <module>psi-j2-storemanagement</module>
         <module>psi-sale</module>
         <module>psi-fund</module>
+        <module>psi-j5-reportmanagement</module>
     </modules>
     <properties>
         <!-- 项目版本号 -->
