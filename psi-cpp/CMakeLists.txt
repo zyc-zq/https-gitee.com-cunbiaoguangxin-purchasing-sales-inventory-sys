@@ -170,4 +170,5 @@ add_subdirectory ("psi-c3-auxdata")
 add_subdirectory ("psi-c4-purchasereturnorder")
 add_subdirectory ("psi-c4-purchaseorder")
 add_subdirectory ("psi-c4-purchasedingdan")
+add_subdirectory ("psi-c5-sale_manager")
 
