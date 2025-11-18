@@ -45,6 +45,8 @@
         <module>psi-j5-reportmanagement</module>
         <module>psi-j6-basic_information</module>
         <module>psi-j6-payment_order</module>
+        <module>psi-j7-supportinfo</module>
+        <module>psi-j7-moneytransfer</module>
     </modules>
     <properties>
         <!-- 项目版本号 -->
