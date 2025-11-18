@@ -49,6 +49,8 @@
         <module>psi-j7-moneytransfer</module>
         <module>psi-j8-finance</module>
         <module>psi-j8-report</module>
+        <module>psi-j3-purchase</module>
+        <module>psi-j3-capital</module>
     </modules>
     <properties>
         <!-- 项目版本号 -->
