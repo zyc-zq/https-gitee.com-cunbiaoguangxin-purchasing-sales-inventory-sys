@@ -1,4 +1,4 @@
-# CMakeList.txt: 顶层 CMake 项目文件，在此处执行全局配置
+﻿# CMakeList.txt: 顶层 CMake 项目文件，在此处执行全局配置
 # 并包含子项目。
 #
 cmake_minimum_required (VERSION 3.8)
@@ -171,4 +171,4 @@ add_subdirectory ("psi-c4-purchasereturnorder")
 add_subdirectory ("psi-c4-purchaseorder")
 add_subdirectory ("psi-c4-purchasedingdan")
 add_subdirectory ("psi-c5-sale_manager")
-
+add_subdirectory ("psi-c6-report-manager")
